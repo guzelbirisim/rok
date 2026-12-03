@@ -29,7 +29,7 @@ export function DailyIntro({ today, nextAt, starting, onStart }: Props) {
   const signIn = useSession((s) => s.signIn);
   const difficulty = difficultyOf(today.date);
   return (
-    <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-start">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-start">
       <div className="flex flex-col gap-4">
         <TipBanner id="daily-first-visit" illustration="calendar">
           Everyone gets this same position today. Win it in as few moves as you can!

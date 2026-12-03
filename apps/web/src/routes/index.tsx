@@ -1,7 +1,9 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { HomeHub } from '@/features/home/HomeHub';
+import { createFileRoute, redirect } from '@tanstack/react-router';
+import { HOME_PATH } from '@/app/shell/access';
 
 export const Route = createFileRoute('/')({
-  component: HomeHub,
+  beforeLoad: () => {
+    throw redirect({ to: HOME_PATH, replace: true });
+  },
   staticData: { public: true },
 });

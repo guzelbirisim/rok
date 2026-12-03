@@ -1,17 +1,21 @@
 import type { Side } from '@rok/rules';
 import type { DropRole, Pocket as PocketCounts } from '@rok/shared';
 import { type CSSProperties, type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from 'react';
-import { defaultPieces } from 'react-chessboard';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 import { followPointer } from './followPointer';
+import { usePieces } from './pieces';
 
 export const POCKET_ROLES: readonly DropRole[] = ['p', 'n', 'b', 'r', 'q'];
 
 export const PIECE_NAMES: Record<DropRole, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen' };
 
-export function PieceArt({ role, color, className }: { role: DropRole; color: Side; className?: string }) {
-  return <span className={cn('block', className)}>{defaultPieces[`${color === 'white' ? 'w' : 'b'}${role.toUpperCase()}`]?.()}</span>;
+/** A piece in the chosen set. `px` is its drawn size: under 30px it uses the classic set, which reads better small. */
+export function PieceArt({ role, color, px, className }: { role: DropRole; color: Side; px?: number; className?: string }) {
+  const pieces = usePieces(px);
+  return (
+    <span className={cn('block [&>*]:size-full', className)}>{pieces[`${color === 'white' ? 'w' : 'b'}${role.toUpperCase()}`]?.()}</span>
+  );
 }
 
 /** Drag must travel this far (px) before a press on a pocket piece counts as a drag, not a tap. */
@@ -125,6 +129,8 @@ export interface PocketProps {
 }
 
 const SLOT = { sm: 'size-7', md: 'size-9' };
+/** Piece size inside a slot (slot minus its p-0.5 padding). */
+const SLOT_PIECE_PX = { sm: 24, md: 32 };
 
 /** A player's pocket: one slot per piece type with its count. Tap or drag a piece to drop it. */
 export function Pocket({ pocket, color, control, droppable, size = 'md', className }: PocketProps) {
@@ -155,7 +161,7 @@ export function Pocket({ pocket, color, control, droppable, size = 'md', classNa
               selected && '-translate-y-1 bg-primary/30 ring-2 ring-primary',
             )}
           >
-            <PieceArt role={role} color={color} className="size-full" />
+            <PieceArt role={role} color={color} px={SLOT_PIECE_PX[size]} className="size-full" />
             {count > 1 && (
               <span className="absolute -right-1 -bottom-1 grid min-w-4 place-items-center rounded-full bg-candy-pink px-1 font-display text-[11px] leading-4 font-bold text-zinc-900">
                 {count}
@@ -180,7 +186,7 @@ export function DropLayer({ control, squares, orientation }: { control: DropCont
   const files = orientation === 'white' ? 'abcdefgh' : 'hgfedcba';
   const ranks = orientation === 'white' ? '87654321' : '12345678';
   return (
-    <div className="absolute inset-1.5 z-10 grid grid-cols-8 grid-rows-8 overflow-hidden rounded-xl">
+    <div className="absolute inset-0 z-10 grid grid-cols-8 grid-rows-8">
       {[...ranks].flatMap((rank) =>
         [...files].map((file) => {
           const square = `${file}${rank}`;

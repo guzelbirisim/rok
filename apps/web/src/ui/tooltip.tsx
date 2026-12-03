@@ -22,13 +22,13 @@ export function TooltipContent({ className, sideOffset = 6, children, ...props }
         data-slot="tooltip-content"
         sideOffset={sideOffset}
         className={cn(
-          'fade-in-0 zoom-in-95 data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 z-50 animate-in rounded-xl bg-foreground px-3 py-1.5 font-display text-sm font-semibold text-background shadow-pop data-[state=closed]:animate-out',
+          'fade-in-0 zoom-in-95 data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 z-50 animate-in rounded-[10px] border-3 border-ink bg-foreground px-3 py-1.5 text-sm font-bold text-ink shadow-[0_4px_0_var(--ink)] data-[state=closed]:animate-out',
           className,
         )}
         {...props}
       >
         {children}
-        <TooltipPrimitive.Arrow className="fill-foreground" />
+        <TooltipPrimitive.Arrow className="fill-ink" />
       </TooltipPrimitive.Content>
     </TooltipPrimitive.Portal>
   );

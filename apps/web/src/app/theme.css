@@ -2,80 +2,96 @@
 @import "tw-animate-css";
 
 /*
- * Rok design tokens. Dark navy base that sits well inside Discord, light text,
- * candy accents. Components read the semantic names (background, card, primary, ...);
- * features pick a mode accent (mode-play, mode-daily, ...) for their tiles and headers.
+ * Rok design tokens (Arcade). Deep grape base with a faint grid, white text, chunky
+ * ink-outlined panels and loud accents. Components read the semantic names (background,
+ * card, primary, ...); features pick a mode accent (mode-play, mode-daily, ...).
  */
 :root {
   color-scheme: dark;
 
-  --background: #141a2e;
-  --foreground: #f4f6ff;
-  --card: #1d2542;
-  --card-foreground: #f4f6ff;
-  --popover: #222b4b;
-  --popover-foreground: #f4f6ff;
-  --muted: #262f52;
-  --muted-foreground: #a3acd1;
-  --surface-2: #2a3459;
-  --surface-3: #35406b;
-  --border: rgb(255 255 255 / 0.09);
-  --input: rgb(255 255 255 / 0.12);
-  --ring: #7ad6ff;
+  --background: #160c31;
+  --grid-line: rgb(124 92 224 / 0.14);
+  --foreground: #ffffff;
+  --card: #24154d;
+  --card-foreground: #ffffff;
+  --popover: #24154d;
+  --popover-foreground: #ffffff;
+  --muted: #1d1142;
+  --muted-foreground: #b9add9;
+  --surface-2: #2f1d6b;
+  --surface-3: #3a2a6e;
+  --border: rgb(124 92 224 / 0.28);
+  --input: #0b0520;
+  --ring: #3ce0ff;
 
-  --primary: #6cc644;
-  --primary-edge: #3f8a22;
-  --primary-foreground: #ffffff;
-  --secondary: #2f3a63;
-  --secondary-edge: #1c2442;
-  --secondary-foreground: #f4f6ff;
-  --accent: #8b6cff;
-  --accent-edge: #5b3fcf;
-  --accent-foreground: #ffffff;
-  --destructive: #ff5f6d;
-  --destructive-edge: #c4303f;
-  --destructive-foreground: #ffffff;
-  --warning: #ffc93c;
-  --warning-edge: #c9921a;
-  --warning-foreground: #3a2600;
+  /* Outlines and the solid bottom edges of chunky elements. */
+  --ink: #0b0520;
+  --star: #ffe14d;
+  --pink: #ff4fd8;
 
-  /* Candy palette */
-  --candy-pink: #ff6fb5;
-  --candy-coral: #ff6b6b;
-  --candy-orange: #ff9f43;
-  --candy-yellow: #ffd23f;
-  --candy-mint: #3ddc97;
-  --candy-green: #6cc644;
-  --candy-sky: #4cc9f0;
-  --candy-blue: #5b8cff;
-  --candy-grape: #9b6cff;
+  --primary: #b8ff3c;
+  --primary-edge: #5f9b05;
+  --primary-foreground: #0b0520;
+  --secondary: #24154d;
+  --secondary-edge: #0b0520;
+  --secondary-foreground: #ffffff;
+  --accent: #3ce0ff;
+  --accent-edge: #0f8fb0;
+  --accent-foreground: #0b0520;
+  --destructive: #ff3b6b;
+  --destructive-edge: #a3123a;
+  --destructive-foreground: #0b0520;
+  --warning: #ff7a1a;
+  --warning-edge: #a84a00;
+  --warning-foreground: #0b0520;
+
+  /* Named accents (kept as candy-* for tints); all Arcade colors. */
+  --candy-pink: #ff4fd8;
+  --candy-coral: #ff3b6b;
+  --candy-orange: #ff7a1a;
+  --candy-yellow: #ffe14d;
+  --candy-mint: #46f0b4;
+  --candy-green: #b8ff3c;
+  --candy-sky: #3ce0ff;
+  --candy-blue: #7b8cff;
+  --candy-grape: #9c87f0;
 
   /* One accent per game mode, used by ModeTile, headers and badges. */
-  --mode-play: #ff6b6b;
-  --mode-daily: #ffb238;
-  --mode-computer: #4cc9f0;
-  --mode-fourplayer: #3ddc97;
-  --mode-bughouse: #ff6fb5;
-  --mode-handbrain: #9b6cff;
-  --mode-vote: #ff9f43;
-  --mode-tournament: #ffd23f;
-  --mode-games: #5b8cff;
+  --mode-play: #b8ff3c;
+  --mode-daily: #ffe14d;
+  --mode-computer: #7b8cff;
+  --mode-fourplayer: #ffe14d;
+  --mode-bughouse: #3ce0ff;
+  --mode-handbrain: #ff7a1a;
+  --mode-vote: #ff4fd8;
+  --mode-tournament: #ff3b6b;
+  --mode-games: #3ce0ff;
 
   --radius: 1rem;
 
   /* Space under the page: room for the bottom tab bar on phones, a margin on wide screens. The shell pads by it; GameFrame subtracts it. */
   --shell-bottom: calc(5rem + env(safe-area-inset-bottom));
+  /* Height of the top bar (TopBar uses it; layouts that size boards from the viewport subtract it). */
+  --shell-top: 4rem;
 }
 
 @media (min-width: 48rem) {
   :root {
     --shell-bottom: 2.5rem;
+    --shell-top: 5.25rem;
+  }
+}
+
+/* Short windows (Discord's focused view): the slim bar. */
+@media (max-height: 639px) {
+  :root {
+    --shell-top: 3.5rem;
   }
 }
 
 @theme inline {
-  --font-sans: "Nunito Variable", ui-rounded, system-ui, sans-serif;
-  --font-display: "Fredoka Variable", "Nunito Variable", ui-rounded, system-ui, sans-serif;
+  --font-sans: "Rubik Variable", system-ui, sans-serif;
+  --font-display: "Bungee", "Rubik Variable", Impact, system-ui, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -90,6 +106,9 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-ink: var(--ink);
+  --color-star: var(--star);
+  --color-pink: var(--pink);
   --color-primary: var(--primary);
   --color-primary-edge: var(--primary-edge);
   --color-primary-foreground: var(--primary-foreground);
@@ -139,6 +158,10 @@
   --animate-low-time: low-time 1s ease-in-out infinite;
   --animate-float: float 4s ease-in-out infinite;
   --animate-wiggle: wiggle 0.5s ease-in-out;
+  --animate-star-pop: star-pop 280ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  --animate-streak-bump: streak-bump 400ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  --animate-board-shake: board-shake 240ms ease-in-out;
+  --animate-title-slam: title-slam 300ms cubic-bezier(0.2, 1.2, 0.4, 1) both;
 }
 
 @keyframes low-time {
@@ -176,29 +199,146 @@
   }
 }
 
+@keyframes star-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes streak-bump {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.35) rotate(-6deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* The streak number drops in from above while the flame grows. */
+@keyframes streak-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-60%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes board-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-3px);
+  }
+  40%,
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes title-slam {
+  0% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 /*
- * Chunky 3D button: a darker bottom edge (`--press-edge`) that the face sinks into on press.
- * Set `--press-edge` per variant; `--press-depth` defaults to 4px.
+ * Chunky 3D button: a solid bottom edge (`--press-edge`) that the face sinks into on press,
+ * wrapped in the ink outline when `--press-ink` is set (the `arcade-edge` utility sets it).
+ * `--press-depth` defaults to 5px.
  */
 @utility press-3d {
-  --press-depth: 4px;
+  --press-depth: 5px;
   box-shadow:
-    0 var(--press-depth) 0 var(--press-edge, rgb(0 0 0 / 0.35)),
-    0 8px 18px -8px rgb(0 0 0 / 0.6);
+    0 var(--press-depth) 0 var(--press-edge, var(--ink)),
+    0 var(--press-depth) 0 var(--press-ink, 0) var(--ink);
   transition:
     transform 120ms ease,
     box-shadow 120ms ease,
     filter 120ms ease;
   &:hover:not(:disabled) {
     filter: brightness(1.08);
-    transform: translateY(-1px);
-    box-shadow:
-      0 calc(var(--press-depth) + 1px) 0 var(--press-edge, rgb(0 0 0 / 0.35)),
-      0 12px 22px -8px rgb(0 0 0 / 0.6);
   }
   &:active:not(:disabled) {
     transform: translateY(var(--press-depth));
-    box-shadow: 0 0 0 var(--press-edge, rgb(0 0 0 / 0.35));
+    box-shadow:
+      0 0 0 var(--press-edge, var(--ink)),
+      0 0 0 var(--press-ink, 0) var(--ink);
+  }
+}
+
+/* The 3px ink outline of chunky controls; pairs with press-3d for the ink-wrapped edge. */
+@utility arcade-edge {
+  --press-ink: 3px;
+  border: 3px solid var(--ink);
+}
+
+/* The Arcade panel: 3px ink border, 18px radius, 6px solid ink bottom edge and a faint top highlight. */
+@utility arcade-panel {
+  background-color: var(--card);
+  color: var(--card-foreground);
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  box-shadow:
+    0 6px 0 var(--ink),
+    inset 0 2px 0 rgb(255 255 255 / 0.08);
+}
+
+/* Small uppercase label type (Rubik 800, 0.04em tracking), used under 18px. */
+@utility arcade-label {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+
+/* Bungee title with the hard ink drop shadow. */
+@utility arcade-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 0.95;
+  text-shadow: 3px 3px 0 var(--ink);
+}
+
+/*
+ * Bungee is for 18px and up. Older screens still ask for `font-display` on small text;
+ * there it falls back to Rubik 800 so labels stay readable and keep their width.
+ */
+@layer utilities {
+  .font-display:is(.text-xs, .text-sm, .text-base, .text-\[10px\], .text-\[11px\], .text-\[12px\], .text-\[13px\]) {
+    font-family: var(--font-sans);
+    font-weight: 800;
   }
 }
 
@@ -219,9 +359,9 @@
     @apply bg-background font-sans text-foreground antialiased;
     min-height: 100dvh;
     overscroll-behavior: none;
-    background-image:
-      radial-gradient(60rem 30rem at 10% -10%, rgb(139 108 255 / 0.14), transparent 60%),
-      radial-gradient(50rem 30rem at 110% 0%, rgb(76 201 240 / 0.1), transparent 60%);
+    font-synthesis-weight: none;
+    background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 48px 48px;
     background-attachment: fixed;
   }
   :focus-visible {
@@ -235,6 +375,7 @@
   h2,
   h3 {
     @apply font-display;
+    font-weight: 400;
   }
   /* Reduced motion has to win over every component's own animation classes. */
   @media (prefers-reduced-motion: reduce) {
@@ -247,6 +388,14 @@
       animation-iteration-count: 1 !important;
       /* biome-ignore lint/complexity/noImportantStyles: must override utilities */
       transition-duration: 0.01ms !important;
+    }
+    /* The Arcade keyframes become a short fade instead. */
+    .animate-star-pop,
+    .animate-streak-bump,
+    .animate-board-shake,
+    .animate-title-slam {
+      /* biome-ignore lint/complexity/noImportantStyles: must override utilities */
+      animation: fade-in 150ms ease-out both !important;
     }
   }
 }

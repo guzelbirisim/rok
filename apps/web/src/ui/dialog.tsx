@@ -19,14 +19,14 @@ export function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          'data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-90 data-[state=open]:zoom-in-90 fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-3xl border bg-popover p-6 text-popover-foreground shadow-pop outline-none duration-200 data-[state=closed]:animate-out data-[state=open]:animate-in',
+          'data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-90 data-[state=open]:zoom-in-90 fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto arcade-panel bg-popover p-6 text-popover-foreground outline-none duration-200 data-[state=closed]:animate-out data-[state=open]:animate-in',
           className,
         )}
         {...props}
       >
         {children}
         {showClose && (
-          <DialogPrimitive.Close className="absolute top-4 right-4 grid size-8 place-items-center rounded-full bg-surface-2 text-muted-foreground transition hover:bg-surface-3 hover:text-foreground focus-visible:ring-4 focus-visible:ring-ring/60">
+          <DialogPrimitive.Close className="absolute top-4 right-4 grid size-8 place-items-center rounded-[10px] border-3 border-ink bg-muted text-muted-foreground transition hover:bg-surface-3 hover:text-foreground focus-visible:ring-4 focus-visible:ring-ring/60">
             <XIcon className="size-4" />
             <span className="sr-only">Close</span>
           </DialogPrimitive.Close>
@@ -45,7 +45,7 @@ export function DialogFooter({ className, ...props }: ComponentProps<'div'>) {
 }
 
 export function DialogTitle({ className, ...props }: ComponentProps<typeof DialogPrimitive.Title>) {
-  return <DialogPrimitive.Title className={cn('font-display text-2xl font-semibold', className)} {...props} />;
+  return <DialogPrimitive.Title className={cn('font-display text-2xl', className)} {...props} />;
 }
 
 export function DialogDescription({ className, ...props }: ComponentProps<typeof DialogPrimitive.Description>) {

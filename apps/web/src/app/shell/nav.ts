@@ -1,23 +1,23 @@
-import { CalendarDays, History, House, type LucideIcon, Smile, Swords } from 'lucide-react';
-import type { Tint } from '@/ui/kit/tints';
+import { CircleUserRound, type LucideIcon, Swords, Target } from 'lucide-react';
 
 export interface NavItem {
   href: string;
   label: string;
   icon: LucideIcon;
-  tint: Tint;
+  /** Other sections that light this item up ('You' covers games, settings and profiles). */
+  also?: readonly string[];
 }
 
-/** Main destinations, shared by the bottom tab bar and the side rail. */
+/** Main destinations, shared by the top bar and the bottom tab bar. */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { href: '/', label: 'Home', icon: House, tint: 'green' },
-  { href: '/play', label: 'Play', icon: Swords, tint: 'play' },
-  { href: '/daily', label: 'Daily', icon: CalendarDays, tint: 'daily' },
-  { href: '/games', label: 'Games', icon: History, tint: 'games' },
-  { href: '/profile', label: 'Me', icon: Smile, tint: 'grape' },
+  { href: '/daily', label: 'Quest', icon: Target },
+  { href: '/play', label: 'Play', icon: Swords, also: ['/computer', '/tournaments', '/s'] },
+  { href: '/profile', label: 'You', icon: CircleUserRound, also: ['/games', '/settings', '/u'] },
 ];
 
-/** Whether `pathname` is inside the section `href` ('/' only matches itself). */
-export function isNavActive(href: string, pathname: string): boolean {
-  return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
+const inSection = (section: string, pathname: string) => pathname === section || pathname.startsWith(`${section}/`);
+
+/** Whether `pathname` belongs to the menu item. */
+export function isNavActive(item: NavItem, pathname: string): boolean {
+  return inSection(item.href, pathname) || (item.also?.some((s) => inSection(s, pathname)) ?? false);
 }

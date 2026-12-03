@@ -17,7 +17,7 @@ export function EmptyState({ illustration = 'sleeping', title, description, acti
   return (
     <div className={cn('flex flex-col items-center gap-3 px-4 py-8 text-center', className)}>
       <Illustration name={illustration} float className="size-24" />
-      <h2 className="font-display text-2xl font-semibold">{title}</h2>
+      <h2 className="arcade-title text-2xl">{title}</h2>
       {description && <p className="max-w-sm text-muted-foreground">{description}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>

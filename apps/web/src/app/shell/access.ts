@@ -1,8 +1,11 @@
+/** Where `/` sends you: today's quest. */
+export const HOME_PATH = '/daily';
+
 export interface MatchAccess {
   status: string;
   /** Set by the router on the route that renders the not-found page for an unknown URL. */
   _notFound?: boolean;
-  staticData: { public?: boolean; compact?: boolean };
+  staticData: { public?: boolean; compact?: boolean; game?: boolean };
 }
 
 export interface RouteAccess {
@@ -10,6 +13,8 @@ export interface RouteAccess {
   isPublic: boolean;
   /** Renders its own picture-in-picture view. */
   ownsCompact: boolean;
+  /** A game screen: phones hide the bottom tab bar there. */
+  isGame: boolean;
 }
 
 /**
@@ -17,7 +22,7 @@ export interface RouteAccess {
  * never by its layouts. A not-found page has nothing to protect and no compact view of its own.
  */
 export function routeAccess(matches: readonly MatchAccess[]): RouteAccess {
-  if (matches.some((m) => m.status === 'notFound' || m._notFound)) return { isPublic: true, ownsCompact: false };
-  const destination = matches.at(-1);
-  return { isPublic: destination?.staticData.public === true, ownsCompact: destination?.staticData.compact === true };
+  if (matches.some((m) => m.status === 'notFound' || m._notFound)) return { isPublic: true, ownsCompact: false, isGame: false };
+  const data = matches.at(-1)?.staticData;
+  return { isPublic: data?.public === true, ownsCompact: data?.compact === true, isGame: data?.game === true };
 }

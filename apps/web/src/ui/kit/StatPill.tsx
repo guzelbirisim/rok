@@ -20,14 +20,14 @@ export function StatPill({ value, label, illustration, icon, tint = 'yellow', cl
     <span
       style={tintStyle(tint)}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_oklab,var(--tint)_18%,var(--card))] py-1 pr-3 pl-1.5 ring-1 ring-[color-mix(in_oklab,var(--tint)_40%,transparent)] [&_svg]:size-5 [&_svg]:text-(--tint)',
+        'inline-flex items-center gap-1.5 rounded-[12px] border-3 border-ink bg-card py-1 pr-3 pl-1.5 shadow-[0_3px_0_var(--ink)] [&_svg]:size-5 [&_svg]:text-(--tint)',
         !illustration && !icon && 'pl-3',
         className,
       )}
     >
       {illustration ? <Illustration name={illustration} className="size-6" /> : icon}
-      <span className="font-display text-lg leading-none font-semibold tabular-nums">{value}</span>
-      {label && <span className="text-sm font-semibold text-muted-foreground">{label}</span>}
+      <span className="font-display text-lg leading-none text-(--tint) tabular-nums">{value}</span>
+      {label && <span className="arcade-label text-xs text-muted-foreground">{label}</span>}
     </span>
   );
 }

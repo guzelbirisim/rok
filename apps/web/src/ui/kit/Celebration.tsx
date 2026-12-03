@@ -34,7 +34,7 @@ export function Celebration({ show, title, subtitle, illustration = 'trophy', ac
         <motion.div
           role="dialog"
           aria-label={title}
-          className="fixed inset-0 z-40 grid place-items-center bg-black/55 p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-40 grid place-items-center bg-ink/70 p-4 backdrop-blur-[2px]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -43,7 +43,7 @@ export function Celebration({ show, title, subtitle, illustration = 'trophy', ac
           }}
         >
           <motion.div
-            className="flex w-full max-w-sm flex-col items-center gap-2 rounded-3xl border bg-popover p-6 text-center shadow-pop"
+            className="flex w-full max-w-sm flex-col items-center gap-2 arcade-panel bg-popover p-6 text-center"
             initial={reduced ? { opacity: 0 } : { scale: 0.6, y: 40, opacity: 0 }}
             animate={reduced ? { opacity: 1 } : { scale: 1, y: 0, opacity: 1 }}
             exit={{ opacity: 0, scale: reduced ? 1 : 0.9 }}
@@ -56,7 +56,9 @@ export function Celebration({ show, title, subtitle, illustration = 'trophy', ac
             >
               <Illustration name={illustration} className="size-28" />
             </motion.div>
-            <h2 className="font-display text-3xl font-semibold">{title}</h2>
+            <h2 className="arcade-title animate-title-slam text-4xl text-primary [text-shadow:3px_3px_0_var(--ink),6px_6px_0_var(--pink)]">
+              {title}
+            </h2>
             {subtitle && <p className="text-muted-foreground">{subtitle}</p>}
             {actions && <div className="mt-3 flex w-full flex-col gap-2">{actions}</div>}
           </motion.div>

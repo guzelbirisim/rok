@@ -35,5 +35,7 @@ declare module '@tanstack/react-router' {
     public?: boolean;
     /** Renders its own picture-in-picture layout; otherwise the shell shows a compact summary there. */
     compact?: boolean;
+    /** A game screen: phones hide the bottom tab bar there. */
+    game?: boolean;
   }
 }

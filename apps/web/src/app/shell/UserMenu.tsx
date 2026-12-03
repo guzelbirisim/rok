@@ -18,7 +18,7 @@ export function UserMenu({ user, onSignOut }: { user: PublicUser; onSignOut: () 
     <DropdownMenu>
       <DropdownMenuTrigger
         title="Your menu: settings and sign out"
-        className="rounded-full outline-none transition-transform hover:scale-105 focus-visible:ring-4 focus-visible:ring-ring/60 active:scale-95"
+        className="rounded-[12px] outline-none max-md:[&_[data-slot=avatar]]:size-8 [@media(max-height:639px)]:[&_[data-slot=avatar]]:size-8 transition-transform hover:scale-105 focus-visible:ring-4 focus-visible:ring-ring/60 active:scale-95"
       >
         <UserAvatar user={user} size="md" />
         <span className="sr-only">Your menu</span>

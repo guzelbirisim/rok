@@ -38,6 +38,8 @@ const STRIP_PX = 148;
 const CONTROLS_PX = 40;
 /** The first-time drop tip under the board on phones (two lines of text), gap included. */
 const DROP_TIP_PX = 68;
+/** Wide layout, partner column: its label, two small seat rows, the chat row and the gaps between them. */
+const SIDE_CHROME_PX = 206;
 
 const PROMOTED: CSSProperties = { boxShadow: 'inset 0 0 0 3px rgb(255 210 63 / 0.75)' };
 
@@ -206,7 +208,12 @@ export function BughouseGame({ session, game, send, Seat, reserve }: GameViewPro
   // Phones shrink the board while the drop tip shows, instead of pushing the chat row under the tab bar.
   const dropTipVisible = useTipVisible('bughouse-drops');
   const dropTipOpen = showDropTip && dropTipVisible;
-  const boardReserve = reserve + 2 * ROW_PX + (wide ? 0 : STRIP_PX + (playing ? CONTROLS_PX : 0) + (dropTipOpen ? DROP_TIP_PX : 0));
+  // The drop tip sits above both boards, so it shrinks them while it shows.
+  const tipPx = dropTipOpen ? DROP_TIP_PX : 0;
+  const boardReserve = reserve + 2 * ROW_PX + tipPx + (wide ? 0 : STRIP_PX + (playing ? CONTROLS_PX : 0));
+
+  // Wide: the partner board takes the height its column's rows leave over (at most the column's width).
+  const miniWidth = `clamp(6rem, calc(100dvh - ${reserve + SIDE_CHROME_PX + tipPx}px), 100%)`;
 
   const controls = playing && (
     <div className="flex items-center justify-center gap-1">
@@ -232,7 +239,7 @@ export function BughouseGame({ session, game, send, Seat, reserve }: GameViewPro
   const small = game.boards[smallId];
   const smallOrientation = orientationOf(smallId);
   const miniBoard = (
-    <div className={cn('relative', wide ? 'w-full' : 'w-[136px] shrink-0')}>
+    <div className={cn('relative', wide ? 'mx-auto' : 'w-[136px] shrink-0')} style={wide ? { width: miniWidth } : undefined}>
       <Board8
         fen={small.fen}
         orientation={smallOrientation}
@@ -293,61 +300,69 @@ export function BughouseGame({ session, game, send, Seat, reserve }: GameViewPro
   );
 
   return (
-    <div className={cn('flex w-full', wide ? 'flex-row items-start justify-center gap-4' : 'flex-col gap-2')}>
-      <div className="min-w-0 flex-1">
-        {/* Wide: the seat rows line up with the board. Narrow: they take the full width so names fit. */}
-        <div
-          style={{ '--board-reserve': `${boardReserve}px` } as CSSProperties}
-          className={cn('flex flex-col gap-2', wide ? 'board-fit mx-auto' : 'w-full')}
-        >
-          <SeatRow board={big} color={other(bigOrientation)} Seat={Seat} pocket={bigPockets[other(bigOrientation)]} />
-          <div className={cn('relative aspect-square', wide ? 'w-full' : 'board-fit mx-auto')}>
-            <Board8
-              fen={bigShown?.fen ?? big.fen}
-              orientation={bigOrientation}
-              movable={bigId === myId && !bigShown && !control.selected && game.legalMoves.length > 0 ? myColor : null}
-              onMove={playMove}
-              premove={bigId === myId ? premove : undefined}
-              lastMove={bigShown?.lastMove ?? highlight(big.lastMove)}
-              squareStyles={promotedStyles(big)}
-              reserve={boardReserve}
+    <div className="flex w-full flex-col gap-2">
+      {showDropTip && <TipBanner id="bughouse-drops">New piece! Tap it in your pocket, then an empty square to drop it.</TipBanner>}
+      <div className={cn('flex w-full', wide ? 'flex-row items-start justify-center gap-4' : 'flex-col gap-2')}>
+        <div className="min-w-0 flex-1">
+          {/* Wide: the seat rows line up with the board. Narrow: they take the full width so names fit. */}
+          <div
+            style={{ '--board-reserve': `${boardReserve}px` } as CSSProperties}
+            className={cn('flex flex-col gap-2', wide ? 'board-fit mx-auto' : 'w-full')}
+          >
+            <SeatRow board={big} color={other(bigOrientation)} Seat={Seat} pocket={bigPockets[other(bigOrientation)]} />
+            <div className={cn('relative aspect-square', wide ? 'w-full' : 'board-fit mx-auto')}>
+              <Board8
+                fen={bigShown?.fen ?? big.fen}
+                orientation={bigOrientation}
+                movable={bigId === myId && !bigShown && !control.selected && game.legalMoves.length > 0 ? myColor : null}
+                onMove={playMove}
+                premove={bigId === myId ? premove : undefined}
+                lastMove={bigShown?.lastMove ?? highlight(big.lastMove)}
+                squareStyles={promotedStyles(big)}
+                reserve={boardReserve}
+                overlay={
+                  bigId === myId && (
+                    <DropLayer
+                      control={control}
+                      squares={control.selected ? game.legalDrops[control.selected] : []}
+                      orientation={myColor}
+                    />
+                  )
+                }
+              />
+              {big.waiting && <WaitingPill />}
+            </div>
+            <SeatRow
+              board={big}
+              color={bigOrientation}
+              Seat={Seat}
+              pocket={bigPockets[bigOrientation]}
+              control={bigId === myId && playing ? control : null}
+              droppable={dropsLegal ? game.legalDrops : undefined}
+              hint={
+                bigId === myId &&
+                playing && (
+                  <InfoHint title="Your pocket" label="What's the pocket?">
+                    Pieces your partner captured for you. On your turn, tap one and then an empty square to drop it instead of moving. Pawns
+                    can't go on the first or last row.
+                  </InfoHint>
+                )
+              }
             />
-            {bigId === myId && (
-              <DropLayer control={control} squares={control.selected ? game.legalDrops[control.selected] : []} orientation={myColor} />
-            )}
-            {big.waiting && <WaitingPill />}
           </div>
-          <SeatRow
-            board={big}
-            color={bigOrientation}
-            Seat={Seat}
-            pocket={bigPockets[bigOrientation]}
-            control={bigId === myId && playing ? control : null}
-            droppable={dropsLegal ? game.legalDrops : undefined}
-            hint={
-              bigId === myId &&
-              playing && (
-                <InfoHint title="Your pocket" label="What's the pocket?">
-                  Pieces your partner captured for you. On your turn, tap one and then an empty square to drop it instead of moving. Pawns
-                  can't go on the first or last row.
-                </InfoHint>
-              )
-            }
-          />
         </div>
+        <div className={cn('flex flex-col gap-2', wide ? 'w-80 shrink-0' : 'w-full')}>
+          {wide && (
+            <span className="font-display text-sm font-semibold text-muted-foreground">
+              {smallId === myId ? 'Your board' : 'Partner board'}
+            </span>
+          )}
+          {smallPanel}
+          {bubble}
+          {controls}
+        </div>
+        <DragGhost drag={control.drag} color={myColor} />
       </div>
-      <div className={cn('flex flex-col gap-2', wide ? 'w-80 shrink-0' : 'w-full')}>
-        {showDropTip && <TipBanner id="bughouse-drops">New piece! Tap it in your pocket, then an empty square to drop it.</TipBanner>}
-        {wide && (
-          <span className="font-display text-sm font-semibold text-muted-foreground">
-            {smallId === myId ? 'Your board' : 'Partner board'}
-          </span>
-        )}
-        {smallPanel}
-        {bubble}
-        {controls}
-      </div>
-      <DragGhost drag={control.drag} color={myColor} />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import type { FourArmy, FourPiece, FourPieceType } from '@rok/shared';
 import { motion } from 'motion/react';
 import { type CSSProperties, type ReactNode, useMemo, useState } from 'react';
 import { defaultPieces } from 'react-chessboard';
+import { useElementSize } from '@/lib/useElementSize';
 import { cn } from '@/lib/utils';
 import { useSettings } from '@/stores/settings';
 import {
@@ -17,7 +18,8 @@ import {
   sidesFor,
 } from './fourPlayerGeometry';
 import { PromotionDialog, type PromotionPiece } from './PromotionDialog';
-import { BOARD_THEMES } from './themes';
+import { MIN_CHESSNUT_SQUARE } from './pieces';
+import { BOARD_INK, BOARD_THEMES } from './themes';
 
 export interface FourPlayerBoardProps {
   pieces: readonly FourPiece[];
@@ -50,9 +52,30 @@ const CORNER_CLASS: Record<Corner, string> = {
 };
 const PIECE_NAMES: Record<FourPieceType, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 
-/** One piece drawn with react-chessboard's (MIT) piece art, filled with its army color or grey. */
-export function FourPieceArt({ army, type, live = true }: { army: FourArmy; type: FourPieceType; live?: boolean }) {
-  return defaultPieces[`w${type.toUpperCase()}`]?.({ fill: live ? ARMY_COLORS[army] : DEAD_COLOR, svgStyle: { display: 'block' } });
+// The white Chessnut pieces as text, so each army can be filled with its own color.
+const CHESSNUT_WHITE = import.meta.glob<string>('../assets/pieces/chessnut/w*.svg', { eager: true, query: '?raw', import: 'default' });
+const chessnutArt = new Map<string, string>();
+function chessnutDataUrl(type: FourPieceType, fill: string): string {
+  const key = `${type}${fill}`;
+  let url = chessnutArt.get(key);
+  if (!url) {
+    const svg = CHESSNUT_WHITE[`../assets/pieces/chessnut/w${type.toUpperCase()}.svg`] ?? '';
+    url = `data:image/svg+xml,${encodeURIComponent(svg.replaceAll('fill="#fff"', `fill="${fill}"`))}`;
+    chessnutArt.set(key, url);
+  }
+  return url;
+}
+
+/**
+ * One piece filled with its army color, or grey once the army is out. Uses the Chessnut set when it is picked in
+ * Settings, unless `px` (the drawn size) is under 30px: then react-chessboard's classic (MIT) art, which reads better small.
+ */
+export function FourPieceArt({ army, type, live = true, px }: { army: FourArmy; type: FourPieceType; live?: boolean; px?: number }) {
+  const set = useSettings((s) => s.pieceSet);
+  const fill = live ? ARMY_COLORS[army] : DEAD_COLOR;
+  if (set === 'chessnut' && !(px !== undefined && px > 0 && px < MIN_CHESSNUT_SQUARE))
+    return <img src={chessnutDataUrl(type, fill)} alt="" draggable={false} className="block size-full" />;
+  return defaultPieces[`w${type.toUpperCase()}`]?.({ fill, svgStyle: { display: 'block' } });
 }
 
 const PROMOTION_ORDER: readonly PromotionPiece[] = ['q', 'r', 'b', 'n'];
@@ -81,6 +104,8 @@ export function FourPlayerBoard({
 }: FourPlayerBoardProps) {
   const theme = BOARD_THEMES[useSettings((s) => s.boardTheme)];
   const animate = useSettings((s) => s.pieceAnimation);
+  const [gridRef, grid] = useElementSize<HTMLDivElement>();
+  const squarePx = grid.width / 14;
   const [selected, setSelected] = useState<string | null>(null);
   const [promotion, setPromotion] = useState<PendingPromotion | null>(null);
 
@@ -123,23 +148,32 @@ export function FourPlayerBoard({
 
   return (
     <div
-      style={reserve === undefined ? undefined : ({ '--board-reserve': `${reserve}px` } as CSSProperties)}
+      style={
+        {
+          ...(reserve === undefined ? {} : { '--board-reserve': `${reserve}px` }),
+          background: theme.frame,
+          boxShadow: `inset 0 0 0 3px ${BOARD_INK}, 0 6px 0 ${theme.frameEdge}, 0 18px 40px -16px rgb(0 0 0 / 0.7)`,
+        } as CSSProperties
+      }
       // Where the promotion dialog returns focus when nothing else had it.
       tabIndex={-1}
-      className={cn(
-        'board-fit relative mx-auto aspect-square touch-none select-none rounded-2xl bg-[color-mix(in_oklab,var(--card)_70%,black)] p-1.5 shadow-[0_6px_0_rgb(0_0_0/0.35),0_18px_40px_-16px_rgb(0_0_0/0.7)] outline-none',
-        className,
-      )}
+      className={cn('board-fit relative mx-auto aspect-square touch-none select-none rounded-2xl p-1.5 outline-none', className)}
     >
-      <div className="grid size-full grid-cols-14 grid-rows-14">
+      <div ref={gridRef} className="grid size-full grid-cols-14 grid-rows-14">
         {cells.map(({ square, cell }) => {
           const piece = bySquare.get(square);
           const isLast = square === lastMove?.from || square === lastMove?.to;
           const style: CSSProperties = {
             gridRow: cell.row + 1,
             gridColumn: cell.col + 1,
-            backgroundColor: square === selected ? theme.selected : isDark(square) ? theme.dark : theme.light,
-            ...(isLast && square !== selected ? { boxShadow: `inset 0 0 0 999px ${theme.lastMove}` } : {}),
+            backgroundColor: isDark(square) ? theme.dark : theme.light,
+            // Selection and last move are overlays on the square color, over the tile's bottom shade.
+            boxShadow: [
+              square === selected ? `inset 0 0 0 999px ${theme.selected}` : isLast ? `inset 0 0 0 999px ${theme.lastMove}` : null,
+              `inset 0 -2px 0 ${isDark(square) ? theme.darkShade : theme.lightShade}`,
+            ]
+              .filter(Boolean)
+              .join(', '),
           };
           const target = targets.has(square);
           const slide = animate && piece && square === lastMove?.to && lastFrom && lastTo;
@@ -166,15 +200,16 @@ export function FourPlayerBoard({
                   transition={{ duration: 0.2, ease: 'easeOut' }}
                   style={{ zIndex: slide ? 2 : 1 }}
                 >
-                  <FourPieceArt army={piece.army} type={piece.type} live={piece.live} />
+                  <FourPieceArt army={piece.army} type={piece.type} live={piece.live} px={squarePx} />
                 </motion.div>
               )}
               {target && (
                 <span
                   className={cn(
                     'pointer-events-none absolute inset-0 z-10 m-auto rounded-full',
-                    piece ? 'size-full ring-[3px] ring-black/30 ring-inset' : 'size-[30%] bg-black/30',
+                    piece ? 'size-full ring-[3px] ring-inset' : 'size-[30%]',
                   )}
+                  style={piece ? ({ '--tw-ring-color': theme.moveDot } as CSSProperties) : { backgroundColor: theme.moveDot }}
                 />
               )}
             </button>

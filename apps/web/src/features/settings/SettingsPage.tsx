@@ -3,11 +3,12 @@ import { type ReactNode, useId } from 'react';
 import { toast } from 'sonner';
 import type { IllustrationName } from '@/assets/illustrations';
 import { Board8 } from '@/boards/Board8';
+import { PIECE_SETS_ART } from '@/boards/pieces';
 import { BOARD_THEME_IDS, BOARD_THEMES, type BoardThemeId } from '@/boards/themes';
 import { isDiscord } from '@/lib/discord';
 import { playSound } from '@/lib/sound';
 import { useSession } from '@/stores/session';
-import { useSettings } from '@/stores/settings';
+import { PIECE_SETS, type PieceSet, useSettings } from '@/stores/settings';
 import { Button } from '@/ui/button';
 import { Card } from '@/ui/card';
 import { Illustration } from '@/ui/kit/Illustration';
@@ -97,7 +98,7 @@ function SwitchRow({
     <div className="flex items-center gap-4 rounded-2xl p-3 transition-colors hover:bg-white/4">
       <Illustration name={illustration} className="size-11" />
       <label htmlFor={id} className="flex min-w-0 flex-1 cursor-pointer flex-col">
-        <span className="font-display text-lg font-semibold">{title}</span>
+        <span className="arcade-label text-sm">{title}</span>
         <span className="text-sm text-muted-foreground">{hint}</span>
       </label>
       {info}
@@ -186,44 +187,72 @@ function TipsSetting() {
   );
 }
 
+// Picked tiles keep their panel color and get a lime ring, like the canvas settings screen.
+const LOOK_ITEM =
+  'h-auto flex-col gap-2 p-2 data-[state=on]:border-primary data-[state=on]:bg-secondary data-[state=on]:text-secondary-foreground data-[state=on]:[--press-edge:var(--secondary-edge)]';
+
 function BoardThemeSetting() {
   const boardTheme = useSettings((s) => s.boardTheme);
+  const pieceSet = useSettings((s) => s.pieceSet);
   const set = useSettings((s) => s.set);
   return (
-    <Card>
-      <div className="flex items-center gap-3">
-        <Illustration name="palette" className="size-11" />
-        <h2 className="font-display text-lg font-semibold">Board colors</h2>
-      </div>
-      <ToggleGroup
-        type="single"
-        value={boardTheme}
-        // Radix sends '' when the active item is clicked again; keep the current theme then.
-        onValueChange={(value) => {
-          if (value) set({ boardTheme: value as BoardThemeId });
-        }}
-        className="grid grid-cols-2 sm:grid-cols-4"
-        aria-label="Board colors"
-      >
-        {BOARD_THEME_IDS.map((id) => (
-          <ToggleGroupItem key={id} value={id} className="flex-col gap-1.5 py-3">
-            <ThemeSwatch id={id} />
-            {BOARD_THEMES[id].label}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
-    </Card>
+    <>
+      <Card>
+        <h2 className="arcade-label text-accent text-sm">Board</h2>
+        <ToggleGroup
+          type="single"
+          value={boardTheme}
+          // Radix sends '' when the active item is clicked again; keep the current choice then.
+          onValueChange={(value) => {
+            if (value) set({ boardTheme: value as BoardThemeId });
+          }}
+          className="grid grid-cols-3 sm:flex"
+          aria-label="Board colors"
+        >
+          {BOARD_THEME_IDS.map((id) => (
+            <ToggleGroupItem key={id} value={id} className={LOOK_ITEM} title={BOARD_THEMES[id].blurb}>
+              <ThemeSwatch id={id} />
+              <span className="text-xs">{BOARD_THEMES[id].label}</span>
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      </Card>
+      <Card>
+        <h2 className="arcade-label text-accent text-sm">Pieces</h2>
+        <ToggleGroup
+          type="single"
+          value={pieceSet}
+          onValueChange={(value) => {
+            if (value) set({ pieceSet: value as PieceSet });
+          }}
+          className="grid grid-cols-2 sm:flex"
+          aria-label="Pieces"
+        >
+          {PIECE_SETS.map((id) => (
+            <ToggleGroupItem key={id} value={id} className={LOOK_ITEM}>
+              <span aria-hidden className="flex h-11 items-center gap-0.5 rounded-lg bg-[#f1ecff] px-1.5 [&>*]:size-9 [&_svg]:size-9">
+                {PIECE_SETS_ART[id].wN?.()}
+                {PIECE_SETS_ART[id].bQ?.()}
+              </span>
+              <span className="text-xs">{PIECE_SET_LABELS[id]}</span>
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      </Card>
+    </>
   );
 }
+
+const PIECE_SET_LABELS: Record<PieceSet, string> = { chessnut: 'Chessnut', classic: 'Classic' };
 
 function ThemeSwatch({ id }: { id: BoardThemeId }) {
   const { light, dark } = BOARD_THEMES[id];
   return (
-    <span aria-hidden className="grid size-10 grid-cols-2 overflow-hidden rounded-lg ring-2 ring-black/20">
-      <span style={{ background: light }} />
-      <span style={{ background: dark }} />
-      <span style={{ background: dark }} />
-      <span style={{ background: light }} />
-    </span>
+    <span
+      aria-hidden
+      className="block size-[4.5rem] rounded-lg border-2 border-ink"
+      // A 4x4 checkerboard: each 50% tile holds 2x2 squares.
+      style={{ background: `repeating-conic-gradient(${dark} 0 25%, ${light} 0 50%) 0 0 / 50% 50%` }}
+    />
   );
 }

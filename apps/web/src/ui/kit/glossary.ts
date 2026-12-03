@@ -47,6 +47,10 @@ export const GLOSSARY = {
   },
   table: { title: 'Table', text: 'A game waiting for players. Sit in a free seat, then the host starts it when enough people are ready.' },
   spectate: { title: 'Watch', text: 'Follow a game live without playing in it.' },
+  quest: {
+    title: 'Daily quest',
+    text: 'One new winning position each day, the same for everyone. Win it in as few moves as you can.',
+  },
   pocket: { title: 'Pocket', text: 'Pieces your teammate captured, waiting for you to drop them onto your board.' },
   drop: { title: 'Drop', text: 'Instead of moving, place a piece from your pocket on any empty square.' },
 } as const satisfies Record<string, { title: string; text: string }>;

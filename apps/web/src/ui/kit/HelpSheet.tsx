@@ -76,24 +76,24 @@ function HelpBody({
       <div className="flex items-center gap-3">
         {illustration && <Illustration name={illustration} className="size-14" />}
         <div className="flex min-w-0 flex-col gap-0.5 text-left">
-          <Title className="font-display text-2xl font-semibold">{title}</Title>
+          <Title className="arcade-title text-2xl">{title}</Title>
           <Description className={cn('text-muted-foreground', !intro && 'sr-only')}>{intro ?? `How ${title} works`}</Description>
         </div>
       </div>
       <ol className="flex flex-col gap-3">
         {steps.map((step, i) => (
-          <li key={step.title} className="flex gap-3 rounded-2xl bg-surface-2/60 p-3">
+          <li key={step.title} className="flex gap-3 rounded-[14px] border-3 border-ink bg-muted p-3">
             <span className="relative grid size-12 shrink-0 place-items-center">
               {step.icon ?? (step.illustration ? <Illustration name={step.illustration} className="size-11" /> : null)}
-              <span className="absolute -top-1.5 -left-1.5 grid size-5 place-items-center rounded-full bg-accent font-display text-xs font-bold text-accent-foreground">
+              <span className="absolute -top-1.5 -left-1.5 grid size-6 place-items-center rounded-md border-2 border-ink bg-accent text-xs font-black text-accent-foreground">
                 {i + 1}
               </span>
             </span>
             <div className="flex min-w-0 flex-col gap-1">
-              <p className="font-display text-lg leading-tight font-semibold">{step.title}</p>
+              <p className="text-lg leading-tight font-extrabold">{step.title}</p>
               <p className="text-sm leading-snug text-muted-foreground">{step.text}</p>
               {step.terms && step.terms.length > 0 && (
-                <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm font-semibold text-candy-sky">
+                <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm font-semibold text-accent">
                   {step.terms.map((term) => (
                     <Term key={term} id={term} />
                   ))}
@@ -104,8 +104,8 @@ function HelpBody({
         ))}
       </ol>
       {tips && tips.length > 0 && (
-        <div className="flex flex-col gap-2 rounded-2xl bg-candy-yellow/10 p-3 ring-1 ring-candy-yellow/30">
-          <p className="flex items-center gap-1.5 font-display font-semibold text-candy-yellow">
+        <div className="flex flex-col gap-2 rounded-[14px] border-3 border-ink bg-star/10 p-3">
+          <p className="arcade-label flex items-center gap-1.5 text-sm text-star">
             <Lightbulb className="size-4" aria-hidden /> Tips
           </p>
           <ul className="flex list-disc flex-col gap-1 pl-5 text-sm leading-snug">
@@ -149,7 +149,7 @@ export function HowToPlayButton({ firstTimeKey, label = 'How to play', size = 's
   if (compact) return null;
   return (
     <>
-      <Button variant="secondary" size={size} className={cn('rounded-full', className)} onClick={() => setOpen(true)}>
+      <Button variant="secondary" size={size} className={className} onClick={() => setOpen(true)}>
         <CircleHelp /> {label}
       </Button>
       <HelpSheet open={open} onOpenChange={setOpen} {...content} />
@@ -184,7 +184,7 @@ export function TipBanner({ id, illustration = 'sparkles', className, children }
     <div
       role="note"
       className={cn(
-        'fade-in-0 slide-in-from-top-2 flex animate-in items-center gap-3 rounded-2xl bg-accent/15 py-2 pr-2 pl-3 ring-1 ring-accent/40',
+        'fade-in-0 slide-in-from-top-2 flex animate-in items-center gap-3 rounded-[14px] border-3 border-ink bg-[color-mix(in_oklab,var(--accent)_14%,var(--card))] py-2 pr-2 pl-3 shadow-[0_4px_0_var(--ink)]',
         className,
       )}
     >

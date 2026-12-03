@@ -27,7 +27,7 @@ export function AvatarStack({ users, max = 5, size = 'sm', className }: AvatarSt
       {hidden > 0 && (
         <span
           className={cn(
-            'grid place-items-center rounded-full bg-surface-3 font-display font-semibold ring-2 ring-background',
+            'grid place-items-center rounded-[12px] border-3 border-ink bg-surface-3 font-extrabold',
             OVERLAP[size],
             MORE[size],
           )}

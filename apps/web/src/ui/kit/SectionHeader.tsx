@@ -15,7 +15,7 @@ export function SectionHeader({ title, illustration, action, className }: Sectio
   return (
     <div className={cn('flex items-center gap-2', className)}>
       {illustration && <Illustration name={illustration} className="size-7" />}
-      <h2 className="font-display text-xl font-semibold tracking-wide">{title}</h2>
+      <h2 className="arcade-title text-xl">{title}</h2>
       {action && <div className="ml-auto">{action}</div>}
     </div>
   );

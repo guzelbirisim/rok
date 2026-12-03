@@ -27,7 +27,7 @@ export function hintText(hint: BughouseHint): string {
 
 /** The chip's art: the wanted piece in the sender's color, or an icon. */
 export function HintArt({ hint, color }: { hint: BughouseHint; color: Side }) {
-  if (isNeed(hint)) return <PieceArt role={NEEDS[hint]} color={color} className="size-6" />;
+  if (isNeed(hint)) return <PieceArt role={NEEDS[hint]} color={color} px={24} className="size-6" />;
   return <span className="[&_svg]:size-4">{OTHERS[hint].icon}</span>;
 }
 
