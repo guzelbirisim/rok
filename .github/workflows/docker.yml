@@ -1,0 +1,115 @@
+name: Docker
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Builds the image and smoke-tests it the way the cluster runs it: read-only root filesystem,
+# no capabilities, a writable /data volume. Nothing is pushed and no secrets are used.
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      IMAGE: rok:ci
+      BASE: http://localhost:3001
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: ${{ env.IMAGE }}
+          build-args: VITE_DISCORD_CLIENT_ID=000000000000000000
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Image size
+        run: |
+          bytes=$(docker image inspect "$IMAGE" --format '{{.Size}}')
+          echo "Image size: $((bytes / 1024 / 1024)) MiB ($bytes bytes)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Start container
+        run: |
+          secret=$(openssl rand -base64 48)
+          echo "::add-mask::$secret"
+          docker volume create rok-data
+          docker run -d --name rok -p 3001:3001 \
+            --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
+            -v rok-data:/data \
+            -e DISCORD_CLIENT_ID=000000000000000000 \
+            -e DISCORD_CLIENT_SECRET=placeholder \
+            -e DISCORD_BOT_TOKEN=placeholder \
+            -e SESSION_SECRET="$secret" \
+            -e PUBLIC_URL=http://localhost:3001 \
+            "$IMAGE"
+
+      - name: Wait for /api/health
+        run: |
+          for _ in $(seq 60); do
+            if curl -fsS "$BASE/api/health"; then echo; exit 0; fi
+            sleep 1
+          done
+          echo "::error::/api/health did not answer within 60s"
+          exit 1
+
+      - name: Website serves the SPA
+        run: |
+          for path in / /daily; do
+            curl -fsS "$BASE$path" | grep -q '<title>Rok</title>' || { echo "::error::$path is not the SPA"; exit 1; }
+            echo "$path serves the SPA"
+          done
+
+      - name: WebSocket upgrade on /api/trpc
+        run: |
+          # curl keeps the upgraded socket open until --max-time, so its exit code is ignored.
+          headers=$(curl -si --http1.1 --max-time 3 \
+            -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' \
+            -H "Sec-WebSocket-Key: $(openssl rand -base64 16)" \
+            "$BASE/api/trpc" || true)
+          echo "$headers" | head -1
+          echo "$headers" | head -1 | grep -q ' 101 ' || { echo "::error::no 101 Switching Protocols"; exit 1; }
+
+      - name: Runs as non-root
+        run: |
+          uid=$(docker exec rok id -u)
+          echo "uid=$uid"
+          [ "$uid" != 0 ] || { echo "::error::container runs as root"; exit 1; }
+
+      - name: Migrations created the database
+        run: |
+          docker exec rok test -f /data/chessdc.db
+          docker exec rok node -e "const D = require('better-sqlite3'); const n = new D('/data/chessdc.db').prepare('select count(*) n from __drizzle_migrations').get().n; if (!n) process.exit(1); console.log('/data/chessdc.db has', n, 'migration(s) applied')"
+
+      - name: Native modules and engine load
+        run: |
+          docker exec rok node -e "const D = require('better-sqlite3'); console.log('better-sqlite3', new D(':memory:').prepare('select sqlite_version() v').get().v)"
+          docker exec rok node -e "const { Resvg } = require('@resvg/resvg-js'); const png = new Resvg('<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"8\" height=\"8\"/>').render().asPng(); console.log('resvg png bytes', png.length)"
+          docker exec rok node -e "const sf = require('stockfish')('lite-single', (l) => { if (l.includes('uciok')) { console.log('stockfish uciok'); process.exit(0); } }); sf.processCommand('uci'); setTimeout(() => process.exit(1), 20000)"
+
+      - name: Stockfish GPL notice ships
+        run: docker exec rok sh -c 'test -s node_modules/stockfish/Copying.txt && test -s apps/web/dist/engine/Copying.txt' && echo "Copying.txt present in both places"
+
+      - name: Stops cleanly on SIGTERM
+        run: |
+          start=$(date +%s)
+          docker stop -t 30 rok
+          code=$(docker inspect rok --format '{{.State.ExitCode}}')
+          echo "Stopped in $(( $(date +%s) - start ))s with exit code $code"
+          # 0: the server closed and exited itself. 143 would mean node died from SIGTERM unhandled;
+          # 137 means docker had to SIGKILL it after the grace period.
+          [ "$code" = 0 ] || { echo "::error::unclean stop (exit $code)"; exit 1; }
+
+      - name: Container logs
+        if: always()
+        run: docker logs rok 2>&1 | tail -n 100 || true

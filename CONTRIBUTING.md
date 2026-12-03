@@ -44,6 +44,33 @@ node scripts/release.mjs C:\dev\chessdc-live   # copies the tree, installs if th
 
 Then restart the live server (`npm start` in that folder with `NODE_ENV=production`, `PORT` and `PUBLIC_URL`). It applies new migrations when it starts. If dependencies changed, stop the server before releasing: Windows locks the files in `node_modules`.
 
+## Running the container image
+
+The `Dockerfile` builds the production image (see "Container image" in ARCHITECTURE.md). Build it with your Discord client id as the build arg; it's public and ends up in the web bundle:
+
+```sh
+docker build --build-arg VITE_DISCORD_CLIENT_ID=<client id> -t rok .
+```
+
+The server reads these environment variables at runtime:
+
+| Name | Notes |
+|---|---|
+| `DISCORD_CLIENT_ID` | same as the build arg |
+| `DISCORD_CLIENT_SECRET` | secret |
+| `DISCORD_BOT_TOKEN` | secret |
+| `SESSION_SECRET` | secret, 32+ random characters |
+| `PUBLIC_URL` | origin players reach, for example `http://localhost:3001` locally |
+| `CHESSCOM_CONTACT` | optional, sent to chess.com's API |
+
+The image already sets `NODE_ENV=production`, `HOST=0.0.0.0`, `PORT=3001` and `DATA_DIR=/data`. Put the variables above in an env file outside the repo (not your development `.env`: its `DATA_DIR`, `PORT` and `NODE_ENV` would override the image's), then run it with a volume for the database:
+
+```sh
+docker run --rm -p 3001:3001 --env-file ../rok.env -v rok-data:/data rok
+```
+
+Open `http://localhost:3001`. The database is `chessdc.db` in the `rok-data` volume and survives restarts; migrations run when the container starts. `DEV_LOGIN` doesn't work in the image because it runs in production mode.
+
 ## Reporting bugs
 
 Open an issue with:
