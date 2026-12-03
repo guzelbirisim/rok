@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { useUser } from '@/stores/session';
 import { Badge } from '@/ui/badge';
 import { Button } from '@/ui/button';
+import { InfoHint } from '@/ui/kit';
 import { EmptyState } from '@/ui/kit/EmptyState';
 import { Illustration } from '@/ui/kit/Illustration';
 import { ModeTile } from '@/ui/kit/ModeTile';
@@ -28,7 +29,12 @@ export function GamesPage() {
       <header className="flex items-center gap-3">
         <Illustration name="books" className="size-14 sm:size-16" />
         <div className="flex flex-col">
-          <h1 className="font-display text-3xl font-semibold">Your games</h1>
+          <h1 className="flex items-center gap-2 font-display text-3xl font-semibold">
+            Your games
+            <InfoHint title="Your games">
+              Every game you finish lands here. Tap one to watch it again move by move, review your mistakes or share it.
+            </InfoHint>
+          </h1>
           <p className="font-semibold text-muted-foreground">Replay, review, share</p>
         </div>
       </header>
@@ -39,29 +45,33 @@ export function GamesPage() {
 }
 
 function FilterChips({ value, onChange }: { value: GamesFilter; onChange: (f: GamesFilter) => void }) {
+  const caption = GAME_FILTERS.find((f) => f.id === value)?.caption;
   return (
-    <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-      {GAME_FILTERS.map((f) => {
-        const active = f.id === value;
-        return (
-          <button
-            key={f.id}
-            type="button"
-            aria-pressed={active}
-            onClick={() => onChange(f.id)}
-            style={tintStyle(f.id === 'all' ? 'grape' : ORIGINS[f.id].tint)}
-            className={cn(
-              'press-3d inline-flex shrink-0 items-center gap-1.5 rounded-full py-1.5 pr-4 pl-2 font-display font-semibold outline-none [--press-depth:3px] focus-visible:ring-4 focus-visible:ring-ring/60',
-              active
-                ? 'bg-(--tint) text-white [--press-edge:color-mix(in_oklab,var(--tint)_55%,black)] [text-shadow:0_1px_0_rgb(0_0_0/0.25)]'
-                : 'bg-surface-2 text-muted-foreground [--press-edge:var(--surface-3)] hover:text-foreground',
-            )}
-          >
-            <Illustration name={f.illustration} className="size-6 drop-shadow-none" />
-            {f.label}
-          </button>
-        );
-      })}
+    <div className="flex flex-col gap-1.5">
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+        {GAME_FILTERS.map((f) => {
+          const active = f.id === value;
+          return (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onChange(f.id)}
+              style={tintStyle(f.id === 'all' ? 'grape' : ORIGINS[f.id].tint)}
+              className={cn(
+                'press-3d inline-flex shrink-0 items-center gap-1.5 rounded-full py-1.5 pr-4 pl-2 font-display font-semibold outline-none [--press-depth:3px] focus-visible:ring-4 focus-visible:ring-ring/60',
+                active
+                  ? 'bg-(--tint) text-white [--press-edge:color-mix(in_oklab,var(--tint)_55%,black)] [text-shadow:0_1px_0_rgb(0_0_0/0.25)]'
+                  : 'bg-surface-2 text-muted-foreground [--press-edge:var(--surface-3)] hover:text-foreground',
+              )}
+            >
+              <Illustration name={f.illustration} className="size-6 drop-shadow-none" />
+              {f.label}
+            </button>
+          );
+        })}
+      </div>
+      <p className="text-sm font-semibold text-muted-foreground">{caption}</p>
     </div>
   );
 }

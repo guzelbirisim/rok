@@ -26,6 +26,7 @@ import { useIsCompact } from '@/stores/layout';
 import { useUser } from '@/stores/session';
 import { Badge } from '@/ui/badge';
 import { Button } from '@/ui/button';
+import { InfoHint } from '@/ui/kit';
 import { Celebration } from '@/ui/kit/Celebration';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { EmptyState } from '@/ui/kit/EmptyState';
@@ -38,7 +39,9 @@ import { Skeleton } from '@/ui/skeleton';
 import { useNow } from '../daily/useNow';
 import { describeTimeControl } from '../modes/shared/timeControl';
 import { Crosstable } from './Crosstable';
+import { FormatHowTo } from './FormatHowTo';
 import { FORMAT_ART, FORMAT_LABEL, formatCountdown, pointsLabel, STATUS_LABEL, scoreFor } from './format';
+import { HINTS } from './howTo';
 import { Podium } from './Podium';
 import { Standings } from './Standings';
 import { useFollowPairings } from './TournamentFollower';
@@ -83,7 +86,10 @@ export function TournamentPage({ id }: { id: string }) {
         <div className="flex flex-col gap-5">
           {!finished && <YourGame view={view} />}
           <section className="flex flex-col gap-3">
-            <SectionHeader title="Standings" illustration="trophy" />
+            <div className="flex items-center gap-2">
+              <SectionHeader title="Standings" illustration="trophy" />
+              <InfoHint label="How points work">{view.format === 'arena' ? HINTS.arenaPoints : HINTS.roundRobinPoints}</InfoHint>
+            </div>
             {view.standings.length === 0 ? (
               <EmptyState illustration="sleeping" title="Nobody yet" description="Be the first to join!" className="py-6" />
             ) : (
@@ -94,7 +100,10 @@ export function TournamentPage({ id }: { id: string }) {
         <div className="flex flex-col gap-5">
           {view.format === 'roundRobin' && view.standings.length > 0 && (
             <section className="flex flex-col gap-3">
-              <SectionHeader title="Who beat who" illustration="crossedSwords" />
+              <div className="flex items-center gap-2">
+                <SectionHeader title="Who beat who" illustration="crossedSwords" />
+                <InfoHint label="How to read this table">{HINTS.crosstable}</InfoHint>
+              </div>
               <Crosstable view={view} />
             </section>
           )}
@@ -159,6 +168,9 @@ function Header({ view, skew, room }: { view: TournamentView; skew: number; room
             </span>
           </span>
         </div>
+        <span className="ml-auto shrink-0">
+          <FormatHowTo format={view.format} size="sm" firstTime />
+        </span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <StatusPill view={view} skew={skew} />
@@ -282,6 +294,7 @@ function Actions({ view, room }: { view: TournamentView; room: TournamentRoom })
           <LogOutIcon /> Leave
         </ConfirmButton>
       )}
+      {arena && playing && !over && <InfoHint label="Pause or leave?">{HINTS.pauseLeave}</InfoHint>}
     </div>
   );
 }

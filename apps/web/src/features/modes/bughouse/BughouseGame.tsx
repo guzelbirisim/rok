@@ -4,15 +4,18 @@ import type { BughouseBoardId, BughouseBoardView, BughouseHint, BughouseView, Dr
 import { Chess } from 'chess.js';
 import { ArrowLeftRightIcon, FlagIcon, HourglassIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { type ComponentType, type CSSProperties, useEffect, useRef, useState } from 'react';
+import { type ComponentType, type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Board8 } from '@/boards/Board8';
 import { DragGhost, type DropControl, DropLayer, Pocket, useDropControl } from '@/boards/Pocket';
 import { fenAfterDrop } from '@/boards/pocketFen';
+import { usePremove } from '@/boards/usePremove';
 import { playSound } from '@/lib/sound';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
+import { TipBanner, useTipVisible } from '@/ui/kit/HelpSheet';
+import { InfoHint } from '@/ui/kit/InfoHint';
 import type { CompactViewProps, GameViewProps, SeatProps } from '../types';
 import { HintArt, HintChips, hintText } from './hints';
 
@@ -33,6 +36,8 @@ const ROW_PX = 50;
 /** Partner strip under the main board on narrow screens, gap included. */
 const STRIP_PX = 148;
 const CONTROLS_PX = 40;
+/** The first-time drop tip under the board on phones (two lines of text), gap included. */
+const DROP_TIP_PX = 68;
 
 const PROMOTED: CSSProperties = { boxShadow: 'inset 0 0 0 3px rgb(255 210 63 / 0.75)' };
 
@@ -125,14 +130,17 @@ interface SeatRowProps {
   size?: 'sm' | 'md';
   control?: DropControl | null;
   droppable?: Record<DropRole, string[]>;
+  /** Extra at the end of the row, e.g. an explanation. */
+  hint?: ReactNode;
 }
 
 /** A seat card with that player's pocket beside it. */
-function SeatRow({ board, color, Seat, pocket, size = 'md', control, droppable }: SeatRowProps) {
+function SeatRow({ board, color, Seat, pocket, size = 'md', control, droppable, hint }: SeatRowProps) {
   return (
     <div className="flex h-[42px] items-center gap-2">
       <Seat seatId={board.seats[color]} size="sm" className="min-w-0 flex-1" />
       <Pocket pocket={pocket} color={color} size={size} control={control} droppable={droppable} />
+      {hint}
     </div>
   );
 }
@@ -168,6 +176,9 @@ export function BughouseGame({ session, game, send, Seat, reserve }: GameViewPro
   const playing = you !== null && session.status === 'active';
   const myTurn = playing && mine.turn === myColor;
   const { shown, onMove, onDrop } = useMyMoves(mine, send);
+  const playMove = (move: MoveInput) => onMove(move, game.legalMoves);
+  // Board moves only: drops can't be premoved, and chess.js judges the premove on the plain board.
+  const premove = usePremove({ fen: shown?.fen ?? mine.fen, myColor: you ? myColor : null, onMove: playMove, enabled: playing });
   const dropsLegal = myTurn && !shown && bigId === myId;
   const control = useDropControl(game.legalDrops, dropsLegal, onDrop);
   useDropSounds(game.boards[bigId]);
@@ -190,7 +201,12 @@ export function BughouseGame({ session, game, send, Seat, reserve }: GameViewPro
   const bigPockets = bigShown?.drop
     ? { ...big.pockets, [myColor]: { ...big.pockets[myColor], [bigShown.drop]: big.pockets[myColor][bigShown.drop] - 1 } }
     : big.pockets;
-  const boardReserve = reserve + 2 * ROW_PX + (wide ? 0 : STRIP_PX + (playing ? CONTROLS_PX : 0));
+  const hasPieces = Object.values(bigPockets[myColor]).some((n) => n > 0);
+  const showDropTip = playing && bigId === myId && hasPieces;
+  // Phones shrink the board while the drop tip shows, instead of pushing the chat row under the tab bar.
+  const dropTipVisible = useTipVisible('bughouse-drops');
+  const dropTipOpen = showDropTip && dropTipVisible;
+  const boardReserve = reserve + 2 * ROW_PX + (wide ? 0 : STRIP_PX + (playing ? CONTROLS_PX : 0) + (dropTipOpen ? DROP_TIP_PX : 0));
 
   const controls = playing && (
     <div className="flex items-center justify-center gap-1">
@@ -207,6 +223,9 @@ export function BughouseGame({ session, game, send, Seat, reserve }: GameViewPro
       >
         <FlagIcon />
       </ConfirmButton>
+      <InfoHint title="Partner chat" label="What do these buttons do?">
+        Quick messages your partner sees right away. Tap a piece to ask them to capture one for you. The flag resigns for both of you.
+      </InfoHint>
     </div>
   );
 
@@ -287,7 +306,8 @@ export function BughouseGame({ session, game, send, Seat, reserve }: GameViewPro
               fen={bigShown?.fen ?? big.fen}
               orientation={bigOrientation}
               movable={bigId === myId && !bigShown && !control.selected && game.legalMoves.length > 0 ? myColor : null}
-              onMove={(move) => onMove(move, game.legalMoves)}
+              onMove={playMove}
+              premove={bigId === myId ? premove : undefined}
               lastMove={bigShown?.lastMove ?? highlight(big.lastMove)}
               squareStyles={promotedStyles(big)}
               reserve={boardReserve}
@@ -304,10 +324,20 @@ export function BughouseGame({ session, game, send, Seat, reserve }: GameViewPro
             pocket={bigPockets[bigOrientation]}
             control={bigId === myId && playing ? control : null}
             droppable={dropsLegal ? game.legalDrops : undefined}
+            hint={
+              bigId === myId &&
+              playing && (
+                <InfoHint title="Your pocket" label="What's the pocket?">
+                  Pieces your partner captured for you. On your turn, tap one and then an empty square to drop it instead of moving. Pawns
+                  can't go on the first or last row.
+                </InfoHint>
+              )
+            }
           />
         </div>
       </div>
       <div className={cn('flex flex-col gap-2', wide ? 'w-80 shrink-0' : 'w-full')}>
+        {showDropTip && <TipBanner id="bughouse-drops">New piece! Tap it in your pocket, then an empty square to drop it.</TipBanner>}
         {wide && (
           <span className="font-display text-sm font-semibold text-muted-foreground">
             {smallId === myId ? 'Your board' : 'Partner board'}

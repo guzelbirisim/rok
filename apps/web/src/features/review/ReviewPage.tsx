@@ -3,7 +3,18 @@ import { type GameRecord, type PlayerInfo, resultText } from '@chessdc/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Chess } from 'chess.js';
-import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Eye, PlayCircle, RefreshCw, Repeat2, RotateCcw } from 'lucide-react';
+import {
+  ChevronFirst,
+  ChevronLast,
+  ChevronLeft,
+  ChevronRight,
+  CircleHelp,
+  Eye,
+  PlayCircle,
+  RefreshCw,
+  Repeat2,
+  RotateCcw,
+} from 'lucide-react';
 import { motion } from 'motion/react';
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from 'react';
 import { type Arrow, Board8 } from '@/boards/Board8';
@@ -16,7 +27,9 @@ import { cn } from '@/lib/utils';
 import { useSession } from '@/stores/session';
 import { Button } from '@/ui/button';
 import { Card } from '@/ui/card';
+import { HelpSheet, InfoHint, Term } from '@/ui/kit';
 import { EmptyState } from '@/ui/kit/EmptyState';
+import type { HelpStep } from '@/ui/kit/HelpSheet';
 import { Illustration } from '@/ui/kit/Illustration';
 import { PlayerCard } from '@/ui/kit/PlayerChip';
 import { Progress } from '@/ui/progress';
@@ -187,12 +200,25 @@ function Review({ game }: { game: GameRecord }) {
             error={analysis.error}
             retry={analysis.retry}
           />
+          <div className="-mb-1 flex items-center gap-2">
+            <span className="font-display font-semibold">Who was winning</span>
+            <InfoHint title="The graph">
+              White's chances over the whole game: higher is better for White, lower is better for Black. Dots mark the big moments. Tap
+              anywhere on it to jump there.
+            </InfoHint>
+          </div>
           <EvalGraph evals={analysis.evals} reviews={reviews} ply={ply} onSelect={go} />
         </Card>
         <SummaryCard game={game} summary={summary} running={analysis.status === 'running'} />
         {moments.length > 0 && (
           <Card className="gap-2 p-4">
-            <h3 className="font-display text-lg font-semibold">Key moments</h3>
+            <h3 className="flex items-center gap-2 font-display text-lg font-semibold">
+              Key moments
+              <InfoHint title="Show me">
+                Show me jumps to the position before that move. The green arrow is the computer's best move, and the colored arrow is what
+                was played.
+              </InfoHint>
+            </h3>
             <ul className="flex flex-col gap-1.5">
               {moments.map((r) => (
                 <KeyMoment
@@ -296,6 +322,10 @@ function StepButtons({ ply, last, go, onFlip }: { ply: number; last: number; go:
           <Repeat2 />
         </Button>
       </Tip>
+      <InfoHint title="The bar next to the board">
+        It shows who is winning, called the <Term id="eval">eval</Term>. +2.5 means White is ahead by about two and a half pawns, -1.0 means
+        Black is ahead by one pawn, and M3 means a checkmate in 3 moves.
+      </InfoHint>
     </div>
   );
 }
@@ -461,7 +491,12 @@ function SummaryCard({ game, summary, running }: { game: GameRecord; summary: Re
             </div>
           );
         })}
-        <span className="col-start-2 row-start-1 font-display text-sm font-semibold text-muted-foreground">Accuracy</span>
+        <span className="col-start-2 row-start-1 flex flex-col items-center gap-1 font-display text-sm font-semibold text-muted-foreground">
+          Accuracy
+          <InfoHint title="Accuracy">
+            How close the moves were to the computer's best, from 0 to 100. Around 90 is excellent, 70 is a solid game.
+          </InfoHint>
+        </span>
       </div>
       {shown.length > 0 && (
         <ul className="flex flex-col gap-1">
@@ -481,7 +516,34 @@ function SummaryCard({ game, summary, running }: { game: GameRecord; summary: Re
         </ul>
       )}
       {running && <span className="text-xs text-muted-foreground">So far. Still analyzing.</span>}
+      <BadgeLegend />
     </Card>
+  );
+}
+
+const LEGEND_STEPS: HelpStep[] = SUMMARY_ORDER.map((c) => ({
+  icon: <ClassBadge classification={c} />,
+  title: CLASSIFICATION[c].label,
+  text: CLASSIFICATION[c].explain,
+}));
+
+/** "What do the badges mean?": every move badge with its icon and a plain explanation. */
+function BadgeLegend() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button size="sm" variant="ghost" className="self-center" onClick={() => setOpen(true)}>
+        <CircleHelp /> What do the badges mean?
+      </Button>
+      <HelpSheet
+        open={open}
+        onOpenChange={setOpen}
+        title="Move badges"
+        illustration="sparkles"
+        intro="The computer gives every move a badge, from Brilliant down to Blunder."
+        steps={LEGEND_STEPS}
+      />
+    </>
   );
 }
 

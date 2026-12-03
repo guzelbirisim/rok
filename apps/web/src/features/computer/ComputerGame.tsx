@@ -9,6 +9,7 @@ import { type Dispatch, type SetStateAction, useEffect, useMemo, useRef, useStat
 import { illustrations } from '@/assets/illustrations';
 import { type Arrow, Board8 } from '@/boards/Board8';
 import { MoveList } from '@/boards/MoveList';
+import { usePremove } from '@/boards/usePremove';
 import { isDiscord } from '@/lib/discord';
 import { EngineCredit } from '@/lib/engine/EngineCredit';
 import { isAbortError } from '@/lib/engine/engine';
@@ -225,6 +226,7 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
   const signIn = useSession((s) => s.signIn);
   const compact = useIsCompact();
   const g = useComputerGame({ game, setGame });
+  const premove = usePremove({ fen: g.fen, myColor: game.color, onMove: g.onMove, enabled: !game.end });
   const save = useSaveFinished(game, setGame, user);
   const fens = useMemo(() => [START_FEN, ...g.steps.map((s) => s.fen)], [g.steps]);
   const opening = useOpening(fens);
@@ -253,6 +255,7 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
       onMove={g.onMove}
       lastMove={last ?? null}
       arrows={arrows}
+      premove={premove}
       reserve={compact ? 12 : BOARD_RESERVE}
       className={compact ? 'max-h-full w-auto rounded-xl p-0.5' : undefined}
     />

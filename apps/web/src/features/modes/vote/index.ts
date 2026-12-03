@@ -1,4 +1,5 @@
 import type { ModeInfo } from '../types';
+import { voteHowTo } from './howTo';
 
 export const voteInfo: ModeInfo<'vote'> = {
   id: 'vote',
@@ -17,5 +18,6 @@ export const voteInfo: ModeInfo<'vote'> = {
   activeSeats: (session, game) => (session.status === 'active' && game.phase === 'voting' ? game.members[game.turn] : []),
   seatColor: (seatId) => (seatId.startsWith('black') ? 'black' : 'white'),
   teamTint: (team) => (team === 'white' ? 'sky' : 'coral'),
+  howTo: voteHowTo,
   groupSeatsByTeam: true,
 };

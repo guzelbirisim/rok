@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { useUser } from '@/stores/session';
 import { Button } from '@/ui/button';
 import { Illustration } from '@/ui/kit/Illustration';
+import { InfoHint } from '@/ui/kit/InfoHint';
 import { type Tint, tintStyle } from '@/ui/kit/tints';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { useRoom } from '../room/RoomProvider';
@@ -72,8 +73,12 @@ export function WaitingRoom({ session, minPlayers, teamTint, groupByTeam, teamLa
               ? `Need ${minPlayers - seated.length} more`
               : (session.startProblem ?? (everyoneReady ? 'All set!' : 'Almost there'))}
           </span>
-          <span className="text-sm font-semibold text-muted-foreground">
+          <span className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
             {seated.length}/{session.seats.length} seated
+            <InfoHint title="How a table works">
+              Tap a free seat to sit down. Everyone seated taps Ready, then the host (the person who opened the table) presses Start. Stand
+              up to leave your seat.
+            </InfoHint>
           </span>
         </div>
       </div>
@@ -92,8 +97,12 @@ export function WaitingRoom({ session, minPlayers, teamTint, groupByTeam, teamLa
         </div>
       )}
 
-      {roomState === 'elsewhere' && !mine && (
+      {roomState === 'elsewhere' && !mine ? (
         <span className="text-sm font-semibold text-muted-foreground">Open this table from its Activity to sit down.</span>
+      ) : (
+        <span className="text-center text-sm font-semibold text-muted-foreground">
+          {nextStep({ mine, isHost, canStart, hasFreeSeat: seated.length < session.seats.length })}
+        </span>
       )}
       <div className="flex flex-wrap items-center justify-center gap-2">
         {mine && (
@@ -109,6 +118,23 @@ export function WaitingRoom({ session, minPlayers, teamTint, groupByTeam, teamLa
       </div>
     </div>
   );
+}
+
+/** One line telling the viewer what to do now. */
+function nextStep({
+  mine,
+  isHost,
+  canStart,
+  hasFreeSeat,
+}: {
+  mine: SeatView | undefined;
+  isHost: boolean;
+  canStart: boolean;
+  hasFreeSeat: boolean;
+}): string {
+  if (isHost) return canStart ? 'Everyone is ready. Press Start!' : 'Start lights up once enough players are seated and ready.';
+  if (!mine) return hasFreeSeat ? 'Tap a free seat to join.' : 'This table is full. You can watch once it starts.';
+  return mine.ready ? 'Waiting for the host to start.' : 'Tap Ready when you are.';
 }
 
 interface SeatActions {

@@ -63,6 +63,22 @@ Kit components take a `tint` from `TINTS` (`@/ui/kit/tints`): any mode name (`pl
 | ConfirmButton | `<ConfirmButton variant="danger" title="Resign?" confirmLabel="Resign" onConfirm={resign}><Flag /> Resign</ConfirmButton>` asks "are you sure?" in a dialog |
 | ExternalLink  | `<ExternalLink href="https://lichess.org/…">Open</ExternalLink>` (works inside Discord's iframe); imperative: `openExternal(url)` from `@/lib/external`      |
 
+### Beginner helpers
+
+Explain things where they appear. Hover-only tooltips don't exist on phones: use `Tip` only as a desktop extra on icon buttons (with `aria-label`); anything a beginner must learn uses `InfoHint`, `Term` or a visible caption. All of these render nothing in picture-in-picture.
+
+| Component | Usage |
+| --- | --- |
+| InfoHint | `<InfoHint title="Time control">3+2 means 3 minutes each, plus 2 seconds after every move.</InfoHint>` small "?" next to the thing; tap, click, keyboard focus or hover opens it. Props: `title?`, `label?` (accessible name, default "What's this?"), `side?` |
+| Term | `<Term id="stalemate">stalemate</Term>` dotted-underline word showing the glossary definition. Ids come from `GLOSSARY` in `kit/glossary.ts` (unknown ids are a type error; add new words there, one short sentence, no em dashes) |
+| HelpSheet | `<HelpSheet open={open} onOpenChange={setOpen} title="Bughouse" illustration="handshake" intro="…" steps={steps} tips={tips} />` bottom sheet on phones, dialog from 640px. `HelpStep = { illustration?, icon?, title, text, terms?: TermId[] }` (`icon` is a custom ReactNode picture; keep mode metadata to `illustration`) |
+| HowToPlayButton | `<HowToPlayButton title="Bughouse" illustration="handshake" intro={…} steps={…} tips={…} firstTimeKey="mode:bughouse" size="sm" />` pill that opens a HelpSheet; with `firstTimeKey` it opens by itself once per device while beginner tips are on; `label` changes the text (default "How to play", e.g. "How it works") |
+| TipBanner | `<TipBanner id="lobby-first-visit" illustration="sparkles">Tap Play next to a friend to challenge them.</TipBanner>` one sentence plus X; gone once dismissed, hidden when tips are off |
+| useTipVisible | `const showing = useTipVisible('bughouse-drops')` from `@/ui/kit/HelpSheet`: true while `<TipBanner id="bughouse-drops">` is on screen, for layouts that make room for it. Never build TipBanner's storage key yourself |
+| useFirstTime | `const { first, done } = useFirstTime('review:legend')`: `first` is true until `done()`, only while tips are on and not in PiP |
+
+Settings has "Show tips for beginners" (default on: first-time sheets and banners) and "Reset tips" (shows them all again). The "?" buttons and Terms are never hidden by the switch.
+
 Illustration names (`IllustrationName`, Fluent Emoji 3D): `ballotBox`, `books`, `brain`, `calendar`, `chessPawn`, `crossedSwords`, `crown`, `dash`, `dizzyFace`, `fire`, `fourLeafClover`, `gear`, `ghost`, `handshake`, `hourglass`, `key`, `palette`, `partyPopper`, `people`, `raisedHand`, `robot`, `sleeping`, `sparkles`, `speaker`, `trophy`, `wavingHand`.
 Add more by dropping the 3D PNG into `src/assets/illustrations`, exporting it from `index.ts` and listing it in `src/assets/CREDITS.md`.
 
@@ -76,6 +92,7 @@ Add more by dropping the 3D PNG into `src/assets/illustrations`, exporting it fr
 - `<Board8 fen={fen} orientation="white" movable={mySide} onMove={(m) => send(m)} lastMove={{from, to}} arrows={[…]} reserve={200} />`
   - `onMove` gets a legal `{from, to, promotion?}`; return false to snap back. Tap or drag; promotion picker built in (`autoQueen` skips it).
   - `legalMoves={['e2e4', 'a7a8q']}` (UCI) narrows play further: only those pieces can be picked up, only those dots show, only those promotions are offered (hand and brain).
+  - Premoves: `const premove = usePremove({ fen, myColor, onMove, enabled })` from `@/boards/usePremove`, then `<Board8 … premove={premove} />`. Pass the same `fen` and `onMove` as the board, `myColor` null for spectators, `enabled` false once the game is over. While it's the opponent's turn the player can queue one move (tinted squares and a purple arrow); it plays the moment their turn comes if still legal, otherwise it's dropped with a short red flash. Cancel: tap the piece again, tap elsewhere, right-click or Escape. Promotions default to a queen. Off when the "Premoves" setting is off. The pure parts (`premoveTargets`, `decidePremove`) are in `@/boards/premove`.
   - Plays move/capture/castle/check sounds when `fen` advances by exactly `lastMove`; jumps stay silent. `sounds={false}` to mute.
   - `reserve`: pixels of everything else stacked above/below the board, for screens not using GameFrame. The board fills the remaining viewport height, never scrolls the page.
   - Theme and piece animation come from settings.

@@ -1,5 +1,6 @@
 import { describeTimeControl } from '../shared/timeControl';
 import type { ModeInfo } from '../types';
+import { handBrainHowTo } from './howTo';
 
 export const handBrainInfo: ModeInfo<'handbrain'> = {
   id: 'handbrain',
@@ -16,4 +17,5 @@ export const handBrainInfo: ModeInfo<'handbrain'> = {
   activeSeats: (session, game) => (session.status === 'active' ? [`${game.turn}-brain`, `${game.turn}-hand`] : []),
   seatColor: (seatId) => (seatId.startsWith('white') ? 'white' : 'black'),
   teamTint: (team) => (team === 'white' ? 'sky' : 'coral'),
+  howTo: handBrainHowTo,
 };

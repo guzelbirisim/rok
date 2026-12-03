@@ -10,6 +10,7 @@ import { useMediaQuery } from '@/lib/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { Illustration } from '@/ui/kit/Illustration';
+import { InfoHint } from '@/ui/kit/InfoHint';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { Tip } from '@/ui/tooltip';
 import { usePendingWrite } from '../shared/pendingWrite';
@@ -227,7 +228,13 @@ function VotingTray({
     <div className="flex h-[68px] w-full max-w-2xl items-center gap-3 rounded-2xl bg-surface-2 px-2">
       {msLeft !== null ? <CountdownRing ms={msLeft} totalMs={totalMs} /> : <Illustration name="robot" className="size-12 animate-wiggle" />}
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-display text-lg font-semibold">{title}</span>
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span className="truncate font-display text-lg font-semibold">{title}</span>
+          <InfoHint title="How voting works" label="How does voting work?">
+            Move a piece on the board to vote; you can change it. When the timer ends, or everyone has voted, the move with the most votes
+            is played. A tie goes to the move voted for first. No votes means a random move.
+          </InfoHint>
+        </span>
         {subtitle && (
           <span className="flex items-center gap-1 truncate text-sm font-semibold text-muted-foreground">
             {nobodyVoted && <DicesIcon className="size-4 shrink-0" aria-hidden />}

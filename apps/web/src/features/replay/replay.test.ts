@@ -1,7 +1,7 @@
 import { START_FEN } from '@chessdc/rules';
 import type { GameRecord } from '@chessdc/shared';
 import { describe, expect, it } from 'vitest';
-import { buildReplay, gamePgn, pgnFileName, replayKeyAction, stepForKey } from './replay';
+import { buildReplay, endingTerm, gamePgn, pgnFileName, replayKeyAction, stepForKey } from './replay';
 
 const game: GameRecord = {
   id: 'g1',
@@ -95,5 +95,16 @@ describe('replayKeyAction', () => {
     expect(replayKeyAction('f', 3, 6, { ...idle, typing: true })).toBeNull();
     expect(replayKeyAction('ArrowLeft', 3, 6, { ...idle, modified: true })).toBeNull();
     expect(replayKeyAction(' ', 3, 6, { ...idle, handled: true })).toBeNull();
+  });
+});
+
+describe('endingTerm', () => {
+  it('names the glossary term for how a game ended', () => {
+    expect(endingTerm({ result: '1-0', termination: 'checkmate' })).toEqual({ id: 'checkmate', word: 'checkmate' });
+    expect(endingTerm({ result: '0-1', termination: 'timeout' })).toEqual({ id: 'flag', word: 'running out of time' });
+    expect(endingTerm({ result: '1/2-1/2', termination: 'timeout' })).toEqual({ id: 'draw', word: 'a draw' });
+    expect(endingTerm({ result: '1/2-1/2', termination: 'threefold' })?.id).toBe('draw');
+    expect(endingTerm({ result: null, termination: 'aborted' })?.id).toBe('abort');
+    expect(endingTerm({ result: '1-0', termination: 'unknown' })).toBeNull();
   });
 });

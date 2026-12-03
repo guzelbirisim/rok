@@ -11,7 +11,9 @@ import { errorMessage, useTRPC } from '@/lib/trpc';
 import { useSession } from '@/stores/session';
 import { Button } from '@/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/ui/dialog';
+import { InfoHint } from '@/ui/kit';
 import { Illustration } from '@/ui/kit/Illustration';
+import { Tip } from '@/ui/tooltip';
 import { gamePgn, pgnFileName } from './replay';
 
 async function copy(text: string, done: string): Promise<void> {
@@ -41,18 +43,44 @@ export function ShareActions({ game }: { game: GameRecord }) {
   const pgn = () => gamePgn(game, link);
 
   return (
-    <div className="flex flex-wrap gap-2">
-      <Button size="sm" variant="secondary" onClick={() => void copy(link, 'Link copied!')}>
-        <Link2 /> Copy link
-      </Button>
-      <Button size="sm" variant="secondary" onClick={() => void copy(pgn(), 'PGN copied!')}>
-        <ClipboardCopy /> Copy PGN
-      </Button>
-      <Button size="sm" variant="secondary" onClick={() => download(pgn(), pgnFileName(game))}>
-        <Download /> PGN
-      </Button>
+    <div className="flex flex-wrap items-center gap-2">
+      <Tip label="Copy a link anyone can open to watch this game">
+        <Button size="sm" variant="secondary" onClick={() => void copy(link, 'Link copied!')}>
+          <Link2 /> Copy link
+        </Button>
+      </Tip>
+      <Tip label="Copy the moves as text other chess apps can read">
+        <Button size="sm" variant="secondary" onClick={() => void copy(pgn(), 'PGN copied!')}>
+          <ClipboardCopy /> Copy PGN
+        </Button>
+      </Tip>
+      <Tip label="Save the moves as a .pgn file">
+        <Button size="sm" variant="secondary" onClick={() => download(pgn(), pgnFileName(game))}>
+          <Download /> PGN
+        </Button>
+      </Tip>
       {isDiscord && <DiscordShare game={game} />}
       {isDiscord && <PostToChannel game={game} botInviteUrl={info.data?.botInviteUrl ?? null} />}
+      <InfoHint title="Sharing">
+        <ul className="flex flex-col gap-1.5">
+          <li>
+            <b>Copy link</b>: anyone with the link can watch this game.
+          </li>
+          <li>
+            <b>PGN</b> is the usual way to write down a chess game. Paste or open it in apps like chess.com or lichess to study it there.
+          </li>
+          {isDiscord && (
+            <>
+              <li>
+                <b>Share</b> sends the game to a Discord chat.
+              </li>
+              <li>
+                <b>Post here</b>: our bot posts a picture of the board in this channel.
+              </li>
+            </>
+          )}
+        </ul>
+      </InfoHint>
     </div>
   );
 }
@@ -71,9 +99,11 @@ function DiscordShare({ game }: { game: GameRecord }) {
     }
   }
   return (
-    <Button size="sm" variant="discord" onClick={() => void share()}>
-      <Share2 /> Share
-    </Button>
+    <Tip label="Send this game to a Discord chat">
+      <Button size="sm" variant="discord" onClick={() => void share()}>
+        <Share2 /> Share
+      </Button>
+    </Tip>
   );
 }
 
@@ -95,9 +125,11 @@ function PostToChannel({ game, botInviteUrl }: { game: GameRecord; botInviteUrl:
 
   return (
     <>
-      <Button size="sm" variant="accent" disabled={post.isPending} onClick={() => post.mutate({ gameId: game.id, room: ref })}>
-        <Send /> {post.isPending ? 'Posting…' : 'Post here'}
-      </Button>
+      <Tip label="Our bot posts the board in this channel">
+        <Button size="sm" variant="accent" disabled={post.isPending} onClick={() => post.mutate({ gameId: game.id, room: ref })}>
+          <Send /> {post.isPending ? 'Posting…' : 'Post here'}
+        </Button>
+      </Tip>
       <Dialog open={botMissing} onOpenChange={setBotMissing}>
         <DialogContent className="max-w-sm">
           <DialogHeader className="items-center text-center">

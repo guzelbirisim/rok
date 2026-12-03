@@ -46,8 +46,17 @@ export function BottomTabs() {
 export function NavRail() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   return (
-    <nav aria-label="Main" className="sticky top-0 hidden h-dvh w-24 shrink-0 flex-col items-center gap-2 border-r bg-card/40 py-4 md:flex">
-      <Link to="/" aria-label="chessdc home" className="mb-3 rounded-2xl outline-none focus-visible:ring-4 focus-visible:ring-ring/60">
+    <nav
+      aria-label="Main"
+      // Short windows (Discord's focused view) squeeze the rail and let it scroll itself, never the page.
+      className="sticky top-0 hidden h-dvh w-24 shrink-0 flex-col items-center gap-2 overflow-y-auto overscroll-contain border-r bg-card/40 py-4 [scrollbar-width:none] md:flex [@media(max-height:600px)]:gap-1 [@media(max-height:600px)]:py-2"
+    >
+      <Link
+        to="/"
+        aria-label="chessdc home"
+        title="Home"
+        className="mb-3 shrink-0 rounded-2xl outline-none focus-visible:ring-4 focus-visible:ring-ring/60 [@media(max-height:600px)]:mb-1"
+      >
         <Logo />
       </Link>
       <ul className="flex flex-col gap-1.5">
@@ -59,7 +68,7 @@ export function NavRail() {
                 href={item.href}
                 style={tintStyle(item.tint)}
                 aria-current={active ? 'page' : undefined}
-                className="group flex w-20 flex-col items-center gap-1 rounded-2xl py-2 font-display text-xs font-semibold text-muted-foreground outline-none transition-colors hover:bg-white/5 hover:text-foreground focus-visible:ring-4 focus-visible:ring-ring/60 aria-[current=page]:text-foreground"
+                className="group flex w-20 flex-col items-center gap-1 rounded-2xl py-2 font-display text-xs font-semibold text-muted-foreground outline-none transition-colors hover:bg-white/5 hover:text-foreground focus-visible:ring-4 focus-visible:ring-ring/60 aria-[current=page]:text-foreground [@media(max-height:600px)]:py-1"
               >
                 <span
                   className={cn(

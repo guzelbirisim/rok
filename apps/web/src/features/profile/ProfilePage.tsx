@@ -11,6 +11,7 @@ import { useSession } from '@/stores/session';
 import { Button } from '@/ui/button';
 import { Card } from '@/ui/card';
 import { Input } from '@/ui/input';
+import { InfoHint } from '@/ui/kit';
 import { Illustration } from '@/ui/kit/Illustration';
 import { SectionHeader } from '@/ui/kit/SectionHeader';
 import { StatPill } from '@/ui/kit/StatPill';
@@ -90,7 +91,17 @@ function Records({ summary }: { summary: ProfileSummary }) {
   const { vsPeople, vsComputer, activity } = summary;
   return (
     <section className="flex flex-col gap-3">
-      <SectionHeader title="Record" illustration="trophy" />
+      <SectionHeader
+        title="Record"
+        illustration="trophy"
+        action={
+          <InfoHint title="Your record">
+            <p>Finished games played here on chessdc. Games that stopped early don't count.</p>
+            <p className="mt-2">The % is the score: a win counts 1, a draw counts half.</p>
+            <p className="mt-2">The pills below count every game you played or saved, this week, this month and ever.</p>
+          </InfoHint>
+        }
+      />
       <div className="grid gap-3 sm:grid-cols-2">
         <RecordCard title="vs friends" illustration="people" record={vsPeople} />
         <RecordCard title="vs computer" illustration="robot" record={vsComputer} />

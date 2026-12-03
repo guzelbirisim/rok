@@ -7,7 +7,9 @@ import { cn } from '@/lib/utils';
 import { useSettings } from '@/stores/settings';
 import { moveSoundBetween } from './moveSound';
 import { PromotionDialog, type PromotionPiece } from './PromotionDialog';
+import { premoveTargets } from './premove';
 import { BOARD_THEMES, type BoardTheme } from './themes';
+import type { PremoveControl } from './usePremove';
 
 export type { Arrow };
 
@@ -32,6 +34,11 @@ export interface Board8Props {
    * only their pieces can be picked up, only their targets get dots, only their promotions are offered.
    */
   legalMoves?: readonly string[];
+  /**
+   * Premoves from `usePremove`: while it's the opponent's turn the player can queue one move for
+   * `premove.color`. Tap the piece again, tap elsewhere, right-click or press Escape to cancel.
+   */
+  premove?: PremoveControl;
   /** Play move/capture/check sounds when the position advances by one move. */
   sounds?: boolean;
   /**
@@ -48,6 +55,16 @@ const CHECK: CSSProperties = {
 const TARGET: CSSProperties = { background: 'radial-gradient(circle, rgb(20 26 46 / 0.32) 24%, transparent 26%)' };
 const CAPTURE_TARGET: CSSProperties = { background: 'radial-gradient(circle, transparent 60%, rgb(20 26 46 / 0.32) 62%)' };
 const PROMOTION_PIECES: readonly PromotionPiece[] = ['q', 'n', 'r', 'b'];
+const PREMOVE_TINT = 'rgb(155 108 255 / 0.55)';
+const PREMOVE_ARROW = 'rgb(155 108 255 / 0.85)';
+const DROPPED_TINT = 'rgb(255 95 109 / 0.55)';
+
+/** A square a selected piece can go to: a real move now, or a premove target. */
+interface Target {
+  from: string;
+  to: string;
+  capture: boolean;
+}
 
 interface PendingPromotion {
   from: string;
@@ -70,6 +87,7 @@ export function Board8({
   squareStyles,
   autoQueen,
   legalMoves,
+  premove,
   sounds = true,
   reserve = 190,
   className,
@@ -93,6 +111,9 @@ export function Board8({
 
   const turn = sideOf(chess.turn());
   const canMove = !!onMove && (movable === 'both' || movable === turn);
+  // Premoving: it's the opponent's turn and this player has a side to queue a move for.
+  const premoveSide = premove?.color ?? null;
+  const premoving = !!onMove && !canMove && premoveSide !== null && premoveSide !== turn;
   const playable: Move[] = useMemo(() => {
     if (!canMove) return [];
     const all = chess.moves({ verbose: true });
@@ -100,11 +121,32 @@ export function Board8({
     const allowed = new Set(legalMoves);
     return all.filter((m) => allowed.has(moveToUci(m)));
   }, [chess, canMove, legalMoves]);
-  const targets = useMemo(() => (selected ? playable.filter((m) => m.from === selected) : []), [playable, selected]);
+  const options: Target[] = useMemo(() => {
+    if (premoving && premoveSide) return premoveTargets(fen, premoveSide).map((t) => ({ ...t, capture: !!chess.get(t.to as Square) }));
+    return playable.map((m) => ({ from: m.from, to: m.to, capture: m.isCapture() }));
+  }, [premoving, premoveSide, fen, chess, playable]);
+  const targets = useMemo(() => (selected ? options.filter((t) => t.from === selected) : []), [options, selected]);
 
-  const canPickUp = (square: string | null) => !!square && playable.some((m) => m.from === square);
+  const canPickUp = (square: string | null) => !!square && options.some((t) => t.from === square);
+
+  useEffect(() => {
+    if (!premove?.current) return;
+    const cancel = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') premove.set(null);
+    };
+    window.addEventListener('keydown', cancel);
+    return () => window.removeEventListener('keydown', cancel);
+  }, [premove]);
+
+  function queuePremove(from: string, to: string): false {
+    setSelected(null);
+    premove?.set({ from, to });
+    // The piece stays where it is until the premove is played.
+    return false;
+  }
 
   function tryMove(from: string, to: string): boolean {
+    if (premoving) return queuePremove(from, to);
     const candidates = playable.filter((m) => m.from === from && m.to === to);
     const first = candidates[0];
     if (!first || !onMove) return false;
@@ -118,17 +160,25 @@ export function Board8({
   }
 
   function onPieceDrop({ sourceSquare, targetSquare }: PieceDropHandlerArgs): boolean {
-    if (!targetSquare || !canMove) return false;
+    if (!targetSquare || !options.some((t) => t.from === sourceSquare && t.to === targetSquare)) return false;
     return tryMove(sourceSquare, targetSquare);
   }
 
   function onSquareClick({ square }: SquareHandlerArgs) {
     if (promotion) return;
-    if (selected && targets.some((m) => m.to === square)) {
+    if (premove?.current && square === premove.current.from) {
+      premove.set(null);
+      setSelected(null);
+      return;
+    }
+    if (selected && targets.some((t) => t.to === square)) {
       tryMove(selected, square);
       return;
     }
-    setSelected(canPickUp(square) && selected !== square ? (square as Square) : null);
+    const pick = canPickUp(square) && selected !== square;
+    setSelected(pick ? (square as Square) : null);
+    // Tapping somewhere that isn't one of your pieces cancels a queued premove.
+    if (!pick && premoving) premove?.set(null);
   }
 
   function promote(piece: PromotionPiece) {
@@ -138,7 +188,19 @@ export function Board8({
     onMove?.({ from, to, promotion: piece });
   }
 
-  const styles = buildSquareStyles({ chess, theme, lastMove, selected, targets, extra: squareStyles });
+  const styles = buildSquareStyles({
+    chess,
+    theme,
+    lastMove,
+    selected,
+    selectedTint: premoving ? PREMOVE_TINT : theme.selected,
+    targets,
+    premove: premove?.current ?? null,
+    dropped: premove?.dropped ?? null,
+    extra: squareStyles,
+  });
+  const queued = premove?.current;
+  const shownArrows = queued ? [...(arrows ?? []), { startSquare: queued.from, endSquare: queued.to, color: PREMOVE_ARROW }] : arrows;
 
   return (
     <div
@@ -156,13 +218,14 @@ export function Board8({
             id,
             position: fen,
             boardOrientation: orientation,
-            allowDragging: canMove,
+            allowDragging: canMove || premoving,
             canDragPiece: ({ square }) => canPickUp(square),
             onPieceDrag: ({ square }) => setSelected(square as Square | null),
             onPieceDrop,
             onSquareClick,
+            onSquareRightClick: () => premove?.set(null),
             squareStyles: styles,
-            arrows,
+            arrows: shownArrows,
             darkSquareStyle: { backgroundColor: theme.dark },
             lightSquareStyle: { backgroundColor: theme.light },
             darkSquareNotationStyle: { color: theme.light },
@@ -192,23 +255,38 @@ interface SquareStyleInput {
   theme: BoardTheme;
   lastMove: { from: string; to: string } | null | undefined;
   selected: Square | null;
-  targets: Move[];
+  selectedTint: string;
+  targets: Target[];
+  premove: { from: string; to: string } | null;
+  dropped: { from: string; to: string } | null;
   extra: Record<string, CSSProperties> | undefined;
 }
 
-function buildSquareStyles({ chess, theme, lastMove, selected, targets, extra }: SquareStyleInput): Record<string, CSSProperties> {
+function buildSquareStyles(input: SquareStyleInput): Record<string, CSSProperties> {
+  const { chess, theme, lastMove, selected, selectedTint, targets, premove, dropped, extra } = input;
   const styles: Record<string, CSSProperties> = {};
+  const tint = (square: string, color: string) => {
+    styles[square] = { ...styles[square], backgroundColor: color };
+  };
   if (lastMove) {
-    styles[lastMove.from] = { backgroundColor: theme.lastMove };
-    styles[lastMove.to] = { backgroundColor: theme.lastMove };
+    tint(lastMove.from, theme.lastMove);
+    tint(lastMove.to, theme.lastMove);
   }
   if (chess.inCheck()) {
     const [king] = chess.findPiece({ type: 'k', color: chess.turn() });
     if (king) styles[king] = { ...styles[king], ...CHECK };
   }
+  if (premove) {
+    tint(premove.from, PREMOVE_TINT);
+    tint(premove.to, PREMOVE_TINT);
+  }
+  if (dropped) {
+    tint(dropped.from, DROPPED_TINT);
+    tint(dropped.to, DROPPED_TINT);
+  }
   if (selected) {
-    styles[selected] = { ...styles[selected], backgroundColor: theme.selected };
-    for (const m of targets) styles[m.to] = { ...styles[m.to], ...(m.isCapture() ? CAPTURE_TARGET : TARGET) };
+    tint(selected, selectedTint);
+    for (const t of targets) styles[t.to] = { ...styles[t.to], ...(t.capture ? CAPTURE_TARGET : TARGET) };
   }
   if (extra) for (const [sq, s] of Object.entries(extra)) styles[sq] = { ...styles[sq], ...s };
   return styles;

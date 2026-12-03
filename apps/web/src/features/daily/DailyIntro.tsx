@@ -8,11 +8,12 @@ import { cn } from '@/lib/utils';
 import { useSession } from '@/stores/session';
 import { Button } from '@/ui/button';
 import { Card } from '@/ui/card';
+import { InfoHint, Term, TipBanner } from '@/ui/kit';
 import { Illustration } from '@/ui/kit/Illustration';
-import { StatPill } from '@/ui/kit/StatPill';
 import { type Tint, tintStyle } from '@/ui/kit/tints';
 import { difficultyOf } from './daily';
 import { NextIn } from './NextIn';
+import { StreakPill } from './StreakPill';
 
 interface Props {
   today: DailyToday;
@@ -30,6 +31,9 @@ export function DailyIntro({ today, nextAt, starting, onStart }: Props) {
   return (
     <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-start">
       <div className="flex flex-col gap-4">
+        <TipBanner id="daily-first-visit" illustration="calendar">
+          Everyone gets this same position today. Win it in as few moves as you can!
+        </TipBanner>
         <Card
           style={tintStyle('daily')}
           className="relative gap-4 overflow-hidden border-none bg-[linear-gradient(150deg,color-mix(in_oklab,var(--tint)_80%,white)_0%,var(--tint)_45%,color-mix(in_oklab,var(--tint)_70%,black)_100%)] p-5 text-white sm:p-6"
@@ -42,11 +46,19 @@ export function DailyIntro({ today, nextAt, starting, onStart }: Props) {
             <span className="flex items-center gap-2 font-display text-lg font-semibold">
               {difficulty.label}
               <Stars count={difficulty.stars} />
+              <InfoHint title="Daily difficulty">
+                Monday is the easiest: a big lead against a gentle computer. It gets a bit harder every day. Sunday is the boss: a small
+                lead against a strong computer.
+              </InfoHint>
             </span>
           </div>
-          <div className="relative flex flex-wrap gap-2">
+          <div className="relative flex flex-wrap items-center gap-2">
             <Chip icon={<Scale />}>{today.materialEdge}</Chip>
             <Chip icon={<ColorDot white={today.color === 'white'} />}>You play {today.color}</Chip>
+            <InfoHint title="Your head start">
+              You start ahead in <Term id="material">material</Term>, so the position is winning for you. Pieces are worth points: pawn 1,
+              knight 3, bishop 3, rook 5, queen 9.
+            </InfoHint>
           </div>
         </Card>
 
@@ -63,16 +75,33 @@ export function DailyIntro({ today, nextAt, starting, onStart }: Props) {
 
         <Card className="gap-2 p-4">
           <h2 className="font-display text-lg font-semibold">How to win</h2>
-          <Rule icon={<Crown />} tint="yellow">
-            Checkmate it, or crush it until it gives up
+          <Rule
+            icon={<Crown />}
+            tint="yellow"
+            hint={
+              <InfoHint title="When it gives up">
+                If the computer sees it is losing badly (about 10 pawns behind, or a checkmate coming) on two of its turns in a row, it
+                resigns and you win.
+              </InfoHint>
+            }
+          >
+            <Term id="checkmate">Checkmate</Term> it, or crush it until it gives up
           </Rule>
           <Rule icon={<Footprints />} tint="sky">
-            {today.rules.maxMoves} moves max
+            {today.rules.maxMoves} moves max (only yours count)
           </Rule>
           <Rule icon={<Flag />} tint="coral">
-            A draw counts as a loss
+            A <Term id="draw">draw</Term> counts as a loss
           </Rule>
-          <Rule icon={<CalendarCheck />} tint="mint">
+          <Rule
+            icon={<CalendarCheck />}
+            tint="mint"
+            hint={
+              <InfoHint title="How the board ranks you">
+                Wins come first. Among wins, fewer moves is better, then less thinking time. Your clock only runs on your turn.
+              </InfoHint>
+            }
+          >
             One try a day, fewer moves rank higher
           </Rule>
         </Card>
@@ -92,7 +121,7 @@ export function DailyIntro({ today, nextAt, starting, onStart }: Props) {
           </Button>
         )}
         <div className="flex flex-wrap items-center justify-center gap-2">
-          {today.streak > 0 && <StatPill illustration="fire" value={today.streak} label="day streak" tint="orange" />}
+          {today.streak > 0 && <StreakPill streak={today.streak} />}
           <NextIn at={nextAt} />
         </div>
         <EngineCredit />
@@ -128,7 +157,7 @@ function ColorDot({ white }: { white: boolean }) {
   );
 }
 
-function Rule({ icon, tint, children }: { icon: ReactNode; tint: Tint; children: ReactNode }) {
+function Rule({ icon, tint, hint, children }: { icon: ReactNode; tint: Tint; hint?: ReactNode; children: ReactNode }) {
   return (
     <div className="flex items-center gap-3">
       <span
@@ -138,6 +167,7 @@ function Rule({ icon, tint, children }: { icon: ReactNode; tint: Tint; children:
         {icon}
       </span>
       <span className="font-semibold">{children}</span>
+      {hint}
     </div>
   );
 }

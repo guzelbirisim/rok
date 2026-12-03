@@ -101,3 +101,28 @@ export function replayKeyAction(key: string, current: number, last: number, ctx:
   const index = stepForKey(key, current, last);
   return index === null ? null : { kind: 'go', index };
 }
+
+/** Glossary term naming how a game ended, for a "How it ended" line; null when there's nothing to explain. */
+export function endingTerm(
+  game: Pick<GameRecord, 'result' | 'termination'>,
+): { id: 'checkmate' | 'stalemate' | 'resign' | 'flag' | 'draw' | 'abort'; word: string } | null {
+  switch (game.termination) {
+    case 'checkmate':
+      return { id: 'checkmate', word: 'checkmate' };
+    case 'stalemate':
+      return { id: 'stalemate', word: 'stalemate' };
+    case 'resign':
+      return { id: 'resign', word: 'resigning' };
+    case 'timeout':
+      return game.result === '1/2-1/2' ? { id: 'draw', word: 'a draw' } : { id: 'flag', word: 'running out of time' };
+    case 'aborted':
+      return { id: 'abort', word: 'aborting' };
+    case 'agreement':
+    case 'threefold':
+    case 'fifty-move':
+    case 'insufficient':
+      return { id: 'draw', word: 'a draw' };
+    default:
+      return null;
+  }
+}

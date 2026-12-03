@@ -3,7 +3,9 @@ import { useDailyTag } from '@/features/daily/useDailyTag';
 import { useRoom } from '@/features/room/RoomProvider';
 import { useSession } from '@/stores/session';
 import { AvatarStack } from '@/ui/kit/AvatarStack';
+import { TipBanner } from '@/ui/kit/HelpSheet';
 import { Illustration } from '@/ui/kit/Illustration';
+import { InfoHint } from '@/ui/kit/InfoHint';
 import { ModeTile } from '@/ui/kit/ModeTile';
 import { SectionHeader } from '@/ui/kit/SectionHeader';
 import { PARTY_MODES, SOLO_MODES } from './modes';
@@ -15,11 +17,14 @@ export function HomeHub() {
   return (
     <div className="flex flex-col gap-6 pt-2">
       {status === 'signedIn' ? <Greeting /> : <SignInCard />}
+      <TipBanner id="home-first-visit" illustration="wavingHand">
+        New here? Start with Play the computer or today's Daily challenge.
+      </TipBanner>
       <ModeTile
         href="/play"
         size="hero"
         title="Play a friend"
-        subtitle="Challenge someone in the room"
+        subtitle="Challenge someone to a live game"
         illustration="crossedSwords"
         tint="play"
       />
@@ -29,7 +34,12 @@ export function HomeHub() {
         ))}
       </section>
       <section className="flex flex-col gap-3">
-        <SectionHeader title="Party modes" illustration="partyPopper" />
+        <div className="flex items-center gap-2">
+          <SectionHeader title="Party modes" illustration="partyPopper" />
+          <InfoHint title="Party modes">
+            Chess for groups: teams, four players on one board, or a whole channel voting. Pick one, then invite friends from your room.
+          </InfoHint>
+        </div>
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {PARTY_MODES.map((m) => (
             <ModeTile key={m.href} {...m} />

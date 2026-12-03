@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { illustrations } from '@/assets/illustrations';
 import { Board8 } from '@/boards/Board8';
 import { MoveList } from '@/boards/MoveList';
+import { usePremove } from '@/boards/usePremove';
 import { EngineCredit } from '@/lib/engine/EngineCredit';
 import { LevelMeter, RobotAvatar } from '@/lib/engine/RobotAvatar';
 import { errorMessage, useTRPC } from '@/lib/trpc';
@@ -17,6 +18,7 @@ import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
 import { useUser } from '@/stores/session';
 import { Card } from '@/ui/card';
+import { InfoHint } from '@/ui/kit';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { PlayerCard } from '@/ui/kit/PlayerChip';
 import { Progress } from '@/ui/progress';
@@ -114,13 +116,17 @@ export function DailyGame({ attempt: initial, onFinished, onSync }: Props) {
     );
   }
 
+  const shownFen = pending?.fen ?? attempt.fen;
+  const premove = usePremove({ fen: shownFen, myColor: attempt.color, onMove, enabled: attempt.status === 'playing' });
+
   const board = (
     <Board8
-      fen={pending?.fen ?? attempt.fen}
+      fen={shownFen}
       orientation={attempt.color}
       movable={thinking ? null : attempt.color}
       onMove={onMove}
       lastMove={pending ? { from: pending.from, to: pending.to } : lastMoveOf(attempt.moves)}
+      premove={premove}
       reserve={compact ? 12 : BOARD_RESERVE}
       className={compact ? 'max-h-full w-auto rounded-xl p-0.5' : undefined}
     />
@@ -219,6 +225,7 @@ function MoveCounter({ used, max }: { used: number; max: number }) {
       <span className="font-display font-semibold tabular-nums">
         {used}/{max}
       </span>
+      <InfoHint title="Moves left">You have {max} moves to win. Only your moves count. Not winning by then counts as a loss.</InfoHint>
     </div>
   );
 }
@@ -232,10 +239,14 @@ function Sweating({ turns }: { turns: number }) {
           initial={{ scale: 0, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0, opacity: 0 }}
-          className="inline-flex items-center gap-1 rounded-full bg-candy-sky/20 px-2 py-0.5 font-display text-xs font-semibold text-candy-sky"
-          title="One more crushing move and it gives up"
+          className="inline-flex items-center gap-1"
         >
-          <Droplets className="size-3.5" /> Sweating
+          <span className="inline-flex items-center gap-1 rounded-full bg-candy-sky/20 px-2 py-0.5 font-display text-xs font-semibold text-candy-sky">
+            <Droplets className="size-3.5" /> Sweating
+          </span>
+          <InfoHint title="The computer is sweating">
+            It thinks it is clearly lost. If it still thinks so after your next move, it gives up and you win.
+          </InfoHint>
         </motion.span>
       )}
     </AnimatePresence>

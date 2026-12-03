@@ -28,6 +28,7 @@ import { useSession } from '@/stores/session';
 import { Badge, badgeVariants } from '@/ui/badge';
 import { Button } from '@/ui/button';
 import { Card } from '@/ui/card';
+import { InfoHint, Term } from '@/ui/kit';
 import { ExternalLink } from '@/ui/kit/ExternalLink';
 import { HrefLink } from '@/ui/kit/HrefLink';
 import { Illustration } from '@/ui/kit/Illustration';
@@ -35,7 +36,7 @@ import { PlayerCard } from '@/ui/kit/PlayerChip';
 import { tintStyle } from '@/ui/kit/tints';
 import { Skeleton } from '@/ui/skeleton';
 import { Tip } from '@/ui/tooltip';
-import { buildReplay } from './replay';
+import { buildReplay, endingTerm } from './replay';
 import { ShareActions } from './ShareActions';
 import { type ReplayCursor, useReplayCursor } from './useReplayCursor';
 
@@ -155,6 +156,7 @@ function ResultCard({ game }: { game: GameRecord }) {
         <div className="flex min-w-0 flex-col">
           <h1 className="font-display text-xl leading-tight font-semibold">{resultText(game)}</h1>
           <span className="text-sm font-semibold text-muted-foreground">{formatGameDate(game.endedAt, Date.now())}</span>
+          <EndingLine game={game} />
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
@@ -164,7 +166,7 @@ function ResultCard({ game }: { game: GameRecord }) {
         </Badge>
         {mode && <Badge variant="outline">{mode}</Badge>}
         <Badge variant="outline">
-          <Timer /> {timeControlText(game.timeControl)}
+          <Timer /> <Term id="time-control">{timeControlText(game.timeControl)}</Term>
         </Badge>
         {game.source?.url && (
           <ExternalLink href={game.source.url} className={cn(badgeVariants({ variant: 'outline' }), 'hover:text-foreground')}>
@@ -177,6 +179,7 @@ function ResultCard({ game }: { game: GameRecord }) {
           <Microscope /> Review
         </HrefLink>
       </Button>
+      <p className="-mt-1 text-center text-xs font-semibold text-muted-foreground">See the best moves and where it turned</p>
     </Card>
   );
 }
@@ -186,18 +189,18 @@ function Controls({ cursor, onFlip, small, className }: { cursor: ReplayCursor; 
   return (
     <div className={cn('flex items-center justify-center gap-2', small && 'justify-start gap-1.5', className)}>
       {!small && (
-        <Tip label="Start">
+        <Tip label="Go to the start (Home)">
           <Button size={size} variant="secondary" aria-label="Start" disabled={cursor.index < 0} onClick={() => cursor.go(-1)}>
             <ChevronFirst />
           </Button>
         </Tip>
       )}
-      <Tip label="Back">
+      <Tip label="Back one move (←)">
         <Button size={size} variant="secondary" aria-label="Back" disabled={cursor.index < 0} onClick={() => cursor.go(cursor.index - 1)}>
           <ChevronLeft />
         </Button>
       </Tip>
-      <Tip label={cursor.playing ? 'Pause' : 'Play'}>
+      <Tip label={cursor.playing ? 'Pause (Space)' : 'Play the game (Space)'}>
         <Button
           size={size}
           variant="primary"
@@ -208,7 +211,7 @@ function Controls({ cursor, onFlip, small, className }: { cursor: ReplayCursor; 
           {cursor.playing ? <Pause /> : <Play />}
         </Button>
       </Tip>
-      <Tip label="Next">
+      <Tip label="Next move (→)">
         <Button
           size={size}
           variant="secondary"
@@ -220,7 +223,7 @@ function Controls({ cursor, onFlip, small, className }: { cursor: ReplayCursor; 
         </Button>
       </Tip>
       {!small && (
-        <Tip label="End">
+        <Tip label="Go to the end (End)">
           <Button
             size={size}
             variant="secondary"
@@ -232,11 +235,18 @@ function Controls({ cursor, onFlip, small, className }: { cursor: ReplayCursor; 
           </Button>
         </Tip>
       )}
-      <Tip label="Flip board">
+      <Tip label="Flip board (F)">
         <Button size={size} variant="ghost" aria-label="Flip board" onClick={onFlip}>
           <Repeat2 />
         </Button>
       </Tip>
+      {/* Picture-in-picture stays uncluttered: no help there. */}
+      {!small && (
+        <InfoHint title="Watching a replay">
+          <p>Use the buttons, or tap any move in the list to jump there.</p>
+          <p className="mt-2 hidden md:block">Keys: ← and → step, Home and End jump, Space plays, F flips the board.</p>
+        </InfoHint>
+      )}
     </div>
   );
 }
@@ -254,5 +264,16 @@ function ReplaySkeleton() {
         <Skeleton className="h-56 rounded-3xl" />
       </div>
     </div>
+  );
+}
+
+/** "Ended by checkmate", with the chess word explained on tap. */
+function EndingLine({ game }: { game: GameRecord }) {
+  const ending = endingTerm(game);
+  if (!ending) return null;
+  return (
+    <span className="text-sm font-semibold text-muted-foreground">
+      Ended by <Term id={ending.id}>{ending.word}</Term>
+    </span>
   );
 }

@@ -16,6 +16,7 @@ import {
   boardRecord,
   boardResult,
   CLOCK_START_PLY,
+  canAskUndo,
   createBoards,
   type DrawState,
   drawAfter,
@@ -23,12 +24,15 @@ import {
   outcomeOf,
   runningBoardClock,
   turnOf,
+  UNDO_CLEARED,
+  type UndoState,
+  undoAfter,
   winFor,
 } from '../board';
 
 export { CLOCK_START_PLY };
 
-export interface StandardState extends BoardGame, DrawState {}
+export interface StandardState extends BoardGame, DrawState, UndoState {}
 
 const SEATS: SeatSpec[] = [
   { id: 'white', team: 'white', role: 'player', label: 'White', clock: 'white' },
@@ -44,12 +48,15 @@ function colorOf(actor: Actor): Color | null {
 }
 
 const end = (state: StandardState, result: Parameters<typeof board.end>[1], termination: Parameters<typeof board.end>[2]) =>
-  board.end(state, result, termination, { drawOffer: null });
+  board.end(state, result, termination, { drawOffer: null, undoOffer: null });
 
 function play(state: StandardState, color: Color, uci: string, ply: number, now: number): Applied<StandardState> {
   if (ply !== state.moves.length) throw new CommandRejected('stale', 'The position changed before your move arrived');
   if (turnOf(state) !== color) throw new CommandRejected('not_your_turn', "It's not your turn");
-  const next = board.play(state, uci, now, (_move, outcome) => ({ drawOffer: drawAfterMove(state.drawOffer, color, outcome !== null) }));
+  const next = board.play(state, uci, now, (_move, outcome) => ({
+    drawOffer: drawAfterMove(state.drawOffer, color, outcome !== null),
+    ...UNDO_CLEARED,
+  }));
   return { state: next, turnEndedFor: [color] };
 }
 
@@ -84,6 +91,10 @@ export const standardMode: Mode<StandardConfig, StandardState, StandardCommand, 
     turnStartedAt: ctx.now,
     drawOffer: null,
     drawOffers: 0,
+    undoOffer: null,
+    undoOffers: 0,
+    undoDeclined: null,
+    takebacks: !ctx.tournament,
     outcome: null,
   }),
 
@@ -105,6 +116,12 @@ export const standardMode: Mode<StandardConfig, StandardState, StandardCommand, 
       case 'draw': {
         const next = drawAfter(state, color, command, 'You already offered a draw');
         return { state: next === 'agreed' ? end(state, '1/2-1/2', 'agreement') : board.derive(state, next) };
+      }
+      case 'undo': {
+        const next = undoAfter(state, color, command);
+        if (!('accepted' in next)) return { state: board.derive(state, next) };
+        // Clocks keep their times; the side to move after the takeback simply starts ticking.
+        return { state: board.takeBack(state, next.accepted, ctx.now, { drawOffer: null, ...UNDO_CLEARED }) };
       }
     }
   },
@@ -139,6 +156,9 @@ export const standardMode: Mode<StandardConfig, StandardState, StandardCommand, 
       moves: state.moves.map((uci, i) => ({ uci, san: state.sans[i] ?? uci })),
       drawOffer: state.drawOffer?.by ?? null,
       drawOfferId: state.drawOffer?.id ?? null,
+      undoOffer: state.undoOffer?.by ?? null,
+      undoOfferId: state.undoOffer?.id ?? null,
+      canUndo: you !== null && canAskUndo(state, you),
       canAbort: !state.outcome && state.moves.length < CLOCK_START_PLY,
       you,
       legalMoves: you === basics.turn && !state.outcome ? chess.moves({ verbose: true }).map(moveToUci) : [],

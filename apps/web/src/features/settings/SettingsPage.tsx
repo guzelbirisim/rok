@@ -1,5 +1,6 @@
-import { LogIn, LogOut } from 'lucide-react';
-import { useId } from 'react';
+import { LogIn, LogOut, RotateCcw } from 'lucide-react';
+import { type ReactNode, useId } from 'react';
+import { toast } from 'sonner';
 import type { IllustrationName } from '@/assets/illustrations';
 import { Board8 } from '@/boards/Board8';
 import { BOARD_THEME_IDS, BOARD_THEMES, type BoardThemeId } from '@/boards/themes';
@@ -10,6 +11,7 @@ import { useSettings } from '@/stores/settings';
 import { Button } from '@/ui/button';
 import { Card } from '@/ui/card';
 import { Illustration } from '@/ui/kit/Illustration';
+import { InfoHint } from '@/ui/kit/InfoHint';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { Switch } from '@/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
@@ -27,6 +29,11 @@ export function SettingsPage() {
           <Card className="gap-1 p-2">
             <SoundSetting />
             <AnimationSetting />
+            <TipsSetting />
+          </Card>
+          <Card className="gap-1 p-2">
+            <h2 className="px-3 pt-2 font-display text-lg font-semibold">Gameplay</h2>
+            <PremoveSetting />
           </Card>
           <BoardThemeSetting />
         </div>
@@ -73,12 +80,15 @@ function SwitchRow({
   illustration,
   title,
   hint,
+  info,
   checked,
   onCheckedChange,
 }: {
   illustration: IllustrationName;
   title: string;
   hint: string;
+  /** A "?" next to the switch for beginners (kept outside the label so tapping it doesn't flip the switch). */
+  info?: ReactNode;
   checked: boolean;
   onCheckedChange: (on: boolean) => void;
 }) {
@@ -90,8 +100,29 @@ function SwitchRow({
         <span className="font-display text-lg font-semibold">{title}</span>
         <span className="text-sm text-muted-foreground">{hint}</span>
       </label>
+      {info}
       <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
     </div>
+  );
+}
+
+function PremoveSetting() {
+  const premoves = useSettings((s) => s.premoves);
+  const set = useSettings((s) => s.set);
+  return (
+    <SwitchRow
+      illustration="hourglass"
+      title="Premoves"
+      hint="Plan your next move while the other side is thinking"
+      info={
+        <InfoHint title="Premoves">
+          While it's your opponent's turn, pick a piece and a square anyway. The move is played the instant your turn comes, if it's still
+          allowed. Tap the piece again, tap elsewhere or press Escape to cancel it.
+        </InfoHint>
+      }
+      checked={premoves}
+      onCheckedChange={(on) => set({ premoves: on })}
+    />
   );
 }
 
@@ -123,6 +154,35 @@ function AnimationSetting() {
       checked={pieceAnimation}
       onCheckedChange={(on) => set({ pieceAnimation: on })}
     />
+  );
+}
+
+function TipsSetting() {
+  const beginnerTips = useSettings((s) => s.beginnerTips);
+  const set = useSettings((s) => s.set);
+  const resetTips = useSettings((s) => s.resetTips);
+  return (
+    <>
+      <SwitchRow
+        illustration="raisedHand"
+        title="Show tips for beginners"
+        hint="How to play sheets and tips the first time you see something new. The ? buttons always stay."
+        checked={beginnerTips}
+        onCheckedChange={(on) => set({ beginnerTips: on })}
+      />
+      <div className="flex justify-end px-3 pb-2">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            resetTips();
+            toast('Tips reset. You will see them again.');
+          }}
+        >
+          <RotateCcw /> Reset tips
+        </Button>
+      </div>
+    </>
   );
 }
 

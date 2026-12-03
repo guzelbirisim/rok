@@ -50,12 +50,29 @@ export const ORIGINS: Record<GameOrigin, OriginMeta> = {
 
 export type GamesFilter = 'all' | GameOrigin;
 
-export const GAME_FILTERS: readonly { id: GamesFilter; label: string; illustration: IllustrationName }[] = [
-  { id: 'all', label: 'All', illustration: 'sparkles' },
+export interface GameFilterMeta {
+  id: GamesFilter;
+  label: string;
+  illustration: IllustrationName;
+  /** One line telling a newcomer what this filter shows. */
+  caption: string;
+}
+
+const FILTER_CAPTIONS: Record<GamesFilter, string> = {
+  all: 'Every game you played, saved or imported',
+  live: 'Games against people, here on chessdc',
+  computer: 'Games against the computer',
+  daily: 'Your Daily challenge tries',
+  import: 'Games you brought in from chess.com',
+};
+
+export const GAME_FILTERS: readonly GameFilterMeta[] = [
+  { id: 'all', label: 'All', illustration: 'sparkles', caption: FILTER_CAPTIONS.all },
   ...(['live', 'computer', 'daily', 'import'] as const).map((id) => ({
     id,
     label: ORIGINS[id].label,
     illustration: ORIGINS[id].illustration,
+    caption: FILTER_CAPTIONS[id],
   })),
 ];
 

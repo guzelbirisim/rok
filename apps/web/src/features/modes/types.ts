@@ -1,6 +1,8 @@
 import type { ModeCommands, ModeConfigs, ModeId, ModeViews, SessionViewOf } from '@chessdc/shared';
 import type { ComponentType, ReactNode } from 'react';
 import type { IllustrationName } from '@/assets/illustrations';
+import type { MoveListProps } from '@/boards/MoveList';
+import type { HelpStep } from '@/ui/kit/HelpSheet';
 import type { PieceColor } from '@/ui/kit/PlayerChip';
 import type { Tint } from '@/ui/kit/tints';
 
@@ -35,16 +37,36 @@ export interface GameViewProps<M extends ModeId> {
   /**
    * Modes without `ownsSeats`: lays out your board and controls between the seats the screen places,
    * as a GameFrame that sizes the board to the space actually left (no `reserve` needed). Pass the board
-   * with `reserve={0} className="w-full"`. Modes that own their seats ignore it.
+   * with `reserve={0} className="w-full"`. `moves` adds the move list: between the seats on wide
+   * screens, a scrolling strip under the board on phones. Modes that own their seats ignore it.
    */
-  frame: (slots: { board: ReactNode; controls?: ReactNode }) => ReactNode;
+  frame: (slots: { board: ReactNode; controls?: ReactNode; moves?: FrameMoves }) => ReactNode;
 }
+
+/** The game's moves for the screen's move list. `current` is the highlighted ply (-1 = start). */
+export type FrameMoves = Pick<MoveListProps, 'sans' | 'current' | 'onSelect' | 'blackFirst' | 'firstMoveNumber'>;
 
 /** Picture-in-picture (~400x225): the board, clocks and whose turn it is. Nothing else. */
 export interface CompactViewProps<M extends ModeId> {
   session: SessionViewOf<M>;
   game: ModeViews[M];
   Seat: ComponentType<SeatProps>;
+}
+
+/**
+ * One step of a "How to play" sheet: an illustration by name, a title, plain text, and optional
+ * glossary `terms` shown as tappable chips. No custom icons here, so mode metadata stays component-free.
+ */
+export type HowToStep = Omit<HelpStep, 'icon'>;
+
+/** A mode's "How to play" sheet: shown from the lobby and the game header, and once automatically. */
+export interface ModeHowTo {
+  /** One or two sentences: what the mode is and how you win. */
+  intro: string;
+  /** 3 to 6 steps: the goal, a turn, the special rule, how it ends. */
+  steps: HowToStep[];
+  /** Strategy basics for beginners, one short sentence each. */
+  tips?: string[];
 }
 
 /**
@@ -65,6 +87,8 @@ export interface ModeInfo<M extends ModeId> {
   defaultConfig: ModeConfigs[M];
   /** Short settings summary for lists, e.g. '5+3' or 'No clock'. */
   describeConfig: (config: ModeConfigs[M]) => string;
+  /** "How to play" for beginners. */
+  howTo: ModeHowTo;
   /** Fewest seated players before a table can start (mirror the server's minOccupied). Default: every seat. */
   minPlayers?: (config: ModeConfigs[M]) => number;
   /**

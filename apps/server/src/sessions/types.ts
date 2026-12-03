@@ -37,6 +37,8 @@ export interface ModeContext {
   random(): number;
   /** Seats whose occupant has the game open right now. Absent where presence doesn't apply (unit tests, placing players). */
   connectedSeats?: readonly string[];
+  /** The session is a tournament game, where friendly extras (takebacks) are off. Absent outside sessions. */
+  tournament?: boolean;
 }
 
 /** What a running task gets: an abort signal (the task became stale) and server services. */

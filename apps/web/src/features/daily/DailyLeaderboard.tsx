@@ -7,6 +7,7 @@ import { errorMessage, useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/stores/session';
 import { Card } from '@/ui/card';
+import { InfoHint } from '@/ui/kit';
 import { EmptyState } from '@/ui/kit/EmptyState';
 import { Illustration } from '@/ui/kit/Illustration';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
@@ -24,7 +25,10 @@ export function DailyLeaderboard({ number }: { number: number }) {
     <Card className="gap-3 p-4">
       <div className="flex flex-wrap items-center gap-3">
         <Illustration name="trophy" className="size-9" />
-        <h2 className="flex-1 font-display text-xl font-semibold">Leaderboard</h2>
+        <h2 className="flex flex-1 items-center gap-2 font-display text-xl font-semibold">
+          Leaderboard
+          <InfoHint title="How it ranks">Wins come first. Then fewer moves, then less thinking time.</InfoHint>
+        </h2>
         {discordRoom && (
           <Tabs value={scope} onValueChange={(v) => setScope(v as Scope)}>
             <TabsList>

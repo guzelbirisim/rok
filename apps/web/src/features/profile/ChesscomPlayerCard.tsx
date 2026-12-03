@@ -7,6 +7,7 @@ import { errorMessage, useTRPC } from '@/lib/trpc';
 import { Badge } from '@/ui/badge';
 import { buttonVariants } from '@/ui/button';
 import { Card } from '@/ui/card';
+import { InfoHint } from '@/ui/kit';
 import { EmptyState } from '@/ui/kit/EmptyState';
 import { ExternalLink } from '@/ui/kit/ExternalLink';
 import { IconBadge } from '@/ui/kit/IconBadge';
@@ -59,6 +60,31 @@ function PlayerDetails({ player, action }: { player: ChesscomPlayer; action?: Re
             <ExternalIcon /> Open
           </ExternalLink>
         </div>
+      </div>
+      <div className="-mb-2 flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
+        Ratings
+        <InfoHint title="What's a rating?">
+          <p>A number for how well someone plays. Winning makes it go up, losing makes it go down.</p>
+          <p className="mt-2">chess.com keeps one for each speed:</p>
+          <ul className="mt-1 flex flex-col gap-0.5">
+            <li>
+              <b>Bullet</b>: under 3 minutes each
+            </li>
+            <li>
+              <b>Blitz</b>: 3 to 10 minutes each
+            </li>
+            <li>
+              <b>Rapid</b>: 10 minutes or more
+            </li>
+            <li>
+              <b>Daily</b>: a day or more for every move
+            </li>
+          </ul>
+          <p className="mt-2">
+            Best is their highest ever. W, L and D are wins, losses and draws; the % counts a draw as half a win. Puzzle rush is the most
+            puzzles solved in one timed run.
+          </p>
+        </InfoHint>
       </div>
       {rated.length > 0 ? (
         <div className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2">

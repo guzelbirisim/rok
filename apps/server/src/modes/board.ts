@@ -107,6 +107,23 @@ export function createBoards<S extends BoardGame>() {
       return next;
     },
 
+    /**
+     * Takes back the last `plies` moves: the game goes on from there with a fresh turn start and no
+     * result. Clocks keep their times; the session engine just runs the new side to move's clock.
+     */
+    takeBack(state: S, plies: number, now: number, patch: Partial<S> = {}): S {
+      const keep = state.moves.length - plies;
+      return {
+        ...state,
+        ...patch,
+        moves: state.moves.slice(0, keep),
+        sans: state.sans.slice(0, keep),
+        moveTimes: state.moveTimes.slice(0, keep),
+        turnStartedAt: now,
+        outcome: null,
+      };
+    },
+
     /** A flag loses unless the other side can't mate, which draws. */
     flagOutcome(state: S, flagged: Color): BoardOutcome {
       const winner = otherSide(flagged);
@@ -184,6 +201,74 @@ export function drawAfterMove(offer: DrawOffer | null, mover: Color, ended: bool
   return ended || (offer !== null && offer.by !== mover) ? null : offer;
 }
 
+// ---------- takebacks ----------
+
+/** A pending request to take back moves. `id` grows with every request, like draw offers. */
+export interface UndoOffer {
+  by: Color;
+  id: number;
+}
+
+export interface UndoState {
+  undoOffer: UndoOffer | null;
+  /** Requests made so far; the next request's id is this plus one. */
+  undoOffers: number;
+  /** Turned down since the last move: they can't ask again until someone moves. */
+  undoDeclined: Color | null;
+  /** Off in tournament games. */
+  takebacks: boolean;
+}
+
+export interface UndoCommand {
+  action: 'offer' | 'accept' | 'decline' | 'cancel';
+  /** The request being answered, as the client saw it. */
+  offerId?: number | undefined;
+}
+
+/** The undo fields a move resets: a pending request is withdrawn and a decline's cooldown ends. */
+export const UNDO_CLEARED = { undoOffer: null, undoDeclined: null } as const;
+
+/**
+ * Plies `color` would take back: 1 right after their own move, 2 once the opponent replied (so it's
+ * their move again), 0 before they have moved at all.
+ */
+export function undoPlies(state: Pick<BoardGame, 'initialFen' | 'moves'>, color: Color): 0 | 1 | 2 {
+  const first: Color = state.initialFen.split(' ')[1] === 'b' ? 'black' : 'white';
+  const theirFirstPly = first === color ? 0 : 1;
+  if (state.moves.length <= theirFirstPly) return 0;
+  return turnOf(state) === color ? 2 : 1;
+}
+
+/** Whether `color` may ask for a takeback right now. */
+export function canAskUndo(state: BoardGame & UndoState, color: Color): boolean {
+  return state.takebacks && !state.outcome && state.undoOffer === null && state.undoDeclined !== color && undoPlies(state, color) > 0;
+}
+
+/**
+ * The undo fields after `color` acts, or the number of plies to take back when the other side
+ * accepts. One request at a time; a stale answer (wrong id) is refused.
+ */
+export function undoAfter(state: BoardGame & UndoState, color: Color, command: UndoCommand): Partial<UndoState> | { accepted: number } {
+  const offer = state.undoOffer;
+  if (!state.takebacks) throw new CommandRejected('conflict', 'Takebacks are off in tournament games');
+  if (state.outcome) throw new CommandRejected('conflict', 'This game is over');
+  switch (command.action) {
+    case 'offer':
+      if (offer?.by === color) throw new CommandRejected('conflict', 'You already asked to undo');
+      if (offer) throw new CommandRejected('conflict', 'Your opponent is asking to undo. Answer them first.');
+      if (state.undoDeclined === color) throw new CommandRejected('conflict', 'They said no. You can ask again after the next move.');
+      if (undoPlies(state, color) === 0) throw new CommandRejected('conflict', 'Make a move first');
+      return { undoOffer: { by: color, id: state.undoOffers + 1 }, undoOffers: state.undoOffers + 1 };
+    case 'cancel':
+      if (offer?.by !== color) throw new CommandRejected('conflict', 'There is no undo request to cancel');
+      return { undoOffer: null };
+    case 'accept':
+    case 'decline':
+      if (!offer || offer.by === color) throw new CommandRejected('conflict', 'There is no undo request to answer');
+      if (command.offerId !== offer.id) throw new CommandRejected('stale', 'That undo request has changed');
+      return command.action === 'accept' ? { accepted: undoPlies(state, offer.by) } : { undoOffer: null, undoDeclined: offer.by };
+  }
+}
 // ---------- replay records ----------
 
 const isTermination = (reason: string): reason is Termination => (TERMINATIONS as readonly string[]).includes(reason);

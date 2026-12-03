@@ -20,12 +20,15 @@ import { useUser } from '@/stores/session';
 import { Button } from '@/ui/button';
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle, DrawerTrigger } from '@/ui/drawer';
 import { Input } from '@/ui/input';
+import { InfoHint } from '@/ui/kit';
 import { Illustration } from '@/ui/kit/Illustration';
 import { type Tint, tintStyle } from '@/ui/kit/tints';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
 import { TimeControlPicker } from '../modes/shared/TimeControlPicker';
+import { FormatHowTo } from './FormatHowTo';
 import { FORMAT_ART } from './format';
+import { FORMAT_HELP, HINTS } from './howTo';
 
 const FORMATS: { id: TournamentFormat; title: string; blurb: string; tint: Tint; illustration: IllustrationName }[] = [
   {
@@ -134,20 +137,22 @@ function CreateForm({ room, members, onDone }: { room: RoomRef; members: PublicU
             );
           })}
         </div>
+        <div className="flex items-start gap-3 rounded-2xl bg-surface-2 px-3 py-2.5">
+          <p className="flex-1 text-sm font-semibold text-muted-foreground">{FORMAT_HELP[format].summary}</p>
+          <FormatHowTo format={format} size="sm" />
+        </div>
 
-        <Field label="Clock">
-          <TimeControlPicker
-            value={timeControl}
-            allowUntimed={false}
-            onChange={(tc) => {
-              if (tc) setTimeControl(tc);
-            }}
-          />
-        </Field>
+        <TimeControlPicker
+          value={timeControl}
+          allowUntimed={false}
+          onChange={(tc) => {
+            if (tc) setTimeControl(tc);
+          }}
+        />
 
         {format === 'arena' ? (
           <>
-            <Field label="How long">
+            <Field label="How long" hint={HINTS.arenaLength}>
               <Chips
                 label="Duration"
                 value={String(durationMinutes)}
@@ -158,7 +163,7 @@ function CreateForm({ room, members, onDone }: { room: RoomRef; members: PublicU
                 onChange={(v) => setDuration(Number(v))}
               />
             </Field>
-            <Field label="Starts">
+            <Field label="Starts" hint={HINTS.arenaStart}>
               <Chips
                 label="Start"
                 value={String(startDelayMinutes)}
@@ -168,7 +173,7 @@ function CreateForm({ room, members, onDone }: { room: RoomRef; members: PublicU
             </Field>
           </>
         ) : (
-          <Field label={`Players (${rrCount}/${ROUND_ROBIN_PLAYERS.max})`}>
+          <Field label={`Players (${rrCount}/${ROUND_ROBIN_PLAYERS.max})`} hint={HINTS.players}>
             <div className="flex flex-wrap gap-2">
               {everyone.map((u) => {
                 const on = picked.includes(u.id);
@@ -222,10 +227,13 @@ function CreateForm({ room, members, onDone }: { room: RoomRef; members: PublicU
   );
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
+function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <span className="font-display text-sm font-semibold tracking-wide text-muted-foreground uppercase">{label}</span>
+      <span className="flex items-center gap-1.5">
+        <span className="font-display text-sm font-semibold text-muted-foreground">{label}</span>
+        {hint && <InfoHint label={`About ${label.toLowerCase()}`}>{hint}</InfoHint>}
+      </span>
       {children}
     </div>
   );

@@ -4,10 +4,15 @@ import type { SetupFormProps } from '../types';
 /** Bughouse always has a clock: everyone's time runs at once. */
 export function BughouseSetup({ value, onChange }: SetupFormProps<'bughouse'>) {
   return (
-    <TimeControlPicker
-      value={value.timeControl}
-      allowUntimed={false}
-      onChange={(timeControl) => timeControl && onChange({ ...value, timeControl })}
-    />
+    <div className="flex flex-col gap-2">
+      <TimeControlPicker
+        value={value.timeControl}
+        allowUntimed={false}
+        onChange={(timeControl) => timeControl && onChange({ ...value, timeControl })}
+      />
+      <p className="text-sm text-muted-foreground">
+        Four players on two boards. Each gets this much time, and all four clocks run at once.
+      </p>
+    </div>
   );
 }

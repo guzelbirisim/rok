@@ -1006,7 +1006,7 @@ export class SessionService {
     if (!live) return { now, random: this.random };
     const id = live.data.id;
     const connectedSeats = live.data.seats.filter((s) => s.user && this.isWatching(id, s.user.id)).map((s) => s.seatId);
-    return { now, random: this.random, connectedSeats };
+    return { now, random: this.random, connectedSeats, tournament: live.data.origin.kind === 'tournament' };
   }
 
   private actorOf(data: SessionData, userId: string): Actor {

@@ -9,11 +9,12 @@ import {
 } from '@chessdc/shared';
 import { FlagIcon, TrophyIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { FourPlayerBoard, NO_MOVES } from '@/boards/FourPlayerBoard';
 import { ARMY_COLORS, ARMY_LABELS, CORNER_OF_SIDE, type Corner, parseUci, type Side, sidesFor } from '@/boards/fourPlayerGeometry';
 import { playSound } from '@/lib/sound';
 import { Button } from '@/ui/button';
+import { InfoHint, TipBanner } from '@/ui/kit';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import type { CompactViewProps, GameViewProps } from '../types';
 import { ArmyBadge } from './ArmyBadge';
@@ -150,6 +151,51 @@ function EventTicker({ game }: { game: FourPlayerView }) {
   );
 }
 
+const POINT_ROWS: [string, string][] = [
+  ['Pawn', '1'],
+  ['Knight', '3'],
+  ['Bishop or rook', '5'],
+  ['Queen', '9'],
+  ['Promoted queen', '1'],
+  ['Checkmate a player', '20'],
+  ['Check two kings at once', '5'],
+  ['Stuck on your turn, not in check', '20'],
+];
+
+/** "?" next to the scores: what each thing is worth in Free for all. */
+function PointsHint() {
+  return (
+    <InfoHint title="How points work" label="How points work">
+      <p>Points go to whoever makes the capture or the checkmate. Most points at the end wins.</p>
+      <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 text-sm">
+        {POINT_ROWS.map(([what, points]) => (
+          <Fragment key={what}>
+            <dt>{what}</dt>
+            <dd className="text-right font-display font-semibold tabular-nums">+{points}</dd>
+          </Fragment>
+        ))}
+      </dl>
+      <p className="mt-2">Grey pieces are worth 0. Checking with a queen gives less for double checks.</p>
+    </InfoHint>
+  );
+}
+
+/** First game only: where you are and whose turn comes next. */
+function SeatTip({ you, variant }: { you: FourArmy; variant: FourPlayerView['variant'] }) {
+  const partner = FOUR_ARMIES[(FOUR_ARMIES.indexOf(you) + 2) % 4]!;
+  return (
+    <TipBanner
+      id="fourplayer-first-game"
+      illustration="fourLeafClover"
+      // Opaque: on phones it floats over the seat cards.
+      className="bg-[color-mix(in_oklab,var(--accent)_15%,var(--card))] shadow-pop"
+    >
+      You're {ARMY_LABELS[you]} at the bottom. Turns go clockwise: Red, Blue, Yellow, Green.
+      {variant === 'teams' && ` ${ARMY_LABELS[partner]}, across from you, is your partner.`}
+    </TipBanner>
+  );
+}
+
 /** The cross-shaped board with a corner badge per army, seat cards around it, resign and claim. */
 export function FourPlayerGame({ session, game, send, Seat, reserve }: GameViewProps<'fourplayer'>) {
   const bottom = game.you ?? 'red';
@@ -162,8 +208,14 @@ export function FourPlayerGame({ session, game, send, Seat, reserve }: GameViewP
   return (
     <div
       style={{ '--stacked': `${reserve + STACKED_PX}px`, '--side': `${reserve + SIDE_PX}px` } as CSSProperties}
-      className="grid w-full grid-cols-2 gap-2 [grid-template-areas:'tl_tr'_'board_board'_'bl_br'_'ctl_ctl'] lg:grid-cols-[13rem_minmax(0,1fr)_13rem] lg:grid-rows-[auto_1fr_auto_auto] lg:[grid-template-areas:'tl_board_tr'_'._board_.'_'bl_board_br'_'._ctl_.']"
+      className="relative grid w-full grid-cols-2 gap-2 [grid-template-areas:'tl_tr'_'board_board'_'bl_br'_'ctl_ctl'] lg:grid-cols-[13rem_minmax(0,1fr)_13rem] lg:grid-rows-[auto_1fr_auto_auto] lg:[grid-template-areas:'tl_board_tr'_'tip_board_.'_'bl_board_br'_'._ctl_.']"
     >
+      {playing && game.you && (
+        // Phones: floats over the top seat row until dismissed, so the board keeps its size. Wide: fills the side column.
+        <div className="absolute inset-x-0 top-0 z-20 lg:static lg:self-center lg:[grid-area:tip]">
+          <SeatTip you={game.you} variant={game.variant} />
+        </div>
+      )}
       {(Object.keys(sides) as Side[]).map((side) => (
         <Seat key={side} seatId={sides[side]} size="sm" className={AREA[CORNER_OF_SIDE[side]]} />
       ))}
@@ -179,6 +231,12 @@ export function FourPlayerGame({ session, game, send, Seat, reserve }: GameViewP
         />
       </div>
       <div className="flex h-11 min-w-0 items-center gap-2 [grid-area:ctl]">
+        {game.variant === 'ffa' && (
+          <span className="flex shrink-0 items-center gap-1 font-display text-sm font-semibold text-muted-foreground">
+            Points
+            <PointsHint />
+          </span>
+        )}
         <EventTicker game={game} />
         {playing && game.canClaim && (
           <Button size="sm" onClick={() => void send({ type: 'claim' })}>

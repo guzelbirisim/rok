@@ -16,7 +16,10 @@ import { UserAvatar } from '@/ui/kit/UserAvatar';
 export function UserMenu({ user, onSignOut }: { user: PublicUser; onSignOut: () => void }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="rounded-full outline-none transition-transform hover:scale-105 focus-visible:ring-4 focus-visible:ring-ring/60 active:scale-95">
+      <DropdownMenuTrigger
+        title="Your menu: settings and sign out"
+        className="rounded-full outline-none transition-transform hover:scale-105 focus-visible:ring-4 focus-visible:ring-ring/60 active:scale-95"
+      >
         <UserAvatar user={user} size="md" />
         <span className="sr-only">Your menu</span>
       </DropdownMenuTrigger>

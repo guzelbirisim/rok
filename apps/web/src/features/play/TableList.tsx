@@ -8,6 +8,7 @@ import { errorMessage, useTRPC } from '@/lib/trpc';
 import { useUser } from '@/stores/session';
 import { Button } from '@/ui/button';
 import { Illustration } from '@/ui/kit/Illustration';
+import { InfoHint } from '@/ui/kit/InfoHint';
 import { SectionHeader } from '@/ui/kit/SectionHeader';
 import { tintStyle } from '@/ui/kit/tints';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
@@ -19,7 +20,15 @@ export function TableList({ tables }: { tables: SessionSummary[] }) {
   if (tables.length === 0) return null;
   return (
     <section className="flex flex-col gap-3">
-      <SectionHeader title="Open tables" illustration="people" />
+      <SectionHeader
+        title="Open tables"
+        illustration="people"
+        action={
+          <InfoHint title="Tables" side="left">
+            Games waiting for players. Tap Sit down to take a free seat; the host starts once everyone is ready.
+          </InfoHint>
+        }
+      />
       {tables.map((t) => (
         <TableCard key={t.id} table={t} />
       ))}

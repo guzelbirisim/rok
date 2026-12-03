@@ -14,6 +14,7 @@ import { DailyLeaderboard } from './DailyLeaderboard';
 import { endingText, formatDuration } from './daily';
 import { NextIn } from './NextIn';
 import { ShareButton } from './ShareButton';
+import { StreakPill } from './StreakPill';
 
 const CONSOLATION: Record<string, { illustration: IllustrationName; title: string; line: string }> = {
   checkmated: { illustration: 'dizzyFace', title: 'Not today!', line: 'The robot got lucky. Come back tomorrow.' },
@@ -56,7 +57,7 @@ export function DailyResult({ attempt, streak, nextAt, fresh }: Props) {
             <div className="flex flex-wrap justify-center gap-2">
               <StatPill icon={<Footprints />} value={attempt.playerMoves} label={attempt.playerMoves === 1 ? 'move' : 'moves'} tint="sky" />
               <StatPill icon={<Timer />} value={formatDuration(attempt.timeMs)} tint="grape" />
-              {streak > 0 && <StatPill illustration="fire" value={streak} label="day streak" tint="orange" />}
+              {streak > 0 && <StreakPill streak={streak} />}
             </div>
             {attempt.shareText && (
               <div className="flex w-full flex-col gap-2 rounded-2xl bg-surface-2 p-3">

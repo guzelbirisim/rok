@@ -7,11 +7,24 @@ import { LevelMeter, levelTint, RobotAvatar } from '@/lib/engine/RobotAvatar';
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
 import { Card } from '@/ui/card';
+import { InfoHint } from '@/ui/kit';
 import { Illustration } from '@/ui/kit/Illustration';
 import { tintStyle } from '@/ui/kit/tints';
 import { Switch } from '@/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
 import { type ComputerSettings, loadSettings } from './game';
+
+/** Who each level suits, in a few words. */
+const LEVEL_FOR: Record<number, string> = {
+  1: 'Just learned the moves',
+  2: 'Knows the basics',
+  3: 'Plays for fun',
+  4: 'Getting better',
+  5: 'Club player',
+  6: 'Strong club player',
+  7: 'Tournament player',
+  8: 'Very tough',
+};
 
 /** Pick a level (one robot card each), a color and the helpers, then play. */
 export function ComputerSetup({ onStart }: { onStart: (settings: ComputerSettings) => void }) {
@@ -26,6 +39,13 @@ export function ComputerSetup({ onStart }: { onStart: (settings: ComputerSetting
         </div>
       </header>
 
+      <div className="-mb-2 flex items-center gap-2">
+        <h2 className="font-display text-lg font-semibold">Pick your robot</h2>
+        <InfoHint title="Which level?">
+          The number is a rough rating, like the ones chess sites use. Most beginners are around 400 to 800. Start low and move up when you
+          win.
+        </InfoHint>
+      </div>
       <fieldset aria-label="Level" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {AI_LEVELS.map((l) => (
           <LevelCard key={l.level} level={l} selected={s.level === l.level} onSelect={() => setS({ ...s, level: l.level })} />
@@ -48,6 +68,7 @@ export function ComputerSetup({ onStart }: { onStart: (settings: ComputerSetting
             <ColorOption value="random" label="Random" icon={<Shuffle className="size-8! text-candy-yellow" />} />
             <ColorOption value="black" label="Black" icon={<PieceIcon piece="bK" />} />
           </ToggleGroup>
+          <p className="text-sm text-muted-foreground">White moves first. Random picks for you.</p>
         </Card>
         <Card className="gap-1 p-2">
           <HelperRow
@@ -55,6 +76,7 @@ export function ComputerSetup({ onStart }: { onStart: (settings: ComputerSetting
             tint="yellow"
             title="Hints"
             hint="Ask for the best move when stuck"
+            more="Shows an arrow for the move the computer likes best in your position. The game counts how many you used."
             checked={s.hints}
             onCheckedChange={(hints) => setS({ ...s, hints })}
           />
@@ -63,6 +85,7 @@ export function ComputerSetup({ onStart }: { onStart: (settings: ComputerSetting
             tint="sky"
             title="Takebacks"
             hint="Undo your last move"
+            more="Takes back your last move and the computer's reply, so you can try something else."
             checked={s.takebacks}
             onCheckedChange={(takebacks) => setS({ ...s, takebacks })}
           />
@@ -100,7 +123,8 @@ function LevelCard({ level, selected, onSelect }: { level: AiLevel; selected: bo
       <RobotAvatar level={level.level} size="md" />
       <span className="font-display text-lg leading-tight font-semibold">{level.name}</span>
       <LevelMeter level={level.level} />
-      <span className="text-xs font-semibold text-muted-foreground">{level.strength}</span>
+      <span className="text-sm leading-tight">{LEVEL_FOR[level.level]}</span>
+      <span className="text-xs font-semibold text-muted-foreground">Rating {level.strength}</span>
     </button>
   );
 }
@@ -123,6 +147,7 @@ function HelperRow({
   tint,
   title,
   hint,
+  more,
   checked,
   onCheckedChange,
 }: {
@@ -130,6 +155,8 @@ function HelperRow({
   tint: 'yellow' | 'sky';
   title: string;
   hint: string;
+  /** The longer explanation behind the "?". */
+  more: string;
   checked: boolean;
   onCheckedChange: (on: boolean) => void;
 }) {
@@ -142,10 +169,17 @@ function HelperRow({
       >
         {icon}
       </span>
-      <label htmlFor={id} className="flex min-w-0 flex-1 cursor-pointer flex-col">
-        <span className="font-display text-lg font-semibold">{title}</span>
-        <span className="text-sm text-muted-foreground">{hint}</span>
-      </label>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="flex items-center gap-2">
+          <label htmlFor={id} className="cursor-pointer font-display text-lg font-semibold">
+            {title}
+          </label>
+          <InfoHint title={title}>{more}</InfoHint>
+        </span>
+        <label htmlFor={id} className="cursor-pointer text-sm text-muted-foreground">
+          {hint}
+        </label>
+      </div>
       <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
     </div>
   );

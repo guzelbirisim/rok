@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import { useSession } from '@/stores/session';
 import { Button } from '@/ui/button';
 import { Card } from '@/ui/card';
+import { InfoHint } from '@/ui/kit';
 import { EmptyState } from '@/ui/kit/EmptyState';
 import { HrefLink } from '@/ui/kit/HrefLink';
 import { IconBadge } from '@/ui/kit/IconBadge';
@@ -31,7 +32,21 @@ export function ChesscomGames({ username }: { username: string }) {
 
   return (
     <section className="flex flex-col gap-3">
-      <SectionHeader title="chess.com games" illustration="books" />
+      <SectionHeader
+        title="chess.com games"
+        illustration="books"
+        action={
+          <InfoHint title="Import and Analyze">
+            <p>
+              <b>Import</b> copies a game into your games here, so you can replay and share it.
+            </p>
+            <p className="mt-2">
+              <b>Analyze</b> imports it and opens the review, where the computer shows the best moves and your mistakes.
+            </p>
+            <p className="mt-2">Pick a month to see the games played then.</p>
+          </InfoHint>
+        }
+      />
       {archives.isPending ? (
         <Skeleton className="h-48 rounded-3xl" />
       ) : archives.isError ? (

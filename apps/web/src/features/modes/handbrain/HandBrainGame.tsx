@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { Illustration } from '@/ui/kit/Illustration';
+import { InfoHint } from '@/ui/kit/InfoHint';
 import { Tip } from '@/ui/tooltip';
 import { usePendingWrite } from '../shared/pendingWrite';
 import type { CompactViewProps, GameViewProps, SeatProps } from '../types';
@@ -86,11 +87,16 @@ function RoleSeat({
   );
 }
 
-function TeamRow({ color, Seat }: { color: Color; Seat: ComponentType<SeatProps> }) {
+function TeamRow({ color, Seat, explain }: { color: Color; Seat: ComponentType<SeatProps>; explain?: boolean }) {
   return (
     <div className="flex h-11 w-full max-w-2xl items-center gap-2">
       <RoleSeat seatId={`${color}-brain`} seatRole="brain" Seat={Seat} />
       <RoleSeat seatId={`${color}-hand`} seatRole="hand" Seat={Seat} />
+      {explain && (
+        <InfoHint title="Who does what" label="What do brain and hand do?">
+          The brain picks a kind of piece, like Knight. The hand then moves one piece of that kind, choosing which one and where.
+        </InfoHint>
+      )}
     </div>
   );
 }
@@ -138,19 +144,17 @@ function PiecePicker({ game, color, send, wide }: { game: HandBrainView; color: 
   );
 }
 
-function StatusLine({ art, children, pulse }: { art: ReactNode; children: ReactNode; pulse?: boolean }) {
+function StatusLine({ art, children, pulse, hint }: { art: ReactNode; children: ReactNode; pulse?: boolean; hint?: ReactNode }) {
   return (
     <motion.div
       initial={{ scale: 0.9, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       exit={{ scale: 0.9, opacity: 0 }}
-      className={cn(
-        'flex h-16 w-full items-center justify-center gap-3 rounded-2xl bg-surface-2 px-3 font-display text-lg font-semibold',
-        pulse && 'animate-pulse',
-      )}
+      className="flex h-16 w-full items-center justify-center gap-3 rounded-2xl bg-surface-2 px-3 font-display text-lg font-semibold"
     >
       {art}
-      <span className="min-w-0 truncate">{children}</span>
+      <span className={cn('min-w-0 truncate', pulse && 'animate-pulse')}>{children}</span>
+      {hint && <InfoHint>{hint}</InfoHint>}
     </motion.div>
   );
 }
@@ -172,14 +176,21 @@ function Tray({ game, playing, send, wide }: { game: HandBrainView; playing: boo
   } else if (playing && mine && you.role === 'hand' && !piece) {
     key = 'wait-brain';
     content = (
-      <StatusLine art={<Illustration name="brain" className="size-11 animate-wiggle" />} pulse>
+      <StatusLine
+        art={<Illustration name="brain" className="size-11 animate-wiggle" />}
+        pulse
+        hint="Your brain is choosing which kind of piece you move. Then it's your turn to pick the move."
+      >
         Waiting for your brain
       </StatusLine>
     );
   } else if (playing && mine && you.role === 'hand' && piece) {
     key = 'move';
     content = (
-      <StatusLine art={pieceArt}>
+      <StatusLine
+        art={pieceArt}
+        hint="You choose which one and where. Only moves with that kind of piece work, and they light up when you tap."
+      >
         Move a <span className="text-(--tint)">{PIECE_LABELS[piece].toLowerCase()}</span>!
       </StatusLine>
     );
@@ -302,7 +313,7 @@ export function HandBrainGame({ session, game, send, Seat, reserve }: GameViewPr
           squareStyles={shown || game.outcome ? undefined : calledSquares(game.fen, game.pick)}
           reserve={reserve + 2 * ROW_PX + below}
         />
-        <TeamRow color={bottom} Seat={Seat} />
+        <TeamRow color={bottom} Seat={Seat} explain />
         {!wide && actions}
       </div>
       {wide && <aside className="flex w-80 shrink-0 flex-col items-center gap-3">{actions}</aside>}

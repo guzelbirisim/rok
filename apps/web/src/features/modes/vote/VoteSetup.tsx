@@ -1,4 +1,4 @@
-import { AI_LEVELS } from '@chessdc/rules';
+import { AI_LEVELS, aiLevel } from '@chessdc/rules';
 import type { VoteConfig } from '@chessdc/shared';
 import { RobotAvatar } from '@/lib/engine/RobotAvatar';
 import { Illustration } from '@/ui/kit/Illustration';
@@ -22,32 +22,45 @@ export function VoteSetup({ value, onChange }: SetupFormProps<'vote'>) {
         <ToggleGroupItem value="team" className="h-auto flex-col gap-1 py-2">
           <Illustration name="people" className="size-10" />
           Team vs team
+          <span className="font-sans text-xs font-semibold opacity-80">Two teams vote against each other</span>
         </ToggleGroupItem>
         <ToggleGroupItem value="computer" className="h-auto flex-col gap-1 py-2">
           <Illustration name="robot" className="size-10" />
           All vs computer
+          <span className="font-sans text-xs font-semibold opacity-80">Everyone votes together</span>
         </ToggleGroupItem>
       </ToggleGroup>
 
       {value.opponent === 'computer' && (
-        <ToggleGroup
-          type="single"
-          value={String(value.engineLevel)}
-          onValueChange={(level) => level && onChange({ ...value, engineLevel: Number(level) })}
-          className="grid grid-cols-4"
-          aria-label="Computer level"
-        >
-          {AI_LEVELS.map((l) => (
-            <ToggleGroupItem key={l.level} value={String(l.level)} className="h-auto min-w-0 flex-col gap-1 px-1 py-2 text-xs">
-              <RobotAvatar level={l.level} size="sm" />
-              <span className="max-w-full truncate">{l.name}</span>
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-col">
+            <span className="font-display font-semibold">Computer strength</span>
+            <span className="text-sm font-semibold text-muted-foreground">
+              Level 1 is gentle, level 8 plays like a master. This one: {aiLevel(value.engineLevel).strength} rating.
+            </span>
+          </div>
+          <ToggleGroup
+            type="single"
+            value={String(value.engineLevel)}
+            onValueChange={(level) => level && onChange({ ...value, engineLevel: Number(level) })}
+            className="grid grid-cols-4"
+            aria-label="Computer level"
+          >
+            {AI_LEVELS.map((l) => (
+              <ToggleGroupItem key={l.level} value={String(l.level)} className="h-auto min-w-0 flex-col gap-1 px-1 py-2 text-xs">
+                <RobotAvatar level={l.level} size="sm" />
+                <span className="max-w-full truncate">{l.name}</span>
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </div>
       )}
 
       <div className="flex flex-col gap-2">
-        <span className="font-display font-semibold">Time per vote</span>
+        <div className="flex flex-col">
+          <span className="font-display font-semibold">Time per vote</span>
+          <span className="text-sm font-semibold text-muted-foreground">How long your team has to agree on each move.</span>
+        </div>
         <ToggleGroup
           type="single"
           value={String(value.voteSeconds)}

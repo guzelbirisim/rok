@@ -6,6 +6,7 @@ import { useUser } from '@/stores/session';
 import { Button } from '@/ui/button';
 import { EmptyState } from '@/ui/kit/EmptyState';
 import { Illustration } from '@/ui/kit/Illustration';
+import { InfoHint } from '@/ui/kit/InfoHint';
 import { SectionHeader } from '@/ui/kit/SectionHeader';
 import { tintStyle } from '@/ui/kit/tints';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
@@ -15,7 +16,15 @@ import { describeSetup, modeInfo } from '../modes/registry';
 export function LiveGames({ games }: { games: SessionSummary[] }) {
   return (
     <section className="flex flex-col gap-3">
-      <SectionHeader title="Live now" illustration="fire" />
+      <SectionHeader
+        title="Live now"
+        illustration="fire"
+        action={
+          <InfoHint title="Watching" side="left">
+            Games being played in this room right now. Tap Watch to follow one live. You can see every move but you can't play in it.
+          </InfoHint>
+        }
+      />
       {games.length === 0 ? (
         <EmptyState illustration="sleeping" title="All quiet" description="Games played here show up to watch." className="py-6" />
       ) : (

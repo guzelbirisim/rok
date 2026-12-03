@@ -12,15 +12,27 @@ export interface ModeEntry {
 
 export const SOLO_MODES: readonly ModeEntry[] = [
   { href: '/daily', title: 'Daily challenge', subtitle: 'Win from the same spot as everyone', illustration: 'calendar', tint: 'daily' },
-  { href: '/computer', title: 'Play the computer', subtitle: 'From comfy to scary', illustration: 'robot', tint: 'computer' },
-  { href: '/tournaments', title: 'Tournaments', subtitle: 'Arena and round robin', illustration: 'trophy', tint: 'tournament' },
+  {
+    href: '/computer',
+    title: 'Play the computer',
+    subtitle: 'Practice at 8 levels, comfy to scary',
+    illustration: 'robot',
+    tint: 'computer',
+  },
+  {
+    href: '/tournaments',
+    title: 'Tournaments',
+    subtitle: 'Arena and Round robin with the room',
+    illustration: 'trophy',
+    tint: 'tournament',
+  },
 ];
 
 export const PARTY_MODES: readonly ModeEntry[] = [
   {
     href: '/play?mode=fourplayer',
-    title: '4-player',
-    subtitle: 'Everyone for themselves',
+    title: '4 Player Chess',
+    subtitle: 'Four armies, one big board',
     illustration: 'fourLeafClover',
     tint: 'fourplayer',
     tag: '4P',
@@ -28,7 +40,7 @@ export const PARTY_MODES: readonly ModeEntry[] = [
   {
     href: '/play?mode=bughouse',
     title: 'Bughouse',
-    subtitle: 'Pass pieces to your buddy',
+    subtitle: 'Two boards, pass captures to your partner',
     illustration: 'handshake',
     tint: 'bughouse',
     tag: '2v2',
@@ -36,7 +48,7 @@ export const PARTY_MODES: readonly ModeEntry[] = [
   {
     href: '/play?mode=handbrain',
     title: 'Hand and brain',
-    subtitle: 'One thinks, one moves',
+    subtitle: 'One picks the piece, the other moves it',
     illustration: 'brain',
     tint: 'handbrain',
     tag: '2v2',
@@ -44,7 +56,7 @@ export const PARTY_MODES: readonly ModeEntry[] = [
   {
     href: '/play?mode=vote',
     title: 'Vote chess',
-    subtitle: 'The crowd picks the move',
+    subtitle: 'Your team votes on every move',
     illustration: 'ballotBox',
     tint: 'vote',
     tag: 'Team',

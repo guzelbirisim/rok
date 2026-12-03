@@ -32,6 +32,7 @@ info plus lazy views (render views inside `Suspense`; the session screen and lob
 | `start`          | `'challenge'` (exactly two seats, started from a challenge) or `'table'` (waiting table: people sit, host starts).                                                       |
 | `defaultConfig`  | Config the setup picker starts from. Must pass the server's `configSchema`.                                                                                              |
 | `describeConfig` | Short summary for lists: `'3+2'`, `'No clock'`.                                                                                                                          |
+| `howTo`          | Required. `{ intro, steps: { illustration?, title, text }[], tips? }`: the "How to play" sheet (lobby, game header, auto-shown the first time). 3 to 6 plain-text steps: goal, a turn, the special rule, how it ends; tips are strategy basics. |
 | `SetupForm`      | `({ value, onChange })`: controlled settings form. Reuse `shared/TimeControlPicker` for clocks.                                                                          |
 | `minPlayers?`    | `(config) => number`: fewest seated players before the host can start a table (mirror the server's `minOccupied`). Default: every seat.                                  |
 | `GameView`       | `({ session, game, send, Seat, reserve, frame })`: the board and your mode's controls. See below.                                                                        |

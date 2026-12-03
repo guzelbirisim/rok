@@ -1,0 +1,198 @@
+import { CircleHelp, Lightbulb, XIcon } from 'lucide-react';
+import { type ReactNode, useEffect, useState } from 'react';
+import type { IllustrationName } from '@/assets/illustrations';
+import { useMediaQuery } from '@/lib/useMediaQuery';
+import { cn } from '@/lib/utils';
+import { useIsCompact } from '@/stores/layout';
+import { Button } from '@/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/ui/dialog';
+import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/ui/drawer';
+import type { TermId } from './glossary';
+import { Illustration } from './Illustration';
+import { Term } from './InfoHint';
+import { useFirstTime } from './useFirstTime';
+
+export interface HelpStep {
+  /** Picture for the step (a bundled illustration). */
+  illustration?: IllustrationName;
+  /** Custom picture instead of an illustration, e.g. a colored lucide badge. Not for mode metadata (keep that serializable). */
+  icon?: ReactNode;
+  title: string;
+  /** Plain text, one or two short sentences. */
+  text: string;
+  /** Glossary words shown as tappable chips under the step. */
+  terms?: TermId[];
+}
+
+export interface HelpContent {
+  title: string;
+  illustration?: IllustrationName;
+  intro?: string;
+  steps: readonly HelpStep[];
+  tips?: readonly string[];
+}
+
+export interface HelpSheetProps extends HelpContent {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+/** Illustrated step-by-step help: a bottom sheet on phones, a dialog on wider screens. */
+export function HelpSheet({ open, onOpenChange, ...content }: HelpSheetProps) {
+  const wide = useMediaQuery('(min-width: 640px)');
+  if (wide) {
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="max-w-lg gap-5">
+          <HelpBody content={content} Title={DialogTitle} Description={DialogDescription} onDone={() => onOpenChange(false)} />
+        </DialogContent>
+      </Dialog>
+    );
+  }
+  return (
+    <Drawer open={open} onOpenChange={onOpenChange}>
+      <DrawerContent>
+        <div className="flex min-h-0 flex-col gap-4 overflow-y-auto">
+          <HelpBody content={content} Title={DrawerTitle} Description={DrawerDescription} onDone={() => onOpenChange(false)} />
+        </div>
+      </DrawerContent>
+    </Drawer>
+  );
+}
+
+function HelpBody({
+  content: { title, illustration, intro, steps, tips },
+  Title,
+  Description,
+  onDone,
+}: {
+  content: HelpContent;
+  Title: typeof DialogTitle | typeof DrawerTitle;
+  Description: typeof DialogDescription | typeof DrawerDescription;
+  onDone: () => void;
+}) {
+  return (
+    <>
+      <div className="flex items-center gap-3">
+        {illustration && <Illustration name={illustration} className="size-14" />}
+        <div className="flex min-w-0 flex-col gap-0.5 text-left">
+          <Title className="font-display text-2xl font-semibold">{title}</Title>
+          <Description className={cn('text-muted-foreground', !intro && 'sr-only')}>{intro ?? `How ${title} works`}</Description>
+        </div>
+      </div>
+      <ol className="flex flex-col gap-3">
+        {steps.map((step, i) => (
+          <li key={step.title} className="flex gap-3 rounded-2xl bg-surface-2/60 p-3">
+            <span className="relative grid size-12 shrink-0 place-items-center">
+              {step.icon ?? (step.illustration ? <Illustration name={step.illustration} className="size-11" /> : null)}
+              <span className="absolute -top-1.5 -left-1.5 grid size-5 place-items-center rounded-full bg-accent font-display text-xs font-bold text-accent-foreground">
+                {i + 1}
+              </span>
+            </span>
+            <div className="flex min-w-0 flex-col gap-1">
+              <p className="font-display text-lg leading-tight font-semibold">{step.title}</p>
+              <p className="text-sm leading-snug text-muted-foreground">{step.text}</p>
+              {step.terms && step.terms.length > 0 && (
+                <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm font-semibold text-candy-sky">
+                  {step.terms.map((term) => (
+                    <Term key={term} id={term} />
+                  ))}
+                </p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+      {tips && tips.length > 0 && (
+        <div className="flex flex-col gap-2 rounded-2xl bg-candy-yellow/10 p-3 ring-1 ring-candy-yellow/30">
+          <p className="flex items-center gap-1.5 font-display font-semibold text-candy-yellow">
+            <Lightbulb className="size-4" aria-hidden /> Tips
+          </p>
+          <ul className="flex list-disc flex-col gap-1 pl-5 text-sm leading-snug">
+            {tips.map((tip) => (
+              <li key={tip}>{tip}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <Button onClick={onDone} className="self-stretch sm:self-end">
+        Got it!
+      </Button>
+    </>
+  );
+}
+
+export interface HowToPlayButtonProps extends HelpContent {
+  /** Opens the sheet by itself the first time per key (e.g. 'mode:bughouse'), while beginner tips are on. */
+  firstTimeKey?: string;
+  /** Button text, e.g. "How it works" for things that aren't games. */
+  label?: string;
+  size?: 'sm' | 'md';
+  className?: string;
+}
+
+/** "How to play" pill that opens a HelpSheet. Hidden in picture-in-picture. */
+export function HowToPlayButton({ firstTimeKey, label = 'How to play', size = 'sm', className, ...content }: HowToPlayButtonProps) {
+  const [open, setOpen] = useState(false);
+  const compact = useIsCompact();
+  // Without a key there's nothing to remember; the empty key is never marked seen.
+  const firstTime = useFirstTime(firstTimeKey ?? '');
+  const autoOpen = firstTimeKey !== undefined && firstTime.first;
+  const { done } = firstTime;
+
+  useEffect(() => {
+    if (!autoOpen) return;
+    setOpen(true);
+    done();
+  }, [autoOpen, done]);
+
+  if (compact) return null;
+  return (
+    <>
+      <Button variant="secondary" size={size} className={cn('rounded-full', className)} onClick={() => setOpen(true)}>
+        <CircleHelp /> {label}
+      </Button>
+      <HelpSheet open={open} onOpenChange={setOpen} {...content} />
+    </>
+  );
+}
+
+export interface TipBannerProps {
+  /** Remembered per id: once dismissed it doesn't come back (until Settings > Reset tips). */
+  id: string;
+  illustration?: IllustrationName;
+  className?: string;
+  children: ReactNode;
+}
+
+/** Memory key of a TipBanner; one place so `useTipVisible` and the banner always agree. */
+const tipKey = (id: string) => `tip:${id}`;
+
+/**
+ * Whether `<TipBanner id={id}>` is showing right now (tips on, not dismissed, not in PiP). For layouts
+ * that make room for the banner, e.g. a board that shrinks while it's there.
+ */
+export function useTipVisible(id: string): boolean {
+  return useFirstTime(tipKey(id)).first;
+}
+
+/** One-sentence tip for newcomers with a close button. Hidden when beginner tips are off and in picture-in-picture. */
+export function TipBanner({ id, illustration = 'sparkles', className, children }: TipBannerProps) {
+  const { first, done } = useFirstTime(tipKey(id));
+  if (!first) return null;
+  return (
+    <div
+      role="note"
+      className={cn(
+        'fade-in-0 slide-in-from-top-2 flex animate-in items-center gap-3 rounded-2xl bg-accent/15 py-2 pr-2 pl-3 ring-1 ring-accent/40',
+        className,
+      )}
+    >
+      <Illustration name={illustration} className="size-9" />
+      <p className="min-w-0 flex-1 text-sm leading-snug font-semibold">{children}</p>
+      <Button variant="ghost" size="icon-sm" aria-label="Got it, hide this tip" onClick={done} className="shrink-0">
+        <XIcon />
+      </Button>
+    </div>
+  );
+}

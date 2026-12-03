@@ -13,7 +13,7 @@ export interface GameFrameProps {
   bottom?: ReactNode;
   /** Buttons under everything (resign, draw, flip). They wrap on narrow screens. */
   controls?: ReactNode;
-  /** Wide screens only: a panel beside the board (move list, chat). Hidden below `lg` and in picture-in-picture. */
+  /** A column beside the board (seats, move list). Shown whenever passed (the caller decides when there is room); never in picture-in-picture. */
   side?: ReactNode;
   className?: string;
 }
@@ -51,8 +51,8 @@ function StackedFrame({ board, top, bottom, controls, side, className }: GameFra
       ref={frameRef}
       style={{ '--frame-top': `${offsetTop}px` } as CSSProperties}
       className={cn(
-        'grid h-[max(22rem,calc(100dvh-var(--frame-top)-var(--shell-bottom)))] grid-cols-1 gap-4',
-        side && 'lg:grid-cols-[minmax(0,1fr)_minmax(16rem,22rem)]',
+        'grid h-[max(16rem,calc(100dvh-var(--frame-top)-var(--shell-bottom)))] grid-cols-1 gap-4',
+        side && 'grid-cols-[minmax(0,1fr)_minmax(14rem,22rem)]',
         className,
       )}
     >
@@ -78,7 +78,7 @@ function StackedFrame({ board, top, bottom, controls, side, className }: GameFra
           </div>
         )}
       </div>
-      {side && <aside className="hidden min-h-0 flex-col gap-3 overflow-hidden lg:flex">{side}</aside>}
+      {side && <aside className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden">{side}</aside>}
     </div>
   );
 }
@@ -103,16 +103,29 @@ function CompactFrame({ board, top, bottom, controls, className }: GameFrameProp
   );
 }
 
-/** Callback ref plus the element's distance from the top of the page, refreshed on resize. */
+/** Callback ref plus the element's distance from the top of the page, refreshed on resize and when rows above it change. */
 function useOffsetTop(): [(el: HTMLDivElement | null) => void, number] {
   const [element, setElement] = useState<HTMLDivElement | null>(null);
   const [top, setTop] = useState(0);
   useLayoutEffect(() => {
     if (!element) return;
     const measure = () => setTop(Math.round(element.getBoundingClientRect().top + window.scrollY));
-    measure();
+    // Rows above the frame (a tip banner, a header that wraps) move it without resizing the window.
+    const above = new ResizeObserver(measure);
+    const watchAbove = () => {
+      above.disconnect();
+      for (let row = element.previousElementSibling; row; row = row.previousElementSibling) above.observe(row);
+      measure();
+    };
+    watchAbove();
+    const rows = new MutationObserver(watchAbove);
+    if (element.parentElement) rows.observe(element.parentElement, { childList: true });
     window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
+    return () => {
+      above.disconnect();
+      rows.disconnect();
+      window.removeEventListener('resize', measure);
+    };
   }, [element]);
   return [setElement, top];
 }

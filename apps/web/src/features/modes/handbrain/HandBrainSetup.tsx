@@ -9,14 +9,19 @@ export function HandBrainSetup({ value, onChange }: SetupFormProps<'handbrain'>)
       <div className="grid grid-cols-2 gap-2">
         <div className="flex items-center gap-2 rounded-2xl bg-(--tint)/15 p-2">
           <Illustration name="brain" className="size-10" />
-          <span className="text-sm font-semibold">Brain picks a piece</span>
+          <span className="text-sm font-semibold">Brain picks a piece type</span>
         </div>
         <div className="flex items-center gap-2 rounded-2xl bg-(--tint)/15 p-2">
           <Illustration name="raisedHand" className="size-10" />
-          <span className="text-sm font-semibold">Hand moves it</span>
+          <span className="text-sm font-semibold">Hand moves one of them</span>
         </div>
       </div>
-      <TimeControlPicker value={value.timeControl} onChange={(timeControl) => onChange({ ...value, timeControl })} />
+      <div className="flex flex-col gap-2">
+        <span className="text-sm font-semibold text-muted-foreground">
+          Each team shares one clock. It runs while the brain picks and the hand moves.
+        </span>
+        <TimeControlPicker value={value.timeControl} onChange={(timeControl) => onChange({ ...value, timeControl })} />
+      </div>
     </div>
   );
 }

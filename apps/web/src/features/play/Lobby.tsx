@@ -11,7 +11,9 @@ import { errorMessage, useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { useUser } from '@/stores/session';
 import { Button } from '@/ui/button';
+import { TipBanner } from '@/ui/kit/HelpSheet';
 import { Illustration } from '@/ui/kit/Illustration';
+import { InfoHint } from '@/ui/kit/InfoHint';
 import { SectionHeader } from '@/ui/kit/SectionHeader';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { Skeleton } from '@/ui/skeleton';
@@ -41,6 +43,9 @@ export function Lobby({ room, mode }: { room: RoomRef; mode: ModeId }) {
   return (
     <div className="flex flex-col gap-6 pt-2">
       <RoomHeader room={room} />
+      <TipBanner id="lobby-first-visit" illustration="crossedSwords">
+        Pick a game below, then tap Play on a friend or open a challenge for anyone here.
+      </TipBanner>
       <PeopleHere members={snapshot.members} outgoing={outgoing} room={room} mode={mode} />
       <AnimatePresence>
         {incoming.length > 0 && (
@@ -119,12 +124,16 @@ function RoomHeader({ room }: { room: RoomRef }) {
             <Tip label="Copy invite link">
               <button
                 type="button"
+                aria-label={`Copy invite link for room ${room.code}`}
                 onClick={() => void copyInvite(room.code)}
                 className="press-3d inline-flex h-10 items-center gap-2 rounded-2xl bg-secondary px-3 font-display font-semibold tracking-widest text-secondary-foreground outline-none [--press-depth:3px] [--press-edge:var(--secondary-edge)] focus-visible:ring-4 focus-visible:ring-ring/60"
               >
                 <LinkIcon className="size-4 text-candy-sky" /> {room.code} <CopyIcon className="size-4 opacity-60" />
               </button>
             </Tip>
+            <InfoHint title="Your room" side="bottom">
+              Everyone with this code plays in the same lobby. Tap the code to copy an invite link and send it to friends.
+            </InfoHint>
             <Tip label="Leave room">
               <Button
                 variant="ghost"
@@ -171,7 +180,17 @@ function PeopleHere({ members, outgoing, room, mode }: { members: PublicUser[]; 
 
   return (
     <section className="flex flex-col gap-3">
-      <SectionHeader title={others.length === 0 ? 'Just you so far' : `${members.length} here`} illustration="people" />
+      <SectionHeader
+        title={others.length === 0 ? 'Just you so far' : `${members.length} here`}
+        illustration="people"
+        action={
+          canChallenge && others.length > 0 ? (
+            <InfoHint title="Challenge a friend" side="left">
+              Tap Play under a friend to send them a game with the settings below. They get a pop-up to accept.
+            </InfoHint>
+          ) : undefined
+        }
+      />
       <div className="flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none]">
         {ordered.map((m, i) => {
           const isMe = m.id === me.id;

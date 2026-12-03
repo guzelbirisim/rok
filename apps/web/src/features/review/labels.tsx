@@ -10,18 +10,83 @@ export interface ClassificationStyle {
   color: string;
   /** One friendly line for the move comment. */
   blurb: string;
+  /** What the badge means, for the legend (plain words for beginners). */
+  explain: string;
 }
 
 export const CLASSIFICATION: Record<Classification, ClassificationStyle> = {
-  brilliant: { label: 'Brilliant', symbol: '!!', Icon: Sparkles, color: '#1fc8b4', blurb: 'A daring sacrifice that works!' },
-  great: { label: 'Great', symbol: '!', Icon: Zap, color: '#5b8cff', blurb: 'Spotted the punishment.' },
-  best: { label: 'Best', symbol: '★', Icon: Star, color: '#6cc644', blurb: "The computer's top pick." },
-  excellent: { label: 'Excellent', symbol: '', Icon: ThumbsUp, color: '#3ddc97', blurb: 'Almost as good as the best.' },
-  good: { label: 'Good', symbol: '', Icon: Check, color: '#8fb3d9', blurb: 'A solid move.' },
-  book: { label: 'Book', symbol: '', Icon: BookOpen, color: '#c69c6d', blurb: 'Straight from opening theory.' },
-  inaccuracy: { label: 'Inaccuracy', symbol: '?!', Icon: CircleAlert, color: '#ffd23f', blurb: 'There was something better.' },
-  mistake: { label: 'Mistake', symbol: '?', Icon: TriangleAlert, color: '#ff9f43', blurb: 'This gave away some of your edge.' },
-  blunder: { label: 'Blunder', symbol: '??', Icon: CircleX, color: '#ff5c6c', blurb: 'Ouch, this one hurt.' },
+  brilliant: {
+    label: 'Brilliant',
+    symbol: '!!',
+    Icon: Sparkles,
+    color: '#1fc8b4',
+    blurb: 'A daring sacrifice that works!',
+    explain: 'You gave up a piece on purpose, and it was the right call.',
+  },
+  great: {
+    label: 'Great',
+    symbol: '!',
+    Icon: Zap,
+    color: '#5b8cff',
+    blurb: 'Spotted the punishment.',
+    explain: 'The best answer right after the other player slipped up.',
+  },
+  best: {
+    label: 'Best',
+    symbol: '★',
+    Icon: Star,
+    color: '#6cc644',
+    blurb: "The computer's top pick.",
+    explain: 'Exactly the move the computer would play.',
+  },
+  excellent: {
+    label: 'Excellent',
+    symbol: '',
+    Icon: ThumbsUp,
+    color: '#3ddc97',
+    blurb: 'Almost as good as the best.',
+    explain: 'Nearly as strong as the best move.',
+  },
+  good: {
+    label: 'Good',
+    symbol: '',
+    Icon: Check,
+    color: '#8fb3d9',
+    blurb: 'A solid move.',
+    explain: 'A fine move, though a slightly better one was there.',
+  },
+  book: {
+    label: 'Book',
+    symbol: '',
+    Icon: BookOpen,
+    color: '#c69c6d',
+    blurb: 'Straight from opening theory.',
+    explain: 'A well-known opening move that players have used for years.',
+  },
+  inaccuracy: {
+    label: 'Inaccuracy',
+    symbol: '?!',
+    Icon: CircleAlert,
+    color: '#ffd23f',
+    blurb: 'There was something better.',
+    explain: 'A small slip. A better move was there.',
+  },
+  mistake: {
+    label: 'Mistake',
+    symbol: '?',
+    Icon: TriangleAlert,
+    color: '#ff9f43',
+    blurb: 'This gave away some of your edge.',
+    explain: 'This gave away a good part of your advantage.',
+  },
+  blunder: {
+    label: 'Blunder',
+    symbol: '??',
+    Icon: CircleX,
+    color: '#ff5c6c',
+    blurb: 'Ouch, this one hurt.',
+    explain: 'A big slip that can lose the game, like leaving a piece to be taken.',
+  },
 };
 
 /** Badge order in the summary: the proud moments first. */

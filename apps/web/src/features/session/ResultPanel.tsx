@@ -10,8 +10,10 @@ import { errorMessage, useTRPC } from '@/lib/trpc';
 import { useUser } from '@/stores/session';
 import { Button } from '@/ui/button';
 import { Celebration } from '@/ui/kit/Celebration';
+import type { TermId } from '@/ui/kit/glossary';
 import { HrefLink } from '@/ui/kit/HrefLink';
 import { Illustration } from '@/ui/kit/Illustration';
+import { Term } from '@/ui/kit/InfoHint';
 import { outcomeFor, reasonText, type ViewerOutcome } from './outcome';
 
 const HEADLINES: Record<ViewerOutcome, { title: string; illustration: IllustrationName }> = {
@@ -119,7 +121,7 @@ export function ResultPanel({ session, justEnded, onDismiss, onLeave }: ResultPa
   if (!outcome || !session.result) return null;
 
   const title = headline(session, outcome);
-  const reason = session.result.kind === 'aborted' ? reasonText('aborted') : reasonText(session.result.reason);
+  const reason = <ReasonLine reason={session.result.kind === 'aborted' ? 'aborted' : session.result.reason} />;
   const actions = <ResultActions session={session} onLeave={onLeave} />;
 
   return (
@@ -146,6 +148,32 @@ export function ResultPanel({ session, justEnded, onDismiss, onLeave }: ResultPa
   );
 }
 
+/** Which words of a reason line are chess terms a beginner can tap: [glossary id, the words to underline]. */
+const REASON_TERMS: Partial<Record<string, [TermId, string]>> = {
+  checkmate: ['checkmate', 'checkmate'],
+  resign: ['resign', 'resignation'],
+  timeout: ['flag', 'time'],
+  agreement: ['draw', 'agreement'],
+  stalemate: ['stalemate', 'stalemate'],
+  insufficient: ['material', 'insufficient material'],
+  aborted: ['abort', 'before it really started'],
+};
+
+/** "by checkmate" with the chess word explained on tap. */
+function ReasonLine({ reason }: { reason: string }) {
+  const text = reasonText(reason);
+  const term = REASON_TERMS[reason];
+  const at = term ? text.indexOf(term[1]) : -1;
+  if (!term || at < 0) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <Term id={term[0]}>{term[1]}</Term>
+      {text.slice(at + term[1].length)}
+    </>
+  );
+}
+
 /** A gentle overlay for losses, draws and aborts: a wobbly illustration instead of confetti. */
 function Moment({
   illustration,
@@ -156,7 +184,7 @@ function Moment({
 }: {
   illustration: IllustrationName;
   title: string;
-  subtitle: string;
+  subtitle: ReactNode;
   onDismiss: () => void;
   children: ReactNode;
 }) {

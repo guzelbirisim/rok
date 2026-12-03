@@ -32,6 +32,15 @@ export const standardCommandSchema = z.discriminatedUnion('type', [
   /** Offering while the opponent offers agrees to the draw; moving declines their offer. */
   /** Answers name the offer they answer (`drawOfferId` from the view), so a late answer can't hit a newer offer. */
   z.object({ type: z.literal('draw'), action: z.enum(['offer', 'accept', 'decline']), offerId: z.number().int().min(1).optional() }),
+  /**
+   * Takeback requests: ask after you've moved, the opponent accepts (with `undoOfferId`) or declines,
+   * and you may cancel. Accepting takes back your last move, plus their reply if they already moved.
+   */
+  z.object({
+    type: z.literal('undo'),
+    action: z.enum(['offer', 'accept', 'decline', 'cancel']),
+    offerId: z.number().int().min(1).optional(),
+  }),
 ]);
 export type StandardCommand = z.infer<typeof standardCommandSchema>;
 
@@ -51,6 +60,11 @@ export interface StandardView {
   drawOffer: Color | null;
   /** The pending offer's id, for answering it. */
   drawOfferId: number | null;
+  /** Who is asking to take back moves, and the request's id for answering it. */
+  undoOffer: Color | null;
+  undoOfferId: number | null;
+  /** The viewer may ask for a takeback now (they've moved, nothing pending, not turned down since the last move, not a tournament). */
+  canUndo: boolean;
   /** Abort is allowed until both sides have moved. */
   canAbort: boolean;
   /** The viewer's color; null for spectators. */
