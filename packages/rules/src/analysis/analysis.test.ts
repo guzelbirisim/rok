@@ -10,7 +10,7 @@ import {
   summarize,
   toWhiteEval,
   winPercent,
-} from './analysis';
+} from '.';
 
 const cp = (value: number): PositionEval['eval'] => ({ type: 'cp', value });
 

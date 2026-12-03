@@ -1,4 +1,15 @@
-import { otherSide, replayMoves, type Side, uciToMove } from '@rok/rules';
+import {
+  betterMoveText,
+  type Classification,
+  type MoveReview,
+  otherSide,
+  replayMoves,
+  reviewMoves,
+  type Side,
+  type SideSummary,
+  summarize,
+  uciToMove,
+} from '@rok/rules';
 import { type GameRecord, type PlayerInfo, resultText } from '@rok/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
@@ -35,7 +46,6 @@ import { PlayerCard } from '@/ui/kit/PlayerChip';
 import { Progress } from '@/ui/progress';
 import { Skeleton } from '@/ui/skeleton';
 import { Tip } from '@/ui/tooltip';
-import { betterMoveText, type Classification, type MoveReview, reviewMoves, type SideSummary, summarize } from './analysis';
 import { EvalBar } from './EvalBar';
 import { EvalGraph } from './EvalGraph';
 import { CLASSIFICATION, isError, isKeyMoment, SUMMARY_ORDER } from './labels';

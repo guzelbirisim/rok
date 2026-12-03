@@ -1,5 +1,6 @@
-import { type EngineScore, otherSide, type Side, uciToMove } from '@rok/rules';
 import { Chess, type PieceSymbol } from 'chess.js';
+import type { EngineScore } from '../engine';
+import { otherSide, type Side, uciToMove } from '../standard';
 
 /**
  * Evaluation from White's point of view. `mate.moves` counts moves until mate;

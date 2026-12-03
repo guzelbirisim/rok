@@ -1,5 +1,5 @@
+import { type MoveReview, type PositionEval, winPercent } from '@rok/rules';
 import type { MouseEvent } from 'react';
-import { type MoveReview, type PositionEval, winPercent } from './analysis';
 import { CLASSIFICATION, isKeyMoment } from './labels';
 
 interface Props {

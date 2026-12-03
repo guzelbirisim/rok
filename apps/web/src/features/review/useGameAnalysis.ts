@@ -1,10 +1,9 @@
-import { otherSide, type Side, sideOf, uciToMove } from '@rok/rules';
+import { otherSide, type PositionEval, type Side, sideOf, toWhiteEval, uciToMove } from '@rok/rules';
 import { Chess } from 'chess.js';
 import { useEffect, useState } from 'react';
 import { isAbortError } from '@/lib/engine/engine';
 import { useEngine } from '@/lib/engine/useEngine';
 import { localStore } from '@/lib/storage';
-import { type PositionEval, toWhiteEval } from './analysis';
 
 /** Fixed depth keeps results comparable across positions; the time cap only matters on slow phones. */
 export const ANALYSIS_DEPTH = 12;

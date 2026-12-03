@@ -1,6 +1,6 @@
 import type { Side } from '@rok/rules';
+import { type Eval, formatEval, winPercent } from '@rok/rules';
 import { cn } from '@/lib/utils';
-import { type Eval, formatEval, winPercent } from './analysis';
 
 /** Vertical bar: White's share of the winning chances, White's part towards White's home rank. */
 export function EvalBar({ ev, orientation, className }: { ev: Eval | undefined; orientation: Side; className?: string }) {

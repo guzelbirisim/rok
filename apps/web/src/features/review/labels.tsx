@@ -1,6 +1,6 @@
+import type { Classification } from '@rok/rules';
 import { BookOpen, Check, CircleAlert, CircleX, Sparkles, Star, ThumbsUp, TriangleAlert, Zap } from 'lucide-react';
 import type { ComponentType, SVGProps } from 'react';
-import type { Classification } from './analysis';
 
 export interface ClassificationStyle {
   label: string;
