@@ -1,0 +1,116 @@
+import { z } from 'zod';
+import type { PublicUser } from './users';
+
+export type Color = 'white' | 'black';
+
+/** Who sat on one side of a stored game. */
+export type PlayerInfo =
+  | { kind: 'user'; user: PublicUser }
+  | { kind: 'ai'; level: number }
+  | { kind: 'team'; name: string; members: PublicUser[] }
+  | { kind: 'external'; name: string; rating?: number; site?: string };
+
+export type GameResult = '1-0' | '0-1' | '1/2-1/2';
+
+export const TERMINATIONS = [
+  'checkmate',
+  'resign',
+  'timeout',
+  'stalemate',
+  'agreement',
+  'insufficient',
+  'threefold',
+  'fifty-move',
+  'abandoned',
+  'aborted',
+  'move-limit',
+  'unknown',
+] as const;
+export type Termination = (typeof TERMINATIONS)[number];
+
+/** Where a stored game came from. */
+export type GameOrigin = 'live' | 'computer' | 'import' | 'daily';
+
+export interface TimeControl {
+  initialMs: number;
+  incrementMs: number;
+}
+
+export interface GameSource {
+  site: 'chess.com' | 'lichess' | 'pgn';
+  url?: string;
+}
+
+/**
+ * A finished (or abandoned) standard-chess game kept for replays, review and sharing.
+ * Live games are sessions; when a standard-board session ends it is recorded here.
+ */
+export interface GameRecord {
+  id: string;
+  /** Session mode that produced it: 'standard', 'handbrain', 'vote'. */
+  mode: string;
+  origin: GameOrigin;
+  white: PlayerInfo;
+  black: PlayerInfo;
+  timeControl: TimeControl | null;
+  initialFen: string;
+  /** UCI moves, e.g. ["e2e4", "e7e5", "e7e8q"]. */
+  moves: string[];
+  /** Milliseconds each move took, parallel to `moves`; null when unknown. */
+  moveTimes: number[] | null;
+  result: GameResult | null;
+  termination: Termination;
+  source: GameSource | null;
+  /** Live session it came from, if any. */
+  sessionId: string | null;
+  guildId: string | null;
+  createdAt: number;
+  endedAt: number;
+}
+
+export interface GameSummary {
+  id: string;
+  mode: string;
+  origin: GameOrigin;
+  white: PlayerInfo;
+  black: PlayerInfo;
+  timeControl: TimeControl | null;
+  result: GameResult | null;
+  termination: Termination;
+  moveCount: number;
+  endedAt: number;
+}
+
+export const playerInputSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('me') }),
+  z.object({ kind: z.literal('ai'), level: z.number().int().min(1).max(20) }),
+  z.object({
+    kind: z.literal('external'),
+    name: z.string().min(1).max(100),
+    rating: z.number().int().min(0).max(4000).optional(),
+    site: z.string().max(40).optional(),
+  }),
+]);
+
+/** Save a game that was not played on the server (vs the in-browser computer, or a PGN). */
+export const saveGameInputSchema = z.object({
+  origin: z.enum(['computer', 'import']),
+  pgn: z.string().min(1).max(200_000),
+  white: playerInputSchema,
+  black: playerInputSchema,
+  termination: z.enum(TERMINATIONS).optional(),
+  moveTimes: z.array(z.number().int().min(0)).max(2000).nullable().optional(),
+  source: z
+    .object({ site: z.enum(['chess.com', 'lichess', 'pgn']), url: z.url().max(500).optional() })
+    .nullable()
+    .optional(),
+  /**
+   * The client's own id for this game. Saving again with the same id (a retry, a second tab)
+   * returns the first saved record instead of storing a copy.
+   */
+  clientId: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{8,64}$/)
+    .optional(),
+});
+export type SaveGameInput = z.infer<typeof saveGameInputSchema>;

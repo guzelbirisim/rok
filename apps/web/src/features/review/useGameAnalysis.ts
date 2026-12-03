@@ -1,0 +1,127 @@
+import { otherSide, type Side, sideOf, uciToMove } from '@chessdc/rules';
+import { Chess } from 'chess.js';
+import { useEffect, useState } from 'react';
+import { isAbortError } from '@/lib/engine/engine';
+import { useEngine } from '@/lib/engine/useEngine';
+import { localStore } from '@/lib/storage';
+import { type PositionEval, toWhiteEval } from './analysis';
+
+/** Fixed depth keeps results comparable across positions; the time cap only matters on slow phones. */
+export const ANALYSIS_DEPTH = 12;
+const MAX_MS_PER_POSITION = 2000;
+const CACHE_PREFIX = 'chessdc.review.';
+
+interface CachedAnalysis {
+  v: 2;
+  depth: number;
+  evals: PositionEval[];
+}
+
+export interface AnalyzedGame {
+  id: string;
+  initialFen: string;
+  moves: readonly string[];
+}
+
+export interface GameAnalysis {
+  /** One entry per position (start + after each move); filled in as the engine goes. */
+  evals: readonly (PositionEval | undefined)[];
+  done: number;
+  total: number;
+  status: 'running' | 'done' | 'error';
+  error: string | null;
+  retry: () => void;
+}
+
+function readCache(id: string, total: number): PositionEval[] | null {
+  try {
+    const c = JSON.parse(localStore.get(CACHE_PREFIX + id) ?? 'null') as CachedAnalysis | null;
+    return c?.v === 2 && c.depth === ANALYSIS_DEPTH && c.evals.length === total ? c.evals : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Blocked or full storage just means the review re-analyzes next time. */
+function writeCache(id: string, evals: PositionEval[]): void {
+  const value: CachedAnalysis = { v: 2, depth: ANALYSIS_DEPTH, evals };
+  localStore.set(CACHE_PREFIX + id, JSON.stringify(value));
+}
+
+/** Side to move per position, plus a ready verdict for positions where the game is over. */
+function positionsOf(initialFen: string, moves: readonly string[]): { turn: Side; final: PositionEval | null }[] {
+  const chess = new Chess(initialFen);
+  const out: { turn: Side; final: PositionEval | null }[] = [];
+  for (let i = 0; i <= moves.length; i++) {
+    const turn = sideOf(chess.turn());
+    let final: PositionEval | null = null;
+    if (chess.isCheckmate()) final = { eval: { type: 'mate', moves: 0, winner: otherSide(turn) }, best: null };
+    else if (chess.isDraw()) final = { eval: { type: 'cp', value: 0 }, best: null };
+    out.push({ turn, final });
+    const uci = moves[i];
+    if (uci) chess.move(uciToMove(uci));
+  }
+  return out;
+}
+
+/** Runs Stockfish over every position of the game (cached per game id in localStorage). */
+export function useGameAnalysis(game: AnalyzedGame): GameAnalysis {
+  const { engine, status: engineStatus, error: engineError, retry: retryEngine } = useEngine();
+  const total = game.moves.length + 1;
+  const [evals, setEvals] = useState<PositionEval[]>(() => readCache(game.id, total) ?? []);
+  const [runError, setRunError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `attempt` restarts the run after an error
+  useEffect(() => {
+    const cached = readCache(game.id, total);
+    if (cached) {
+      setEvals(cached);
+      return;
+    }
+    if (engineStatus !== 'ready') return;
+    const ctrl = new AbortController();
+    void (async () => {
+      const out: PositionEval[] = [];
+      setEvals([]);
+      setRunError(null);
+      try {
+        await engine.newGame();
+        for (const [i, p] of positionsOf(game.initialFen, game.moves).entries()) {
+          let ev = p.final;
+          if (!ev) {
+            const res = await engine.search({
+              fen: game.initialFen,
+              moves: game.moves.slice(0, i),
+              depth: ANALYSIS_DEPTH,
+              movetime: MAX_MS_PER_POSITION,
+              signal: ctrl.signal,
+            });
+            const top = res.lines[0];
+            ev = { eval: top ? toWhiteEval(top.score, p.turn) : { type: 'cp', value: 0 }, best: res.bestmove };
+          }
+          out.push(ev);
+          setEvals([...out]);
+        }
+        writeCache(game.id, out);
+      } catch (err) {
+        if (!isAbortError(err)) setRunError(err instanceof Error ? err.message : String(err));
+      }
+    })();
+    return () => ctrl.abort();
+  }, [game.id, game.initialFen, game.moves, total, engine, engineStatus, attempt]);
+
+  const error = engineStatus === 'error' ? engineError : runError;
+  return {
+    evals,
+    done: evals.length,
+    total,
+    status: error ? 'error' : evals.length === total ? 'done' : 'running',
+    error,
+    retry: () => {
+      setRunError(null);
+      retryEngine();
+      setAttempt((a) => a + 1);
+    },
+  };
+}

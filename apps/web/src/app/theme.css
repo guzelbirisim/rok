@@ -1,0 +1,252 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+ * chessdc design tokens. Dark navy base that sits well inside Discord, light text,
+ * candy accents. Components read the semantic names (background, card, primary, ...);
+ * features pick a mode accent (mode-play, mode-daily, ...) for their tiles and headers.
+ */
+:root {
+  color-scheme: dark;
+
+  --background: #141a2e;
+  --foreground: #f4f6ff;
+  --card: #1d2542;
+  --card-foreground: #f4f6ff;
+  --popover: #222b4b;
+  --popover-foreground: #f4f6ff;
+  --muted: #262f52;
+  --muted-foreground: #a3acd1;
+  --surface-2: #2a3459;
+  --surface-3: #35406b;
+  --border: rgb(255 255 255 / 0.09);
+  --input: rgb(255 255 255 / 0.12);
+  --ring: #7ad6ff;
+
+  --primary: #6cc644;
+  --primary-edge: #3f8a22;
+  --primary-foreground: #ffffff;
+  --secondary: #2f3a63;
+  --secondary-edge: #1c2442;
+  --secondary-foreground: #f4f6ff;
+  --accent: #8b6cff;
+  --accent-edge: #5b3fcf;
+  --accent-foreground: #ffffff;
+  --destructive: #ff5f6d;
+  --destructive-edge: #c4303f;
+  --destructive-foreground: #ffffff;
+  --warning: #ffc93c;
+  --warning-edge: #c9921a;
+  --warning-foreground: #3a2600;
+
+  /* Candy palette */
+  --candy-pink: #ff6fb5;
+  --candy-coral: #ff6b6b;
+  --candy-orange: #ff9f43;
+  --candy-yellow: #ffd23f;
+  --candy-mint: #3ddc97;
+  --candy-green: #6cc644;
+  --candy-sky: #4cc9f0;
+  --candy-blue: #5b8cff;
+  --candy-grape: #9b6cff;
+
+  /* One accent per game mode, used by ModeTile, headers and badges. */
+  --mode-play: #ff6b6b;
+  --mode-daily: #ffb238;
+  --mode-computer: #4cc9f0;
+  --mode-fourplayer: #3ddc97;
+  --mode-bughouse: #ff6fb5;
+  --mode-handbrain: #9b6cff;
+  --mode-vote: #ff9f43;
+  --mode-tournament: #ffd23f;
+  --mode-games: #5b8cff;
+
+  --radius: 1rem;
+
+  /* Space under the page: room for the bottom tab bar on phones, a margin on wide screens. The shell pads by it; GameFrame subtracts it. */
+  --shell-bottom: calc(5rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --shell-bottom: 2.5rem;
+  }
+}
+
+@theme inline {
+  --font-sans: "Nunito Variable", ui-rounded, system-ui, sans-serif;
+  --font-display: "Fredoka Variable", "Nunito Variable", ui-rounded, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-edge: var(--primary-edge);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-edge: var(--secondary-edge);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-edge: var(--accent-edge);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-edge: var(--destructive-edge);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-warning: var(--warning);
+  --color-warning-edge: var(--warning-edge);
+  --color-warning-foreground: var(--warning-foreground);
+
+  --color-candy-pink: var(--candy-pink);
+  --color-candy-coral: var(--candy-coral);
+  --color-candy-orange: var(--candy-orange);
+  --color-candy-yellow: var(--candy-yellow);
+  --color-candy-mint: var(--candy-mint);
+  --color-candy-green: var(--candy-green);
+  --color-candy-sky: var(--candy-sky);
+  --color-candy-blue: var(--candy-blue);
+  --color-candy-grape: var(--candy-grape);
+
+  --color-mode-play: var(--mode-play);
+  --color-mode-daily: var(--mode-daily);
+  --color-mode-computer: var(--mode-computer);
+  --color-mode-fourplayer: var(--mode-fourplayer);
+  --color-mode-bughouse: var(--mode-bughouse);
+  --color-mode-handbrain: var(--mode-handbrain);
+  --color-mode-vote: var(--mode-vote);
+  --color-mode-tournament: var(--mode-tournament);
+  --color-mode-games: var(--mode-games);
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 16px);
+
+  --shadow-soft: 0 10px 30px -12px rgb(0 0 0 / 0.55), 0 2px 6px -2px rgb(0 0 0 / 0.35);
+  --shadow-pop: 0 18px 40px -14px rgb(0 0 0 / 0.65), 0 4px 10px -4px rgb(0 0 0 / 0.4);
+
+  --animate-low-time: low-time 1s ease-in-out infinite;
+  --animate-float: float 4s ease-in-out infinite;
+  --animate-wiggle: wiggle 0.5s ease-in-out;
+}
+
+@keyframes low-time {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.04);
+    filter: brightness(1.25);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(2deg);
+  }
+}
+
+@keyframes wiggle {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-8deg);
+  }
+  75% {
+    transform: rotate(8deg);
+  }
+}
+
+/*
+ * Chunky 3D button: a darker bottom edge (`--press-edge`) that the face sinks into on press.
+ * Set `--press-edge` per variant; `--press-depth` defaults to 4px.
+ */
+@utility press-3d {
+  --press-depth: 4px;
+  box-shadow:
+    0 var(--press-depth) 0 var(--press-edge, rgb(0 0 0 / 0.35)),
+    0 8px 18px -8px rgb(0 0 0 / 0.6);
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    filter 120ms ease;
+  &:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow:
+      0 calc(var(--press-depth) + 1px) 0 var(--press-edge, rgb(0 0 0 / 0.35)),
+      0 12px 22px -8px rgb(0 0 0 / 0.6);
+  }
+  &:active:not(:disabled) {
+    transform: translateY(var(--press-depth));
+    box-shadow: 0 0 0 var(--press-edge, rgb(0 0 0 / 0.35));
+  }
+}
+
+/* Fit a square board to the viewport: never taller than the space left by `--board-reserve`. */
+@utility board-fit {
+  width: min(100%, clamp(160px, calc(100dvh - var(--board-reserve, 190px)), 880px));
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    min-height: 100dvh;
+    overscroll-behavior: none;
+    background-image:
+      radial-gradient(60rem 30rem at 10% -10%, rgb(139 108 255 / 0.14), transparent 60%),
+      radial-gradient(50rem 30rem at 110% 0%, rgb(76 201 240 / 0.1), transparent 60%);
+    background-attachment: fixed;
+  }
+  :focus-visible {
+    @apply outline-none;
+  }
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+  /* Reduced motion has to win over every component's own animation classes. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      /* biome-ignore lint/complexity/noImportantStyles: must override utilities */
+      animation-duration: 0.01ms !important;
+      /* biome-ignore lint/complexity/noImportantStyles: must override utilities */
+      animation-iteration-count: 1 !important;
+      /* biome-ignore lint/complexity/noImportantStyles: must override utilities */
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

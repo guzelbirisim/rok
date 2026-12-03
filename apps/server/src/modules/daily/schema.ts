@@ -1,0 +1,50 @@
+import type { Color, DailyEnding, DailyStatus, Termination } from '@chessdc/shared';
+import { index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+
+/** One row per user per daily challenge they started. */
+export const dailyAttempts = sqliteTable(
+  'daily_attempts',
+  {
+    userId: text('user_id').notNull(),
+    /** Daily number the attempt counts for (the day it was started). */
+    day: integer('day').notNull(),
+    /** Seed position id (source puzzle). */
+    positionId: text('position_id').notNull(),
+    initialFen: text('initial_fen').notNull(),
+    color: text('color').$type<Color>().notNull(),
+    level: integer('level').notNull(),
+    /** Space-separated UCI moves, both sides. */
+    moves: text('moves').notNull(),
+    /** Milliseconds per move, parallel to `moves`: the player's thinking time or the computer's search time. */
+    moveTimes: text('move_times', { mode: 'json' }).$type<number[]>().notNull(),
+    status: text('status').$type<DailyStatus>().notNull(),
+    ending: text('ending').$type<DailyEnding>(),
+    termination: text('termination').$type<Termination>(),
+    playerMoves: integer('player_moves').notNull(),
+    /** Sum of the player's thinking times. */
+    timeMs: integer('time_ms').notNull(),
+    /** When it last became the player's turn; their next move's time counts from here. */
+    turnStartedAt: integer('turn_started_at').notNull(),
+    /** Computer turns in a row it judged lost (resigns at DAILY_RESIGN_TURNS). */
+    losingTurns: integer('losing_turns').notNull(),
+    gameId: text('game_id'),
+    startedAt: integer('started_at').notNull(),
+    endedAt: integer('ended_at'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.day] }),
+    index('daily_attempts_day').on(t.day, t.status),
+    index('daily_attempts_user_status').on(t.userId, t.status),
+  ],
+);
+
+/** Discord servers a user has opened the daily from, for per-server leaderboards. */
+export const dailyGuildMembers = sqliteTable(
+  'daily_guild_members',
+  {
+    guildId: text('guild_id').notNull(),
+    userId: text('user_id').notNull(),
+    seenAt: integer('seen_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.guildId, t.userId] })],
+);

@@ -1,0 +1,106 @@
+# chessdc UI kit
+
+Bright, rounded, chunky. Dark navy base, candy accents, big radii, 3D buttons that sink when pressed.
+Build screens from these pieces plus Tailwind utilities. Merge classes with `cn()` from `@/lib/utils`.
+No new global CSS outside `src/app/theme.css`.
+
+## Tokens (Tailwind classes)
+
+| Group        | Classes                                                                                                                                        |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Surfaces     | `bg-background`, `bg-card`, `bg-popover`, `bg-muted`, `bg-surface-2`, `bg-surface-3`                                                           |
+| Text         | `text-foreground`, `text-muted-foreground`                                                                                                     |
+| Actions      | `primary` (green), `secondary` (navy), `accent` (grape), `destructive`, `warning`; each has `-foreground` and `-edge` (the 3D bottom edge)     |
+| Candy        | `candy-pink`, `candy-coral`, `candy-orange`, `candy-yellow`, `candy-mint`, `candy-green`, `candy-sky`, `candy-blue`, `candy-grape`             |
+| Mode accents | `mode-play`, `mode-daily`, `mode-computer`, `mode-fourplayer`, `mode-bughouse`, `mode-handbrain`, `mode-vote`, `mode-tournament`, `mode-games` |
+| Fonts        | `font-display` (Fredoka: titles, numbers, clocks), `font-sans` (Nunito: body, default)                                                         |
+| Shadows      | `shadow-soft`, `shadow-pop`                                                                                                                    |
+| Motion       | `animate-float`, `animate-wiggle`, `animate-low-time`; tw-animate-css `animate-in fade-in-0 zoom-in-95` etc.                                   |
+| Utilities    | `press-3d` (set `[--press-edge:...]`, optional `[--press-depth:3px]`), `board-fit` (square that fits the viewport minus `--board-reserve`)     |
+
+Kit components take a `tint` from `TINTS` (`@/ui/kit/tints`): any mode name (`play`, `daily`, `computer`, `fourplayer`, `bughouse`, `handbrain`, `vote`, `tournament`, `games`) or candy name (`green`, `pink`, `coral`, `orange`, `yellow`, `mint`, `sky`, `blue`, `grape`).
+`tintStyle(tint)` sets `--tint` on an element so children can use `bg-(--tint)` or `color-mix(...)` in arbitrary values.
+
+## Primitives (`@/ui/<file>`)
+
+| Component    | Usage                                                                                                                                                                              |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Button       | `<Button variant="primary\|secondary\|accent\|danger\|warning\|discord\|ghost" size="sm\|md\|lg\|icon\|icon-sm">Play</Button>`; `asChild` wraps a `<Link>`                         |
+| Card         | `<Card><CardHeader><CardTitle>Hi</CardTitle><CardDescription>…</CardDescription></CardHeader><CardContent/>…</Card>`                                                               |
+| Badge        | `<Badge variant="default\|primary\|accent\|danger\|warning\|outline\|tint" style={tintStyle('vote')}>Team</Badge>`                                                                 |
+| Avatar       | `<Avatar><AvatarImage src={u.avatarUrl} /><AvatarFallback>{initials(u.name)}</AvatarFallback></Avatar>` (prefer kit `UserAvatar`)                                                  |
+| Dialog       | `<Dialog><DialogTrigger asChild><Button/></DialogTrigger><DialogContent><DialogHeader><DialogTitle/>…</DialogHeader></DialogContent></Dialog>`                                     |
+| Drawer       | Bottom sheet for phones, same shape as Dialog: `<Drawer><DrawerTrigger/><DrawerContent><DrawerHeader><DrawerTitle/></DrawerHeader></DrawerContent></Drawer>`                       |
+| Tabs         | `<Tabs defaultValue="a"><TabsList><TabsTrigger value="a">A</TabsTrigger></TabsList><TabsContent value="a"/></Tabs>`                                                                |
+| ToggleGroup  | `<ToggleGroup type="single" value={v} onValueChange={…}><ToggleGroupItem value="5">5 min</ToggleGroupItem></ToggleGroup>` (Radix sends `''` when the active item is clicked again) |
+| Tooltip      | `<Tip label="Resign"><Button size="icon">…</Button></Tip>`; full API `Tooltip/TooltipTrigger/TooltipContent` (each Tooltip brings its own provider; keep tooltips out of the shell, use `title` there) |
+| DropdownMenu | `<DropdownMenu><DropdownMenuTrigger/><DropdownMenuContent><DropdownMenuItem variant="danger" onSelect={…}/></DropdownMenuContent></DropdownMenu>`                                  |
+| Progress     | `<Progress value={60} indicatorClassName="bg-candy-sky" />`                                                                                                                        |
+| Skeleton     | `<Skeleton className="h-24" />`                                                                                                                                                    |
+| ScrollArea   | `<ScrollArea className="h-64">…</ScrollArea>`                                                                                                                                      |
+| Separator    | `<Separator />` / `orientation="vertical"`                                                                                                                                         |
+| Input        | `<Input placeholder="Room code" />`                                                                                                                                                |
+| Switch       | `<Switch id={id} checked={on} onCheckedChange={setOn} />` with `<label htmlFor={id}>`                                                                                              |
+| Toaster      | Mounted globally; call `toast('Copied!')`, `toast.error(msg)` from `sonner`                                                                                                        |
+
+## chessdc kit (`@/ui/kit/<File>` or `@/ui/kit`)
+
+| Component     | Usage                                                                                                                                                      |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ModeTile      | `<ModeTile href="/play?mode=vote" title="Vote chess" subtitle="The crowd picks" illustration="ballotBox" tint="vote" tag="Team" size="hero\|md\|sm" />`    |
+| HrefLink      | Router link from a plain string path: `<HrefLink href={\`/g/${id}\`}>…</HrefLink>`. Prefer typed `<Link to>` for registered routes                         |
+| UserAvatar    | `<UserAvatar user={u} size="xs\|sm\|md\|lg\|xl" connection="online\|away\|offline" />`                                                                     |
+| AvatarStack   | `<AvatarStack users={snapshot.members} max={5} size="sm" />` (names on hover)                                                                              |
+| PlayerChip    | `<PlayerChip user={u} color="white" connection="online" />` small inline pill                                                                              |
+| PlayerCard    | `<PlayerCard user={u} color="black" connection="online" active={myTurn} subtitle="1520" clock={<Clock ms={ms} running />} />`                              |
+| Clock         | `<Clock ms={remainingMs} running={isTurn} lowMs={20_000} size="sm\|md\|lg" />` counts down locally from the last server value; `formatClock(ms)` for text  |
+| EmptyState    | `<EmptyState illustration="sleeping" title="No games yet" description="…" action={<Button/>} />`                                                           |
+| Celebration   | `<Celebration show={won} title="You won!" subtitle="…" actions={<Button>Rematch</Button>} onDismiss={…} />` confetti + win sound; calm with reduced motion |
+| StatPill      | `<StatPill illustration="fire" value={7} label="day streak" tint="orange" />`                                                                              |
+| SectionHeader | `<SectionHeader title="Party modes" illustration="partyPopper" action={<Button size="sm" variant="ghost">See all</Button>} />`                             |
+| IconBadge     | `<IconBadge icon={<Swords />} tint="play" size="sm\|md\|lg" />`                                                                                            |
+| Illustration  | `<Illustration name="trophy" className="size-16" float />`                                                                                                 |
+| ConfirmButton | `<ConfirmButton variant="danger" title="Resign?" confirmLabel="Resign" onConfirm={resign}><Flag /> Resign</ConfirmButton>` asks "are you sure?" in a dialog |
+| ExternalLink  | `<ExternalLink href="https://lichess.org/…">Open</ExternalLink>` (works inside Discord's iframe); imperative: `openExternal(url)` from `@/lib/external`      |
+
+Illustration names (`IllustrationName`, Fluent Emoji 3D): `ballotBox`, `books`, `brain`, `calendar`, `chessPawn`, `crossedSwords`, `crown`, `dash`, `dizzyFace`, `fire`, `fourLeafClover`, `gear`, `ghost`, `handshake`, `hourglass`, `key`, `palette`, `partyPopper`, `people`, `raisedHand`, `robot`, `sleeping`, `sparkles`, `speaker`, `trophy`, `wavingHand`.
+Add more by dropping the 3D PNG into `src/assets/illustrations`, exporting it from `index.ts` and listing it in `src/assets/CREDITS.md`.
+
+## Boards (`@/boards/Board8`, `@/boards/MoveList`, `@/boards/GameFrame`, `@/boards/themes`)
+
+- `<GameFrame top={<PlayerCard …/>} board={<Board8 reserve={0} className="w-full" …/>} bottom={<PlayerCard …/>} controls={<>…buttons</>} side={<MoveList …/>} />`
+  - Use it for any game screen: it fills the viewport below its own top edge (minus the shell's tab bar), measures the player rows and controls, and draws the biggest board that fits. No hand-tuned `reserve`, no scrolling, works at 360px.
+  - Picture-in-picture: board on the left at full height, rows and controls stacked beside it (PlayerCard and Clock slim down by themselves). Mark the route `staticData: { compact: true }`.
+  - `side` shows from `lg` up; on smaller screens put that content somewhere else (a Drawer) yourself.
+
+- `<Board8 fen={fen} orientation="white" movable={mySide} onMove={(m) => send(m)} lastMove={{from, to}} arrows={[…]} reserve={200} />`
+  - `onMove` gets a legal `{from, to, promotion?}`; return false to snap back. Tap or drag; promotion picker built in (`autoQueen` skips it).
+  - `legalMoves={['e2e4', 'a7a8q']}` (UCI) narrows play further: only those pieces can be picked up, only those dots show, only those promotions are offered (hand and brain).
+  - Plays move/capture/castle/check sounds when `fen` advances by exactly `lastMove`; jumps stay silent. `sounds={false}` to mute.
+  - `reserve`: pixels of everything else stacked above/below the board, for screens not using GameFrame. The board fills the remaining viewport height, never scrolls the page.
+  - Theme and piece animation come from settings.
+- `<MoveList sans={sans} current={i} onSelect={setI} className="max-h-64" />` scrolls only itself (give it a bounded height).
+
+## App hooks and libs
+
+| What     | Where                                                                                                                                       |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Session  | `useSession()` (`status`, `user`, `signIn(returnTo?)`, `signOut()`), `useUser()` on non-public routes                                       |
+| tRPC     | `const trpc = useTRPC(); useQuery(trpc.x.y.queryOptions(input))`; loaders get `context.trpc` and `context.queryClient`; `errorMessage(err)` |
+| Room     | `useRoom()` → `{ ref, snapshot, status, error }`; website rooms: `useWebRoom.getState().open(code)` / `leave()`                             |
+| Layout   | `useLayoutMode()` → `'focused' \| 'pip' \| 'grid'`, `useIsCompact()`                                                                        |
+| Sound    | `playSound('move' \| 'capture' \| 'check' \| 'castle' \| 'notify' \| 'win' \| 'lose' \| 'tick' \| 'click')` (respects the mute setting; howler loads on the first tap) |
+| Confetti | `burstConfetti()` (no-op with reduced motion)                                                                                               |
+| Discord  | `isDiscord`, `discordRoom`, `launchPath` (read from the launch URL, available at once) and `await loadDiscordSdk()` / `loadDiscordModule()` from `@/lib/discord`. The SDK is a lazy chunk only Discord downloads: check `isDiscord` before calling, never import `@discord/embedded-app-sdk` directly (types via `import type` are fine) |
+| Media    | `useMediaQuery('(min-width: 1024px)')` from `@/lib/useMediaQuery`; element size: `const [ref, { width, height }] = useElementSize()` from `@/lib/useElementSize` |
+| Storage  | `localStore.get/set/remove` from `@/lib/storage`: never throws (blocked storage in iframes, private mode); `set` returns false when it couldn't save |
+
+## Layout rules
+
+- Everything works at **360px** wide. Use one column by default and add columns at `min-[420px]:`, `sm:`, `md:` and up.
+- The shell gives you the page column (`max-w-5xl`, 16px padding). Phones and Discord mobile get a bottom tab bar (pages have bottom padding for it); `md` and up get the left rail.
+- **Focused view** (Discord desktop): treat like the website.
+- **PiP / grid** (~400x225, or any window under 340px tall): the shell hides all chrome. A route that has its own compact view sets `staticData: { compact: true }` and checks `useIsCompact()`; others show the shell's "who's here" summary.
+- Routes need a signed-in user unless the destination route itself sets `staticData: { public: true }` (layouts and the root don't count); signed-out visitors see a sign-in card instead, also in PiP. Not-found pages are always shown.
+- Copy: short, friendly, plain English, no em dashes. Prefer an illustration or icon over a sentence.
+- Keep the first load small (about 500 kB of JS today): the shell and anything it imports must not pull in zod, the Discord SDK, howler, Radix Menu/Tooltip/Dialog or motion. Import `@chessdc/shared` with `import type` in shell code; values that a shell module needs (like `roomIdOf`) live in zod-free shared files.

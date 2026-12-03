@@ -1,0 +1,39 @@
+{
+  "name": "@chessdc/server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc --noEmit -p .",
+    "db:generate": "drizzle-kit generate"
+  },
+  "dependencies": {
+    "@chessdc/rules": "*",
+    "@chessdc/shared": "*",
+    "@fastify/static": "^11.0.0",
+    "@fastify/websocket": "^11.3.8",
+    "@resvg/resvg-js": "^2.6.2",
+    "@trpc/server": "^11.36.1",
+    "better-sqlite3": "^13.2.0",
+    "chess.js": "^1.4.0",
+    "chessops": "^0.15.2",
+    "drizzle-orm": "^0.45.4",
+    "fastify": "^5.12.8",
+    "jose": "^6.2.19",
+    "stockfish": "^19.0.1",
+    "tsx": "^4.23.15",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@trpc/client": "^11.36.1",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^24.19.4",
+    "@types/ws": "^8.18.2",
+    "drizzle-kit": "^0.31.11",
+    "ws": "^8.23.1"
+  },
+  "exports": {
+    "./router": "./src/trpc/router.ts"
+  }
+}

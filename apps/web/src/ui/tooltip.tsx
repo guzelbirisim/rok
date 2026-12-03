@@ -1,0 +1,45 @@
+import { Tooltip as TooltipPrimitive } from 'radix-ui';
+import type { ComponentProps, ReactElement } from 'react';
+import { cn } from '@/lib/utils';
+
+/**
+ * Each tooltip brings its own provider (as current shadcn does), so the app needs no global one and
+ * screens without tooltips never load Radix Tooltip.
+ */
+export function Tooltip({ delayDuration = 250, ...props }: ComponentProps<typeof TooltipPrimitive.Root>) {
+  return (
+    <TooltipPrimitive.Provider delayDuration={delayDuration}>
+      <TooltipPrimitive.Root {...props} />
+    </TooltipPrimitive.Provider>
+  );
+}
+export const TooltipTrigger = TooltipPrimitive.Trigger;
+
+export function TooltipContent({ className, sideOffset = 6, children, ...props }: ComponentProps<typeof TooltipPrimitive.Content>) {
+  return (
+    <TooltipPrimitive.Portal>
+      <TooltipPrimitive.Content
+        data-slot="tooltip-content"
+        sideOffset={sideOffset}
+        className={cn(
+          'fade-in-0 zoom-in-95 data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 z-50 animate-in rounded-xl bg-foreground px-3 py-1.5 font-display text-sm font-semibold text-background shadow-pop data-[state=closed]:animate-out',
+          className,
+        )}
+        {...props}
+      >
+        {children}
+        <TooltipPrimitive.Arrow className="fill-foreground" />
+      </TooltipPrimitive.Content>
+    </TooltipPrimitive.Portal>
+  );
+}
+
+/** Shorthand: wraps one element with a text tooltip. */
+export function Tip({ label, children, side }: { label: string; children: ReactElement; side?: 'top' | 'right' | 'bottom' | 'left' }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent side={side}>{label}</TooltipContent>
+    </Tooltip>
+  );
+}

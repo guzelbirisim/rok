@@ -1,0 +1,827 @@
+import type {
+  CreateTournamentInput,
+  PairingResult,
+  PairingView,
+  PublicUser,
+  SessionResult,
+  StandingRow,
+  TournamentSummary,
+  TournamentView,
+  TournamentYou,
+} from '@chessdc/shared';
+import { TRPCError } from '@trpc/server';
+import { and, desc, eq, gt, inArray, isNull, ne, sql } from 'drizzle-orm';
+import type { Db } from '../../db/client';
+import type { EventBus } from '../../platform/events';
+import { newId } from '../../platform/ids';
+import type { Room, RoomService } from '../../platform/rooms';
+import { IDLE_REASON, type SessionService } from '../../sessions/service';
+import type { TimeSource } from '../../sessions/time';
+import { type ArenaCandidate, arenaStandings, history, pairArena } from './arena';
+import { roundCount, roundRobinSchedule, roundRobinStandings, type ScheduledGame } from './roundRobin';
+import { tournamentPairings, tournamentPlayers, tournaments } from './schema';
+import type { Game } from './scoring';
+
+export const tournamentTopic = (id: string) => `tournament:${id}`;
+
+/** A free arena player waits this long after a game before the next pairing, to see how it ended. */
+export const PAIR_COOLDOWN_MS = 5_000;
+/** Finished tournaments stay listed in their room this long. */
+const RECENT_MS = 6 * 60 * 60_000;
+const RECENT_LIMIT = 5;
+
+type TournamentRow = typeof tournaments.$inferSelect;
+type PlayerRow = typeof tournamentPlayers.$inferSelect;
+type PairingRow = typeof tournamentPairings.$inferSelect;
+
+interface Loaded {
+  t: TournamentRow;
+  /** Seed order. */
+  players: PlayerRow[];
+  /** Creation order. */
+  pairings: PairingRow[];
+}
+
+export interface TournamentServiceDeps {
+  db: Db;
+  events: EventBus;
+  rooms: RoomService;
+  sessions: SessionService;
+  time: TimeSource;
+  random: () => number;
+}
+
+const notFound = () => new TRPCError({ code: 'NOT_FOUND', message: 'Tournament not found' });
+const notIn = () => new TRPCError({ code: 'BAD_REQUEST', message: "You're not in this tournament" });
+
+const asGame = (p: PairingRow): Game => ({ white: p.whiteId, black: p.blackId, result: p.result });
+const isOpen = (p: PairingRow) => p.result === null;
+
+function pairingResultOf(result: SessionResult): PairingResult {
+  if (result.kind === 'aborted') return 'aborted';
+  if (result.kind === 'draw') return 'draw';
+  return result.winners.includes('white') ? 'white' : 'black';
+}
+
+/** The board result for a tournament decision. A double forfeit has no winner and no game to replay, so it ends the board aborted. */
+function sessionResultOf(result: PairingResult): SessionResult {
+  if (result === 'white' || result === 'black') return { kind: 'win', winners: [result], reason: 'forfeit' };
+  if (result === 'draw') return { kind: 'draw', winners: [], reason: 'forfeit' };
+  return { kind: 'aborted', winners: [], reason: 'double_forfeit' };
+}
+
+/**
+ * Arena games still running when the arena ends get about as long as two full clocks; after that
+ * the tournament ends them (see `forceResolve`), so two players who both walked away can't hold
+ * the final standings hostage.
+ */
+function finishDeadline(t: TournamentRow): number {
+  return (t.endsAt ?? 0) + 2 * t.timeControl.initialMs + 80 * t.timeControl.incrementMs + 60_000;
+}
+
+/**
+ * Arenas and round robins. Their games are ordinary sessions (origin 'tournament'); results come
+ * in through 'session.finished', keyed by session id, and a pairing's result is written once.
+ * Everything lives in the database; the only in-memory state is one timer per tournament.
+ *
+ * Round robin "force next round" and the arena's end-of-time safety net end unfinished games the
+ * same way: a player who doesn't have the game open loses, two players who are both there draw,
+ * and if neither is there both lose.
+ */
+export class TournamentService {
+  private readonly db: Db;
+  private readonly events: EventBus;
+  private readonly rooms: RoomService;
+  private readonly sessions: SessionService;
+  private readonly time: TimeSource;
+  private readonly random: () => number;
+  private readonly timers = new Map<string, unknown>();
+  /** Sessions being ended by the tournament right now; their 'session.finished' is recorded by `settle`. */
+  private readonly adjudicating = new Set<string>();
+  /** Per room: the listed summaries, until when they hold, and the timer that ages them out. */
+  private readonly summaryCache = new Map<string, { list: TournamentSummary[]; expiresAt: number; timer: unknown }>();
+  private readonly unsubscribe: (() => void)[];
+
+  constructor(deps: TournamentServiceDeps) {
+    this.db = deps.db;
+    this.events = deps.events;
+    this.rooms = deps.rooms;
+    this.sessions = deps.sessions;
+    this.time = deps.time;
+    this.random = deps.random;
+    this.rooms.provideSection('tournaments', (room) => this.summaries(room.id));
+    this.unsubscribe = [
+      this.events.on('session.finished', (event) => {
+        if (event.origin.kind === 'tournament') this.sessionEnded(event.sessionId, event.result);
+      }),
+      this.events.on('room.closed', ({ roomId }) => this.evictSummaries(roomId)),
+      this.events.on('user.presence', ({ userId, online }) => {
+        if (online) for (const id of this.runningArenasOf(userId)) this.advance(id);
+      }),
+    ];
+    this.resume();
+  }
+
+  stop(): void {
+    for (const handle of this.timers.values()) this.time.clearTimeout(handle);
+    this.timers.clear();
+    for (const roomId of [...this.summaryCache.keys()]) this.evictSummaries(roomId);
+    for (const off of this.unsubscribe) off();
+  }
+
+  // ---------- commands ----------
+
+  create(host: PublicUser, room: Room, input: CreateTournamentInput): string {
+    const now = this.time.now();
+    const id = newId();
+    let players: PublicUser[];
+    if (input.format === 'roundRobin') {
+      const members = new Map(this.rooms.members(room.id).map((u) => [u.id, u]));
+      players = input.playerIds.map((userId) => {
+        const user = members.get(userId);
+        if (!user) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Everyone you pick has to be in the room' });
+        return user;
+      });
+    } else {
+      // The host plays by default; they can withdraw.
+      players = [host];
+    }
+    const arena = input.format === 'arena';
+    const name = input.name ?? `${host.name}'s ${arena ? 'Arena' : 'Round Robin'}`;
+    this.db.transaction((tx) => {
+      tx.insert(tournaments)
+        .values({
+          id,
+          format: input.format,
+          name,
+          roomId: room.id,
+          guildId: room.guildId,
+          host,
+          timeControl: input.timeControl,
+          durationMinutes: arena ? input.durationMinutes : null,
+          status: 'waiting',
+          startsAt: arena && input.startDelayMinutes > 0 ? now + input.startDelayMinutes * 60_000 : null,
+          startedAt: null,
+          endsAt: null,
+          endedAt: null,
+          round: 0,
+          createdAt: now,
+        })
+        .run();
+      tx.insert(tournamentPlayers)
+        .values(
+          players.map((user, seed) => ({ tournamentId: id, userId: user.id, user, seed, paused: false, withdrawn: false, joinedAt: now })),
+        )
+        .run();
+    });
+    this.changed(id, room.id);
+    this.advance(id);
+    return id;
+  }
+
+  /** Arena only: anyone in the room, until the time is up. Joining again after withdrawing keeps your points. */
+  join(user: PublicUser, id: string): void {
+    const { t, players } = this.loadOrThrow(id);
+    if (t.format !== 'arena') throw new TRPCError({ code: 'BAD_REQUEST', message: 'The host picks who plays in a round robin' });
+    if (t.status === 'finishing' || t.status === 'finished') throw new TRPCError({ code: 'CONFLICT', message: 'This arena is over' });
+    if (!this.rooms.isMember(t.roomId, user.id)) throw new TRPCError({ code: 'FORBIDDEN', message: 'Join the room first' });
+    const existing = players.find((p) => p.userId === user.id);
+    if (existing) {
+      this.updatePlayer(id, user.id, { user, withdrawn: false, paused: false });
+    } else {
+      const seed = players.reduce((max, p) => Math.max(max, p.seed + 1), 0);
+      this.db
+        .insert(tournamentPlayers)
+        .values({ tournamentId: id, userId: user.id, user, seed, paused: false, withdrawn: false, joinedAt: this.time.now() })
+        .run();
+    }
+    this.changed(id, t.roomId);
+    this.advance(id);
+  }
+
+  /**
+   * Arena: no more pairings (a game in progress still counts); you can join again later.
+   * Round robin: before the start you're taken off the list; after it, your game in progress and
+   * every game left count as losses.
+   */
+  withdraw(user: PublicUser, id: string): void {
+    const { t, players, pairings } = this.loadOrThrow(id);
+    const me = players.find((p) => p.userId === user.id);
+    if (!me) throw notIn();
+    if (t.status === 'finished') throw new TRPCError({ code: 'CONFLICT', message: 'This tournament is over' });
+    if (me.withdrawn) return;
+    if (t.format === 'roundRobin' && t.status === 'waiting') {
+      if (players.length - 1 < 3) throw new TRPCError({ code: 'CONFLICT', message: 'A round robin needs at least 3 players' });
+      this.db
+        .delete(tournamentPlayers)
+        .where(and(eq(tournamentPlayers.tournamentId, id), eq(tournamentPlayers.userId, user.id)))
+        .run();
+      this.changed(id, t.roomId);
+      return;
+    }
+    this.updatePlayer(id, user.id, { withdrawn: true, paused: false });
+    if (t.format === 'roundRobin') {
+      const current = pairings.find((p) => isOpen(p) && (p.whiteId === user.id || p.blackId === user.id));
+      if (current) this.settle(current, current.whiteId === user.id ? 'black' : 'white');
+      this.afterResult(id);
+    }
+    this.changed(id, t.roomId);
+  }
+
+  /** Arena only: a paused player gets no new pairings. */
+  pause(user: PublicUser, id: string, paused: boolean): void {
+    const { t, players } = this.loadOrThrow(id);
+    if (t.format !== 'arena') throw new TRPCError({ code: 'BAD_REQUEST', message: 'Only arenas can be paused' });
+    const me = players.find((p) => p.userId === user.id);
+    if (!me) throw notIn();
+    if (me.withdrawn) throw new TRPCError({ code: 'CONFLICT', message: 'Join again first' });
+    if (t.status === 'finished') throw new TRPCError({ code: 'CONFLICT', message: 'This tournament is over' });
+    if (me.paused === paused) return;
+    this.updatePlayer(id, user.id, { paused });
+    this.changed(id, t.roomId);
+    if (!paused) this.advance(id);
+  }
+
+  /** Host only. */
+  start(user: PublicUser, id: string): void {
+    const { t, players } = this.loadOrThrow(id);
+    if (t.host.id !== user.id) throw new TRPCError({ code: 'FORBIDDEN', message: 'Only the host can start it' });
+    if (t.status !== 'waiting') throw new TRPCError({ code: 'CONFLICT', message: 'It already started' });
+    const now = this.time.now();
+    if (t.format === 'arena') {
+      if (players.filter((p) => !p.withdrawn).length < 2)
+        throw new TRPCError({ code: 'CONFLICT', message: 'Waiting for at least 2 players' });
+      this.beginArena(t, now);
+      this.advance(id);
+      return;
+    }
+    this.db.update(tournaments).set({ status: 'running', startedAt: now }).where(eq(tournaments.id, id)).run();
+    this.afterResult(id);
+  }
+
+  /** Round robin host: end the round now; unfinished games are settled as described on the class. */
+  forceNextRound(user: PublicUser, id: string): void {
+    const { t, pairings } = this.loadOrThrow(id);
+    if (t.format !== 'roundRobin') throw new TRPCError({ code: 'BAD_REQUEST', message: 'Only round robins have rounds' });
+    if (t.host.id !== user.id) throw new TRPCError({ code: 'FORBIDDEN', message: 'Only the host can do that' });
+    if (t.status !== 'running') throw new TRPCError({ code: 'CONFLICT', message: "The tournament isn't running" });
+    for (const p of pairings) if (p.round === t.round && isOpen(p)) this.forceResolve(p);
+    this.afterResult(id);
+  }
+
+  // ---------- reading ----------
+
+  view(id: string, viewer: PublicUser | null): TournamentView {
+    const loaded = this.loadOrThrow(id);
+    const { t, players, pairings } = loaded;
+    const users = new Map(players.map((p) => [p.userId, p.user]));
+    const userOf = (userId: string): PublicUser => users.get(userId) ?? { id: userId, name: 'Gone', avatarUrl: '' };
+    const playing = new Map(
+      pairings.filter((p) => isOpen(p) && p.sessionId).flatMap((p) => [p.whiteId, p.blackId].map((u) => [u, p.sessionId])),
+    );
+    const standings: StandingRow[] = this.standings(loaded).map(({ id: userId, score }, i) => {
+      const player = players.find((p) => p.userId === userId);
+      return {
+        rank: i + 1,
+        user: userOf(userId),
+        points: score.points,
+        games: score.games,
+        wins: score.wins,
+        draws: score.draws,
+        losses: score.losses,
+        onFire: 'onFire' in score ? score.onFire : false,
+        sheet: 'sheet' in score ? score.sheet : [],
+        sonnebornBerger: 'sonnebornBerger' in score ? score.sonnebornBerger : 0,
+        paused: player?.paused ?? false,
+        withdrawn: player?.withdrawn ?? false,
+        sessionId: playing.get(userId) ?? null,
+      };
+    });
+    const pairingViews: PairingView[] = pairings
+      .map((p) => ({
+        id: p.id,
+        round: p.round,
+        white: userOf(p.whiteId),
+        black: p.blackId === null ? null : userOf(p.blackId),
+        sessionId: p.sessionId,
+        result: p.result,
+        forfeit: p.forfeit,
+        startedAt: p.startedAt,
+        endedAt: p.endedAt,
+      }))
+      .reverse();
+    let you: TournamentYou | null = null;
+    if (viewer) {
+      const me = players.find((p) => p.userId === viewer.id);
+      you = {
+        joined: !!me && !me.withdrawn,
+        paused: me?.paused ?? false,
+        withdrawn: me?.withdrawn ?? false,
+        sessionId: playing.get(viewer.id) ?? null,
+        next: me && t.format === 'roundRobin' ? this.nextGame(loaded, viewer.id, userOf) : null,
+      };
+    }
+    return {
+      id: t.id,
+      format: t.format,
+      name: t.name,
+      status: t.status,
+      roomId: t.roomId,
+      host: t.host,
+      timeControl: t.timeControl,
+      durationMinutes: t.durationMinutes,
+      startsAt: t.startsAt,
+      startedAt: t.startedAt,
+      endsAt: t.endsAt,
+      endedAt: t.endedAt,
+      round: t.round,
+      totalRounds: t.format === 'roundRobin' ? roundCount(players.length) : 0,
+      standings,
+      pairings: pairingViews,
+      you,
+      serverNow: this.time.now(),
+      createdAt: t.createdAt,
+    };
+  }
+
+  /**
+   * Tournaments not over yet (newest first), then the most recently finished ones. Cached per room
+   * until a tournament there changes or the oldest listed result ages out; at that moment room
+   * watchers are told, so stale results drop off without waiting for another change.
+   */
+  summaries(roomId: string): TournamentSummary[] {
+    const now = this.time.now();
+    const cached = this.summaryCache.get(roomId);
+    if (cached && now < cached.expiresAt) return cached.list;
+    const since = now - RECENT_MS;
+    const active = this.db
+      .select()
+      .from(tournaments)
+      .where(and(eq(tournaments.roomId, roomId), ne(tournaments.status, 'finished')))
+      .orderBy(desc(tournaments.createdAt))
+      .all();
+    const recent = this.db
+      .select()
+      .from(tournaments)
+      // Strictly newer than the cutoff, matching `now < expiresAt`: at the cutoff itself the result is gone.
+      .where(and(eq(tournaments.roomId, roomId), eq(tournaments.status, 'finished'), gt(tournaments.endedAt, since)))
+      .orderBy(desc(tournaments.endedAt))
+      .limit(RECENT_LIMIT)
+      .all();
+    const rows = [...active, ...recent];
+    const ids = rows.map((t) => t.id);
+    const finishedIds = recent.map((t) => t.id);
+    const players = ids.length
+      ? this.db.select().from(tournamentPlayers).where(inArray(tournamentPlayers.tournamentId, ids)).orderBy(tournamentPlayers.seed).all()
+      : [];
+    // Only finished tournaments need their games, for the podium.
+    const pairings = finishedIds.length
+      ? this.db.select().from(tournamentPairings).where(inArray(tournamentPairings.tournamentId, finishedIds)).orderBy(sql`rowid`).all()
+      : [];
+    const list = rows.map((t): TournamentSummary => {
+      const own = players.filter((p) => p.tournamentId === t.id);
+      const users = new Map(own.map((p) => [p.userId, p.user]));
+      const podium =
+        t.status === 'finished'
+          ? this.standings({ t, players: own, pairings: pairings.filter((p) => p.tournamentId === t.id) }).slice(0, 3)
+          : [];
+      return {
+        id: t.id,
+        format: t.format,
+        name: t.name,
+        status: t.status,
+        host: t.host,
+        timeControl: t.timeControl,
+        players: own.filter((p) => !p.withdrawn).map((p) => p.user),
+        startsAt: t.startsAt,
+        endsAt: t.endsAt,
+        round: t.round,
+        totalRounds: t.format === 'roundRobin' ? roundCount(own.length) : 0,
+        podium: podium.flatMap((s) => users.get(s.id) ?? []),
+        createdAt: t.createdAt,
+      };
+    });
+    const expiresAt = Math.min(...recent.map((t) => (t.endedAt ?? 0) + RECENT_MS), Number.POSITIVE_INFINITY);
+    this.cacheSummaries(roomId, list, expiresAt);
+    return list;
+  }
+
+  private cacheSummaries(roomId: string, list: TournamentSummary[], expiresAt: number): void {
+    this.evictSummaries(roomId);
+    const timer =
+      expiresAt === Number.POSITIVE_INFINITY
+        ? null
+        : this.time.setTimeout(
+            () => {
+              this.evictSummaries(roomId);
+              this.rooms.changed(roomId);
+            },
+            Math.max(0, expiresAt - this.time.now()),
+          );
+    this.summaryCache.set(roomId, { list, expiresAt, timer });
+  }
+
+  private evictSummaries(roomId: string): void {
+    const cached = this.summaryCache.get(roomId);
+    if (cached?.timer != null) this.time.clearTimeout(cached.timer);
+    this.summaryCache.delete(roomId);
+  }
+
+  assertExists(id: string): void {
+    this.loadOrThrow(id);
+  }
+
+  // ---------- internals: arena ----------
+
+  private beginArena(t: TournamentRow, now: number): TournamentRow {
+    const patch = { status: 'running' as const, startedAt: now, endsAt: now + (t.durationMinutes ?? 0) * 60_000 };
+    this.db.update(tournaments).set(patch).where(eq(tournaments.id, t.id)).run();
+    this.changed(t.id, t.roomId);
+    return { ...t, ...patch };
+  }
+
+  /**
+   * Does whatever is due (start, end of time, the finishing deadline), pairs free arena players,
+   * and sets the timer for the next thing due.
+   */
+  private advance(id: string): void {
+    const loaded = this.load(id);
+    if (loaded?.t.format !== 'arena') return;
+    const now = this.time.now();
+    let { t } = loaded;
+    if (t.status === 'waiting' && t.startsAt !== null && now >= t.startsAt) t = this.beginArena(t, now);
+    if (t.status === 'running' && t.endsAt !== null && now >= t.endsAt) {
+      const done = !loaded.pairings.some(isOpen);
+      const patch = done ? { status: 'finished' as const, endedAt: now } : { status: 'finishing' as const };
+      this.db.update(tournaments).set(patch).where(eq(tournaments.id, id)).run();
+      this.changed(id, t.roomId);
+      t = { ...t, ...patch };
+    }
+    if (t.status === 'finishing' && now >= finishDeadline(t)) {
+      for (const p of loaded.pairings) if (isOpen(p)) this.forceResolve(p);
+      this.afterResult(id);
+      return;
+    }
+    let due: number | null = null;
+    if (t.status === 'waiting') due = t.startsAt;
+    if (t.status === 'finishing') due = finishDeadline(t);
+    if (t.status === 'running') {
+      const cooldown = this.pairArena({ ...loaded, t }, now);
+      due = Math.min(t.endsAt ?? Number.POSITIVE_INFINITY, cooldown ?? Number.POSITIVE_INFINITY);
+    }
+    this.setTimer(id, due);
+  }
+
+  /** Starts games for the free players. Returns when the next player in cooldown becomes free. */
+  private pairArena({ t, players, pairings }: Loaded, now: number): number | null {
+    const busy = new Set(pairings.filter(isOpen).flatMap((p) => [p.whiteId, p.blackId ?? '']));
+    const available = players.filter((p) => !p.withdrawn && !p.paused && this.rooms.isOnline(p.userId));
+    const lastEnded = new Map<string, number>();
+    for (const p of pairings) {
+      if (p.endedAt === null) continue;
+      for (const u of [p.whiteId, p.blackId]) if (u !== null) lastEnded.set(u, Math.max(lastEnded.get(u) ?? 0, p.endedAt));
+    }
+    let nextFree: number | null = null;
+    const free = new Set<string>();
+    for (const p of available) {
+      if (busy.has(p.userId)) continue;
+      const readyAt = (lastEnded.get(p.userId) ?? 0) + PAIR_COOLDOWN_MS;
+      if (readyAt <= now) free.add(p.userId);
+      else nextFree = Math.min(nextFree ?? readyAt, readyAt);
+    }
+    const games = pairings.map(asGame);
+    const standings = this.standings({ t, players, pairings });
+    const candidates: ArenaCandidate[] = standings
+      .filter((s) => free.has(s.id))
+      .map((s) => ({ id: s.id, points: s.score.points, ...history(s.id, games) }));
+    // Two players who just met may meet again only if nobody else could ever come free.
+    const allowRematch = available.length <= 2;
+    const users = new Map(players.map((p) => [p.userId, p.user]));
+    for (const pair of pairArena(candidates, allowRematch, this.random)) {
+      const white = users.get(pair.white);
+      const black = users.get(pair.black);
+      if (white && black) this.startArenaGame(t, white, black);
+    }
+    return nextFree;
+  }
+
+  // ---------- internals: round robin ----------
+
+  /**
+   * Moves a running round robin along: launches planned games that have no session yet (a restart
+   * between planning and launching), and plans the next round once every game of the current one
+   * has a result. Finishes after the last round.
+   */
+  private advanceRounds(id: string): void {
+    for (;;) {
+      const loaded = this.load(id);
+      if (!loaded) return;
+      const { t, players, pairings } = loaded;
+      if (t.status !== 'running') return;
+      const current = pairings.filter((p) => p.round === t.round);
+      const unlaunched = current.filter((p) => isOpen(p) && p.sessionId === null);
+      if (unlaunched.length > 0) {
+        const users = new Map(players.map((p) => [p.userId, p.user]));
+        for (const p of unlaunched) this.launch(t, p, users);
+        this.changed(id, t.roomId);
+      }
+      if (current.some(isOpen)) return;
+      const games = roundRobinSchedule(players.map((p) => p.userId))[t.round];
+      if (!games) {
+        this.finish(t);
+        return;
+      }
+      this.planRound(t, t.round + 1, games, players);
+    }
+  }
+
+  /**
+   * Commits the round number together with its whole pairing plan (byes and forfeits already
+   * settled, games waiting for a session). Pairing ids are stable per round and board, so a plan
+   * is never written twice.
+   */
+  private planRound(t: TournamentRow, round: number, games: ScheduledGame[], players: PlayerRow[]): void {
+    const byId = new Map(players.map((p) => [p.userId, p]));
+    const now = this.time.now();
+    const rows = games.flatMap((g, board): PairingRow[] => {
+      const white = byId.get(g.white);
+      if (!white) return [];
+      const base = { id: `${t.id}.${round}.${board}`, tournamentId: t.id, round, whiteId: white.userId, sessionId: null, startedAt: now };
+      if (g.black === null) return [{ ...base, blackId: null, result: 'bye' as const, forfeit: false, endedAt: now }];
+      const black = byId.get(g.black);
+      if (!black) return [];
+      if (white.withdrawn || black.withdrawn) {
+        const result: PairingResult = white.withdrawn && black.withdrawn ? 'doubleForfeit' : white.withdrawn ? 'black' : 'white';
+        return [{ ...base, blackId: black.userId, result, forfeit: true, endedAt: now }];
+      }
+      return [{ ...base, blackId: black.userId, result: null, forfeit: false, endedAt: null }];
+    });
+    this.db.transaction((tx) => {
+      tx.update(tournaments).set({ round }).where(eq(tournaments.id, t.id)).run();
+      if (rows.length > 0) tx.insert(tournamentPairings).values(rows).onConflictDoNothing().run();
+    });
+    this.changed(t.id, t.roomId);
+  }
+
+  private nextGame(loaded: Loaded, userId: string, userOf: (id: string) => PublicUser): TournamentYou['next'] {
+    const { t, players } = loaded;
+    if (t.status === 'finished') return null;
+    const schedule = roundRobinSchedule(players.map((p) => p.userId));
+    for (let round = t.round + 1; round <= schedule.length; round++) {
+      const game = schedule[round - 1]?.find((g) => g.white === userId || g.black === userId);
+      if (!game) continue;
+      if (game.black === null) return { round, opponent: null, color: null };
+      const white = game.white === userId;
+      return { round, opponent: userOf(white ? game.black : game.white), color: white ? 'white' : 'black' };
+    }
+    return null;
+  }
+
+  // ---------- internals: games and results ----------
+
+  private startSession(t: TournamentRow, white: PublicUser, black: PublicUser): string {
+    return this.sessions.startMatch({
+      mode: 'standard',
+      config: { timeControl: t.timeControl, color: 'white' },
+      players: [white, black],
+      roomId: t.roomId,
+      guildId: t.guildId,
+      origin: { kind: 'tournament', tournamentId: t.id },
+    });
+  }
+
+  /**
+   * An arena pairing. The session and the pairing that points at it commit in one SQLite
+   * transaction (both services share the connection), so a crash can't leave a game the
+   * tournament doesn't know about.
+   */
+  private startArenaGame(t: TournamentRow, white: PublicUser, black: PublicUser): void {
+    this.db.transaction((tx) => {
+      const sessionId = this.startSession(t, white, black);
+      tx.insert(tournamentPairings)
+        .values({
+          id: newId(),
+          tournamentId: t.id,
+          round: 0,
+          whiteId: white.id,
+          blackId: black.id,
+          sessionId,
+          result: null,
+          forfeit: false,
+          startedAt: this.time.now(),
+          endedAt: null,
+        })
+        .run();
+    });
+  }
+
+  /** Starts (or restarts) the game of a planned pairing; the session and the link commit together. */
+  private launch(t: TournamentRow, pairing: PairingRow, users: ReadonlyMap<string, PublicUser>): void {
+    const white = users.get(pairing.whiteId);
+    const black = pairing.blackId === null ? undefined : users.get(pairing.blackId);
+    if (!white || !black) return;
+    this.db.transaction((tx) => {
+      const sessionId = this.startSession(t, white, black);
+      tx.update(tournamentPairings).set({ sessionId }).where(eq(tournamentPairings.id, pairing.id)).run();
+    });
+  }
+
+  /** Scores a finished session once; a repeat (or a session the tournament already settled) is ignored. */
+  private sessionEnded(sessionId: string, sessionResult: SessionResult): void {
+    const pairing = this.db.select().from(tournamentPairings).where(eq(tournamentPairings.sessionId, sessionId)).get();
+    if (!pairing || pairing.result !== null || this.adjudicating.has(sessionId)) return;
+    const t = this.db.select().from(tournaments).where(eq(tournaments.id, pairing.tournamentId)).get();
+    if (!t) return;
+    const result = pairingResultOf(sessionResult);
+    // Neither player had the game open for a while (the session ended it as idle): no-shows.
+    if (sessionResult.reason === IDLE_REASON) {
+      if (t.format === 'arena') {
+        // Like lichess: no-shows stop getting games until they come back and resume.
+        for (const userId of [pairing.whiteId, pairing.blackId]) if (userId) this.updatePlayer(t.id, userId, { paused: true });
+        this.resolve(pairing, 'aborted', false);
+      } else {
+        this.resolve(pairing, 'doubleForfeit', true);
+      }
+      this.afterResult(t.id);
+      return;
+    }
+    if (result === 'aborted' && t.format === 'roundRobin' && t.status === 'running') {
+      // Every round robin game has to be played: an aborted one starts over.
+      const players = new Map(this.playersOf(t.id).map((p) => [p.userId, p.user]));
+      const white = players.get(pairing.whiteId);
+      const black = pairing.blackId === null ? undefined : players.get(pairing.blackId);
+      if (white && black) {
+        this.launch(t, pairing, players);
+        this.changed(t.id, t.roomId);
+        return;
+      }
+    }
+    this.resolve(pairing, result, false);
+    this.afterResult(t.id);
+  }
+
+  private resolve(pairing: PairingRow, result: PairingResult, forfeit: boolean): void {
+    this.db
+      .update(tournamentPairings)
+      .set({ result, forfeit, endedAt: this.time.now() })
+      .where(and(eq(tournamentPairings.id, pairing.id), isNull(tournamentPairings.result)))
+      .run();
+  }
+
+  /** Settles a game the tournament can't wait for; see the class comment. */
+  private forceResolve(pairing: PairingRow): void {
+    const view = pairing.sessionId ? this.sessionView(pairing.sessionId) : null;
+    const there = (seat: string) => view?.status === 'active' && (view.seats.find((s) => s.id === seat)?.connected ?? false);
+    const white = there('white');
+    const black = there('black');
+    this.settle(pairing, white && black ? 'draw' : white ? 'white' : black ? 'black' : 'doubleForfeit');
+  }
+
+  /**
+   * Gives a pairing the tournament's decision and ends its board with the same result, so the
+   * standings, the live board and the saved replay agree. If the board ended on its own first (a
+   * clock that was already down, or it was already over), that result counts instead.
+   */
+  private settle(pairing: PairingRow, decided: PairingResult): void {
+    const sessionId = pairing.sessionId;
+    if (!sessionId || !this.sessionView(sessionId)) {
+      this.resolve(pairing, decided, true);
+      return;
+    }
+    const wanted = sessionResultOf(decided);
+    // adjudicate emits 'session.finished' synchronously; this pairing is recorded below instead.
+    this.adjudicating.add(sessionId);
+    let stored: SessionResult;
+    try {
+      stored = this.sessions.adjudicate(sessionId, wanted);
+    } finally {
+      this.adjudicating.delete(sessionId);
+    }
+    const ours = stored.kind === wanted.kind && stored.reason === wanted.reason && stored.winners.join() === wanted.winners.join();
+    const natural = pairingResultOf(stored);
+    // A board that ended without a result (aborted) has nothing to contradict, so the decision stands.
+    if (ours || natural === 'aborted') this.resolve(pairing, decided, true);
+    else this.resolve(pairing, natural, false);
+  }
+
+  private sessionView(sessionId: string) {
+    try {
+      return this.sessions.view(sessionId, null);
+    } catch {
+      return null;
+    }
+  }
+
+  /** After any result: pair again (arena), end a finishing arena, or move the round robin on. */
+  private afterResult(id: string): void {
+    const loaded = this.load(id);
+    if (!loaded) return;
+    const { t, pairings } = loaded;
+    this.changed(id, t.roomId);
+    if (t.format === 'roundRobin') {
+      this.advanceRounds(id);
+      return;
+    }
+    if (t.status === 'finishing' && !pairings.some(isOpen)) {
+      this.finish(t);
+      return;
+    }
+    this.advance(id);
+  }
+
+  private finish(t: TournamentRow): void {
+    this.db.update(tournaments).set({ status: 'finished', endedAt: this.time.now() }).where(eq(tournaments.id, t.id)).run();
+    this.setTimer(t.id, null);
+    this.changed(t.id, t.roomId);
+  }
+
+  // ---------- internals: storage, timers ----------
+
+  private standings({ t, players, pairings }: Loaded) {
+    const ids = players.map((p) => p.userId);
+    if (t.format === 'roundRobin') return roundRobinStandings(ids, pairings.map(asGame));
+    // Streaks follow the order games ended in.
+    const ended = pairings.filter((p) => p.endedAt !== null).sort((a, b) => (a.endedAt ?? 0) - (b.endedAt ?? 0));
+    return arenaStandings(ids, ended.map(asGame));
+  }
+
+  private load(id: string): Loaded | null {
+    const t = this.db.select().from(tournaments).where(eq(tournaments.id, id)).get();
+    if (!t) return null;
+    const pairings = this.db.select().from(tournamentPairings).where(eq(tournamentPairings.tournamentId, id)).orderBy(sql`rowid`).all();
+    return { t, players: this.playersOf(id), pairings };
+  }
+
+  private loadOrThrow(id: string): Loaded {
+    const loaded = this.load(id);
+    if (!loaded) throw notFound();
+    return loaded;
+  }
+
+  private playersOf(id: string): PlayerRow[] {
+    return this.db.select().from(tournamentPlayers).where(eq(tournamentPlayers.tournamentId, id)).orderBy(tournamentPlayers.seed).all();
+  }
+
+  private updatePlayer(id: string, userId: string, patch: Partial<Pick<PlayerRow, 'user' | 'paused' | 'withdrawn'>>): void {
+    this.db
+      .update(tournamentPlayers)
+      .set(patch)
+      .where(and(eq(tournamentPlayers.tournamentId, id), eq(tournamentPlayers.userId, userId)))
+      .run();
+  }
+
+  private runningArenasOf(userId: string): string[] {
+    return this.db
+      .select({ id: tournaments.id })
+      .from(tournaments)
+      .innerJoin(tournamentPlayers, eq(tournamentPlayers.tournamentId, tournaments.id))
+      .where(and(eq(tournaments.format, 'arena'), eq(tournaments.status, 'running'), eq(tournamentPlayers.userId, userId)))
+      .all()
+      .map((r) => r.id);
+  }
+
+  private changed(id: string, roomId: string): void {
+    this.evictSummaries(roomId);
+    this.events.notify(tournamentTopic(id));
+    this.rooms.changed(roomId);
+  }
+
+  private setTimer(id: string, at: number | null): void {
+    const previous = this.timers.get(id);
+    if (previous !== undefined) this.time.clearTimeout(previous);
+    this.timers.delete(id);
+    if (at === null) return;
+    const handle = this.time.setTimeout(
+      () => {
+        this.timers.delete(id);
+        this.advance(id);
+      },
+      Math.max(0, at - this.time.now()),
+    );
+    this.timers.set(id, handle);
+  }
+
+  /**
+   * After a restart: settle games that ended while nobody was listening, then pick up where each
+   * tournament was: arena timers resume (keeping their wall-clock end; one whose time ran out during
+   * the downtime starts finishing), and round robins launch planned games or plan the next round.
+   */
+  private resume(): void {
+    const rows = this.db.select().from(tournaments).where(ne(tournaments.status, 'finished')).all();
+    for (const t of rows) {
+      const open = this.db
+        .select()
+        .from(tournamentPairings)
+        .where(and(eq(tournamentPairings.tournamentId, t.id), isNull(tournamentPairings.result)))
+        .all();
+      for (const p of open) {
+        if (!p.sessionId) continue;
+        const view = this.sessionView(p.sessionId);
+        if (!view) this.sessionEnded(p.sessionId, { kind: 'aborted', winners: [], reason: 'aborted' });
+        else if (view.status !== 'active' && view.result) this.sessionEnded(p.sessionId, view.result);
+      }
+      if (t.format === 'roundRobin') this.advanceRounds(t.id);
+      else this.advance(t.id);
+    }
+  }
+}

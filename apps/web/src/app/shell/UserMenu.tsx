@@ -1,0 +1,41 @@
+import type { PublicUser } from '@chessdc/shared';
+import { Link } from '@tanstack/react-router';
+import { LogOut, Settings } from 'lucide-react';
+import { isDiscord } from '@/lib/discord';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/ui/dropdown-menu';
+import { UserAvatar } from '@/ui/kit/UserAvatar';
+
+/** The signed-in user's avatar menu. Loaded lazily by the top strip, keeping Radix Menu out of the entry chunk. */
+export function UserMenu({ user, onSignOut }: { user: PublicUser; onSignOut: () => void }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger className="rounded-full outline-none transition-transform hover:scale-105 focus-visible:ring-4 focus-visible:ring-ring/60 active:scale-95">
+        <UserAvatar user={user} size="md" />
+        <span className="sr-only">Your menu</span>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuLabel className="normal-case">{user.name}</DropdownMenuLabel>
+        <DropdownMenuItem asChild>
+          <Link to="/settings">
+            <Settings /> Settings
+          </Link>
+        </DropdownMenuItem>
+        {!isDiscord && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="danger" onSelect={onSignOut}>
+              <LogOut /> Sign out
+            </DropdownMenuItem>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

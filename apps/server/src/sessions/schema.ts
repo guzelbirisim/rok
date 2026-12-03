@@ -1,0 +1,51 @@
+import type { SessionResult, SessionStatus } from '@chessdc/shared';
+import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import type { ClockState } from './clocks';
+import type { SeatAssignment } from './types';
+
+/** How a session came to be; challenges let the challenger find the game their challenge started. */
+export type SessionOrigin =
+  | { kind: 'table' }
+  | { kind: 'challenge'; challengeId: string }
+  | { kind: 'rematch'; previousId: string }
+  | { kind: 'external'; source: string }
+  | { kind: 'tournament'; tournamentId: string };
+
+export interface RematchState {
+  requestedBy: string[];
+  left: string[];
+  nextSessionId: string | null;
+}
+
+/**
+ * Started live sessions (tables wait in memory until they start). Active rows are resumed after a
+ * restart; finished rows serve late watchers, rematches and results.
+ */
+export const gameSessions = sqliteTable(
+  'game_sessions',
+  {
+    id: text('id').primaryKey(),
+    mode: text('mode').notNull(),
+    status: text('status').$type<SessionStatus>().notNull(),
+    roomId: text('room_id'),
+    guildId: text('guild_id'),
+    hostId: text('host_id'),
+    origin: text('origin', { mode: 'json' }).$type<SessionOrigin>().notNull(),
+    config: text('config', { mode: 'json' }).$type<unknown>().notNull(),
+    seats: text('seats', { mode: 'json' }).$type<SeatAssignment[]>().notNull(),
+    state: text('state', { mode: 'json' }).$type<unknown>().notNull(),
+    clocks: text('clocks', { mode: 'json' }).$type<ClockState>(),
+    rev: integer('rev').notNull(),
+    /** Seats already handed to the mode as abandoned, so a restart doesn't abandon them twice. */
+    abandoned: text('abandoned', { mode: 'json' }).$type<string[]>().notNull(),
+    result: text('result', { mode: 'json' }).$type<SessionResult>(),
+    rematch: text('rematch', { mode: 'json' }).$type<RematchState>().notNull(),
+    gameIds: text('game_ids', { mode: 'json' }).$type<string[]>().notNull(),
+    createdAt: integer('created_at').notNull(),
+    startedAt: integer('started_at').notNull(),
+    endedAt: integer('ended_at'),
+    /** Last time the row was written; downtime after it isn't charged to anyone's clock. */
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [index('game_sessions_status').on(t.status), index('game_sessions_room').on(t.roomId, t.status)],
+);

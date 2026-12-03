@@ -1,0 +1,190 @@
+import { randomInt } from 'node:crypto';
+import type {
+  ChesscomGamesPage,
+  ChesscomImportInput,
+  ChesscomImportResult,
+  ChesscomLink,
+  ChesscomLinkStatus,
+  ChesscomMonth,
+  ChesscomMonthInput,
+  ChesscomPendingLink,
+  ChesscomPlayer,
+} from '@chessdc/shared';
+import { TRPCError } from '@trpc/server';
+import { and, eq, or } from 'drizzle-orm';
+import type { Db } from '../../db/client';
+import type { GamesService, NewGameRecord } from '../games/service';
+import { ChesscomClient, type FetchFn } from './client';
+import { displayName, isImportable, toGameSummary, toImportedGame, toPlayer } from './mapping';
+import { chesscomImports, chesscomLinks } from './schema';
+
+export const LINK_CODE_TTL_MS = 30 * 60_000;
+const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+// Avatars are only fetched from chess.com's own image hosts.
+const AVATAR_HOST = /(^|\.)chesscomfiles\.com$|(^|\.)chess\.com$/;
+
+function linkCode(): string {
+  let code = 'chessdc-';
+  for (let i = 0; i < 4; i++) code += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)];
+  return code;
+}
+
+export interface ChesscomServiceOptions {
+  contact: string;
+  fetch?: FetchFn;
+  now?: () => number;
+}
+
+/** chess.com accounts (linking by a code in the profile Location), stats lookups and game imports. */
+export class ChesscomService {
+  private readonly db: Db;
+  private readonly games: GamesService;
+  private readonly client: ChesscomClient;
+  private readonly now: () => number;
+  /** userId → code waiting to show up on chess.com. Short-lived, so memory is enough. */
+  private readonly pending = new Map<string, ChesscomPendingLink>();
+
+  constructor(db: Db, games: GamesService, opts: ChesscomServiceOptions) {
+    this.db = db;
+    this.games = games;
+    this.now = opts.now ?? (() => Date.now());
+    this.client = new ChesscomClient({ contact: opts.contact, fetch: opts.fetch, now: this.now });
+  }
+
+  getLink(userId: string): ChesscomLink | null {
+    const row = this.db.select().from(chesscomLinks).where(eq(chesscomLinks.userId, userId)).get();
+    return row ? { username: row.username, linkedAt: row.linkedAt } : null;
+  }
+
+  linkStatus(userId: string): ChesscomLinkStatus {
+    const p = this.pending.get(userId);
+    return { linked: this.getLink(userId), pending: p && p.expiresAt > this.now() ? p : null };
+  }
+
+  async linkStart(userId: string, username: string): Promise<ChesscomPendingLink> {
+    const name = displayName(await this.client.profile(username));
+    const now = this.now();
+    for (const [id, p] of this.pending) if (p.expiresAt <= now) this.pending.delete(id);
+    // Same account again: keep the code, the user may have pasted it already.
+    const current = this.pending.get(userId);
+    const code = current && current.username.toLowerCase() === name.toLowerCase() ? current.code : linkCode();
+    const link = { username: name, code, expiresAt: now + LINK_CODE_TTL_MS };
+    this.pending.set(userId, link);
+    return link;
+  }
+
+  async linkVerify(userId: string): Promise<ChesscomLink> {
+    const p = this.pending.get(userId);
+    if (!p) throw new TRPCError({ code: 'PRECONDITION_FAILED', message: 'Start linking first to get a code.' });
+    if (p.expiresAt <= this.now()) {
+      this.pending.delete(userId);
+      throw new TRPCError({ code: 'PRECONDITION_FAILED', message: 'Your code expired. Start again to get a new one.' });
+    }
+    const profile = await this.client.profile(p.username, { fresh: true });
+    if (!profile.location?.toUpperCase().includes(p.code.toUpperCase())) {
+      throw new TRPCError({
+        code: 'CONFLICT',
+        message: `We couldn't find ${p.code} in the Location of ${p.username} on chess.com yet. Save your chess.com profile, wait a minute and try again.`,
+      });
+    }
+    // chess.com answered after a wait: unlink or a new linkStart may have replaced this challenge meanwhile.
+    if (this.pending.get(userId) !== p || p.expiresAt <= this.now()) {
+      throw new TRPCError({ code: 'PRECONDITION_FAILED', message: 'Your code changed while we checked. Try again with the latest code.' });
+    }
+    this.pending.delete(userId);
+    return this.saveLink(userId, displayName(profile));
+  }
+
+  unlink(userId: string): void {
+    this.pending.delete(userId);
+    this.db.delete(chesscomLinks).where(eq(chesscomLinks.userId, userId)).run();
+  }
+
+  async player(username: string): Promise<ChesscomPlayer> {
+    const profile = await this.client.profile(username);
+    return toPlayer(profile, await this.client.stats(username));
+  }
+
+  archives(username: string): Promise<ChesscomMonth[]> {
+    return this.client.archives(username);
+  }
+
+  /** One month of a player's games, newest first, marked with what `viewerId` already imported. */
+  async monthGames(viewerId: string | null, input: ChesscomMonthInput): Promise<ChesscomGamesPage> {
+    this.assertPastMonth(input);
+    const raw = await this.client.monthGames(input.username, input.year, input.month);
+    const imported = viewerId ? this.importedIds(viewerId) : new Map<string, string>();
+    const games = raw.map((g) => toGameSummary(g, imported.get(g.url) ?? null)).sort((a, b) => b.endedAt - a.endedAt);
+    return { year: input.year, month: input.month, games };
+  }
+
+  /** Stores a chess.com game for `userId`; importing the same game again returns the first copy. */
+  async importGame(userId: string, input: ChesscomImportInput): Promise<ChesscomImportResult> {
+    this.assertPastMonth(input);
+    const before = this.importedId(userId, input.url);
+    if (before) return { id: before, existing: true };
+
+    const raw = (await this.client.monthGames(input.username, input.year, input.month)).find((g) => g.url === input.url);
+    if (!raw) throw new TRPCError({ code: 'NOT_FOUND', message: "That game isn't in this player's games for that month" });
+    if (!isImportable(raw)) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Only standard chess games can be imported' });
+    let record: NewGameRecord;
+    try {
+      record = toImportedGame(raw, userId);
+    } catch {
+      throw new TRPCError({ code: 'UNPROCESSABLE_CONTENT', message: "Couldn't read the moves of this game" });
+    }
+    // A parallel import may have finished while chess.com answered; from here on everything is synchronous.
+    const raced = this.importedId(userId, input.url);
+    if (raced) return { id: raced, existing: true };
+    const { id } = this.games.record(record);
+    this.db.insert(chesscomImports).values({ userId, url: input.url, gameId: id, createdAt: this.now() }).run();
+    return { id, existing: false };
+  }
+
+  /** Avatar image of a player, only from chess.com's own hosts; null when there is none. */
+  async avatar(username: string): Promise<Response | null> {
+    const { avatar } = await this.client.profile(username);
+    const host = avatar ? URL.parse(avatar)?.hostname : undefined;
+    if (!avatar || !host || !AVATAR_HOST.test(host)) return null;
+    const res = await this.client.image(avatar);
+    return res?.body && res.headers.get('content-type')?.startsWith('image/') ? res : null;
+  }
+
+  /** Whoever proves they own a chess.com account takes it over from any earlier link. */
+  private saveLink(userId: string, username: string): ChesscomLink {
+    const usernameKey = username.toLowerCase();
+    const linkedAt = this.now();
+    this.db.transaction((tx) => {
+      tx.delete(chesscomLinks)
+        .where(or(eq(chesscomLinks.userId, userId), eq(chesscomLinks.usernameKey, usernameKey)))
+        .run();
+      tx.insert(chesscomLinks).values({ userId, username, usernameKey, linkedAt }).run();
+    });
+    return { username, linkedAt };
+  }
+
+  private importedId(userId: string, url: string): string | null {
+    const row = this.db
+      .select({ gameId: chesscomImports.gameId })
+      .from(chesscomImports)
+      .where(and(eq(chesscomImports.userId, userId), eq(chesscomImports.url, url)))
+      .get();
+    return row?.gameId ?? null;
+  }
+
+  private importedIds(userId: string): Map<string, string> {
+    const rows = this.db
+      .select({ url: chesscomImports.url, gameId: chesscomImports.gameId })
+      .from(chesscomImports)
+      .where(eq(chesscomImports.userId, userId))
+      .all();
+    return new Map(rows.map((r) => [r.url, r.gameId]));
+  }
+
+  private assertPastMonth({ year, month }: { year: number; month: number }): void {
+    const d = new Date(this.now());
+    if (year * 12 + month > d.getUTCFullYear() * 12 + d.getUTCMonth() + 1) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: "That month hasn't happened yet" });
+    }
+  }
+}

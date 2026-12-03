@@ -1,0 +1,67 @@
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { type ReactNode, useEffect } from 'react';
+import type { IllustrationName } from '@/assets/illustrations';
+import { burstConfetti } from '@/lib/confetti';
+import { playSound } from '@/lib/sound';
+import { Illustration } from './Illustration';
+
+export interface CelebrationProps {
+  /** Shows the overlay and fires confetti each time it turns true. */
+  show: boolean;
+  title: string;
+  subtitle?: ReactNode;
+  illustration?: IllustrationName;
+  /** Buttons under the text, e.g. "Rematch". */
+  actions?: ReactNode;
+  /** Play the win jingle when shown. */
+  sound?: boolean;
+  onDismiss?: () => void;
+}
+
+/** Victory moment: confetti, a bouncing trophy and a big title. Calm when reduced motion is on. */
+export function Celebration({ show, title, subtitle, illustration = 'trophy', actions, sound = true, onDismiss }: CelebrationProps) {
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    if (!show) return;
+    burstConfetti();
+    if (sound) playSound('win');
+  }, [show, sound]);
+
+  return (
+    <AnimatePresence>
+      {show && (
+        <motion.div
+          role="dialog"
+          aria-label={title}
+          className="fixed inset-0 z-40 grid place-items-center bg-black/55 p-4 backdrop-blur-[2px]"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onDismiss?.();
+          }}
+        >
+          <motion.div
+            className="flex w-full max-w-sm flex-col items-center gap-2 rounded-3xl border bg-popover p-6 text-center shadow-pop"
+            initial={reduced ? { opacity: 0 } : { scale: 0.6, y: 40, opacity: 0 }}
+            animate={reduced ? { opacity: 1 } : { scale: 1, y: 0, opacity: 1 }}
+            exit={{ opacity: 0, scale: reduced ? 1 : 0.9 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 18 }}
+          >
+            <motion.div
+              initial={reduced ? false : { rotate: -25, scale: 0.4 }}
+              animate={reduced ? undefined : { rotate: 0, scale: 1 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 9, delay: 0.1 }}
+            >
+              <Illustration name={illustration} className="size-28" />
+            </motion.div>
+            <h2 className="font-display text-3xl font-semibold">{title}</h2>
+            {subtitle && <p className="text-muted-foreground">{subtitle}</p>}
+            {actions && <div className="mt-3 flex w-full flex-col gap-2">{actions}</div>}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}

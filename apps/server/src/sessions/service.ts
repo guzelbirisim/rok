@@ -1,0 +1,1020 @@
+import type { PublicUser, RoomRef, SeatView, SessionResult, SessionStatus, SessionSummary, SessionView } from '@chessdc/shared';
+import { roomIdOf } from '@chessdc/shared';
+import { TRPCError } from '@trpc/server';
+import { eq } from 'drizzle-orm';
+import type { Db } from '../db/client';
+import type { ChessEngine } from '../engine/engine';
+import type { EventBus } from '../platform/events';
+import { newId } from '../platform/ids';
+import type { Room, RoomService } from '../platform/rooms';
+import { advanceClocks, type ClockState, clockViews, initClocks, nextFlag, shiftClocks } from './clocks';
+import { gameSessions, type RematchState, type SessionOrigin } from './schema';
+import type { TimeSource } from './time';
+import {
+  type Actor,
+  type AnyMode,
+  type Applied,
+  CommandRejected,
+  type ModeContext,
+  type ModeRegistry,
+  type RejectReason,
+  type SeatAssignment,
+  type SeatSpec,
+  type SessionGameRecord,
+  SYSTEM_ACTOR,
+} from './types';
+
+export interface SessionFinishedEvent {
+  sessionId: string;
+  mode: string;
+  roomId: string | null;
+  guildId: string | null;
+  origin: SessionOrigin;
+  seats: { seatId: string; team: string; user: PublicUser | null }[];
+  result: SessionResult;
+  gameIds: string[];
+  endedAt: number;
+}
+
+declare module '../platform/events' {
+  interface AppEvents {
+    /** A session ended. Emitted once, after it is stored; `sessionId` is a stable key for idempotent consumers. */
+    'session.finished': SessionFinishedEvent;
+  }
+}
+
+export const sessionTopic = (sessionId: string) => `session:${sessionId}`;
+
+/** How long a player may have the game closed while an opponent waits before they forfeit. */
+export const ABANDON_MS = 2 * 60_000;
+
+/** Everyone in the game away this long: the session ends (see Mode.onIdle). */
+export const IDLE_MS = 5 * 60_000;
+
+/** Most games one person can be playing at once; tournament games count but are never refused. */
+export const MAX_ACTIVE_SESSIONS = 3;
+
+/** How often live clocks are saved, so a crash refunds at most this much thinking time. */
+export const CHECKPOINT_MS = 15_000;
+
+/** Reason of the result a session gets when everyone stayed away (and the mode has no onIdle). */
+export const IDLE_REASON = 'idle';
+
+const IDLE_RESULT: SessionResult = { kind: 'aborted', winners: [], reason: IDLE_REASON };
+
+/** Where finished boards go (GamesService). */
+export interface GameRecorder {
+  record(input: SessionGameRecord): { id: string };
+}
+
+export interface SessionServiceDeps {
+  db: Db;
+  events: EventBus;
+  rooms: RoomService;
+  games: GameRecorder;
+  modes: ModeRegistry;
+  time: TimeSource;
+  random: () => number;
+  /** For mode tasks (computer moves). */
+  engine: ChessEngine;
+}
+
+interface SessionData {
+  id: string;
+  mode: string;
+  status: SessionStatus;
+  roomId: string | null;
+  guildId: string | null;
+  hostId: string | null;
+  origin: SessionOrigin;
+  config: unknown;
+  seats: SeatAssignment[];
+  /** Null while a table is waiting. */
+  state: unknown;
+  clocks: ClockState | null;
+  rev: number;
+  abandoned: string[];
+  result: SessionResult | null;
+  rematch: RematchState;
+  gameIds: string[];
+  createdAt: number;
+  startedAt: number | null;
+  endedAt: number | null;
+  updatedAt: number;
+}
+
+/** A waiting or active session held in memory. */
+interface LiveSession {
+  data: SessionData;
+  mode: AnyMode;
+  specs: SeatSpec[];
+  /** Occupants without an open watch connection, and since when. */
+  awaySince: Map<string, number>;
+  timer: unknown;
+  /** The mode task for the current key, running or done (see Mode.task). */
+  task: { key: string; controller: AbortController } | null;
+}
+
+type DueOutcome = { applied: Applied<unknown>; abandonedSeat?: string } | { endWith: SessionResult };
+
+interface DueEvent {
+  at: number;
+  run(live: LiveSession, ctx: ModeContext): DueOutcome;
+}
+
+export interface StartMatchInput {
+  mode: string;
+  config: unknown;
+  /** Players starting together; the mode places them (challenge: challenger first). */
+  players: PublicUser[];
+  roomId: string | null;
+  guildId: string | null;
+  origin: SessionOrigin;
+}
+
+const REJECT_CODES: Record<RejectReason, 'BAD_REQUEST' | 'FORBIDDEN' | 'CONFLICT'> = {
+  illegal: 'BAD_REQUEST',
+  not_your_turn: 'FORBIDDEN',
+  stale: 'CONFLICT',
+  conflict: 'CONFLICT',
+};
+
+const notFound = () => new TRPCError({ code: 'NOT_FOUND', message: 'Game not found' });
+const gameOver = () => new TRPCError({ code: 'CONFLICT', message: 'This game is over' });
+
+/** The room the user is in right now; tables and challenges only happen inside rooms. */
+export function memberRoom(rooms: RoomService, userId: string, ref: RoomRef): Room {
+  const room = rooms.get(roomIdOf(ref));
+  if (!room || !rooms.isMember(room.id, userId)) throw new TRPCError({ code: 'FORBIDDEN', message: 'Join the room first' });
+  return room;
+}
+
+/**
+ * The live session engine. Every realtime game is a session run by a Mode plugin.
+ *
+ * Every mutation is synchronous (SQLite writes, mode transitions), so commands on a session are
+ * naturally handled one at a time. Each change is written to the database before watchers are told.
+ */
+export class SessionService {
+  private readonly db: Db;
+  private readonly events: EventBus;
+  private readonly rooms: RoomService;
+  private readonly games: GameRecorder;
+  private readonly modes: ModeRegistry;
+  private readonly time: TimeSource;
+  private readonly random: () => number;
+  private readonly engine: ChessEngine;
+  private readonly live = new Map<string, LiveSession>();
+  /** sessionId → userId → open watch connections. */
+  private readonly watchers = new Map<string, Map<string, number>>();
+  private readonly unsubscribe: (() => void)[];
+  /** sessionId → projection sequence of its latest change (presence included); see SessionView.seq. */
+  private readonly seqs = new Map<string, number>();
+  /** Starts above any sequence handed out before a restart. */
+  private lastSeq = 0;
+  private checkpointTimer: unknown = null;
+
+  constructor(deps: SessionServiceDeps) {
+    this.db = deps.db;
+    this.events = deps.events;
+    this.rooms = deps.rooms;
+    this.games = deps.games;
+    this.modes = deps.modes;
+    this.time = deps.time;
+    this.random = deps.random;
+    this.engine = deps.engine;
+    for (const [id, mode] of Object.entries(this.modes)) {
+      if (mode.id !== id) throw new Error(`Mode registered as ${id} calls itself ${mode.id}`);
+    }
+    this.unsubscribe = [
+      this.events.on('room.closed', ({ roomId }) => this.closeTablesIn(roomId)),
+      this.events.on('user.presence', ({ userId, online }) => {
+        if (!online) this.standEverywhere(userId);
+      }),
+    ];
+    this.lastSeq = this.time.now() * 1000;
+    this.resume();
+    this.scheduleCheckpoint();
+  }
+
+  /**
+   * Shutdown: settles anything due, saves every live clock (so the next start charges only real
+   * downtime), then clears timers, tasks and listeners. Waiting tables are dropped.
+   */
+  stop(): void {
+    if (this.checkpointTimer !== null) this.time.clearTimeout(this.checkpointTimer);
+    this.checkpointTimer = null;
+    const now = this.time.now();
+    for (const live of [...this.live.values()]) {
+      if (live.data.status === 'active') {
+        this.settle(live, now);
+        if (this.live.get(live.data.id) === live) this.checkpoint(live, now);
+      }
+      this.clearTimer(live);
+      live.task?.controller.abort();
+    }
+    this.live.clear();
+    for (const off of this.unsubscribe) off();
+  }
+
+  // ---------- setup ----------
+
+  /** Validates a mode id and its settings. */
+  parseSetup(modeId: string, rawConfig: unknown): { mode: AnyMode; config: unknown } {
+    const mode = Object.hasOwn(this.modes, modeId) ? this.modes[modeId] : undefined;
+    if (!mode) throw new TRPCError({ code: 'BAD_REQUEST', message: "That game mode doesn't exist" });
+    const parsed = mode.configSchema.safeParse(rawConfig);
+    if (!parsed.success) throw new TRPCError({ code: 'BAD_REQUEST', message: "Those game settings aren't valid", cause: parsed.error });
+    return { mode, config: parsed.data };
+  }
+
+  /** Opens a table in `room` with the host sitting down. Returns the session id. */
+  createTable(host: PublicUser, room: Room, modeId: string, rawConfig: unknown, seatId?: string): string {
+    const { mode, config } = this.parseSetup(modeId, rawConfig);
+    this.assertNotAtTable(host.id);
+    const specs = mode.seats(config);
+    const hostSeat = seatId ?? specs[0]?.id;
+    if (!specs.some((s) => s.id === hostSeat)) throw new TRPCError({ code: 'BAD_REQUEST', message: "That seat doesn't exist" });
+    const now = this.time.now();
+    const data: SessionData = {
+      ...this.blank(modeId, config, room.id, room.guildId, { kind: 'table' }, now),
+      status: 'waiting',
+      hostId: host.id,
+      seats: specs.map((s) => ({ seatId: s.id, user: s.id === hostSeat ? host : null, ready: s.id === hostSeat })),
+    };
+    this.live.set(data.id, { data, mode, specs, awaySince: new Map(), timer: null, task: null });
+    this.rooms.changed(room.id);
+    return data.id;
+  }
+
+  /** Starts a session right away with these players (accepted challenge, tournament pairing). */
+  startMatch(input: StartMatchInput): string {
+    const { mode, config } = this.parseSetup(input.mode, input.config);
+    const specs = mode.seats(config);
+    const n = input.players.length;
+    if (n < mode.minOccupied(config) || n > specs.length) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: `This game needs ${mode.minOccupied(config)} to ${specs.length} players` });
+    }
+    const placed = mode.placePlayers?.(config, n, this.context(this.time.now())) ?? specs.slice(0, n).map((s) => s.id);
+    const problem = mode.startProblem?.(config, placed);
+    if (problem) throw new TRPCError({ code: 'BAD_REQUEST', message: problem });
+    const users = specs.map((s) => {
+      const index = placed.indexOf(s.id);
+      return index === -1 ? null : (input.players[index] ?? null);
+    });
+    return this.startWith(input.mode, mode, config, users, input.roomId, input.guildId, input.origin);
+  }
+
+  // ---------- tables ----------
+
+  sit(user: PublicUser, id: string, seatId: string): void {
+    const live = this.waiting(id);
+    const d = live.data;
+    if (d.roomId && !this.rooms.isMember(d.roomId, user.id)) throw new TRPCError({ code: 'FORBIDDEN', message: 'Join the room first' });
+    const target = d.seats.find((s) => s.seatId === seatId);
+    if (!target) throw new TRPCError({ code: 'BAD_REQUEST', message: "That seat doesn't exist" });
+    if (target.user?.id === user.id) return;
+    if (target.user) throw new TRPCError({ code: 'CONFLICT', message: 'That seat is taken' });
+    const mine = d.seats.find((s) => s.user?.id === user.id);
+    if (!mine) this.assertNotAtTable(user.id);
+    const hostId = d.hostId ?? user.id;
+    const seats = d.seats.map((s) => {
+      if (s.seatId === seatId) return { seatId: s.seatId, user, ready: user.id === hostId };
+      if (s === mine) return { seatId: s.seatId, user: null, ready: false };
+      return s;
+    });
+    this.updateTable(live, { seats, hostId });
+  }
+
+  stand(user: PublicUser, id: string): void {
+    const live = this.waiting(id);
+    if (!live.data.seats.some((s) => s.user?.id === user.id)) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: "You're not sitting at this table" });
+    }
+    this.vacate(live, user.id);
+  }
+
+  setReady(user: PublicUser, id: string, ready: boolean): void {
+    const live = this.waiting(id);
+    if (!live.data.seats.some((s) => s.user?.id === user.id)) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: "You're not sitting at this table" });
+    }
+    this.updateTable(live, { seats: live.data.seats.map((s) => (s.user?.id === user.id ? { ...s, ready } : s)) });
+  }
+
+  /** The host starts a table once enough players sit and everyone is ready. */
+  start(user: PublicUser, id: string): void {
+    const live = this.waiting(id);
+    const d = live.data;
+    if (d.hostId !== user.id) throw new TRPCError({ code: 'FORBIDDEN', message: 'Only the host can start the game' });
+    const problem = this.startProblem(live.mode, d);
+    if (problem) throw new TRPCError({ code: 'CONFLICT', message: problem });
+    if (d.seats.some((s) => s.user && !s.ready)) throw new TRPCError({ code: 'CONFLICT', message: 'Waiting for everyone to be ready' });
+    this.assertCanPlay(
+      d.seats.flatMap((s) => (s.user ? [s.user] : [])),
+      d.origin,
+    );
+    this.live.delete(id);
+    this.activate(live, d.seats, this.time.now());
+  }
+
+  /** Why a table's seated players can't start: too few of them, or the mode's own roster rule. */
+  private startProblem(mode: AnyMode, data: SessionData): string | null {
+    const occupied = data.seats.filter((s) => s.user).map((s) => s.seatId);
+    if (occupied.length < mode.minOccupied(data.config)) return 'Waiting for more players';
+    return mode.startProblem?.(data.config, occupied) ?? null;
+  }
+
+  // ---------- play ----------
+
+  /** Validates and applies one command; returns the caller's fresh view. */
+  command(user: PublicUser, id: string, rev: number, rawCommand: unknown): SessionView {
+    const live = this.live.get(id);
+    if (!live) throw this.load(id) ? gameOver() : notFound();
+    if (live.data.status === 'waiting') throw new TRPCError({ code: 'CONFLICT', message: "The game hasn't started yet" });
+    const actor = this.actorOf(live.data, user.id);
+    if (actor.seatIds.length === 0) throw new TRPCError({ code: 'FORBIDDEN', message: "You're not playing in this game" });
+    const now = this.time.now();
+    // A flag or abandonment may be due before its timer fired.
+    this.settle(live, now);
+    if (this.live.get(id) !== live) throw gameOver();
+
+    const parsed = live.mode.commandSchema.safeParse(rawCommand);
+    if (!parsed.success) throw new TRPCError({ code: 'BAD_REQUEST', message: "That move isn't valid", cause: parsed.error });
+    if (!live.mode.ignoresRev?.(parsed.data) && rev !== live.data.rev) {
+      throw new TRPCError({ code: 'CONFLICT', message: 'The game changed, try again' });
+    }
+    let applied: Applied<unknown>;
+    try {
+      applied = live.mode.apply(live.data.state, actor, parsed.data, this.context(now, live));
+    } catch (err) {
+      if (err instanceof CommandRejected) throw new TRPCError({ code: REJECT_CODES[err.reason], message: err.message, cause: err });
+      throw err;
+    }
+    this.transition(live, applied, now);
+    return this.view(id, user);
+  }
+
+  /**
+   * Leaving: stand up from a table, forfeit an active game (the mode decides what that means), or
+   * say no to a rematch after the game. Spectators have nothing to leave.
+   */
+  leave(user: PublicUser, id: string): void {
+    const live = this.live.get(id);
+    if (live?.data.status === 'waiting') {
+      if (live.data.seats.some((s) => s.user?.id === user.id)) this.vacate(live, user.id);
+      return;
+    }
+    if (live) {
+      const now = this.time.now();
+      this.settle(live, now);
+      for (const seat of this.actorOf(live.data, user.id).seatIds) {
+        if (this.live.get(id) !== live) return;
+        if (live.data.abandoned.includes(seat)) continue;
+        this.transition(live, live.mode.onAbandon(live.data.state, seat, this.context(now, live)), now, seat);
+      }
+      return;
+    }
+    const data = this.load(id);
+    if (!data) throw notFound();
+    if (!this.playersOf(data).includes(user.id) || data.rematch.left.includes(user.id)) return;
+    this.updateEnded(data, {
+      requestedBy: data.rematch.requestedBy.filter((u) => u !== user.id),
+      left: [...data.rematch.left, user.id],
+      nextSessionId: data.rematch.nextSessionId,
+    });
+  }
+
+  /** Asks for a rematch; when every player has asked, the new session starts. */
+  rematch(user: PublicUser, id: string): { nextSessionId: string | null } {
+    if (this.live.has(id)) throw new TRPCError({ code: 'CONFLICT', message: 'Finish this game first' });
+    const data = this.load(id);
+    if (!data) throw notFound();
+    const players = this.playersOf(data);
+    if (!players.includes(user.id)) throw new TRPCError({ code: 'FORBIDDEN', message: "You didn't play in this game" });
+    if (data.origin.kind === 'tournament') throw new TRPCError({ code: 'BAD_REQUEST', message: "Tournament games don't have rematches" });
+    if (data.rematch.nextSessionId) return { nextSessionId: data.rematch.nextSessionId };
+    if (data.rematch.left.length > 0) throw new TRPCError({ code: 'CONFLICT', message: 'Someone left, so no rematch this time' });
+    const requestedBy = data.rematch.requestedBy.includes(user.id) ? data.rematch.requestedBy : [...data.rematch.requestedBy, user.id];
+    const everyone = players.every((p) => requestedBy.includes(p));
+    const nextSessionId = everyone ? this.startRematch(data) : null;
+    this.updateEnded(data, { requestedBy, left: data.rematch.left, nextSessionId });
+    return { nextSessionId };
+  }
+
+  /**
+   * A system decision on a running game (tournament forfeit, double forfeit). Anything already due
+   * (flags, deadlines, abandonment) settles first and wins if it ends the game. Returns the result
+   * actually stored; for a session that was already over, its stored result. session.finished fires
+   * once, and the replay record (if any) carries the same result.
+   */
+  adjudicate(id: string, result: SessionResult): SessionResult {
+    const live = this.live.get(id);
+    if (!live) {
+      const stored = this.load(id)?.result;
+      if (!stored) throw notFound();
+      return stored;
+    }
+    if (live.data.status === 'waiting') throw new TRPCError({ code: 'CONFLICT', message: "The game hasn't started yet" });
+    const now = this.time.now();
+    this.settle(live, now);
+    if (this.live.get(id) !== live) return this.load(id)?.result ?? result;
+    this.endWith(live, result, now);
+    return result;
+  }
+
+  // ---------- watching ----------
+
+  /** Throws NOT_FOUND unless the session exists. */
+  assertExists(id: string): void {
+    if (!this.live.has(id) && !this.load(id)) throw notFound();
+  }
+
+  /** One open watch connection. Returns an idempotent disconnect. */
+  connect(id: string, userId: string): () => void {
+    let counts = this.watchers.get(id);
+    if (!counts) {
+      counts = new Map();
+      this.watchers.set(id, counts);
+    }
+    const before = counts.get(userId) ?? 0;
+    // Anything already due is judged on who was watching before this connection.
+    if (before === 0) this.settleDue(id);
+    counts.set(userId, before + 1);
+    if (before === 0) this.presenceChanged(id, userId, true);
+
+    let closed = false;
+    return () => {
+      if (closed) return;
+      closed = true;
+      const current = this.watchers.get(id);
+      const n = (current?.get(userId) ?? 1) - 1;
+      if (n > 0) {
+        current?.set(userId, n);
+        return;
+      }
+      this.settleDue(id);
+      current?.delete(userId);
+      if (current?.size === 0) this.watchers.delete(id);
+      this.presenceChanged(id, userId, false);
+    };
+  }
+
+  /** The session as `viewer` sees it (null: anonymous). */
+  view(id: string, viewer: PublicUser | null): SessionView {
+    const live = this.live.get(id);
+    const data = live?.data ?? this.load(id);
+    if (!data) throw notFound();
+    const mode = live?.mode ?? this.modeOf(data.mode);
+    const specs = live?.specs ?? mode.seats(data.config);
+    const now = this.time.now();
+    const actor = viewer ? this.actorOf(data, viewer.id) : null;
+    const seats: SeatView[] = specs.map((spec) => {
+      const seat = data.seats.find((s) => s.seatId === spec.id);
+      const user = seat?.user ?? null;
+      return { ...spec, user, ready: seat?.ready ?? false, connected: user ? this.isWatching(id, user.id) : false };
+    });
+    const view = {
+      id: data.id,
+      mode: data.mode,
+      status: data.status,
+      rev: data.rev,
+      roomId: data.roomId,
+      hostId: data.hostId,
+      config: data.config,
+      seats,
+      yourSeats: actor?.seatIds ?? [],
+      clocks: data.clocks ? clockViews(data.clocks, now) : null,
+      serverNow: now,
+      game: data.status === 'waiting' ? null : mode.view(data.state, actor),
+      result: data.result,
+      rematch: data.rematch,
+      gameIds: data.gameIds,
+      previousSessionId: data.origin.kind === 'rematch' ? data.origin.previousId : null,
+      tournamentId: data.origin.kind === 'tournament' ? data.origin.tournamentId : null,
+      startProblem: data.status === 'waiting' ? this.startProblem(mode, data) : null,
+      seq: this.seqs.get(data.id) ?? this.lastSeq,
+      createdAt: data.createdAt,
+      startedAt: data.startedAt,
+      endedAt: data.endedAt,
+    };
+    // The registry is keyed by mode id, so `config` and `game` match `mode`.
+    return view as SessionView;
+  }
+
+  /** Waiting and active sessions in a room, oldest first. */
+  summaries(roomId: string): SessionSummary[] {
+    const list: SessionSummary[] = [];
+    for (const { data, specs } of this.live.values()) {
+      if (data.roomId !== roomId) continue;
+      const summary = {
+        id: data.id,
+        mode: data.mode,
+        config: data.config,
+        status: data.status,
+        hostId: data.hostId,
+        seats: specs.map((spec) => ({
+          id: spec.id,
+          team: spec.team,
+          label: spec.label,
+          user: data.seats.find((s) => s.seatId === spec.id)?.user ?? null,
+        })),
+        challengeId: data.origin.kind === 'challenge' ? data.origin.challengeId : null,
+        createdAt: data.createdAt,
+        startedAt: data.startedAt,
+      };
+      list.push(summary as SessionSummary);
+    }
+    return list.sort((a, b) => a.createdAt - b.createdAt);
+  }
+
+  // ---------- internals: lifecycle ----------
+
+  private blank(
+    mode: string,
+    config: unknown,
+    roomId: string | null,
+    guildId: string | null,
+    origin: SessionOrigin,
+    now: number,
+  ): SessionData {
+    return {
+      id: newId(),
+      mode,
+      status: 'waiting',
+      roomId,
+      guildId,
+      hostId: null,
+      origin,
+      config,
+      seats: [],
+      state: null,
+      clocks: null,
+      rev: 0,
+      abandoned: [],
+      result: null,
+      rematch: { requestedBy: [], left: [], nextSessionId: null },
+      gameIds: [],
+      createdAt: now,
+      startedAt: null,
+      endedAt: null,
+      updatedAt: now,
+    };
+  }
+
+  private startWith(
+    modeId: string,
+    mode: AnyMode,
+    config: unknown,
+    users: (PublicUser | null)[],
+    roomId: string | null,
+    guildId: string | null,
+    origin: SessionOrigin,
+  ): string {
+    const now = this.time.now();
+    this.assertCanPlay(
+      users.flatMap((u) => (u ? [u] : [])),
+      origin,
+    );
+    const specs = mode.seats(config);
+    const data: SessionData = {
+      ...this.blank(modeId, config, roomId, guildId, origin, now),
+      seats: specs.map((s, i) => ({ seatId: s.id, user: users[i] ?? null, ready: true })),
+    };
+    this.activate({ data, mode, specs, awaySince: new Map(), timer: null, task: null }, data.seats, now);
+    return data.id;
+  }
+
+  /** Turns a session with its seats filled into a running game. */
+  private activate(live: LiveSession, seats: SeatAssignment[], now: number): void {
+    const { mode, data } = live;
+    const occupied = seats.filter((s) => s.user).map((s) => s.seatId);
+    const state = mode.init(data.config, occupied, this.context(now, live));
+    const controls = mode.clocks(data.config);
+    const clocks = controls ? advanceClocks(initClocks(controls), now, [], mode.runningClocks(state)) : null;
+    const next: SessionData = { ...data, status: 'active', seats, state, clocks, rev: data.rev + 1, startedAt: now, updatedAt: now };
+    this.persist(next);
+    live.data = next;
+    for (const s of seats) if (s.user && !this.isWatching(next.id, s.user.id)) live.awaySince.set(s.user.id, now);
+    this.live.set(next.id, live);
+    this.schedule(live);
+    this.publish(next);
+  }
+
+  /** Applies a mode transition: clocks, revision, persistence, then either reschedule or finish. */
+  private transition(live: LiveSession, applied: Applied<unknown>, now: number, abandonedSeat?: string): void {
+    const { mode, data } = live;
+    const result = mode.result(applied.state);
+    const running = result ? [] : mode.runningClocks(applied.state);
+    const next: SessionData = {
+      ...data,
+      state: applied.state,
+      clocks: data.clocks && advanceClocks(data.clocks, now, applied.turnEndedFor ?? [], running),
+      rev: data.rev + 1,
+      abandoned: abandonedSeat ? [...data.abandoned, abandonedSeat] : data.abandoned,
+      updatedAt: now,
+    };
+    if (result) {
+      this.finish(live, next, result, now);
+      return;
+    }
+    this.persist(next);
+    live.data = next;
+    this.schedule(live);
+    this.publish(next);
+  }
+
+  private finish(live: LiveSession, data: SessionData, result: SessionResult, now: number): void {
+    const startedAt = data.startedAt ?? now;
+    const records =
+      result.kind === 'aborted'
+        ? undefined
+        : live.mode.records?.(data.state, {
+            sessionId: data.id,
+            config: data.config,
+            seats: data.seats,
+            result,
+            guildId: data.guildId,
+            startedAt,
+            endedAt: now,
+          });
+    const gameIds = (records ?? []).map((r) => this.games.record(r).id);
+    const ended: SessionData = { ...data, status: result.kind === 'aborted' ? 'aborted' : 'finished', result, gameIds, endedAt: now };
+    this.persist(ended);
+    this.clearTimer(live);
+    live.task?.controller.abort();
+    live.task = null;
+    this.live.delete(data.id);
+    this.publish(ended);
+    this.events.emit('session.finished', {
+      sessionId: ended.id,
+      mode: ended.mode,
+      roomId: ended.roomId,
+      guildId: ended.guildId,
+      origin: ended.origin,
+      seats: live.specs.map((spec) => ({
+        seatId: spec.id,
+        team: spec.team,
+        user: ended.seats.find((s) => s.seatId === spec.id)?.user ?? null,
+      })),
+      result,
+      gameIds,
+      endedAt: now,
+    });
+  }
+
+  /** Ends a live session with a result the mode didn't produce itself (adjudication, idle). */
+  private endWith(live: LiveSession, result: SessionResult, now: number): void {
+    const { mode, data } = live;
+    const state = mode.onAdjudicate ? mode.onAdjudicate(data.state, result, this.context(now, live)) : data.state;
+    const clocks = data.clocks && advanceClocks(data.clocks, now, [], []);
+    this.finish(live, { ...data, state, clocks, rev: data.rev + 1, updatedAt: now }, result, now);
+  }
+
+  /** Refuses a new game for anyone already in MAX_ACTIVE_SESSIONS games (tournament games always start). */
+  private assertCanPlay(users: PublicUser[], origin: SessionOrigin): void {
+    if (origin.kind === 'tournament') return;
+    for (const user of users) {
+      let playing = 0;
+      for (const { data } of this.live.values()) {
+        if (data.status === 'active' && data.seats.some((s) => s.user?.id === user.id)) playing++;
+      }
+      if (playing >= MAX_ACTIVE_SESSIONS) {
+        throw new TRPCError({
+          code: 'CONFLICT',
+          message: `${user.name} is already in ${MAX_ACTIVE_SESSIONS} games. Finish one first.`,
+        });
+      }
+    }
+  }
+
+  /** Runs whatever is already due on a live session, before its watchers change. */
+  private settleDue(id: string): void {
+    const live = this.live.get(id);
+    if (live?.data.status !== 'active') return;
+    this.settle(live, this.time.now());
+    if (this.live.get(id) === live) this.schedule(live);
+  }
+
+  /**
+   * Saves running clocks as of `now` without a visible change (no rev, no notification), so a
+   * restart charges thinking time up to here and refunds only the downtime after it.
+   */
+  private checkpoint(live: LiveSession, now: number): void {
+    const { data } = live;
+    const clocks = data.clocks && advanceClocks(data.clocks, now, [], Object.keys(data.clocks.running));
+    const next: SessionData = { ...data, clocks, updatedAt: now };
+    this.persist(next);
+    live.data = next;
+  }
+
+  /** Every CHECKPOINT_MS, checkpoints sessions with a clock running, bounding what a crash can refund. */
+  private scheduleCheckpoint(): void {
+    this.checkpointTimer = this.time.setTimeout(() => {
+      const now = this.time.now();
+      for (const live of this.live.values()) {
+        if (live.data.status === 'active' && live.data.clocks && Object.keys(live.data.clocks.running).length > 0) {
+          this.checkpoint(live, now);
+        }
+      }
+      this.scheduleCheckpoint();
+    }, CHECKPOINT_MS);
+  }
+
+  private startRematch(data: SessionData): string {
+    const mode = this.modeOf(data.mode);
+    const specs = mode.seats(data.config);
+    const users = new Map(data.seats.flatMap((s) => (s.user ? [[s.user.id, s.user] as const] : [])));
+    const previous = specs.map((spec) => data.seats.find((s) => s.seatId === spec.id)?.user?.id ?? null);
+    // Default rotation: everyone moves one seat along (a 1v1 swaps colors).
+    const next = mode.rematchSeats?.(data.config, previous) ?? previous.map((_, i) => previous[(i + 1) % previous.length] ?? null);
+    const seated = next.map((userId) => (userId ? (users.get(userId) ?? null) : null));
+    return this.startWith(data.mode, mode, data.config, seated, data.roomId, data.guildId, { kind: 'rematch', previousId: data.id });
+  }
+
+  private updateEnded(data: SessionData, rematch: RematchState): void {
+    const next: SessionData = { ...data, rematch, rev: data.rev + 1, updatedAt: this.time.now() };
+    this.persist(next);
+    this.notifyWatchers(next.id);
+  }
+
+  // ---------- internals: tables ----------
+
+  private waiting(id: string): LiveSession {
+    const live = this.live.get(id);
+    if (!live) throw this.load(id) ? gameOver() : notFound();
+    if (live.data.status !== 'waiting') throw new TRPCError({ code: 'CONFLICT', message: 'The game already started' });
+    return live;
+  }
+
+  private assertNotAtTable(userId: string): void {
+    for (const { data } of this.live.values()) {
+      if (data.status === 'waiting' && data.seats.some((s) => s.user?.id === userId)) {
+        throw new TRPCError({ code: 'CONFLICT', message: "You're already at a table. Stand up there first." });
+      }
+    }
+  }
+
+  /** Tables live in memory only, so a change is just swap and publish. */
+  private updateTable(live: LiveSession, patch: Partial<Pick<SessionData, 'seats' | 'hostId'>>): void {
+    live.data = { ...live.data, ...patch, rev: live.data.rev + 1, updatedAt: this.time.now() };
+    this.publish(live.data);
+  }
+
+  /** Frees the user's seat; the host role moves on, and an empty table closes. */
+  private vacate(live: LiveSession, userId: string): void {
+    const seats = live.data.seats.map((s) => (s.user?.id === userId ? { seatId: s.seatId, user: null, ready: false } : s));
+    let hostId = live.data.hostId;
+    if (hostId === userId) hostId = seats.find((s) => s.user)?.user?.id ?? null;
+    if (!hostId) {
+      this.discard(live);
+      return;
+    }
+    this.updateTable(live, { seats: seats.map((s) => (s.user?.id === hostId ? { ...s, ready: true } : s)), hostId });
+  }
+
+  private discard(live: LiveSession): void {
+    this.live.delete(live.data.id);
+    this.notifyWatchers(live.data.id);
+    if (live.data.roomId) this.rooms.changed(live.data.roomId);
+  }
+
+  private closeTablesIn(roomId: string): void {
+    for (const live of [...this.live.values()]) {
+      if (live.data.status === 'waiting' && live.data.roomId === roomId) this.discard(live);
+    }
+  }
+
+  private standEverywhere(userId: string): void {
+    for (const live of [...this.live.values()]) {
+      if (live.data.status === 'waiting' && live.data.seats.some((s) => s.user?.id === userId)) this.vacate(live, userId);
+    }
+  }
+
+  // ---------- internals: timers, presence ----------
+
+  /** Everything time-based that could end or change the session next: flags, mode deadlines, abandonment. */
+  private nextEvent(live: LiveSession): DueEvent | null {
+    const { data, mode } = live;
+    let next: DueEvent | null = null;
+    const consider = (event: DueEvent) => {
+      if (!next || event.at < next.at) next = event;
+    };
+    const flag = data.clocks ? nextFlag(data.clocks) : null;
+    if (flag) {
+      consider({
+        at: flag.at,
+        run: (l, ctx) => ({
+          applied:
+            flag.keys.length > 1 && l.mode.onSimultaneousFlags
+              ? l.mode.onSimultaneousFlags(l.data.state, flag.keys, ctx)
+              : l.mode.onFlag(l.data.state, flag.keys[0]!, ctx),
+        }),
+      });
+    }
+    const deadline = mode.deadline?.(data.state) ?? null;
+    const onDeadline = mode.onDeadline;
+    if (deadline !== null && onDeadline) consider({ at: deadline, run: (l, ctx) => ({ applied: onDeadline(l.data.state, ctx) }) });
+    for (const spec of live.specs) {
+      const userId = data.seats.find((s) => s.seatId === spec.id)?.user?.id;
+      const since = userId ? live.awaySince.get(userId) : undefined;
+      if (!userId || since === undefined || data.abandoned.includes(spec.id)) continue;
+      if (!this.opponentWatching(live, userId, spec.team)) continue;
+      consider({
+        at: since + ABANDON_MS,
+        run: (l, ctx) => ({ applied: l.mode.onAbandon(l.data.state, spec.id, ctx), abandonedSeat: spec.id }),
+      });
+    }
+    // Everyone in the game is away: end it after a while instead of playing on for nobody.
+    let lastLeft: number | null = null;
+    for (const seat of data.seats) {
+      if (!seat.user) continue;
+      const since = live.awaySince.get(seat.user.id);
+      if (since === undefined) {
+        lastLeft = null;
+        break;
+      }
+      lastLeft = Math.max(lastLeft ?? since, since);
+    }
+    if (lastLeft !== null) {
+      consider({
+        at: lastLeft + IDLE_MS,
+        run: (l, ctx) => (l.mode.onIdle ? { applied: l.mode.onIdle(l.data.state, ctx) } : { endWith: IDLE_RESULT }),
+      });
+    }
+    return next;
+  }
+
+  /** Runs every time-based event due by `now`, earliest first. */
+  private settle(live: LiveSession, now: number): void {
+    for (;;) {
+      if (this.live.get(live.data.id) !== live) return;
+      const event = this.nextEvent(live);
+      if (!event || event.at > now) return;
+      const outcome = event.run(live, this.context(now, live));
+      if ('endWith' in outcome) this.endWith(live, outcome.endWith, now);
+      else this.transition(live, outcome.applied, now, outcome.abandonedSeat);
+    }
+  }
+
+  /** Arms the timer for the next due event and keeps the mode's task current. Runs after every change. */
+  private schedule(live: LiveSession): void {
+    this.clearTimer(live);
+    this.syncTask(live);
+    const event = this.nextEvent(live);
+    if (!event) return;
+    const id = live.data.id;
+    live.timer = this.time.setTimeout(() => this.onTimer(id), Math.max(0, event.at - this.time.now()));
+  }
+
+  /** Starts the mode's task when its key changed, aborting the stale one. */
+  private syncTask(live: LiveSession): void {
+    const task = live.mode.task?.(live.data.state) ?? null;
+    if (live.task?.key === task?.key) return;
+    live.task?.controller.abort();
+    live.task = null;
+    if (!task) return;
+    const current = { key: task.key, controller: new AbortController() };
+    live.task = current;
+    const { signal } = current.controller;
+    task.run({ signal, engine: this.engine, sessionId: live.data.id }).then(
+      (command) => this.taskDone(live, current, command),
+      (err: unknown) => {
+        if (!signal.aborted) console.error(`Session ${live.data.id}: task ${current.key} failed`, err);
+      },
+    );
+  }
+
+  /** Applies a finished task's command, unless the game moved on while it ran. */
+  private taskDone(live: LiveSession, current: NonNullable<LiveSession['task']>, command: unknown): void {
+    if (current.controller.signal.aborted) return;
+    const id = live.data.id;
+    const now = this.time.now();
+    // A flag or deadline that fell due while the task ran comes first and may make it stale.
+    this.settle(live, now);
+    if (this.live.get(id) !== live || live.task !== current) return;
+    let applied: Applied<unknown>;
+    try {
+      applied = live.mode.apply(live.data.state, SYSTEM_ACTOR, command, this.context(now, live));
+    } catch (err) {
+      // The key stays marked as done, so a buggy task can't loop.
+      console.error(`Session ${id}: the mode refused its own task ${current.key}`, err);
+      return;
+    }
+    this.transition(live, applied, now);
+  }
+
+  private onTimer(id: string): void {
+    const live = this.live.get(id);
+    if (!live) return;
+    live.timer = null;
+    this.settle(live, this.time.now());
+    if (this.live.get(id) === live) this.schedule(live);
+  }
+
+  private clearTimer(live: LiveSession): void {
+    if (live.timer === null) return;
+    this.time.clearTimeout(live.timer);
+    live.timer = null;
+  }
+
+  private presenceChanged(id: string, userId: string, watching: boolean): void {
+    const live = this.live.get(id);
+    if (live?.data.status === 'active' && live.data.seats.some((s) => s.user?.id === userId)) {
+      const now = this.time.now();
+      if (watching) live.awaySince.delete(userId);
+      else live.awaySince.set(userId, now);
+      // Someone coming back can make an opponent's long absence count right away.
+      this.settle(live, now);
+      if (this.live.get(id) === live && live.mode.onPresence) {
+        const applied = live.mode.onPresence(live.data.state, this.context(now, live));
+        if (applied) this.transition(live, applied, now);
+      }
+      if (this.live.get(id) === live) this.schedule(live);
+    }
+    this.notifyWatchers(id);
+  }
+
+  private isWatching(id: string, userId: string): boolean {
+    return (this.watchers.get(id)?.get(userId) ?? 0) > 0;
+  }
+
+  private opponentWatching(live: LiveSession, userId: string, team: string): boolean {
+    return live.specs.some((spec) => {
+      const other = live.data.seats.find((s) => s.seatId === spec.id)?.user?.id;
+      return spec.team !== team && other !== undefined && other !== userId && this.isWatching(live.data.id, other);
+    });
+  }
+
+  // ---------- internals: storage ----------
+
+  private publish(data: SessionData): void {
+    this.notifyWatchers(data.id);
+    if (data.roomId) this.rooms.changed(data.roomId);
+  }
+
+  /** Tells watchers the session changed, with a newer projection sequence. */
+  private notifyWatchers(id: string): void {
+    this.seqs.set(id, ++this.lastSeq);
+    this.events.notify(sessionTopic(id));
+  }
+
+  private persist(data: SessionData): void {
+    const row = {
+      ...data,
+      startedAt: data.startedAt ?? data.createdAt,
+    };
+    this.db.insert(gameSessions).values(row).onConflictDoUpdate({ target: gameSessions.id, set: row }).run();
+  }
+
+  private load(id: string): SessionData | null {
+    const row = this.db.select().from(gameSessions).where(eq(gameSessions.id, id)).get();
+    return row ? { ...row } : null;
+  }
+
+  /** Picks active sessions back up after a restart; the downtime isn't charged to anyone. */
+  private resume(): void {
+    const now = this.time.now();
+    for (const row of this.db.select().from(gameSessions).where(eq(gameSessions.status, 'active')).all()) {
+      const mode = this.modes[row.mode];
+      if (!mode) {
+        console.error(`Session ${row.id} uses unknown mode ${row.mode}; leaving it stored`);
+        continue;
+      }
+      const pausedMs = Math.max(0, now - row.updatedAt);
+      const data: SessionData = {
+        ...row,
+        state: mode.onResume ? mode.onResume(row.state, pausedMs) : row.state,
+        clocks: row.clocks && shiftClocks(row.clocks, pausedMs),
+      };
+      const live: LiveSession = { data, mode, specs: mode.seats(data.config), awaySince: new Map(), timer: null, task: null };
+      for (const s of data.seats) if (s.user) live.awaySince.set(s.user.id, now);
+      this.live.set(data.id, live);
+      this.schedule(live);
+    }
+  }
+
+  // ---------- internals: helpers ----------
+
+  private modeOf(id: string): AnyMode {
+    const mode = this.modes[id];
+    if (!mode) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'This game uses a mode that no longer exists' });
+    return mode;
+  }
+
+  private context(now: number, live?: LiveSession): ModeContext {
+    if (!live) return { now, random: this.random };
+    const id = live.data.id;
+    const connectedSeats = live.data.seats.filter((s) => s.user && this.isWatching(id, s.user.id)).map((s) => s.seatId);
+    return { now, random: this.random, connectedSeats };
+  }
+
+  private actorOf(data: SessionData, userId: string): Actor {
+    return { userId, seatIds: data.seats.filter((s) => s.user?.id === userId).map((s) => s.seatId) };
+  }
+
+  /** Distinct users who sat in the session. */
+  private playersOf(data: SessionData): string[] {
+    return [...new Set(data.seats.flatMap((s) => (s.user ? [s.user.id] : [])))];
+  }
+}

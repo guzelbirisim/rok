@@ -1,0 +1,209 @@
+import type { FourArmy, FourPiece, FourPieceType } from '@chessdc/shared';
+import { motion } from 'motion/react';
+import { type CSSProperties, type ReactNode, useMemo, useState } from 'react';
+import { defaultPieces } from 'react-chessboard';
+import { cn } from '@/lib/utils';
+import { useSettings } from '@/stores/settings';
+import {
+  ARMY_COLORS,
+  CORNER_OF_SIDE,
+  type Corner,
+  DEAD_COLOR,
+  displayCell,
+  isDark,
+  parseUci,
+  type Side,
+  SQUARE_NAMES,
+  sidesFor,
+} from './fourPlayerGeometry';
+import { PromotionDialog, type PromotionPiece } from './PromotionDialog';
+import { BOARD_THEMES } from './themes';
+
+export interface FourPlayerBoardProps {
+  pieces: readonly FourPiece[];
+  /** The army drawn at the bottom (the viewer's). */
+  bottom?: FourArmy;
+  /** UCI moves the viewer may play now; pieces with none can't be picked up. */
+  legalMoves?: readonly string[];
+  onMove?: (uci: string) => void;
+  lastMove?: { from: string; to: string } | null;
+  /** Armies whose king glows red. */
+  checked?: readonly FourArmy[];
+  /** Content for each army's cut-away corner (scores, status). */
+  corners?: Partial<Record<FourArmy, ReactNode>>;
+  /** Vertical pixels used by everything else on screen; the board fills the rest. Unset: inherit `--board-reserve`. */
+  reserve?: number;
+  className?: string;
+}
+
+/** Shared empties: a new array each render would look like a new position and clear the selection forever. */
+export const NO_MOVES: readonly string[] = [];
+const NO_ARMIES: readonly FourArmy[] = [];
+const CHECK: CSSProperties = {
+  background: 'radial-gradient(circle, rgb(255 70 90 / 0.95) 0%, rgb(255 70 90 / 0.55) 40%, transparent 72%)',
+};
+const CORNER_CLASS: Record<Corner, string> = {
+  'top-left': 'top-1.5 left-1.5',
+  'top-right': 'top-1.5 right-1.5',
+  'bottom-left': 'bottom-1.5 left-1.5',
+  'bottom-right': 'bottom-1.5 right-1.5',
+};
+const PIECE_NAMES: Record<FourPieceType, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+
+/** One piece drawn with react-chessboard's (MIT) piece art, filled with its army color or grey. */
+export function FourPieceArt({ army, type, live = true }: { army: FourArmy; type: FourPieceType; live?: boolean }) {
+  return defaultPieces[`w${type.toUpperCase()}`]?.({ fill: live ? ARMY_COLORS[army] : DEAD_COLOR, svgStyle: { display: 'block' } });
+}
+
+const PROMOTION_ORDER: readonly PromotionPiece[] = ['q', 'r', 'b', 'n'];
+
+interface PendingPromotion {
+  from: string;
+  to: string;
+  army: FourArmy;
+  choices: PromotionPiece[];
+}
+
+/**
+ * The 160-square 4 Player Chess board: a 14x14 grid with cut corners, turned so `bottom` sits at the
+ * bottom. Tap a piece, then a dot. Grey pieces belong to armies that are out.
+ */
+export function FourPlayerBoard({
+  pieces,
+  bottom = 'red',
+  legalMoves = NO_MOVES,
+  onMove,
+  lastMove,
+  checked = NO_ARMIES,
+  corners,
+  reserve,
+  className,
+}: FourPlayerBoardProps) {
+  const theme = BOARD_THEMES[useSettings((s) => s.boardTheme)];
+  const animate = useSettings((s) => s.pieceAnimation);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [promotion, setPromotion] = useState<PendingPromotion | null>(null);
+
+  // A new position clears any half-made move.
+  const [shownMoves, setShownMoves] = useState(legalMoves);
+  if (shownMoves !== legalMoves) {
+    setShownMoves(legalMoves);
+    setSelected(null);
+    setPromotion(null);
+  }
+
+  const bySquare = useMemo(() => new Map(pieces.map((p) => [p.square, p])), [pieces]);
+  const moves = useMemo(() => legalMoves.flatMap((uci) => parseUci(uci) ?? []), [legalMoves]);
+  const targets = useMemo(() => new Set(selected ? moves.filter((m) => m.from === selected).map((m) => m.to) : []), [moves, selected]);
+  const kingsInCheck = useMemo(
+    () => new Set(pieces.filter((p) => p.type === 'k' && p.live && checked.includes(p.army)).map((p) => p.square)),
+    [pieces, checked],
+  );
+  const cells = useMemo(() => SQUARE_NAMES.map((square) => ({ square, cell: displayCell(square, bottom)! })), [bottom]);
+  const sides = sidesFor(bottom);
+  const lastFrom = lastMove ? displayCell(lastMove.from, bottom) : null;
+  const lastTo = lastMove ? displayCell(lastMove.to, bottom) : null;
+
+  function tap(square: string) {
+    if (promotion || !onMove) return;
+    if (selected && targets.has(square)) {
+      const options = moves.filter((m) => m.from === selected && m.to === square);
+      const army = bySquare.get(selected)?.army;
+      setSelected(null);
+      if (options.length > 1 && army) {
+        const choices = PROMOTION_ORDER.filter((p) => options.some((m) => m.promotion === p));
+        setPromotion({ from: selected, to: square, army, choices });
+        return;
+      }
+      onMove(`${selected}${square}${options[0]?.promotion ?? ''}`);
+      return;
+    }
+    setSelected(square !== selected && moves.some((m) => m.from === square) ? square : null);
+  }
+
+  return (
+    <div
+      style={reserve === undefined ? undefined : ({ '--board-reserve': `${reserve}px` } as CSSProperties)}
+      // Where the promotion dialog returns focus when nothing else had it.
+      tabIndex={-1}
+      className={cn(
+        'board-fit relative mx-auto aspect-square touch-none select-none rounded-2xl bg-[color-mix(in_oklab,var(--card)_70%,black)] p-1.5 shadow-[0_6px_0_rgb(0_0_0/0.35),0_18px_40px_-16px_rgb(0_0_0/0.7)] outline-none',
+        className,
+      )}
+    >
+      <div className="grid size-full grid-cols-14 grid-rows-14">
+        {cells.map(({ square, cell }) => {
+          const piece = bySquare.get(square);
+          const isLast = square === lastMove?.from || square === lastMove?.to;
+          const style: CSSProperties = {
+            gridRow: cell.row + 1,
+            gridColumn: cell.col + 1,
+            backgroundColor: square === selected ? theme.selected : isDark(square) ? theme.dark : theme.light,
+            ...(isLast && square !== selected ? { boxShadow: `inset 0 0 0 999px ${theme.lastMove}` } : {}),
+          };
+          const target = targets.has(square);
+          const slide = animate && piece && square === lastMove?.to && lastFrom && lastTo;
+          return (
+            <button
+              key={square}
+              type="button"
+              tabIndex={onMove ? 0 : -1}
+              aria-label={piece ? `${piece.army} ${PIECE_NAMES[piece.type]} on ${square}` : square}
+              style={style}
+              className={cn(
+                'relative outline-none focus-visible:z-20 focus-visible:ring-4 focus-visible:ring-ring',
+                !onMove && 'cursor-default',
+              )}
+              onClick={() => tap(square)}
+            >
+              {kingsInCheck.has(square) && <span className="absolute inset-0 animate-pulse" style={CHECK} />}
+              {piece && (
+                <motion.div
+                  key={slide ? `${lastMove?.from}-${square}` : square}
+                  className={cn('relative size-full', !piece.live && 'opacity-70')}
+                  initial={slide ? { x: `${(lastFrom.col - lastTo.col) * 100}%`, y: `${(lastFrom.row - lastTo.row) * 100}%` } : false}
+                  animate={{ x: 0, y: 0 }}
+                  transition={{ duration: 0.2, ease: 'easeOut' }}
+                  style={{ zIndex: slide ? 2 : 1 }}
+                >
+                  <FourPieceArt army={piece.army} type={piece.type} live={piece.live} />
+                </motion.div>
+              )}
+              {target && (
+                <span
+                  className={cn(
+                    'pointer-events-none absolute inset-0 z-10 m-auto rounded-full',
+                    piece ? 'size-full ring-[3px] ring-black/30 ring-inset' : 'size-[30%] bg-black/30',
+                  )}
+                />
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {corners &&
+        (Object.keys(sides) as Side[]).map((side) => {
+          const army = sides[side];
+          const content = corners[army];
+          if (!content) return null;
+          return (
+            <div key={side} className={cn('absolute size-[calc((100%-12px)*3/14)] p-[2%]', CORNER_CLASS[CORNER_OF_SIDE[side]])}>
+              {content}
+            </div>
+          );
+        })}
+
+      <PromotionDialog
+        choices={promotion?.choices ?? null}
+        renderPiece={(piece) => promotion && <FourPieceArt army={promotion.army} type={piece} />}
+        onPick={(piece) => {
+          if (!promotion) return;
+          setPromotion(null);
+          onMove?.(`${promotion.from}${promotion.to}${piece}`);
+        }}
+        onCancel={() => setPromotion(null)}
+      />
+    </div>
+  );
+}

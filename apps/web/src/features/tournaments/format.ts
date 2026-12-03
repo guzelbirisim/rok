@@ -1,0 +1,94 @@
+import type { PairingResult, PairingView, TournamentFormat, TournamentStatus } from '@chessdc/shared';
+import type { IllustrationName } from '@/assets/illustrations';
+import { parseRoomCode } from '../play/search';
+
+export const FORMAT_LABEL: Record<TournamentFormat, string> = { arena: 'Arena', roundRobin: 'Round robin' };
+export const FORMAT_ART: Record<TournamentFormat, IllustrationName> = { arena: 'fire', roundRobin: 'crossedSwords' };
+
+export const STATUS_LABEL: Record<TournamentStatus, string> = {
+  waiting: 'Starting soon',
+  running: 'Live',
+  finishing: 'Last games',
+  finished: 'Finished',
+};
+
+/** "1 pt", "2½ pts". */
+export function pointsLabel(points: number): string {
+  return `${formatPoints(points)} ${points === 1 ? 'pt' : 'pts'}`;
+}
+
+/**
+ * A tournament's room against the room this tab is in. `ready`: joining works (the tab is in it and
+ * has its snapshot). `elsewhere`: the tab is in a different room. `switchCode`: the website room
+ * code to enter, null inside Discord (an Activity can't hop rooms) or for Discord tournaments.
+ */
+export function roomStanding(
+  roomId: string,
+  currentRoomId: string | null,
+  snapshotRoomId: string | null,
+  inDiscord: boolean,
+): { ready: boolean; elsewhere: boolean; switchCode: string | null } {
+  const code = roomId.startsWith('w:') ? roomId.slice(2) : null;
+  return {
+    ready: currentRoomId === roomId && snapshotRoomId === roomId,
+    elsewhere: currentRoomId !== null && currentRoomId !== roomId,
+    switchCode: !inDiscord && code ? parseRoomCode(code) : null,
+  };
+}
+
+/** 2.5 → "2½", 0.5 → "½". */
+export function formatPoints(points: number): string {
+  const whole = Math.floor(points);
+  const half = points - whole >= 0.5;
+  if (!half) return String(whole);
+  return whole === 0 ? '½' : `${whole}½`;
+}
+
+/** Countdown text: "1:02:03", "4:05", "0:00". */
+export function formatCountdown(ms: number): string {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = String(total % 60).padStart(2, '0');
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+}
+
+export interface CrossCell {
+  /** "1", "½", "0"; null while unplayed. */
+  score: string | null;
+  /** The game is being played right now. */
+  live: boolean;
+  /** Decided by the tournament, not on the board. */
+  forfeit: boolean;
+  sessionId: string | null;
+}
+
+/** What `player` scored from a pairing result, or null if it doesn't count. */
+export function scoreFor(result: PairingResult | null, white: boolean): string | null {
+  switch (result) {
+    case 'draw':
+      return '½';
+    case 'doubleForfeit':
+      return '0';
+    case 'white':
+      return white ? '1' : '0';
+    case 'black':
+      return white ? '0' : '1';
+    default:
+      return null;
+  }
+}
+
+/** Round robin crosstable cell for `row` against `col`. */
+export function crossCell(pairings: PairingView[], row: string, col: string): CrossCell {
+  const game = pairings.find(
+    (p) => p.black !== null && ((p.white.id === row && p.black.id === col) || (p.white.id === col && p.black.id === row)),
+  );
+  if (!game) return { score: null, live: false, forfeit: false, sessionId: null };
+  return {
+    score: scoreFor(game.result, game.white.id === row),
+    live: game.result === null && game.sessionId !== null,
+    forfeit: game.forfeit,
+    sessionId: game.sessionId,
+  };
+}

@@ -1,0 +1,56 @@
+import type { PairingView, PublicUser } from '@chessdc/shared';
+import { describe, expect, it } from 'vitest';
+import { crossCell, formatCountdown, formatPoints, roomStanding } from './format';
+
+const user = (id: string): PublicUser => ({ id, name: id, avatarUrl: '' });
+const pairing = (white: string, black: string, patch: Partial<PairingView> = {}): PairingView => ({
+  id: `${white}${black}`,
+  round: 1,
+  white: user(white),
+  black: user(black),
+  sessionId: null,
+  result: null,
+  forfeit: false,
+  startedAt: 0,
+  endedAt: null,
+  ...patch,
+});
+
+describe('tournament formatting', () => {
+  it('writes half points as ½', () => {
+    expect([0, 0.5, 1, 2.5].map(formatPoints)).toEqual(['0', '½', '1', '2½']);
+  });
+
+  it('counts down without going negative', () => {
+    expect(formatCountdown(65_000)).toBe('1:05');
+    expect(formatCountdown(3_723_000)).toBe('1:02:03');
+    expect(formatCountdown(-5)).toBe('0:00');
+  });
+
+  it('reads crosstable cells from either side of the board', () => {
+    const pairings = [
+      pairing('a', 'b', { result: 'black', sessionId: 's1' }),
+      pairing('c', 'a', { result: 'draw', forfeit: true }),
+      pairing('b', 'c', { sessionId: 's3' }),
+    ];
+    expect(crossCell(pairings, 'a', 'b')).toMatchObject({ score: '0', live: false });
+    expect(crossCell(pairings, 'b', 'a')).toMatchObject({ score: '1' });
+    expect(crossCell(pairings, 'a', 'c')).toMatchObject({ score: '½', forfeit: true });
+    expect(crossCell(pairings, 'c', 'b')).toMatchObject({ score: null, live: true, sessionId: 's3' });
+    expect(crossCell([], 'a', 'b')).toMatchObject({ score: null, live: false });
+  });
+});
+
+describe('tournament room standing', () => {
+  it('only lets you join once you are in the tournament room and have its snapshot', () => {
+    expect(roomStanding('w:abcd', 'w:abcd', null, false)).toMatchObject({ ready: false, elsewhere: false });
+    expect(roomStanding('w:abcd', 'w:abcd', 'w:abcd', false)).toMatchObject({ ready: true, elsewhere: false });
+  });
+
+  it('offers a switch from another website room, but not inside Discord', () => {
+    expect(roomStanding('w:abcd', 'w:zzzz', 'w:zzzz', false)).toEqual({ ready: false, elsewhere: true, switchCode: 'abcd' });
+    expect(roomStanding('w:abcd', 'd:inst', 'd:inst', true)).toEqual({ ready: false, elsewhere: true, switchCode: null });
+    expect(roomStanding('d:inst', 'w:zzzz', 'w:zzzz', false)).toEqual({ ready: false, elsewhere: true, switchCode: null });
+    expect(roomStanding('w:abcd', null, null, false)).toEqual({ ready: false, elsewhere: false, switchCode: 'abcd' });
+  });
+});

@@ -1,0 +1,169 @@
+import { LogIn, LogOut } from 'lucide-react';
+import { useId } from 'react';
+import type { IllustrationName } from '@/assets/illustrations';
+import { Board8 } from '@/boards/Board8';
+import { BOARD_THEME_IDS, BOARD_THEMES, type BoardThemeId } from '@/boards/themes';
+import { isDiscord } from '@/lib/discord';
+import { playSound } from '@/lib/sound';
+import { useSession } from '@/stores/session';
+import { useSettings } from '@/stores/settings';
+import { Button } from '@/ui/button';
+import { Card } from '@/ui/card';
+import { Illustration } from '@/ui/kit/Illustration';
+import { UserAvatar } from '@/ui/kit/UserAvatar';
+import { Switch } from '@/ui/switch';
+import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
+
+// A quiet middlegame so the theme preview shows a last move and some pieces.
+const PREVIEW_FEN = 'r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4';
+const PREVIEW_LAST_MOVE = { from: 'g8', to: 'f6' };
+
+export function SettingsPage() {
+  return (
+    <div className="flex flex-col gap-5 pt-2">
+      <ProfileHeader />
+      <div className="grid gap-5 md:grid-cols-[1fr_minmax(0,18rem)]">
+        <div className="flex flex-col gap-5">
+          <Card className="gap-1 p-2">
+            <SoundSetting />
+            <AnimationSetting />
+          </Card>
+          <BoardThemeSetting />
+        </div>
+        <Card className="items-center self-start p-4">
+          <Board8 fen={PREVIEW_FEN} lastMove={PREVIEW_LAST_MOVE} sounds={false} reserve={0} className="w-full max-w-72" />
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function ProfileHeader() {
+  const { status, user, signIn, signOut } = useSession();
+  if (status !== 'signedIn' || !user)
+    return (
+      <Card className="flex-row items-center gap-4">
+        <Illustration name="key" className="size-14" />
+        <div className="flex flex-1 flex-col">
+          <h1 className="font-display text-2xl font-semibold">You're not signed in</h1>
+          <p className="text-muted-foreground">Settings are saved on this device.</p>
+        </div>
+        <Button variant="discord" onClick={() => signIn()}>
+          <LogIn /> Sign in
+        </Button>
+      </Card>
+    );
+  return (
+    <Card className="flex-row flex-wrap items-center gap-4">
+      <UserAvatar user={user} size="xl" />
+      <div className="flex min-w-0 flex-1 basis-40 flex-col">
+        <h1 className="truncate font-display text-3xl font-semibold">{user.name}</h1>
+        <p className="text-muted-foreground">{isDiscord ? 'Signed in through Discord' : 'Signed in with Discord'}</p>
+      </div>
+      {!isDiscord && (
+        <Button variant="secondary" onClick={signOut}>
+          <LogOut /> Sign out
+        </Button>
+      )}
+    </Card>
+  );
+}
+
+function SwitchRow({
+  illustration,
+  title,
+  hint,
+  checked,
+  onCheckedChange,
+}: {
+  illustration: IllustrationName;
+  title: string;
+  hint: string;
+  checked: boolean;
+  onCheckedChange: (on: boolean) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="flex items-center gap-4 rounded-2xl p-3 transition-colors hover:bg-white/4">
+      <Illustration name={illustration} className="size-11" />
+      <label htmlFor={id} className="flex min-w-0 flex-1 cursor-pointer flex-col">
+        <span className="font-display text-lg font-semibold">{title}</span>
+        <span className="text-sm text-muted-foreground">{hint}</span>
+      </label>
+      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
+    </div>
+  );
+}
+
+function SoundSetting() {
+  const sound = useSettings((s) => s.sound);
+  const set = useSettings((s) => s.set);
+  return (
+    <SwitchRow
+      illustration="speaker"
+      title="Sounds"
+      hint="Moves, captures and wins"
+      checked={sound}
+      onCheckedChange={(on) => {
+        set({ sound: on });
+        if (on) playSound('click');
+      }}
+    />
+  );
+}
+
+function AnimationSetting() {
+  const pieceAnimation = useSettings((s) => s.pieceAnimation);
+  const set = useSettings((s) => s.set);
+  return (
+    <SwitchRow
+      illustration="dash"
+      title="Piece animations"
+      hint="Slide pieces across the board"
+      checked={pieceAnimation}
+      onCheckedChange={(on) => set({ pieceAnimation: on })}
+    />
+  );
+}
+
+function BoardThemeSetting() {
+  const boardTheme = useSettings((s) => s.boardTheme);
+  const set = useSettings((s) => s.set);
+  return (
+    <Card>
+      <div className="flex items-center gap-3">
+        <Illustration name="palette" className="size-11" />
+        <h2 className="font-display text-lg font-semibold">Board colors</h2>
+      </div>
+      <ToggleGroup
+        type="single"
+        value={boardTheme}
+        // Radix sends '' when the active item is clicked again; keep the current theme then.
+        onValueChange={(value) => {
+          if (value) set({ boardTheme: value as BoardThemeId });
+        }}
+        className="grid grid-cols-2 sm:grid-cols-4"
+        aria-label="Board colors"
+      >
+        {BOARD_THEME_IDS.map((id) => (
+          <ToggleGroupItem key={id} value={id} className="flex-col gap-1.5 py-3">
+            <ThemeSwatch id={id} />
+            {BOARD_THEMES[id].label}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    </Card>
+  );
+}
+
+function ThemeSwatch({ id }: { id: BoardThemeId }) {
+  const { light, dark } = BOARD_THEMES[id];
+  return (
+    <span aria-hidden className="grid size-10 grid-cols-2 overflow-hidden rounded-lg ring-2 ring-black/20">
+      <span style={{ background: light }} />
+      <span style={{ background: dark }} />
+      <span style={{ background: dark }} />
+      <span style={{ background: light }} />
+    </span>
+  );
+}

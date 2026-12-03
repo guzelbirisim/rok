@@ -1,0 +1,66 @@
+import type { SessionView } from '@chessdc/shared';
+
+export type ViewerOutcome = 'win' | 'loss' | 'draw' | 'aborted' | 'watched';
+
+/** Teams the viewer plays for. */
+export function viewerTeams(session: Pick<SessionView, 'seats' | 'yourSeats'>): Set<string> {
+  return new Set(session.seats.filter((s) => session.yourSeats.includes(s.id)).map((s) => s.team));
+}
+
+/** How a finished session went for the viewer; null while it's still on. */
+export function outcomeFor(session: Pick<SessionView, 'seats' | 'yourSeats' | 'result'>): ViewerOutcome | null {
+  const { result } = session;
+  if (!result) return null;
+  if (result.kind === 'aborted') return 'aborted';
+  const teams = viewerTeams(session);
+  if (teams.size === 0) return 'watched';
+  if (result.kind === 'draw') return 'draw';
+  return result.winners.some((w) => teams.has(w)) ? 'win' : 'loss';
+}
+
+const REASONS: Record<string, string> = {
+  checkmate: 'by checkmate',
+  resign: 'by resignation',
+  timeout: 'on time',
+  abandoned: 'by abandonment',
+  agreement: 'by agreement',
+  stalemate: 'by stalemate',
+  insufficient: 'by insufficient material',
+  threefold: 'by repetition',
+  'fifty-move': 'by the 50-move rule',
+  aborted: 'before it really started',
+};
+
+/** "by checkmate", "on time", or the raw reason for modes with their own. */
+export function reasonText(reason: string): string {
+  return REASONS[reason] ?? reason.replaceAll('-', ' ');
+}
+
+export type SessionBanner =
+  | { kind: 'waiting'; missing: number }
+  | { kind: 'your-turn' }
+  | { kind: 'their-turn' }
+  | { kind: 'opponent-away'; name: string }
+  | { kind: 'watching' }
+  | { kind: 'over' };
+
+/**
+ * The one-line status above the game. `active` are the seats whose turn it is, `minPlayers` is only
+ * used while waiting.
+ */
+export function bannerFor(
+  session: Pick<SessionView, 'status' | 'seats' | 'yourSeats'>,
+  active: string[],
+  minPlayers: number,
+): SessionBanner {
+  if (session.status === 'waiting') {
+    const seated = session.seats.filter((s) => s.user).length;
+    return { kind: 'waiting', missing: Math.max(0, minPlayers - seated) };
+  }
+  if (session.status !== 'active') return { kind: 'over' };
+  if (session.yourSeats.length === 0) return { kind: 'watching' };
+  const teams = viewerTeams(session);
+  const away = session.seats.find((s) => s.user && !s.connected && !teams.has(s.team));
+  if (away?.user) return { kind: 'opponent-away', name: away.user.name };
+  return active.some((id) => session.yourSeats.includes(id)) ? { kind: 'your-turn' } : { kind: 'their-turn' };
+}

@@ -1,0 +1,37 @@
+import path from 'node:path';
+import { z } from 'zod';
+
+const schema = z.object({
+  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  /** 127.0.0.1 by default; use 0.0.0.0 only behind a reverse proxy/container that needs it. */
+  HOST: z.string().default('127.0.0.1'),
+  PORT: z.coerce.number().int().default(3001),
+  /** Origin the website is reachable at; used for share links and the web OAuth redirect. */
+  PUBLIC_URL: z.url().default('http://localhost:5173'),
+  DATA_DIR: z.string().default('data'),
+  SESSION_SECRET: z.string().min(32),
+  DISCORD_CLIENT_ID: z.string().min(1),
+  DISCORD_CLIENT_SECRET: z.string().min(1),
+  DISCORD_BOT_TOKEN: z.string().min(1),
+  /** Contact put in the User-Agent for chess.com's public API (they ask for one). */
+  CHESSCOM_CONTACT: z.string().default(''),
+});
+
+export type Env = z.infer<typeof schema>;
+
+export const SERVER_ROOT = path.resolve(import.meta.dirname, '..');
+export const REPO_ROOT = path.resolve(SERVER_ROOT, '../..');
+/** Built website served in production; absent in development (Vite serves it). */
+export const WEB_DIST = path.join(REPO_ROOT, 'apps/web/dist');
+
+/** Loads `<repo>/.env` if present (real environment variables win), then validates. */
+export function loadEnv(): Env {
+  try {
+    process.loadEnvFile(path.join(REPO_ROOT, '.env'));
+  } catch (err) {
+    if (!(err instanceof Error && 'code' in err && err.code === 'ENOENT')) throw err;
+  }
+  const parsed = schema.safeParse(process.env);
+  if (!parsed.success) throw new Error(`Invalid environment:\n${z.prettifyError(parsed.error)}`);
+  return parsed.data;
+}

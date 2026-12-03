@@ -1,0 +1,162 @@
+import { z } from 'zod';
+import type { Color, TimeControl } from './games';
+import { standardConfigSchema } from './modes/standard';
+import { roomRefSchema } from './rooms';
+import type { PublicUser } from './users';
+
+export type TournamentFormat = 'arena' | 'roundRobin';
+
+/**
+ * waiting: created, not started (arena with a start delay starts by itself).
+ * running: games are being paired. finishing: arena time is up, the last games are being played.
+ * finished: final standings.
+ */
+export type TournamentStatus = 'waiting' | 'running' | 'finishing' | 'finished';
+
+export const ARENA_MINUTES = { min: 10, max: 120 } as const;
+export const ARENA_MAX_START_DELAY_MINUTES = 60;
+export const ROUND_ROBIN_PLAYERS = { min: 3, max: 10 } as const;
+
+/** Arena points (lichess): a win is 2, a draw 1; on fire (two wins in a row) both count double. */
+export const ARENA_POINTS = { win: 2, draw: 1, loss: 0 } as const;
+
+const timeControlSchema = standardConfigSchema.shape.timeControl.unwrap();
+const nameSchema = z.string().trim().min(1).max(40).optional();
+
+export const createTournamentSchema = z.discriminatedUnion('format', [
+  z.object({
+    format: z.literal('arena'),
+    room: roomRefSchema,
+    name: nameSchema,
+    timeControl: timeControlSchema,
+    durationMinutes: z.number().int().min(ARENA_MINUTES.min).max(ARENA_MINUTES.max),
+    /** 0: the host starts it. */
+    startDelayMinutes: z.number().int().min(0).max(ARENA_MAX_START_DELAY_MINUTES),
+  }),
+  z.object({
+    format: z.literal('roundRobin'),
+    room: roomRefSchema,
+    name: nameSchema,
+    timeControl: timeControlSchema,
+    /** Room members who play, in seed order. The host may or may not be one of them. */
+    playerIds: z
+      .array(z.string().min(1).max(32))
+      .min(ROUND_ROBIN_PLAYERS.min)
+      .max(ROUND_ROBIN_PLAYERS.max)
+      .refine((ids) => new Set(ids).size === ids.length, 'Pick each player once'),
+  }),
+]);
+export type CreateTournamentInput = z.infer<typeof createTournamentSchema>;
+
+export type ArenaResult = 'win' | 'draw' | 'loss';
+
+/** One scored arena game on a player's sheet. */
+export interface ArenaSheetEntry {
+  result: ArenaResult;
+  points: number;
+  /** Scored while on fire (doubled). */
+  fire: boolean;
+}
+
+export interface StandingRow {
+  rank: number;
+  user: PublicUser;
+  points: number;
+  games: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  /** Arena: two wins in a row, so the next game scores double. */
+  onFire: boolean;
+  /** Arena: scored games, oldest first. */
+  sheet: ArenaSheetEntry[];
+  /** Round robin tiebreak. */
+  sonnebornBerger: number;
+  paused: boolean;
+  withdrawn: boolean;
+  /** The game they're playing right now. */
+  sessionId: string | null;
+}
+
+/**
+ * How a pairing ended. 'white'/'black'/'draw' as on the board ('white' means white won);
+ * 'doubleForfeit': both lose (neither showed up); 'aborted' games don't count; 'bye' is a round
+ * robin round off. `forfeit` marks results decided by the tournament, not the board.
+ */
+export type PairingResult = 'white' | 'black' | 'draw' | 'doubleForfeit' | 'aborted' | 'bye';
+
+export interface PairingView {
+  id: string;
+  /** Round robin round (1-based); 0 in an arena. */
+  round: number;
+  white: PublicUser;
+  /** Null for a bye. */
+  black: PublicUser | null;
+  sessionId: string | null;
+  result: PairingResult | null;
+  forfeit: boolean;
+  startedAt: number;
+  endedAt: number | null;
+}
+
+export interface TournamentYou {
+  joined: boolean;
+  paused: boolean;
+  withdrawn: boolean;
+  /** Your game in progress. */
+  sessionId: string | null;
+  /** Round robin: your game next round (opponent null: a bye), null when none is left. */
+  next: { round: number; opponent: PublicUser | null; color: Color | null } | null;
+}
+
+export interface TournamentView {
+  id: string;
+  format: TournamentFormat;
+  name: string;
+  status: TournamentStatus;
+  roomId: string;
+  host: PublicUser;
+  timeControl: TimeControl;
+  /** Arena only. */
+  durationMinutes: number | null;
+  /** When an arena starts by itself; null if the host starts it. */
+  startsAt: number | null;
+  startedAt: number | null;
+  /** Arena: no new pairings after this. */
+  endsAt: number | null;
+  endedAt: number | null;
+  /** Round robin: the round being played (1-based), 0 before the start. */
+  round: number;
+  totalRounds: number;
+  standings: StandingRow[];
+  /** Newest first. */
+  pairings: PairingView[];
+  /** Null for spectators who aren't signed in. */
+  you: TournamentYou | null;
+  serverNow: number;
+  createdAt: number;
+}
+
+/** A tournament as listed in a room. */
+export interface TournamentSummary {
+  id: string;
+  format: TournamentFormat;
+  name: string;
+  status: TournamentStatus;
+  host: PublicUser;
+  timeControl: TimeControl;
+  players: PublicUser[];
+  startsAt: number | null;
+  endsAt: number | null;
+  round: number;
+  totalRounds: number;
+  /** Top three once finished. */
+  podium: PublicUser[];
+  createdAt: number;
+}
+
+declare module './rooms' {
+  interface RoomSections {
+    tournaments: TournamentSummary[];
+  }
+}

@@ -1,0 +1,266 @@
+import {
+  ARENA_MINUTES,
+  type CreateTournamentInput,
+  type PublicUser,
+  ROUND_ROBIN_PLAYERS,
+  type RoomRef,
+  type TimeControl,
+  type TournamentFormat,
+} from '@chessdc/shared';
+import { useMutation } from '@tanstack/react-query';
+import { useNavigate } from '@tanstack/react-router';
+import { CheckIcon, SparklesIcon } from 'lucide-react';
+import { type ReactNode, useState } from 'react';
+import { toast } from 'sonner';
+import type { IllustrationName } from '@/assets/illustrations';
+import { playSound } from '@/lib/sound';
+import { errorMessage, useTRPC } from '@/lib/trpc';
+import { cn } from '@/lib/utils';
+import { useUser } from '@/stores/session';
+import { Button } from '@/ui/button';
+import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle, DrawerTrigger } from '@/ui/drawer';
+import { Input } from '@/ui/input';
+import { Illustration } from '@/ui/kit/Illustration';
+import { type Tint, tintStyle } from '@/ui/kit/tints';
+import { UserAvatar } from '@/ui/kit/UserAvatar';
+import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
+import { TimeControlPicker } from '../modes/shared/TimeControlPicker';
+import { FORMAT_ART } from './format';
+
+const FORMATS: { id: TournamentFormat; title: string; blurb: string; tint: Tint; illustration: IllustrationName }[] = [
+  {
+    id: 'arena',
+    title: 'Arena',
+    blurb: 'Nonstop games against the clock. Win streaks score double!',
+    tint: 'orange',
+    illustration: FORMAT_ART.arena,
+  },
+  {
+    id: 'roundRobin',
+    title: 'Round robin',
+    blurb: 'Everyone plays everyone once, round by round.',
+    tint: 'grape',
+    illustration: FORMAT_ART.roundRobin,
+  },
+];
+
+const DURATIONS = [10, 20, 30, 45, 60, 90, 120].filter((m) => m >= ARENA_MINUTES.min && m <= ARENA_MINUTES.max);
+const DELAYS = [0, 1, 3, 5, 10];
+
+/** The "new tournament" sheet: pick a format, then its few settings. */
+export function CreateTournament({ room, members, trigger }: { room: RoomRef; members: PublicUser[]; trigger: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Drawer open={open} onOpenChange={setOpen}>
+      <DrawerTrigger asChild>{trigger}</DrawerTrigger>
+      <DrawerContent className="mx-auto max-w-2xl">
+        {open && <CreateForm room={room} members={members} onDone={() => setOpen(false)} />}
+      </DrawerContent>
+    </Drawer>
+  );
+}
+
+function CreateForm({ room, members, onDone }: { room: RoomRef; members: PublicUser[]; onDone: () => void }) {
+  const me = useUser();
+  const trpc = useTRPC();
+  const navigate = useNavigate();
+  const [format, setFormat] = useState<TournamentFormat>('arena');
+  const [timeControl, setTimeControl] = useState<TimeControl>({ initialMs: 180_000, incrementMs: 2_000 });
+  const [durationMinutes, setDuration] = useState(30);
+  const [startDelayMinutes, setDelay] = useState(0);
+  const [name, setName] = useState('');
+  const everyone = [me, ...members.filter((m) => m.id !== me.id)];
+  const [picked, setPicked] = useState<string[]>(() => everyone.slice(0, ROUND_ROBIN_PLAYERS.max).map((u) => u.id));
+  const playerIds = everyone.filter((u) => picked.includes(u.id)).map((u) => u.id);
+
+  const create = useMutation(
+    trpc.tournaments.create.mutationOptions({
+      onSuccess: ({ id }) => {
+        playSound('notify');
+        onDone();
+        void navigate({ to: '/tournaments/$id', params: { id } });
+      },
+      onError: (err) => toast.error(errorMessage(err)),
+    }),
+  );
+
+  const rrCount = playerIds.length;
+  const rrOk = rrCount >= ROUND_ROBIN_PLAYERS.min && rrCount <= ROUND_ROBIN_PLAYERS.max;
+  const trimmed = name.trim() || undefined;
+  const input: CreateTournamentInput =
+    format === 'arena'
+      ? { format, room, name: trimmed, timeControl, durationMinutes, startDelayMinutes }
+      : { format, room, name: trimmed, timeControl, playerIds };
+
+  return (
+    <div className="flex min-h-0 flex-col gap-4">
+      <DrawerHeader className="text-left">
+        <DrawerTitle className="font-display text-2xl">New tournament</DrawerTitle>
+        <DrawerDescription>Pick how you want to play.</DrawerDescription>
+      </DrawerHeader>
+      <div className="-mx-1 flex min-h-0 flex-col gap-5 overflow-y-auto px-1 pb-1">
+        <div role="radiogroup" aria-label="Format" className="grid grid-cols-2 gap-3">
+          {FORMATS.map((f) => {
+            const on = f.id === format;
+            return (
+              // biome-ignore lint/a11y/useSemanticElements: big illustrated cards act as a radio group
+              <button
+                key={f.id}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => setFormat(f.id)}
+                style={tintStyle(f.tint)}
+                className={cn(
+                  'group press-3d relative isolate flex min-h-36 flex-col justify-end overflow-hidden rounded-3xl p-3 text-left text-white outline-none [--press-edge:color-mix(in_oklab,var(--tint)_50%,black)] focus-visible:ring-4 focus-visible:ring-ring/70',
+                  'bg-[linear-gradient(150deg,color-mix(in_oklab,var(--tint)_88%,white)_0%,var(--tint)_45%,color-mix(in_oklab,var(--tint)_72%,black)_100%)]',
+                  on ? 'ring-4 ring-white/90' : 'opacity-70 saturate-50 hover:opacity-100 hover:saturate-100',
+                )}
+              >
+                <span aria-hidden className="absolute -top-10 -left-6 -z-10 size-32 rounded-full bg-white/18 blur-sm" />
+                <span aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-3/4 bg-linear-to-t from-black/25 to-transparent" />
+                <Illustration
+                  name={f.illustration}
+                  className="absolute -top-1 -right-2 size-16 rotate-6 transition-transform group-hover:scale-110 sm:size-20"
+                />
+                {on && (
+                  <span className="absolute top-2 left-2 grid size-6 place-items-center rounded-full bg-white text-zinc-900">
+                    <CheckIcon className="size-4" strokeWidth={3} />
+                  </span>
+                )}
+                <span className="font-display text-xl leading-tight font-semibold [text-shadow:0_2px_0_rgb(0_0_0/0.22)]">{f.title}</span>
+                <span className="text-xs font-semibold text-white/90 sm:text-sm">{f.blurb}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <Field label="Clock">
+          <TimeControlPicker
+            value={timeControl}
+            allowUntimed={false}
+            onChange={(tc) => {
+              if (tc) setTimeControl(tc);
+            }}
+          />
+        </Field>
+
+        {format === 'arena' ? (
+          <>
+            <Field label="How long">
+              <Chips
+                label="Duration"
+                value={String(durationMinutes)}
+                options={DURATIONS.map((m) => ({
+                  value: String(m),
+                  label: m >= 60 ? `${Math.floor(m / 60)}${m % 60 ? '½' : ''} h` : `${m} min`,
+                }))}
+                onChange={(v) => setDuration(Number(v))}
+              />
+            </Field>
+            <Field label="Starts">
+              <Chips
+                label="Start"
+                value={String(startDelayMinutes)}
+                options={DELAYS.map((m) => ({ value: String(m), label: m === 0 ? 'When I say' : `In ${m} min` }))}
+                onChange={(v) => setDelay(Number(v))}
+              />
+            </Field>
+          </>
+        ) : (
+          <Field label={`Players (${rrCount}/${ROUND_ROBIN_PLAYERS.max})`}>
+            <div className="flex flex-wrap gap-2">
+              {everyone.map((u) => {
+                const on = picked.includes(u.id);
+                return (
+                  <button
+                    key={u.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setPicked((p) => (on ? p.filter((id) => id !== u.id) : [...p, u.id]))}
+                    className={cn(
+                      'flex w-20 flex-col items-center gap-1 rounded-2xl p-2 outline-none transition focus-visible:ring-4 focus-visible:ring-ring/60',
+                      on
+                        ? 'bg-[color-mix(in_oklab,var(--candy-grape)_25%,var(--card))] ring-2 ring-candy-grape'
+                        : 'bg-surface-2 opacity-60',
+                    )}
+                  >
+                    <span className="relative">
+                      <UserAvatar user={u} size="md" />
+                      {on && (
+                        <span className="absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full bg-candy-grape text-white">
+                          <CheckIcon className="size-3" strokeWidth={3} />
+                        </span>
+                      )}
+                    </span>
+                    <span className="w-full truncate text-center text-xs font-semibold">{u.id === me.id ? 'You' : u.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {!rrOk && (
+              <span className="text-sm font-semibold text-candy-coral">
+                Pick {ROUND_ROBIN_PLAYERS.min} to {ROUND_ROBIN_PLAYERS.max} players. More friends can join the room first.
+              </span>
+            )}
+          </Field>
+        )}
+
+        <Field label="Name (optional)">
+          <Input
+            value={name}
+            maxLength={40}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={`${me.name}'s ${format === 'arena' ? 'Arena' : 'Round Robin'}`}
+          />
+        </Field>
+      </div>
+      <Button size="lg" disabled={create.isPending || (format === 'roundRobin' && !rrOk)} onClick={() => create.mutate(input)}>
+        <SparklesIcon /> Create {format === 'arena' ? 'arena' : 'round robin'}
+      </Button>
+    </div>
+  );
+}
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="font-display text-sm font-semibold tracking-wide text-muted-foreground uppercase">{label}</span>
+      {children}
+    </div>
+  );
+}
+
+function Chips({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: { value: string; label: string }[];
+  onChange: (value: string) => void;
+}) {
+  return (
+    <ToggleGroup
+      type="single"
+      aria-label={label}
+      value={value}
+      onValueChange={(v) => {
+        if (v) onChange(v);
+      }}
+      className="flex flex-wrap gap-2"
+    >
+      {options.map((o) => (
+        <ToggleGroupItem
+          key={o.value}
+          value={o.value}
+          className="px-3 py-1.5 data-[state=on]:bg-candy-orange data-[state=on]:text-zinc-900 data-[state=on]:[--press-edge:color-mix(in_oklab,var(--candy-orange)_55%,black)]"
+        >
+          {o.label}
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
+  );
+}
