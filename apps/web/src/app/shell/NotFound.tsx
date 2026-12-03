@@ -1,7 +1,8 @@
 import { Link } from '@tanstack/react-router';
-import { House } from 'lucide-react';
+import { Target } from 'lucide-react';
 import { Button } from '@/ui/button';
 import { EmptyState } from '@/ui/kit/EmptyState';
+import { HOME_PATH } from './access';
 
 export function NotFound() {
   return (
@@ -12,8 +13,8 @@ export function NotFound() {
       className="min-h-[60dvh] justify-center"
       action={
         <Button asChild>
-          <Link to="/">
-            <House /> Back home
+          <Link to={HOME_PATH}>
+            <Target /> Go to today's quest
           </Link>
         </Button>
       }

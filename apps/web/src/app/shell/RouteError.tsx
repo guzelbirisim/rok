@@ -1,8 +1,9 @@
 import { type ErrorComponentProps, Link, useRouter } from '@tanstack/react-router';
-import { House, RotateCcw } from 'lucide-react';
+import { RotateCcw, Target } from 'lucide-react';
 import { errorMessage } from '@/lib/trpc';
 import { Button } from '@/ui/button';
 import { EmptyState } from '@/ui/kit/EmptyState';
+import { HOME_PATH } from './access';
 
 /** Friendly screen for errors thrown while loading or rendering a route. */
 export function RouteError({ error, reset }: ErrorComponentProps) {
@@ -24,8 +25,8 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
             <RotateCcw /> Try again
           </Button>
           <Button variant="secondary" asChild>
-            <Link to="/">
-              <House /> Home
+            <Link to={HOME_PATH}>
+              <Target /> Today's quest
             </Link>
           </Button>
         </div>

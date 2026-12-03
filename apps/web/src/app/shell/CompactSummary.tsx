@@ -1,6 +1,6 @@
 import { useRoom } from '@/features/room/RoomProvider';
 import { AvatarStack } from '@/ui/kit/AvatarStack';
-import { Logo } from './NavLinks';
+import { RokLogo } from './RokLogo';
 
 /** What picture-in-picture shows when the current screen has no compact layout: who's here. */
 export function CompactSummary() {
@@ -8,13 +8,13 @@ export function CompactSummary() {
   const members = snapshot?.members ?? [];
   return (
     <div className="flex h-dvh items-center gap-4 overflow-hidden p-4">
-      <Logo className="size-16 shrink-0 rounded-3xl [&_img]:size-12" />
+      <RokLogo className="h-18 w-16 shrink-0" />
       <div className="flex min-w-0 flex-col gap-2">
-        <span className="font-display text-2xl leading-none font-semibold">Rok</span>
+        <span className="arcade-title text-3xl text-primary">ROK</span>
         {members.length > 0 && (
           <span className="flex items-center gap-2">
             <AvatarStack users={members} max={4} size="xs" />
-            <span className="truncate text-sm font-semibold text-muted-foreground">
+            <span className="arcade-label truncate text-xs text-muted-foreground">
               {members.length === 1 ? 'Just you' : `${members.length} here`}
             </span>
           </span>

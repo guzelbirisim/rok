@@ -1,0 +1,65 @@
+import { cn } from '@/lib/utils';
+import { type MoveQuality, TILE_LEGEND, type TileKind, tileLook } from './move-tiles';
+
+export interface MoveTilesProps {
+  /** One entry per move, in order; `null` while it hasn't been analyzed. */
+  moves: readonly (MoveQuality | null)[];
+  size?: 'sm' | 'md';
+  /** Show what the colors and marks mean under the tiles. */
+  legend?: boolean;
+  className?: string;
+}
+
+const KIND_BG: Record<TileKind, string> = {
+  good: 'bg-primary',
+  inaccuracy: 'bg-star',
+  mistake: 'bg-warning',
+  blunder: 'bg-destructive',
+  pending: 'bg-surface-2',
+};
+
+const SIZES = { sm: 'size-5 rounded-[5px] border-2 text-[11px]', md: 'size-7 rounded-[7px] border-3 text-sm' };
+
+function Tile({ kind, mark, size }: { kind: TileKind; mark: string; size: 'sm' | 'md' }) {
+  return (
+    <span
+      aria-hidden
+      className={cn('grid shrink-0 place-items-center border-ink font-sans leading-none font-black text-ink', SIZES[size], KIND_BG[kind])}
+    >
+      {mark}
+    </span>
+  );
+}
+
+/**
+ * One tile per move colored by quality, with marks (· inaccuracy, ? mistake, ✕ blunder) so color is
+ * never the only signal. Screen readers get the list of moves in words.
+ */
+export function MoveTiles({ moves, size = 'md', legend = false, className }: MoveTilesProps) {
+  return (
+    <div className={cn('flex flex-col gap-2', className)}>
+      <ol aria-label="Your moves" className="flex flex-wrap gap-1">
+        {moves.map((q, i) => {
+          const look = tileLook(q);
+          return (
+            // biome-ignore lint/suspicious/noArrayIndexKey: moves only ever append
+            <li key={i}>
+              <Tile kind={look.kind} mark={look.mark} size={size} />
+              <span className="sr-only">{`Move ${i + 1}: ${look.label}`}</span>
+            </li>
+          );
+        })}
+      </ol>
+      {legend && (
+        <ul aria-hidden className="flex flex-wrap gap-x-3 gap-y-1">
+          {TILE_LEGEND.map((look) => (
+            <li key={look.kind} className="arcade-label flex items-center gap-1.5 text-[11px] text-muted-foreground">
+              <Tile kind={look.kind} mark={look.mark} size="sm" />
+              {look.label}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

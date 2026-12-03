@@ -1,14 +1,16 @@
 import { type MoveInput, moveToUci, type Side, sideOf } from '@rok/rules';
 import { Chess, type Move, type Square } from 'chess.js';
-import { type CSSProperties, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { type Arrow, Chessboard, defaultPieces, type PieceDropHandlerArgs, type SquareHandlerArgs } from 'react-chessboard';
+import { type CSSProperties, type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { type Arrow, Chessboard, type PieceDropHandlerArgs, type SquareHandlerArgs } from 'react-chessboard';
 import { playSound } from '@/lib/sound';
+import { useElementSize } from '@/lib/useElementSize';
 import { cn } from '@/lib/utils';
 import { useSettings } from '@/stores/settings';
 import { moveSoundBetween } from './moveSound';
 import { PromotionDialog, type PromotionPiece } from './PromotionDialog';
+import { usePieces } from './pieces';
 import { premoveTargets } from './premove';
-import { BOARD_THEMES, type BoardTheme } from './themes';
+import { BOARD_INK, BOARD_THEMES, type BoardTheme } from './themes';
 import type { PremoveControl } from './usePremove';
 
 export type { Arrow };
@@ -46,14 +48,20 @@ export interface Board8Props {
    * The board grows to fill the rest of the viewport height and never makes the page scroll.
    */
   reserve?: number;
+  /** Drawn over the 64 squares (not the bezel), e.g. drop targets or vote arrows. */
+  overlay?: ReactNode;
   className?: string;
 }
 
 const CHECK: CSSProperties = {
   background: 'radial-gradient(circle, rgb(255 70 90 / 0.95) 0%, rgb(255 70 90 / 0.55) 40%, transparent 72%)',
 };
-const TARGET: CSSProperties = { background: 'radial-gradient(circle, rgb(20 26 46 / 0.32) 24%, transparent 26%)' };
-const CAPTURE_TARGET: CSSProperties = { background: 'radial-gradient(circle, transparent 60%, rgb(20 26 46 / 0.32) 62%)' };
+const target = (dot: string): CSSProperties => ({ background: `radial-gradient(circle closest-side, ${dot} 30%, transparent 32%)` });
+const captureTarget = (dot: string): CSSProperties => ({
+  background: `radial-gradient(circle closest-side, transparent 70%, ${dot} 72%, ${dot} 88%, transparent 90%)`,
+});
+const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+const RANKS = ['8', '7', '6', '5', '4', '3', '2', '1'];
 const PROMOTION_PIECES: readonly PromotionPiece[] = ['q', 'n', 'r', 'b'];
 const PREMOVE_TINT = 'rgb(155 108 255 / 0.55)';
 const PREMOVE_ARROW = 'rgb(155 108 255 / 0.85)';
@@ -90,11 +98,14 @@ export function Board8({
   premove,
   sounds = true,
   reserve = 190,
+  overlay,
   className,
 }: Board8Props) {
   const id = useId();
   const theme = BOARD_THEMES[useSettings((s) => s.boardTheme)];
   const animate = useSettings((s) => s.pieceAnimation);
+  const pieces = usePieces();
+  const [frameRef, frameBox] = useElementSize<HTMLDivElement>();
   const chess = useMemo(() => new Chess(fen), [fen]);
   const [selected, setSelected] = useState<Square | null>(null);
   const [promotion, setPromotion] = useState<PendingPromotion | null>(null);
@@ -202,45 +213,85 @@ export function Board8({
   const queued = premove?.current;
   const shownArrows = queued ? [...(arrows ?? []), { startSquare: queued.from, endSquare: queued.to, color: PREMOVE_ARROW }] : arrows;
 
+  const files = orientation === 'white' ? FILES : [...FILES].reverse();
+  const ranks = orientation === 'white' ? RANKS : [...RANKS].reverse();
+
   return (
     <div
-      style={{ '--board-reserve': `${reserve}px` } as CSSProperties}
+      style={
+        {
+          '--board-reserve': `${reserve}px`,
+          paddingBottom: 'calc(var(--bz-edge) + var(--bz-border))',
+          ...bezelVars(frameBox.width),
+        } as CSSProperties
+      }
       // Where the promotion dialog returns focus when nothing else had it.
+      ref={frameRef}
       tabIndex={-1}
-      className={cn(
-        'board-fit relative mx-auto aspect-square touch-none select-none rounded-2xl bg-[color-mix(in_oklab,var(--card)_70%,black)] p-1.5 shadow-[0_6px_0_rgb(0_0_0/0.35),0_18px_40px_-16px_rgb(0_0_0/0.7)] outline-none',
-        className,
-      )}
+      className={cn('board-fit relative mx-auto aspect-square touch-none select-none outline-none', className)}
     >
-      <div className="overflow-hidden rounded-xl">
-        <Chessboard
-          options={{
-            id,
-            position: fen,
-            boardOrientation: orientation,
-            allowDragging: canMove || premoving,
-            canDragPiece: ({ square }) => canPickUp(square),
-            onPieceDrag: ({ square }) => setSelected(square as Square | null),
-            onPieceDrop,
-            onSquareClick,
-            onSquareRightClick: () => premove?.set(null),
-            squareStyles: styles,
-            arrows: shownArrows,
-            darkSquareStyle: { backgroundColor: theme.dark },
-            lightSquareStyle: { backgroundColor: theme.light },
-            darkSquareNotationStyle: { color: theme.light },
-            lightSquareNotationStyle: { color: theme.dark },
-            alphaNotationStyle: NOTATION,
-            numericNotationStyle: NOTATION,
-            dropSquareStyle: { boxShadow: 'inset 0 0 0 4px rgb(255 255 255 / 0.75)' },
-            showAnimations: animate,
-            animationDurationInMs: 200,
-          }}
-        />
+      {/* The bezel: frame color, ink border, solid bottom edge, coordinates in the gutters. */}
+      <div
+        className="relative mx-auto aspect-square h-full"
+        style={{
+          padding: 'var(--bz-gutter)',
+          border: `var(--bz-border) solid ${BOARD_INK}`,
+          borderRadius: 'var(--bz-radius)',
+          background: theme.frame,
+          boxShadow: `0 var(--bz-edge) 0 ${theme.frameEdge}, 0 var(--bz-edge) 0 var(--bz-border) ${BOARD_INK}, 0 24px 40px -20px rgb(0 0 0 / 0.6), inset 0 2px 0 rgb(255 255 255 / 0.12)`,
+        }}
+      >
+        <div
+          aria-hidden
+          className="absolute left-0 grid grid-rows-8"
+          style={{ ...COORDS, color: theme.coords, top: 'var(--bz-gutter)', bottom: 'var(--bz-gutter)', width: 'var(--bz-gutter)' }}
+        >
+          {ranks.map((r) => (
+            <span key={r} className="flex items-center justify-center">
+              {r}
+            </span>
+          ))}
+        </div>
+        <div
+          aria-hidden
+          className="absolute bottom-0 grid grid-cols-8"
+          style={{ ...COORDS, color: theme.coords, left: 'var(--bz-gutter)', right: 'var(--bz-gutter)', height: 'var(--bz-gutter)' }}
+        >
+          {files.map((f) => (
+            <span key={f} className="flex items-center justify-center">
+              {f}
+            </span>
+          ))}
+        </div>
+        <div className="relative overflow-hidden" style={{ borderRadius: 'var(--bz-inner-radius)', boxShadow: theme.glow }}>
+          <Chessboard
+            options={{
+              id,
+              position: fen,
+              boardOrientation: orientation,
+              pieces,
+              allowDragging: canMove || premoving,
+              canDragPiece: ({ square }) => canPickUp(square),
+              onPieceDrag: ({ square }) => setSelected(square as Square | null),
+              onPieceDrop,
+              onSquareClick,
+              onSquareRightClick: () => premove?.set(null),
+              squareStyles: styles,
+              arrows: shownArrows,
+              darkSquareStyle: { backgroundColor: theme.dark, boxShadow: `inset 0 -3px 0 ${theme.darkShade}` },
+              lightSquareStyle: { backgroundColor: theme.light, boxShadow: `inset 0 -3px 0 ${theme.lightShade}` },
+              showNotation: false,
+              dropSquareStyle: { boxShadow: 'inset 0 0 0 4px rgb(255 255 255 / 0.75)' },
+              showAnimations: animate,
+              animationDurationInMs: 200,
+            }}
+          />
+          {overlay}
+        </div>
       </div>
       <PromotionDialog
         choices={promotion?.pieces ?? null}
-        renderPiece={(p) => defaultPieces[`${promotion?.side === 'black' ? 'b' : 'w'}${p.toUpperCase()}`]?.()}
+        renderPiece={(p) => pieces[`${promotion?.side === 'black' ? 'b' : 'w'}${p.toUpperCase()}`]?.()}
         onPick={promote}
         onCancel={() => setPromotion(null)}
       />
@@ -248,7 +299,24 @@ export function Board8({
   );
 }
 
-const NOTATION: CSSProperties = { fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: '11px' };
+/**
+ * Bezel sizes for a board `width` px wide: full size (as drawn on the canvas) from 360px, thinner on small boards.
+ * Measured in JS rather than with container units: a size container would collapse in shrink-to-fit layouts (PiP).
+ */
+function bezelVars(width: number): CSSProperties {
+  const w = width || 360;
+  const px = (ratio: number, min: number, max: number) => `${Math.min(max, Math.max(min, Math.round(w * ratio)))}px`;
+  return {
+    '--bz-gutter': px(0.044, 10, 16),
+    '--bz-border': px(0.011, 2, 4),
+    '--bz-edge': px(0.026, 4, 10),
+    '--bz-radius': px(0.038, 8, 14),
+    '--bz-inner-radius': px(0.022, 4, 8),
+    '--bz-coords': px(0.028, 7, 10),
+  } as CSSProperties;
+}
+
+const COORDS: CSSProperties = { fontWeight: 800, fontSize: 'var(--bz-coords)', lineHeight: 1 };
 
 interface SquareStyleInput {
   chess: Chess;
@@ -286,7 +354,7 @@ function buildSquareStyles(input: SquareStyleInput): Record<string, CSSPropertie
   }
   if (selected) {
     tint(selected, selectedTint);
-    for (const t of targets) styles[t.to] = { ...styles[t.to], ...(t.capture ? CAPTURE_TARGET : TARGET) };
+    for (const t of targets) styles[t.to] = { ...styles[t.to], ...(t.capture ? captureTarget(theme.moveDot) : target(theme.moveDot)) };
   }
   if (extra) for (const [sq, s] of Object.entries(extra)) styles[sq] = { ...styles[sq], ...s };
   return styles;

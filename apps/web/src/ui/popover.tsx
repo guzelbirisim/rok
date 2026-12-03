@@ -20,13 +20,13 @@ export function PopoverContent({
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
         className={cn(
-          'data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 z-50 w-72 max-w-[calc(100vw-24px)] rounded-2xl border bg-popover p-4 text-sm text-popover-foreground shadow-pop outline-none data-[state=closed]:animate-out data-[state=open]:animate-in',
+          'data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 z-50 w-72 max-w-[calc(100vw-24px)] rounded-[14px] border-3 border-ink bg-popover p-4 text-sm text-popover-foreground shadow-[0_5px_0_var(--ink)] outline-none data-[state=closed]:animate-out data-[state=open]:animate-in',
           className,
         )}
         {...props}
       >
         {children}
-        <PopoverPrimitive.Arrow className="fill-popover" />
+        <PopoverPrimitive.Arrow className="fill-ink" />
       </PopoverPrimitive.Content>
     </PopoverPrimitive.Portal>
   );

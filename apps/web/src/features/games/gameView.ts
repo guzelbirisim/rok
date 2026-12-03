@@ -62,7 +62,7 @@ const FILTER_CAPTIONS: Record<GamesFilter, string> = {
   all: 'Every game you played, saved or imported',
   live: 'Games against people, here on Rok',
   computer: 'Games against the computer',
-  daily: 'Your Daily challenge tries',
+  daily: 'Your Daily quest tries',
   import: 'Games you brought in from chess.com',
 };
 

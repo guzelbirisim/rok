@@ -1,10 +1,15 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { BOARD_THEME_IDS, type BoardThemeId } from '@/boards/themes';
+import { BOARD_THEME_IDS, type BoardThemeId, DEFAULT_BOARD_THEME } from '../boards/themes';
+
+export const PIECE_SETS = ['chessnut', 'classic'] as const;
+export type PieceSet = (typeof PIECE_SETS)[number];
 
 export interface Settings {
   sound: boolean;
   boardTheme: BoardThemeId;
+  /** Chessnut (Arcade) or the classic react-chessboard pieces. */
+  pieceSet: PieceSet;
   /** Slide pieces between squares instead of jumping. */
   pieceAnimation: boolean;
   /** Queue a move while it's the opponent's turn (played as soon as the turn comes back). */
@@ -23,7 +28,15 @@ interface SettingsStore extends Settings {
   resetTips(): void;
 }
 
-const DEFAULTS: Settings = { sound: true, boardTheme: 'mint', pieceAnimation: true, premoves: true, beginnerTips: true, seenTips: [] };
+const DEFAULTS: Settings = {
+  sound: true,
+  boardTheme: DEFAULT_BOARD_THEME,
+  pieceSet: 'chessnut',
+  pieceAnimation: true,
+  premoves: true,
+  beginnerTips: true,
+  seenTips: [],
+};
 /** Keeps the stored list bounded even if keys are ever generated per game. */
 const MAX_SEEN_TIPS = 200;
 
@@ -38,22 +51,37 @@ export const useSettings = create<SettingsStore>()(
     }),
     {
       name: 'chessdc.settings',
-      version: 1,
-      partialize: ({ sound, boardTheme, pieceAnimation, premoves, beginnerTips, seenTips }) => ({
+      version: 2,
+      migrate: migrateSettings,
+      partialize: ({ sound, boardTheme, pieceSet, pieceAnimation, premoves, beginnerTips, seenTips }) => ({
         sound,
         boardTheme,
+        pieceSet,
         pieceAnimation,
         premoves,
         beginnerTips,
         seenTips,
       }),
       // Stored values may come from an older build: drop anything that's no longer valid.
-      merge: (persisted, current) => ({ ...current, ...sanitize(persisted) }),
+      merge: (persisted, current) => ({ ...current, ...sanitizeSettings(persisted) }),
     },
   ),
 );
 
-function sanitize(value: unknown): Partial<Settings> {
+/**
+ * Upgrades stored settings from an older version. Version 2 replaced every board theme, so any
+ * version 1 theme (mint, ocean, candy, grape) becomes the new default.
+ */
+export function migrateSettings(persisted: unknown, version: number): unknown {
+  if (version < 2 && typeof persisted === 'object' && persisted !== null) {
+    const { boardTheme: _old, ...rest } = persisted as Record<string, unknown>;
+    return { ...rest, boardTheme: DEFAULT_BOARD_THEME };
+  }
+  return persisted;
+}
+
+/** Keeps only valid stored values; the rest fall back to the defaults. */
+export function sanitizeSettings(value: unknown): Partial<Settings> {
   if (typeof value !== 'object' || value === null) return {};
   const v = value as Record<string, unknown>;
   const out: Partial<Settings> = {};
@@ -64,5 +92,6 @@ function sanitize(value: unknown): Partial<Settings> {
   if (Array.isArray(v.seenTips)) out.seenTips = v.seenTips.filter((k): k is string => typeof k === 'string').slice(-MAX_SEEN_TIPS);
   if (typeof v.boardTheme === 'string' && (BOARD_THEME_IDS as readonly string[]).includes(v.boardTheme))
     out.boardTheme = v.boardTheme as BoardThemeId;
+  if (typeof v.pieceSet === 'string' && (PIECE_SETS as readonly string[]).includes(v.pieceSet)) out.pieceSet = v.pieceSet as PieceSet;
   return out;
 }

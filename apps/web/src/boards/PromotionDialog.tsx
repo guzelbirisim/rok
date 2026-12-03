@@ -138,13 +138,13 @@ function PromotionPanel({ choices, renderPiece, onPick, onCancel, panel, restore
               data-piece={piece}
               aria-label={PIECE_NAMES[piece]}
               onClick={() => onPick(piece)}
-              className="press-3d aspect-square w-[22%] rounded-[22%] bg-[linear-gradient(160deg,#fff_0%,#e7e3ff_100%)] outline-none [--press-edge:#8b6cff] focus-visible:ring-4 focus-visible:ring-ring"
+              className="press-3d arcade-edge aspect-square w-[22%] rounded-[22%] bg-[linear-gradient(160deg,#fff_0%,#e7e3ff_100%)] outline-none [--press-edge:#9c87f0] focus-visible:ring-4 focus-visible:ring-ring"
               initial={{ scale: 0.3, y: 20, opacity: 0 }}
               animate={{ scale: 1, y: 0, opacity: 1 }}
               transition={{ type: 'spring', stiffness: 500, damping: 18, delay: i * 0.04 }}
             >
               {/* Padding on the inner span: percentages resolve against the button, not the whole row. */}
-              <span className="block size-full p-[12%] [&>svg]:block [&>svg]:size-full">{renderPiece(piece)}</span>
+              <span className="block size-full p-[12%] [&>*]:block [&>*]:size-full">{renderPiece(piece)}</span>
             </motion.button>
           ))}
         </div>

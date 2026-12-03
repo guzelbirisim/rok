@@ -1,22 +1,24 @@
 # Rok UI kit
 
-Bright, rounded, chunky. Dark navy base, candy accents, big radii, 3D buttons that sink when pressed.
+Arcade: deep grape base with a faint 48px grid, white text, loud accents, chunky panels with a 3px ink outline and a solid ink bottom edge, buttons that sink when pressed.
 Build screens from these pieces plus Tailwind utilities. Merge classes with `cn()` from `@/lib/utils`.
-No new global CSS outside `src/app/theme.css`.
+No new global CSS outside `src/app/theme.css` (the Rubik font face lives in `src/app/fonts.css`).
 
 ## Tokens (Tailwind classes)
 
 | Group        | Classes                                                                                                                                        |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Surfaces     | `bg-background`, `bg-card`, `bg-popover`, `bg-muted`, `bg-surface-2`, `bg-surface-3`                                                           |
-| Text         | `text-foreground`, `text-muted-foreground`                                                                                                     |
-| Actions      | `primary` (green), `secondary` (navy), `accent` (grape), `destructive`, `warning`; each has `-foreground` and `-edge` (the 3D bottom edge)     |
-| Candy        | `candy-pink`, `candy-coral`, `candy-orange`, `candy-yellow`, `candy-mint`, `candy-green`, `candy-sky`, `candy-blue`, `candy-grape`             |
-| Mode accents | `mode-play`, `mode-daily`, `mode-computer`, `mode-fourplayer`, `mode-bughouse`, `mode-handbrain`, `mode-vote`, `mode-tournament`, `mode-games` |
-| Fonts        | `font-display` (Fredoka: titles, numbers, clocks), `font-sans` (Nunito: body, default)                                                         |
-| Shadows      | `shadow-soft`, `shadow-pop`                                                                                                                    |
-| Motion       | `animate-float`, `animate-wiggle`, `animate-low-time`; tw-animate-css `animate-in fade-in-0 zoom-in-95` etc.                                   |
-| Utilities    | `press-3d` (set `[--press-edge:...]`, optional `[--press-depth:3px]`), `board-fit` (square that fits the viewport minus `--board-reserve`)     |
+| Surfaces     | `bg-background` (#160c31 with the grid), `bg-card` / `bg-popover` (panel #24154d), `bg-muted` (#1d1142: wells, tracks, inputs), `bg-surface-2`, `bg-surface-3` |
+| Ink          | `ink` (#0b0520): 3px outlines, solid bottom edges, chip and clock boxes, and the text color on every bright fill |
+| Text         | `text-foreground` (white), `text-muted-foreground` (#b9add9, 7.8:1 on panels) |
+| Actions      | `primary` (lime), `secondary` (panel), `accent` (cyan), `destructive` (#ff3b6b), `warning` (orange); each has `-foreground` (ink; white on secondary) and `-edge` (the solid bottom edge) |
+| Extras       | `star` (#ffe14d: stars), `pink` (#ff4fd8: live, bot health) |
+| Candy        | `candy-*` kept as tint names, all Arcade colors now: `pink`, `coral` (red), `orange`, `yellow` (star), `mint`, `green` (lime), `sky` (cyan), `blue`, `grape` |
+| Mode accents | `mode-play` lime, `mode-daily` star, `mode-computer` blue, `mode-fourplayer` star, `mode-bughouse` cyan, `mode-handbrain` orange, `mode-vote` pink, `mode-tournament` red, `mode-games` cyan |
+| Fonts        | `font-display` (Bungee, one weight: titles and big numbers, **18px and up only**), `font-sans` (Rubik Variable: everything else, default). `font-display` on `text-xs` to `text-base` falls back to Rubik 800 by itself |
+| Shadows      | the ink edge `shadow-[0_4px_0_var(--ink)]` for chunky things; `shadow-soft`, `shadow-pop` for floating ones |
+| Motion       | `animate-star-pop` (280ms; stagger 120ms with `animationDelay`), `animate-streak-bump` (400ms), `animate-board-shake` (240ms, 3px), `animate-title-slam` (300ms): each turns into a short fade under reduced motion. Also `animate-float`, `animate-wiggle`, `animate-low-time`, tw-animate-css `animate-in fade-in-0 zoom-in-95` etc. |
+| Utilities    | `arcade-panel` (panel color, 3px ink border, 18px radius, 6px ink bottom edge), `arcade-edge` (3px ink border; with `press-3d` the edge is outlined in ink too), `press-3d` (set `[--press-edge:...]`, optional `[--press-depth:3px]`, default 5px), `arcade-label` (Rubik 800, uppercase, 0.04em: labels under 18px), `arcade-title` (Bungee with a 3px ink drop shadow), `board-fit` (square that fits the viewport minus `--board-reserve`) |
 
 Kit components take a `tint` from `TINTS` (`@/ui/kit/tints`): any mode name (`play`, `daily`, `computer`, `fourplayer`, `bughouse`, `handbrain`, `vote`, `tournament`, `games`) or candy name (`green`, `pink`, `coral`, `orange`, `yellow`, `mint`, `sky`, `blue`, `grape`).
 `tintStyle(tint)` sets `--tint` on an element so children can use `bg-(--tint)` or `color-mix(...)` in arbitrary values.
@@ -25,7 +27,7 @@ Kit components take a `tint` from `TINTS` (`@/ui/kit/tints`): any mode name (`pl
 
 | Component    | Usage                                                                                                                                                                              |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Button       | `<Button variant="primary\|secondary\|accent\|danger\|warning\|discord\|ghost" size="sm\|md\|lg\|icon\|icon-sm">Play</Button>`; `asChild` wraps a `<Link>`                         |
+| Button       | `<Button variant="primary\|secondary\|quiet\|danger\|accent\|warning\|discord\|ghost" size="sm\|md\|lg\|icon\|icon-sm">Play</Button>`; ink outline and edge, uppercase Rubik labels (`lg` is a Bungee call to action); `quiet` is outlined with no edge; `asChild` wraps a `<Link>` |
 | Card         | `<Card><CardHeader><CardTitle>Hi</CardTitle><CardDescription>…</CardDescription></CardHeader><CardContent/>…</Card>`                                                               |
 | Badge        | `<Badge variant="default\|primary\|accent\|danger\|warning\|outline\|tint" style={tintStyle('vote')}>Team</Badge>`                                                                 |
 | Avatar       | `<Avatar><AvatarImage src={u.avatarUrl} /><AvatarFallback>{initials(u.name)}</AvatarFallback></Avatar>` (prefer kit `UserAvatar`)                                                  |
@@ -47,13 +49,19 @@ Kit components take a `tint` from `TINTS` (`@/ui/kit/tints`): any mode name (`pl
 
 | Component     | Usage                                                                                                                                                      |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ModeTile      | `<ModeTile href="/play?mode=vote" title="Vote chess" subtitle="The crowd picks" illustration="ballotBox" tint="vote" tag="Team" size="hero\|md\|sm" />`    |
+| Panel         | `<Panel className="p-4">…</Panel>` the Arcade card (like `Card` without its column layout); `glow="primary"` or any tint adds a colored ring and glow (current player, active quest) |
+| Chip          | `<Chip tint="primary">Quest #209</Chip>` small uppercase label pill; `tint` is any `Tint` or `primary\|accent\|star\|pink\|warning\|danger` (ink text); no tint = ink chip with muted text |
+| Stars         | `<Stars value={2} size="sm\|md\|lg\|xl" animate />` 0 to 3 stars labelled "2 of 3 stars" (`starsLabel(n)`); `animate` pops earned stars in, 120ms apart |
+| StreakChip    | `<StreakChip count={7} bump={justGrew} />` flame plus "x7", grey at 0; `bump` plays streak-bump |
+| MoveTiles     | `<MoveTiles moves={qualities} legend size="sm\|md" />` one tile per move (`MoveQuality \| null`, null = not checked yet): lime good, yellow `·` inaccuracy, orange `?` mistake, red `✕` blunder, so color is never the only signal. Screen readers hear "Move 3: Mistake". Pure mapping: `tileLook(q)`, `TILE_LEGEND` |
+| Meter         | `<Meter value={hp} max={100} tint="pink" label="Bot health" size="sm\|md" />` rounded ink track with a chunky fill: bot health, move budget, progress |
+| ModeTile      | Solid tint, ink outline and text: `<ModeTile href="/play?mode=vote" title="Vote chess" subtitle="The crowd picks" illustration="ballotBox" tint="vote" tag="Team" size="hero\|md\|sm" />` |
 | HrefLink      | Router link from a plain string path: `<HrefLink href={\`/g/${id}\`}>…</HrefLink>`. Prefer typed `<Link to>` for registered routes                         |
 | UserAvatar    | `<UserAvatar user={u} size="xs\|sm\|md\|lg\|xl" connection="online\|away\|offline" />`                                                                     |
 | AvatarStack   | `<AvatarStack users={snapshot.members} max={5} size="sm" />` (names on hover)                                                                              |
 | PlayerChip    | `<PlayerChip user={u} color="white" connection="online" />` small inline pill                                                                              |
 | PlayerCard    | `<PlayerCard user={u} color="black" connection="online" active={myTurn} subtitle="1520" clock={<Clock ms={ms} running />} />`                              |
-| Clock         | `<Clock ms={remainingMs} running={isTurn} lowMs={20_000} size="sm\|md\|lg" />` counts down locally from the last server value; `formatClock(ms)` for text  |
+| Clock         | `<Clock ms={remainingMs} running={isTurn} lowMs={20_000} size="sm\|md\|lg" />` Bungee digits in an ink box, lime while running, red when low; counts down locally from the last server value; `formatClock(ms)` for text |
 | EmptyState    | `<EmptyState illustration="sleeping" title="No games yet" description="…" action={<Button/>} />`                                                           |
 | Celebration   | `<Celebration show={won} title="You won!" subtitle="…" actions={<Button>Rematch</Button>} onDismiss={…} />` confetti + win sound; calm with reduced motion |
 | StatPill      | `<StatPill illustration="fire" value={7} label="day streak" tint="orange" />`                                                                              |

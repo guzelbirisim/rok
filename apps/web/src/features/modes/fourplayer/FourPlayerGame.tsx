@@ -13,9 +13,11 @@ import { type CSSProperties, Fragment, useEffect, useMemo, useRef, useState } fr
 import { FourPlayerBoard, NO_MOVES } from '@/boards/FourPlayerBoard';
 import { ARMY_COLORS, ARMY_LABELS, CORNER_OF_SIDE, type Corner, parseUci, type Side, sidesFor } from '@/boards/fourPlayerGeometry';
 import { playSound } from '@/lib/sound';
+import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
 import { InfoHint, TipBanner } from '@/ui/kit';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
+import { useTipVisible } from '@/ui/kit/HelpSheet';
 import type { CompactViewProps, GameViewProps } from '../types';
 import { ArmyBadge } from './ArmyBadge';
 
@@ -23,6 +25,8 @@ import { ArmyBadge } from './ArmyBadge';
 const STACKED_PX = 2 * 44 + 3 * 8 + 44;
 /** Just the controls row under the board, when seats sit beside it (lg and up). */
 const SIDE_PX = 44 + 8;
+/** The first-game tip above the seats on narrow screens (three lines on a phone) plus its gap. */
+const SEAT_TIP_PX = 84 + 8;
 
 const AREA: Record<Corner, string> = {
   'top-left': '[grid-area:tl]',
@@ -184,12 +188,7 @@ function PointsHint() {
 function SeatTip({ you, variant }: { you: FourArmy; variant: FourPlayerView['variant'] }) {
   const partner = FOUR_ARMIES[(FOUR_ARMIES.indexOf(you) + 2) % 4]!;
   return (
-    <TipBanner
-      id="fourplayer-first-game"
-      illustration="fourLeafClover"
-      // Opaque: on phones it floats over the seat cards.
-      className="bg-[color-mix(in_oklab,var(--accent)_15%,var(--card))] shadow-pop"
-    >
+    <TipBanner id="fourplayer-first-game" illustration="fourLeafClover" className="bg-[color-mix(in_oklab,var(--accent)_15%,var(--card))]">
       You're {ARMY_LABELS[you]} at the bottom. Turns go clockwise: Red, Blue, Yellow, Green.
       {variant === 'teams' && ` ${ARMY_LABELS[partner]}, across from you, is your partner.`}
     </TipBanner>
@@ -204,15 +203,23 @@ export function FourPlayerGame({ session, game, send, Seat, reserve }: GameViewP
   useMoveSounds(game);
   const playing = game.you !== null && session.status === 'active' && game.players[game.you].status === 'active';
   const checked = FOUR_ARMIES.filter((a) => game.players[a].inCheck);
+  // Narrow screens: the tip sits above the seats and the board shrinks while it shows.
+  const tipOpen = useTipVisible('fourplayer-first-game') && playing;
+  const stacked = reserve + STACKED_PX + (tipOpen ? SEAT_TIP_PX : 0);
 
   return (
     <div
-      style={{ '--stacked': `${reserve + STACKED_PX}px`, '--side': `${reserve + SIDE_PX}px` } as CSSProperties}
-      className="relative grid w-full grid-cols-2 gap-2 [grid-template-areas:'tl_tr'_'board_board'_'bl_br'_'ctl_ctl'] lg:grid-cols-[13rem_minmax(0,1fr)_13rem] lg:grid-rows-[auto_1fr_auto_auto] lg:[grid-template-areas:'tl_board_tr'_'tip_board_.'_'bl_board_br'_'._ctl_.']"
+      style={{ '--stacked': `${stacked}px`, '--side': `${reserve + SIDE_PX}px` } as CSSProperties}
+      className={cn(
+        "grid w-full grid-cols-2 gap-2 lg:grid-cols-[13rem_minmax(0,1fr)_13rem] lg:grid-rows-[auto_1fr_auto_auto] lg:[grid-template-areas:'tl_board_tr'_'tip_board_.'_'bl_board_br'_'._ctl_.']",
+        tipOpen
+          ? "[grid-template-areas:'tip_tip'_'tl_tr'_'board_board'_'bl_br'_'ctl_ctl']"
+          : "[grid-template-areas:'tl_tr'_'board_board'_'bl_br'_'ctl_ctl']",
+      )}
     >
-      {playing && game.you && (
-        // Phones: floats over the top seat row until dismissed, so the board keeps its size. Wide: fills the side column.
-        <div className="absolute inset-x-0 top-0 z-20 lg:static lg:self-center lg:[grid-area:tip]">
+      {tipOpen && game.you && (
+        // Narrow: a row above the seats (the board's reserve makes room for it). Wide: fills the side column.
+        <div className="[grid-area:tip] lg:self-center">
           <SeatTip you={game.you} variant={game.variant} />
         </div>
       )}

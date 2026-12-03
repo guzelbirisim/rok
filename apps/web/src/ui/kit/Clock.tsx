@@ -16,9 +16,9 @@ export interface ClockProps {
 }
 
 const SIZES = {
-  sm: 'h-8 min-w-16 px-2 text-lg rounded-xl',
-  md: 'h-11 min-w-24 px-3 text-2xl rounded-2xl',
-  lg: 'h-14 min-w-32 px-4 text-4xl rounded-2xl',
+  sm: 'h-8 min-w-16 px-2 text-lg rounded-[10px]',
+  md: 'h-11 min-w-24 px-3 text-2xl rounded-[12px]',
+  lg: 'h-14 min-w-32 px-4 text-4xl rounded-[12px]',
 };
 
 /** Counts down locally between updates, restarting from `ms` whenever it changes. */
@@ -38,7 +38,7 @@ function useCountdown(ms: number, running: boolean): number {
   return running ? Math.max(0, anchor.ms - (now - anchor.at)) : ms;
 }
 
-/** Chess clock with big Fredoka digits; pulses red when time is low. Shrinks to fit picture-in-picture. */
+/** Chess clock: Bungee digits in an ink box, lime while running, red and pulsing when low. Shrinks to fit picture-in-picture. */
 export function Clock({ ms, running = false, lowMs = 20_000, size = 'md', className }: ClockProps) {
   const left = useCountdown(ms, running);
   const low = left < lowMs;
@@ -50,10 +50,10 @@ export function Clock({ ms, running = false, lowMs = 20_000, size = 'md', classN
       data-running={running || undefined}
       data-low={low || undefined}
       className={cn(
-        'inline-flex shrink-0 items-center justify-end gap-1.5 bg-muted font-display font-semibold text-muted-foreground tabular-nums shadow-[inset_0_-3px_0_rgb(0_0_0/0.25)] transition-colors',
-        'data-running:bg-foreground data-running:text-background',
-        'data-low:text-destructive data-low:data-running:animate-low-time data-low:data-running:bg-destructive data-low:data-running:text-white',
-        compact ? 'h-7 min-w-0 rounded-lg px-1.5 text-base' : SIZES[size],
+        'inline-flex shrink-0 items-center justify-end gap-1.5 border-3 border-ink bg-ink font-display leading-none text-white tabular-nums transition-colors',
+        'data-running:bg-primary data-running:text-primary-foreground',
+        'data-low:text-destructive data-low:data-running:animate-low-time data-low:data-running:bg-destructive data-low:data-running:text-ink',
+        compact ? 'h-7 min-w-0 rounded-lg border-2 px-1.5 text-base' : SIZES[size],
         className,
       )}
     >

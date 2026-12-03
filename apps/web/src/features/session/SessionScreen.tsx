@@ -181,6 +181,7 @@ function LoadedSession({ feed, view, compact }: { feed: SessionFeed; view: Sessi
 
   const playing = view.yourSeats.length > 0;
   const showHowToTip = useHowToTip(view.mode) && playing && view.status === 'active';
+  const shellTop = useShellTop();
   const toLobby = () => void navigate({ to: '/play' });
   const leaveAndGo = () => {
     if (playing) leave.mutate({ id: view.id }, { onSettled: toLobby });
@@ -208,10 +209,10 @@ function LoadedSession({ feed, view, compact }: { feed: SessionFeed; view: Sessi
   const bottomTeams = playing ? viewerTeams(view) : new Set(view.seats.slice(0, 1).map((s) => s.team));
   const topSeats = view.seats.filter((s) => !bottomTeams.has(s.team));
   const bottomSeats = view.seats.filter((s) => bottomTeams.has(s.team));
-  // For modes that size their boards themselves (`ownsSeats`): top strip, page padding, header, gaps and
+  // For modes that size their boards themselves (`ownsSeats`): top bar (var(--shell-top)), page padding, header, gaps and
   // the shell's bottom space (var(--shell-bottom): 5rem on phones, 2.5rem from md).
   // Plus the first-game "How to play" tip while it shows.
-  const reserve = 64 + 8 + 52 + 16 + (rail ? 40 : 80) + (showHowToTip ? HOW_TO_TIP_HEIGHT : 0);
+  const reserve = shellTop + 8 + 52 + 16 + (rail ? 40 : 80) + (showHowToTip ? HOW_TO_TIP_HEIGHT : 0);
   const banner = bannerFor(view, bits.active, bits.minPlayers);
 
   const seatColumn = (seats: typeof topSeats) => (
@@ -409,4 +410,20 @@ function BannerPill({ banner }: { banner: SessionBanner }) {
       )}
     </AnimatePresence>
   );
+}
+
+/** theme.css `--shell-top` (rem) in px. */
+function readShellTop(): number {
+  return Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--shell-top')) * 16 || 64;
+}
+
+/** The top bar's height in px, refreshed when the window resizes. */
+function useShellTop(): number {
+  const [top, setTop] = useState(readShellTop);
+  useEffect(() => {
+    const update = () => setTop(readShellTop());
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, []);
+  return top;
 }

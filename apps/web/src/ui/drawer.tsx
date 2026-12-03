@@ -16,7 +16,7 @@ export function DrawerContent({ className, children, ...props }: ComponentProps<
       <DrawerPrimitive.Overlay className="fixed inset-0 z-50 bg-black/60" />
       <DrawerPrimitive.Content
         className={cn(
-          'fixed inset-x-0 bottom-0 z-50 mt-24 flex max-h-[85dvh] flex-col gap-4 rounded-t-3xl border-t bg-popover px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-popover-foreground shadow-pop outline-none',
+          'fixed inset-x-0 bottom-0 z-50 mt-24 flex max-h-[85dvh] flex-col gap-4 rounded-t-3xl border-3 border-b-0 border-ink bg-popover px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-popover-foreground shadow-pop outline-none',
           className,
         )}
         {...props}
@@ -37,7 +37,7 @@ export function DrawerFooter({ className, ...props }: ComponentProps<'div'>) {
 }
 
 export function DrawerTitle({ className, ...props }: ComponentProps<typeof DrawerPrimitive.Title>) {
-  return <DrawerPrimitive.Title className={cn('font-display text-xl font-semibold', className)} {...props} />;
+  return <DrawerPrimitive.Title className={cn('font-display text-xl', className)} {...props} />;
 }
 
 export function DrawerDescription({ className, ...props }: ComponentProps<typeof DrawerPrimitive.Description>) {

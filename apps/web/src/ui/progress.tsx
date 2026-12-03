@@ -14,12 +14,12 @@ export function Progress({
     <ProgressPrimitive.Root
       data-slot="progress"
       value={pct}
-      className={cn('relative h-3 w-full overflow-hidden rounded-full bg-muted', className)}
+      className={cn('relative h-3 w-full overflow-hidden rounded-full bg-ink p-0.5', className)}
       {...props}
     >
       <ProgressPrimitive.Indicator
         className={cn(
-          'h-full rounded-full bg-primary shadow-[inset_0_-3px_0_rgb(0_0_0/0.18)] transition-[width] duration-500 ease-out',
+          'h-full rounded-full bg-primary shadow-[inset_0_-3px_0_rgb(0_0_0/0.25)] transition-[width] duration-500 ease-out',
           indicatorClassName,
         )}
         style={{ width: `${pct}%` }}

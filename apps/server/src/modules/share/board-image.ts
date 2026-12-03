@@ -5,9 +5,10 @@ import { PIECE_SVGS } from './pieces';
 const SQUARE = 60;
 export const BOARD_PX = SQUARE * 8;
 
-// Same palette as the in-app board.
-const LIGHT = '#dfe5ec';
-const DARK = '#7a8fa8';
+// Same palette as the in-app board's default theme (Grape candy).
+const LIGHT = '#f1ecff';
+const DARK = '#9c87f0';
+const LAST_MOVE = '#b8ff3c';
 const rect = (x: number, y: number, fill: string) => `<rect x="${x}" y="${y}" width="${SQUARE}" height="${SQUARE}" ${fill}/>`;
 
 export interface BoardImageOptions {
@@ -43,7 +44,7 @@ export function boardSvg({ initialFen, moves, orientation = 'white' }: BoardImag
     const { from, to } = uciToMove(lastMove);
     for (const sq of [from, to]) {
       const { x, y } = corner(sq, orientation);
-      parts.push(rect(x, y, 'fill="#ffd54f" fill-opacity="0.42"'));
+      parts.push(rect(x, y, `fill="${LAST_MOVE}" fill-opacity="0.62"`));
     }
   }
   if (chess.inCheck()) {

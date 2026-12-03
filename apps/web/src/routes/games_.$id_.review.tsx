@@ -3,7 +3,7 @@ import { ReviewPage } from '@/features/review/ReviewPage';
 
 export const Route = createFileRoute('/games_/$id_/review')({
   component: ReviewRoute,
-  staticData: { public: true },
+  staticData: { public: true, game: true },
 });
 
 function ReviewRoute() {

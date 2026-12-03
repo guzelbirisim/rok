@@ -8,6 +8,7 @@ import { motion } from 'motion/react';
 import { type Dispatch, type SetStateAction, useEffect, useMemo, useRef, useState } from 'react';
 import { illustrations } from '@/assets/illustrations';
 import { type Arrow, Board8 } from '@/boards/Board8';
+import { GameFrame } from '@/boards/GameFrame';
 import { MoveList } from '@/boards/MoveList';
 import { usePremove } from '@/boards/usePremove';
 import { isDiscord } from '@/lib/discord';
@@ -18,6 +19,7 @@ import { useEngine } from '@/lib/engine/useEngine';
 import { type Opening, useOpening } from '@/lib/openings/openings';
 import { playSound } from '@/lib/sound';
 import { errorMessage, useTRPC } from '@/lib/trpc';
+import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useIsCompact } from '@/stores/layout';
 import { useSession } from '@/stores/session';
 import { Button } from '@/ui/button';
@@ -31,8 +33,8 @@ import { type ComputerGame, gamePgn, markSaved, outcomeOf, resigned, takebackMov
 
 const HINT_COLOR = 'rgb(255 210 63 / 0.9)';
 const HINT_SEARCH = { depth: 14, movetime: 1000 };
-/** Two player rows, the button row and gaps around the board. */
-const BOARD_RESERVE = 300;
+/** Wide enough for the status and moves beside the board. */
+const WIDE = '(min-width: 1024px)';
 
 interface Props {
   game: ComputerGame;
@@ -225,6 +227,7 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
   const user = useSession((s) => s.user);
   const signIn = useSession((s) => s.signIn);
   const compact = useIsCompact();
+  const wide = useMediaQuery(WIDE);
   const g = useComputerGame({ game, setGame });
   const premove = usePremove({ fen: g.fen, myColor: game.color, onMove: g.onMove, enabled: !game.end });
   const save = useSaveFinished(game, setGame, user);
@@ -256,8 +259,8 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
       lastMove={last ?? null}
       arrows={arrows}
       premove={premove}
-      reserve={compact ? 12 : BOARD_RESERVE}
-      className={compact ? 'max-h-full w-auto rounded-xl p-0.5' : undefined}
+      reserve={compact ? 12 : 0}
+      className={compact ? 'max-h-full w-auto rounded-xl p-0.5' : 'w-full'}
     />
   );
 
@@ -285,97 +288,106 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
   }
 
   const me = user ?? { name: 'You', avatarUrl: '' };
-  return (
-    <div className="flex flex-col gap-4 pt-2 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-      <section className="flex min-w-0 flex-col gap-2">
-        <PlayerCard
-          user={{ name: 'Computer', avatarUrl: illustrations.robot }}
-          color={game.color === 'white' ? 'black' : 'white'}
-          active={g.thinking}
-          subtitle={g.thinking ? <ThinkingDots /> : `${g.level.name} · ${g.level.strength}`}
-          clock={<LevelMeter level={game.level} className="pr-1" />}
-          className="py-1.5"
-        />
-        {board}
-        <PlayerCard user={me} color={game.color} active={g.myTurn} subtitle={g.myTurn ? 'Your move' : undefined} className="py-1.5" />
-        {!game.end && (
-          <div className="flex h-12 items-center justify-center gap-2">
-            {game.hints && (
-              <Tip label="Show the best move">
-                <Button
-                  size="sm"
-                  variant="warning"
-                  onClick={() => void g.showHint()}
-                  disabled={!g.myTurn || g.hintBusy || g.engineStatus !== 'ready'}
-                >
-                  <Lightbulb /> {g.hintBusy ? 'Hmm...' : 'Hint'}
-                </Button>
-              </Tip>
-            )}
-            {game.takebacks && (
-              <Tip label="Undo your last move">
-                <Button size="sm" variant="secondary" onClick={g.takeback} disabled={!g.canTakeback}>
-                  <Undo2 /> Undo
-                </Button>
-              </Tip>
-            )}
-            <ConfirmButton
-              size="sm"
-              variant="secondary"
-              title="Resign?"
-              description="The computer wins this one."
-              illustration="raisedHand"
-              confirmLabel="Resign"
-              onConfirm={g.resign}
-            >
-              <FlagIcon /> Resign
-            </ConfirmButton>
-          </div>
-        )}
-      </section>
-
-      <aside className="flex min-w-0 flex-col gap-4">
-        {game.end ? (
-          <ResultCard
-            game={game}
-            saving={save.saving}
-            saveError={save.error}
-            onRetrySave={save.retry}
-            signedOut={!user}
-            onSignIn={() => signIn()}
-            onRematch={onRematch}
-            onSetup={onSetup}
-          />
-        ) : (
-          <StatusCard
-            thinking={g.thinking}
-            loading={g.engineStatus === 'loading'}
-            problem={g.engineProblem}
-            onRetry={g.retryEngine}
-            hint={g.activeHint?.san ?? null}
-            opening={opening}
-          />
-        )}
-        <Card className="gap-0 p-1">
-          <MoveList sans={g.steps.map((s) => s.san)} current={g.steps.length - 1} className="max-h-72" />
-        </Card>
-        {(game.hintsUsed > 0 || game.takebacksUsed > 0) && (
-          <p className="flex gap-3 px-1 text-sm text-muted-foreground">
-            <span className="inline-flex items-center gap-1">
-              <Lightbulb className="size-4 text-candy-yellow" /> {game.hintsUsed}
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <Undo2 className="size-4 text-candy-sky" /> {game.takebacksUsed}
-            </span>
-          </p>
-        )}
-        {!game.end && (
-          <Button variant="ghost" size="sm" className="self-start" onClick={onSetup}>
-            <Settings2 /> Change level
+  const controls = !game.end && (
+    <>
+      {game.hints && (
+        <Tip label="Show the best move">
+          <Button
+            size="sm"
+            variant="warning"
+            onClick={() => void g.showHint()}
+            disabled={!g.myTurn || g.hintBusy || g.engineStatus !== 'ready'}
+          >
+            <Lightbulb /> {g.hintBusy ? 'Hmm...' : 'Hint'}
           </Button>
-        )}
-        <EngineCredit />
-      </aside>
+        </Tip>
+      )}
+      {game.takebacks && (
+        <Tip label="Undo your last move">
+          <Button size="sm" variant="secondary" onClick={g.takeback} disabled={!g.canTakeback}>
+            <Undo2 /> Undo
+          </Button>
+        </Tip>
+      )}
+      <ConfirmButton
+        size="sm"
+        variant="secondary"
+        title="Resign?"
+        description="The computer wins this one."
+        illustration="raisedHand"
+        confirmLabel="Resign"
+        onConfirm={g.resign}
+      >
+        <FlagIcon /> Resign
+      </ConfirmButton>
+    </>
+  );
+  const info = (
+    <>
+      {game.end ? (
+        <ResultCard
+          game={game}
+          saving={save.saving}
+          saveError={save.error}
+          onRetrySave={save.retry}
+          signedOut={!user}
+          onSignIn={() => signIn()}
+          onRematch={onRematch}
+          onSetup={onSetup}
+        />
+      ) : (
+        <StatusCard
+          thinking={g.thinking}
+          loading={g.engineStatus === 'loading'}
+          problem={g.engineProblem}
+          onRetry={g.retryEngine}
+          hint={g.activeHint?.san ?? null}
+          opening={opening}
+        />
+      )}
+      <Card className={wide ? 'min-h-0 gap-0 p-1' : 'gap-0 p-1'}>
+        <MoveList sans={g.steps.map((s) => s.san)} current={g.steps.length - 1} className={wide ? 'min-h-0' : 'max-h-72'} />
+      </Card>
+      {(game.hintsUsed > 0 || game.takebacksUsed > 0) && (
+        <p className="flex shrink-0 gap-3 px-1 text-sm text-muted-foreground">
+          <span className="inline-flex items-center gap-1">
+            <Lightbulb className="size-4 text-candy-yellow" /> {game.hintsUsed}
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Undo2 className="size-4 text-candy-sky" /> {game.takebacksUsed}
+          </span>
+        </p>
+      )}
+      {!game.end && (
+        <Button variant="ghost" size="sm" className="shrink-0 self-start" onClick={onSetup}>
+          <Settings2 /> Change level
+        </Button>
+      )}
+      <EngineCredit />
+    </>
+  );
+  return (
+    <div className="flex flex-col gap-4">
+      <GameFrame
+        board={board}
+        top={
+          <PlayerCard
+            user={{ name: 'Computer', avatarUrl: illustrations.robot }}
+            color={game.color === 'white' ? 'black' : 'white'}
+            active={g.thinking}
+            subtitle={g.thinking ? <ThinkingDots /> : `${g.level.name} · ${g.level.strength}`}
+            clock={<LevelMeter level={game.level} className="pr-1" />}
+            className="py-1.5"
+          />
+        }
+        bottom={
+          <PlayerCard user={me} color={game.color} active={g.myTurn} subtitle={g.myTurn ? 'Your move' : undefined} className="py-1.5" />
+        }
+        controls={controls}
+        side={wide && info}
+      />
+      {/* Narrow screens keep the board filling the window; the status and moves sit below it. */}
+      {!wide && <aside className="flex min-w-0 flex-col gap-4">{info}</aside>}
 
       <Celebration
         show={celebrate}

@@ -3,30 +3,34 @@ import { DAILY_MAX_MOVES, type DailyAttemptView, type DailyMoveResult } from '@r
 import { useMutation } from '@tanstack/react-query';
 import { TRPCClientError } from '@trpc/client';
 import { Chess } from 'chess.js';
-import { Droplets, FlagIcon, Footprints, Timer } from 'lucide-react';
+import { Droplets, FlagIcon, Footprints } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import { useGameScreen } from '@/app/shell/chrome';
 import { illustrations } from '@/assets/illustrations';
 import { Board8 } from '@/boards/Board8';
+import { GameFrame } from '@/boards/GameFrame';
 import { MoveList } from '@/boards/MoveList';
 import { usePremove } from '@/boards/usePremove';
 import { EngineCredit } from '@/lib/engine/EngineCredit';
 import { LevelMeter, RobotAvatar } from '@/lib/engine/RobotAvatar';
 import { errorMessage, useTRPC } from '@/lib/trpc';
+import { useMediaQuery } from '@/lib/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
 import { useUser } from '@/stores/session';
 import { Card } from '@/ui/card';
 import { InfoHint } from '@/ui/kit';
+import { Clock } from '@/ui/kit/Clock';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { PlayerCard } from '@/ui/kit/PlayerChip';
 import { Progress } from '@/ui/progress';
 import { formatDuration } from './daily';
 import { useNow } from './useNow';
 
-/** Two player rows, the counter row and gaps around the board. */
-const BOARD_RESERVE = 290;
+/** Wide enough for the move list beside the board. */
+const WIDE = '(min-width: 1024px)';
 /** The computer answers within one request; a short pause lets the player see their own move land first. */
 const MIN_REPLY_MS = 450;
 
@@ -54,6 +58,8 @@ export function DailyGame({ attempt: initial, onFinished, onSync }: Props) {
   const trpc = useTRPC();
   const user = useUser();
   const compact = useIsCompact();
+  const wide = useMediaQuery(WIDE);
+  useGameScreen();
   const [attempt, setAttempt] = useState(initial);
   const [pending, setPending] = useState<Pending | null>(null);
   const move = useMutation(trpc.daily.move.mutationOptions());
@@ -127,8 +133,8 @@ export function DailyGame({ attempt: initial, onFinished, onSync }: Props) {
       onMove={onMove}
       lastMove={pending ? { from: pending.from, to: pending.to } : lastMoveOf(attempt.moves)}
       premove={premove}
-      reserve={compact ? 12 : BOARD_RESERVE}
-      className={compact ? 'max-h-full w-auto rounded-xl p-0.5' : undefined}
+      reserve={compact ? 12 : 0}
+      className={compact ? 'max-h-full w-auto rounded-xl p-0.5' : 'w-full'}
     />
   );
 
@@ -149,8 +155,9 @@ export function DailyGame({ attempt: initial, onFinished, onSync }: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-      <section className="flex min-w-0 flex-col gap-2">
+    <GameFrame
+      board={board}
+      top={
         <PlayerCard
           user={{ name: level.name, avatarUrl: illustrations.robot }}
           color={attempt.color === 'white' ? 'black' : 'white'}
@@ -164,25 +171,25 @@ export function DailyGame({ attempt: initial, onFinished, onSync }: Props) {
           }
           className="py-1.5"
         />
-        {board}
+      }
+      bottom={
         <PlayerCard
           user={user}
           color={attempt.color}
           active={!thinking}
           subtitle={thinking ? undefined : 'Your move'}
-          clock={
-            <span className="inline-flex items-center gap-1.5 rounded-xl bg-surface-3 px-2.5 py-1 font-display text-lg font-semibold tabular-nums">
-              <Timer className="size-4.5 text-candy-sky" /> {formatDuration(timeMs)}
-            </span>
-          }
+          // Counts up (time spent), so it's driven here and only styled by the kit Clock.
+          clock={<Clock ms={timeMs} lowMs={0} size="sm" className={thinking ? undefined : 'bg-primary text-primary-foreground'} />}
           className="py-1.5"
         />
-        <div className="flex h-12 items-center gap-3">
+      }
+      controls={
+        <div className="flex h-12 w-full items-center gap-3">
           <MoveCounter used={attempt.playerMoves} max={DAILY_MAX_MOVES} />
           <ConfirmButton
             size="sm"
             variant="secondary"
-            title="Give up today's challenge?"
+            title="Give up today's quest?"
             description="It counts as your one try for the day."
             illustration="raisedHand"
             confirmLabel="Resign"
@@ -192,27 +199,30 @@ export function DailyGame({ attempt: initial, onFinished, onSync }: Props) {
             <FlagIcon /> Resign
           </ConfirmButton>
         </div>
-      </section>
-
-      <aside className="flex min-w-0 flex-col gap-4">
-        <Card className="gap-2 p-4">
-          <span className="font-display text-xl font-semibold">Daily #{attempt.number}</span>
-          <span className="text-sm text-muted-foreground">
-            Win before move 60. The computer gives up when it's crushed two turns in a row.
-          </span>
-        </Card>
-        <Card className="gap-0 p-1">
-          <MoveList
-            sans={sans}
-            current={sans.length - 1}
-            blackFirst={attempt.initialFen.split(' ')[1] === 'b'}
-            firstMoveNumber={Number(attempt.initialFen.split(' ')[5]) || 1}
-            className="max-h-72"
-          />
-        </Card>
-        <EngineCredit />
-      </aside>
-    </div>
+      }
+      side={
+        wide && (
+          <>
+            <Card className="shrink-0 gap-2 p-4">
+              <span className="font-display text-xl">Daily #{attempt.number}</span>
+              <span className="text-sm text-muted-foreground">
+                Win before move 60. The computer gives up when it's crushed two turns in a row.
+              </span>
+            </Card>
+            <Card className="min-h-0 gap-0 p-1">
+              <MoveList
+                sans={sans}
+                current={sans.length - 1}
+                blackFirst={attempt.initialFen.split(' ')[1] === 'b'}
+                firstMoveNumber={Number(attempt.initialFen.split(' ')[5]) || 1}
+                className="min-h-0"
+              />
+            </Card>
+            <EngineCredit />
+          </>
+        )
+      }
+    />
   );
 }
 

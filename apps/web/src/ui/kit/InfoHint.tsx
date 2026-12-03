@@ -79,7 +79,7 @@ interface TriggerHandlers {
 function HintBody({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      {title && <p className="font-display text-base font-semibold">{title}</p>}
+      {title && <p className="text-base font-extrabold">{title}</p>}
       <div className="leading-snug text-muted-foreground">{children}</div>
     </div>
   );
@@ -108,7 +108,7 @@ export function InfoHint({ title, label = "What's this?", side, className, child
           aria-label={label}
           {...handlers}
           className={cn(
-            'inline-grid size-5 shrink-0 place-items-center rounded-full bg-surface-3 align-middle font-display text-xs font-bold text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-4 focus-visible:ring-ring/60 data-[state=open]:bg-accent data-[state=open]:text-accent-foreground',
+            'inline-grid size-5 shrink-0 place-items-center rounded-full border-2 border-ink bg-surface-3 align-middle text-xs font-black text-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-4 focus-visible:ring-ring/60 data-[state=open]:bg-accent data-[state=open]:text-accent-foreground',
             className,
           )}
         >

@@ -296,8 +296,8 @@ export function VoteGame({ session, game, send, reserve }: GameViewProps<'vote'>
         lastMove={game.lastMove}
         autoQueen
         reserve={boardReserve}
+        overlay={!game.outcome && <VoteArrows tally={shownTally} myVote={myVote} orientation={bottom} />}
       />
-      {!game.outcome && <VoteArrows tally={shownTally} myVote={myVote} orientation={bottom} reserve={boardReserve} />}
     </div>
   );
 

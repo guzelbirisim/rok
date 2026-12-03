@@ -3,7 +3,7 @@ import { SessionScreen } from '@/features/session/SessionScreen';
 
 export const Route = createFileRoute('/s/$id')({
   component: SessionRoute,
-  staticData: { compact: true },
+  staticData: { compact: true, game: true },
 });
 
 function SessionRoute() {

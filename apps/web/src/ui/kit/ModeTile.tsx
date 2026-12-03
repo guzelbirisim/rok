@@ -20,9 +20,9 @@ export interface ModeTileProps {
 }
 
 const SIZES = {
-  hero: 'min-h-36 rounded-3xl p-5 sm:min-h-44 sm:p-6 [--press-depth:6px]',
-  md: 'min-h-32 rounded-3xl p-4 sm:min-h-36',
-  sm: 'min-h-16 items-center rounded-2xl px-4 py-3 [--press-depth:4px]',
+  hero: 'min-h-36 rounded-[22px] p-5 sm:min-h-44 sm:p-6 [--press-depth:7px]',
+  md: 'min-h-32 rounded-[18px] p-4 sm:min-h-36 [--press-depth:6px]',
+  sm: 'min-h-16 items-center rounded-[14px] px-4 py-3 [--press-depth:5px]',
 };
 
 const ART = {
@@ -31,53 +31,36 @@ const ART = {
   sm: 'size-11 group-hover:scale-110 group-hover:-rotate-6',
 };
 
-/** Big, bright, illustrated tile that links to a game mode. */
+/** Big, bright Arcade tile that links to a game mode: solid tint, ink outline and edge, ink text. */
 export function ModeTile({ href, title, subtitle, illustration, tint, tag, size = 'md', className }: ModeTileProps) {
   return (
     <HrefLink
       href={href}
       style={tintStyle(tint)}
       className={cn(
-        'group press-3d relative isolate flex overflow-hidden text-white outline-none [--press-edge:color-mix(in_oklab,var(--tint)_50%,black)] focus-visible:ring-4 focus-visible:ring-ring/70',
-        'bg-[linear-gradient(150deg,color-mix(in_oklab,var(--tint)_88%,white)_0%,var(--tint)_45%,color-mix(in_oklab,var(--tint)_72%,black)_100%)]',
+        'group press-3d arcade-edge relative isolate flex overflow-hidden bg-(--tint) text-ink outline-none [--press-edge:color-mix(in_oklab,var(--tint)_55%,black)] focus-visible:ring-4 focus-visible:ring-ring/70',
         size === 'sm' ? 'flex-row gap-3' : 'flex-col justify-end',
         SIZES[size],
         className,
       )}
     >
-      {/* Soft shine blobs give the tile a toy-like, glossy look. */}
-      <span aria-hidden className="absolute -top-10 -left-6 -z-10 size-32 rounded-full bg-white/18 blur-sm" />
-      <span aria-hidden className="absolute top-3 right-6 -z-10 size-10 rounded-full bg-white/12" />
-      {/* Bottom shade keeps white text readable on light tints like yellow. */}
-      <span aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-3/4 bg-linear-to-t from-black/22 to-transparent" />
-      {tag && (
-        <span className="absolute top-3 right-3 rounded-full bg-black/25 px-2.5 py-0.5 font-display text-xs font-semibold tracking-wide">
-          {tag}
-        </span>
-      )}
+      {/* One soft shine keeps the toy look without hurting text contrast. */}
+      <span aria-hidden className="absolute -top-12 -left-8 -z-10 size-32 rounded-full bg-white/20" />
+      {tag && <span className="arcade-label absolute top-3 right-3 rounded-md bg-ink px-2 py-1 text-[11px] text-white">{tag}</span>}
       <Illustration
         name={illustration}
         className={cn('-z-0 transition-transform duration-300 ease-[cubic-bezier(.34,1.56,.64,1)]', ART[size])}
       />
-      <span className={cn('relative flex flex-col', size !== 'sm' && 'pr-16 sm:pr-20', size === 'hero' && 'pr-28 sm:pr-36')}>
+      <span className={cn('relative flex flex-col gap-1', size !== 'sm' && 'pr-16 sm:pr-20', size === 'hero' && 'pr-28 sm:pr-36')}>
         <span
           className={cn(
-            'font-display font-semibold leading-tight [text-shadow:0_2px_0_rgb(0_0_0/0.22)]',
+            'font-display leading-[0.95]',
             size === 'hero' ? 'text-3xl sm:text-4xl' : size === 'md' ? 'text-xl sm:text-2xl' : 'text-lg',
           )}
         >
           {title}
         </span>
-        {subtitle && (
-          <span
-            className={cn(
-              'font-semibold text-white/90 [text-shadow:0_1px_0_rgb(0_0_0/0.2)]',
-              size === 'hero' ? 'text-base sm:text-lg' : 'text-sm',
-            )}
-          >
-            {subtitle}
-          </span>
-        )}
+        {subtitle && <span className={cn('font-bold text-ink/80', size === 'hero' ? 'text-base sm:text-lg' : 'text-sm')}>{subtitle}</span>}
       </span>
     </HrefLink>
   );

@@ -13,7 +13,7 @@ export function Separator({
       data-slot="separator"
       decorative={decorative}
       orientation={orientation}
-      className={cn('shrink-0 rounded-full bg-border', orientation === 'horizontal' ? 'h-0.5 w-full' : 'h-full w-0.5', className)}
+      className={cn('shrink-0 rounded-full bg-ink', orientation === 'horizontal' ? 'h-0.5 w-full' : 'h-full w-0.5', className)}
       {...props}
     />
   );

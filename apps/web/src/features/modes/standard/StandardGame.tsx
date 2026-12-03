@@ -108,7 +108,8 @@ export function StandardGame({ session, game, send, frame }: GameViewProps<'stan
       </div>
     ) : (
       playing && (
-        <div className="flex h-12 w-full max-w-md items-center justify-center gap-2">
+        // Four buttons only fit a phone without their icons.
+        <div className="flex h-12 w-full max-w-md items-center justify-center gap-2 max-[420px]:gap-1.5 max-[420px]:[&_button]:px-2.5 max-[420px]:[&_button_svg]:hidden">
           {theirUndo ? (
             <UndoOfferBar game={game} send={send} name={opponentName} />
           ) : theirOffer ? (
