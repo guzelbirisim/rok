@@ -1,0 +1,58 @@
+# syntax=docker/dockerfile:1
+
+# node:24-bookworm-slim, pinned to the multi-arch index digest so rebuilds are reproducible.
+# Refresh: docker buildx imagetools inspect node:24-bookworm-slim
+ARG NODE_IMAGE=node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+
+FROM ${NODE_IMAGE} AS base
+WORKDIR /app
+# Copied before the sources so dependency layers stay cached while code changes.
+COPY package.json package-lock.json ./
+COPY apps/server/package.json apps/server/
+COPY apps/web/package.json apps/web/
+COPY packages/rules/package.json packages/rules/
+COPY packages/shared/package.json packages/shared/
+
+# Builds the website into apps/web/dist.
+FROM base AS build
+# Native modules ship prebuilt binaries; install scripts aren't needed (same as CI).
+RUN --mount=type=cache,target=/root/.npm npm ci --ignore-scripts --no-audit --no-fund
+COPY . .
+# Public Discord application id, inlined into the web bundle by Vite. Not a secret.
+ARG VITE_DISCORD_CLIENT_ID
+ENV VITE_DISCORD_CLIENT_ID=${VITE_DISCORD_CLIENT_ID}
+RUN npm run build
+
+# Production dependencies of the server only (tsx included: it runs the TypeScript sources).
+FROM base AS deps
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci --omit=dev --ignore-scripts --no-audit --no-fund --workspace @rok/server \
+    # The server runs only the lite single-threaded Stockfish; the other builds are ~200 MB.
+    && find node_modules/stockfish/bin -type f ! -name 'stockfish-*-lite-single.*' -delete \
+    # TypeScript arrives as a peer of @trpc/server but nothing loads it at runtime.
+    && rm -rf node_modules/typescript node_modules/@typescript
+
+FROM ${NODE_IMAGE} AS runtime
+# tini as PID 1 forwards SIGTERM to node and reaps zombies.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends tini \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+ENV NODE_ENV=production \
+    HOST=0.0.0.0 \
+    PORT=3001 \
+    DATA_DIR=/data
+# Everything under /app stays root-owned and read-only for the app user; only /data is writable.
+COPY --from=deps /app/node_modules node_modules
+COPY package.json tsconfig.base.json ./
+COPY packages packages
+COPY apps/server apps/server
+COPY --from=build /app/apps/web/dist apps/web/dist
+RUN mkdir /data && chown node:node /data
+VOLUME /data
+USER node
+EXPOSE 3001
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD ["node", "-e", "fetch(`http://127.0.0.1:${process.env.PORT}/api/health`).then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+ENTRYPOINT ["/usr/bin/tini", "--"]
+CMD ["node", "--import", "tsx", "apps/server/src/main.ts"]

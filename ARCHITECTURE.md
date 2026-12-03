@@ -91,3 +91,15 @@ With `NODE_ENV=development` the server brings the local SQLite file in line with
 ## Live test instance
 
 Testers in Discord use a separate copy so development here can't break their games. `node scripts/release.mjs C:\dev\chessdc-live` refreshes it (keeps its `.env` and `data/`), then restart its server: `npm start` in that folder with `NODE_ENV=production`, `PORT=5173` (the port the Cloudflare tunnel and Discord URL mapping point at) and `PUBLIC_URL` set to the tunnel's https origin. In production the server also serves the built website, so one port carries the page, the API and the WebSocket.
+
+## Container image
+
+The `Dockerfile` builds one image that serves the website, the API and the WebSocket on port 3001, like the live instance.
+
+- **Build stage**: installs every dependency and runs `npm run build`. The build arg `VITE_DISCORD_CLIENT_ID` (public, same as `DISCORD_CLIENT_ID`) is inlined into the web bundle.
+- **Runtime stage**: the server's production dependencies only (tsx included), the TypeScript sources of `apps/server` and `packages/*`, the migrations and `apps/web/dist`. No dev dependencies, tests or git history. Only the lite single-threaded Stockfish build ships, with its `Copying.txt` in `node_modules/stockfish` and `apps/web/dist/engine`.
+- **Process**: `tini` is PID 1 and runs `node --import tsx apps/server/src/main.ts`. On SIGTERM the server closes and exits with code 0.
+- **Settings baked in**: `NODE_ENV=production`, `HOST=0.0.0.0`, `PORT=3001`, `DATA_DIR=/data`. The `node` user (uid 1000) runs it and owns only `/data`, a volume holding `chessdc.db`. The root filesystem can be read-only if `/tmp` is writable (tsx caches compiled files there).
+- **Health**: `/api/health` answers without touching the database or the engine; the image's `HEALTHCHECK` uses it.
+
+`.github/workflows/docker.yml` builds the image on every pull request and smoke-tests it: health, the SPA on `/` and a deep link, the WebSocket upgrade, non-root user, migrations, native modules and a clean stop. See CONTRIBUTING.md for running it locally.
