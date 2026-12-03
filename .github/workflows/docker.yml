@@ -38,6 +38,8 @@ jobs:
         run: |
           bytes=$(docker image inspect "$IMAGE" --format '{{.Size}}')
           echo "Image size: $((bytes / 1024 / 1024)) MiB ($bytes bytes)" | tee -a "$GITHUB_STEP_SUMMARY"
+          # With the containerd image store this lists disk usage (unpacked) and content size (compressed).
+          { echo '```'; docker image ls "$IMAGE"; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Start container
         run: |
