@@ -1,4 +1,4 @@
-import type { ModeSetup, RoomSnapshot } from '@chessdc/shared';
+import type { ModeSetup, RoomSnapshot } from '@rok/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { modes } from '../../modes';
 import { createLiveTestContext, type LiveTestContext, ROOM, tick, trioMode } from '../../sessions/testing';

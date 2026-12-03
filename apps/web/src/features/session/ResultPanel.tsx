@@ -1,4 +1,4 @@
-import type { SessionView } from '@chessdc/shared';
+import type { SessionView } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { DoorOpenIcon, FilmIcon, RotateCcwIcon, SearchIcon, TrophyIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';

@@ -1,4 +1,4 @@
-import { type GameRecord, gameImagePath, gamePath, gameTitle, movesText, resultText } from '@chessdc/shared';
+import { type GameRecord, gameImagePath, gamePath, gameTitle, movesText, resultText } from '@rok/shared';
 import { BOARD_PX } from './board-image';
 
 export interface OgMeta {
@@ -28,7 +28,7 @@ export function gameOgMeta(game: GameRecord, publicUrl: string): OgMeta {
 export function injectOgMeta(indexHtml: string, meta: OgMeta): string {
   const title = escapeHtml(meta.title);
   const tags = [
-    ['property', 'og:site_name', 'chessdc'],
+    ['property', 'og:site_name', 'Rok'],
     ['property', 'og:type', 'website'],
     ['property', 'og:title', meta.title],
     ['property', 'og:description', meta.description],

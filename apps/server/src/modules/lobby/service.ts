@@ -1,4 +1,4 @@
-import { type ChallengeView, type LobbySection, MAX_OPEN_CHALLENGES, type ModeSetup, type PublicUser } from '@chessdc/shared';
+import { type ChallengeView, type LobbySection, MAX_OPEN_CHALLENGES, type ModeSetup, type PublicUser } from '@rok/shared';
 import { TRPCError } from '@trpc/server';
 import type { EventBus } from '../../platform/events';
 import { newId } from '../../platform/ids';

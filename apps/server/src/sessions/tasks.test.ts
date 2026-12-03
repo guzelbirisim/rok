@@ -1,5 +1,5 @@
-import { START_FEN } from '@chessdc/rules';
-import type { PublicUser } from '@chessdc/shared';
+import { START_FEN } from '@rok/rules';
+import type { PublicUser } from '@rok/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { modes } from '../modes';

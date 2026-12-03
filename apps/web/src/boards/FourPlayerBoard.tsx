@@ -1,4 +1,4 @@
-import type { FourArmy, FourPiece, FourPieceType } from '@chessdc/shared';
+import type { FourArmy, FourPiece, FourPieceType } from '@rok/shared';
 import { motion } from 'motion/react';
 import { type CSSProperties, type ReactNode, useMemo, useState } from 'react';
 import { defaultPieces } from 'react-chessboard';

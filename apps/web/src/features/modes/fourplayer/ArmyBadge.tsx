@@ -1,4 +1,4 @@
-import type { FourArmy, FourOutReason, FourPlayerState, FourVariant } from '@chessdc/shared';
+import type { FourArmy, FourOutReason, FourPlayerState, FourVariant } from '@rok/shared';
 import { CrownIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';

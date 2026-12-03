@@ -1,10 +1,10 @@
 import { randomBytes } from 'node:crypto';
-import type { LoginHandoff } from '@chessdc/shared';
+import type { LoginHandoff } from '@rok/shared';
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import type { Services } from '../../services';
 import { readCookie, setAuthCookie } from './cookies';
 
-export const HANDOFF_COOKIE = 'chessdc_handoff';
+export const HANDOFF_COOKIE = 'rok_handoff';
 const HANDOFF_TTL_MS = 60_000;
 
 interface PendingHandoff {

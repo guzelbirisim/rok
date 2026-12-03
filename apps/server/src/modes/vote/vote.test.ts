@@ -1,5 +1,5 @@
-import type { SearchResult } from '@chessdc/rules';
-import type { SessionView, VoteCommand, VoteConfig, VoteView } from '@chessdc/shared';
+import type { SearchResult } from '@rok/rules';
+import type { SessionView, VoteCommand, VoteConfig, VoteView } from '@rok/shared';
 import { afterEach, describe, expect, it } from 'vitest';
 import { EngineBusyError } from '../../engine/engine';
 import { FakeEngine } from '../../engine/testing';

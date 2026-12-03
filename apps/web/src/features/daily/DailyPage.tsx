@@ -1,4 +1,4 @@
-import type { DailyAttemptView, DailyToday } from '@chessdc/shared';
+import type { DailyAttemptView, DailyToday } from '@rok/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Check, RotateCcw, X } from 'lucide-react';
 import { motion } from 'motion/react';

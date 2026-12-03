@@ -1,4 +1,4 @@
-import { type GameSummary, gameImagePath, movesText, timeControlText } from '@chessdc/shared';
+import { type GameSummary, gameImagePath, movesText, timeControlText } from '@rok/shared';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { ChevronDown, ChevronRight, Hash, Timer } from 'lucide-react';

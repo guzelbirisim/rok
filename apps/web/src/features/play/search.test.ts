@@ -1,4 +1,4 @@
-import type { ModeId } from '@chessdc/shared';
+import type { ModeId } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
 import { describeTimeControl, presetOf } from '../modes/shared/timeControl';
 import { inviteLink, parsePlaySearch, parseRoomCode, pickMode, randomRoomCode } from './search';
@@ -20,16 +20,16 @@ describe('play search', () => {
 describe('room codes', () => {
   it('accepts codes and invite links, rejects junk', () => {
     expect(parseRoomCode('  AbCd12 ')).toBe('abcd12');
-    expect(parseRoomCode('https://chessdc.example/play?room=xyz789')).toBe('xyz789');
+    expect(parseRoomCode('https://rok.example/play?room=xyz789')).toBe('xyz789');
     expect(parseRoomCode('ab')).toBeNull();
     expect(parseRoomCode('no spaces')).toBeNull();
-    expect(parseRoomCode('https://chessdc.example/play')).toBeNull();
+    expect(parseRoomCode('https://rok.example/play')).toBeNull();
   });
 
   it('makes readable random codes and links back to them', () => {
     const code = randomRoomCode(() => 0.5);
     expect(code).toMatch(/^[a-z2-9]{6}$/);
-    expect(parseRoomCode(inviteLink('https://chessdc.example', code))).toBe(code);
+    expect(parseRoomCode(inviteLink('https://rok.example', code))).toBe(code);
   });
 });
 

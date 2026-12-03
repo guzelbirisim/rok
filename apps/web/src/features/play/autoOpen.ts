@@ -1,4 +1,4 @@
-import type { SessionSummary } from '@chessdc/shared';
+import type { SessionSummary } from '@rok/shared';
 
 /**
  * The game to jump into after a room snapshot, if any: an active session with the user in a seat

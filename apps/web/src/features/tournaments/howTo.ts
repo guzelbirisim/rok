@@ -1,4 +1,4 @@
-import type { TournamentFormat } from '@chessdc/shared';
+import type { TournamentFormat } from '@rok/shared';
 import type { HelpContent } from '@/ui/kit';
 
 export interface FormatHelp extends HelpContent {

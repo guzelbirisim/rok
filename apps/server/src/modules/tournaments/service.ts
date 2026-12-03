@@ -8,7 +8,7 @@ import type {
   TournamentSummary,
   TournamentView,
   TournamentYou,
-} from '@chessdc/shared';
+} from '@rok/shared';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, gt, inArray, isNull, ne, sql } from 'drizzle-orm';
 import type { Db } from '../../db/client';

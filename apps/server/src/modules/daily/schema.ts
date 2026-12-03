@@ -1,4 +1,4 @@
-import type { Color, DailyEnding, DailyStatus, Termination } from '@chessdc/shared';
+import type { Color, DailyEnding, DailyStatus, Termination } from '@rok/shared';
 import { index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 /** One row per user per daily challenge they started. */

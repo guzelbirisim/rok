@@ -1,4 +1,4 @@
-import type { StandingRow } from '@chessdc/shared';
+import type { StandingRow } from '@rok/shared';
 import { motion, useReducedMotion } from 'motion/react';
 import { cn } from '@/lib/utils';
 import { Illustration } from '@/ui/kit/Illustration';

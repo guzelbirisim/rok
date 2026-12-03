@@ -1,4 +1,4 @@
-import { createTournamentSchema, roomRefSchema, type TournamentSummary, type TournamentView } from '@chessdc/shared';
+import { createTournamentSchema, roomRefSchema, type TournamentSummary, type TournamentView } from '@rok/shared';
 import { z } from 'zod';
 import { memberRoom } from '../../sessions/service';
 import { authedProcedure, publicProcedure, router } from '../../trpc/init';

@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import type { PublicUser, RoomRef, RoomSnapshot, SessionView } from '@chessdc/shared';
+import type { PublicUser, RoomRef, RoomSnapshot, SessionView } from '@rok/shared';
 import { z } from 'zod';
 import type { ChessEngine } from '../engine/engine';
 import { modes as defaultModes } from '../modes';

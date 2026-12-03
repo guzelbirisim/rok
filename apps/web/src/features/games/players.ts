@@ -1,4 +1,4 @@
-import type { PlayerInfo } from '@chessdc/shared';
+import type { PlayerInfo } from '@rok/shared';
 import { illustrations } from '@/assets/illustrations';
 
 export interface PlayerVisual {

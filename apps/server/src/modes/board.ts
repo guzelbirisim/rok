@@ -1,4 +1,4 @@
-import { hasMatingMaterial, moveToUci, otherSide, positionOutcome, replayMoves, sideOf, uciToMove } from '@chessdc/rules';
+import { hasMatingMaterial, moveToUci, otherSide, positionOutcome, replayMoves, sideOf, uciToMove } from '@rok/rules';
 import {
   type Color,
   type GameResult,
@@ -7,7 +7,7 @@ import {
   TERMINATIONS,
   type Termination,
   type TimeControl,
-} from '@chessdc/shared';
+} from '@rok/shared';
 import type { Chess, Move } from 'chess.js';
 import { CommandRejected, type RecordContext, type SessionGameRecord } from '../sessions/types';
 

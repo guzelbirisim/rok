@@ -1,4 +1,4 @@
-import type { FourPlayerView, SessionView } from '@chessdc/shared';
+import type { FourPlayerView, SessionView } from '@rok/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createLiveTestContext, type LiveTestContext, type Player } from '../../sessions/testing';
 

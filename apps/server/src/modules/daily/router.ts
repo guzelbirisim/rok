@@ -1,4 +1,4 @@
-import { dailyLeaderboardInputSchema, dailyMoveInputSchema, dailyResignInputSchema } from '@chessdc/shared';
+import { dailyLeaderboardInputSchema, dailyMoveInputSchema, dailyResignInputSchema } from '@rok/shared';
 import { authedProcedure, publicProcedure, router } from '../../trpc/init';
 
 export const dailyRouter = router({

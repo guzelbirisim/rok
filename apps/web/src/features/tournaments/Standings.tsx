@@ -1,4 +1,4 @@
-import type { StandingRow, TournamentFormat } from '@chessdc/shared';
+import type { StandingRow, TournamentFormat } from '@rok/shared';
 import { Link } from '@tanstack/react-router';
 import { FlameIcon, PauseIcon, SwordsIcon } from 'lucide-react';
 import { motion } from 'motion/react';

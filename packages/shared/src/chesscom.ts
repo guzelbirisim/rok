@@ -76,7 +76,7 @@ export interface ChesscomGameSummary {
   opening: string | null;
   /** Only standard chess can be imported (no variants). */
   importable: boolean;
-  /** chessdc game id when the caller already imported it. */
+  /** Rok game id when the caller already imported it. */
   importedId: string | null;
 }
 
@@ -126,9 +126,9 @@ export interface ProfileActivity {
 export interface ProfileSummary {
   user: PublicUser;
   chesscom: ChesscomLink | null;
-  /** Decided or drawn games on chessdc against other people. */
+  /** Decided or drawn games on Rok against other people. */
   vsPeople: WinLossRecord;
-  /** Decided or drawn games on chessdc against the computer. */
+  /** Decided or drawn games on Rok against the computer. */
   vsComputer: WinLossRecord;
   activity: ProfileActivity;
 }

@@ -1,4 +1,4 @@
-import { type Color, DROP_ROLES, type DropRole, type Pocket } from '@chessdc/shared';
+import { type Color, DROP_ROLES, type DropRole, type Pocket } from '@rok/shared';
 import { between, kingCastlesTo, type Move, makeSquare, opposite, parseUci, type Role, SquareSet } from 'chessops';
 import { makeFen, parseFen } from 'chessops/fen';
 import { makeSanAndPlay } from 'chessops/san';

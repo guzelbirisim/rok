@@ -1,5 +1,5 @@
-import { fourPlayer } from '@chessdc/rules';
-import { FOUR_ARMIES, type FourArmy } from '@chessdc/shared';
+import { fourPlayer } from '@rok/rules';
+import { FOUR_ARMIES, type FourArmy } from '@rok/shared';
 
 /** Bright army colors, shared by pieces, corner badges and seat accents. */
 export const ARMY_COLORS: Record<FourArmy, string> = {

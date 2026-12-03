@@ -1,4 +1,4 @@
-import { roomIdOf } from '@chessdc/shared';
+import { roomIdOf } from '@rok/shared';
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { isDiscord } from '@/lib/discord';

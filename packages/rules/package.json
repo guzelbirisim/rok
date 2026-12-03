@@ -1,5 +1,5 @@
 {
-  "name": "@chessdc/rules",
+  "name": "@rok/rules",
   "private": true,
   "type": "module",
   "exports": {

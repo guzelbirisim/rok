@@ -1,4 +1,4 @@
-import type { SaveGameInput } from '@chessdc/shared';
+import type { SaveGameInput } from '@rok/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createTestContext, type TestContext } from '../../testing';
 

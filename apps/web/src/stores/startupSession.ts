@@ -1,4 +1,4 @@
-import type { PublicUser } from '@chessdc/shared';
+import type { PublicUser } from '@rok/shared';
 
 export type StartupSession =
   | { status: 'signedIn'; token: string; user: PublicUser }

@@ -2,7 +2,7 @@
 
 Working notes for anyone changing this repo, people and AI coding agents alike (Claude Code, Codex, Gemini, Copilot, Cursor). `CLAUDE.md` and `GEMINI.md` point here; keep this file the single source.
 
-chessdc is playful chess for a group of friends: one web app that runs as a **Discord Activity** (inside Discord's iframe) and as a **website**. Modes: standard chess, 4 Player Chess, Bughouse, Hand and brain, Vote chess, Arena and Round robin tournaments, a Daily challenge against Stockfish, play the computer with game review, replays and sharing, chess.com import.
+Rok is playful chess for a group of friends: one web app that runs as a **Discord Activity** (inside Discord's iframe) and as a **website**. Modes: standard chess, 4 Player Chess, Bughouse, Hand and brain, Vote chess, Arena and Round robin tournaments, a Daily challenge against Stockfish, play the computer with game review, replays and sharing, chess.com import.
 
 ## Read first
 
@@ -22,7 +22,7 @@ chessdc is playful chess for a group of friends: one web app that runs as a **Di
 | `npx vitest run <path>` | tests for what you changed |
 | `npx biome check --write <paths>` | format and fix your files |
 | `npm run build` | production build of the website |
-| `npm run db:generate -w @chessdc/server` | new SQL migration after a `schema.ts` change |
+| `npm run db:generate -w @rok/server` | new SQL migration after a `schema.ts` change |
 
 Before you call a change done: `npm run check` and `npm test` pass, and UI changes are checked in a browser (see Verifying UI).
 
@@ -88,7 +88,7 @@ Before you call a change done: `npm run check` and `npm test` pass, and UI chang
 
 ### Change the database
 - Edit the module's `schema.ts`. In development the server syncs the local SQLite file to the schema on start (`db/dev-sync.ts`), and tests build their database from the schema.
-- Before merging, run `npm run db:generate -w @chessdc/server` and commit the new migration.
+- Before merging, run `npm run db:generate -w @rok/server` and commit the new migration.
 - Migrations are append-only: the live instance has real data, so never edit or squash existing files in `apps/server/drizzle`.
 - `db/migrations.test.ts` fails if `schema.ts` and the migrations disagree.
 
@@ -120,8 +120,9 @@ Before you call a change done: `npm run check` and `npm test` pass, and UI chang
 
 - Commit `.env`, `data/`, `dist/`, tokens or screenshots containing secrets.
 - Hand-edit `routeTree.gen.ts` or existing migrations.
-- Import from `apps/server` in `apps/web`. The web imports only `@chessdc/shared`, `@chessdc/rules` and the `AppRouter` type.
-- Import runtime values from `@chessdc/shared` in the app shell. Use `import type`, because runtime imports pull zod into the first load (see the bundle rules in `src/ui/README.md`).
+- Rename persisted ids without a migration. The `chessdc.*` localStorage keys and the `chessdc.db` file keep the old name on purpose: renaming them would sign everyone out and lose their settings.
+- Import from `apps/server` in `apps/web`. The web imports only `@rok/shared`, `@rok/rules` and the `AppRouter` type.
+- Import runtime values from `@rok/shared` in the app shell. Use `import type`, because runtime imports pull zod into the first load (see the bundle rules in `src/ui/README.md`).
 - Add dependencies casually. Prefer what's already installed. If you need a new one, it must be MIT/BSD/Apache for the web, and the reason goes in the PR.
 
 ## Git

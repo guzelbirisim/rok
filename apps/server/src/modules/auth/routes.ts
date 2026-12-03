@@ -5,7 +5,7 @@ import type { Services } from '../../services';
 import { readCookie, setAuthCookie } from './cookies';
 import { finishWebLogin, registerHandoffRoute } from './handoff';
 
-const NONCE_COOKIE = 'chessdc_oauth';
+const NONCE_COOKIE = 'rok_oauth';
 
 /** In-app paths only: "/x", never "//host" or "/\host" (browsers treat both as other origins). */
 const localPath = z

@@ -1,4 +1,4 @@
-import type { TimeControl } from '@chessdc/shared';
+import type { TimeControl } from '@rok/shared';
 import { FlameIcon, InfinityIcon, TimerIcon, ZapIcon } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import { cn } from '@/lib/utils';

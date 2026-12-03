@@ -1,4 +1,4 @@
-import type { RoomRef } from '@chessdc/shared';
+import type { RoomRef } from '@rok/shared';
 
 /** The room a session belongs to, from its room id (the inverse of shared `roomIdOf`). */
 export function roomRefOfId(roomId: string | null): RoomRef | null {

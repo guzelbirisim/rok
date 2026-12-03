@@ -1,4 +1,4 @@
-import type { GameOrigin, GameResult, GameSource, PlayerInfo, Termination, TimeControl } from '@chessdc/shared';
+import type { GameOrigin, GameResult, GameSource, PlayerInfo, Termination, TimeControl } from '@rok/shared';
 import { sql } from 'drizzle-orm';
 import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 

@@ -1,6 +1,6 @@
-import type { MoveInput, Side } from '@chessdc/rules';
-import { moveToUci } from '@chessdc/rules';
-import type { BughouseBoardId, BughouseBoardView, BughouseHint, BughouseView, DropRole } from '@chessdc/shared';
+import type { MoveInput, Side } from '@rok/rules';
+import { moveToUci } from '@rok/rules';
+import type { BughouseBoardId, BughouseBoardView, BughouseHint, BughouseView, DropRole } from '@rok/shared';
 import { Chess } from 'chess.js';
 import { ArrowLeftRightIcon, FlagIcon, HourglassIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';

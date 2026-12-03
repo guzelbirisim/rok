@@ -1,5 +1,5 @@
-import type { Side } from '@chessdc/rules';
-import type { DropRole, Pocket as PocketCounts } from '@chessdc/shared';
+import type { Side } from '@rok/rules';
+import type { DropRole, Pocket as PocketCounts } from '@rok/shared';
 import { type CSSProperties, type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from 'react';
 import { defaultPieces } from 'react-chessboard';
 import { createPortal } from 'react-dom';

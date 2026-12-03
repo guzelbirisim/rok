@@ -53,7 +53,7 @@ export function NavRail() {
     >
       <Link
         to="/"
-        aria-label="chessdc home"
+        aria-label="Rok home"
         title="Home"
         className="mb-3 shrink-0 rounded-2xl outline-none focus-visible:ring-4 focus-visible:ring-ring/60 [@media(max-height:600px)]:mb-1"
       >

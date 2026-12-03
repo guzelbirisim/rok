@@ -1,5 +1,5 @@
-import { otherSide, positionOutcome, replayMoves, type Side, START_FEN, toPgn } from '@chessdc/rules';
-import type { GameResult, Termination } from '@chessdc/shared';
+import { otherSide, positionOutcome, replayMoves, type Side, START_FEN, toPgn } from '@rok/rules';
+import type { GameResult, Termination } from '@rok/shared';
 // Relative, not '@/': the pure helpers here are unit-tested without the app's path alias.
 import { localStore } from '../../lib/storage';
 
@@ -150,7 +150,7 @@ export function gamePgn(game: ComputerGame, myName: string, computerName: string
     moves: game.moves,
     headers: {
       Event: 'Casual game vs computer',
-      Site: 'chessdc',
+      Site: 'Rok',
       Date: `${date.getUTCFullYear()}.${pad(date.getUTCMonth() + 1)}.${pad(date.getUTCDate())}`,
       White: game.color === 'white' ? myName : computerName,
       Black: game.color === 'black' ? myName : computerName,

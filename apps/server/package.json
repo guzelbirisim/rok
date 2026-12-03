@@ -1,5 +1,5 @@
 {
-  "name": "@chessdc/server",
+  "name": "@rok/server",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,8 +9,8 @@
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
-    "@chessdc/rules": "*",
-    "@chessdc/shared": "*",
+    "@rok/rules": "*",
+    "@rok/shared": "*",
     "@fastify/static": "^11.0.0",
     "@fastify/websocket": "^11.3.8",
     "@resvg/resvg-js": "^2.6.2",

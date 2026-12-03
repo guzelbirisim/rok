@@ -6,7 +6,7 @@ import {
   type RoomRef,
   type TimeControl,
   type TournamentFormat,
-} from '@chessdc/shared';
+} from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { CheckIcon, SparklesIcon } from 'lucide-react';

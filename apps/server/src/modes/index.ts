@@ -1,4 +1,4 @@
-import type { ModeId } from '@chessdc/shared';
+import type { ModeId } from '@rok/shared';
 import type { AnyMode } from '../sessions/types';
 import { bughouseMode } from './bughouse/mode';
 import { fourPlayerMode } from './fourplayer/mode';

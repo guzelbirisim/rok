@@ -148,7 +148,7 @@ describe('linking', () => {
 
   it('links only once the code shows up in the Location field', async () => {
     const { code, username } = await alice.api.chesscom.linkStart({ username: 'ALICE' });
-    expect(code).toMatch(/^chessdc-[A-Z2-9]{4}$/);
+    expect(code).toMatch(/^rok-[A-Z2-9]{4}$/);
     expect(username).toBe('Alice');
 
     await expect(alice.api.chesscom.linkVerify()).rejects.toMatchObject({ code: 'CONFLICT', message: expect.stringContaining(code) });

@@ -40,4 +40,4 @@ MIT License text: https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE
 
 ## Sounds (`sounds/*.wav`)
 
-Synthesized for chessdc by `apps/web/scripts/synth-sounds.mjs` (pure math, no samples). Released under CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Synthesized for Rok by `apps/web/scripts/synth-sounds.mjs` (pure math, no samples). Released under CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/

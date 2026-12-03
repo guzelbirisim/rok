@@ -8,5 +8,5 @@
 - [ ] New behavior has tests (bug fixes: a test that fails without the fix)
 - [ ] UI checked at 390x780, 1030x583 and picture-in-picture 400x225
 - [ ] Multiplayer changes played with two or more dev users
-- [ ] New schema changes have a migration (`npm run db:generate -w @chessdc/server`)
+- [ ] New schema changes have a migration (`npm run db:generate -w @rok/server`)
 - [ ] New concepts explained for beginners (InfoHint, Term or howTo)

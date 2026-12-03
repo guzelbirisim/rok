@@ -1,5 +1,5 @@
-import type { Side } from '@chessdc/rules';
-import { type GameRecord, type PlayerInfo, resultText, timeControlText } from '@chessdc/shared';
+import type { Side } from '@rok/rules';
+import { type GameRecord, type PlayerInfo, resultText, timeControlText } from '@rok/shared';
 import { useQuery } from '@tanstack/react-query';
 import {
   ChevronFirst,

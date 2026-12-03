@@ -1,4 +1,4 @@
-import type { HandBrainCommand, HandBrainConfig, HandBrainPiece, HandBrainView, SessionView } from '@chessdc/shared';
+import type { HandBrainCommand, HandBrainConfig, HandBrainPiece, HandBrainView, SessionView } from '@rok/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createLiveTestContext, type LiveTestContext, type Player, ROOM } from '../../sessions/testing';
 import { type Actor, CommandRejected, type ModeContext } from '../../sessions/types';

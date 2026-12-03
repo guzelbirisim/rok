@@ -1,4 +1,4 @@
-import { type RoomRef, type RoomSnapshot, roomIdOf } from '@chessdc/shared';
+import { type RoomRef, type RoomSnapshot, roomIdOf } from '@rok/shared';
 import { skipToken } from '@tanstack/react-query';
 import { useSubscription } from '@trpc/tanstack-react-query';
 import { createContext, type ReactNode, useContext, useMemo } from 'react';

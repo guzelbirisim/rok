@@ -1,4 +1,4 @@
-import type { PublicUser } from '@chessdc/shared';
+import type { PublicUser } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
 import { resolveStartupSession, type StartupDeps } from './startupSession';
 

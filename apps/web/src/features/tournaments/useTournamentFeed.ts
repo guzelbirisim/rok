@@ -1,4 +1,4 @@
-import type { TournamentView } from '@chessdc/shared';
+import type { TournamentView } from '@rok/shared';
 import { useSubscription } from '@trpc/tanstack-react-query';
 import { useCallback, useState } from 'react';
 import { useTRPC } from '@/lib/trpc';

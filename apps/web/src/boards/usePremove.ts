@@ -1,4 +1,4 @@
-import type { MoveInput, Side } from '@chessdc/rules';
+import type { MoveInput, Side } from '@rok/rules';
 import { useEffect, useRef, useState } from 'react';
 import { useSettings } from '@/stores/settings';
 import { decidePremove, type Premove } from './premove';

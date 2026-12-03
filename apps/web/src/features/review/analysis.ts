@@ -1,4 +1,4 @@
-import { type EngineScore, otherSide, type Side, uciToMove } from '@chessdc/rules';
+import { type EngineScore, otherSide, type Side, uciToMove } from '@rok/rules';
 import { Chess, type PieceSymbol } from 'chess.js';
 
 /**

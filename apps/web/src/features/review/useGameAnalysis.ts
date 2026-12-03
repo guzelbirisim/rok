@@ -1,4 +1,4 @@
-import { otherSide, type Side, sideOf, uciToMove } from '@chessdc/rules';
+import { otherSide, type Side, sideOf, uciToMove } from '@rok/rules';
 import { Chess } from 'chess.js';
 import { useEffect, useState } from 'react';
 import { isAbortError } from '@/lib/engine/engine';

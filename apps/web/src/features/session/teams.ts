@@ -1,4 +1,4 @@
-import type { SeatView } from '@chessdc/shared';
+import type { SeatView } from '@rok/shared';
 
 /** Seats grouped by team, teams in the order they first appear. */
 export function seatTeams(seats: readonly SeatView[]): { team: string; seats: SeatView[] }[] {

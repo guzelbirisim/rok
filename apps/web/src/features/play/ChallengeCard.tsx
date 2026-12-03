@@ -1,4 +1,4 @@
-import type { ChallengeView } from '@chessdc/shared';
+import type { ChallengeView } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { CheckIcon, SwordsIcon, UsersIcon, XIcon } from 'lucide-react';
 import { motion } from 'motion/react';

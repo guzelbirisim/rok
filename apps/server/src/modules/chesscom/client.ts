@@ -1,4 +1,4 @@
-import type { ChesscomMonth } from '@chessdc/shared';
+import type { ChesscomMonth } from '@rok/shared';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 
@@ -107,7 +107,7 @@ export class ChesscomClient {
   constructor(opts: ChesscomClientOptions) {
     this.fetchFn = opts.fetch ?? ((url, init) => fetch(url, init));
     this.now = opts.now ?? (() => Date.now());
-    this.userAgent = `chessdc/0.2 (contact: ${opts.contact})`;
+    this.userAgent = `rok/0.2 (contact: ${opts.contact})`;
     this.maxPending = opts.maxPending ?? MAX_PENDING_REQUESTS;
     this.timeoutMs = opts.timeoutMs ?? REQUEST_TIMEOUT_MS;
   }

@@ -1,4 +1,4 @@
-import type { Color } from '@chessdc/shared';
+import type { Color } from '@rok/shared';
 
 const PIECES = [
   { letter: 'q', name: 'queen', value: 9 },

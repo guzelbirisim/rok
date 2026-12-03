@@ -1,4 +1,4 @@
-import { DEFAULT_BUGHOUSE_TIME_CONTROL } from '@chessdc/shared';
+import { DEFAULT_BUGHOUSE_TIME_CONTROL } from '@rok/shared';
 import { describeTimeControl } from '../shared/timeControl';
 import type { ModeInfo } from '../types';
 

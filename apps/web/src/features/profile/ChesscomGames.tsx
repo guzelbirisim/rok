@@ -1,4 +1,4 @@
-import type { ChesscomGameSummary, ChesscomMonth } from '@chessdc/shared';
+import type { ChesscomGameSummary, ChesscomMonth } from '@rok/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { ChevronDown, Download, Eye, Microscope } from 'lucide-react';

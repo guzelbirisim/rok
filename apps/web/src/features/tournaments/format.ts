@@ -1,4 +1,4 @@
-import type { PairingResult, PairingView, TournamentFormat, TournamentStatus } from '@chessdc/shared';
+import type { PairingResult, PairingView, TournamentFormat, TournamentStatus } from '@rok/shared';
 import type { IllustrationName } from '@/assets/illustrations';
 import { parseRoomCode } from '../play/search';
 

@@ -1,5 +1,5 @@
 import { Worker } from 'node:worker_threads';
-import { createSearchCollector, type SearchRequest, type SearchResult, searchCommands } from '@chessdc/rules';
+import { createSearchCollector, type SearchRequest, type SearchResult, searchCommands } from '@rok/rules';
 import { type ChessEngine, type ChooseMoveOptions, chooseMoveWith, EngineBusyError, type SearchOptions } from './engine';
 
 const STOCKFISH_WORKER = new URL('./worker.ts', import.meta.url);

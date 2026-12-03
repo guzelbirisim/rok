@@ -1,4 +1,4 @@
-import { aiLevel, moveToUci, type Outcome, otherSide, positionOutcome, replayMoves, uciToMove } from '@chessdc/rules';
+import { aiLevel, moveToUci, type Outcome, otherSide, positionOutcome, replayMoves, uciToMove } from '@rok/rules';
 import {
   DAILY_MAX_MOVES,
   DAILY_RESIGN_EVAL,
@@ -15,7 +15,7 @@ import {
   type PlayerInfo,
   type PublicUser,
   type Termination,
-} from '@chessdc/shared';
+} from '@rok/shared';
 import { TRPCError } from '@trpc/server';
 import type { Chess } from 'chess.js';
 import { and, asc, count, desc, eq, gt, inArray, lt, ne, or, type SQL, sql } from 'drizzle-orm';
@@ -234,7 +234,7 @@ export class DailyService {
     let inScope: SQL | undefined;
     if (scope === 'guild') {
       const guildId = this.rooms.roomsOfUser(viewer.id).find((r) => r.guildId)?.guildId;
-      if (!guildId) throw new TRPCError({ code: 'PRECONDITION_FAILED', message: 'Open chessdc in a Discord server to see its board' });
+      if (!guildId) throw new TRPCError({ code: 'PRECONDITION_FAILED', message: 'Open Rok in a Discord server to see its board' });
       const members = this.db
         .select({ userId: dailyGuildMembers.userId })
         .from(dailyGuildMembers)

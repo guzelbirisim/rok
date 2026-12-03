@@ -1,4 +1,4 @@
-import { FOUR_ARMIES } from '@chessdc/shared';
+import { FOUR_ARMIES } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
 import { displayCell, parseUci, SQUARE_NAMES, sidesFor } from './fourPlayerGeometry';
 

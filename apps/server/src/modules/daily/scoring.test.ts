@@ -37,10 +37,10 @@ describe('streakOf', () => {
 describe('shareText', () => {
   it('formats wins with time and streak, and fails by how they ended', () => {
     const base = { number: 4, playerMoves: 23, timeMs: 252_000 };
-    expect(shareText({ ...base, status: 'won', ending: 'checkmate' }, 3)).toBe('chessdc daily #4 ♟ Won in 23 moves · 4:12 🔥3');
-    expect(shareText({ ...base, status: 'won', ending: 'computer-resigned' }, 0)).toBe('chessdc daily #4 ♟ Won in 23 moves · 4:12');
-    expect(shareText({ ...base, playerMoves: 31, status: 'failed', ending: 'checkmated' }, 3)).toBe('chessdc daily #4 ❌ Lost in 31 moves');
-    expect(shareText({ ...base, status: 'failed', ending: 'move-limit' }, 0)).toBe('chessdc daily #4 ❌ Out of moves (60)');
+    expect(shareText({ ...base, status: 'won', ending: 'checkmate' }, 3)).toBe('Rok daily #4 ♟ Won in 23 moves · 4:12 🔥3');
+    expect(shareText({ ...base, status: 'won', ending: 'computer-resigned' }, 0)).toBe('Rok daily #4 ♟ Won in 23 moves · 4:12');
+    expect(shareText({ ...base, playerMoves: 31, status: 'failed', ending: 'checkmated' }, 3)).toBe('Rok daily #4 ❌ Lost in 31 moves');
+    expect(shareText({ ...base, status: 'failed', ending: 'move-limit' }, 0)).toBe('Rok daily #4 ❌ Out of moves (60)');
   });
 
   it('formats durations', () => {

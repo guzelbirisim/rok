@@ -1,4 +1,4 @@
-import type { ChesscomGameSummary, ChesscomMonth, ChesscomTimeClass } from '@chessdc/shared';
+import type { ChesscomGameSummary, ChesscomMonth, ChesscomTimeClass } from '@rok/shared';
 import { CalendarDays, type LucideIcon, Rocket, Timer, Zap } from 'lucide-react';
 import type { Outcome } from '@/features/games/gameView';
 import type { Tint } from '@/ui/kit/tints';

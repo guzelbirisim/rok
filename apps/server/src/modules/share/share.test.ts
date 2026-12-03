@@ -1,5 +1,5 @@
-import { START_FEN } from '@chessdc/rules';
-import { type GameRecord, roomIdOf } from '@chessdc/shared';
+import { START_FEN } from '@rok/rules';
+import { type GameRecord, roomIdOf } from '@rok/shared';
 import type { FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../../app';
@@ -78,7 +78,7 @@ describe('link preview html', () => {
       createdAt: 1,
       endedAt: 1,
     };
-    const html = injectOgMeta('<html><head><title>chessdc</title></head><body></body></html>', gameOgMeta(game, 'https://chess.example'));
+    const html = injectOgMeta('<html><head><title>Rok</title></head><body></body></html>', gameOgMeta(game, 'https://chess.example'));
     expect(html).not.toContain('<script>');
     expect(html).toContain('<title>&lt;script&gt;alert(1)&lt;/script&gt; vs &quot;$&amp;&#39; onload=x</title>');
     expect(html).toContain('<meta property="og:description" content="&quot;$&amp;&#39; onload=x won by resignation in 2 moves.">');

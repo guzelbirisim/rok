@@ -1,4 +1,4 @@
-import type { ModeCommands, ModeConfigs, ModeId, ModeViews, SessionViewOf } from '@chessdc/shared';
+import type { ModeCommands, ModeConfigs, ModeId, ModeViews, SessionViewOf } from '@rok/shared';
 import type { ComponentType, ReactNode } from 'react';
 import type { IllustrationName } from '@/assets/illustrations';
 import type { MoveListProps } from '@/boards/MoveList';

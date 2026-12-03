@@ -1,4 +1,4 @@
-import type { PublicUser } from '@chessdc/shared';
+import type { PublicUser } from '@rok/shared';
 import { eq, inArray } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import { type DiscordUser, discordAvatarUrl } from '../../platform/discord';

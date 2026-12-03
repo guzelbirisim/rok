@@ -1,4 +1,4 @@
-import { ARENA_POINTS, type ArenaSheetEntry, type Color } from '@chessdc/shared';
+import { ARENA_POINTS, type ArenaSheetEntry, type Color } from '@rok/shared';
 import { type Game, opponentOf, resultFor } from './scoring';
 
 /**

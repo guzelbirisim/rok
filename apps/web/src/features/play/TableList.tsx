@@ -1,4 +1,4 @@
-import type { SessionSummary } from '@chessdc/shared';
+import type { SessionSummary } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { ArrowRightIcon, CrownIcon, UserPlusIcon } from 'lucide-react';

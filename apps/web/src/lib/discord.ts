@@ -1,6 +1,6 @@
-import type { ActivityAuthResult, RoomRef } from '@chessdc/shared';
 import type * as DiscordSdkModule from '@discord/embedded-app-sdk';
 import type { DiscordSDK } from '@discord/embedded-app-sdk';
+import type { ActivityAuthResult, RoomRef } from '@rok/shared';
 import { trpcClient } from './trpc';
 
 type DiscordModule = typeof DiscordSdkModule;
@@ -51,7 +51,7 @@ export async function loadDiscordModule(): Promise<DiscordModule> {
   return (await load()).module;
 }
 
-/** Runs the Activity OAuth handshake and returns a chessdc session. */
+/** Runs the Activity OAuth handshake and returns a Rok session. */
 export async function signInWithDiscordActivity(): Promise<ActivityAuthResult> {
   const sdk = await loadDiscordSdk();
   await sdk.ready();

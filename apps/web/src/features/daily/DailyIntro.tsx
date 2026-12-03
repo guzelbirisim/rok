@@ -1,4 +1,4 @@
-import type { DailyToday } from '@chessdc/shared';
+import type { DailyToday } from '@rok/shared';
 import { CalendarCheck, Crown, Flag, Footprints, LogIn, Play, Scale, Star } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Board8 } from '@/boards/Board8';

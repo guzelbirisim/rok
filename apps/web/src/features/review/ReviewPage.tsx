@@ -1,5 +1,5 @@
-import { otherSide, replayMoves, type Side, uciToMove } from '@chessdc/rules';
-import { type GameRecord, type PlayerInfo, resultText } from '@chessdc/shared';
+import { otherSide, replayMoves, type Side, uciToMove } from '@rok/rules';
+import { type GameRecord, type PlayerInfo, resultText } from '@rok/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Chess } from 'chess.js';

@@ -31,7 +31,7 @@ Inside Discord only same-origin requests work. If something loads on the website
 1. Branch from `main`: `feat/short-name`, `fix/short-name`.
 2. Keep changes focused. Add tests: behavior gets tests, and bug fixes get a test that fails without the fix.
 3. Run `npm run check` and `npm test`. For UI changes, check the sizes listed in AGENTS.md and attach phone and desktop screenshots.
-4. If you changed `schema.ts`, run `npm run db:generate -w @chessdc/server` and commit the migration. Never edit existing migrations.
+4. If you changed `schema.ts`, run `npm run db:generate -w @rok/server` and commit the migration. Never edit existing migrations.
 5. Use Conventional Commits (`feat: …`, `fix: …`). Fill in the PR template and wait for CI.
 
 ## Releasing to the live test instance (maintainers)

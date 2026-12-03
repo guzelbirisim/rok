@@ -1,4 +1,4 @@
-import type { ClockView, TimeControl } from '@chessdc/shared';
+import type { ClockView, TimeControl } from '@rok/shared';
 
 /**
  * Game clocks keyed by clock id. `remaining` is exact as of the last settle; `running` holds the

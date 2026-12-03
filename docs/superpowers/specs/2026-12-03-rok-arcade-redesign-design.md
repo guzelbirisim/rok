@@ -8,7 +8,7 @@
 
 The web app gets a new look ("Arcade") and a new structure built around the daily challenge, which becomes a **daily quest**: one position for the whole server, beat the bot within 60 moves, earn 1 to 3 stars, keep a streak. Everything else (friend modes, bots, tournaments, history, review) is restyled to match, and the game review is rebuilt so it explains mistakes and lets players retry them.
 
-The app is called **Rok** in everything players see. Code, package names (`@chessdc/*`), the repo and the database keep their current names; renaming them is a separate task.
+The app is called **Rok** in everything players see. Update (2026-12-04): the repo (`guzelbirisim/rok`), the package names (`@rok/*`) and player-facing copy were renamed to Rok before part 1; persisted ids (localStorage keys and the database file) keep their `chessdc` prefix so existing sessions and data survive.
 
 ## Goals
 
@@ -20,7 +20,7 @@ The app is called **Rok** in everything players see. Code, package names (`@ches
 ## Non-goals
 
 - The Learn and Advanced training areas (canvas page "Later: learning"). They need lessons, a puzzle library and master games, and get their own specs later.
-- Renaming code, packages or the repo to Rok.
+- Renaming persisted ids (localStorage keys, the database file).
 - New game modes or rule changes.
 
 ## The build, in four parts
@@ -78,7 +78,7 @@ A chunky lime rook with cyan eyes and an ink outline, matching the bot faces. It
 - Phones keep a **bottom tab bar** with the same items. Game screens (live sessions, the quest while playing, review) hide it, as the canvas shows.
 - Menu items at launch: **Quest** (`/daily`), **Play** (`/play`), **You** (`/profile`). The **Learn** item is added with the Learn project. Games history, the leaderboard and settings are reached from You.
 - `/` redirects to `/daily`. `HomeHub` is retired; its mode tiles already exist in the Play lobby.
-- The streak chip reads `daily.today` through a small lazily loaded component, so the shell's first load does not grow (no runtime import of `@chessdc/shared` in the shell, per the bundle rules).
+- The streak chip reads `daily.today` through a small lazily loaded component, so the shell's first load does not grow (no runtime import of `@rok/shared` in the shell, per the bundle rules).
 - PiP keeps hiding all chrome.
 
 ### Board
@@ -122,7 +122,7 @@ Button press motion already exists in `press-3d`. Piece moves keep react-chessbo
 
 ### Copy
 
-Player-facing "chessdc" becomes "Rok": page titles, the splash screen, the sign-in card, share text (`shareText` in `modules/daily/scoring.ts`), OG titles, and the Discord app display name (changed in the Developer Portal, not in code). The mode names in AGENTS.md stay the same, except that "Daily challenge" becomes "Daily quest". Update AGENTS.md's naming list and the glossary in the same change so the "same names everywhere" rule still holds.
+Player-facing "chessdc" becomes "Rok": page titles, the splash screen, the sign-in card, share text (`shareText` in `modules/daily/scoring.ts`), OG titles, and the Discord app display name (changed in the Developer Portal, not in code). Done in the rename before part 1, except the Discord display name. The mode names in AGENTS.md stay the same, except that "Daily challenge" becomes "Daily quest". Update AGENTS.md's naming list and the glossary in the same change so the "same names everywhere" rule still holds.
 
 ### Testing and checks
 

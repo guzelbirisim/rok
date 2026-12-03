@@ -1,4 +1,4 @@
-import type { DailyAttemptView } from '@chessdc/shared';
+import type { DailyAttemptView } from '@rok/shared';
 import { Link } from '@tanstack/react-router';
 import { Footprints, PlayCircle, Sparkles, Timer } from 'lucide-react';
 import { motion } from 'motion/react';

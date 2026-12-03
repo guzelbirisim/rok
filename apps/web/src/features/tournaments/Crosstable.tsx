@@ -1,4 +1,4 @@
-import type { TournamentView } from '@chessdc/shared';
+import type { TournamentView } from '@rok/shared';
 import { Link } from '@tanstack/react-router';
 import { cn } from '@/lib/utils';
 import { useUser } from '@/stores/session';

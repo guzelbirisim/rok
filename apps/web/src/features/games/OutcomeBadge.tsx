@@ -1,4 +1,4 @@
-import type { GameResult } from '@chessdc/shared';
+import type { GameResult } from '@rok/shared';
 import { Handshake, Minus, Trophy, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Tip } from '@/ui/tooltip';

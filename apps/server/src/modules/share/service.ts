@@ -7,7 +7,7 @@ import {
   resultText,
   roomIdOf,
   type SharePostGameInput,
-} from '@chessdc/shared';
+} from '@rok/shared';
 import { TRPCError } from '@trpc/server';
 import { type DiscordApi, DiscordApiError } from '../../platform/discord';
 import type { RoomService } from '../../platform/rooms';
@@ -16,8 +16,7 @@ import { boardPng } from './board-image';
 
 export const POST_COOLDOWN_MS = 10_000;
 const PNG_CACHE_SIZE = 200;
-const BOT_MISSING =
-  "The chessdc bot can't post in this server. Ask a server admin to add the bot and let it send messages in this channel.";
+const BOT_MISSING = "The Rok bot can't post in this server. Ask a server admin to add the bot and let it send messages in this channel.";
 
 export interface ShareServiceDeps {
   publicUrl: string;
@@ -72,7 +71,7 @@ export class ShareService {
     const roomId = roomIdOf(input.room);
     const room = this.rooms.roomsOfUser(me.id).find((r) => r.id === roomId);
     if (input.room.kind !== 'discord' || !room?.channelId) {
-      throw new TRPCError({ code: 'FORBIDDEN', message: 'Open chessdc in a Discord channel to post games there.' });
+      throw new TRPCError({ code: 'FORBIDDEN', message: 'Open Rok in a Discord channel to post games there.' });
     }
     if (!room.guildId)
       throw new TRPCError({ code: 'BAD_REQUEST', message: 'The bot can only post in server channels. Use Share to send this game.' });

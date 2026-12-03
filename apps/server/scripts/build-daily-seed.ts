@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { parseArgs } from 'node:util';
-import { otherSide, positionOutcome, replayMoves } from '@chessdc/rules';
+import { otherSide, positionOutcome, replayMoves } from '@rok/rules';
 import { z } from 'zod';
 import { EnginePool } from '../src/engine/pool';
 import { materialEdge } from '../src/modules/daily/material';

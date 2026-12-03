@@ -1,4 +1,4 @@
-import type { DailyEnding } from '@chessdc/shared';
+import type { DailyEnding } from '@rok/shared';
 
 export interface Difficulty {
   /** 1 (Monday) to 7 (Sunday). */

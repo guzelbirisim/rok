@@ -1,4 +1,4 @@
-import type { ChallengeView, LobbySection, ModeId, PublicUser, RoomRef } from '@chessdc/shared';
+import type { ChallengeView, LobbySection, ModeId, PublicUser, RoomRef } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { CheckIcon, CopyIcon, DoorOpenIcon, LinkIcon, SwordsIcon, UserPlusIcon } from 'lucide-react';

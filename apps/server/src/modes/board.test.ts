@@ -1,4 +1,4 @@
-import type { SessionResult } from '@chessdc/shared';
+import type { SessionResult } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
 import type { ModeContext, RecordContext } from '../sessions/types';
 import { createBoards, drawAfter } from './board';

@@ -1,5 +1,5 @@
-import type { Side } from '@chessdc/rules';
-import type { BughouseHint, DropRole } from '@chessdc/shared';
+import type { Side } from '@rok/rules';
+import type { BughouseHint, DropRole } from '@rok/shared';
 import { HeartIcon, HourglassIcon, ZapIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { PIECE_NAMES, PieceArt } from '@/boards/Pocket';

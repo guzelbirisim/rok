@@ -1,4 +1,4 @@
-import { type ModeCommand, type ModeSetup, roomRefSchema, type SessionView } from '@chessdc/shared';
+import { type ModeCommand, type ModeSetup, roomRefSchema, type SessionView } from '@rok/shared';
 import { z } from 'zod';
 import { authedProcedure, publicProcedure, router } from '../trpc/init';
 import { memberRoom, sessionTopic } from './service';

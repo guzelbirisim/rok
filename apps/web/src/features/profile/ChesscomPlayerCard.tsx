@@ -1,4 +1,4 @@
-import type { ChesscomPlayer, ChesscomRating } from '@chessdc/shared';
+import type { ChesscomPlayer, ChesscomRating } from '@rok/shared';
 import { useQuery } from '@tanstack/react-query';
 import { TRPCClientError } from '@trpc/client';
 import { ExternalLink as ExternalIcon } from 'lucide-react';

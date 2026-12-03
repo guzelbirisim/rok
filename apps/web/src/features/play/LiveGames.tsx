@@ -1,4 +1,4 @@
-import type { SessionSummary } from '@chessdc/shared';
+import type { SessionSummary } from '@rok/shared';
 import { Link } from '@tanstack/react-router';
 import { EyeIcon, PlayIcon } from 'lucide-react';
 import { motion } from 'motion/react';

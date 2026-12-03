@@ -1,4 +1,4 @@
-# chessdc
+# Rok
 
 Playful chess for a group of friends. It runs as a **Discord Activity**, so you can play right inside a voice channel, and as a regular **website**, from the same code.
 

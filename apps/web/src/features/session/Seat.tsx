@@ -1,4 +1,4 @@
-import type { SessionView } from '@chessdc/shared';
+import type { SessionView } from '@rok/shared';
 import { UserPlusIcon } from 'lucide-react';
 import { createContext, useContext } from 'react';
 import { cn } from '@/lib/utils';

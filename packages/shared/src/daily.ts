@@ -44,7 +44,7 @@ export interface DailyAttemptView {
   endedAt: number | null;
   /** Stored game (replay and review) once finished. */
   gameId: string | null;
-  /** e.g. "chessdc daily #4 ♟ Won in 23 moves · 4:12 🔥3"; null while playing. */
+  /** e.g. "Rok daily #4 ♟ Won in 23 moves · 4:12 🔥3"; null while playing. */
   shareText: string | null;
 }
 

@@ -1,4 +1,4 @@
-import { replayMoves, START_FEN } from '@chessdc/rules';
+import { replayMoves, START_FEN } from '@rok/rules';
 import { describe, expect, it } from 'vitest';
 import { epd, findOpening, type OpeningBook } from './openings';
 import book from './openings.json';
