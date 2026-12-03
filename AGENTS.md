@@ -1,0 +1,131 @@
+# AGENTS.md
+
+Working notes for anyone changing this repo, people and AI coding agents alike (Claude Code, Codex, Gemini, Copilot, Cursor). `CLAUDE.md` and `GEMINI.md` point here; keep this file the single source.
+
+chessdc is playful chess for a group of friends: one web app that runs as a **Discord Activity** (inside Discord's iframe) and as a **website**. Modes: standard chess, 4 Player Chess, Bughouse, Hand and brain, Vote chess, Arena and Round robin tournaments, a Daily challenge against Stockfish, play the computer with game review, replays and sharing, chess.com import.
+
+## Read first
+
+1. `ARCHITECTURE.md`: stack, folder layout, server and web conventions, live sessions.
+2. `apps/web/src/ui/README.md`: design system, beginner helpers (InfoHint, Term, HowToPlayButton, TipBanner), bundle rules.
+3. `apps/web/src/features/modes/README.md` and `apps/server/src/sessions/types.ts`: how a game mode plugs in.
+4. The module you touch: its `router.ts`, `service.ts`, `schema.ts` and tests.
+
+## Commands
+
+| Command | Use |
+|---|---|
+| `npm ci` | install (add `--ignore-scripts` on machines without build tools; native modules ship prebuilt binaries) |
+| `npm run dev` | API + Vite with reload (ports from `.env`: `PORT`, `WEB_PORT`) |
+| `npm run check` | typecheck every workspace + Biome lint/format check |
+| `npm test` | all Vitest tests |
+| `npx vitest run <path>` | tests for what you changed |
+| `npx biome check --write <paths>` | format and fix your files |
+| `npm run build` | production build of the website |
+| `npm run db:generate -w @chessdc/server` | new SQL migration after a `schema.ts` change |
+
+Before you call a change done: `npm run check` and `npm test` pass, and UI changes are checked in a browser (see Verifying UI).
+
+## Ground rules
+
+**TypeScript**
+- TypeScript 7 with `erasableSyntaxOnly`: no enums, parameter properties, namespaces or decorators. No `any`.
+- Validate every boundary with zod: tRPC inputs, env and external APIs.
+
+**Where code goes**
+- Shared contracts (zod schemas, view types, constants) live in `packages/shared`.
+- Pure rules live in `packages/rules`, with no I/O.
+- The server owns all game state. The web renders the views it receives and never decides outcomes.
+
+**Server**
+- One folder per product area: `modules/<name>/{router,service,schema}.ts`.
+- Modules talk to each other through exported services or the typed event bus, never another module's internals.
+- Throw `TRPCError` with a precise code and a friendly message.
+- Realtime goes through tRPC subscriptions that send full snapshots, never diffs.
+
+**Web**
+- Use the tRPC hooks from `src/lib/trpc.ts`, never hand-written fetch.
+- Zustand is for client-only state. Server data stays in TanStack Query.
+- Build UI from `src/ui` and `src/ui/kit` before writing new components. Never add a second way of doing something the kit already does.
+
+**Discord Activity limits**
+- Same-origin requests only: no CDNs, external fonts or images, and no direct calls to third-party APIs from the browser. Proxy them through the server, as the avatar and chess.com routes do.
+- WebSockets work. No WebRTC, and no SharedArrayBuffer, so Stockfish runs single-threaded.
+- Open external links with the SDK helpers (`@/lib/external`, `ExternalLink`).
+
+**Licenses**
+- Nothing GPL goes in the web bundle, except the Stockfish worker, which is loaded as a separate file and credited.
+- `chessops` (GPL) is allowed only in `apps/server/src/modes/bughouse/`.
+
+**Layouts**: every screen must work at 360px wide, in Discord's focused view (about 1030x583, wide but short) and in picture-in-picture (about 400x225, `useLayoutMode()`). Boards must fit without scrolling.
+
+**Beginners**: many players are new to chess. When you add a concept, explain it in place:
+- `InfoHint` for "?" explanations, `Term` for chess words (add them to `src/ui/kit/glossary.ts`), and a visible caption when something is unclear.
+- Every mode has a `howTo` in its `ModeInfo`.
+- Hover-only tooltips don't count, because phones can't hover.
+
+**Copy**: short, friendly, plain English, no em dashes. Use the same names everywhere: Bughouse, 4 Player Chess, Hand and brain, Vote chess, Arena, Round robin, Daily challenge.
+
+**Comments**: explain why something non-obvious is done, not what the code does. No TODOs; finish the job or open an issue.
+
+## Recipes
+
+### Add a game mode
+1. **Shared types**: `packages/shared/src/modes/<mode>.ts` holds the config, command and view types, augmenting `ModeConfigs`, `ModeCommands` and `ModeViews`. Export it from `packages/shared/src/index.ts`.
+2. **Pure rules**, if chess.js can't express them: `packages/rules/src/<mode>/`, with thorough tests.
+3. **Server**: `apps/server/src/modes/<mode>/mode.ts` implements `Mode` from `sessions/types.ts`, plus one line in `modes/index.ts`.
+   - Tests drive the real session engine with fake time; see `sessions/testing.ts` and the existing modes.
+4. **Web**: `apps/web/src/features/modes/<mode>/`.
+   - `index.ts` holds the `ModeInfo` metadata, including `howTo`.
+   - `views.ts` holds the setup form, game view and compact view.
+   - Add one line to `registry.tsx`.
+5. **Home and lobby**: the lobby picks the new mode up from the registry. Add a home tile in `features/home/modes.ts` if it deserves one.
+
+### Add a server feature
+- Create `modules/<name>/` with `router.ts`, `service.ts`, `schema.ts` and tests.
+- Wire it up: create the service in `services.ts`, mount the router in `trpc/router.ts`, and re-export the tables from `db/schema.ts`.
+- Use `createTestContext()` (`src/testing.ts`) for tests through real tRPC callers: signed-in users, a fake Discord, a fake engine and an in-memory database.
+
+### Change the database
+- Edit the module's `schema.ts`. In development the server syncs the local SQLite file to the schema on start (`db/dev-sync.ts`), and tests build their database from the schema.
+- Before merging, run `npm run db:generate -w @chessdc/server` and commit the new migration.
+- Migrations are append-only: the live instance has real data, so never edit or squash existing files in `apps/server/drizzle`.
+- `db/migrations.test.ts` fails if `schema.ts` and the migrations disagree.
+
+### Add a screen
+- Put a thin route file in `apps/web/src/routes/`.
+- The screen itself lives in `src/features/<feature>/`.
+- Set `staticData.public` if it works signed out, and `staticData.compact` if it renders its own picture-in-picture view.
+- The router plugin regenerates `src/routeTree.gen.ts` while `npm run dev` runs. Commit that file and never edit it by hand.
+
+## Testing
+
+- **Pure logic** (rules, scoring, pairing, clock math, view helpers): unit tests next to the code.
+- **Server behavior**:
+  - Exercise it through tRPC callers or the session engine with fake time (`FakeTime`), `FakeEngine` and `FakeDiscordApi`.
+  - Tests must be deterministic: seed randomness and never hit the network.
+  - Test restart recovery where state persists.
+- **Web**: pull logic out of components into pure helpers and test those. Components are checked in the browser.
+- Every bug fix gets a regression test that fails without the fix.
+
+## Verifying UI
+
+1. Set `DEV_LOGIN=1` in `.env` (development only).
+2. Open `http://localhost:<WEB_PORT>/api/dev/login?id=dev-alice&name=Alice&returnTo=/play` to sign in without Discord. Ids must start with `dev-`.
+3. For a second player, use a different browser profile or an incognito window; tabs in one profile share the login.
+4. Check 360x640, 390x780, 1030x583, 1280x720 and 400x225. Multiplayer changes need two or more real players actually playing.
+5. Inside Discord, use your own Discord app and a tunnel (`npm run tunnel`); see CONTRIBUTING.md.
+
+## Don't
+
+- Commit `.env`, `data/`, `dist/`, tokens or screenshots containing secrets.
+- Hand-edit `routeTree.gen.ts` or existing migrations.
+- Import from `apps/server` in `apps/web`. The web imports only `@chessdc/shared`, `@chessdc/rules` and the `AppRouter` type.
+- Import runtime values from `@chessdc/shared` in the app shell. Use `import type`, because runtime imports pull zod into the first load (see the bundle rules in `src/ui/README.md`).
+- Add dependencies casually. Prefer what's already installed. If you need a new one, it must be MIT/BSD/Apache for the web, and the reason goes in the PR.
+
+## Git
+
+- Branch from `main` and open a pull request; CI (`.github/workflows/ci.yml`) must pass.
+- Commit messages follow Conventional Commits: `feat: …`, `fix: …`, `docs: …`, `refactor: …`, `test: …`, `chore: …`.
+- Keep pull requests focused, and describe what changed for players.

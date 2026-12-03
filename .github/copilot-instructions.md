@@ -1,0 +1,1 @@
+Follow AGENTS.md at the repository root: it holds the stack, conventions, commands, Discord Activity limits, licensing rules and the checks every change must pass. Architecture details are in ARCHITECTURE.md.

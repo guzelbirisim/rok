@@ -25,7 +25,7 @@ packages/
   shared/src/            contracts used by server and web: zod schemas, view types, constants. No runtime deps besides zod/chess.js.
   rules/src/             pure rules engines and helpers (standard helpers, four-player). No I/O. Never import chessops here.
 apps/server/
-  drizzle/               generated SQL migrations (only the integrator runs db:generate)
+  drizzle/               generated SQL migrations, append-only (npm run db:generate -w @chessdc/server)
   src/
     main.ts              process entry
     app.ts               buildApp(): Fastify, plugins, tRPC mount, raw routes
@@ -57,7 +57,7 @@ Dependency direction: `routes → features → ui/boards/lib → shared/rules`. 
 - **Realtime** uses tRPC subscriptions (async generators). Events go through the typed event bus (`platform/events.ts`); subscriptions filter by topic and yield full snapshots, never diffs, so reconnects are trivial.
 - **Identity** comes from ctx.user only. Guild/channel ids come from verified rooms (Discord activity-instance API), never from input.
 - **Raw Fastify routes** only for things tRPC can't do: OAuth redirects, binary images, OG HTML, health.
-- **Database**: add tables in your module's schema.ts and export them from `db/schema.ts`. Tests use an in-memory database created from the schema (`createTestDb()`), so you don't need migration files while developing; the integrator generates migrations.
+- **Database**: add tables in your module's schema.ts and export them from `db/schema.ts`. Tests use an in-memory database created from the schema (`createTestDb()`) and the dev server syncs its file to the schema, so you don't need migration files while developing; generate one before merging (existing migrations are never edited).
 
 ## Live sessions (all realtime games)
 
@@ -81,7 +81,7 @@ Adding a mode = one folder in `server/src/modes/`, its view types in `shared`, a
 | `npm run dev` | server + web with hot reload |
 | `npm run check` | typecheck + lint for the whole repo |
 | `npm test` | all tests |
-| `npm run db:generate -w @chessdc/server` | generate a migration from schema changes (integrator only) |
+| `npm run db:generate -w @chessdc/server` | generate a migration from schema changes (before merging) |
 | `node scripts/release.mjs <dir>` | copy, install and build the working tree into `<dir>` for a live instance |
 
 ## Database in development
