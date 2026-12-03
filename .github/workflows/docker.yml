@@ -36,9 +36,10 @@ jobs:
 
       - name: Image size
         run: |
+          # With the containerd image store .Size is the compressed content size; `docker image ls`
+          # adds disk usage, which counts the compressed blobs plus the unpacked layers.
           bytes=$(docker image inspect "$IMAGE" --format '{{.Size}}')
-          echo "Image size: $((bytes / 1024 / 1024)) MiB ($bytes bytes)" | tee -a "$GITHUB_STEP_SUMMARY"
-          # With the containerd image store this lists disk usage (unpacked) and content size (compressed).
+          echo "Compressed image size: $((bytes / 1024 / 1024)) MiB" | tee -a "$GITHUB_STEP_SUMMARY"
           { echo '```'; docker image ls "$IMAGE"; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Start container
