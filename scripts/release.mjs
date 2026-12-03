@@ -4,9 +4,12 @@
 //   node scripts/release.mjs C:\dev\chessdc-live
 //
 // Copies every file git would track (untracked included, .gitignore respected), removes files that
-// no longer exist, and leaves the target's .env and data/ alone. Then runs `npm ci` and the web build.
-// Restart the live server afterwards; it runs the database migrations on start.
+// no longer exist, and leaves the target's .env and data/ alone. Reinstalls dependencies only when
+// package-lock.json changed (stop the live server first then: Windows locks its binaries), then
+// builds the website. Restart the live server afterwards; it runs the database migrations on start.
+
 import { execFileSync, execSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -50,7 +53,16 @@ for (const file of files) {
 }
 console.log(`Copied ${files.length} files to ${dest}`);
 
-// --ignore-scripts: native modules here ship prebuilt binaries, and install scripts would need Python.
-run('npm ci --ignore-scripts --no-audit --no-fund', dest);
+// Reinstall only when the lockfile changed: `npm ci` wipes node_modules, which a running server holds.
+const lockHash = createHash('sha256')
+  .update(fs.readFileSync(path.join(dest, 'package-lock.json')))
+  .digest('hex');
+const stamp = path.join(dest, 'node_modules', '.release-lock-hash');
+if (!fs.existsSync(stamp) || fs.readFileSync(stamp, 'utf8') !== lockHash) {
+  console.log('Dependencies changed: reinstalling (the live server must be stopped).');
+  // --ignore-scripts: native modules here ship prebuilt binaries, and install scripts would need Python.
+  run('npm ci --ignore-scripts --no-audit --no-fund', dest);
+  fs.writeFileSync(stamp, lockHash);
+}
 run('npm run build', dest);
 console.log('Release ready. Restart the live server to apply it.');
