@@ -1,4 +1,4 @@
-import { type MoveInput, moveToUci, type Side, sideOf } from '@chessdc/rules';
+import { type MoveInput, moveToUci, type Side, sideOf } from '@rok/rules';
 import { Chess, type Move, type Square } from 'chess.js';
 import { type CSSProperties, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { type Arrow, Chessboard, defaultPieces, type PieceDropHandlerArgs, type SquareHandlerArgs } from 'react-chessboard';

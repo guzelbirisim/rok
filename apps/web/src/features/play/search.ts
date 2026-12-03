@@ -1,4 +1,4 @@
-import type { ModeId } from '@chessdc/shared';
+import type { ModeId } from '@rok/shared';
 
 /** /play?mode=bughouse&room=ab12cd */
 export interface PlaySearch {

@@ -1,4 +1,4 @@
-import { createSearchCollector, type EngineLine, type SearchRequest, type SearchResult, searchCommands } from '@chessdc/rules';
+import { createSearchCollector, type EngineLine, type SearchRequest, type SearchResult, searchCommands } from '@rok/rules';
 
 /**
  * Lite, single-threaded Stockfish: the threaded builds need SharedArrayBuffer (COOP/COEP),

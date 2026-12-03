@@ -1,4 +1,4 @@
-import type { ChesscomPendingLink } from '@chessdc/shared';
+import type { ChesscomPendingLink } from '@rok/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, ClipboardCopy, ExternalLink as ExternalIcon, Link2, Unlink } from 'lucide-react';
 import { type FormEvent, type ReactNode, useState } from 'react';

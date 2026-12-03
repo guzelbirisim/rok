@@ -1,5 +1,5 @@
-import { aiLevel, type MoveInput, moveToUci, replayMoves } from '@chessdc/rules';
-import { DAILY_MAX_MOVES, type DailyAttemptView, type DailyMoveResult } from '@chessdc/shared';
+import { aiLevel, type MoveInput, moveToUci, replayMoves } from '@rok/rules';
+import { DAILY_MAX_MOVES, type DailyAttemptView, type DailyMoveResult } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { TRPCClientError } from '@trpc/client';
 import { Chess } from 'chess.js';

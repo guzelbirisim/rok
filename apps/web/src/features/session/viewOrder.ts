@@ -1,4 +1,4 @@
-import type { SessionView } from '@chessdc/shared';
+import type { SessionView } from '@rok/shared';
 
 /**
  * Command replies and the subscription race, and presence changes don't bump `rev`, so full views

@@ -1,5 +1,5 @@
-import { aiLevel, type MoveInput, moveToUci, uciToMove } from '@chessdc/rules';
-import { type Color, type PublicUser, RESIGN_VOTE, type SessionViewOf, type VoteView } from '@chessdc/shared';
+import { aiLevel, type MoveInput, moveToUci, uciToMove } from '@rok/rules';
+import { type Color, type PublicUser, RESIGN_VOTE, type SessionViewOf, type VoteView } from '@rok/shared';
 import { Chess } from 'chess.js';
 import { CheckIcon, DicesIcon, FlagIcon, VoteIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';

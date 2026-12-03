@@ -117,7 +117,7 @@ describe('ChesscomClient requests', () => {
       },
     });
     await client.profile('alice');
-    expect(ua).toBe('chessdc/0.2 (contact: me@example.com)');
+    expect(ua).toBe('rok/0.2 (contact: me@example.com)');
   });
 
   it('lists archive months newest first', async () => {

@@ -14,12 +14,12 @@ test('the generated migrations match schema.ts', async () => {
     fs.readFileSync(path.join(MIGRATIONS, 'meta/_journal.json'), 'utf8'),
   );
   const last = journal.entries.at(-1);
-  if (!last) throw new Error('No migrations yet: run npm run db:generate -w @chessdc/server');
+  if (!last) throw new Error('No migrations yet: run npm run db:generate -w @rok/server');
   const snapshotFile = path.join(MIGRATIONS, 'meta', `${String(last.idx).padStart(4, '0')}_snapshot.json`);
   const snapshot = JSON.parse(fs.readFileSync(snapshotFile, 'utf8'));
 
   const pending = await generateSQLiteMigration(snapshot, await generateSQLiteDrizzleJson(schema));
-  expect(pending, 'schema.ts changed without a migration: run npm run db:generate -w @chessdc/server').toEqual([]);
+  expect(pending, 'schema.ts changed without a migration: run npm run db:generate -w @rok/server').toEqual([]);
 });
 
 test('the migrations apply cleanly to an empty database', () => {

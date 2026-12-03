@@ -1,4 +1,4 @@
-import type { ChallengeView, LobbySection } from '@chessdc/shared';
+import type { ChallengeView, LobbySection } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { useRouterState } from '@tanstack/react-router';
 import { CheckIcon, SwordsIcon, XIcon } from 'lucide-react';

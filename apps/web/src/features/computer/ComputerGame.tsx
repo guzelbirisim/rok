@@ -1,5 +1,5 @@
-import { aiLevel, levelSearch, type MoveInput, moveToUci, pickMove, replayMoves, START_FEN, sideOf, uciToMove } from '@chessdc/rules';
-import type { PublicUser } from '@chessdc/shared';
+import { aiLevel, levelSearch, type MoveInput, moveToUci, pickMove, replayMoves, START_FEN, sideOf, uciToMove } from '@rok/rules';
+import type { PublicUser } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Chess } from 'chess.js';

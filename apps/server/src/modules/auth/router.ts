@@ -1,4 +1,4 @@
-import type { ActivityAuthResult } from '@chessdc/shared';
+import type { ActivityAuthResult } from '@rok/shared';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { DiscordApiError } from '../../platform/discord';

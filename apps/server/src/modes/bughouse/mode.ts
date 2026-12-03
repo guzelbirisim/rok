@@ -14,7 +14,7 @@ import {
   bughouseCommandSchema,
   bughouseConfigSchema,
   type Color,
-} from '@chessdc/shared';
+} from '@rok/shared';
 import { type Actor, type Applied, CommandRejected, type Mode, type SeatSpec } from '../../sessions/types';
 import {
   boardFen,

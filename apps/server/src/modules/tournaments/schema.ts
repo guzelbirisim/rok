@@ -1,4 +1,4 @@
-import type { PairingResult, PublicUser, TimeControl, TournamentFormat, TournamentStatus } from '@chessdc/shared';
+import type { PairingResult, PublicUser, TimeControl, TournamentFormat, TournamentStatus } from '@rok/shared';
 import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 export const tournaments = sqliteTable(

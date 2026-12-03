@@ -1,5 +1,5 @@
-import { START_FEN } from '@chessdc/rules';
-import type { GameRecord } from '@chessdc/shared';
+import { START_FEN } from '@rok/rules';
+import type { GameRecord } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
 import { buildReplay, endingTerm, gamePgn, pgnFileName, replayKeyAction, stepForKey } from './replay';
 

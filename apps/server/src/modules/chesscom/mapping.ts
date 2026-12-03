@@ -1,13 +1,5 @@
-import { parsePgn, positionOutcome, replayMoves } from '@chessdc/rules';
-import type {
-  ChesscomGameSummary,
-  ChesscomPlayer,
-  ChesscomTimeClass,
-  GameResult,
-  PlayerInfo,
-  Termination,
-  TimeControl,
-} from '@chessdc/shared';
+import { parsePgn, positionOutcome, replayMoves } from '@rok/rules';
+import type { ChesscomGameSummary, ChesscomPlayer, ChesscomTimeClass, GameResult, PlayerInfo, Termination, TimeControl } from '@rok/shared';
 import type { NewGameRecord } from '../games/service';
 import type { RawGame, RawProfile, RawStats } from './client';
 
@@ -134,7 +126,7 @@ function externalPlayer(side: RawGame['white']): PlayerInfo {
   return { kind: 'external', name: side.username, rating: side.rating, site: 'chess.com' };
 }
 
-/** A chess.com game as a stored chessdc game owned by `ownerId`. Throws when the PGN can't be read. */
+/** A chess.com game as a stored Rok game owned by `ownerId`. Throws when the PGN can't be read. */
 export function toImportedGame(g: RawGame & { pgn: string }, ownerId: string): NewGameRecord {
   const parsed = parsePgn(g.pgn);
   const outcome = gameOutcome(g);

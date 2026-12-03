@@ -1,4 +1,4 @@
-import type { TournamentFormat } from '@chessdc/shared';
+import type { TournamentFormat } from '@rok/shared';
 import { HowToPlayButton } from '@/ui/kit';
 import { FORMAT_HELP } from './howTo';
 

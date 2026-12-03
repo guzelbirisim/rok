@@ -1,4 +1,4 @@
-import { sharePostGameInputSchema } from '@chessdc/shared';
+import { sharePostGameInputSchema } from '@rok/shared';
 import { authedProcedure, publicProcedure, router } from '../../trpc/init';
 
 // View Channel, Send Messages, Embed Links, Attach Files.

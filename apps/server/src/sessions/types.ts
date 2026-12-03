@@ -1,4 +1,4 @@
-import type { GameRecord, PublicUser, SessionResult, TimeControl } from '@chessdc/shared';
+import type { GameRecord, PublicUser, SessionResult, TimeControl } from '@rok/shared';
 import type { ZodType } from 'zod';
 import type { ChessEngine } from '../engine/engine';
 

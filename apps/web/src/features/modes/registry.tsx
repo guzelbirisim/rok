@@ -1,4 +1,4 @@
-import type { ModeConfigs, ModeId, ModeSetup, SessionView, SessionViewOf } from '@chessdc/shared';
+import type { ModeConfigs, ModeId, ModeSetup, SessionView, SessionViewOf } from '@rok/shared';
 import { lazy } from 'react';
 import { bughouseInfo } from './bughouse';
 import { fourplayerInfo } from './fourplayer';

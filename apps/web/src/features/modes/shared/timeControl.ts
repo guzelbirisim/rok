@@ -1,4 +1,4 @@
-import type { TimeControl } from '@chessdc/shared';
+import type { TimeControl } from '@rok/shared';
 
 export type TimeCategory = 'bullet' | 'blitz' | 'rapid' | 'untimed';
 

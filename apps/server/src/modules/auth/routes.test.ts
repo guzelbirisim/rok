@@ -33,11 +33,11 @@ function cookieValue(res: { headers: Record<string, unknown> }, name: string): s
 async function signInThroughDiscord(returnTo = '/play') {
   const login = await app.inject({ method: 'GET', url: `/api/auth/discord/login?returnTo=${encodeURIComponent(returnTo)}` });
   const state = new URL(String(login.headers.location)).searchParams.get('state')!;
-  const nonce = cookieValue(login, 'chessdc_oauth')!;
+  const nonce = cookieValue(login, 'rok_oauth')!;
   return app.inject({
     method: 'GET',
     url: `/api/auth/discord/callback?code=abc&state=${state}`,
-    headers: { cookie: `chessdc_oauth=${nonce}` },
+    headers: { cookie: `rok_oauth=${nonce}` },
   });
 }
 

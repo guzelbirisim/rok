@@ -1,5 +1,5 @@
-import { START_FEN } from '@chessdc/rules';
-import type { PlayerInfo } from '@chessdc/shared';
+import { START_FEN } from '@rok/rules';
+import type { PlayerInfo } from '@rok/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTestContext, type TestContext, type TestUser } from '../../testing';
 import type { NewGameRecord } from '../games/service';

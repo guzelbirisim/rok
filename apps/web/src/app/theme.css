@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 
 /*
- * chessdc design tokens. Dark navy base that sits well inside Discord, light text,
+ * Rok design tokens. Dark navy base that sits well inside Discord, light text,
  * candy accents. Components read the semantic names (background, card, primary, ...);
  * features pick a mode accent (mode-play, mode-daily, ...) for their tiles and headers.
  */

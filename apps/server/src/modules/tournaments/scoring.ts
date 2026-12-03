@@ -1,4 +1,4 @@
-import type { ArenaResult, PairingResult } from '@chessdc/shared';
+import type { ArenaResult, PairingResult } from '@rok/shared';
 
 /** A pairing as the pure tournament rules see it. */
 export interface Game {

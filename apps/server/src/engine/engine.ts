@@ -1,4 +1,4 @@
-import { aiLevel, levelSearch, pickMove, type SearchRequest, type SearchResult } from '@chessdc/rules';
+import { aiLevel, levelSearch, pickMove, type SearchRequest, type SearchResult } from '@rok/rules';
 
 export interface SearchOptions {
   /** Aborting skips the search (if queued) or stops it, and rejects with the abort reason. */

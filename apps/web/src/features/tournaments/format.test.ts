@@ -1,4 +1,4 @@
-import type { PairingView, PublicUser } from '@chessdc/shared';
+import type { PairingView, PublicUser } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
 import { crossCell, formatCountdown, formatPoints, roomStanding } from './format';
 

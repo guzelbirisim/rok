@@ -1,4 +1,4 @@
-import type { SessionView, StandardConfig, StandardView } from '@chessdc/shared';
+import type { SessionView, StandardConfig, StandardView } from '@rok/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { SessionFinishedEvent } from '../../sessions/service';
 import { ABANDON_MS } from '../../sessions/service';

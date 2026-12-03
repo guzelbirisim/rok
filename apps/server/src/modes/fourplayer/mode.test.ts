@@ -1,4 +1,4 @@
-import type { FourPlayerConfig } from '@chessdc/shared';
+import type { FourPlayerConfig } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
 import { type Actor, CommandRejected, type ModeContext } from '../../sessions/types';
 import { type FourPlayerState, fourPlayerMode as mode } from './mode';

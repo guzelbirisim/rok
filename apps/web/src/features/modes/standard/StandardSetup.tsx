@@ -1,4 +1,4 @@
-import type { StandardConfig } from '@chessdc/shared';
+import type { StandardConfig } from '@rok/shared';
 import { ShuffleIcon } from 'lucide-react';
 import { defaultPieces } from 'react-chessboard';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';

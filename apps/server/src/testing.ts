@@ -1,4 +1,4 @@
-import type { PublicUser } from '@chessdc/shared';
+import type { PublicUser } from '@rok/shared';
 import { createTestDb } from './db/testing';
 import { FakeEngine } from './engine/testing';
 import type { Env } from './env';

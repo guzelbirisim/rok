@@ -1,5 +1,5 @@
 {
-  "name": "@chessdc/web",
+  "name": "@rok/web",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,8 +12,8 @@
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
-    "@chessdc/rules": "*",
-    "@chessdc/shared": "*",
+    "@rok/rules": "*",
+    "@rok/shared": "*",
     "@discord/embedded-app-sdk": "^2.5.0",
     "@fontsource-variable/fredoka": "^5.3.0",
     "@fontsource-variable/nunito": "^5.3.0",
@@ -39,7 +39,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
-    "@chessdc/server": "*",
+    "@rok/server": "*",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/router-plugin": "^1.170.0",
     "@types/canvas-confetti": "^1.9.0",

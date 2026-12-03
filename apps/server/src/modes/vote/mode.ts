@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import { moveToUci, otherSide, START_FEN } from '@chessdc/rules';
+import { moveToUci, otherSide, START_FEN } from '@rok/rules';
 import {
   type Color,
   type PlayerInfo,
@@ -12,7 +12,7 @@ import {
   type VoteView,
   voteCommandSchema,
   voteConfigSchema,
-} from '@chessdc/shared';
+} from '@rok/shared';
 import { EngineBusyError } from '../../engine/engine';
 import {
   type Actor,

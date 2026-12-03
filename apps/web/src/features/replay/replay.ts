@@ -1,5 +1,5 @@
-import { replayMoves, toPgn } from '@chessdc/rules';
-import { type GameRecord, playerName } from '@chessdc/shared';
+import { replayMoves, toPgn } from '@rok/rules';
+import { type GameRecord, playerName } from '@rok/shared';
 
 export interface ReplayFrame {
   fen: string;
@@ -39,7 +39,7 @@ function pgnDate(ms: number): string {
 /** Standard PGN with the usual Seven Tag Roster plus time control and termination. */
 export function gamePgn(game: GameRecord, siteUrl: string): string {
   const headers: Record<string, string> = {
-    Event: game.origin === 'import' ? 'Imported game' : 'chessdc game',
+    Event: game.origin === 'import' ? 'Imported game' : 'Rok game',
     Site: game.source?.url ?? siteUrl,
     Date: pgnDate(game.createdAt),
     White: playerName(game.white),

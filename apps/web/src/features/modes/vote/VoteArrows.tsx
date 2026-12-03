@@ -1,5 +1,5 @@
-import { uciToMove } from '@chessdc/rules';
-import type { Color, VoteTally } from '@chessdc/shared';
+import { uciToMove } from '@rok/rules';
+import type { Color, VoteTally } from '@rok/shared';
 import type { CSSProperties } from 'react';
 
 export interface VoteArrowsProps {

@@ -1,4 +1,4 @@
-import { chesscomImportInputSchema, chesscomMonthInputSchema, chesscomUsernameInputSchema } from '@chessdc/shared';
+import { chesscomImportInputSchema, chesscomMonthInputSchema, chesscomUsernameInputSchema } from '@rok/shared';
 import { authedProcedure, publicProcedure, router } from '../../trpc/init';
 
 export const chesscomRouter = router({

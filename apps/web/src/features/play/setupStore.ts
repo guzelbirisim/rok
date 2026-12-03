@@ -1,4 +1,4 @@
-import type { ModeConfigs, ModeId, ModeSetup } from '@chessdc/shared';
+import type { ModeConfigs, ModeId, ModeSetup } from '@rok/shared';
 import { create } from 'zustand';
 import { modeInfo } from '../modes/registry';
 

@@ -1,4 +1,4 @@
-import type { SeatView, SessionView } from '@chessdc/shared';
+import type { SeatView, SessionView } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
 import { clockAtReceipt, nextClockOffset } from './clockMath';
 import { jumpStillWanted } from './jump';

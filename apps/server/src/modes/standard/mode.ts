@@ -1,4 +1,4 @@
-import { moveToUci, otherSide, START_FEN } from '@chessdc/rules';
+import { moveToUci, otherSide, START_FEN } from '@rok/rules';
 import {
   type Color,
   type PlayerInfo,
@@ -7,7 +7,7 @@ import {
   type StandardView,
   standardCommandSchema,
   standardConfigSchema,
-} from '@chessdc/shared';
+} from '@rok/shared';
 import { type Actor, type Applied, CommandRejected, type Mode, type SeatAssignment, type SeatSpec } from '../../sessions/types';
 import {
   type BoardGame,

@@ -1,5 +1,5 @@
-import { type MoveInput, moveToUci } from '@chessdc/rules';
-import type { StandardView } from '@chessdc/shared';
+import { type MoveInput, moveToUci } from '@rok/rules';
+import type { StandardView } from '@rok/shared';
 import { Chess } from 'chess.js';
 import { FlagIcon, HandshakeIcon, RadioIcon, XIcon } from 'lucide-react';
 import { motion } from 'motion/react';

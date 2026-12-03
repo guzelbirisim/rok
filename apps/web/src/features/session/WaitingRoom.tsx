@@ -1,4 +1,4 @@
-import type { SeatView, SessionView } from '@chessdc/shared';
+import type { SeatView, SessionView } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { CheckIcon, CrownIcon, PlayIcon, UserPlusIcon } from 'lucide-react';
 import { motion } from 'motion/react';

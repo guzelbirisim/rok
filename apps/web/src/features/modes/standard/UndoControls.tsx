@@ -1,4 +1,4 @@
-import type { StandardView } from '@chessdc/shared';
+import type { StandardView } from '@rok/shared';
 import { Undo2Icon, XIcon } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useEffect, useRef } from 'react';

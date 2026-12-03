@@ -1,4 +1,4 @@
-import { aiLevel } from '@chessdc/rules';
+import { aiLevel } from '@rok/rules';
 import { cn } from '@/lib/utils';
 import { Illustration } from '@/ui/kit/Illustration';
 import { type Tint, tintStyle } from '@/ui/kit/tints';

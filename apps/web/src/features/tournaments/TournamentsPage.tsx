@@ -1,4 +1,4 @@
-import type { TournamentSummary } from '@chessdc/shared';
+import type { TournamentSummary } from '@rok/shared';
 import { Link } from '@tanstack/react-router';
 import { ChevronRightIcon, PlusIcon, TimerIcon } from 'lucide-react';
 import { motion } from 'motion/react';

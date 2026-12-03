@@ -1,5 +1,5 @@
 {
-  "name": "chessdc",
+  "name": "rok",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -7,9 +7,9 @@
     "apps/*"
   ],
   "scripts": {
-    "dev": "concurrently -k -n server,web -c blue,magenta \"npm run dev -w @chessdc/server\" \"npm run dev -w @chessdc/web\"",
-    "build": "npm run build -w @chessdc/web",
-    "start": "npm run start -w @chessdc/server",
+    "dev": "concurrently -k -n server,web -c blue,magenta \"npm run dev -w @rok/server\" \"npm run dev -w @rok/web\"",
+    "build": "npm run build -w @rok/web",
+    "start": "npm run start -w @rok/server",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "biome check .",
     "format": "biome check --write .",

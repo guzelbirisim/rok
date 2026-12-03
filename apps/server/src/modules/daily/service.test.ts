@@ -1,4 +1,4 @@
-import { aiLevel, type EngineScore, replayMoves, type SearchRequest, type SearchResult } from '@chessdc/rules';
+import { aiLevel, type EngineScore, replayMoves, type SearchRequest, type SearchResult } from '@rok/rules';
 import { and, eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { EngineBusyError } from '../../engine/engine';
@@ -108,7 +108,7 @@ describe('playing the daily', () => {
       timeMs: 75_000,
       streak: 1,
     });
-    expect(won.shareText).toBe('chessdc daily #7 ♟ Won in 1 move · 1:15 🔥1');
+    expect(won.shareText).toBe('Rok daily #7 ♟ Won in 1 move · 1:15 🔥1');
 
     const game = await t.anon.games.get({ id: won.gameId! });
     expect(game).toMatchObject({
@@ -223,7 +223,7 @@ describe('failing', () => {
     await alice.api.daily.start();
     const drawn = await play(alice, 'b6c7');
     expect(drawn).toMatchObject({ status: 'failed', ending: 'draw', termination: 'stalemate', streak: 0 });
-    expect(drawn.shareText).toBe('chessdc daily #7 ❌ Drew in 1 move');
+    expect(drawn.shareText).toBe('Rok daily #7 ❌ Drew in 1 move');
     expect(await t.anon.games.get({ id: drawn.gameId! })).toMatchObject({ result: '1/2-1/2', termination: 'stalemate' });
   });
 
@@ -234,7 +234,7 @@ describe('failing', () => {
     await alice.api.daily.start();
     const lost = await play(alice, 'a5a6');
     expect(lost).toMatchObject({ status: 'failed', ending: 'checkmated', reply: 'd8d1', moves: ['a5a6', 'd8d1'] });
-    expect(lost.shareText).toBe('chessdc daily #7 ❌ Lost in 1 move');
+    expect(lost.shareText).toBe('Rok daily #7 ❌ Lost in 1 move');
     expect(await t.anon.games.get({ id: lost.gameId! })).toMatchObject({ result: '0-1', termination: 'checkmate' });
   });
 
@@ -243,7 +243,7 @@ describe('failing', () => {
     await alice.api.daily.start();
     await play(alice, 'h2h3');
     const resigned = await alice.api.daily.resign({ number: 7 });
-    expect(resigned).toMatchObject({ status: 'failed', ending: 'resigned', shareText: 'chessdc daily #7 ❌ Resigned after 1 move' });
+    expect(resigned).toMatchObject({ status: 'failed', ending: 'resigned', shareText: 'Rok daily #7 ❌ Resigned after 1 move' });
     expect(await t.anon.games.get({ id: resigned.gameId! })).toMatchObject({ result: '0-1', termination: 'resign' });
   });
 
@@ -261,7 +261,7 @@ describe('failing', () => {
     }
     const out = await play(alice, 'h2h3');
     expect(out).toMatchObject({ status: 'failed', ending: 'move-limit', reply: null, playerMoves: 60 });
-    expect(out.shareText).toBe('chessdc daily #7 ❌ Out of moves (60)');
+    expect(out.shareText).toBe('Rok daily #7 ❌ Out of moves (60)');
     expect(await t.anon.games.get({ id: out.gameId! })).toMatchObject({ result: null, termination: 'move-limit' });
     expect(await play(bob, 'a1a8')).toMatchObject({ status: 'won', playerMoves: 60 });
   });
@@ -395,7 +395,7 @@ describe('streaks', () => {
     await alice.api.daily.start();
     expect((await alice.api.daily.today()).streak).toBe(3);
     const failed = await alice.api.daily.resign({ number: 10 });
-    expect(failed.shareText).toBe('chessdc daily #10 ❌ Resigned after 0 moves');
+    expect(failed.shareText).toBe('Rok daily #10 ❌ Resigned after 0 moves');
     expect((await alice.api.daily.today()).streak).toBe(0);
 
     clock += 2 * 24 * HOUR;

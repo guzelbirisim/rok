@@ -20,11 +20,11 @@ export function TopStrip() {
     <header className="sticky top-0 z-20 flex h-16 items-center gap-3 bg-[color-mix(in_oklab,var(--background)_85%,transparent)] px-4 backdrop-blur-md">
       <Link
         to="/"
-        aria-label="chessdc home"
+        aria-label="Rok home"
         className="flex items-center gap-2 rounded-2xl outline-none focus-visible:ring-4 focus-visible:ring-ring/60 md:hidden"
       >
         <Logo className="size-10 rounded-xl [&_img]:size-7" />
-        <span className="font-display text-xl font-semibold tracking-wide">chessdc</span>
+        <span className="font-display text-xl font-semibold tracking-wide">Rok</span>
       </Link>
       <div className="ml-auto flex items-center gap-3">
         {members.length > 0 && (

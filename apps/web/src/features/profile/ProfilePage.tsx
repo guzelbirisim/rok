@@ -1,4 +1,4 @@
-import type { ProfileSummary, WinLossRecord } from '@chessdc/shared';
+import type { ProfileSummary, WinLossRecord } from '@rok/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Handshake, Search, Settings, X } from 'lucide-react';
@@ -96,7 +96,7 @@ function Records({ summary }: { summary: ProfileSummary }) {
         illustration="trophy"
         action={
           <InfoHint title="Your record">
-            <p>Finished games played here on chessdc. Games that stopped early don't count.</p>
+            <p>Finished games played here on Rok. Games that stopped early don't count.</p>
             <p className="mt-2">The % is the score: a win counts 1, a draw counts half.</p>
             <p className="mt-2">The pills below count every game you played or saved, this week, this month and ever.</p>
           </InfoHint>

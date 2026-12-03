@@ -1,5 +1,5 @@
-import { type ParsedPgn, parsePgn, positionOutcome, replayMoves } from '@chessdc/rules';
-import type { GameOrigin, GameRecord, GameSummary, PlayerInfo, PublicUser, SaveGameInput } from '@chessdc/shared';
+import { type ParsedPgn, parsePgn, positionOutcome, replayMoves } from '@rok/rules';
+import type { GameOrigin, GameRecord, GameSummary, PlayerInfo, PublicUser, SaveGameInput } from '@rok/shared';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
 import type { Db } from '../../db/client';

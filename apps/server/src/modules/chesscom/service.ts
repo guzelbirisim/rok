@@ -9,7 +9,7 @@ import type {
   ChesscomMonthInput,
   ChesscomPendingLink,
   ChesscomPlayer,
-} from '@chessdc/shared';
+} from '@rok/shared';
 import { TRPCError } from '@trpc/server';
 import { and, eq, or } from 'drizzle-orm';
 import type { Db } from '../../db/client';
@@ -24,7 +24,7 @@ const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const AVATAR_HOST = /(^|\.)chesscomfiles\.com$|(^|\.)chess\.com$/;
 
 function linkCode(): string {
-  let code = 'chessdc-';
+  let code = 'rok-';
   for (let i = 0; i < 4; i++) code += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)];
   return code;
 }

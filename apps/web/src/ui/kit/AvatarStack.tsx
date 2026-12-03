@@ -1,4 +1,4 @@
-import type { PublicUser } from '@chessdc/shared';
+import type { PublicUser } from '@rok/shared';
 import { cn } from '@/lib/utils';
 import { UserAvatar } from './UserAvatar';
 

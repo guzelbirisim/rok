@@ -1,4 +1,4 @@
-import type { SessionSummary } from '@chessdc/shared';
+import type { SessionSummary } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
 import { gameToOpen } from './autoOpen';
 

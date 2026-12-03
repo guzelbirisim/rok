@@ -1,4 +1,4 @@
-import type { FourArmy, FourVariant } from '@chessdc/shared';
+import type { FourArmy, FourVariant } from '@rok/shared';
 import { FourPieceArt } from '@/boards/FourPlayerBoard';
 import { InfoHint } from '@/ui/kit';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';

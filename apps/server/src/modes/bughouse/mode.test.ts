@@ -1,4 +1,4 @@
-import type { BughouseBoardId, BughouseView } from '@chessdc/shared';
+import type { BughouseBoardId, BughouseView } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
 import type { Actor, ModeContext } from '../../sessions/types';
 import { type BughouseState, bughouseMode as mode } from './mode';

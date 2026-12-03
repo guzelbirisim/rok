@@ -1,5 +1,5 @@
-import { replayMoves, type Side, uciToMove } from '@chessdc/rules';
 import { renderAsync } from '@resvg/resvg-js';
+import { replayMoves, type Side, uciToMove } from '@rok/rules';
 import { PIECE_SVGS } from './pieces';
 
 const SQUARE = 60;

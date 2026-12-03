@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import type { Color } from '@chessdc/shared';
+import type { Color } from '@rok/shared';
 import { z } from 'zod';
 
 export const DAY_MS = 86_400_000;

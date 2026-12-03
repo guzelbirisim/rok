@@ -1,4 +1,4 @@
-import { fourPlayer as fp } from '@chessdc/rules';
+import { fourPlayer as fp } from '@rok/rules';
 import {
   FOUR_ARMIES,
   type FourArmy,
@@ -7,7 +7,7 @@ import {
   type FourPlayerView,
   fourPlayerCommandSchema,
   fourPlayerConfigSchema,
-} from '@chessdc/shared';
+} from '@rok/shared';
 import { type Actor, type Applied, CommandRejected, type Mode, type SeatSpec } from '../../sessions/types';
 
 /** The whole game; plain JSON. No replay record: stored games are standard chess only. */

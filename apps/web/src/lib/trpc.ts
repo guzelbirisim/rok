@@ -1,10 +1,10 @@
-import type { AppRouter } from '@chessdc/server/router';
+import type { AppRouter } from '@rok/server/router';
 import { QueryClient } from '@tanstack/react-query';
 import { createTRPCClient, createWSClient, httpBatchLink, splitLink, TRPCClientError, wsLink } from '@trpc/client';
 import { createTRPCContext, createTRPCOptionsProxy } from '@trpc/tanstack-react-query';
 import { useSyncExternalStore } from 'react';
 
-/** chessdc session token used for every request; owned by the session store. */
+/** Rok session token used for every request; owned by the session store. */
 let authToken: string | null = null;
 
 const wsUrl = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/trpc`;

@@ -1,5 +1,5 @@
-import type { PublicUser, RoomRef, SeatView, SessionResult, SessionStatus, SessionSummary, SessionView } from '@chessdc/shared';
-import { roomIdOf } from '@chessdc/shared';
+import type { PublicUser, RoomRef, SeatView, SessionResult, SessionStatus, SessionSummary, SessionView } from '@rok/shared';
+import { roomIdOf } from '@rok/shared';
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
 import type { Db } from '../db/client';

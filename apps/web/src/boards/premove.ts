@@ -1,4 +1,4 @@
-import type { MoveInput, Side } from '@chessdc/rules';
+import type { MoveInput, Side } from '@rok/rules';
 import { Chess, type Square } from 'chess.js';
 
 /** A move queued while it's the opponent's turn. */

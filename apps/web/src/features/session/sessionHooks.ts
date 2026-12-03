@@ -1,4 +1,4 @@
-import type { SessionView } from '@chessdc/shared';
+import type { SessionView } from '@rok/shared';
 import { useEffect } from 'react';
 import { isDiscord, loadDiscordSdk } from '@/lib/discord';
 import { playSound } from '@/lib/sound';

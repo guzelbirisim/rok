@@ -1,4 +1,4 @@
-import type { TournamentView } from '@chessdc/shared';
+import type { TournamentView } from '@rok/shared';
 import { useEffect, useRef } from 'react';
 import { playSound } from '@/lib/sound';
 import { useAutoOpenSession } from '../session/openSession';

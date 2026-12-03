@@ -1,4 +1,4 @@
-import type { PublicUser } from '@chessdc/shared';
+import type { PublicUser } from '@rok/shared';
 import { initTRPC, TRPCError } from '@trpc/server';
 import { ZodError } from 'zod';
 import type { Services } from '../services';

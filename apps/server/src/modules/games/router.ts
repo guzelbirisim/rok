@@ -1,4 +1,4 @@
-import { type GameOrigin, saveGameInputSchema } from '@chessdc/shared';
+import { type GameOrigin, saveGameInputSchema } from '@rok/shared';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { authedProcedure, publicProcedure, router } from '../../trpc/init';

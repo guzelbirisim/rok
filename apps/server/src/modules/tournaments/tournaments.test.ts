@@ -1,4 +1,4 @@
-import type { TournamentView } from '@chessdc/shared';
+import type { TournamentView } from '@rok/shared';
 import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IDLE_MS } from '../../sessions/service';

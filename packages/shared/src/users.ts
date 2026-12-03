@@ -9,7 +9,7 @@ export interface PublicUser {
 export interface ActivityAuthResult {
   /** Discord access token for `discordSdk.commands.authenticate`. */
   accessToken: string;
-  /** chessdc session token for HTTP (Bearer) and WebSocket (connectionParams.token). */
+  /** Rok session token for HTTP (Bearer) and WebSocket (connectionParams.token). */
   token: string;
   user: PublicUser;
 }

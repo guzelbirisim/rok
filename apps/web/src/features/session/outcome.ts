@@ -1,4 +1,4 @@
-import type { SessionView } from '@chessdc/shared';
+import type { SessionView } from '@rok/shared';
 
 export type ViewerOutcome = 'win' | 'loss' | 'draw' | 'aborted' | 'watched';
 

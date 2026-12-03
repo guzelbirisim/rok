@@ -1,5 +1,5 @@
 // Builds src/lib/openings/openings.json from the Lichess opening list (CC0,
-// https://github.com/lichess-org/chess-openings). Run once with `npm run openings -w @chessdc/web`
+// https://github.com/lichess-org/chess-openings). Run once with `npm run openings -w @rok/web`
 // and commit the output; the app never fetches it at runtime.
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

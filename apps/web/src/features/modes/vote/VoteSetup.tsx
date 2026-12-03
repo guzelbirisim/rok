@@ -1,5 +1,5 @@
-import { AI_LEVELS, aiLevel } from '@chessdc/rules';
-import type { VoteConfig } from '@chessdc/shared';
+import { AI_LEVELS, aiLevel } from '@rok/rules';
+import type { VoteConfig } from '@rok/shared';
 import { RobotAvatar } from '@/lib/engine/RobotAvatar';
 import { Illustration } from '@/ui/kit/Illustration';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';

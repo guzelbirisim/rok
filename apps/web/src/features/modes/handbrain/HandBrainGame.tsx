@@ -1,5 +1,5 @@
-import { type MoveInput, moveToUci } from '@chessdc/rules';
-import { type Color, HAND_BRAIN_PIECES, type HandBrainPiece, type HandBrainRole, type HandBrainView } from '@chessdc/shared';
+import { type MoveInput, moveToUci } from '@rok/rules';
+import { type Color, HAND_BRAIN_PIECES, type HandBrainPiece, type HandBrainRole, type HandBrainView } from '@rok/shared';
 import { Chess } from 'chess.js';
 import { FlagIcon, HandshakeIcon, XIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';

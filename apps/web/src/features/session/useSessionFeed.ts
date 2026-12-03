@@ -1,4 +1,4 @@
-import type { SessionView } from '@chessdc/shared';
+import type { SessionView } from '@rok/shared';
 import { useSubscription } from '@trpc/tanstack-react-query';
 import { useCallback, useRef, useState } from 'react';
 import { useTRPC } from '@/lib/trpc';

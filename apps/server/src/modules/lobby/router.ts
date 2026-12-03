@@ -1,4 +1,4 @@
-import { type ChallengeView, roomRefSchema } from '@chessdc/shared';
+import { type ChallengeView, roomRefSchema } from '@rok/shared';
 import { z } from 'zod';
 import { modeSetupSchema } from '../../sessions/router';
 import { memberRoom } from '../../sessions/service';

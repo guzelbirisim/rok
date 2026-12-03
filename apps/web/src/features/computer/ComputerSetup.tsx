@@ -1,4 +1,4 @@
-import { AI_LEVELS, type AiLevel } from '@chessdc/rules';
+import { AI_LEVELS, type AiLevel } from '@rok/rules';
 import { Check, Lightbulb, Play, Shuffle, Undo2 } from 'lucide-react';
 import { type ReactNode, useId, useState } from 'react';
 import { defaultPieces } from 'react-chessboard';

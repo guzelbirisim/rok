@@ -1,4 +1,4 @@
-import type { GameRecord, PlayerInfo, ProfileActivity, ProfileSummary, WinLossRecord } from '@chessdc/shared';
+import type { GameRecord, PlayerInfo, ProfileActivity, ProfileSummary, WinLossRecord } from '@rok/shared';
 import { and, count, desc, eq, gte, isNotNull } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import { gameParticipants, games } from '../../db/schema';
@@ -31,7 +31,7 @@ function tally(record: WinLossRecord, game: Pick<GameRecord, 'white' | 'black' |
   else record.losses++;
 }
 
-/** Public profile: who someone is and how they've been playing on chessdc. */
+/** Public profile: who someone is and how they've been playing on Rok. */
 export class ProfileService {
   private readonly db: Db;
   private readonly users: UsersService;

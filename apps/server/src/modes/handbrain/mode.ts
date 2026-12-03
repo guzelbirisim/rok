@@ -1,4 +1,4 @@
-import { moveToUci, otherSide, START_FEN } from '@chessdc/rules';
+import { moveToUci, otherSide, START_FEN } from '@rok/rules';
 import {
   type Color,
   HAND_BRAIN_PIECES,
@@ -10,7 +10,7 @@ import {
   handBrainCommandSchema,
   handBrainConfigSchema,
   type PlayerInfo,
-} from '@chessdc/shared';
+} from '@rok/shared';
 import type { Chess, Square } from 'chess.js';
 import { type Actor, type Applied, CommandRejected, type Mode, type SeatAssignment, type SeatSpec } from '../../sessions/types';
 import {

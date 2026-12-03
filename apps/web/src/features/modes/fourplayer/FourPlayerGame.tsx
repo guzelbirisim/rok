@@ -6,7 +6,7 @@ import {
   type FourPiece,
   type FourPlayerView,
   type FourScoreReason,
-} from '@chessdc/shared';
+} from '@rok/shared';
 import { FlagIcon, TrophyIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { type CSSProperties, Fragment, useEffect, useMemo, useRef, useState } from 'react';

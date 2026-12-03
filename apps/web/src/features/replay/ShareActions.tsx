@@ -1,4 +1,4 @@
-import { type GameRecord, gamePath, gameTitle, resultText } from '@chessdc/shared';
+import { type GameRecord, gamePath, gameTitle, resultText } from '@rok/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { TRPCClientError } from '@trpc/client';
 import { ClipboardCopy, Download, Link2, Send, Share2 } from 'lucide-react';
@@ -135,7 +135,7 @@ function PostToChannel({ game, botInviteUrl }: { game: GameRecord; botInviteUrl:
           <DialogHeader className="items-center text-center">
             <Illustration name="robot" className="size-20" float />
             <DialogTitle>The bot isn't here yet</DialogTitle>
-            <DialogDescription>A server admin can add the chessdc bot so games can be posted. You can still use Share.</DialogDescription>
+            <DialogDescription>A server admin can add the Rok bot so games can be posted. You can still use Share.</DialogDescription>
           </DialogHeader>
           {botInviteUrl && (
             <Button onClick={() => openExternal(botInviteUrl)}>

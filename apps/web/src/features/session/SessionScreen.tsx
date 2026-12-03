@@ -1,4 +1,4 @@
-import type { ModeCommand, SessionView } from '@chessdc/shared';
+import type { ModeCommand, SessionView } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { ArrowLeftIcon, EyeIcon, HourglassIcon, LogOutIcon, SparklesIcon, WifiOffIcon } from 'lucide-react';

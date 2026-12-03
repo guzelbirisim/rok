@@ -1,4 +1,4 @@
-# chessdc UI kit
+# Rok UI kit
 
 Bright, rounded, chunky. Dark navy base, candy accents, big radii, 3D buttons that sink when pressed.
 Build screens from these pieces plus Tailwind utilities. Merge classes with `cn()` from `@/lib/utils`.
@@ -43,7 +43,7 @@ Kit components take a `tint` from `TINTS` (`@/ui/kit/tints`): any mode name (`pl
 | Switch       | `<Switch id={id} checked={on} onCheckedChange={setOn} />` with `<label htmlFor={id}>`                                                                                              |
 | Toaster      | Mounted globally; call `toast('Copied!')`, `toast.error(msg)` from `sonner`                                                                                                        |
 
-## chessdc kit (`@/ui/kit/<File>` or `@/ui/kit`)
+## Rok kit (`@/ui/kit/<File>` or `@/ui/kit`)
 
 | Component     | Usage                                                                                                                                                      |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -120,4 +120,4 @@ Add more by dropping the 3D PNG into `src/assets/illustrations`, exporting it fr
 - **PiP / grid** (~400x225, or any window under 340px tall): the shell hides all chrome. A route that has its own compact view sets `staticData: { compact: true }` and checks `useIsCompact()`; others show the shell's "who's here" summary.
 - Routes need a signed-in user unless the destination route itself sets `staticData: { public: true }` (layouts and the root don't count); signed-out visitors see a sign-in card instead, also in PiP. Not-found pages are always shown.
 - Copy: short, friendly, plain English, no em dashes. Prefer an illustration or icon over a sentence.
-- Keep the first load small (about 500 kB of JS today): the shell and anything it imports must not pull in zod, the Discord SDK, howler, Radix Menu/Tooltip/Dialog or motion. Import `@chessdc/shared` with `import type` in shell code; values that a shell module needs (like `roomIdOf`) live in zod-free shared files.
+- Keep the first load small (about 500 kB of JS today): the shell and anything it imports must not pull in zod, the Discord SDK, howler, Radix Menu/Tooltip/Dialog or motion. Import `@rok/shared` with `import type` in shell code; values that a shell module needs (like `roomIdOf`) live in zod-free shared files.

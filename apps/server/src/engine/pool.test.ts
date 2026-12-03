@@ -1,4 +1,4 @@
-import { replayMoves, START_FEN } from '@chessdc/rules';
+import { replayMoves, START_FEN } from '@rok/rules';
 import { afterEach, describe, expect, it } from 'vitest';
 import { EngineBusyError } from './engine';
 import { EnginePool, type EnginePoolOptions } from './pool';

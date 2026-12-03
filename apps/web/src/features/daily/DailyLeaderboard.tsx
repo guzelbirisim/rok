@@ -1,4 +1,4 @@
-import type { DailyLeaderboardEntry } from '@chessdc/shared';
+import type { DailyLeaderboardEntry } from '@rok/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Check, Globe, Timer, Users, X } from 'lucide-react';
 import { useState } from 'react';

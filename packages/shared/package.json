@@ -1,5 +1,5 @@
 {
-  "name": "@chessdc/shared",
+  "name": "@rok/shared",
   "private": true,
   "type": "module",
   "sideEffects": false,

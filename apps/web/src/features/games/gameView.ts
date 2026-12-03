@@ -1,5 +1,5 @@
-import type { Side } from '@chessdc/rules';
-import type { GameOrigin, GameSummary, PlayerInfo } from '@chessdc/shared';
+import type { Side } from '@rok/rules';
+import type { GameOrigin, GameSummary, PlayerInfo } from '@rok/shared';
 import type { IllustrationName } from '@/assets/illustrations';
 import type { Tint } from '@/ui/kit/tints';
 
@@ -60,7 +60,7 @@ export interface GameFilterMeta {
 
 const FILTER_CAPTIONS: Record<GamesFilter, string> = {
   all: 'Every game you played, saved or imported',
-  live: 'Games against people, here on chessdc',
+  live: 'Games against people, here on Rok',
   computer: 'Games against the computer',
   daily: 'Your Daily challenge tries',
   import: 'Games you brought in from chess.com',

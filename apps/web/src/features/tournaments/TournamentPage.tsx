@@ -1,4 +1,4 @@
-import type { PairingView, TournamentView } from '@chessdc/shared';
+import type { PairingView, TournamentView } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import {

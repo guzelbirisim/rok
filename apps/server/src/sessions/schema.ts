@@ -1,4 +1,4 @@
-import type { SessionResult, SessionStatus } from '@chessdc/shared';
+import type { SessionResult, SessionStatus } from '@rok/shared';
 import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 import type { ClockState } from './clocks';
 import type { SeatAssignment } from './types';

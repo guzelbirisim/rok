@@ -1,4 +1,4 @@
-import { parsePgn } from '@chessdc/rules';
+import { parsePgn } from '@rok/rules';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   type ComputerGame,

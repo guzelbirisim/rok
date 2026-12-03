@@ -1,6 +1,6 @@
-# chessdc architecture
+# Rok architecture
 
-chessdc is one web app that runs as a Discord Activity (inside Discord's iframe) and as a website. A Fastify server owns all game state; the browser renders projections it receives over a typed API.
+Rok is one web app that runs as a Discord Activity (inside Discord's iframe) and as a website. A Fastify server owns all game state; the browser renders projections it receives over a typed API.
 
 ## Stack
 
@@ -25,7 +25,7 @@ packages/
   shared/src/            contracts used by server and web: zod schemas, view types, constants. No runtime deps besides zod/chess.js.
   rules/src/             pure rules engines and helpers (standard helpers, four-player). No I/O. Never import chessops here.
 apps/server/
-  drizzle/               generated SQL migrations, append-only (npm run db:generate -w @chessdc/server)
+  drizzle/               generated SQL migrations, append-only (npm run db:generate -w @rok/server)
   src/
     main.ts              process entry
     app.ts               buildApp(): Fastify, plugins, tRPC mount, raw routes
@@ -41,7 +41,7 @@ apps/web/src/
   main.tsx, router.tsx   entry, router instance (memory history inside Discord, browser history on the web)
   routes/                TanStack file routes; thin: load data, compose feature components
   app/                   providers, shell (navigation), error boundaries
-  ui/                    design system: shadcn-style primitives + chessdc kit (tiles, player cards, clocks, celebration)
+  ui/                    design system: shadcn-style primitives + Rok kit (tiles, player cards, clocks, celebration)
   boards/                board renderers: Board8 (react-chessboard), FourPlayerBoard, Pocket
   features/<feature>/    screens and hooks for one feature
   lib/                   trpc client, discord SDK, sound, confetti, engine worker, utils (cn)
@@ -81,7 +81,7 @@ Adding a mode = one folder in `server/src/modes/`, its view types in `shared`, a
 | `npm run dev` | server + web with hot reload |
 | `npm run check` | typecheck + lint for the whole repo |
 | `npm test` | all tests |
-| `npm run db:generate -w @chessdc/server` | generate a migration from schema changes (before merging) |
+| `npm run db:generate -w @rok/server` | generate a migration from schema changes (before merging) |
 | `node scripts/release.mjs <dir>` | copy, install and build the working tree into `<dir>` for a live instance |
 
 ## Database in development

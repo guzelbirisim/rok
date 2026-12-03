@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import { type PublicUser, type RoomRef, type RoomSections, type RoomSnapshot, roomIdOf } from '@chessdc/shared';
+import { type PublicUser, type RoomRef, type RoomSections, type RoomSnapshot, roomIdOf } from '@rok/shared';
 import { TRPCError } from '@trpc/server';
 import type { DiscordApi } from './discord';
 import type { EventBus } from './events';

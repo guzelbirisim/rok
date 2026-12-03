@@ -1,4 +1,4 @@
-import type { Side } from '@chessdc/rules';
+import type { Side } from '@rok/rules';
 import { cn } from '@/lib/utils';
 import { type Eval, formatEval, winPercent } from './analysis';
 

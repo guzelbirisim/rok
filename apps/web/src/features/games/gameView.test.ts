@@ -1,4 +1,4 @@
-import type { GameSummary, PlayerInfo } from '@chessdc/shared';
+import type { GameSummary, PlayerInfo } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
 import { formatGameDate, opponentOf, outcomeFor, sideOf } from './gameView';
 

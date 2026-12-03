@@ -1,4 +1,4 @@
-import { moveToUci, replayMoves, type SearchRequest, type SearchResult } from '@chessdc/rules';
+import { moveToUci, replayMoves, type SearchRequest, type SearchResult } from '@rok/rules';
 import { type ChessEngine, type ChooseMoveOptions, chooseMoveWith, type SearchOptions } from './engine';
 
 export type FakeResponder = (req: SearchRequest) => SearchResult | Promise<SearchResult>;

@@ -1,4 +1,4 @@
-import type { ModeId, RoomRef } from '@chessdc/shared';
+import type { ModeId, RoomRef } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { MegaphoneIcon, PlusIcon } from 'lucide-react';

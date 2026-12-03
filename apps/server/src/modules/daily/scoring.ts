@@ -1,5 +1,5 @@
-import type { EngineScore } from '@chessdc/rules';
-import { DAILY_MAX_MOVES, DAILY_RESIGN_EVAL, type DailyEnding, type DailyStatus } from '@chessdc/shared';
+import type { EngineScore } from '@rok/rules';
+import { DAILY_MAX_MOVES, DAILY_RESIGN_EVAL, type DailyEnding, type DailyStatus } from '@rok/shared';
 
 /** Whether the computer, judging its own position, counts it as lost (resignation rule). */
 export function isLostFor(score: EngineScore | undefined): boolean {
@@ -47,12 +47,12 @@ function failText(ending: DailyEnding, playerMoves: number): string {
   }
 }
 
-/** "chessdc daily #4 ♟ Won in 23 moves · 4:12 🔥3" or "chessdc daily #4 ❌ Lost in 31 moves". */
+/** "Rok daily #4 ♟ Won in 23 moves · 4:12 🔥3" or "Rok daily #4 ❌ Lost in 31 moves". */
 export function shareText(
   attempt: { number: number; status: DailyStatus; ending: DailyEnding; playerMoves: number; timeMs: number },
   streak: number,
 ): string {
-  const head = `chessdc daily #${attempt.number}`;
+  const head = `Rok daily #${attempt.number}`;
   if (attempt.status !== 'won') return `${head} ❌ ${failText(attempt.ending, attempt.playerMoves)}`;
   const fire = streak > 0 ? ` 🔥${streak}` : '';
   return `${head} ♟ Won in ${moveCount(attempt.playerMoves)} · ${formatDuration(attempt.timeMs)}${fire}`;

@@ -1,4 +1,4 @@
-import type { PublicUser } from '@chessdc/shared';
+import type { PublicUser } from '@rok/shared';
 import { TRPCClientError } from '@trpc/client';
 import { create } from 'zustand';
 import { isDiscord, signInWithDiscordActivity } from '@/lib/discord';
@@ -47,7 +47,7 @@ async function redeemHandoff(): Promise<string | null> {
     const res = await fetch('/api/auth/handoff', { method: 'POST', credentials: 'same-origin' });
     if (!res.ok) return null;
     // The shared schemas (and zod) load only on this landing page, keeping them out of the entry chunk.
-    const { loginHandoffSchema } = await import('@chessdc/shared');
+    const { loginHandoffSchema } = await import('@rok/shared');
     const body = loginHandoffSchema.safeParse(await res.json());
     return body.success ? body.data.token : null;
   } catch {

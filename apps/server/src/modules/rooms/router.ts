@@ -1,4 +1,4 @@
-import { type RoomSnapshot, roomRefSchema } from '@chessdc/shared';
+import { type RoomSnapshot, roomRefSchema } from '@rok/shared';
 import { z } from 'zod';
 import { roomTopic } from '../../platform/rooms';
 import { authedProcedure, router } from '../../trpc/init';
