@@ -2,9 +2,16 @@ import { uciToMove } from '@rok/rules';
 import type { Color, VoteTally } from '@rok/shared';
 
 export interface VoteArrowsProps {
+  /** Most votes first, as the server sends it. */
   tally: VoteTally[];
-  myVote: string | null;
   orientation: Color;
+}
+
+const TALLY_COLORS = ['var(--primary)', 'var(--accent)', 'var(--pink)', 'var(--star)', 'var(--warning)', 'var(--candy-blue)'] as const;
+
+/** The color of the `rank`-th most voted move: its arrow on the board and its row in the tally share it. */
+export function tallyColor(rank: number): string {
+  return TALLY_COLORS[rank % TALLY_COLORS.length]!;
 }
 
 /** Center of a square in board units (0-8), as seen from `orientation`. */
@@ -15,19 +22,18 @@ function center(square: string, orientation: Color): { x: number; y: number } {
 }
 
 /** Arrow thickness in board units: one vote is a thin line, a crowd is a fat one. */
-const widthFor = (votes: number) => Math.min(0.5, 0.1 + 0.08 * votes);
+const widthFor = (votes: number) => Math.min(0.42, 0.12 + 0.06 * votes);
 
 /**
- * Live vote arrows, passed as Board8's `overlay` so they line up with the squares: one per voted move, thicker with more votes, with a count bubble.
- * The viewer's own vote is green; the leader is drawn on top.
+ * Live vote arrows, passed as Board8's `overlay` so they line up with the squares: one per voted move, thicker with more votes,
+ * with a count bubble at its tip. Colors follow the tally's order; the leader is drawn on top.
  */
-export function VoteArrows({ tally, myVote, orientation }: VoteArrowsProps) {
-  const moves = tally.filter((t) => t.choice.length >= 4);
+export function VoteArrows({ tally, orientation }: VoteArrowsProps) {
+  const moves = tally.map((t, rank) => ({ ...t, rank })).filter((t) => t.choice.length >= 4);
   if (moves.length === 0) return null;
-  const leader = moves[0]?.choice;
   return (
     <svg aria-hidden viewBox="0 0 8 8" className="pointer-events-none absolute inset-0 z-10 size-full">
-      {[...moves].reverse().map(({ choice, votes }) => {
+      {[...moves].reverse().map(({ choice, votes, rank }) => {
         const { from, to } = uciToMove(choice);
         const a = center(from, orientation);
         const b = center(to, orientation);
@@ -37,28 +43,27 @@ export function VoteArrows({ tally, myVote, orientation }: VoteArrowsProps) {
         const ux = dx / len;
         const uy = dy / len;
         const w = widthFor(votes);
-        const head = Math.max(0.32, w * 2.2);
-        const tip = { x: b.x - ux * 0.15, y: b.y - uy * 0.15 };
+        const head = Math.max(0.34, w * 2.2);
+        const tip = { x: b.x - ux * 0.32, y: b.y - uy * 0.32 };
         const base = { x: tip.x - ux * head, y: tip.y - uy * head };
-        const color = choice === myVote ? 'var(--primary)' : 'var(--tint, var(--accent))';
-        const label = { x: a.x + dx * 0.5, y: a.y + dy * 0.5 };
+        const color = tallyColor(rank);
         return (
-          <g key={choice} opacity={choice === leader ? 0.95 : 0.7}>
+          <g key={choice} opacity={rank === 0 ? 0.95 : 0.8}>
             <line x1={a.x} y1={a.y} x2={base.x} y2={base.y} stroke={color} strokeWidth={w} strokeLinecap="round" />
             <polygon
               points={`${tip.x},${tip.y} ${base.x - uy * head * 0.6},${base.y + ux * head * 0.6} ${base.x + uy * head * 0.6},${base.y - ux * head * 0.6}`}
               fill={color}
             />
-            <circle cx={label.x} cy={label.y} r={0.24} fill="var(--background)" stroke={color} strokeWidth={0.06} />
+            <circle cx={b.x} cy={b.y} r={0.27} fill={color} stroke="var(--ink)" strokeWidth={0.07} />
             <text
-              x={label.x}
-              y={label.y}
+              x={b.x}
+              y={b.y}
               textAnchor="middle"
               dominantBaseline="central"
               fontSize={0.3}
-              fontWeight={700}
-              fill="var(--foreground)"
-              className="font-display"
+              fontWeight={800}
+              fill="var(--ink)"
+              className="font-sans"
             >
               {votes}
             </text>

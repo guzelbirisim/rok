@@ -1,11 +1,11 @@
 import type { StandardView } from '@rok/shared';
 import { Undo2Icon, XIcon } from 'lucide-react';
-import { motion } from 'motion/react';
 import { useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import { playSound } from '@/lib/sound';
 import { Button } from '@/ui/button';
 import { Tip } from '@/ui/tooltip';
+import { ACTION_BUTTON, OfferBar } from '../shared/GameActions';
 import type { GameViewProps } from '../types';
 
 type Send = GameViewProps<'standard'>['send'];
@@ -14,22 +14,21 @@ type Send = GameViewProps<'standard'>['send'];
 export function UndoOfferBar({ game, send, name }: { game: StandardView; send: Send; name: string }) {
   const offerId = game.undoOfferId ?? undefined;
   return (
-    <motion.div
-      initial={{ scale: 0.8, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      className="flex min-w-0 items-center gap-2 rounded-2xl bg-surface-2 py-1 pr-1 pl-3"
+    <OfferBar
+      icon={<Undo2Icon className="text-accent" aria-hidden />}
+      actions={
+        <>
+          <Button size="sm" onClick={() => void send({ type: 'undo', action: 'accept', offerId })}>
+            Yes
+          </Button>
+          <Button size="sm" variant="secondary" onClick={() => void send({ type: 'undo', action: 'decline', offerId })}>
+            No
+          </Button>
+        </>
+      }
     >
-      <Undo2Icon className="size-5 shrink-0 text-candy-sky" aria-hidden />
-      <span className="min-w-0 truncate font-display font-semibold">
-        {name} wants to undo<span className="max-[480px]:hidden"> their last move</span>
-      </span>
-      <Button size="sm" onClick={() => void send({ type: 'undo', action: 'accept', offerId })}>
-        Yes
-      </Button>
-      <Button size="sm" variant="secondary" onClick={() => void send({ type: 'undo', action: 'decline', offerId })}>
-        No
-      </Button>
-    </motion.div>
+      {name} wants to undo
+    </OfferBar>
   );
 }
 
@@ -38,15 +37,20 @@ export function UndoButton({ game, send }: { game: StandardView; send: Send }) {
   if (game.undoOffer !== null && game.undoOffer === game.you) {
     return (
       <Tip label="Cancel your request">
-        <Button size="sm" variant="secondary" onClick={() => void send({ type: 'undo', action: 'cancel' })}>
-          <XIcon /> Undo asked…
+        <Button variant="secondary" className={ACTION_BUTTON} onClick={() => void send({ type: 'undo', action: 'cancel' })}>
+          <XIcon /> Asked
         </Button>
       </Tip>
     );
   }
   return (
     <Tip label="Ask to take back your last move">
-      <Button size="sm" variant="secondary" disabled={!game.canUndo} onClick={() => void send({ type: 'undo', action: 'offer' })}>
+      <Button
+        variant="secondary"
+        className={ACTION_BUTTON}
+        disabled={!game.canUndo}
+        onClick={() => void send({ type: 'undo', action: 'offer' })}
+      >
         <Undo2Icon /> Undo
       </Button>
     </Tip>

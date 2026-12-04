@@ -1,0 +1,332 @@
+import {
+  type DailyEntryResult,
+  type DailyHistory,
+  type DailyHistoryDay,
+  type DailyLeaderboard,
+  type DailyLeaderboardEntry,
+  type DailyServerStreak,
+  type DailyStarBoard,
+  type DailyStarEntry,
+  type PublicUser,
+  QUEST_STAR_MOVES,
+  questStars,
+} from '@rok/shared';
+import { TRPCError } from '@trpc/server';
+import { and, asc, count, desc, eq, gt, gte, inArray, lt, lte, ne, or, type SQL, sql } from 'drizzle-orm';
+import type { Db } from '../../db/client';
+import type { RoomService } from '../../platform/rooms';
+import type { UsersService } from '../users/service';
+import { decodeQuality } from './quality';
+import { RECAP_ROWS, type RecapData } from './recap';
+import { dayNumberAt, dayStartMs, utcDate, weekdayOf } from './schedule';
+import { dailyAttempts, dailyGuildMembers } from './schema';
+import { bestStreakOf, serverRunOf, streakOf } from './scoring';
+
+type AttemptRow = typeof dailyAttempts.$inferSelect;
+const a = dailyAttempts;
+/** 1 for a won attempt, 0 otherwise: the leaderboard's first sort key. */
+const WON = sql<number>`(${a.status} = 'won')`;
+const [THREE, TWO, ONE] = QUEST_STAR_MOVES;
+/** questStars in SQL, for sums over many attempts. */
+const STARS = sql<number>`(case when ${a.status} != 'won' then 0 when ${a.playerMoves} <= ${THREE} then 3 when ${a.playerMoves} <= ${TWO} then 2 when ${a.playerMoves} <= ${ONE} then 1 else 0 end)`;
+
+const dateOf = (day: number) => utcDate(dayStartMs(day));
+
+export interface DailyBoardsDeps {
+  db: Db;
+  users: UsersService;
+  rooms: RoomService;
+  now: () => number;
+  /** Rows on a board; the viewer's own row is always included. */
+  size: number;
+}
+
+/**
+ * The read side of the daily quest: day boards with hidden results, star boards (weekly and all
+ * time), server streaks, a player's history and the channel recap's data.
+ */
+export class DailyBoards {
+  private readonly db: Db;
+  private readonly users: UsersService;
+  private readonly rooms: RoomService;
+  private readonly now: () => number;
+  private readonly size: number;
+
+  constructor(deps: DailyBoardsDeps) {
+    this.db = deps.db;
+    this.users = deps.users;
+    this.rooms = deps.rooms;
+    this.now = deps.now;
+    this.size = deps.size;
+  }
+
+  /** Remembers which Discord servers the user is playing from (verified rooms only). */
+  noteGuilds(userId: string, now: number): void {
+    const guildIds = new Set(this.rooms.roomsOfUser(userId).flatMap((r) => (r.guildId ? [r.guildId] : [])));
+    for (const guildId of guildIds) {
+      this.db
+        .insert(dailyGuildMembers)
+        .values({ guildId, userId, seenAt: now })
+        .onConflictDoUpdate({ target: [dailyGuildMembers.guildId, dailyGuildMembers.userId], set: { seenAt: now } })
+        .run();
+    }
+  }
+
+  /** The server of the user's current verified Discord room, if any. */
+  guildOf(userId: string): string | null {
+    return this.rooms.roomsOfUser(userId).find((r) => r.guildId)?.guildId ?? null;
+  }
+
+  /** The guild a 'guild' board is for (PRECONDITION_FAILED outside a Discord server), or null for 'global'. */
+  scopeGuild(viewer: PublicUser, scope: 'guild' | 'global'): string | null {
+    if (scope === 'global') return null;
+    const guildId = this.guildOf(viewer.id);
+    if (!guildId) throw new TRPCError({ code: 'PRECONDITION_FAILED', message: 'Open Rok in a Discord server to see its board' });
+    return guildId;
+  }
+
+  private inGuild(guildId: string | null): SQL | undefined {
+    if (guildId === null) return undefined;
+    const members = this.db
+      .select({ userId: dailyGuildMembers.userId })
+      .from(dailyGuildMembers)
+      .where(eq(dailyGuildMembers.guildId, guildId));
+    return inArray(a.userId, members);
+  }
+
+  private attempt(userId: string, day: number): AttemptRow | undefined {
+    return this.db
+      .select()
+      .from(a)
+      .where(and(eq(a.userId, userId), eq(a.day, day)))
+      .get();
+  }
+
+  /**
+   * Whether `userId` may see the results of `day`: once they finished it, or once it is a past day
+   * they can no longer play (never started, so they can't anymore).
+   */
+  revealedTo(userId: string, day: number): boolean {
+    const mine = this.attempt(userId, day);
+    if (mine) return mine.status !== 'playing';
+    return day < dayNumberAt(this.now());
+  }
+
+  /**
+   * Finished attempts of one day (default today): the top `size` plus the viewer's own rank. Until
+   * the viewer finished that day, rows carry names and status only, in finishing order.
+   */
+  leaderboard(viewer: PublicUser, scope: 'guild' | 'global', number?: number): DailyLeaderboard {
+    const now = this.now();
+    const today = dayNumberAt(now);
+    const day = number ?? today;
+    this.noteGuilds(viewer.id, now);
+    const guildId = this.scopeGuild(viewer, scope);
+    const revealed = this.revealedTo(viewer.id, day);
+    const { entries, finished } = this.dayEntries(day, guildId, revealed, this.size);
+    const myTop = entries.find((e) => e.user.id === viewer.id);
+    const mine = myTop
+      ? undefined
+      : this.db
+          .select()
+          .from(a)
+          .where(and(finished, eq(a.userId, viewer.id)))
+          .get();
+    const me = myTop ?? (mine ? this.entry(mine, viewer, this.rankOf(mine, finished), true) : null);
+    return {
+      number: day,
+      date: dateOf(day),
+      scope,
+      revealed,
+      entries,
+      me,
+      playing: this.playing(day, guildId),
+      serverStreak: guildId ? this.serverStreak(guildId) : null,
+    };
+  }
+
+  private dayEntries(day: number, guildId: string | null, revealed: boolean, limit: number) {
+    const finished = and(eq(a.day, day), ne(a.status, 'playing'), this.inGuild(guildId));
+    const order = revealed
+      ? [desc(WON), asc(a.playerMoves), asc(a.timeMs), asc(a.endedAt), asc(a.userId)]
+      : [asc(a.endedAt), asc(a.userId)];
+    const rows = this.db
+      .select()
+      .from(a)
+      .where(finished)
+      .orderBy(...order)
+      .limit(limit)
+      .all();
+    const users = this.users.getMany(rows.map((r) => r.userId));
+    const entries = rows.flatMap((r, i) => {
+      const user = users.get(r.userId);
+      return user ? [this.entry(r, user, i + 1, revealed)] : [];
+    });
+    return { entries, finished };
+  }
+
+  private entry(row: AttemptRow, user: PublicUser, rank: number, revealed: boolean): DailyLeaderboardEntry {
+    const status = row.status === 'won' ? 'won' : 'failed';
+    const result: DailyEntryResult | null =
+      revealed && row.ending
+        ? {
+            ending: row.ending,
+            playerMoves: row.playerMoves,
+            timeMs: row.timeMs,
+            stars: questStars(row.status, row.playerMoves),
+            quality: decodeQuality(row.quality),
+            gameId: row.gameId,
+          }
+        : null;
+    return { rank: revealed ? rank : null, user, status, result };
+  }
+
+  /** People in scope still playing `day`, earliest start first. */
+  private playing(day: number, guildId: string | null): PublicUser[] {
+    const rows = this.db
+      .select({ userId: a.userId })
+      .from(a)
+      .where(and(eq(a.day, day), eq(a.status, 'playing'), this.inGuild(guildId)))
+      .orderBy(asc(a.startedAt), asc(a.userId))
+      .limit(this.size)
+      .all();
+    const users = this.users.getMany(rows.map((r) => r.userId));
+    return rows.flatMap((r) => users.get(r.userId) ?? []);
+  }
+
+  /** 1 + how many finished attempts in scope rank ahead of `row` (same order as the board). */
+  private rankOf(row: AttemptRow, finished: SQL | undefined): number {
+    const won = row.status === 'won' ? 1 : 0;
+    const endedAt = row.endedAt ?? 0;
+    const ahead = or(
+      gt(WON, won),
+      and(eq(WON, won), lt(a.playerMoves, row.playerMoves)),
+      and(eq(WON, won), eq(a.playerMoves, row.playerMoves), lt(a.timeMs, row.timeMs)),
+      and(eq(WON, won), eq(a.playerMoves, row.playerMoves), eq(a.timeMs, row.timeMs), lt(a.endedAt, endedAt)),
+      and(eq(WON, won), eq(a.playerMoves, row.playerMoves), eq(a.timeMs, row.timeMs), eq(a.endedAt, endedAt), lt(a.userId, row.userId)),
+    );
+    const [result] = this.db.select({ n: count() }).from(a).where(and(finished, ahead)).all();
+    return (result?.n ?? 0) + 1;
+  }
+
+  /** Days in a row, back from today, on which a member of the server won. Today not won yet doesn't break it. */
+  serverStreak(guildId: string): DailyServerStreak {
+    const today = dayNumberAt(this.now());
+    const rows = this.db
+      .selectDistinct({ day: a.day })
+      .from(a)
+      .where(and(eq(a.status, 'won'), lte(a.day, today), this.inGuild(guildId)))
+      .all();
+    const run = serverRunOf(new Set(rows.map((r) => r.day)), today);
+    return { days: run.days, since: run.days > 0 ? dateOf(run.first) : null, wonToday: run.wonToday };
+  }
+
+  /**
+   * Stars per player over a week (Monday to Sunday UTC, `weeksAgo` back) or all time. Today's
+   * results count only once the viewer finished today, so the board can't spoil it.
+   */
+  starBoard(viewer: PublicUser, scope: 'guild' | 'global', period: 'week' | 'all', weeksAgo = 0): DailyStarBoard {
+    const now = this.now();
+    const today = dayNumberAt(now);
+    this.noteGuilds(viewer.id, now);
+    const guildId = this.scopeGuild(viewer, scope);
+    const monday = today - weekdayOf(today) - 7 * weeksAgo;
+    const [first, last] = period === 'week' ? [monday, monday + 6] : [1, today];
+    const lastCounted = this.revealedTo(viewer.id, today) ? last : Math.min(last, today - 1);
+    const rows = this.db
+      .select({
+        userId: a.userId,
+        stars: sql<number>`sum(${STARS})`.mapWith(Number),
+        cleared: sql<number>`sum(${WON})`.mapWith(Number),
+        played: count(),
+        winMoves: sql<number>`sum(case when ${a.status} = 'won' then ${a.playerMoves} else 0 end)`.mapWith(Number),
+      })
+      .from(a)
+      .where(and(ne(a.status, 'playing'), gte(a.day, first), lte(a.day, lastCounted), this.inGuild(guildId)))
+      .groupBy(a.userId)
+      .all();
+    rows.sort(
+      (x, y) =>
+        y.stars - x.stars || y.cleared - x.cleared || x.winMoves - y.winMoves || (x.userId < y.userId ? -1 : x.userId > y.userId ? 1 : 0),
+    );
+    const top = rows.slice(0, this.size);
+    const myIndex = rows.findIndex((r) => r.userId === viewer.id);
+    const shown = myIndex >= this.size ? [...top, rows[myIndex]!] : top;
+    const users = this.users.getMany(shown.map((r) => r.userId));
+    const streaks = this.streaksOf(
+      shown.map((r) => r.userId),
+      today,
+    );
+    const entryOf = (r: (typeof rows)[number], rank: number): DailyStarEntry | null => {
+      const user = users.get(r.userId);
+      return user ? { rank, user, stars: r.stars, cleared: r.cleared, played: r.played, streak: streaks.get(r.userId) ?? 0 } : null;
+    };
+    const entries = top.flatMap((r, i) => entryOf(r, i + 1) ?? []);
+    return {
+      scope,
+      period,
+      from: period === 'week' ? dateOf(first) : null,
+      to: period === 'week' ? dateOf(last) : null,
+      entries,
+      me: myIndex >= 0 ? entryOf(rows[myIndex]!, myIndex + 1) : null,
+      serverStreak: guildId ? this.serverStreak(guildId) : null,
+    };
+  }
+
+  private streaksOf(userIds: string[], today: number): Map<string, number> {
+    if (userIds.length === 0) return new Map();
+    const rows = this.db.select({ userId: a.userId, day: a.day, status: a.status }).from(a).where(inArray(a.userId, userIds)).all();
+    const byUser = Map.groupBy(rows, (r) => r.userId);
+    return new Map(userIds.map((id) => [id, streakOf(byUser.get(id) ?? [], today)]));
+  }
+
+  /** Your quests, newest first, `days` back from today (missed days included), plus lifetime stats. */
+  history(viewer: PublicUser, days = 42): DailyHistory {
+    const today = dayNumberAt(this.now());
+    const rows = this.db.select().from(a).where(eq(a.userId, viewer.id)).all();
+    const byDay = new Map(rows.map((r) => [r.day, r]));
+    const finished = rows.filter((r) => r.status !== 'playing');
+    const list: DailyHistoryDay[] = [];
+    for (let day = today; day >= Math.max(1, today - days + 1); day--) {
+      const r = byDay.get(day);
+      const done = r && r.status !== 'playing';
+      list.push({
+        number: day,
+        date: dateOf(day),
+        state: r ? r.status : day === today ? 'today' : 'missed',
+        stars: done ? questStars(r.status, r.playerMoves) : null,
+        ending: r?.ending ?? null,
+        playerMoves: done ? r.playerMoves : null,
+        gameId: r?.gameId ?? null,
+      });
+    }
+    return {
+      stats: {
+        quests: finished.length,
+        stars: finished.reduce((sum, r) => sum + questStars(r.status, r.playerMoves), 0),
+        streak: streakOf(rows, today),
+        bestStreak: bestStreakOf(rows),
+      },
+      days: list,
+    };
+  }
+
+  /** What the channel recap of `number` shows for a server (or everyone). Only for viewers it is revealed to. */
+  recapData(number: number, guildId: string | null): RecapData {
+    const { entries } = this.dayEntries(number, guildId, true, RECAP_ROWS);
+    return {
+      number,
+      scopeLabel: guildId ? 'This server' : 'Everyone',
+      rows: entries.map((e) => ({
+        rank: e.rank ?? 0,
+        name: e.user.name,
+        won: e.status === 'won',
+        stars: e.result?.stars ?? 0,
+        playerMoves: e.result?.playerMoves ?? 0,
+        quality: e.result?.quality ?? null,
+      })),
+      serverStreak: guildId ? this.serverStreak(guildId) : null,
+      stillPlaying: this.playing(number, guildId).map((u) => u.name),
+    };
+  }
+}

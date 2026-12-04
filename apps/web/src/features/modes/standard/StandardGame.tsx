@@ -1,8 +1,7 @@
 import { type MoveInput, moveToUci } from '@rok/rules';
 import type { StandardView } from '@rok/shared';
 import { Chess } from 'chess.js';
-import { FlagIcon, HandshakeIcon, RadioIcon, XIcon } from 'lucide-react';
-import { motion } from 'motion/react';
+import { EqualIcon, FlagIcon, HandshakeIcon, RadioIcon, XIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Board8 } from '@/boards/Board8';
 import { GameFrame } from '@/boards/GameFrame';
@@ -10,6 +9,7 @@ import { usePremove } from '@/boards/usePremove';
 import { Button } from '@/ui/button';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { Tip } from '@/ui/tooltip';
+import { ACTION_BUTTON, ActionRow, OfferBar, RESIGN_BUTTON } from '../shared/GameActions';
 import { usePendingWrite } from '../shared/pendingWrite';
 import type { CompactViewProps, GameViewProps } from '../types';
 import { UndoButton, UndoOfferBar, useUndoNotice } from './UndoControls';
@@ -101,25 +101,20 @@ export function StandardGame({ session, game, send, frame }: GameViewProps<'stan
     ),
     moves: viewer.moves,
     controls: viewer.position ? (
-      <div className="flex h-12 w-full max-w-md items-center justify-center">
-        <Button size="sm" onClick={viewer.backToLive}>
+      <ActionRow>
+        <Button variant="accent" className={ACTION_BUTTON} onClick={viewer.backToLive}>
           <RadioIcon /> {session.status === 'active' ? 'Back to live' : 'Back to the end'}
         </Button>
-      </div>
+      </ActionRow>
     ) : (
-      playing && (
-        // Four buttons only fit a phone without their icons.
-        <div className="flex h-12 w-full max-w-md items-center justify-center gap-2 max-[420px]:gap-1.5 max-[420px]:[&_button]:px-2.5 max-[420px]:[&_button_svg]:hidden">
-          {theirUndo ? (
-            <UndoOfferBar game={game} send={send} name={opponentName} />
-          ) : theirOffer ? (
-            <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              className="flex items-center gap-2 rounded-2xl bg-surface-2 py-1 pr-1 pl-3"
-            >
-              <HandshakeIcon className="size-5 text-candy-yellow" aria-hidden />
-              <span className="font-display font-semibold">Accept a draw?</span>
+      playing &&
+      (theirUndo ? (
+        <UndoOfferBar game={game} send={send} name={opponentName} />
+      ) : theirOffer ? (
+        <OfferBar
+          icon={<HandshakeIcon className="text-star" aria-hidden />}
+          actions={
+            <>
               <Button size="sm" onClick={() => void send({ type: 'draw', action: 'accept', offerId: game.drawOfferId ?? undefined })}>
                 Yes
               </Button>
@@ -130,44 +125,46 @@ export function StandardGame({ session, game, send, frame }: GameViewProps<'stan
               >
                 No
               </Button>
-            </motion.div>
-          ) : (
-            <>
-              {game.canAbort && (
-                <Tip label="Cancel the game before it gets going. Nobody wins or loses.">
-                  <Button size="sm" variant="secondary" onClick={() => void send({ type: 'abort' })}>
-                    <XIcon /> Abort
-                  </Button>
-                </Tip>
-              )}
-              <UndoButton game={game} send={send} />
-              <Tip label={game.drawOffer === game.you ? 'Waiting for their answer' : 'Offer a draw: if they agree, nobody wins'}>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={game.drawOffer === game.you}
-                  onClick={() => void send({ type: 'draw', action: 'offer' })}
-                >
-                  <HandshakeIcon /> {game.drawOffer === game.you ? 'Offered' : 'Draw'}
-                </Button>
-              </Tip>
-              <Tip label="Give up this game. Your opponent wins.">
-                <ConfirmButton
-                  size="sm"
-                  variant="secondary"
-                  title="Resign?"
-                  description="Your opponent wins this one."
-                  illustration="raisedHand"
-                  confirmLabel="Resign"
-                  onConfirm={() => void send({ type: 'resign' })}
-                >
-                  <FlagIcon /> Resign
-                </ConfirmButton>
-              </Tip>
             </>
+          }
+        >
+          Accept a draw?
+        </OfferBar>
+      ) : (
+        <ActionRow>
+          {game.canAbort && (
+            <Tip label="Cancel the game before it gets going. Nobody wins or loses.">
+              <Button variant="secondary" className={ACTION_BUTTON} onClick={() => void send({ type: 'abort' })}>
+                <XIcon /> Abort
+              </Button>
+            </Tip>
           )}
-        </div>
-      )
+          <Tip label={game.drawOffer === game.you ? 'Waiting for their answer' : 'Offer a draw: if they agree, nobody wins'}>
+            <Button
+              variant="secondary"
+              className={ACTION_BUTTON}
+              disabled={game.drawOffer === game.you}
+              onClick={() => void send({ type: 'draw', action: 'offer' })}
+            >
+              <EqualIcon /> {game.drawOffer === game.you ? 'Offered' : 'Draw'}
+            </Button>
+          </Tip>
+          <UndoButton game={game} send={send} />
+          <Tip label="Give up this game. Your opponent wins.">
+            <ConfirmButton
+              variant="secondary"
+              className={RESIGN_BUTTON}
+              title="Resign?"
+              description="Your opponent wins this one."
+              illustration="raisedHand"
+              confirmLabel="Resign"
+              onConfirm={() => void send({ type: 'resign' })}
+            >
+              <FlagIcon /> Resign
+            </ConfirmButton>
+          </Tip>
+        </ActionRow>
+      ))
     ),
   });
 }

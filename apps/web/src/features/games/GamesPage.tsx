@@ -1,23 +1,20 @@
-import { type GameSummary, gameImagePath, movesText, timeControlText } from '@rok/shared';
+import { fullMoves, type GameSummary, questStars } from '@rok/shared';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { ChevronDown, ChevronRight, Hash, Timer } from 'lucide-react';
+import { ChevronDown, Sparkles, Undo2 } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { useUser } from '@/stores/session';
-import { Badge } from '@/ui/badge';
 import { Button } from '@/ui/button';
 import { InfoHint } from '@/ui/kit';
+import { Chip } from '@/ui/kit/Chip';
 import { EmptyState } from '@/ui/kit/EmptyState';
-import { Illustration } from '@/ui/kit/Illustration';
 import { ModeTile } from '@/ui/kit/ModeTile';
-import { tintStyle } from '@/ui/kit/tints';
-import { UserAvatar } from '@/ui/kit/UserAvatar';
+import { Stars } from '@/ui/kit/Stars';
 import { Skeleton } from '@/ui/skeleton';
-import { formatGameDate, GAME_FILTERS, type GamesFilter, ORIGINS, opponentOf, outcomeFor } from './gameView';
-import { ResultBadge } from './OutcomeBadge';
-import { modeLabel, playerVisual } from './players';
+import { Tip } from '@/ui/tooltip';
+import { formatGameDate, GAME_FILTERS, type GamesFilter, ORIGINS, outcomeFor, rowChip, rowResult, rowTint, rowTitle } from './gameView';
 
 const PAGE_SIZE = 20;
 
@@ -25,20 +22,19 @@ const PAGE_SIZE = 20;
 export function GamesPage() {
   const [filter, setFilter] = useState<GamesFilter>('all');
   return (
-    <div className="flex flex-col gap-5 pt-2">
-      <header className="flex items-center gap-3">
-        <Illustration name="books" className="size-14 sm:size-16" />
+    <div className="flex flex-col gap-4 pt-1">
+      <header className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="flex flex-col">
-          <h1 className="flex items-center gap-2 font-display text-3xl font-semibold">
+          <span className="arcade-label text-sm text-accent">History</span>
+          <h1 className="arcade-title flex items-center gap-2 text-3xl sm:text-4xl">
             Your games
             <InfoHint title="Your games">
-              Every game you finish lands here. Tap one to watch it again move by move, review your mistakes or share it.
+              Every game you finish lands here. Replay it move by move, or open the review to see your mistakes and try them again.
             </InfoHint>
           </h1>
-          <p className="font-semibold text-muted-foreground">Replay, review, share</p>
         </div>
+        <FilterChips value={filter} onChange={setFilter} />
       </header>
-      <FilterChips value={filter} onChange={setFilter} />
       <GameList filter={filter} />
     </div>
   );
@@ -47,8 +43,8 @@ export function GamesPage() {
 function FilterChips({ value, onChange }: { value: GamesFilter; onChange: (f: GamesFilter) => void }) {
   const caption = GAME_FILTERS.find((f) => f.id === value)?.caption;
   return (
-    <div className="flex flex-col gap-1.5">
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+    <div className="flex min-w-0 flex-col gap-1.5 md:items-end">
+      <div className="flex flex-wrap gap-2 pt-0.5 pb-1 md:justify-end">
         {GAME_FILTERS.map((f) => {
           const active = f.id === value;
           return (
@@ -57,21 +53,19 @@ function FilterChips({ value, onChange }: { value: GamesFilter; onChange: (f: Ga
               type="button"
               aria-pressed={active}
               onClick={() => onChange(f.id)}
-              style={tintStyle(f.id === 'all' ? 'grape' : ORIGINS[f.id].tint)}
               className={cn(
-                'press-3d inline-flex shrink-0 items-center gap-1.5 rounded-full py-1.5 pr-4 pl-2 font-display font-semibold outline-none [--press-depth:3px] focus-visible:ring-4 focus-visible:ring-ring/60',
+                'press-3d arcade-edge arcade-label shrink-0 rounded-[12px] px-3.5 py-2 text-xs outline-none [--press-depth:3px] focus-visible:ring-4 focus-visible:ring-ring/60',
                 active
-                  ? 'bg-(--tint) text-white [--press-edge:color-mix(in_oklab,var(--tint)_55%,black)] [text-shadow:0_1px_0_rgb(0_0_0/0.25)]'
-                  : 'bg-surface-2 text-muted-foreground [--press-edge:var(--surface-3)] hover:text-foreground',
+                  ? 'bg-white text-ink [--press-edge:var(--ink)]'
+                  : 'bg-card text-foreground [--press-edge:var(--ink)] hover:bg-surface-2',
               )}
             >
-              <Illustration name={f.illustration} className="size-6 drop-shadow-none" />
               {f.label}
             </button>
           );
         })}
       </div>
-      <p className="text-sm font-semibold text-muted-foreground">{caption}</p>
+      <p className="text-xs font-bold text-muted-foreground">{caption}</p>
     </div>
   );
 }
@@ -139,63 +133,48 @@ function useAutoLoadMore(load: () => void) {
   }, []);
 }
 
+const RESULT_COLORS = { win: 'text-primary', loss: 'text-warning', draw: 'text-foreground', none: 'text-muted-foreground' } as const;
+
 function GameRow({ game, myId, now }: { game: GameSummary; myId: string; now: number }) {
-  const origin = ORIGINS[game.origin];
-  const opponent = opponentOf(game, myId);
-  const mode = modeLabel(game.mode);
-  // Imports and other saved games: show both players.
-  const title = opponent ? playerVisual(opponent) : null;
-  const white = playerVisual(game.white);
-  const black = playerVisual(game.black);
+  const outcome = outcomeFor(game, myId);
+  const title = rowTitle(game, myId);
   return (
-    <Link
-      to="/games/$id"
-      params={{ id: game.id }}
-      style={tintStyle(origin.tint)}
-      className="group flex items-center gap-3 rounded-3xl border bg-card p-2.5 pr-3 shadow-soft outline-none transition-[transform,background-color] hover:bg-surface-2 focus-visible:ring-4 focus-visible:ring-ring/60 active:scale-[0.99]"
-    >
-      <img
-        src={gameImagePath(game.id)}
-        alt=""
-        loading="lazy"
-        className="size-16 shrink-0 rounded-2xl bg-surface-2 shadow-[0_3px_0_rgb(0_0_0/0.3)] sm:size-20"
-      />
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
-        {title ? (
-          <span className="flex min-w-0 items-center gap-2">
-            <UserAvatar user={title} size="xs" />
-            <span className="truncate font-display text-lg leading-tight font-semibold">
-              <span className="text-muted-foreground">vs </span>
-              {title.name}
-            </span>
-          </span>
-        ) : (
-          <span className="truncate font-display text-lg leading-tight font-semibold">
-            {white.name} <span className="text-muted-foreground">vs</span> {black.name}
-          </span>
+    <div className="arcade-panel grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-3.5 py-3 [grid-template-areas:'chip_date''title_title''result_actions'] md:grid-cols-[10rem_minmax(0,1fr)_minmax(9rem,13rem)_5.5rem_auto] md:gap-x-4 md:px-4 md:[grid-template-areas:'chip_title_result_date_actions']">
+      <Chip tint={rowTint(game)} className="max-w-full truncate [grid-area:chip]">
+        {rowChip(game)}
+      </Chip>
+      <Link
+        to="/games/$id"
+        params={{ id: game.id }}
+        className="truncate font-extrabold outline-none [grid-area:title] hover:underline focus-visible:ring-4 focus-visible:ring-ring/60"
+        title={title}
+      >
+        {title}
+      </Link>
+      <span className="flex min-w-0 items-center gap-2.5 [grid-area:result]">
+        <span className={cn('font-extrabold leading-tight', RESULT_COLORS[outcome])}>{rowResult(game, myId)}</span>
+        {game.origin === 'daily' && outcome !== 'none' && (
+          <Stars value={questStars(outcome === 'win' ? 'won' : 'failed', fullMoves(game.moveCount))} size="sm" />
         )}
-        <span className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
-          <Badge variant="tint">
-            <Illustration name={origin.illustration} className="size-4 drop-shadow-none" />
-            {origin.label}
-          </Badge>
-          {mode && <Badge variant="outline">{mode}</Badge>}
-          <span className="inline-flex items-center gap-0.5">
-            <Hash className="size-3.5" />
-            {movesText(game.moveCount)}
-          </span>
-          <span className="hidden items-center gap-0.5 min-[420px]:inline-flex">
-            <Timer className="size-3.5" />
-            {timeControlText(game.timeControl)}
-          </span>
-        </span>
       </span>
-      <span className="flex shrink-0 flex-col items-end gap-1.5">
-        <ResultBadge outcome={outcomeFor(game, myId)} result={game.result} />
-        <span className="text-xs font-semibold text-muted-foreground">{formatGameDate(game.endedAt, now)}</span>
+      <span className="text-right text-xs font-bold text-muted-foreground [grid-area:date] md:text-left">
+        {formatGameDate(game.endedAt, now)}
       </span>
-      <ChevronRight className="hidden size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 sm:block" />
-    </Link>
+      <span className="flex items-center gap-2 [grid-area:actions]">
+        <Tip label="Replay">
+          <Button asChild variant="secondary" size="icon-sm" aria-label="Replay">
+            <Link to="/games/$id" params={{ id: game.id }}>
+              <Undo2 />
+            </Link>
+          </Button>
+        </Tip>
+        <Button asChild variant="accent" size="sm">
+          <Link to="/games/$id/review" params={{ id: game.id }}>
+            <Sparkles className="hidden min-[420px]:block" /> Review
+          </Link>
+        </Button>
+      </span>
+    </div>
   );
 }
 
@@ -203,7 +182,7 @@ function ListSkeleton() {
   return (
     <div className="flex flex-col gap-2.5" aria-busy>
       {[0, 1, 2, 3].map((i) => (
-        <Skeleton key={i} className="h-21 rounded-3xl sm:h-25" />
+        <Skeleton key={i} className="h-28 rounded-[18px] md:h-16" />
       ))}
     </div>
   );
@@ -215,10 +194,23 @@ function EmptyGames({ filter }: { filter: GamesFilter }) {
       <EmptyState
         illustration="books"
         title="Nothing imported yet"
-        description="Bring in your chess.com games from your profile."
+        description="Link your chess.com account in Settings, then bring your games in from your profile."
         action={
           <Button asChild>
-            <Link to="/profile">Go to my profile</Link>
+            <Link to="/settings">Open settings</Link>
+          </Button>
+        }
+      />
+    );
+  if (filter === 'daily')
+    return (
+      <EmptyState
+        illustration="calendar"
+        title="No quests yet"
+        description="One position a day for the whole server. Beat the bot for stars."
+        action={
+          <Button asChild>
+            <Link to="/daily">Play today's quest</Link>
           </Button>
         }
       />
@@ -228,15 +220,15 @@ function EmptyGames({ filter }: { filter: GamesFilter }) {
       <EmptyState
         illustration="sleeping"
         title={filter === 'all' ? 'No games yet' : `No ${ORIGINS[filter].label.toLowerCase()} games yet`}
-        description="Finished games land here, ready to replay."
+        description="Finished games land here, ready to replay and review."
       />
       <ModeTile
-        href="/play"
+        href={filter === 'computer' ? '/computer' : '/play'}
         size="sm"
-        title="Play a friend"
+        title={filter === 'computer' ? 'Pick a bot' : 'Play a friend'}
         subtitle="Your first game is one tap away"
-        illustration="crossedSwords"
-        tint="play"
+        illustration={filter === 'computer' ? 'robot' : 'crossedSwords'}
+        tint={filter === 'computer' ? 'computer' : 'play'}
       />
     </div>
   );

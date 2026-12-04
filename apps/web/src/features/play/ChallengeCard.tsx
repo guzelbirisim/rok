@@ -4,6 +4,7 @@ import { CheckIcon, SwordsIcon, UsersIcon, XIcon } from 'lucide-react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
 import { errorMessage, useTRPC } from '@/lib/trpc';
+import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
 import { Illustration } from '@/ui/kit/Illustration';
 import { tintStyle } from '@/ui/kit/tints';
@@ -46,17 +47,22 @@ export function ChallengeCard({ challenge, direction }: { challenge: ChallengeVi
       initial={{ scale: 0.9, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       style={tintStyle(ui.tint)}
-      className="relative flex items-center gap-3 overflow-hidden rounded-3xl bg-[linear-gradient(120deg,color-mix(in_oklab,var(--tint)_32%,var(--card))_0%,var(--card)_70%)] p-3 shadow-soft"
+      className={cn(
+        'relative flex min-w-0 items-center gap-3',
+        // Incoming challenges stand out on their own; your own ones are rows inside the "Your challenges" panel.
+        direction === 'incoming' &&
+          'arcade-panel bg-[color-mix(in_oklab,var(--tint)_14%,var(--card))] p-3 shadow-[0_6px_0_var(--ink),0_0_0_3px_var(--tint)]',
+      )}
     >
       {person ? (
-        <UserAvatar user={person} size="lg" connection="online" />
+        <UserAvatar user={person} size={direction === 'incoming' ? 'lg' : 'md'} connection="online" />
       ) : (
-        <span className="grid size-14 shrink-0 place-items-center rounded-full bg-surface-2 text-muted-foreground">
-          <UsersIcon className="size-7" />
+        <span className="grid size-10 shrink-0 place-items-center rounded-[12px] border-3 border-ink bg-surface-2 text-muted-foreground">
+          <UsersIcon className="size-5" />
         </span>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-display text-lg leading-tight font-semibold">
+        <span className="arcade-label truncate text-base">
           {direction === 'incoming' ? challenge.from.name : (challenge.to?.name ?? 'Anyone')}
         </span>
         <span className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">

@@ -3,11 +3,11 @@ import type { ModeInfo } from '../types';
 
 export const standardInfo: ModeInfo<'standard'> = {
   id: 'standard',
-  label: 'Chess',
-  blurb: 'The classic',
+  label: 'Classic',
+  blurb: 'Good old chess, one on one',
   illustration: 'crossedSwords',
   tint: 'play',
-  seatsLabel: '1v1',
+  seatsLabel: '1 v 1',
   start: 'challenge',
   defaultConfig: { timeControl: { initialMs: 3 * 60_000, incrementMs: 2_000 }, color: 'random' },
   describeConfig: (config) => describeTimeControl(config.timeControl),

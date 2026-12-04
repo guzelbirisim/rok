@@ -1,6 +1,6 @@
 import type { PairingView, PublicUser } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
-import { crossCell, formatCountdown, formatPoints, roomStanding } from './format';
+import { crossCell, formatCountdown, formatPoints, roomStanding, startTimeLabel } from './format';
 
 const user = (id: string): PublicUser => ({ id, name: id, avatarUrl: '' });
 const pairing = (white: string, black: string, patch: Partial<PairingView> = {}): PairingView => ({
@@ -52,5 +52,19 @@ describe('tournament room standing', () => {
     expect(roomStanding('w:abcd', 'd:inst', 'd:inst', true)).toEqual({ ready: false, elsewhere: true, switchCode: null });
     expect(roomStanding('d:inst', 'w:zzzz', 'w:zzzz', false)).toEqual({ ready: false, elsewhere: true, switchCode: null });
     expect(roomStanding('w:abcd', null, null, false)).toEqual({ ready: false, elsewhere: false, switchCode: 'abcd' });
+  });
+});
+
+describe('startTimeLabel', () => {
+  // Wednesday 2 December 2026, 12:00 local time.
+  const now = new Date(2026, 11, 2, 12, 0).getTime();
+
+  it('counts down within the hour', () => {
+    expect(startTimeLabel(now + 245_000, now)).toBe('In 4:05');
+  });
+
+  it('shows the time later today and the weekday after that', () => {
+    expect(startTimeLabel(new Date(2026, 11, 2, 18, 0).getTime(), now)).toBe('18:00');
+    expect(startTimeLabel(new Date(2026, 11, 6, 18, 5).getTime(), now)).toBe('Sun 18:05');
   });
 });

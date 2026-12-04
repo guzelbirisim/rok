@@ -6,6 +6,7 @@ import { playSound } from '@/lib/sound';
 import { useElementSize } from '@/lib/useElementSize';
 import { cn } from '@/lib/utils';
 import { useSettings } from '@/stores/settings';
+import { allSquares, type BoardMarks, boxEdges, squareXY } from './boardMarks';
 import { moveSoundBetween } from './moveSound';
 import { PromotionDialog, type PromotionPiece } from './PromotionDialog';
 import { usePieces } from './pieces';
@@ -50,6 +51,12 @@ export interface Board8Props {
   reserve?: number;
   /** Drawn over the 64 squares (not the bezel), e.g. drop targets or vote arrows. */
   overlay?: ReactNode;
+  /** Called with every tapped or clicked square, for "tap a square" answers. Moving still works as usual. */
+  onSquareTap?: (square: string) => void;
+  /** Teaching marks: ringed squares, good and bad tints and a box outline, drawn over the squares. */
+  marks?: BoardMarks;
+  /** Writes each square's name on it (the visualization board, where pieces are hidden). */
+  coordinatesOnSquares?: boolean;
   className?: string;
 }
 
@@ -99,6 +106,9 @@ export function Board8({
   sounds = true,
   reserve = 190,
   overlay,
+  onSquareTap,
+  marks,
+  coordinatesOnSquares,
   className,
 }: Board8Props) {
   const id = useId();
@@ -106,7 +116,8 @@ export function Board8({
   const animate = useSettings((s) => s.pieceAnimation);
   const pieces = usePieces();
   const [frameRef, frameBox] = useElementSize<HTMLDivElement>();
-  const chess = useMemo(() => new Chess(fen), [fen]);
+  // Without validation a board can show any position, including an empty one (pieces hidden) or a lone piece.
+  const chess = useMemo(() => new Chess(fen, { skipValidation: true }), [fen]);
   const [selected, setSelected] = useState<Square | null>(null);
   const [promotion, setPromotion] = useState<PendingPromotion | null>(null);
 
@@ -176,6 +187,7 @@ export function Board8({
   }
 
   function onSquareClick({ square }: SquareHandlerArgs) {
+    if (square) onSquareTap?.(square);
     if (promotion) return;
     if (premove?.current && square === premove.current.from) {
       premove.set(null);
@@ -287,6 +299,7 @@ export function Board8({
             }}
           />
           {overlay}
+          {(marks || coordinatesOnSquares) && <MarksLayer marks={marks} orientation={orientation} coordinates={!!coordinatesOnSquares} />}
         </div>
       </div>
       <PromotionDialog
@@ -370,4 +383,51 @@ function useMoveSounds(fen: string, lastMove: { from: string; to: string } | nul
     const sound = moveSoundBetween(before, fen, lastMove);
     if (sound) playSound(sound);
   }, [fen, lastMove, enabled]);
+}
+
+const GOOD_TINT = 'rgb(184 255 60 / 0.5)';
+const BAD_TINT = 'rgb(255 95 109 / 0.5)';
+const CIRCLE = 'rgb(60 224 255 / 0.95)';
+const BOX = 'rgb(255 122 26 / 0.95)';
+
+/** Learn marks and on-square coordinates as one SVG over the squares; it never takes pointer events. */
+function MarksLayer({ marks, orientation, coordinates }: { marks?: BoardMarks; orientation: Side; coordinates: boolean }) {
+  const tints = (squares: readonly string[] | undefined, fill: string) =>
+    squares?.map((sq) => {
+      const p = squareXY(sq, orientation);
+      return p && <rect key={`${fill}${sq}`} x={p.x} y={p.y} width={1} height={1} fill={fill} />;
+    });
+  return (
+    <svg aria-hidden viewBox="0 0 8 8" className="pointer-events-none absolute inset-0 size-full">
+      {tints(marks?.good, GOOD_TINT)}
+      {tints(marks?.bad, BAD_TINT)}
+      {marks?.circles?.map((sq) => {
+        const p = squareXY(sq, orientation);
+        return p && <circle key={sq} cx={p.x + 0.5} cy={p.y + 0.5} r={0.4} fill="none" stroke={CIRCLE} strokeWidth={0.08} />;
+      })}
+      {marks?.box && (
+        <g stroke={BOX} strokeWidth={0.08} strokeLinecap="round">
+          {boxEdges(marks.box, orientation).map((e) => (
+            <line key={`${e.x1},${e.y1},${e.x2},${e.y2}`} {...e} />
+          ))}
+        </g>
+      )}
+      {coordinates &&
+        allSquares(orientation).map(({ square, x, y }) => (
+          <text
+            key={square}
+            x={x + 0.5}
+            y={y + 0.56}
+            textAnchor="middle"
+            dominantBaseline="middle"
+            fontSize={0.26}
+            fontWeight={800}
+            fill={BOARD_INK}
+            opacity={0.45}
+          >
+            {square}
+          </text>
+        ))}
+    </svg>
+  );
 }

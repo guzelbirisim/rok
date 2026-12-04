@@ -62,6 +62,7 @@ The server reads these environment variables at runtime:
 | `SESSION_SECRET` | secret, 32+ random characters |
 | `PUBLIC_URL` | origin players reach, for example `http://localhost:3001` locally |
 | `CHESSCOM_CONTACT` | optional, sent to chess.com's API |
+| `TABLEBASE_URL` | optional, e.g. `https://tablebase.lichess.org` for perfect rook ending defense; unset, the engine defends |
 
 The image already sets `NODE_ENV=production`, `HOST=0.0.0.0`, `PORT=3001` and `DATA_DIR=/data`. Put the variables above in an env file outside the repo (not your development `.env`: its `DATA_DIR`, `PORT` and `NODE_ENV` would override the image's), then run it with a volume for the database:
 

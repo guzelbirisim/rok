@@ -12,7 +12,8 @@ const INIT_TIMEOUT_MS = 30_000;
 export interface BrowserSearchRequest extends SearchRequest {
   /** Aborting stops the search (or skips it if still queued) and rejects with an AbortError. */
   signal?: AbortSignal;
-  onInfo?: (line: EngineLine) => void;
+  /** The current best lines, best first (one per MultiPV slot), each time the engine updates one. */
+  onLines?: (lines: EngineLine[]) => void;
 }
 
 /** Typed UCI wrapper over one Stockfish Web Worker. Requests run one at a time, in order. */
@@ -56,7 +57,7 @@ export class Engine {
   search(req: BrowserSearchRequest): Promise<SearchResult> {
     return this.enqueue(async () => {
       throwIfAborted(req.signal);
-      const collector = createSearchCollector(req.onInfo);
+      const collector = createSearchCollector(req.onLines);
       let result: SearchResult | undefined;
       const stop = () => this.worker.postMessage('stop');
       req.signal?.addEventListener('abort', stop, { once: true });

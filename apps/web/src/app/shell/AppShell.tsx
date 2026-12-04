@@ -32,10 +32,18 @@ export function AppShell({ children }: { children: ReactNode }) {
   const tabs = !(isGame || playing);
 
   return (
-    // Without the tab bar, phones only keep a small margin under the page (GameFrame reads --shell-bottom).
-    <div className={cn('flex min-h-dvh flex-col', !tabs && 'max-md:[--shell-bottom:calc(1rem+env(safe-area-inset-bottom))]')}>
-      <TopBar />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-2 pb-(--shell-bottom)">
+    // Game screens on phones drop both bars (the game's own header is the first row), so --shell-top is 0 and only a small
+    // margin stays under the page (GameFrame and SessionScreen read both). Wide game screens get more width for the side columns.
+    <div
+      className={cn(
+        'flex min-h-dvh flex-col',
+        !tabs && 'max-md:[--shell-bottom:calc(1rem+env(safe-area-inset-bottom))] max-md:[--shell-top:0px]',
+      )}
+    >
+      <div className={cn('contents', !tabs && 'max-md:hidden')}>
+        <TopBar />
+      </div>
+      <main className={cn('mx-auto w-full max-w-5xl flex-1 px-4 pt-2 pb-(--shell-bottom)', !tabs && 'max-w-[80rem] md:px-7')}>
         {allowed ? children : <SignInCard title="Sign in to play" className="mt-4" />}
       </main>
       {tabs && <BottomTabs />}

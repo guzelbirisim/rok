@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import type { Color, Termination } from './games';
+import type { MoveQuality, QuestStars } from './quest';
+import { roomRefSchema } from './rooms';
 import type { PublicUser } from './users';
 
 /** A player may make at most this many moves; not winning by then is a fail. */
@@ -44,8 +46,17 @@ export interface DailyAttemptView {
   endedAt: number | null;
   /** Stored game (replay and review) once finished. */
   gameId: string | null;
-  /** e.g. "Rok daily #4 ♟ Won in 23 moves · 4:12 🔥3"; null while playing. */
+  /** e.g. "Rok daily quest #4 ⭐⭐⭐ Cleared in 23 moves · 4:12 🔥3"; null while playing. */
   shareText: string | null;
+  /** questStars of the attempt: 0 while playing or for a miss. */
+  stars: QuestStars;
+  /**
+   * One label per player move, worked out by the server's engine after the attempt ends; null
+   * while playing and until that background check is done (usually seconds).
+   */
+  quality: MoveQuality[] | null;
+  /** The bot's winning chances 0-100 from its last honest look at the position (the "bot health" bar). */
+  botHealth: number;
 }
 
 export interface DailyRules {
@@ -79,6 +90,10 @@ export interface DailyToday {
   streak: number;
   /** Milliseconds until the next challenge (UTC midnight). */
   nextInMs: number;
+  /** Quests you have started, ever (0 when signed out): 0 shows the first-time welcome. */
+  questsPlayed: number;
+  /** The bot's winning chances 0-100 in the start position. */
+  botHealth: number;
 }
 
 export interface DailyMoveResult extends DailyAttemptView {
@@ -88,24 +103,106 @@ export interface DailyMoveResult extends DailyAttemptView {
   streak: number;
 }
 
-export interface DailyLeaderboardEntry {
-  rank: number;
-  user: PublicUser;
-  status: Exclude<DailyStatus, 'playing'>;
+/** How a finished attempt went; only shown once the viewer finished that day too. */
+export interface DailyEntryResult {
   ending: DailyEnding;
   playerMoves: number;
   timeMs: number;
+  stars: QuestStars;
+  /** One label per player move; null until the server has checked them. */
+  quality: MoveQuality[] | null;
   gameId: string | null;
+}
+
+export interface DailyLeaderboardEntry {
+  /** Place on the board; null while results are hidden. */
+  rank: number | null;
+  user: PublicUser;
+  status: Exclude<DailyStatus, 'playing'>;
+  /** null while results are hidden (you haven't finished that day yet). */
+  result: DailyEntryResult | null;
+}
+
+/** Days in a row on which at least one member of a Discord server cleared the quest. */
+export interface DailyServerStreak {
+  days: number;
+  /** First day of the run, YYYY-MM-DD; null when `days` is 0. */
+  since: string | null;
+  /** Someone in the server already cleared today's quest. */
+  wonToday: boolean;
 }
 
 export interface DailyLeaderboard {
   number: number;
   date: string;
   scope: 'guild' | 'global';
-  /** Best first: wins, then fewer moves, then less time. Finished attempts only. */
+  /**
+   * Whether you may see results. False until you finished that day (or it is a past day you can no
+   * longer play): entries then carry names and status only, in finishing order, with no rank.
+   */
+  revealed: boolean;
+  /** Finished attempts. Revealed: best first (wins, then fewer moves, then less time). */
   entries: DailyLeaderboardEntry[];
   /** Your entry, even when outside `entries`; null if you haven't finished that day. */
   me: DailyLeaderboardEntry | null;
+  /** People in scope still playing that day (names only). */
+  playing: PublicUser[];
+  /** The server's streak; null on the global board. */
+  serverStreak: DailyServerStreak | null;
+}
+
+export interface DailyStarEntry {
+  rank: number;
+  user: PublicUser;
+  /** Stars earned in the period. */
+  stars: number;
+  /** Quests won in the period. */
+  cleared: number;
+  /** Quests finished in the period. */
+  played: number;
+  /** The player's current day streak. */
+  streak: number;
+}
+
+export interface DailyStarBoard {
+  scope: 'guild' | 'global';
+  period: 'week' | 'all';
+  /** Week: its Monday and Sunday (UTC, YYYY-MM-DD). All time: null. */
+  from: string | null;
+  to: string | null;
+  /** Most stars first, then most wins, then fewer moves in those wins. Today's results count once you finished today. */
+  entries: DailyStarEntry[];
+  /** Your row, even when outside `entries`; null when you have no finished quest in the period. */
+  me: DailyStarEntry | null;
+  /** The server's streak; null on the global board. */
+  serverStreak: DailyServerStreak | null;
+}
+
+export type DailyDayState = 'won' | 'failed' | 'playing' | 'missed' | 'today';
+
+export interface DailyHistoryDay {
+  number: number;
+  date: string;
+  /** 'today' = today's quest, not started yet; 'missed' = a past day you never started. */
+  state: DailyDayState;
+  /** null unless finished. */
+  stars: QuestStars | null;
+  ending: DailyEnding | null;
+  playerMoves: number | null;
+  gameId: string | null;
+}
+
+export interface DailyHistory {
+  stats: {
+    /** Quests finished, ever. */
+    quests: number;
+    /** Stars earned, ever. */
+    stars: number;
+    streak: number;
+    bestStreak: number;
+  };
+  /** Newest first, one per daily number from today back. */
+  days: DailyHistoryDay[];
 }
 
 /** Which attempt a command is for: the daily number of the attempt on screen, so an old tab can't touch a newer attempt. */
@@ -122,9 +219,38 @@ export type DailyMoveInput = z.infer<typeof dailyMoveInputSchema>;
 export const dailyResignInputSchema = z.object({ number: attemptNumber });
 export type DailyResignInput = z.infer<typeof dailyResignInputSchema>;
 
+const scopeSchema = z.enum(['guild', 'global']);
+
 export const dailyLeaderboardInputSchema = z.object({
-  scope: z.enum(['guild', 'global']),
+  scope: scopeSchema,
   /** Which day's board (default today). */
   number: z.number().int().min(1).optional(),
 });
 export type DailyLeaderboardInput = z.infer<typeof dailyLeaderboardInputSchema>;
+
+export const dailyStarBoardInputSchema = z.object({
+  scope: scopeSchema,
+  period: z.enum(['week', 'all']),
+  /** Week boards only: 0 = this week, 1 = last week, ... */
+  weeksAgo: z.number().int().min(0).max(52).optional(),
+});
+export type DailyStarBoardInput = z.infer<typeof dailyStarBoardInputSchema>;
+
+export const dailyHistoryInputSchema = z.object({
+  /** How many days back from today (default 42). */
+  days: z.number().int().min(1).max(120).optional(),
+});
+export type DailyHistoryInput = z.infer<typeof dailyHistoryInputSchema>;
+
+export const dailyRecapUrlInputSchema = z.object({
+  number: attemptNumber,
+  scope: scopeSchema,
+});
+export type DailyRecapUrlInput = z.infer<typeof dailyRecapUrlInputSchema>;
+
+/** The bot posts a day's recap image into the Discord channel of a room you are in. */
+export const dailyPostRecapInputSchema = z.object({
+  number: attemptNumber,
+  room: roomRefSchema,
+});
+export type DailyPostRecapInput = z.infer<typeof dailyPostRecapInputSchema>;

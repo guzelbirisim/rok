@@ -8,79 +8,93 @@ import { openExternal } from '@/lib/external';
 import { playSound } from '@/lib/sound';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { Button } from '@/ui/button';
-import { Card } from '@/ui/card';
 import { Input } from '@/ui/input';
+import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { Illustration } from '@/ui/kit/Illustration';
+import { Panel } from '@/ui/kit/Panel';
 import { Skeleton } from '@/ui/skeleton';
-import { Tip } from '@/ui/tooltip';
-import { ChesscomGames } from './ChesscomGames';
-import { ChesscomPlayerCard } from './ChesscomPlayerCard';
 import { CHESSCOM_SETTINGS_URL } from './chesscomView';
 
 const USERNAME = /^[A-Za-z0-9_-]{3,25}$/;
 
-/** My chess.com: link an account (code in the profile Location), then show its stats and games. */
-export function MyChesscom() {
+/**
+ * The chess.com row in Settings: link an account (a code in its chess.com Location proves it's
+ * yours), or unlink it. Your profile then shows its ratings and games, ready to import.
+ */
+export function ChesscomAccount() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const status = useQuery(trpc.chesscom.link.queryOptions());
+  const [open, setOpen] = useState(false);
   const [restart, setRestart] = useState(false);
-  const refresh = () => queryClient.invalidateQueries({ queryKey: trpc.chesscom.link.queryKey() });
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: trpc.chesscom.link.queryKey() });
+    void queryClient.invalidateQueries({ queryKey: trpc.profile.summary.pathKey() });
+  };
   const unlink = useMutation(
     trpc.chesscom.unlink.mutationOptions({
       onSuccess: () => {
         toast('Unlinked');
-        void refresh();
-        void queryClient.invalidateQueries({ queryKey: trpc.profile.summary.pathKey() });
+        setOpen(false);
+        refresh();
       },
       onError: (err) => toast.error(errorMessage(err)),
     }),
   );
 
-  if (status.isPending) return <Skeleton className="h-40 rounded-3xl" />;
-  if (status.isError) return <Card className="text-muted-foreground">{errorMessage(status.error)}</Card>;
+  if (status.isPending) return <Skeleton className="h-20 rounded-[18px]" />;
+  const linked = status.data?.linked ?? null;
+  const pending = status.data?.pending ?? null;
+  // A started link waits for its check; show the steps again until it's done or restarted.
+  const showSteps = !linked && (open || (pending !== null && !restart));
 
-  const { linked, pending } = status.data;
-  if (linked)
-    return (
-      <div className="flex flex-col gap-5">
-        <ChesscomPlayerCard
-          username={linked.username}
-          action={
-            <Tip label="Unlink">
-              <Button
-                size="icon-sm"
-                variant="ghost"
-                aria-label="Unlink chess.com"
-                disabled={unlink.isPending}
-                onClick={() => unlink.mutate()}
-              >
-                <Unlink />
-              </Button>
-            </Tip>
-          }
-        />
-        <ChesscomGames username={linked.username} />
-      </div>
-    );
-  if (pending && !restart)
-    return (
-      <VerifyStep
-        pending={pending}
-        onRestart={() => setRestart(true)}
-        onLinked={() => {
-          void refresh();
-          void queryClient.invalidateQueries({ queryKey: trpc.profile.summary.pathKey() });
-        }}
-      />
-    );
   return (
-    <StartStep
-      onStarted={() => {
-        setRestart(false);
-        void refresh();
-      }}
-    />
+    <Panel className="flex flex-col gap-4 p-4">
+      <div className="flex items-center gap-3">
+        <Link2 className="size-6 shrink-0 text-accent" aria-hidden />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <span className="arcade-label text-sm">Chess.com account</span>
+          <span className="text-xs font-semibold text-muted-foreground">
+            {status.isError
+              ? errorMessage(status.error)
+              : linked
+                ? `Linked as ${linked.username}. Your rating and games show on your profile.`
+                : 'Show your rating and recent games on your profile'}
+          </span>
+        </div>
+        {linked ? (
+          <ConfirmButton
+            size="sm"
+            variant="secondary"
+            title="Unlink chess.com?"
+            description="Your profile stops showing its rating and games. Games you imported stay."
+            illustration="wavingHand"
+            confirmLabel="Unlink"
+            disabled={unlink.isPending}
+            onConfirm={() => unlink.mutate()}
+          >
+            <Unlink /> Unlink
+          </ConfirmButton>
+        ) : (
+          !showSteps && (
+            <Button size="sm" variant="accent" onClick={() => setOpen(true)} disabled={status.isError}>
+              Link
+            </Button>
+          )
+        )}
+      </div>
+      {showSteps &&
+        (pending && !restart ? (
+          <VerifyStep pending={pending} onRestart={() => setRestart(true)} onLinked={refresh} />
+        ) : (
+          <StartStep
+            onStarted={() => {
+              setRestart(false);
+              refresh();
+            }}
+          />
+        ))}
+    </Panel>
   );
 }
 
@@ -98,14 +112,10 @@ function StartStep({ onStarted }: { onStarted: () => void }) {
   }
 
   return (
-    <Card className="gap-4">
-      <div className="flex items-center gap-3">
-        <Illustration name="chessPawn" className="size-14 shrink-0" float />
-        <div className="flex flex-col">
-          <h2 className="font-display text-xl font-semibold">Link your chess.com</h2>
-          <p className="text-sm text-muted-foreground">Show your ratings and import your games.</p>
-        </div>
-      </div>
+    <div className="flex flex-col gap-3 rounded-[14px] bg-muted p-3">
+      <span className="text-sm font-semibold text-muted-foreground">
+        Type your chess.com username. Next you'll prove it's yours with a short code.
+      </span>
       <form onSubmit={submit} className="flex flex-col gap-2 min-[420px]:flex-row">
         <Input
           value={username}
@@ -120,7 +130,7 @@ function StartStep({ onStarted }: { onStarted: () => void }) {
           <Link2 /> {start.isPending ? 'Checking…' : 'Next'}
         </Button>
       </form>
-    </Card>
+    </div>
   );
 }
 
@@ -150,20 +160,18 @@ function VerifyStep({ pending, onRestart, onLinked }: { pending: ChesscomPending
   }
 
   return (
-    <Card className="gap-4">
+    <div className="flex flex-col gap-4 rounded-[14px] bg-muted p-3">
       <div className="flex items-center gap-3">
-        <Illustration name="key" className="size-14 shrink-0" float />
+        <Illustration name="key" className="size-12 shrink-0" float />
         <div className="flex min-w-0 flex-col">
-          <h2 className="truncate font-display text-xl font-semibold">Prove it's you, {pending.username}</h2>
-          <p className="text-sm text-muted-foreground">Three quick steps. You can remove the code after.</p>
+          <span className="truncate font-extrabold">Prove it's you, {pending.username}</span>
+          <span className="text-sm text-muted-foreground">Three quick steps. You can remove the code after.</span>
         </div>
       </div>
       <ol className="flex flex-col gap-3">
         <Step n={1} title="Copy your code">
           <div className="flex items-center gap-2">
-            <code className="rounded-xl bg-surface-2 px-3 py-2 font-display text-lg font-semibold tracking-wider select-all">
-              {pending.code}
-            </code>
+            <code className="rounded-xl bg-ink px-3 py-2 font-display text-lg tracking-wider select-all">{pending.code}</code>
             <Button size="sm" variant="secondary" onClick={() => void copyCode()}>
               {copied ? <Check /> : <ClipboardCopy />} {copied ? 'Copied' : 'Copy'}
             </Button>
@@ -187,7 +195,7 @@ function VerifyStep({ pending, onRestart, onLinked }: { pending: ChesscomPending
       >
         Use another account
       </button>
-    </Card>
+    </div>
   );
 }
 

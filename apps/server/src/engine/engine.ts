@@ -9,6 +9,12 @@ export interface SearchOptions {
    * Without one, the search queues on its own.
    */
   owner?: string;
+  /**
+   * 'low' for background work nobody is waiting on (daily move quality): it runs only when no
+   * normal search waits, or once it has waited a few seconds (EnginePool `lowPriorityAgeMs`).
+   * Queue caps, wait limits and abort work the same. Default normal.
+   */
+  priority?: 'normal' | 'low';
 }
 
 export interface ChooseMoveOptions extends SearchOptions {

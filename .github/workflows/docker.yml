@@ -100,6 +100,22 @@ jobs:
           docker exec rok node -e "const { Resvg } = require('@resvg/resvg-js'); const png = new Resvg('<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"8\" height=\"8\"/>').render().asPng(); console.log('resvg png bytes', png.length)"
           docker exec rok node -e "const sf = require('stockfish')('lite-single', (l) => { if (l.includes('uciok')) { console.log('stockfish uciok'); process.exit(0); } }); sf.processCommand('uci'); setTimeout(() => process.exit(1), 20000)"
 
+      # Numbers for sizing the Kubernetes requests and limits: the server's engine pool (2 Stockfish
+      # worker threads) working through a full queue, sampled from docker stats while it runs. The load
+      # runs in a second node process next to the idle server, so memory is a slight overestimate.
+      - name: Engine load profile
+        run: |
+          sample() { docker stats --no-stream --format '{{.CPUPerc}} {{.MemUsage}}' rok; }
+          echo "idle: $(sample)"
+          docker exec -i rok sh -c 'cat > /tmp/engine-load.mjs' < .github/scripts/engine-load.mjs
+          : > stats.txt
+          ( while true; do sample >> stats.txt; sleep 1; done ) & sampler=$!
+          docker exec rok node --import tsx /tmp/engine-load.mjs
+          kill $sampler
+          echo "samples (CPU%, memory):"; cat stats.txt
+          awk '{ gsub(/%/, "", $1); if ($1 > cpu) cpu = $1 } END { print "peak CPU:", cpu "%" }' stats.txt
+          awk '{ v = $2 + 0; if ($2 ~ /GiB/) v *= 1024; if ($2 ~ /KiB/) v /= 1024; if (v > mem) mem = v } END { printf "peak memory: %.0f MiB\n", mem }' stats.txt
+
       - name: Stockfish GPL notice ships
         run: docker exec rok sh -c 'test -s node_modules/stockfish/Copying.txt && test -s apps/web/dist/engine/Copying.txt' && echo "Copying.txt present in both places"
 

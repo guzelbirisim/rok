@@ -4,7 +4,9 @@ dist/
 *.db
 *.db-wal
 *.db-shm
-data/
+# Local SQLite (DATA_DIR); content data folders under src/ are committed.
+/data/
+/apps/server/data/
 .vite/
 coverage/
 .tmp/

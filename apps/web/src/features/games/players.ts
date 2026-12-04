@@ -26,15 +26,3 @@ export function playerVisual(p: PlayerInfo): PlayerVisual {
       };
   }
 }
-
-const MODE_LABELS: Record<string, string> = {
-  handbrain: 'Hand and brain',
-  vote: 'Vote chess',
-  bughouse: 'Bughouse',
-  fourplayer: '4-player',
-};
-
-/** Label for non-standard modes; null for plain chess. */
-export function modeLabel(mode: string): string | null {
-  return MODE_LABELS[mode] ?? null;
-}

@@ -15,9 +15,33 @@ export interface SetupFormProps<M extends ModeId> {
 /** Renders one seat as the session screen does: avatar, name, clock, turn glow, connection. */
 export interface SeatProps {
   seatId: string;
-  /** 'sm' for tight spots (PiP, four corners), default 'md'. */
-  size?: 'sm' | 'md';
+  /**
+   * 'lg' for the side columns of wide screens (big clock), 'md' (default) for rows above and below the board,
+   * 'sm' for tight spots (PiP, partner boards), 'tile' for a small turn-order tile (name and clock, filled when on turn).
+   */
+  size?: 'sm' | 'md' | 'lg' | 'tile';
+  /** Replaces the name, e.g. "mira + lou" for a team. */
+  title?: string;
+  /** Replaces the second line (color and whose move), e.g. "4 points". */
+  subtitle?: ReactNode;
+  /** A bar in the team color at the left, and the turn glow in that color (4 Player Chess). */
+  bar?: boolean;
   className?: string;
+}
+
+/** What a GameView hands the screen's frame. Every board goes in with `reserve={0} className="w-full"`. */
+export interface FrameSlots {
+  board: ReactNode;
+  /** Buttons for the player: under the board on phones, at the bottom of the right column on wide screens. */
+  controls?: ReactNode;
+  /** The game's moves: a list in the right column on wide screens, a one-line strip under the board on phones. */
+  moves?: FrameMoves;
+  /** Modes with `ownsSeats`: rows right above and below the board (seats, pockets). Shown in both layouts, so pass what each needs. */
+  top?: ReactNode;
+  bottom?: ReactNode;
+  /** Modes with `ownsSeats`, wide screens: the left column (under the game's title) and the right column. */
+  left?: ReactNode;
+  side?: ReactNode;
 }
 
 export interface GameViewProps<M extends ModeId> {
@@ -32,15 +56,14 @@ export interface GameViewProps<M extends ModeId> {
   send: (command: ModeCommands[M]) => Promise<boolean>;
   /** Seat cards, for modes that place seats themselves (`ownsSeats`). */
   Seat: ComponentType<SeatProps>;
-  /** Vertical pixels the screen uses outside the GameView; add your own controls and pass it to Board8 `reserve`. */
-  reserve: number;
+  /** True when the screen lays the game out in three columns (left, board, side); false when stacked (phones). */
+  wide: boolean;
   /**
-   * Modes without `ownsSeats`: lays out your board and controls between the seats the screen places,
-   * as a GameFrame that sizes the board to the space actually left (no `reserve` needed). Pass the board
-   * with `reserve={0} className="w-full"`. `moves` adds the move list: between the seats on wide
-   * screens, a scrolling strip under the board on phones. Modes that own their seats ignore it.
+   * Lays out the game as a GameFrame that sizes the board to the space actually left, with the game's
+   * title, status and result added by the screen. Modes without `ownsSeats` get the seats placed for them;
+   * modes with it pass their own `top`/`bottom` (stacked) or `left`/`side` (wide). Return its result from your GameView.
    */
-  frame: (slots: { board: ReactNode; controls?: ReactNode; moves?: FrameMoves }) => ReactNode;
+  frame: (slots: FrameSlots) => ReactNode;
 }
 
 /** The game's moves for the screen's move list. `current` is the highlighted ply (-1 = start). */

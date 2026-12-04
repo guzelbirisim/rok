@@ -1,10 +1,24 @@
-import type { EngineScore } from '@rok/rules';
-import { DAILY_MAX_MOVES, DAILY_RESIGN_EVAL, type DailyEnding, type DailyStatus } from '@rok/shared';
+import { type EngineScore, winPercent } from '@rok/rules';
+import { DAILY_MAX_MOVES, DAILY_RESIGN_EVAL, type DailyEnding, type DailyStatus, questStars, starsText } from '@rok/shared';
 
 /** Whether the computer, judging its own position, counts it as lost (resignation rule). */
 export function isLostFor(score: EngineScore | undefined): boolean {
   if (!score) return false;
   return 'mate' in score ? score.mate <= 0 : score.cp <= DAILY_RESIGN_EVAL * 100;
+}
+
+/** Centipawns standing in for a forced mate, so scores fit one integer column. */
+export const MATE_CP = 10_000;
+
+/** An engine score as centipawns from the side to move; mates become +-MATE_CP ("mate 0" means mated). */
+export function scoreCp(score: EngineScore): number {
+  if ('cp' in score) return score.cp;
+  return score.mate > 0 ? MATE_CP : -MATE_CP;
+}
+
+/** The bot's winning chances 0-100 from a score in centipawns from its own side. */
+export function botHealthOf(botCp: number): number {
+  return Math.round(winPercent({ type: 'cp', value: botCp }));
 }
 
 /**
@@ -23,6 +37,34 @@ export function streakOf(attempts: readonly { day: number; status: DailyStatus }
   return streak;
 }
 
+/** The longest run of won days in a row, ever. */
+export function bestStreakOf(attempts: readonly { day: number; status: DailyStatus }[]): number {
+  const won = attempts.filter((a) => a.status === 'won').map((a) => a.day);
+  won.sort((a, b) => a - b);
+  let best = 0;
+  let run = 0;
+  for (const [i, day] of won.entries()) {
+    run = i > 0 && won[i - 1] === day - 1 ? run + 1 : 1;
+    best = Math.max(best, run);
+  }
+  return best;
+}
+
+/**
+ * A server's run: days in a row, back from today, on which someone won. Today not won yet doesn't
+ * break it. Returns the run length and its first day (0 when there is no run).
+ */
+export function serverRunOf(wonDays: ReadonlySet<number>, today: number): { days: number; first: number; wonToday: boolean } {
+  const wonToday = wonDays.has(today);
+  let day = wonToday ? today : today - 1;
+  let days = 0;
+  while (wonDays.has(day)) {
+    days++;
+    day--;
+  }
+  return { days, first: days > 0 ? day + 1 : 0, wonToday };
+}
+
 /** 4:12, or 1:02:03 from an hour up. */
 export function formatDuration(ms: number): string {
   const total = Math.max(0, Math.round(ms / 1000));
@@ -39,7 +81,7 @@ function failText(ending: DailyEnding, playerMoves: number): string {
     case 'draw':
       return `Drew in ${moveCount(playerMoves)}`;
     case 'resigned':
-      return `Resigned after ${moveCount(playerMoves)}`;
+      return `Gave up after ${moveCount(playerMoves)}`;
     case 'move-limit':
       return `Out of moves (${DAILY_MAX_MOVES})`;
     default:
@@ -47,13 +89,14 @@ function failText(ending: DailyEnding, playerMoves: number): string {
   }
 }
 
-/** "Rok daily #4 ♟ Won in 23 moves · 4:12 🔥3" or "Rok daily #4 ❌ Lost in 31 moves". */
+/** "Rok daily quest #4 ⭐⭐⭐ Cleared in 23 moves · 4:12 🔥3" or "Rok daily quest #4 ❌ Lost in 31 moves". */
 export function shareText(
   attempt: { number: number; status: DailyStatus; ending: DailyEnding; playerMoves: number; timeMs: number },
   streak: number,
 ): string {
-  const head = `Rok daily #${attempt.number}`;
+  const head = `Rok daily quest #${attempt.number}`;
   if (attempt.status !== 'won') return `${head} ❌ ${failText(attempt.ending, attempt.playerMoves)}`;
   const fire = streak > 0 ? ` 🔥${streak}` : '';
-  return `${head} ♟ Won in ${moveCount(attempt.playerMoves)} · ${formatDuration(attempt.timeMs)}${fire}`;
+  const stars = starsText(questStars('won', attempt.playerMoves));
+  return `${head} ${stars} Cleared in ${moveCount(attempt.playerMoves)} · ${formatDuration(attempt.timeMs)}${fire}`;
 }

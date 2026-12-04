@@ -1,13 +1,22 @@
 import { otherSide, positionOutcome, replayMoves, type Side, START_FEN, toPgn } from '@rok/rules';
-import type { GameResult, Termination } from '@rok/shared';
+import type { GameResult, Termination, TimeControl } from '@rok/shared';
 // Relative, not '@/': the pure helpers here are unit-tested without the app's path alias.
 import { localStore } from '../../lib/storage';
+
+/** Clock choices on the bot picker; 'none' plays without a clock. */
+export const CLOCK_CHOICES = {
+  none: null,
+  '10+0': { initialMs: 10 * 60_000, incrementMs: 0 },
+  '5+3': { initialMs: 5 * 60_000, incrementMs: 3000 },
+} as const satisfies Record<string, TimeControl | null>;
+export type ClockChoice = keyof typeof CLOCK_CHOICES;
 
 export interface ComputerSettings {
   level: number;
   color: Side | 'random';
   hints: boolean;
   takebacks: boolean;
+  clock: ClockChoice;
 }
 
 export interface GameEnd {
@@ -24,6 +33,8 @@ export interface ComputerGame {
   color: Side;
   hints: boolean;
   takebacks: boolean;
+  /** Time control; null or missing (games saved before clocks existed) means untimed. */
+  clock?: TimeControl | null;
   /** UCI moves from the starting position. */
   moves: string[];
   /** Milliseconds each move took, parallel to `moves`. */
@@ -39,7 +50,7 @@ export interface ComputerGame {
 const GAME_KEY = 'chessdc.computer.game';
 const SETTINGS_KEY = 'chessdc.computer.settings';
 
-export const DEFAULT_SETTINGS: ComputerSettings = { level: 2, color: 'white', hints: true, takebacks: true };
+export const DEFAULT_SETTINGS: ComputerSettings = { level: 2, color: 'white', hints: true, takebacks: true, clock: 'none' };
 
 /** Persistence is a convenience: with blocked storage the game keeps working in memory. */
 function readJson(key: string): unknown {
@@ -82,7 +93,8 @@ export function markSaved(gameId: string, savedId: string): void {
 
 export function loadSettings(): ComputerSettings {
   const s = readJson(SETTINGS_KEY) as Partial<ComputerSettings> | null;
-  return { ...DEFAULT_SETTINGS, ...s };
+  const merged = { ...DEFAULT_SETTINGS, ...s };
+  return merged.clock in CLOCK_CHOICES ? merged : { ...merged, clock: DEFAULT_SETTINGS.clock };
 }
 
 export function storeSettings(s: ComputerSettings): void {
@@ -98,6 +110,7 @@ export function newGame(s: ComputerSettings, now: number, random: () => number =
     color,
     hints: s.hints,
     takebacks: s.takebacks,
+    clock: CLOCK_CHOICES[s.clock] ?? null,
     moves: [],
     moveTimes: [],
     hintsUsed: 0,
@@ -131,6 +144,50 @@ export function winnerResult(side: Side): GameResult {
 /** The player gives up: the computer wins. */
 export function resigned(game: ComputerGame): ComputerGame {
   return { ...game, end: { result: winnerResult(otherSide(game.color)), termination: 'resign' } };
+}
+
+/** Both agree to a draw (the computer accepted the player's offer). */
+export function agreedDraw(game: ComputerGame): ComputerGame {
+  return { ...game, end: { result: '1/2-1/2', termination: 'agreement' } };
+}
+
+export interface ClockTimes {
+  white: number;
+  black: number;
+}
+
+/**
+ * Time left per side at the start of the current turn, from the recorded move times: each move
+ * costs its time and earns the increment. Derived rather than stored, so takebacks restore the
+ * clocks too. Null for untimed games.
+ */
+export function clockTimes(game: Pick<ComputerGame, 'clock' | 'moveTimes'>): ClockTimes | null {
+  const tc = game.clock;
+  if (!tc) return null;
+  const left = { white: tc.initialMs, black: tc.initialMs };
+  game.moveTimes.forEach((ms, ply) => {
+    left[moverOf(ply)] += tc.incrementMs - ms;
+  });
+  return { white: Math.max(0, left.white), black: Math.max(0, left.black) };
+}
+
+/**
+ * `side` ran out of time. The other side wins, unless it has only its king left and can never
+ * mate, which makes it a draw.
+ */
+export function flagged(game: ComputerGame, side: Side): ComputerGame {
+  const { chess } = replayMoves(START_FEN, game.moves);
+  const winner = otherSide(side);
+  const loneKing = !chess
+    .board()
+    .flat()
+    .some((sq) => sq && sq.color === winner[0] && sq.type !== 'k');
+  return { ...game, end: { result: loneKing ? '1/2-1/2' : winnerResult(winner), termination: 'timeout' } };
+}
+
+/** Whose turn it is after `moves`. */
+export function sideToMove(moves: readonly string[]): Side {
+  return moverOf(moves.length);
 }
 
 export type PlayerOutcome = 'win' | 'loss' | 'draw';

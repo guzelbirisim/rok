@@ -5,34 +5,40 @@ import {
   DAILY_RESIGN_TURNS,
   type DailyAttemptView,
   type DailyEnding,
-  type DailyLeaderboard,
-  type DailyLeaderboardEntry,
   type DailyMoveResult,
+  type DailyPostRecapInput,
   type DailyRules,
   type DailyStatus,
   type DailyToday,
   type GameResult,
   type PlayerInfo,
   type PublicUser,
+  questStars,
+  roomIdOf,
   type Termination,
 } from '@rok/shared';
 import { TRPCError } from '@trpc/server';
 import type { Chess } from 'chess.js';
-import { and, asc, count, desc, eq, gt, inArray, lt, ne, or, type SQL, sql } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import { type ChessEngine, EngineBusyError } from '../../engine/engine';
+import { type DiscordApi, DiscordApiError } from '../../platform/discord';
 import type { RoomService } from '../../platform/rooms';
 import type { GamesService } from '../games/service';
 import type { UsersService } from '../users/service';
+import { DailyBoards } from './boards';
 import { materialEdgeText } from './material';
+import { DailyQualityTagger, decodeQuality } from './quality';
+import { recapKey, recapPng, signRecap, verifyRecap } from './recap';
 import { type DailyChallenge, type DailyPosition, DailySchedule, dayNumberAt, dayStartMs, loadDailySeed, utcDate } from './schedule';
-import { dailyAttempts, dailyGuildMembers } from './schema';
-import { isLostFor, shareText, streakOf } from './scoring';
+import { dailyAttempts } from './schema';
+import { botHealthOf, isLostFor, scoreCp, shareText, streakOf } from './scoring';
 
 /** Depth of the computer's honest look at its own position for the resignation rule, whatever its level. */
 const RESIGN_CHECK_DEPTH = 10;
-/** 1 for a won attempt, 0 otherwise: the leaderboard's first sort key. */
-const WON = sql<number>`(${dailyAttempts.status} = 'won')`;
+/** One recap post per user per this long. */
+export const RECAP_COOLDOWN_MS = 10_000;
+const BOT_MISSING = "The Rok bot can't post in this server. Ask a server admin to add the bot and let it send messages in this channel.";
 
 export const DAILY_RULES: DailyRules = {
   maxMoves: DAILY_MAX_MOVES,
@@ -42,7 +48,7 @@ export const DAILY_RULES: DailyRules = {
     "You're ahead. Win it from here!",
     'Checkmate the computer, or get so far ahead that it gives up.',
     `You have ${DAILY_MAX_MOVES} moves. A draw counts as a loss.`,
-    'One try a day. Fewer moves and less time rank higher.',
+    'One try a day. Win in 25 moves or fewer for three stars.',
   ],
 };
 
@@ -54,12 +60,20 @@ export interface DailyServiceDeps {
   users: UsersService;
   rooms: RoomService;
   engine: ChessEngine;
+  /** For posting recaps into Discord channels. */
+  discord: DiscordApi;
+  /** Server secret; recap image URLs are signed with a key derived from it. */
+  secret: string;
+  /** Where the website lives (links in recap posts). */
+  publicUrl: string;
   /** Clock (ms); injectable for tests. */
   now?: () => number;
   /** Positions to draw from (default: the bundled seed, loaded on first use). */
   positions?: readonly DailyPosition[];
   /** Rows on a leaderboard (default 50); the viewer's own rank is always included. */
   leaderboardSize?: number;
+  /** Wait before a busy engine is asked again for move quality (default 5 s). */
+  qualityRetryMs?: number;
 }
 
 interface Ended {
@@ -68,10 +82,12 @@ interface Ended {
   termination: Termination;
 }
 
-/** The computer's side of a turn: its reply (if it moved) and, if the game ended, how. */
+/** The computer's side of a turn: its reply (if it moved), its view of the position and, if the game ended, how. */
 interface TurnOutcome {
   reply: { uci: string; ms: number } | null;
   losingTurns: number;
+  /** The computer's resign-check score in centipawns (its side); null when it didn't look. */
+  botCp: number | null;
   ended: Ended | null;
 }
 
@@ -79,6 +95,7 @@ interface TurnOutcome {
 interface AttemptChange {
   added: { uci: string; ms: number }[];
   losingTurns: number;
+  botCp: number | null;
   ended: Ended | null;
   playerMoves: number;
   timeMs: number;
@@ -87,31 +104,42 @@ interface AttemptChange {
 const drawEnding = (o: Outcome): Ended => ({ status: 'failed', ending: 'draw', termination: o.termination });
 
 /**
- * The daily challenge: each UTC day everyone gets the same winning position and plays it out
- * against the server's engine. One attempt per user per day; it counts for the day it started.
+ * The daily quest: each UTC day everyone gets the same winning position and plays it out against
+ * the server's engine. One attempt per user per day; it counts for the day it started. Finished
+ * attempts get their move quality worked out in the background (`quality`); the boards, streaks
+ * and history live in `boards`.
  */
 export class DailyService {
+  readonly boards: DailyBoards;
+  readonly quality: DailyQualityTagger;
   private readonly db: Db;
   private readonly games: GamesService;
-  private readonly users: UsersService;
   private readonly rooms: RoomService;
   private readonly engine: ChessEngine;
+  private readonly discord: DiscordApi;
+  private readonly recapKey: Buffer;
+  private readonly publicUrl: string;
   private readonly now: () => number;
   private readonly positions: readonly DailyPosition[] | undefined;
-  private readonly leaderboardSize: number;
   private scheduleCache: DailySchedule | null = null;
   /** Per-user tail of the move/start/resign chain, so one user's requests run one at a time. */
   private readonly locks = new Map<string, Promise<unknown>>();
+  private readonly lastRecapAt = new Map<string, number>();
 
   constructor(deps: DailyServiceDeps) {
     this.db = deps.db;
     this.games = deps.games;
-    this.users = deps.users;
     this.rooms = deps.rooms;
     this.engine = deps.engine;
+    this.discord = deps.discord;
+    this.recapKey = recapKey(deps.secret);
+    this.publicUrl = deps.publicUrl.replace(/\/+$/, '');
     this.now = deps.now ?? Date.now;
     this.positions = deps.positions;
-    this.leaderboardSize = deps.leaderboardSize ?? 50;
+    this.boards = new DailyBoards({ db: deps.db, users: deps.users, rooms: deps.rooms, now: this.now, size: deps.leaderboardSize ?? 50 });
+    this.quality = new DailyQualityTagger({ db: deps.db, engine: deps.engine, retryMs: deps.qualityRetryMs });
+    // Restart recovery: attempts that finished before the check ran get it now.
+    this.quality.resume();
   }
 
   private get schedule(): DailySchedule {
@@ -129,7 +157,7 @@ export class DailyService {
     const challenge = this.challengeOf(day);
     const level = aiLevel(challenge.level);
     const mine = user ? this.attemptsOf(user.id) : [];
-    if (user) this.noteGuilds(user.id, now);
+    if (user) this.boards.noteGuilds(user.id, now);
     const todays = mine.find((a) => a.day === day);
     const unfinished = mine.find((a) => a.day < day && a.status === 'playing');
     const streak = user ? streakOf(mine, day) : 0;
@@ -147,6 +175,9 @@ export class DailyService {
       unfinished: unfinished ? this.view(unfinished, streak) : null,
       streak,
       nextInMs: dayStartMs(day + 1) - now,
+      questsPlayed: mine.length,
+      // The seed's eval is from the player's side.
+      botHealth: botHealthOf(-challenge.position.eval),
     };
   }
 
@@ -154,10 +185,10 @@ export class DailyService {
     return this.serialized(user.id, () => {
       const now = this.now();
       const day = dayNumberAt(now);
-      this.noteGuilds(user.id, now);
+      this.boards.noteGuilds(user.id, now);
       const playing = this.playingAttempt(user.id);
       if (playing && playing.day === day) return this.viewWithStreak(playing);
-      if (playing) throw new TRPCError({ code: 'CONFLICT', message: `Finish daily #${playing.day} first` });
+      if (playing) throw new TRPCError({ code: 'CONFLICT', message: `Finish quest #${playing.day} first` });
       if (this.attempt(user.id, day)) throw new TRPCError({ code: 'CONFLICT', message: 'You already played today. Come back tomorrow!' });
       const challenge = this.challengeOf(day);
       const row: AttemptRow = {
@@ -179,6 +210,8 @@ export class DailyService {
         gameId: null,
         startedAt: now,
         endedAt: null,
+        quality: null,
+        botCp: null,
       };
       this.db.insert(dailyAttempts).values(row).run();
       return this.viewWithStreak(row);
@@ -214,6 +247,7 @@ export class DailyService {
       const change: AttemptChange = {
         added: [],
         losingTurns: attempt.losingTurns,
+        botCp: null,
         ended: { status: 'failed', ending: 'resigned', termination: 'resign' },
         playerMoves: attempt.playerMoves,
         timeMs: attempt.timeMs,
@@ -223,68 +257,80 @@ export class DailyService {
   }
 
   /**
-   * Finished attempts of one day (default today), best first: the top `leaderboardSize` plus the
-   * viewer's own rank. 'guild' limits it to people seen playing from the server of the viewer's
-   * current (verified) Discord room.
+   * A signed URL of the recap image of day `number` for the viewer's server ('guild') or everyone.
+   * Only for viewers who may see that day's results, so a link never reveals more than its signer saw.
    */
-  leaderboard(viewer: PublicUser, scope: 'guild' | 'global', number?: number): DailyLeaderboard {
-    const now = this.now();
-    const day = number ?? dayNumberAt(now);
-    this.noteGuilds(viewer.id, now);
-    let inScope: SQL | undefined;
-    if (scope === 'guild') {
-      const guildId = this.rooms.roomsOfUser(viewer.id).find((r) => r.guildId)?.guildId;
-      if (!guildId) throw new TRPCError({ code: 'PRECONDITION_FAILED', message: 'Open Rok in a Discord server to see its board' });
-      const members = this.db
-        .select({ userId: dailyGuildMembers.userId })
-        .from(dailyGuildMembers)
-        .where(eq(dailyGuildMembers.guildId, guildId));
-      inScope = inArray(dailyAttempts.userId, members);
-    }
-    const finished = and(eq(dailyAttempts.day, day), ne(dailyAttempts.status, 'playing'), inScope);
-    const top = this.db
-      .select()
-      .from(dailyAttempts)
-      .where(finished)
-      .orderBy(desc(WON), asc(dailyAttempts.playerMoves), asc(dailyAttempts.timeMs), asc(dailyAttempts.endedAt), asc(dailyAttempts.userId))
-      .limit(this.leaderboardSize)
-      .all();
-    const mine = this.db
-      .select()
-      .from(dailyAttempts)
-      .where(and(finished, eq(dailyAttempts.userId, viewer.id)))
-      .get();
-    const users = this.users.getMany([...top.map((r) => r.userId), ...(mine ? [viewer.id] : [])]);
-    const entry = (r: AttemptRow, rank: number): DailyLeaderboardEntry | null => {
-      const user = users.get(r.userId);
-      if (!user || r.status === 'playing' || !r.ending) return null;
-      return { rank, user, status: r.status, ending: r.ending, playerMoves: r.playerMoves, timeMs: r.timeMs, gameId: r.gameId };
-    };
-    const entries = top.flatMap((r, i) => entry(r, i + 1) ?? []);
-    const myTop = entries.find((e) => e.user.id === viewer.id);
-    return {
-      number: day,
-      date: utcDate(dayStartMs(day)),
-      scope,
-      entries,
-      me: myTop ?? (mine ? entry(mine, this.rankOf(mine, finished)) : null),
-    };
+  recapUrl(viewer: PublicUser, number: number, scope: 'guild' | 'global'): { url: string } {
+    const guildId = this.boards.scopeGuild(viewer, scope);
+    this.requireRevealed(viewer, number);
+    const g = guildId ?? 'global';
+    const query = new URLSearchParams({ g, sig: signRecap(this.recapKey, number, g) });
+    return { url: `/api/daily/${number}/recap.png?${query}` };
   }
 
-  /** 1 + how many finished attempts in scope rank ahead of `row` (same order as the board). */
-  private rankOf(row: AttemptRow, finished: SQL | undefined): number {
-    const a = dailyAttempts;
-    const won = row.status === 'won' ? 1 : 0;
-    const endedAt = row.endedAt ?? 0;
-    const ahead = or(
-      gt(WON, won),
-      and(eq(WON, won), lt(a.playerMoves, row.playerMoves)),
-      and(eq(WON, won), eq(a.playerMoves, row.playerMoves), lt(a.timeMs, row.timeMs)),
-      and(eq(WON, won), eq(a.playerMoves, row.playerMoves), eq(a.timeMs, row.timeMs), lt(a.endedAt, endedAt)),
-      and(eq(WON, won), eq(a.playerMoves, row.playerMoves), eq(a.timeMs, row.timeMs), eq(a.endedAt, endedAt), lt(a.userId, row.userId)),
-    );
-    const [result] = this.db.select({ n: count() }).from(a).where(and(finished, ahead)).all();
-    return (result?.n ?? 0) + 1;
+  /** The recap PNG for a signed URL; null when the signature doesn't match. */
+  async recapImage(number: number, g: string, sig: string): Promise<Buffer | null> {
+    if (!verifyRecap(this.recapKey, number, g, sig)) return null;
+    return recapPng(this.boards.recapData(number, g === 'global' ? null : g));
+  }
+
+  /** The bot posts the recap of day `number` into the Discord channel of a room the viewer is in. */
+  async postRecap(viewer: PublicUser, { number, room: ref }: DailyPostRecapInput): Promise<void> {
+    const roomId = roomIdOf(ref);
+    const room = this.rooms.roomsOfUser(viewer.id).find((r) => r.id === roomId);
+    if (ref.kind !== 'discord' || !room?.channelId) {
+      throw new TRPCError({ code: 'FORBIDDEN', message: 'Open Rok in a Discord channel to post the recap there.' });
+    }
+    if (!room.guildId) throw new TRPCError({ code: 'BAD_REQUEST', message: 'The bot can only post in server channels.' });
+    this.requireRevealed(viewer, number);
+    this.takeRecapSlot(viewer.id);
+
+    const png = await recapPng(this.boards.recapData(number, room.guildId));
+    // Discord rejects link buttons that are not https.
+    const link = this.publicUrl.startsWith('https://') ? `${this.publicUrl}/daily` : null;
+    const payload = {
+      allowed_mentions: { parse: [] },
+      embeds: [
+        {
+          title: `Daily quest #${number}`,
+          ...(link ? { url: link } : {}),
+          color: 0xb8ff3c,
+          image: { url: 'attachment://recap.png' },
+          footer: { text: `Posted by ${viewer.name}` },
+        },
+      ],
+      attachments: [{ id: 0, filename: 'recap.png' }],
+      components: link ? [{ type: 1, components: [{ type: 2, style: 5, label: 'Play the quest', url: link }] }] : [],
+    };
+    const form = new FormData();
+    form.set('payload_json', JSON.stringify(payload));
+    form.set('files[0]', new Blob([Uint8Array.from(png)], { type: 'image/png' }), 'recap.png');
+    let sent: unknown;
+    try {
+      sent = await this.discord.request(`/channels/${room.channelId}/messages`, { method: 'POST', body: form });
+    } catch (err) {
+      if (err instanceof DiscordApiError && (err.status === 403 || err.status === 404)) {
+        throw new TRPCError({ code: 'PRECONDITION_FAILED', message: BOT_MISSING, cause: err });
+      }
+      throw new TRPCError({ code: 'BAD_GATEWAY', message: "Discord didn't accept the post. Try again in a moment.", cause: err });
+    }
+    // null means Discord answered 404: the bot can't see this channel.
+    if (sent === null) throw new TRPCError({ code: 'PRECONDITION_FAILED', message: BOT_MISSING });
+  }
+
+  private requireRevealed(viewer: PublicUser, number: number): void {
+    if (number > dayNumberAt(this.now()) || !this.boards.revealedTo(viewer.id, number)) {
+      throw new TRPCError({ code: 'FORBIDDEN', message: 'Finish the quest first to see how everyone did.' });
+    }
+  }
+
+  private takeRecapSlot(userId: string): void {
+    const now = this.now();
+    for (const [id, at] of this.lastRecapAt) if (now - at >= RECAP_COOLDOWN_MS) this.lastRecapAt.delete(id);
+    if (this.lastRecapAt.has(userId)) {
+      throw new TRPCError({ code: 'TOO_MANY_REQUESTS', message: 'You just posted a recap. Try again in a few seconds.' });
+    }
+    this.lastRecapAt.set(userId, now);
   }
 
   /**
@@ -295,8 +341,8 @@ export class DailyService {
     const outcome = positionOutcome(chess);
     const { losingTurns: before } = attempt;
     if (outcome?.termination === 'checkmate')
-      return { reply: null, losingTurns: before, ended: { status: 'won', ending: 'checkmate', termination: 'checkmate' } };
-    if (outcome) return { reply: null, losingTurns: before, ended: drawEnding(outcome) };
+      return { reply: null, losingTurns: before, botCp: null, ended: { status: 'won', ending: 'checkmate', termination: 'checkmate' } };
+    if (outcome) return { reply: null, losingTurns: before, botCp: null, ended: drawEnding(outcome) };
 
     const started = this.now();
     const judged = await this.think(() =>
@@ -305,11 +351,13 @@ export class DailyService {
         { owner: `daily:${attempt.userId}` },
       ),
     );
-    const losingTurns = isLostFor(judged.lines[0]?.score) ? before + 1 : 0;
+    const score = judged.lines[0]?.score;
+    const botCp = score ? scoreCp(score) : null;
+    const losingTurns = isLostFor(score) ? before + 1 : 0;
     if (losingTurns >= DAILY_RESIGN_TURNS)
-      return { reply: null, losingTurns, ended: { status: 'won', ending: 'computer-resigned', termination: 'resign' } };
+      return { reply: null, losingTurns, botCp, ended: { status: 'won', ending: 'computer-resigned', termination: 'resign' } };
     if (playerMoves >= DAILY_MAX_MOVES)
-      return { reply: null, losingTurns, ended: { status: 'failed', ending: 'move-limit', termination: 'move-limit' } };
+      return { reply: null, losingTurns, botCp, ended: { status: 'failed', ending: 'move-limit', termination: 'move-limit' } };
 
     const uci = await this.think(() =>
       this.engine.chooseMove(attempt.initialFen, attempt.level, { moves, owner: `daily:${attempt.userId}` }),
@@ -319,8 +367,8 @@ export class DailyService {
     const reply = { uci, ms: this.now() - started };
     const after = positionOutcome(chess);
     if (after?.termination === 'checkmate')
-      return { reply, losingTurns, ended: { status: 'failed', ending: 'checkmated', termination: 'checkmate' } };
-    return { reply, losingTurns, ended: after ? drawEnding(after) : null };
+      return { reply, losingTurns, botCp, ended: { status: 'failed', ending: 'checkmated', termination: 'checkmate' } };
+    return { reply, losingTurns, botCp, ended: after ? drawEnding(after) : null };
   }
 
   /** Runs an engine call; a failure leaves the attempt untouched so the player can resend the move. */
@@ -333,7 +381,7 @@ export class DailyService {
     }
   }
 
-  /** Writes the change; a finished attempt is also stored as a game for replay and review. */
+  /** Writes the change; a finished attempt is also stored as a game and queued for its move quality. */
   private save(user: PublicUser, attempt: AttemptRow, change: AttemptChange): AttemptRow {
     const now = this.now();
     const row: AttemptRow = {
@@ -344,6 +392,7 @@ export class DailyService {
       timeMs: change.timeMs,
       turnStartedAt: now,
       losingTurns: change.losingTurns,
+      botCp: change.botCp ?? attempt.botCp,
     };
     const { ended } = change;
     if (ended) Object.assign(row, { status: ended.status, ending: ended.ending, termination: ended.termination, endedAt: now });
@@ -357,6 +406,7 @@ export class DailyService {
         .run();
     };
     this.db.transaction(update);
+    if (ended) this.quality.add({ userId: row.userId, day: row.day });
     return row;
   }
 
@@ -390,8 +440,8 @@ export class DailyService {
   /** The attempt the client is acting on; it must still be in progress (an old tab gets CONFLICT). */
   private requirePlaying(userId: string, number: number): AttemptRow {
     const attempt = this.attempt(userId, number);
-    if (!attempt) throw new TRPCError({ code: 'PRECONDITION_FAILED', message: `Start daily #${number} first` });
-    if (attempt.status !== 'playing') throw new TRPCError({ code: 'CONFLICT', message: `Daily #${number} is already over` });
+    if (!attempt) throw new TRPCError({ code: 'PRECONDITION_FAILED', message: `Start quest #${number} first` });
+    if (attempt.status !== 'playing') throw new TRPCError({ code: 'CONFLICT', message: `Quest #${number} is already over` });
     return attempt;
   }
 
@@ -452,19 +502,11 @@ export class DailyService {
       shareText: ended
         ? shareText({ number: row.day, status: row.status, ending: ended, playerMoves: row.playerMoves, timeMs: row.timeMs }, streak)
         : null,
+      stars: questStars(row.status, row.playerMoves),
+      quality: decodeQuality(row.quality),
+      // A won game leaves the bot with nothing; before its first look, the seed's eval (player's side) stands in.
+      botHealth: row.status === 'won' ? 0 : botHealthOf(row.botCp ?? -this.challengeOf(row.day).position.eval),
     };
-  }
-
-  /** Remembers which Discord servers the user is playing from (verified rooms only). */
-  private noteGuilds(userId: string, now: number): void {
-    const guildIds = new Set(this.rooms.roomsOfUser(userId).flatMap((r) => (r.guildId ? [r.guildId] : [])));
-    for (const guildId of guildIds) {
-      this.db
-        .insert(dailyGuildMembers)
-        .values({ guildId, userId, seenAt: now })
-        .onConflictDoUpdate({ target: [dailyGuildMembers.guildId, dailyGuildMembers.userId], set: { seenAt: now } })
-        .run();
-    }
   }
 
   private serialized<T>(userId: string, task: () => T | Promise<T>): Promise<T> {

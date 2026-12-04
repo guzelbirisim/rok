@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
+import { RobotAvatar } from '@/lib/engine/RobotAvatar';
 import { useIsCompact } from '@/stores/layout';
-import { Illustration } from '@/ui/kit/Illustration';
 import { ComputerGameView } from './ComputerGame';
 import { ComputerSetup } from './ComputerSetup';
 import { type ComputerGame, loadGame, loadSettings, newGame, storeGame, storeSettings } from './game';
@@ -16,10 +16,10 @@ export function ComputerPage() {
     if (compact) {
       return (
         <div className="flex h-full items-center gap-4 p-4">
-          <Illustration name="robot" className="size-16" float />
+          <RobotAvatar level={loadSettings().level} size="lg" className="size-16" />
           <div className="flex flex-col">
-            <span className="font-display text-2xl font-semibold">Play the computer</span>
-            <span className="text-sm text-muted-foreground">Pick a robot in the full view</span>
+            <span className="font-display text-2xl">Play the computer</span>
+            <span className="text-sm text-muted-foreground">Pick a bot in the full view</span>
           </div>
         </div>
       );

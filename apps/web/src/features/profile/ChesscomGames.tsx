@@ -7,7 +7,6 @@ import { toast } from 'sonner';
 import { formatGameDate } from '@/features/games/gameView';
 import { OutcomeBadge } from '@/features/games/OutcomeBadge';
 import { errorMessage, useTRPC } from '@/lib/trpc';
-import { cn } from '@/lib/utils';
 import { useSession } from '@/stores/session';
 import { Button } from '@/ui/button';
 import { Card } from '@/ui/card';
@@ -55,25 +54,21 @@ export function ChesscomGames({ username }: { username: string }) {
         <EmptyState illustration="sleeping" title="No games on chess.com yet" />
       ) : (
         <>
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-            {months.map((m) => {
-              const active = m.year === month.year && m.month === month.month;
-              return (
-                <button
-                  key={`${m.year}-${m.month}`}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setPicked(m)}
-                  className={cn(
-                    'shrink-0 rounded-full px-3.5 py-1.5 font-display text-sm font-semibold outline-none transition-colors focus-visible:ring-4 focus-visible:ring-ring/60',
-                    active ? 'bg-accent text-accent-foreground' : 'bg-surface-2 text-muted-foreground hover:text-foreground',
-                  )}
-                >
+          {/* A dropdown, not a sideways-scrolling row: years of months don't fit, and hidden scrolling goes unnoticed. */}
+          <label className="flex items-center gap-2 self-start">
+            <span className="arcade-label text-xs text-muted-foreground">Month</span>
+            <select
+              value={`${month.year}-${month.month}`}
+              onChange={(e) => setPicked(months.find((m) => `${m.year}-${m.month}` === e.target.value) ?? null)}
+              className="arcade-edge arcade-label h-10 rounded-[12px] bg-card px-3 text-sm text-foreground outline-none focus-visible:ring-4 focus-visible:ring-ring/60"
+            >
+              {months.map((m) => (
+                <option key={`${m.year}-${m.month}`} value={`${m.year}-${m.month}`}>
                   {monthLabel(m)}
-                </button>
-              );
-            })}
-          </div>
+                </option>
+              ))}
+            </select>
+          </label>
           <MonthGames key={`${month.year}-${month.month}`} username={username} month={month} />
         </>
       )}

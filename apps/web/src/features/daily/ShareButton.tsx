@@ -25,8 +25,8 @@ export function ShareButton({ text, className }: { text: string; className?: str
   }
 
   return (
-    <Button variant={isDiscord ? 'discord' : 'accent'} className={className} onClick={() => void share()}>
-      {copied ? <Check /> : <Share2 />} {isDiscord ? 'Share' : copied ? 'Copied' : 'Copy result'}
+    <Button size="lg" className={className} onClick={() => void share()}>
+      {copied ? <Check /> : <Share2 />} {copied ? 'Copied' : 'Share'}
     </Button>
   );
 }

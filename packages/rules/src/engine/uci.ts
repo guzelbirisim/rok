@@ -135,16 +135,18 @@ export function searchCommands(req: SearchRequest, current: Map<string, string>)
 
 /**
  * Collects one search's output line by line. `push` returns the finished result on the
- * `bestmove` line and undefined before it.
+ * `bestmove` line and undefined before it. `onLines` gets the latest line of every MultiPV slot,
+ * best first, each time one of them changes, so a UI can show all lines while the engine deepens.
  */
-export function createSearchCollector(onInfo?: (line: EngineLine) => void): { push(line: string): SearchResult | undefined } {
+export function createSearchCollector(onLines?: (lines: EngineLine[]) => void): { push(line: string): SearchResult | undefined } {
   const lines: EngineLine[] = [];
   return {
     push(line) {
       const info = parseInfo(line);
-      if (info) {
-        if (info.pv.length > 0) lines[info.multipv - 1] = info;
-        onInfo?.(info);
+      // Lines without moves ("score mate 0", a search cut off at once) can't be shown or played.
+      if (info && info.pv.length > 0) {
+        lines[info.multipv - 1] = info;
+        onLines?.(lines.filter((l) => l !== undefined));
         return undefined;
       }
       const best = parseBestMove(line);

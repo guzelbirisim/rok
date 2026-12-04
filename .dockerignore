@@ -1,7 +1,8 @@
 # Installs, builds and local state never enter the build context.
 **/node_modules
 **/dist
-**/data
+data
+apps/server/data
 **/coverage
 .env*
 .git

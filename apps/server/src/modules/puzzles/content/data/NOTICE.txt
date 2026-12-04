@@ -1,0 +1,7 @@
+puzzles.json.gz: the Rok Learn puzzle library.
+
+Source: Lichess puzzle database, https://database.lichess.org/lichess_db_puzzle.csv.zst
+License: CC0 1.0 Universal (public domain dedication), as stated on https://database.lichess.org/
+Built by apps/server/scripts/learn/build-puzzles.ts: rating deviation <= 90, popularity >= 85,
+at least 1,000 plays; top 100 per theme and 100-point rating band from 400 to 2400.
+Rows: [id, FEN before the opponent's move, UCI moves (opponent first), rating, themes].

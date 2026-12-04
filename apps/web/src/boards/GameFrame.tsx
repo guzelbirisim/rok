@@ -15,6 +15,8 @@ export interface GameFrameProps {
   controls?: ReactNode;
   /** A column beside the board (seats, move list). Shown whenever passed (the caller decides when there is room); never in picture-in-picture. */
   side?: ReactNode;
+  /** A column on the board's left (players, a bot card). Same rules as `side`. */
+  left?: ReactNode;
   className?: string;
 }
 
@@ -33,7 +35,7 @@ export function GameFrame(props: GameFrameProps) {
   return useIsCompact() ? <CompactFrame {...props} /> : <StackedFrame {...props} />;
 }
 
-function StackedFrame({ board, top, bottom, controls, side, className }: GameFrameProps) {
+function StackedFrame({ board, top, bottom, controls, side, left, className }: GameFrameProps) {
   const [frameRef, offsetTop] = useOffsetTop();
   const [columnRef, column] = useElementSize<HTMLDivElement>();
   const [topRef, topBox] = useElementSize<HTMLDivElement>();
@@ -51,11 +53,15 @@ function StackedFrame({ board, top, bottom, controls, side, className }: GameFra
       ref={frameRef}
       style={{ '--frame-top': `${offsetTop}px` } as CSSProperties}
       className={cn(
-        'grid h-[max(16rem,calc(100dvh-var(--frame-top)-var(--shell-bottom)))] grid-cols-1 gap-4',
-        side && 'grid-cols-[minmax(0,1fr)_minmax(14rem,22rem)]',
+        'grid h-[max(16rem,calc(100dvh-var(--frame-top)-var(--shell-bottom)))] grid-cols-1 gap-4 lg:gap-7',
+        side && !left && 'grid-cols-[minmax(0,1fr)_minmax(14rem,22rem)]',
+        left && !side && 'grid-cols-[minmax(13rem,19rem)_minmax(0,1fr)]',
+        left && side && 'grid-cols-[minmax(13rem,19rem)_minmax(0,1fr)_minmax(13rem,19rem)]',
         className,
       )}
     >
+      {/* p-1 pb-2 leaves room for panel glows and ink edges, which overflow-hidden would clip. */}
+      {left && <aside className="flex min-h-0 min-w-0 flex-col justify-center gap-3 overflow-hidden p-1 pb-2">{left}</aside>}
       <div ref={columnRef} className="flex min-h-0 min-w-0 flex-col items-center justify-center gap-2">
         {top && (
           <div ref={topRef} className="w-full" style={rowStyle}>
@@ -78,7 +84,7 @@ function StackedFrame({ board, top, bottom, controls, side, className }: GameFra
           </div>
         )}
       </div>
-      {side && <aside className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden">{side}</aside>}
+      {side && <aside className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden p-1 pb-2">{side}</aside>}
     </div>
   );
 }

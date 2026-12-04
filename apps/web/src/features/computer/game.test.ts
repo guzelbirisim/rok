@@ -1,8 +1,11 @@
 import { parsePgn } from '@rok/rules';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  agreedDraw,
   type ComputerGame,
+  clockTimes,
   DEFAULT_SETTINGS,
+  flagged,
   gamePgn,
   loadGame,
   loadSettings,
@@ -17,14 +20,14 @@ import {
 } from './game';
 
 const base = (color: ComputerGame['color'], moves: string[]): ComputerGame => ({
-  ...newGame({ level: 3, color, hints: true, takebacks: true }, 0),
+  ...newGame({ level: 3, color, hints: true, takebacks: true, clock: 'none' }, 0),
   moves,
   moveTimes: moves.map(() => 1000),
 });
 
 describe('newGame', () => {
   it('picks a random color when asked', () => {
-    const settings = { level: 1, color: 'random', hints: false, takebacks: false } as const;
+    const settings = { level: 1, color: 'random', hints: false, takebacks: false, clock: 'none' } as const;
     expect(newGame(settings, 0, () => 0.2).color).toBe('white');
     expect(newGame(settings, 0, () => 0.7).color).toBe('black');
   });
@@ -121,5 +124,43 @@ describe('local storage', () => {
     expect(loadGame()?.savedId).toBeNull();
     markSaved('game-one', 'server-1');
     expect(loadGame()).toEqual({ ...game, savedId: 'server-1' });
+  });
+});
+
+describe('clocks', () => {
+  const timed = (moves: string[], moveTimes: number[]): ComputerGame => ({
+    ...newGame({ level: 3, color: 'white', hints: true, takebacks: true, clock: '5+3' }, 0),
+    moves,
+    moveTimes,
+  });
+
+  it('is untimed without a clock, including games saved before clocks', () => {
+    expect(clockTimes(base('white', ['e2e4']))).toBeNull();
+    const { clock: _, ...old } = base('white', ['e2e4']);
+    expect(clockTimes(old)).toBeNull();
+  });
+
+  it('spends each move time and adds the increment', () => {
+    expect(clockTimes(timed([], []))).toEqual({ white: 300_000, black: 300_000 });
+    expect(clockTimes(timed(['e2e4', 'e7e5', 'g1f3'], [10_000, 500, 4000]))).toEqual({ white: 292_000, black: 302_500 });
+  });
+
+  it('gives the time back on a takeback, since it comes from the move times', () => {
+    const g = timed(['e2e4', 'e7e5', 'g1f3', 'b8c6'], [10_000, 500, 4000, 500]);
+    const moves = takebackMoves(g)!;
+    expect(clockTimes({ ...g, moveTimes: g.moveTimes.slice(0, moves.length) })).toEqual({ white: 293_000, black: 302_500 });
+  });
+
+  it('loses on time while the other side still has pieces to mate with', () => {
+    expect(flagged(timed(['e2e4'], [1000]), 'black').end).toEqual({ result: '1-0', termination: 'timeout' });
+    expect(outcomeOf(flagged(timed([], []), 'white'))).toBe('loss');
+  });
+});
+
+describe('agreedDraw', () => {
+  it('ends the game as a draw by agreement', () => {
+    const g = agreedDraw(base('white', ['e2e4', 'e7e5']));
+    expect(g.end).toEqual({ result: '1/2-1/2', termination: 'agreement' });
+    expect(outcomeOf(g)).toBe('draw');
   });
 });

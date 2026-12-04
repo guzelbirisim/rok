@@ -14,6 +14,7 @@ import type { TermId } from '@/ui/kit/glossary';
 import { HrefLink } from '@/ui/kit/HrefLink';
 import { Illustration } from '@/ui/kit/Illustration';
 import { Term } from '@/ui/kit/InfoHint';
+import { Panel } from '@/ui/kit/Panel';
 import { outcomeFor, reasonText, type ViewerOutcome } from './outcome';
 
 const HEADLINES: Record<ViewerOutcome, { title: string; illustration: IllustrationName }> = {
@@ -36,8 +37,10 @@ function headline(session: SessionView, outcome: ViewerOutcome): string {
   return HEADLINES[outcome].title;
 }
 
+type ActionSize = 'sm' | 'md';
+
 /** The rematch button in its current state: ask, waiting, accept, or gone. */
-function RematchButton({ session }: { session: SessionView }) {
+function RematchButton({ session, size }: { session: SessionView; size: ActionSize }) {
   const trpc = useTRPC();
   const me = useUser();
   const rematch = useMutation(trpc.sessions.rematch.mutationOptions({ onError: (err) => toast.error(errorMessage(err)) }));
@@ -45,7 +48,7 @@ function RematchButton({ session }: { session: SessionView }) {
   if (session.yourSeats.length === 0 || session.tournamentId) return null;
   if (left.length > 0) {
     return (
-      <Button variant="secondary" disabled>
+      <Button variant="secondary" size={size} disabled>
         <DoorOpenIcon /> {left.includes(me.id) ? 'You left' : 'They left'}
       </Button>
     );
@@ -54,13 +57,14 @@ function RematchButton({ session }: { session: SessionView }) {
   const theyAsked = requestedBy.some((id) => id !== me.id);
   if (asked) {
     return (
-      <Button variant="secondary" disabled>
+      <Button variant="secondary" size={size} disabled>
         <RotateCcwIcon className="animate-spin [animation-duration:2s]" /> Waiting…
       </Button>
     );
   }
   return (
     <Button
+      size={size}
       variant={theyAsked ? 'primary' : 'accent'}
       className={theyAsked ? 'animate-wiggle' : undefined}
       disabled={rematch.isPending}
@@ -71,13 +75,13 @@ function RematchButton({ session }: { session: SessionView }) {
   );
 }
 
-function ResultActions({ session, onLeave }: { session: SessionView; onLeave: () => void }) {
+function ResultActions({ session, onLeave, size = 'md' }: { session: SessionView; onLeave: () => void; size?: ActionSize }) {
   const gameId = session.gameIds[0];
   return (
     <div className="flex flex-wrap items-center justify-center gap-2">
-      <RematchButton session={session} />
+      <RematchButton session={session} size={size} />
       {session.tournamentId && (
-        <Button asChild variant="accent">
+        <Button asChild variant="accent" size={size}>
           <HrefLink href={`/tournaments/${session.tournamentId}`}>
             <TrophyIcon /> Back to tournament
           </HrefLink>
@@ -85,19 +89,19 @@ function ResultActions({ session, onLeave }: { session: SessionView; onLeave: ()
       )}
       {gameId && (
         <>
-          <Button asChild variant="secondary">
+          <Button asChild variant="secondary" size={size}>
             <HrefLink href={`/games/${gameId}`}>
               <FilmIcon /> Replay
             </HrefLink>
           </Button>
-          <Button asChild variant="secondary">
+          <Button asChild variant="secondary" size={size}>
             <HrefLink href={`/games/${gameId}/review`}>
               <SearchIcon /> Review
             </HrefLink>
           </Button>
         </>
       )}
-      <Button variant="ghost" onClick={onLeave}>
+      <Button variant="quiet" size={size} onClick={onLeave}>
         <DoorOpenIcon /> Lobby
       </Button>
     </div>
@@ -134,16 +138,17 @@ export function ResultPanel({ session, justEnded, onDismiss, onLeave }: ResultPa
           </Moment>
         )}
       </AnimatePresence>
-      <div className="flex w-full flex-col items-center gap-2 rounded-3xl bg-card p-3 shadow-soft sm:flex-row sm:justify-between">
-        <span className="flex items-center gap-2">
+      {/* The calm summary sits where the game's buttons were: under the board, or in the right column. */}
+      <Panel className="flex w-full flex-col items-center gap-2.5 p-3">
+        <span className="flex items-center gap-2.5 self-stretch">
           <Illustration name={HEADLINES[outcome].illustration} className="size-10" />
-          <span className="flex flex-col">
-            <span className="font-display text-xl leading-tight font-semibold">{title}</span>
-            <span className="text-sm text-muted-foreground">{reason}</span>
+          <span className="flex min-w-0 flex-col">
+            <span className="arcade-title truncate text-xl leading-tight">{title}</span>
+            <span className="text-sm font-semibold text-muted-foreground">{reason}</span>
           </span>
         </span>
-        {actions}
-      </div>
+        <ResultActions session={session} onLeave={onLeave} size="sm" />
+      </Panel>
     </>
   );
 }
@@ -201,7 +206,7 @@ function Moment({
       }}
     >
       <motion.div
-        className="flex w-full max-w-sm flex-col items-center gap-2 rounded-3xl border bg-popover p-6 text-center shadow-pop"
+        className="arcade-panel flex w-full max-w-sm flex-col items-center gap-2 p-6 text-center"
         initial={{ y: 30, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 300, damping: 20 }}
@@ -209,7 +214,7 @@ function Moment({
         <motion.div animate={{ rotate: [0, -8, 8, -4, 0] }} transition={{ duration: 1.2, delay: 0.2 }}>
           <Illustration name={illustration} className="size-24" />
         </motion.div>
-        <h2 className="font-display text-3xl font-semibold">{title}</h2>
+        <h2 className="arcade-title text-3xl">{title}</h2>
         <p className="text-muted-foreground">{subtitle}</p>
         <div className="mt-2">{children}</div>
       </motion.div>

@@ -36,7 +36,7 @@ const ORDER = [...Object.keys(NEEDS), ...Object.keys(OTHERS)] as BughouseHint[];
 /** Quick-chat chips for the partner: "I need a knight", "Hold on", and so on. */
 export function HintChips({ color, disabled, onSend }: { color: Side; disabled: boolean; onSend: (hint: BughouseHint) => void }) {
   return (
-    <div role="toolbar" aria-label="Tell your partner" className="flex items-center gap-1">
+    <div role="toolbar" aria-label="Tell your partner" className="flex flex-wrap items-center gap-1">
       {ORDER.map((hint) => (
         <Tip key={hint} label={hintText(hint)}>
           <button

@@ -45,10 +45,10 @@ const CHECK: CSSProperties = {
   background: 'radial-gradient(circle, rgb(255 70 90 / 0.95) 0%, rgb(255 70 90 / 0.55) 40%, transparent 72%)',
 };
 const CORNER_CLASS: Record<Corner, string> = {
-  'top-left': 'top-1.5 left-1.5',
-  'top-right': 'top-1.5 right-1.5',
-  'bottom-left': 'bottom-1.5 left-1.5',
-  'bottom-right': 'bottom-1.5 right-1.5',
+  'top-left': 'top-2 left-2',
+  'top-right': 'top-2 right-2',
+  'bottom-left': 'bottom-2 left-2',
+  'bottom-right': 'bottom-2 right-2',
 };
 const PIECE_NAMES: Record<FourPieceType, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 
@@ -152,12 +152,14 @@ export function FourPlayerBoard({
         {
           ...(reserve === undefined ? {} : { '--board-reserve': `${reserve}px` }),
           background: theme.frame,
-          boxShadow: `inset 0 0 0 3px ${BOARD_INK}, 0 6px 0 ${theme.frameEdge}, 0 18px 40px -16px rgb(0 0 0 / 0.7)`,
+          // The Board8 bezel look: ink border, a solid edge in the frame's darker color, then an ink outline under it.
+          border: `4px solid ${BOARD_INK}`,
+          boxShadow: `0 6px 0 ${theme.frameEdge}, 0 6px 0 4px ${BOARD_INK}, 0 24px 40px -20px rgb(0 0 0 / 0.6), inset 0 2px 0 rgb(255 255 255 / 0.12)`,
         } as CSSProperties
       }
       // Where the promotion dialog returns focus when nothing else had it.
       tabIndex={-1}
-      className={cn('board-fit relative mx-auto aspect-square touch-none select-none rounded-2xl p-1.5 outline-none', className)}
+      className={cn('board-fit relative mx-auto aspect-square touch-none select-none rounded-[22px] p-2 outline-none', className)}
     >
       <div ref={gridRef} className="grid size-full grid-cols-14 grid-rows-14">
         {cells.map(({ square, cell }) => {
@@ -223,7 +225,7 @@ export function FourPlayerBoard({
           const content = corners[army];
           if (!content) return null;
           return (
-            <div key={side} className={cn('absolute size-[calc((100%-12px)*3/14)] p-[2%]', CORNER_CLASS[CORNER_OF_SIDE[side]])}>
+            <div key={side} className={cn('absolute size-[calc((100%-16px)*3/14)] p-[2%]', CORNER_CLASS[CORNER_OF_SIDE[side]])}>
               {content}
             </div>
           );

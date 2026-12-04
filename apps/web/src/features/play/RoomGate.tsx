@@ -23,8 +23,8 @@ export function RoomGate() {
       <motion.div initial={{ scale: 0.6, rotate: -10 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 260 }}>
         <Illustration name="crossedSwords" className="size-28" float />
       </motion.div>
-      <div className="flex flex-col gap-1">
-        <h1 className="font-display text-3xl font-semibold sm:text-4xl">Play with friends</h1>
+      <div className="flex flex-col gap-2">
+        <h1 className="arcade-title text-4xl sm:text-5xl">Play with friends</h1>
         <p className="font-semibold text-muted-foreground">Open a room and send the link around.</p>
       </div>
       <Button size="lg" className="w-full max-w-xs" onClick={() => open(randomRoomCode())}>

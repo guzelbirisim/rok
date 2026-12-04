@@ -1,60 +1,74 @@
-import { AI_LEVELS, type AiLevel } from '@rok/rules';
-import { Check, Lightbulb, Play, Shuffle, Undo2 } from 'lucide-react';
-import { type ReactNode, useId, useState } from 'react';
-import { defaultPieces } from 'react-chessboard';
+import { AI_LEVELS, type AiLevel, aiLevel } from '@rok/rules';
+import { useQuery } from '@tanstack/react-query';
+import { Play } from 'lucide-react';
+import { type ReactNode, useMemo, useState } from 'react';
 import { EngineCredit } from '@/lib/engine/EngineCredit';
-import { LevelMeter, levelTint, RobotAvatar } from '@/lib/engine/RobotAvatar';
+import { levelStyle, RobotAvatar } from '@/lib/engine/RobotAvatar';
+import { useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
+import { useSession } from '@/stores/session';
 import { Button } from '@/ui/button';
-import { Card } from '@/ui/card';
-import { InfoHint } from '@/ui/kit';
-import { Illustration } from '@/ui/kit/Illustration';
-import { tintStyle } from '@/ui/kit/tints';
-import { Switch } from '@/ui/switch';
+import { InfoHint, Term } from '@/ui/kit';
+import { Panel } from '@/ui/kit/Panel';
+import { Stars } from '@/ui/kit/Stars';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
-import { type ComputerSettings, loadSettings } from './game';
+import { BOT_BLURBS, type BotRecord, botRecords, recordLine } from './bot';
+import { CLOCK_CHOICES, type ClockChoice, type ComputerSettings, loadSettings } from './game';
 
-/** Who each level suits, in a few words. */
-const LEVEL_FOR: Record<number, string> = {
-  1: 'Just learned the moves',
-  2: 'Knows the basics',
-  3: 'Plays for fun',
-  4: 'Getting better',
-  5: 'Club player',
-  6: 'Strong club player',
-  7: 'Tournament player',
-  8: 'Very tough',
-};
+/** Picked options are white with ink text, like the canvas bot picker. */
+const SEGMENT =
+  'min-h-10 px-2 data-[state=on]:bg-white data-[state=on]:text-ink data-[state=on]:[--press-edge:var(--ink)] data-[state=on]:[--press-depth:2px]';
 
-/** Pick a level (one robot card each), a color and the helpers, then play. */
+/** The bot picker: one card per level, and a panel with the chosen bot and the game options. */
 export function ComputerSetup({ onStart }: { onStart: (settings: ComputerSettings) => void }) {
   const [s, setS] = useState(loadSettings);
+  const records = useBotRecords();
+  const level = aiLevel(s.level);
   return (
-    <div className="flex flex-col gap-5 pt-2">
-      <header className="flex items-center gap-4">
-        <Illustration name="robot" className="size-16 sm:size-20" float />
-        <div className="flex flex-col">
-          <h1 className="font-display text-3xl font-semibold sm:text-4xl">Play the computer</h1>
-          <p className="font-semibold text-muted-foreground">From comfy to scary. Pick your robot!</p>
-        </div>
-      </header>
-
-      <div className="-mb-2 flex items-center gap-2">
-        <h2 className="font-display text-lg font-semibold">Pick your robot</h2>
-        <InfoHint title="Which level?">
-          The number is a rough rating, like the ones chess sites use. Most beginners are around 400 to 800. Start low and move up when you
-          win.
-        </InfoHint>
+    <div className="grid gap-5 pt-1 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,20rem)] lg:gap-6">
+      <div className="flex min-w-0 flex-col gap-3">
+        <header className="flex flex-col">
+          <span className="arcade-label text-sm text-accent">Play the computer</span>
+          <h1 className="arcade-title flex items-center gap-2 text-3xl sm:text-4xl">
+            Pick a bot
+            <InfoHint title="Which bot?">
+              The number under each bot is a rough rating, like the ones chess sites use. Most beginners are around 400 to 800. Start low
+              and move up when you win.
+            </InfoHint>
+          </h1>
+        </header>
+        <fieldset aria-label="Bot" className="grid grid-cols-2 gap-3 min-[560px]:grid-cols-4">
+          {AI_LEVELS.map((l) => (
+            <BotCard
+              key={l.level}
+              level={l}
+              record={records?.get(l.level)}
+              selected={s.level === l.level}
+              onSelect={() => setS({ ...s, level: l.level })}
+            />
+          ))}
+        </fieldset>
+        <p className="text-sm font-semibold text-muted-foreground">
+          Stars show your best win against each bot: win in fewer moves for more stars.
+        </p>
+        <EngineCredit />
       </div>
-      <fieldset aria-label="Level" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {AI_LEVELS.map((l) => (
-          <LevelCard key={l.level} level={l} selected={s.level === l.level} onSelect={() => setS({ ...s, level: l.level })} />
-        ))}
-      </fieldset>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card className="gap-3 p-4">
-          <h2 className="font-display text-lg font-semibold">You play</h2>
+      <Panel className="flex flex-col gap-3 self-start p-4">
+        <div className="flex items-center gap-3">
+          <RobotAvatar level={level.level} size="md" />
+          <div className="flex min-w-0 flex-col">
+            <h2 className="truncate font-display text-xl leading-tight">{level.name}</h2>
+            <span className="text-sm font-bold text-muted-foreground">
+              Level {level.level} · {level.strength}
+            </span>
+          </div>
+        </div>
+        <p className="text-sm font-semibold text-muted-foreground">
+          {BOT_BLURBS[level.level]} {records ? recordLine(records.get(level.level)) : null}
+        </p>
+
+        <Option label="Play as" info={<InfoHint title="Play as">White moves first. Random flips a coin for you.</InfoHint>}>
           <ToggleGroup
             type="single"
             value={s.color}
@@ -64,123 +78,143 @@ export function ComputerSetup({ onStart }: { onStart: (settings: ComputerSetting
             className="grid grid-cols-3"
             aria-label="Your color"
           >
-            <ColorOption value="white" label="White" icon={<PieceIcon piece="wK" />} />
-            <ColorOption value="random" label="Random" icon={<Shuffle className="size-8! text-candy-yellow" />} />
-            <ColorOption value="black" label="Black" icon={<PieceIcon piece="bK" />} />
+            <ToggleGroupItem value="white" className={SEGMENT}>
+              White
+            </ToggleGroupItem>
+            <ToggleGroupItem value="random" className={SEGMENT}>
+              Random
+            </ToggleGroupItem>
+            <ToggleGroupItem value="black" className={SEGMENT}>
+              Black
+            </ToggleGroupItem>
           </ToggleGroup>
-          <p className="text-sm text-muted-foreground">White moves first. Random picks for you.</p>
-        </Card>
-        <Card className="gap-1 p-2">
-          <HelperRow
-            icon={<Lightbulb />}
-            tint="yellow"
-            title="Hints"
-            hint="Ask for the best move when stuck"
-            more="Shows an arrow for the move the computer likes best in your position. The game counts how many you used."
-            checked={s.hints}
-            onCheckedChange={(hints) => setS({ ...s, hints })}
-          />
-          <HelperRow
-            icon={<Undo2 />}
-            tint="sky"
-            title="Takebacks"
-            hint="Undo your last move"
-            more="Takes back your last move and the computer's reply, so you can try something else."
-            checked={s.takebacks}
-            onCheckedChange={(takebacks) => setS({ ...s, takebacks })}
-          />
-        </Card>
-      </div>
+        </Option>
 
-      <div className="flex flex-col items-center gap-3">
-        <Button size="lg" className="w-full max-w-sm" onClick={() => onStart(s)}>
-          <Play /> Play
+        <Option
+          label="Clock"
+          info={
+            <InfoHint title="Clock">
+              10+0 gives each side 10 minutes for the whole game. 5+3 gives 5 minutes, plus 3 seconds back after every move (the{' '}
+              <Term id="increment">increment</Term>). Run out and you lose on time. None means no rush.
+            </InfoHint>
+          }
+        >
+          <ToggleGroup
+            type="single"
+            value={s.clock}
+            onValueChange={(value) => {
+              if (value) setS({ ...s, clock: value as ClockChoice });
+            }}
+            className="grid grid-cols-3"
+            aria-label="Clock"
+          >
+            {(Object.keys(CLOCK_CHOICES) as ClockChoice[]).map((c) => (
+              <ToggleGroupItem key={c} value={c} className={SEGMENT}>
+                {c === 'none' ? 'None' : c}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </Option>
+
+        <Option
+          label="Help"
+          info={
+            <InfoHint title="Help">
+              Hints show an arrow for the move the computer likes best, with a short reason. Takebacks undo your last move and the bot's
+              reply, so you can try something else. The game counts how many you used.
+            </InfoHint>
+          }
+        >
+          <ToggleGroup
+            type="multiple"
+            value={[...(s.hints ? ['hints'] : []), ...(s.takebacks ? ['takebacks'] : [])]}
+            onValueChange={(value) => setS({ ...s, hints: value.includes('hints'), takebacks: value.includes('takebacks') })}
+            className="grid grid-cols-2"
+            aria-label="Help"
+          >
+            <ToggleGroupItem value="hints" className={SEGMENT}>
+              Hints {s.hints ? 'on' : 'off'}
+            </ToggleGroupItem>
+            <ToggleGroupItem value="takebacks" className={SEGMENT}>
+              Undo {s.takebacks ? 'on' : 'off'}
+            </ToggleGroupItem>
+          </ToggleGroup>
+        </Option>
+
+        {/* Short windows (Discord's focused view during a call) keep Play in sight at the bottom of the screen. */}
+        <Button
+          size="lg"
+          className="sticky bottom-3 z-10 h-auto min-h-14 w-full py-2 leading-tight max-lg:hidden"
+          onClick={() => onStart(s)}
+        >
+          <Play /> Play {level.name}
         </Button>
-        <EngineCredit />
+      </Panel>
+      {/* Phones: the bots and options are long, so Play stays in reach above the tab bar. */}
+      <div className="sticky bottom-[calc(var(--shell-bottom)+0.75rem)] z-10 lg:hidden">
+        <Button size="lg" className="h-auto min-h-14 w-full py-2 leading-tight" onClick={() => onStart(s)}>
+          <Play /> Play {level.name}
+        </Button>
       </div>
     </div>
   );
 }
 
-function LevelCard({ level, selected, onSelect }: { level: AiLevel; selected: boolean; onSelect: () => void }) {
+/** Your saved games against the computer, as a record per level. Signed-out players have none. */
+function useBotRecords(): Map<number, BotRecord> | null {
+  const trpc = useTRPC();
+  const signedIn = useSession((s) => s.status === 'signedIn');
+  // The newest 100 computer games are plenty to find a best win per bot for a group of friends.
+  const games = useQuery({ ...trpc.games.list.queryOptions({ origin: 'computer', limit: 100 }), enabled: signedIn });
+  return useMemo(() => (games.data ? botRecords(games.data.items) : null), [games.data]);
+}
+
+function BotCard({
+  level,
+  record,
+  selected,
+  onSelect,
+}: {
+  level: AiLevel;
+  record: BotRecord | undefined;
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  const beaten = (record?.wins ?? 0) > 0;
   return (
     <button
       type="button"
       aria-pressed={selected}
       onClick={onSelect}
-      style={tintStyle(levelTint(level.level))}
+      style={levelStyle(level.level)}
       className={cn(
-        'press-3d relative flex flex-col items-center gap-2 rounded-3xl bg-card p-3 pt-4 text-center outline-none [--press-depth:4px] [--press-edge:color-mix(in_oklab,var(--tint)_35%,black)] focus-visible:ring-4 focus-visible:ring-ring/60',
-        'ring-2 ring-transparent transition-[background-color,box-shadow]',
-        selected && 'bg-[color-mix(in_oklab,var(--tint)_22%,var(--card))] ring-(--tint)',
+        'press-3d arcade-edge relative flex min-w-0 flex-col items-center gap-0.5 rounded-[18px] bg-card px-2 pt-4 pb-2.5 text-center outline-none [--press-depth:5px] focus-visible:ring-4 focus-visible:ring-ring/60',
+        selected ? 'bg-(--tint) text-ink' : 'hover:bg-surface-2',
       )}
     >
-      {selected && (
-        <span className="absolute top-2 right-2 grid size-6 place-items-center rounded-full bg-(--tint) text-white">
-          <Check className="size-4" strokeWidth={3} />
-        </span>
+      <span className={cn('absolute top-1.5 left-2.5 text-xs font-extrabold', selected ? 'text-ink' : 'text-muted-foreground')}>
+        {level.level}
+      </span>
+      <RobotAvatar level={level.level} size="md" fill={selected ? '#ffffff' : undefined} className="size-12" />
+      <span className="arcade-label w-full truncate text-sm">{level.name}</span>
+      <span className={cn('text-xs font-bold', selected ? 'text-ink' : 'text-muted-foreground')}>{level.strength}</span>
+      {beaten ? (
+        <Stars value={record?.stars ?? 0} size="sm" />
+      ) : (
+        <span className={cn('text-[11px] font-bold', selected ? 'text-ink/80' : 'text-muted-foreground')}>not beaten</span>
       )}
-      <RobotAvatar level={level.level} size="md" />
-      <span className="font-display text-lg leading-tight font-semibold">{level.name}</span>
-      <LevelMeter level={level.level} />
-      <span className="text-sm leading-tight">{LEVEL_FOR[level.level]}</span>
-      <span className="text-xs font-semibold text-muted-foreground">Rating {level.strength}</span>
     </button>
   );
 }
 
-function PieceIcon({ piece }: { piece: 'wK' | 'bK' }) {
-  return <span className="block size-10 drop-shadow-[0_2px_0_rgb(0_0_0/0.35)] [&_svg]:size-full">{defaultPieces[piece]?.()}</span>;
-}
-
-function ColorOption({ value, label, icon }: { value: string; label: string; icon: ReactNode }) {
+function Option({ label, info, children }: { label: string; info: ReactNode; children: ReactNode }) {
   return (
-    <ToggleGroupItem value={value} className="h-auto flex-col gap-1 py-3">
-      {icon}
-      {label}
-    </ToggleGroupItem>
-  );
-}
-
-function HelperRow({
-  icon,
-  tint,
-  title,
-  hint,
-  more,
-  checked,
-  onCheckedChange,
-}: {
-  icon: ReactNode;
-  tint: 'yellow' | 'sky';
-  title: string;
-  hint: string;
-  /** The longer explanation behind the "?". */
-  more: string;
-  checked: boolean;
-  onCheckedChange: (on: boolean) => void;
-}) {
-  const id = useId();
-  return (
-    <div className="flex items-center gap-3 rounded-2xl p-2.5 transition-colors hover:bg-white/4">
-      <span
-        style={tintStyle(tint)}
-        className="grid size-11 shrink-0 place-items-center rounded-2xl bg-(--tint) text-background shadow-[0_3px_0_color-mix(in_oklab,var(--tint)_55%,black)] [&_svg]:size-5.5"
-      >
-        {icon}
+    <div className="flex flex-col gap-1.5">
+      <span className="flex items-center gap-1.5">
+        <span className="arcade-label text-xs text-muted-foreground">{label}</span>
+        {info}
       </span>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="flex items-center gap-2">
-          <label htmlFor={id} className="cursor-pointer font-display text-lg font-semibold">
-            {title}
-          </label>
-          <InfoHint title={title}>{more}</InfoHint>
-        </span>
-        <label htmlFor={id} className="cursor-pointer text-sm text-muted-foreground">
-          {hint}
-        </label>
-      </div>
-      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
+      {children}
     </div>
   );
 }

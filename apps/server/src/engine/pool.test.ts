@@ -113,6 +113,64 @@ describe('EnginePool (scripted worker)', () => {
     await expect(hang).rejects.toThrow('done');
     expect((await pool.search({ fen: 'next' })).bestmove).toBe('next');
   });
+
+  describe('low priority', () => {
+    /** A pool on one engine that is busy with a hanging search until `release()`. */
+    async function busyPool(options: EnginePoolOptions = {}) {
+      let clock = 1000;
+      const pool = scriptedPool({ size: 1, now: () => clock, ...options });
+      await pool.search({ fen: 'warm' });
+      const stop = new AbortController();
+      const hang = pool.search({ fen: 'hang' }, { signal: stop.signal });
+      const served: string[] = [];
+      const queue = (fen: string, owner: string, priority?: 'low') =>
+        pool.search({ fen }, { owner, priority }).then((r) => served.push(r.bestmove!));
+      return {
+        pool,
+        served,
+        queue,
+        advance: (ms: number) => {
+          clock += ms;
+        },
+        release: async () => {
+          stop.abort(new Error('done'));
+          await expect(hang).rejects.toThrow('done');
+        },
+      };
+    }
+
+    it('waits behind normal searches queued after it', async () => {
+      const { served, queue, release } = await busyPool();
+      const all = Promise.all([queue('low1', 'daily-quality', 'low'), queue('low2', 'daily-quality', 'low'), queue('n1', 'daily:a')]);
+      const later = queue('n2', 'vote:1');
+      await release();
+      await Promise.all([all, later]);
+      expect(served).toEqual(['n1', 'n2', 'low1', 'low2']);
+    });
+
+    it('takes its normal turn once it has waited lowPriorityAgeMs, so it cannot starve', async () => {
+      const { served, queue, release, advance } = await busyPool({ lowPriorityAgeMs: 5000 });
+      const low = queue('low', 'daily-quality', 'low');
+      advance(5000);
+      const normal = Promise.all([queue('n1', 'daily:a'), queue('n2', 'daily:a')]);
+      await release();
+      await Promise.all([low, normal]);
+      expect(served).toEqual(['low', 'n1', 'n2']);
+    });
+
+    it('can be aborted while queued and keeps the queue caps', async () => {
+      const { pool, served, queue, release } = await busyPool({ maxQueuedPerOwner: 1 });
+      const cancel = new AbortController();
+      const skipped = pool.search({ fen: 'low' }, { owner: 'daily-quality', priority: 'low', signal: cancel.signal });
+      await expect(pool.search({ fen: 'low2' }, { owner: 'daily-quality', priority: 'low' })).rejects.toBeInstanceOf(EngineBusyError);
+      cancel.abort(new Error('not needed'));
+      await expect(skipped).rejects.toThrow('not needed');
+      const next = queue('n1', 'daily:a');
+      await release();
+      await next;
+      expect(served).toEqual(['n1']);
+    });
+  });
 });
 
 describe('EnginePool (Stockfish)', () => {

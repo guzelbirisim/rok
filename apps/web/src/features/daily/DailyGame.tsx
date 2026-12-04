@@ -1,38 +1,41 @@
 import { aiLevel, type MoveInput, moveToUci, replayMoves } from '@rok/rules';
-import { DAILY_MAX_MOVES, type DailyAttemptView, type DailyMoveResult } from '@rok/shared';
+import { DAILY_MAX_MOVES, type DailyAttemptView, type DailyLeaderboard, type DailyMoveResult, starsOnTrack } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { TRPCClientError } from '@trpc/client';
 import { Chess } from 'chess.js';
-import { Droplets, FlagIcon, Footprints } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
-import { useMemo, useState } from 'react';
+import { Flag } from 'lucide-react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { useGameScreen } from '@/app/shell/chrome';
-import { illustrations } from '@/assets/illustrations';
 import { Board8 } from '@/boards/Board8';
 import { GameFrame } from '@/boards/GameFrame';
-import { MoveList } from '@/boards/MoveList';
 import { usePremove } from '@/boards/usePremove';
-import { EngineCredit } from '@/lib/engine/EngineCredit';
-import { LevelMeter, RobotAvatar } from '@/lib/engine/RobotAvatar';
+import { RobotAvatar } from '@/lib/engine/RobotAvatar';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
-import { useUser } from '@/stores/session';
-import { Card } from '@/ui/card';
+import { useSession } from '@/stores/session';
 import { InfoHint } from '@/ui/kit';
-import { Clock } from '@/ui/kit/Clock';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
-import { PlayerCard } from '@/ui/kit/PlayerChip';
-import { Progress } from '@/ui/progress';
+import { Meter } from '@/ui/kit/Meter';
+import { Panel } from '@/ui/kit/Panel';
+import { Stars } from '@/ui/kit/Stars';
+import { StreakChip } from '@/ui/kit/StreakChip';
 import { formatDuration } from './daily';
+import { BotCard, MoveBudget, PanelLabel, PartyChips, PartyPanel } from './QuestParts';
+import { GREAT_MOVE_DROP, partyRows, starsOnTrackText } from './quest';
 import { useNow } from './useNow';
 
-/** Wide enough for the move list beside the board. */
+/** Room for a column beside the board, and for columns on both sides. */
 const WIDE = '(min-width: 1024px)';
+const BOTH_SIDES = '(min-width: 1200px)';
+/** Tall enough for the party list under the move panels. */
+const TALL = '(min-height: 700px)';
 /** The computer answers within one request; a short pause lets the player see their own move land first. */
 const MIN_REPLY_MS = 450;
+/** How long the "Great move!" sticker stays. */
+const STICKER_MS = 1600;
 
 interface Pending {
   fen: string;
@@ -42,8 +45,11 @@ interface Pending {
 
 interface Props {
   attempt: DailyAttemptView;
+  /** Today's board, for the party hints. */
+  board: DailyLeaderboard | undefined;
+  streak: number;
   /** The attempt ended (won, lost, drawn, resigned or out of moves). */
-  onFinished: (attempt: DailyAttemptView) => void;
+  onFinished: (attempt: DailyAttemptView | DailyMoveResult) => void;
   /** The server's state changed (our move landed, or another tab moved); reload it. */
   onSync: () => void;
 }
@@ -53,15 +59,18 @@ function lastMoveOf(moves: readonly string[]): { from: string; to: string } | nu
   return uci ? { from: uci.slice(0, 2), to: uci.slice(2, 4) } : null;
 }
 
-/** Playing the daily: your move goes to the server, which answers with the computer's reply. */
-export function DailyGame({ attempt: initial, onFinished, onSync }: Props) {
+/** Canvas 03, 28 and 25: playing the quest. Your move goes to the server, which answers with the bot's reply. */
+export function DailyGame({ attempt: initial, board, streak, onFinished, onSync }: Props) {
   const trpc = useTRPC();
-  const user = useUser();
+  const me = useSession((s) => s.user);
   const compact = useIsCompact();
   const wide = useMediaQuery(WIDE);
+  const bothSides = useMediaQuery(BOTH_SIDES);
+  const tall = useMediaQuery(TALL);
   useGameScreen();
   const [attempt, setAttempt] = useState(initial);
   const [pending, setPending] = useState<Pending | null>(null);
+  const [sticker, setSticker] = useState(0);
   const move = useMutation(trpc.daily.move.mutationOptions());
   const resign = useMutation(trpc.daily.resign.mutationOptions());
   const now = useNow();
@@ -73,14 +82,24 @@ export function DailyGame({ attempt: initial, onFinished, onSync }: Props) {
     setSeen(initial);
     if (!pending && initial.moves.length > attempt.moves.length) setAttempt(initial);
   }
+  useEffect(() => {
+    if (!sticker) return;
+    const id = window.setTimeout(() => setSticker(0), STICKER_MS);
+    return () => clearTimeout(id);
+  }, [sticker]);
 
-  const sans = useMemo(() => replayMoves(attempt.initialFen, attempt.moves).steps.map((s) => s.san), [attempt]);
+  const steps = useMemo(() => replayMoves(attempt.initialFen, attempt.moves).steps, [attempt]);
   const thinking = pending !== null;
   const level = aiLevel(attempt.level);
   const timeMs = attempt.timeMs + (thinking ? 0 : Math.max(0, now - turnStarted));
+  const track = starsOnTrack(attempt.playerMoves);
+  const lastBotMove = attempt.moves.length >= 2 && attempt.moves.length % 2 === 0 ? steps.at(-1)?.san : undefined;
+  const botLine = thinking ? 'Thinking...' : lastBotMove ? `played ${lastBotMove}` : level.strength;
+  const rows = board ? partyRows(board, me?.id ?? null) : [];
 
   function finish(result: DailyAttemptView | DailyMoveResult) {
     setPending(null);
+    if (attempt.botHealth - result.botHealth >= GREAT_MOVE_DROP && result.status === 'playing') setSticker(Date.now());
     setAttempt(result);
     setTurnStarted(Date.now());
     if (result.status !== 'playing') onFinished(result);
@@ -125,7 +144,7 @@ export function DailyGame({ attempt: initial, onFinished, onSync }: Props) {
   const shownFen = pending?.fen ?? attempt.fen;
   const premove = usePremove({ fen: shownFen, myColor: attempt.color, onMove, enabled: attempt.status === 'playing' });
 
-  const board = (
+  const board8 = (
     <Board8
       fen={shownFen}
       orientation={attempt.color}
@@ -134,131 +153,181 @@ export function DailyGame({ attempt: initial, onFinished, onSync }: Props) {
       lastMove={pending ? { from: pending.from, to: pending.to } : lastMoveOf(attempt.moves)}
       premove={premove}
       reserve={compact ? 12 : 0}
-      className={compact ? 'max-h-full w-auto rounded-xl p-0.5' : 'w-full'}
+      className={compact ? 'max-h-full w-auto' : 'w-full'}
     />
+  );
+  const boardWithSticker = (
+    <div className="relative h-full w-full">
+      {board8}
+      {sticker > 0 && (
+        <span
+          key={sticker}
+          role="status"
+          className="absolute -top-3 right-2 z-10 rotate-6 animate-title-slam rounded-[12px] border-3 border-ink bg-accent px-3 py-1 font-display text-lg text-ink shadow-[0_4px_0_var(--ink)]"
+        >
+          Great move!
+        </span>
+      )}
+    </div>
+  );
+
+  const giveUp = (
+    <ConfirmButton
+      variant="quiet"
+      className="w-full"
+      title="Give up today's quest?"
+      description="It counts as your one try for the day."
+      illustration="raisedHand"
+      confirmLabel="Give up"
+      onConfirm={onResign}
+      disabled={thinking || resign.isPending}
+    >
+      <Flag /> Give up
+    </ConfirmButton>
   );
 
   if (compact) {
     return (
-      <div className="flex h-full items-center gap-3 p-1">
-        <div className="h-full shrink-0">{board}</div>
-        <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
-          <span className="font-display text-lg leading-none font-semibold">Daily #{attempt.number}</span>
-          <RobotAvatar level={attempt.level} size="sm" thinking={thinking} />
-          <span className="font-display font-semibold tabular-nums">
-            {attempt.playerMoves}/{DAILY_MAX_MOVES} · {formatDuration(timeMs)}
+      <div className="flex h-full items-center gap-3 p-2">
+        <div className="h-full shrink-0">{board8}</div>
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="arcade-label truncate text-sm text-accent">Quest #{attempt.number}</span>
+            <StreakChip count={streak} className="h-7 border-2" />
+          </div>
+          <MovesCount used={attempt.playerMoves} />
+          <MoveBudget used={attempt.playerMoves} className="h-3.5" />
+          <Stars value={track.stars} size="sm" />
+          <span className="truncate text-xs font-bold text-muted-foreground">
+            {thinking ? 'Bot is thinking...' : 'Your move'} · {formatDuration(timeMs)}
           </span>
-          <span className="text-sm text-muted-foreground">{thinking ? 'Thinking...' : 'Your move'}</span>
         </div>
       </div>
     );
   }
 
+  const movesPanel = (
+    <Panel className="flex flex-col gap-2 p-4">
+      <PanelLabel className="text-muted-foreground">
+        Moves
+        <InfoHint title="Moves left">
+          You have {DAILY_MAX_MOVES} moves to win. Only your moves count. The yellow lines show where a star is lost.
+        </InfoHint>
+      </PanelLabel>
+      <MovesCount used={attempt.playerMoves} big />
+      <MoveBudget used={attempt.playerMoves} />
+    </Panel>
+  );
+  const starsPanel = (
+    <Panel className="flex flex-col gap-2 p-4">
+      <PanelLabel className="text-muted-foreground">Stars on track</PanelLabel>
+      <Stars value={track.stars} size="md" />
+      <span className="text-xs font-bold text-muted-foreground">{starsOnTrackText(track)}</span>
+    </Panel>
+  );
+  const botCard = <BotCard level={attempt.level} levelName={level.name} line={botLine} health={attempt.botHealth} thinking={thinking} />;
+  const timePanel = (
+    <Panel className="flex flex-col gap-1 p-4">
+      <PanelLabel className="text-muted-foreground">Your time</PanelLabel>
+      <span className="font-display text-3xl tabular-nums">{formatDuration(timeMs)}</span>
+    </Panel>
+  );
+
+  if (bothSides) {
+    return (
+      <GameFrame
+        board={boardWithSticker}
+        left={
+          <>
+            {movesPanel}
+            {starsPanel}
+            {tall && rows.length > 0 && <PartyPanel rows={rows} revealed={false} className="min-h-0" />}
+          </>
+        }
+        side={
+          <>
+            {botCard}
+            {timePanel}
+            {giveUp}
+          </>
+        }
+      />
+    );
+  }
+  if (wide) {
+    // Discord's focused view (about 1030 wide): one column, panels merged so it fits 583px of height.
+    return (
+      <GameFrame
+        board={boardWithSticker}
+        side={
+          <>
+            {botCard}
+            <Panel className="flex flex-col gap-2 p-4">
+              <div className="flex items-end justify-between gap-2">
+                <MovesCount used={attempt.playerMoves} big />
+                <span className="font-display text-2xl tabular-nums">{formatDuration(timeMs)}</span>
+              </div>
+              <MoveBudget used={attempt.playerMoves} />
+              <div className="flex items-center gap-2">
+                <Stars value={track.stars} size="sm" />
+                <span className="truncate text-xs font-bold text-muted-foreground">{starsOnTrackText(track)}</span>
+              </div>
+            </Panel>
+            {giveUp}
+          </>
+        }
+      />
+    );
+  }
+
   return (
     <GameFrame
-      board={board}
+      board={boardWithSticker}
       top={
-        <PlayerCard
-          user={{ name: level.name, avatarUrl: illustrations.robot }}
-          color={attempt.color === 'white' ? 'black' : 'white'}
-          active={thinking}
-          subtitle={thinking ? 'Thinking...' : `Computer level ${attempt.level}`}
-          clock={
-            <span className="flex items-center gap-2">
-              <Sweating turns={attempt.computerLosingTurns} />
-              <LevelMeter level={attempt.level} className="pr-1" />
-            </span>
-          }
-          className="py-1.5"
-        />
-      }
-      bottom={
-        <PlayerCard
-          user={user}
-          color={attempt.color}
-          active={!thinking}
-          subtitle={thinking ? undefined : 'Your move'}
-          // Counts up (time spent), so it's driven here and only styled by the kit Clock.
-          clock={<Clock ms={timeMs} lowMs={0} size="sm" className={thinking ? undefined : 'bg-primary text-primary-foreground'} />}
-          className="py-1.5"
-        />
-      }
-      controls={
-        <div className="flex h-12 w-full items-center gap-3">
-          <MoveCounter used={attempt.playerMoves} max={DAILY_MAX_MOVES} />
-          <ConfirmButton
-            size="sm"
-            variant="secondary"
-            title="Give up today's quest?"
-            description="It counts as your one try for the day."
-            illustration="raisedHand"
-            confirmLabel="Resign"
-            onConfirm={onResign}
-            disabled={thinking || resign.isPending}
-          >
-            <FlagIcon /> Resign
-          </ConfirmButton>
+        <div className="flex flex-col gap-2">
+          <div className="grid grid-cols-3 gap-2">
+            <Stat label="Moves">
+              <MovesCount used={attempt.playerMoves} />
+            </Stat>
+            <Stat label="Stars">
+              <Stars value={track.stars} size="sm" />
+            </Stat>
+            <Stat label="Time">
+              <span className="font-display text-xl tabular-nums">{formatDuration(timeMs)}</span>
+            </Stat>
+          </div>
+          <div className="flex items-center gap-2">
+            <RobotAvatar level={attempt.level} size="sm" thinking={thinking} className="size-8" />
+            <Meter value={attempt.botHealth} tint="pink" label="Bot health" size="sm" />
+            <span className="max-w-24 shrink-0 truncate text-xs font-bold text-muted-foreground">{botLine}</span>
+          </div>
         </div>
       }
-      side={
-        wide && (
-          <>
-            <Card className="shrink-0 gap-2 p-4">
-              <span className="font-display text-xl">Daily #{attempt.number}</span>
-              <span className="text-sm text-muted-foreground">
-                Win before move 60. The computer gives up when it's crushed two turns in a row.
-              </span>
-            </Card>
-            <Card className="min-h-0 gap-0 p-1">
-              <MoveList
-                sans={sans}
-                current={sans.length - 1}
-                blackFirst={attempt.initialFen.split(' ')[1] === 'b'}
-                firstMoveNumber={Number(attempt.initialFen.split(' ')[5]) || 1}
-                className="min-h-0"
-              />
-            </Card>
-            <EngineCredit />
-          </>
-        )
+      bottom={
+        <div className="flex flex-col gap-2">
+          <MoveBudget used={attempt.playerMoves} className="h-4" />
+          <PartyChips rows={rows} />
+        </div>
       }
+      controls={giveUp}
     />
   );
 }
 
-function MoveCounter({ used, max }: { used: number; max: number }) {
-  const left = max - used;
+function MovesCount({ used, big = false }: { used: number; big?: boolean }) {
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-2">
-      <Footprints className={cn('size-5 shrink-0', left <= 10 ? 'text-candy-coral' : 'text-candy-sky')} aria-hidden />
-      <Progress value={(used / max) * 100} indicatorClassName={left <= 10 ? 'bg-candy-coral' : 'bg-candy-sky'} className="flex-1" />
-      <span className="font-display font-semibold tabular-nums">
-        {used}/{max}
-      </span>
-      <InfoHint title="Moves left">You have {max} moves to win. Only your moves count. Not winning by then counts as a loss.</InfoHint>
-    </div>
+    <span className={cn('font-display leading-none tabular-nums', big ? 'text-5xl' : 'text-xl')}>
+      {used}
+      <span className={cn('text-muted-foreground', big ? 'text-2xl' : 'text-sm')}>/{DAILY_MAX_MOVES}</span>
+    </span>
   );
 }
 
-/** The computer starts to sweat once it judges itself lost; one more such turn and it resigns. */
-function Sweating({ turns }: { turns: number }) {
+function Stat({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <AnimatePresence>
-      {turns > 0 && (
-        <motion.span
-          initial={{ scale: 0, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0, opacity: 0 }}
-          className="inline-flex items-center gap-1"
-        >
-          <span className="inline-flex items-center gap-1 rounded-full bg-candy-sky/20 px-2 py-0.5 font-display text-xs font-semibold text-candy-sky">
-            <Droplets className="size-3.5" /> Sweating
-          </span>
-          <InfoHint title="The computer is sweating">
-            It thinks it is clearly lost. If it still thinks so after your next move, it gives up and you win.
-          </InfoHint>
-        </motion.span>
-      )}
-    </AnimatePresence>
+    <Panel className="flex min-w-0 flex-col gap-1 px-3 py-2">
+      <span className="arcade-label text-[11px] text-muted-foreground">{label}</span>
+      {children}
+    </Panel>
   );
 }

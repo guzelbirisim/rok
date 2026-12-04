@@ -1,56 +1,55 @@
 import { aiLevel } from '@rok/rules';
+import type { CSSProperties } from 'react';
 import { cn } from '@/lib/utils';
-import { Illustration } from '@/ui/kit/Illustration';
-import { type Tint, tintStyle } from '@/ui/kit/tints';
 
-/** One color per computer level, calm green for level 1 up to hot coral for level 8. */
-export const LEVEL_TINTS: readonly Tint[] = ['mint', 'green', 'sky', 'blue', 'grape', 'pink', 'orange', 'coral'];
+/** One Arcade color per computer level, from the canvas bot faces: calm cyan for level 1 up to hot red for level 8. */
+export const LEVEL_COLORS: readonly string[] = ['#9ff0ff', '#b8ff3c', '#3ce0ff', '#ffe14d', '#ff7a1a', '#ff4fd8', '#a98bff', '#ff3b6b'];
 
-export function levelTint(level: number): Tint {
-  return LEVEL_TINTS[Math.max(0, Math.min(LEVEL_TINTS.length - 1, level - 1))]!;
+export function levelColor(level: number): string {
+  return LEVEL_COLORS[Math.max(0, Math.min(LEVEL_COLORS.length - 1, level - 1))]!;
 }
 
-const SIZES = {
-  sm: { box: 'size-10 rounded-xl', art: 'size-8', chip: 'size-4 text-[10px]' },
-  md: { box: 'size-14 rounded-2xl', art: 'size-11', chip: 'size-5 text-xs' },
-  lg: { box: 'size-24 rounded-3xl', art: 'size-20', chip: 'size-7 text-sm' },
-};
+/** Sets `--tint` to the level's color, like `tintStyle` does for kit tints. */
+export function levelStyle(level: number): CSSProperties {
+  return { '--tint': levelColor(level) } as CSSProperties;
+}
 
-/** The computer: a robot on its level's color, with the level number in the corner. */
+const SIZES = { sm: 'size-10', md: 'size-14', lg: 'size-24' };
+
+/** The computer: an Arcade bot face in its level's color. The top two levels glare with red eyes; the master wears a crown. */
 export function RobotAvatar({
   level,
   size = 'md',
   thinking = false,
+  fill,
   className,
 }: {
   level: number;
   size?: keyof typeof SIZES;
   /** Wiggles while the computer is choosing a move. */
   thinking?: boolean;
+  /** Face color override, e.g. white on a card already filled with the level color. */
+  fill?: string;
   className?: string;
 }) {
-  const s = SIZES[size];
+  const angry = level >= 7;
+  const eye = angry ? '#ff3b6b' : '#b8ff3c';
   return (
-    <span
-      style={tintStyle(levelTint(level))}
+    <svg
+      viewBox="0 0 64 64"
       role="img"
       aria-label={`Computer level ${level}, ${aiLevel(level).name}`}
-      className={cn(
-        'relative inline-grid shrink-0 place-items-center bg-[linear-gradient(150deg,color-mix(in_oklab,var(--tint)_80%,white),var(--tint))] shadow-[0_3px_0_color-mix(in_oklab,var(--tint)_55%,black)]',
-        s.box,
-        className,
-      )}
+      className={cn('shrink-0', SIZES[size], thinking && 'animate-wiggle', className)}
     >
-      <Illustration name="robot" className={cn(s.art, thinking && 'animate-wiggle')} />
-      <span
-        className={cn(
-          'absolute -right-1 -bottom-1 grid place-items-center rounded-full bg-background font-display font-bold text-(--tint) ring-2 ring-(--tint)',
-          s.chip,
-        )}
-      >
-        {level}
-      </span>
-    </span>
+      <rect x="10" y="16" width="44" height="36" rx="10" fill={fill ?? levelColor(level)} stroke="#0b0520" strokeWidth="4" />
+      <rect x="18" y="26" width="28" height="14" rx="6" fill="#0b0520" />
+      {angry && <path d="M22 31 l5 3 M42 31 l-5 3" stroke={eye} strokeWidth="3" strokeLinecap="round" />}
+      <circle cx="26" cy="34" r="3.5" fill={eye} />
+      <circle cx="38" cy="34" r="3.5" fill={eye} />
+      <path d="M32 16 V8" stroke="#0b0520" strokeWidth="4" strokeLinecap="round" />
+      <circle cx="32" cy="7" r="4" fill="#ff4fd8" stroke="#0b0520" strokeWidth="3" />
+      {level >= 8 && <path d="M18 14 l6 -8 l8 6 l8 -6 l6 8 z" fill="#ffe14d" stroke="#0b0520" strokeWidth="3" strokeLinejoin="round" />}
+    </svg>
   );
 }
 
@@ -58,12 +57,12 @@ export function RobotAvatar({
 export function LevelMeter({ level, className }: { level: number; className?: string }) {
   return (
     <span role="img" aria-label={`Strength ${level} of 8`} className={cn('inline-flex items-end gap-0.5', className)}>
-      {LEVEL_TINTS.map((tint, i) => (
+      {LEVEL_COLORS.map((color, i) => (
         <span
-          key={tint}
+          key={color}
           // Bars grow left to right like a signal meter.
-          style={{ ...tintStyle(tint), height: `${6 + i * 2}px` }}
-          className={cn('w-1.5 rounded-full', i < level ? 'bg-(--tint)' : 'bg-white/12')}
+          style={{ height: `${6 + i * 2}px`, background: i < level ? color : undefined }}
+          className={cn('w-1.5 rounded-full', i >= level && 'bg-white/12')}
         />
       ))}
     </span>

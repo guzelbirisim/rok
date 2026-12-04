@@ -53,6 +53,36 @@ export const GLOSSARY = {
   },
   pocket: { title: 'Pocket', text: 'Pieces your teammate captured, waiting for you to drop them onto your board.' },
   drop: { title: 'Drop', text: 'Instead of moving, place a piece from your pocket on any empty square.' },
+  fork: { title: 'Fork', text: 'One piece attacks two enemy pieces at once. Your opponent can save only one of them.' },
+  pin: {
+    title: 'Pin',
+    text: "A piece can't move without exposing a more valuable piece behind it, like its king or queen.",
+  },
+  skewer: { title: 'Skewer', text: 'A pin in reverse: the valuable piece is in front, and when it moves you take the one behind.' },
+  outpost: { title: 'Outpost', text: 'A safe square in the enemy half that no enemy pawn can ever attack. Great for a knight.' },
+  opposition: {
+    title: 'Opposition',
+    text: 'Kings face each other with one square between. The side not to move wins the standoff and makes the other king give way.',
+  },
+  'key-square': {
+    title: 'Key square',
+    text: 'A square that wins the game: if your king gets there, your pawn will promote whatever the other side does.',
+  },
+  'isolated-pawn': { title: 'Isolated pawn', text: 'A pawn with no friendly pawns on the files next to it, so only pieces can defend it.' },
+  repertoire: { title: 'Repertoire', text: 'The openings you choose to play, and the moves you know in them.' },
+  'training-level': {
+    title: 'Training level',
+    text: 'Every filled bar in Advanced training counts. Two bars make one level.',
+  },
+  'back-rank': { title: 'Back rank', text: "A king's home row. Boxed in by its own pawns, a rook or queen there can checkmate it." },
+  'hanging-piece': {
+    title: 'Hanging piece',
+    text: 'A piece that can be taken for free, because nothing protects it or a cheaper piece attacks it.',
+  },
+  'top-lines': {
+    title: 'Top lines',
+    text: "The computer's best moves from here, each with the moves it expects next and who comes out ahead.",
+  },
 } as const satisfies Record<string, { title: string; text: string }>;
 
 export type TermId = keyof typeof GLOSSARY;

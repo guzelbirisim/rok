@@ -1,30 +1,28 @@
 import { aiLevel, type MoveInput, moveToUci, uciToMove } from '@rok/rules';
-import { type Color, type PublicUser, RESIGN_VOTE, type SessionViewOf, type VoteView } from '@rok/shared';
+import { type Color, type PublicUser, RESIGN_VOTE, type SessionViewOf, type VoteTally, type VoteView } from '@rok/shared';
 import { Chess } from 'chess.js';
-import { CheckIcon, DicesIcon, FlagIcon, VoteIcon } from 'lucide-react';
+import { CheckIcon, DicesIcon, FlagIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { type CSSProperties, useEffect, useState } from 'react';
 import { Board8 } from '@/boards/Board8';
 import { RobotAvatar } from '@/lib/engine/RobotAvatar';
-import { useMediaQuery } from '@/lib/useMediaQuery';
 import { cn } from '@/lib/utils';
+import { Chip } from '@/ui/kit/Chip';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { Illustration } from '@/ui/kit/Illustration';
 import { InfoHint } from '@/ui/kit/InfoHint';
+import { Meter } from '@/ui/kit/Meter';
+import { Panel } from '@/ui/kit/Panel';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { Tip } from '@/ui/tooltip';
+import { ActionRow, RESIGN_BUTTON } from '../shared/GameActions';
 import { usePendingWrite } from '../shared/pendingWrite';
 import type { CompactViewProps, GameViewProps } from '../types';
-import { VoteArrows } from './VoteArrows';
+import { tallyColor, VoteArrows } from './VoteArrows';
+import { voteBlurb } from './voteText';
 
 type Send = GameViewProps<'vote'>['send'];
 type Session = SessionViewOf<'vote'>;
-
-/** Opponent strip above the board, gap included. */
-const TOP_PX = 52;
-/** Voting tray and roster under the board, gaps included. */
-const TRAY_PX = 76;
-const ROSTER_PX = 52;
 
 const other = (color: Color): Color => (color === 'white' ? 'black' : 'white');
 const teamName = (color: Color) => (color === 'white' ? 'Team White' : 'Team Black');
@@ -63,16 +61,20 @@ function sanOf(fen: string, uci: string): string {
   }
 }
 
+const choiceText = (fen: string, choice: string) => (choice === RESIGN_VOTE ? 'Resign' : sanOf(fen, choice));
+
 function usersOf(session: Session, seatIds: readonly string[]): { seatId: string; user: PublicUser; connected: boolean }[] {
   return session.seats.flatMap((s) => (s.user && seatIds.includes(s.id) ? [{ seatId: s.id, user: s.user, connected: s.connected }] : []));
 }
 
-function CountdownRing({ ms, totalMs, size = 52 }: { ms: number; totalMs: number; size?: number }) {
+/** Seconds left as a ring that empties, "0:12" in the middle. */
+function CountdownRing({ ms, totalMs, size }: { ms: number; totalMs: number; size: number }) {
   const r = 20;
   const circumference = 2 * Math.PI * r;
   const fraction = Math.max(0, Math.min(1, ms / totalMs));
   const seconds = Math.ceil(ms / 1000);
   const low = seconds <= 5;
+  const big = size >= 96;
   return (
     <span
       className="relative inline-grid shrink-0 place-items-center"
@@ -81,55 +83,58 @@ function CountdownRing({ ms, totalMs, size = 52 }: { ms: number; totalMs: number
       aria-label={`${seconds} seconds left`}
     >
       <svg viewBox="0 0 48 48" className="absolute inset-0 -rotate-90">
-        <circle cx={24} cy={24} r={r} fill="none" stroke="var(--muted)" strokeWidth={6} />
+        <circle cx={24} cy={24} r={r} fill="none" stroke="var(--ink)" strokeWidth={7} />
         <circle
           cx={24}
           cy={24}
           r={r}
           fill="none"
-          stroke={low ? 'var(--destructive)' : 'var(--tint, var(--primary))'}
-          strokeWidth={6}
+          stroke={low ? 'var(--destructive)' : 'var(--primary)'}
+          strokeWidth={5}
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={circumference * (1 - fraction)}
           className="transition-[stroke-dashoffset] duration-200 ease-linear"
         />
       </svg>
-      <span className={cn('font-display text-lg font-semibold tabular-nums', low && 'animate-pulse text-destructive')}>{seconds}</span>
+      <span className={cn('font-display tabular-nums', big ? 'text-[34px]' : 'text-lg', low && 'animate-pulse text-destructive')}>
+        {big ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : seconds}
+      </span>
     </span>
   );
 }
 
-/** Opponent strip: the other team's faces (or the computer) and what they're up to. */
+/** The other side: the computer, or the other team's faces, and what they're up to. */
 function OpponentStrip({ session, game, side }: { session: Session; game: VoteView; side: Color }) {
   const theirTurn = !game.outcome && game.turn === side;
   const status =
     game.phase === 'thinking' && theirTurn ? (
-      <span className="flex items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-sm font-semibold text-muted-foreground">
-        <span className="animate-pulse">Thinking…</span>
-      </span>
+      <Chip className="animate-pulse">Thinking…</Chip>
     ) : theirTurn ? (
-      <span className="flex items-center gap-1 rounded-full bg-(--tint)/20 px-2 py-0.5 text-sm font-semibold">
-        <VoteIcon className="size-4 text-(--tint)" aria-hidden />
+      <Chip tint="pink">
         Voting {game.voteCount}/{game.members[side].length}
-      </span>
+      </Chip>
     ) : null;
 
   if (game.computer === side) {
     return (
-      <div className="flex h-11 w-full max-w-2xl items-center gap-2 rounded-2xl bg-card px-2">
-        <RobotAvatar level={session.config.engineLevel} size="sm" thinking={theirTurn} className="size-8 rounded-lg [&_img]:size-7" />
-        <span className="font-display font-semibold">Computer</span>
-        <span className="truncate text-sm font-semibold text-muted-foreground">{aiLevel(session.config.engineLevel).name}</span>
+      <Panel className="flex h-14 w-full items-center gap-2.5 px-2.5">
+        <RobotAvatar level={session.config.engineLevel} size="sm" thinking={theirTurn} className="size-9 rounded-[10px] [&_img]:size-8" />
+        <span className="flex min-w-0 flex-col">
+          <span className="arcade-label text-sm">Computer</span>
+          <span className="truncate text-xs font-bold text-muted-foreground">{aiLevel(session.config.engineLevel).name}</span>
+        </span>
         <span className="ml-auto">{status}</span>
-      </div>
+      </Panel>
     );
   }
   const members = usersOf(session, game.members[side]);
   return (
-    <div className="flex h-11 w-full max-w-2xl items-center gap-2 rounded-2xl bg-card px-2">
-      <span className={cn('size-4 shrink-0 rounded-full ring-2 ring-border', side === 'white' ? 'bg-white' : 'bg-neutral-900')} />
-      <span className="font-display font-semibold">{teamName(side)}</span>
+    <Panel className="flex h-14 w-full items-center gap-2.5 px-2.5">
+      <span
+        className={cn('size-4 shrink-0 rounded-full border-2 border-ink', side === 'white' ? 'bg-white' : 'bg-ink ring-2 ring-white/40')}
+      />
+      <span className="arcade-label shrink-0 text-sm">{teamName(side)}</span>
       <div className="flex min-w-0 items-center">
         {members.slice(0, 6).map((m, i) => (
           <Tip key={m.seatId} label={m.user.name}>
@@ -140,7 +145,7 @@ function OpponentStrip({ session, game, side }: { session: Session; game: VoteVi
         ))}
       </div>
       <span className="ml-auto">{status}</span>
-    </div>
+    </Panel>
   );
 }
 
@@ -148,63 +153,54 @@ function OpponentStrip({ session, game, side }: { session: Session; game: VoteVi
 function Roster({ session, game, side }: { session: Session; game: VoteView; side: Color }) {
   const members = usersOf(session, game.members[side]);
   return (
-    <div className="flex h-11 w-full max-w-2xl items-center gap-2 overflow-x-auto rounded-2xl bg-card px-2">
-      <span className={cn('size-4 shrink-0 rounded-full ring-2 ring-border', side === 'white' ? 'bg-white' : 'bg-neutral-900')} />
-      <span className="shrink-0 font-display font-semibold max-[420px]:hidden">{teamName(side)}</span>
-      <div className="flex items-center gap-1.5">
-        {members.map((m) => {
-          const voted = game.voted?.includes(m.seatId) ?? false;
-          const you = session.yourSeats.includes(m.seatId);
-          return (
-            <Tip key={m.seatId} label={`${m.user.name}${you ? ' (you)' : ''}${voted ? ' voted' : ''}`}>
-              <span className="relative">
-                <UserAvatar
-                  user={m.user}
-                  size="sm"
-                  connection={m.connected ? 'online' : 'away'}
-                  className={cn(you && 'ring-2 ring-(--tint) rounded-full')}
-                />
-                <AnimatePresence>
-                  {voted && (
-                    <motion.span
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      exit={{ scale: 0 }}
-                      className="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-card"
-                    >
-                      <CheckIcon className="size-3" strokeWidth={4} aria-hidden />
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-              </span>
-            </Tip>
-          );
-        })}
-      </div>
+    <div className="flex min-w-0 flex-wrap items-center justify-center gap-1.5">
+      {members.map((m) => {
+        const voted = game.voted?.includes(m.seatId) ?? false;
+        const you = session.yourSeats.includes(m.seatId);
+        return (
+          <Tip key={m.seatId} label={`${m.user.name}${you ? ' (you)' : ''}${voted ? ' voted' : ''}`}>
+            <span className="relative">
+              <UserAvatar user={m.user} size="sm" connection={m.connected ? 'online' : 'away'} className={cn(!voted && 'opacity-60')} />
+              <AnimatePresence>
+                {voted && (
+                  <motion.span
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    exit={{ scale: 0 }}
+                    className="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full border-2 border-ink bg-primary text-ink"
+                  >
+                    <CheckIcon className="size-2.5" strokeWidth={4} aria-hidden />
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </span>
+          </Tip>
+        );
+      })}
     </div>
   );
 }
 
-/** Countdown ring, the viewer's vote and the team's options for this vote. */
-function VotingTray({
-  session,
-  game,
-  myVote,
-  cast,
-  msLeft,
-}: {
+const VOTING_HINT = (
+  <InfoHint title="How voting works" label="How does voting work?">
+    Move a piece on the board to vote; you can change it. When the timer ends, or everyone has voted, the move with the most votes is
+    played. A tie goes to the move voted for first. No votes means a random move.
+  </InfoHint>
+);
+
+interface VoteState {
   session: Session;
   game: VoteView;
   myVote: string | null;
   cast: (choice: string) => void;
   msLeft: number | null;
-}) {
-  if (game.outcome) return null;
-  const totalMs = session.config.voteSeconds * 1000;
-  const myTeamVoting = game.you !== null && game.you === game.turn && game.phase === 'voting' && session.status === 'active';
-  const lastRandom = game.moves.at(-1)?.by === 'random';
-  const leader = game.tally?.[0];
+  tally: VoteTally[];
+}
 
+/** The headline and second line for the vote: whose vote it is, the viewer's pick, what's leading. */
+function voteLines({ session, game, myVote }: VoteState): { title: string; subtitle: string | null; random: boolean } {
+  const myTeamVoting = game.you !== null && game.you === game.turn && game.phase === 'voting' && session.status === 'active';
+  const leader = game.tally?.[0];
   let title: string;
   let subtitle: string | null = null;
   if (game.phase === 'thinking') {
@@ -213,7 +209,7 @@ function VotingTray({
     title = myVote === RESIGN_VOTE ? 'You voted to resign' : myVote ? `Your vote: ${sanOf(game.fen, myVote)}` : 'Tap a move to vote';
     subtitle =
       leader && leader.choice !== myVote
-        ? `Leading: ${leader.choice === RESIGN_VOTE ? 'resign' : sanOf(game.fen, leader.choice)} (${leader.votes})`
+        ? `Leading: ${choiceText(game.fen, leader.choice)} (${leader.votes})`
         : myVote
           ? 'Change it any time'
           : null;
@@ -221,55 +217,148 @@ function VotingTray({
     title = `${teamName(game.turn)} is voting`;
     subtitle = `${game.voteCount} voted so far`;
   }
-  const nobodyVoted = lastRandom && !subtitle;
-  if (nobodyVoted) subtitle = 'Nobody voted: random move';
+  const random = game.moves.at(-1)?.by === 'random' && !subtitle;
+  return { title, subtitle: random ? 'Nobody voted: random move' : subtitle, random };
+}
 
+/** Phones: countdown, the vote's headline and the resign vote in one strip. */
+function VotingTray(state: VoteState) {
+  const { session, game, myVote, cast, msLeft } = state;
+  if (game.outcome) return null;
+  const { title, subtitle, random } = voteLines(state);
   return (
-    <div className="flex h-[68px] w-full max-w-2xl items-center gap-3 rounded-2xl bg-surface-2 px-2">
-      {msLeft !== null ? <CountdownRing ms={msLeft} totalMs={totalMs} /> : <Illustration name="robot" className="size-12 animate-wiggle" />}
+    <Panel className="flex h-[68px] w-full items-center gap-3 px-2.5">
+      {msLeft !== null ? (
+        <CountdownRing ms={msLeft} totalMs={session.config.voteSeconds * 1000} size={48} />
+      ) : (
+        <Illustration name="robot" className="size-11 animate-wiggle" />
+      )}
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate font-display text-lg font-semibold">{title}</span>
-          <InfoHint title="How voting works" label="How does voting work?">
-            Move a piece on the board to vote; you can change it. When the timer ends, or everyone has voted, the move with the most votes
-            is played. A tie goes to the move voted for first. No votes means a random move.
-          </InfoHint>
+          <span className="arcade-label truncate text-sm">{title}</span>
+          {VOTING_HINT}
         </span>
         {subtitle && (
-          <span className="flex items-center gap-1 truncate text-sm font-semibold text-muted-foreground">
-            {nobodyVoted && <DicesIcon className="size-4 shrink-0" aria-hidden />}
+          <span className="flex items-center gap-1 truncate text-xs font-bold text-muted-foreground">
+            {random && <DicesIcon className="size-4 shrink-0" aria-hidden />}
             {subtitle}
           </span>
         )}
       </div>
-      {myTeamVoting && (
-        <ConfirmButton
-          size="icon-sm"
-          variant={myVote === RESIGN_VOTE ? 'danger' : 'secondary'}
-          disabled={myVote === RESIGN_VOTE}
-          aria-label="Vote to resign"
-          title="Vote to resign?"
-          description="If resigning gets the most votes, your team gives up."
-          illustration="raisedHand"
-          confirmLabel="Vote resign"
-          onConfirm={() => cast(RESIGN_VOTE)}
-        >
-          <FlagIcon />
-        </ConfirmButton>
-      )}
-    </div>
+      <ResignVote game={game} session={session} myVote={myVote} cast={cast} compact />
+    </Panel>
   );
 }
 
-/** The board with live vote arrows, the opponent strip, a voting tray with countdown, and the team roster. */
-export function VoteGame({ session, game, send, reserve }: GameViewProps<'vote'>) {
+function ResignVote({
+  session,
+  game,
+  myVote,
+  cast,
+  compact,
+}: Pick<VoteState, 'session' | 'game' | 'myVote' | 'cast'> & { compact?: boolean }) {
+  const myTeamVoting = game.you !== null && game.you === game.turn && game.phase === 'voting' && session.status === 'active';
+  if (!myTeamVoting) return null;
+  return (
+    <ConfirmButton
+      size={compact ? 'icon-sm' : 'md'}
+      variant="secondary"
+      className={compact ? 'text-warning' : RESIGN_BUTTON}
+      disabled={myVote === RESIGN_VOTE}
+      aria-label="Vote to resign"
+      title="Vote to resign?"
+      description="If resigning gets the most votes, your team gives up."
+      illustration="raisedHand"
+      confirmLabel="Vote resign"
+      onConfirm={() => cast(RESIGN_VOTE)}
+    >
+      <FlagIcon /> {!compact && (myVote === RESIGN_VOTE ? 'Voted resign' : 'Vote resign')}
+    </ConfirmButton>
+  );
+}
+
+/** Wide screens, left: the big countdown and who has voted. */
+function VoteClockPanel(state: VoteState) {
+  const { session, game, msLeft } = state;
+  if (game.outcome) return null;
+  const side = game.you ?? 'white';
+  const { title, subtitle, random } = voteLines(state);
+  return (
+    <Panel className="flex flex-col items-center gap-3 p-4 text-center">
+      <span className="arcade-label flex items-center gap-1.5 text-sm text-accent">
+        {msLeft !== null ? 'Vote closes in' : title}
+        {VOTING_HINT}
+      </span>
+      {msLeft !== null ? (
+        <CountdownRing ms={msLeft} totalMs={session.config.voteSeconds * 1000} size={124} />
+      ) : (
+        <Illustration name="robot" className="size-20 animate-wiggle" />
+      )}
+      <span className="text-xs font-bold text-muted-foreground">
+        {game.phase === 'voting' ? `${game.voteCount} of ${game.members[game.turn].length} have voted` : (subtitle ?? '')}
+      </span>
+      {msLeft !== null && subtitle && game.phase === 'voting' && (
+        <span className="flex items-center gap-1 text-xs font-bold text-muted-foreground">
+          {random && <DicesIcon className="size-4 shrink-0" aria-hidden />}
+          {subtitle}
+        </span>
+      )}
+      <Roster session={session} game={game} side={side} />
+    </Panel>
+  );
+}
+
+/** Wide screens, right: what the team is voting for, with bars in the same colors as the arrows. */
+function TallyPanel(state: VoteState) {
+  const { game, myVote, tally } = state;
+  if (game.outcome) return null;
+  const top = Math.max(1, ...tally.map((t) => t.votes));
+  return (
+    <Panel className="flex flex-col gap-2.5 p-4">
+      <span className="arcade-label text-sm text-accent">{game.you === game.turn ? 'Your team says' : `${teamName(game.turn)} says`}</span>
+      {tally.length === 0 ? (
+        <p className="text-sm font-bold text-muted-foreground">
+          {game.tally === null ? 'Only the voting team sees its votes.' : 'No votes yet.'}
+        </p>
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {tally.map((t, rank) => {
+            const mine = t.choice === myVote;
+            return (
+              <li
+                key={t.choice}
+                style={{ '--row': tallyColor(rank) } as CSSProperties}
+                className={cn(
+                  'flex flex-col gap-1.5 rounded-[14px] border-3 border-ink bg-muted px-3 py-2',
+                  mine && 'border-(--row) bg-[color-mix(in_oklab,var(--row)_10%,var(--muted))]',
+                )}
+              >
+                <span className="flex items-center gap-2.5">
+                  <span className="w-14 shrink-0 font-display text-xl text-(--row)">{choiceText(game.fen, t.choice)}</span>
+                  <Meter value={t.votes} max={top} tint="primary" label={`${t.votes} votes`} size="sm" className="[&>span]:bg-(--row)!" />
+                  <span className="arcade-label w-4 shrink-0 text-right text-base">{t.votes}</span>
+                </span>
+                {mine && (
+                  <Chip tint="primary" className="self-end">
+                    Your vote
+                  </Chip>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <p className="text-xs font-bold text-muted-foreground">Move a piece on the board to suggest a different move.</p>
+    </Panel>
+  );
+}
+
+/** The board with live vote arrows, the countdown, the team's tally and who voted. */
+export function VoteGame({ session, game, send, wide, frame }: GameViewProps<'vote'>) {
   const { myVote, cast } = useMyVote(game, send);
   const msLeft = useTimeLeft(game.deadlineAt, session.serverNow);
-  // Wide screens put the strips beside the board, so the board gets the height.
-  const wide = useMediaQuery('(min-width: 1024px)');
   const bottom = game.you ?? 'white';
   const voting = game.legalMoves.length > 0 && session.status === 'active';
-  const boardReserve = reserve + (wide ? 0 : TOP_PX + (game.outcome ? 0 : TRAY_PX) + ROSTER_PX);
 
   // The board never plays the move itself: it becomes a vote, shown as an arrow.
   function onMove(move: MoveInput): boolean {
@@ -281,12 +370,10 @@ export function VoteGame({ session, game, send, reserve }: GameViewProps<'vote'>
   // Show my pending vote before the server's tally includes it.
   const tally = game.tally ?? [];
   const shownTally = myVote && !game.tally?.some((t) => t.choice === myVote) ? [...tally, { choice: myVote, votes: 1 }] : tally;
+  const state: VoteState = { session, game, myVote, cast, msLeft, tally: shownTally };
 
-  const opponent = <OpponentStrip session={session} game={game} side={other(bottom)} />;
-  const tray = <VotingTray session={session} game={game} myVote={myVote} cast={cast} msLeft={msLeft} />;
-  const roster = <Roster session={session} game={game} side={bottom} />;
-  const board = (
-    <div className="relative w-full">
+  return frame({
+    board: (
       <Board8
         fen={game.fen}
         orientation={bottom}
@@ -295,32 +382,38 @@ export function VoteGame({ session, game, send, reserve }: GameViewProps<'vote'>
         onMove={onMove}
         lastMove={game.lastMove}
         autoQueen
-        reserve={boardReserve}
-        overlay={!game.outcome && <VoteArrows tally={shownTally} myVote={myVote} orientation={bottom} />}
+        reserve={0}
+        className="w-full"
+        overlay={!game.outcome && <VoteArrows tally={shownTally} orientation={bottom} />}
       />
-    </div>
-  );
-
-  if (wide) {
-    return (
-      <div className="flex w-full items-center justify-center gap-6">
-        <div className="min-w-0 flex-1">{board}</div>
-        <aside className="flex w-80 shrink-0 flex-col gap-3 self-stretch py-1">
-          {opponent}
-          <div className="flex flex-1 items-center">{tray}</div>
-          {roster}
-        </aside>
+    ),
+    top: !wide && <OpponentStrip session={session} game={game} side={other(bottom)} />,
+    bottom: !wide && (
+      <div className="flex flex-col gap-2.5">
+        <VotingTray {...state} />
+        <Panel className="flex min-h-12 items-center px-2 py-1.5">
+          <Roster session={session} game={game} side={bottom} />
+        </Panel>
       </div>
-    );
-  }
-  return (
-    <div className="flex w-full flex-col items-center gap-2">
-      {opponent}
-      {board}
-      {tray}
-      {roster}
-    </div>
-  );
+    ),
+    left: (
+      <>
+        <p className="text-sm font-bold text-muted-foreground">
+          {voteBlurb(game.opponent, game.you, aiLevel(session.config.engineLevel).name)}
+        </p>
+        <OpponentStrip session={session} game={game} side={other(bottom)} />
+        <VoteClockPanel {...state} />
+      </>
+    ),
+    side: (
+      <div className="flex flex-1 flex-col justify-center gap-3">
+        <TallyPanel {...state} />
+        <ActionRow>
+          <ResignVote session={session} game={game} myVote={myVote} cast={cast} />
+        </ActionRow>
+      </div>
+    ),
+  });
 }
 
 /** PiP: the board, the countdown and how many voted. */
@@ -339,7 +432,7 @@ export function VoteCompact({ session, game }: CompactViewProps<'vote'>) {
           <Illustration name={game.outcome ? 'trophy' : 'robot'} className="size-14" />
         )}
         {!game.outcome && (
-          <span className="text-center font-display text-sm font-semibold">
+          <span className="arcade-label text-center text-xs">
             {game.phase === 'thinking'
               ? 'Computer thinking'
               : `${teamName(game.turn)}: ${game.voteCount}/${game.members[game.turn].length} voted`}

@@ -15,6 +15,11 @@ const schema = z.object({
   DISCORD_BOT_TOKEN: z.string().min(1),
   /** Contact put in the User-Agent for chess.com's public API (they ask for one). */
   CHESSCOM_CONTACT: z.string().default(''),
+  /**
+   * Tablebase for the rook endings, e.g. https://tablebase.lichess.org (needs an egress allowance).
+   * Empty, the default: the engine defends and the panel says "Strong defense".
+   */
+  TABLEBASE_URL: z.union([z.literal(''), z.url()]).optional(),
 });
 
 export type Env = z.infer<typeof schema>;

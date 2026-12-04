@@ -1,0 +1,132 @@
+import type { Classification, MoveReview } from '@rok/rules';
+import { describe, expect, it } from 'vitest';
+import {
+  errorCounts,
+  gradeFor,
+  gradeTry,
+  lineMoves,
+  moveLabel,
+  nextErrorPly,
+  outcomeText,
+  phaseGrades,
+  type RetryOutcome,
+  retryStars,
+  retryTargets,
+  turningPoint,
+} from './model';
+
+/** A white-first game: even indexes are White's moves. */
+function review(index: number, classification: Classification, drop = 0, accuracy = 100): MoveReview {
+  return { index, uci: 'e2e4', color: index % 2 === 0 ? 'white' : 'black', classification, drop, accuracy };
+}
+
+describe('moveLabel', () => {
+  it('numbers moves for both sides and Black-first games', () => {
+    expect(moveLabel(0, 'white', 1, 'e4')).toBe('1. e4');
+    expect(moveLabel(1, 'white', 1, 'e5')).toBe('1... e5');
+    expect(moveLabel(60, 'white', 1, 'Re6')).toBe('31. Re6');
+    expect(moveLabel(0, 'black', 20, 'Kg7')).toBe('20... Kg7');
+    expect(moveLabel(1, 'black', 20, 'Re8+')).toBe('21. Re8+');
+  });
+});
+
+describe('lineMoves', () => {
+  it('numbers a line the way the chips show it', () => {
+    const fen = '6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 31';
+    expect(lineMoves(fen, ['e1e8', 'g8h7?', 'x']).map((m) => m.label)).toEqual(['31.Re8#']);
+    expect(lineMoves('4k3/8/8/8/8/8/4P3/4K3 b - - 0 20', ['e8d7', 'e2e4', 'd7d6']).map((m) => m.label)).toEqual([
+      '20...Kd7',
+      '21.e4',
+      'Kd6',
+    ]);
+  });
+});
+
+describe('phaseGrades', () => {
+  it('grades each third of the game from that side’s accuracy', () => {
+    const reviews = [
+      review(0, 'best', 0, 95),
+      review(1, 'best'),
+      review(2, 'good', 0, 80),
+      review(3, 'best'),
+      review(4, 'blunder', 40, 30),
+      review(5, 'best'),
+    ];
+    expect(phaseGrades(reviews, 'white')).toEqual({ opening: 'A', middle: 'B', ending: 'F' });
+  });
+
+  it('leaves a third without analyzed moves ungraded', () => {
+    expect(phaseGrades([review(0, 'best'), null, null], 'white')).toEqual({ opening: 'A', middle: null, ending: null });
+  });
+
+  it('uses the same bands everywhere', () => {
+    expect([85, 84.9, 75, 65, 50, 49].map(gradeFor)).toEqual(['A', 'B', 'B', 'C', 'D', 'F']);
+  });
+});
+
+describe('errors', () => {
+  const reviews = [
+    review(0, 'best'),
+    review(1, 'mistake', 22),
+    review(2, 'inaccuracy', 12),
+    review(3, 'best'),
+    review(4, 'blunder', 45),
+    review(5, 'blunder', 35),
+    review(6, 'mistake', 25),
+    null,
+  ];
+
+  it('counts one side’s slips', () => {
+    expect(errorCounts(reviews, 'white')).toEqual({ blunder: 1, mistake: 1, inaccuracy: 1 });
+  });
+
+  it('finds the costliest one', () => {
+    expect(turningPoint(reviews, 'white')?.index).toBe(4);
+    expect(turningPoint([review(0, 'best')], 'white')).toBeNull();
+  });
+
+  it('jumps to the next one', () => {
+    expect(nextErrorPly(reviews, 'white', 0)).toBe(3);
+    expect(nextErrorPly(reviews, 'white', 3)).toBe(5);
+    expect(nextErrorPly(reviews, 'white', 7)).toBeNull();
+  });
+
+  it('retries mistakes and blunders only, the costliest few, in game order', () => {
+    expect(retryTargets(reviews, 'white').map((r) => r.index)).toEqual([4, 6]);
+    const many = Array.from({ length: 14 }, (_, i) => review(i * 2, 'mistake', 20 + i));
+    expect(retryTargets(many, 'white', 3).map((r) => r.index)).toEqual([22, 24, 26]);
+  });
+});
+
+describe('gradeTry', () => {
+  const known = { best: 'e1e8', played: 'e1e6' };
+
+  it('passes the best move and fails the game move without the engine', () => {
+    expect(gradeTry('e1e8', known)).toBe('pass');
+    expect(gradeTry('e1e6', known)).toBe('fail');
+  });
+
+  it('asks the engine about anything else, then passes small losses', () => {
+    expect(gradeTry('g1f1', known)).toBe('check');
+    expect(gradeTry('g1f1', known, 4)).toBe('pass');
+    expect(gradeTry('g1f1', known, 10)).toBe('fail');
+  });
+});
+
+describe('retry results', () => {
+  const fixed = (index: number, tries = 1): RetryOutcome => ({ index, kind: 'fixed', tries, uci: 'e2e4' });
+
+  it('gives stars for the share fixed', () => {
+    expect(retryStars([fixed(1), fixed(2), fixed(3)])).toBe(3);
+    expect(retryStars([fixed(1), fixed(2), { index: 3, kind: 'shown' }])).toBe(2);
+    expect(retryStars([fixed(1), { index: 2, kind: 'shown' }])).toBe(2);
+    expect(retryStars([fixed(1), { index: 2, kind: 'shown' }, { index: 3, kind: 'skipped' }])).toBe(1);
+    expect(retryStars([{ index: 2, kind: 'skipped' }])).toBe(0);
+    expect(retryStars([])).toBe(0);
+  });
+
+  it('says how each one went', () => {
+    expect(outcomeText(fixed(1, 2))).toBe('Fixed on the second try');
+    expect(outcomeText({ index: 1, kind: 'shown' })).toBe('Shown');
+  });
+});

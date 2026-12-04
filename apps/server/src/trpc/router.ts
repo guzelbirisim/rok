@@ -2,6 +2,7 @@ import { authRouter } from '../modules/auth/router';
 import { chesscomRouter } from '../modules/chesscom/router';
 import { dailyRouter } from '../modules/daily/router';
 import { gamesRouter } from '../modules/games/router';
+import { learnRouter } from '../modules/learn/router';
 import { lobbyRouter } from '../modules/lobby/router';
 import { profileRouter } from '../modules/profile/router';
 import { roomsRouter } from '../modules/rooms/router';
@@ -22,6 +23,7 @@ export const appRouter = router({
   lobby: lobbyRouter,
   sessions: sessionsRouter,
   tournaments: tournamentsRouter,
+  learn: learnRouter,
 });
 
 export type AppRouter = typeof appRouter;
