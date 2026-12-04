@@ -1,11 +1,19 @@
-import { dailyLeaderboardInputSchema, dailyMoveInputSchema, dailyResignInputSchema } from '@rok/shared';
+import {
+  dailyHistoryInputSchema,
+  dailyLeaderboardInputSchema,
+  dailyMoveInputSchema,
+  dailyPostRecapInputSchema,
+  dailyRecapUrlInputSchema,
+  dailyResignInputSchema,
+  dailyStarBoardInputSchema,
+} from '@rok/shared';
 import { authedProcedure, publicProcedure, router } from '../../trpc/init';
 
 export const dailyRouter = router({
-  /** Today's challenge, plus your attempt and streak when signed in. */
+  /** Today's quest, plus your attempt and streak when signed in. */
   today: publicProcedure.query(({ ctx }) => ctx.services.daily.today(ctx.user)),
 
-  /** Starts your attempt at today's challenge (returns it unchanged if already running). */
+  /** Starts your attempt at today's quest (returns it unchanged if already running). */
   start: authedProcedure.mutation(({ ctx }) => ctx.services.daily.start(ctx.user)),
 
   /**
@@ -19,8 +27,31 @@ export const dailyRouter = router({
   /** Gives up attempt #`number` (counts as a fail). CONFLICT when it is already over. */
   resign: authedProcedure.input(dailyResignInputSchema).mutation(({ ctx, input }) => ctx.services.daily.resign(ctx.user, input.number)),
 
-  /** A day's ranking, for your current Discord server ('guild') or everyone ('global'): top rows plus your rank. */
+  /**
+   * A day's board for your current Discord server ('guild') or everyone ('global'): top rows plus
+   * your rank, who is still playing, and the server streak. Results stay hidden until you finish that day.
+   */
   leaderboard: authedProcedure
     .input(dailyLeaderboardInputSchema)
-    .query(({ ctx, input }) => ctx.services.daily.leaderboard(ctx.user, input.scope, input.number)),
+    .query(({ ctx, input }) => ctx.services.daily.boards.leaderboard(ctx.user, input.scope, input.number)),
+
+  /** Stars per player this week (Monday to Sunday UTC, or `weeksAgo` back) or all time, with the server streak. */
+  starBoard: authedProcedure
+    .input(dailyStarBoardInputSchema)
+    .query(({ ctx, input }) => ctx.services.daily.boards.starBoard(ctx.user, input.scope, input.period, input.weeksAgo)),
+
+  /** Your quests day by day (missed days included) and lifetime stats. */
+  history: authedProcedure
+    .input(dailyHistoryInputSchema)
+    .query(({ ctx, input }) => ctx.services.daily.boards.history(ctx.user, input.days)),
+
+  /** Signed URL of a day's recap image (800x418 PNG). FORBIDDEN until you may see that day's results. */
+  recapUrl: authedProcedure
+    .input(dailyRecapUrlInputSchema)
+    .query(({ ctx, input }) => ctx.services.daily.recapUrl(ctx.user, input.number, input.scope)),
+
+  /** The bot posts a day's recap into the Discord channel of a room you are in. One post per 10 s. */
+  postRecap: authedProcedure.input(dailyPostRecapInputSchema).mutation(async ({ ctx, input }) => {
+    await ctx.services.daily.postRecap(ctx.user, input);
+  }),
 });

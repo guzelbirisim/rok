@@ -7,6 +7,7 @@ import { WEB_DIST } from './env';
 import { registerDevRoutes } from './modules/auth/dev-routes';
 import { registerAuthRoutes } from './modules/auth/routes';
 import { registerChesscomRoutes } from './modules/chesscom/routes';
+import { registerDailyRoutes } from './modules/daily/routes';
 import { registerShareRoutes } from './modules/share/routes';
 import { registerUserRoutes } from './modules/users/routes';
 import type { Services } from './services';
@@ -41,6 +42,7 @@ export async function buildApp(services: Services): Promise<FastifyInstance> {
   registerAuthRoutes(app, services);
   registerDevRoutes(app, services);
   registerChesscomRoutes(app, services);
+  registerDailyRoutes(app, services);
   registerShareRoutes(app, services);
   registerUserRoutes(app, services);
   app.get('/api/health', async () => ({ ok: true }));

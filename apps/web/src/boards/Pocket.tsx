@@ -129,8 +129,8 @@ export interface PocketProps {
 }
 
 const SLOT = { sm: 'size-7', md: 'size-9' };
-/** Piece size inside a slot (slot minus its p-0.5 padding). */
-const SLOT_PIECE_PX = { sm: 24, md: 32 };
+/** Piece size inside a slot (slot minus its border and padding). */
+const SLOT_PIECE_PX = { sm: 20, md: 28 };
 
 /** A player's pocket: one slot per piece type with its count. Tap or drag a piece to drop it. */
 export function Pocket({ pocket, color, control, droppable, size = 'md', className }: PocketProps) {
@@ -138,7 +138,7 @@ export function Pocket({ pocket, color, control, droppable, size = 'md', classNa
     <div
       role="toolbar"
       aria-label={`${color === 'white' ? 'White' : 'Black'} pocket`}
-      className={cn('flex items-center gap-0.5', className)}
+      className={cn('flex items-center gap-2 pt-1.5 pr-1.5', className)}
     >
       {POCKET_ROLES.map((role) => {
         const count = pocket[role];
@@ -154,16 +154,16 @@ export function Pocket({ pocket, color, control, droppable, size = 'md', classNa
             onPointerDown={usable ? (e) => control.pick(role, e) : undefined}
             onClick={usable ? (e) => e.detail === 0 && control.toggle(role) : undefined}
             className={cn(
-              'relative shrink-0 touch-none rounded-xl p-0.5 outline-none transition-transform focus-visible:ring-4 focus-visible:ring-ring/60',
+              'relative shrink-0 touch-none rounded-[10px] border-2 border-ink bg-card p-0.5 shadow-[0_3px_0_var(--ink)] outline-none transition-transform focus-visible:ring-4 focus-visible:ring-ring/60',
               SLOT[size],
-              count === 0 && 'opacity-25 grayscale',
+              count === 0 && 'opacity-30 shadow-none grayscale',
               usable && 'cursor-grab bg-surface-2 hover:-translate-y-0.5',
-              selected && '-translate-y-1 bg-primary/30 ring-2 ring-primary',
+              selected && '-translate-y-1 border-primary bg-primary/30 shadow-[0_3px_0_var(--primary-edge)]',
             )}
           >
             <PieceArt role={role} color={color} px={SLOT_PIECE_PX[size]} className="size-full" />
-            {count > 1 && (
-              <span className="absolute -right-1 -bottom-1 grid min-w-4 place-items-center rounded-full bg-candy-pink px-1 font-display text-[11px] leading-4 font-bold text-zinc-900">
+            {count > 0 && (
+              <span className="absolute -top-2 -right-2 grid size-4.5 place-items-center rounded-full border-2 border-ink bg-primary text-[10px] leading-none font-extrabold text-ink">
                 {count}
               </span>
             )}

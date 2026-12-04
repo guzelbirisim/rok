@@ -7,7 +7,7 @@
     "dev": "vite",
     "prebuild": "node scripts/copy-engine.mjs",
     "build": "vite build",
-    "openings": "node scripts/build-openings.mjs",
+    "openings": "cd ../server && npx tsx scripts/learn/build-openings.ts --lines-only",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p ."
   },

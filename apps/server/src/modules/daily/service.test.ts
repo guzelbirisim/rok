@@ -1,6 +1,7 @@
 import { aiLevel, type EngineScore, replayMoves, type SearchRequest, type SearchResult } from '@rok/rules';
 import { and, eq } from 'drizzle-orm';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { buildApp } from '../../app';
 import { EngineBusyError } from '../../engine/engine';
 import { FakeEngine, firstLegalMove } from '../../engine/testing';
 import { createTestContext, type TestContext, type TestUser } from '../../testing';
@@ -44,9 +45,17 @@ function respond(req: SearchRequest): SearchResult {
 }
 
 /** Serves `fen` on every day of the week. */
-function useDaily(fen: string, options: { leaderboardSize?: number } = {}): void {
+function useDaily(fen: string, options: { leaderboardSize?: number; qualityRetryMs?: number } = {}): void {
   const positions = EVAL_BUCKETS.map((b) => ({ id: `p${b.bucket}`, fen, color: 'white' as const, eval: b.minCp, bucket: b.bucket }));
-  t.services.daily = new DailyService({ ...t.services, engine, now: () => clock, positions, ...options });
+  t.services.daily = new DailyService({
+    ...t.services,
+    engine,
+    secret: 'test-secret',
+    publicUrl: 'http://localhost:3000',
+    now: () => clock,
+    positions,
+    ...options,
+  });
 }
 
 /** Plays moves in the player's attempt in progress (today's, or an unfinished earlier one). */
@@ -68,7 +77,11 @@ beforeEach(async () => {
   useDaily(BACK_RANK);
 });
 
-afterEach(() => t.close());
+afterEach(async () => {
+  // Let background move-quality checks finish before the database closes.
+  await t.services.daily.quality.idle();
+  t.close();
+});
 
 describe('daily.today', () => {
   it('shows the challenge to signed-out visitors', async () => {
@@ -108,7 +121,8 @@ describe('playing the daily', () => {
       timeMs: 75_000,
       streak: 1,
     });
-    expect(won.shareText).toBe('Rok daily #7 ♟ Won in 1 move · 1:15 🔥1');
+    expect(won.shareText).toBe('Rok daily quest #7 ⭐⭐⭐ Cleared in 1 move · 1:15 🔥1');
+    expect(won).toMatchObject({ stars: 3, botHealth: 0 });
 
     const game = await t.anon.games.get({ id: won.gameId! });
     expect(game).toMatchObject({
@@ -223,7 +237,7 @@ describe('failing', () => {
     await alice.api.daily.start();
     const drawn = await play(alice, 'b6c7');
     expect(drawn).toMatchObject({ status: 'failed', ending: 'draw', termination: 'stalemate', streak: 0 });
-    expect(drawn.shareText).toBe('Rok daily #7 ❌ Drew in 1 move');
+    expect(drawn.shareText).toBe('Rok daily quest #7 ❌ Drew in 1 move');
     expect(await t.anon.games.get({ id: drawn.gameId! })).toMatchObject({ result: '1/2-1/2', termination: 'stalemate' });
   });
 
@@ -234,7 +248,7 @@ describe('failing', () => {
     await alice.api.daily.start();
     const lost = await play(alice, 'a5a6');
     expect(lost).toMatchObject({ status: 'failed', ending: 'checkmated', reply: 'd8d1', moves: ['a5a6', 'd8d1'] });
-    expect(lost.shareText).toBe('Rok daily #7 ❌ Lost in 1 move');
+    expect(lost.shareText).toBe('Rok daily quest #7 ❌ Lost in 1 move');
     expect(await t.anon.games.get({ id: lost.gameId! })).toMatchObject({ result: '0-1', termination: 'checkmate' });
   });
 
@@ -243,7 +257,7 @@ describe('failing', () => {
     await alice.api.daily.start();
     await play(alice, 'h2h3');
     const resigned = await alice.api.daily.resign({ number: 7 });
-    expect(resigned).toMatchObject({ status: 'failed', ending: 'resigned', shareText: 'Rok daily #7 ❌ Resigned after 1 move' });
+    expect(resigned).toMatchObject({ status: 'failed', ending: 'resigned', shareText: 'Rok daily quest #7 ❌ Gave up after 1 move' });
     expect(await t.anon.games.get({ id: resigned.gameId! })).toMatchObject({ result: '0-1', termination: 'resign' });
   });
 
@@ -261,7 +275,7 @@ describe('failing', () => {
     }
     const out = await play(alice, 'h2h3');
     expect(out).toMatchObject({ status: 'failed', ending: 'move-limit', reply: null, playerMoves: 60 });
-    expect(out.shareText).toBe('Rok daily #7 ❌ Out of moves (60)');
+    expect(out.shareText).toBe('Rok daily quest #7 ❌ Out of moves (60)');
     expect(await t.anon.games.get({ id: out.gameId! })).toMatchObject({ result: null, termination: 'move-limit' });
     expect(await play(bob, 'a1a8')).toMatchObject({ status: 'won', playerMoves: 60 });
   });
@@ -277,7 +291,7 @@ describe('across midnight', () => {
     clock = Date.UTC(2026, 11, 8, 0, 5);
     const today = await alice.api.daily.today();
     expect(today).toMatchObject({ number: 8, myAttempt: null, unfinished: { number: 7, status: 'playing' } });
-    await expect(alice.api.daily.start()).rejects.toMatchObject({ code: 'CONFLICT', message: 'Finish daily #7 first' });
+    await expect(alice.api.daily.start()).rejects.toMatchObject({ code: 'CONFLICT', message: 'Finish quest #7 first' });
 
     const won = await alice.api.daily.move({ number: 7, uci: 'a1a8', ply: 2 });
     expect(won).toMatchObject({ number: 7, status: 'won', timeMs: 6 * 60_000 });
@@ -298,7 +312,7 @@ describe('across midnight', () => {
     await alice.api.daily.start();
 
     // The old tab still shows #7 at ply 2.
-    await expect(alice.api.daily.resign({ number: 7 })).rejects.toMatchObject({ code: 'CONFLICT', message: 'Daily #7 is already over' });
+    await expect(alice.api.daily.resign({ number: 7 })).rejects.toMatchObject({ code: 'CONFLICT', message: 'Quest #7 is already over' });
     await expect(alice.api.daily.move({ number: 7, uci: 'h3h4', ply: 2 })).rejects.toMatchObject({ code: 'CONFLICT' });
     await expect(alice.api.daily.move({ number: 9, uci: 'h2h3', ply: 0 })).rejects.toMatchObject({ code: 'PRECONDITION_FAILED' });
     expect((await alice.api.daily.today()).myAttempt).toMatchObject({ number: 8, status: 'playing', moves: [] });
@@ -330,13 +344,15 @@ describe('leaderboard', () => {
     await unfinished.api.daily.start();
 
     const board = await loser.api.daily.leaderboard({ scope: 'global' });
-    expect(board.entries.map((e) => [e.rank, e.user.name, e.status, e.playerMoves, e.timeMs])).toEqual([
+    expect(board.entries.map((e) => [e.rank, e.user.name, e.status, e.result?.playerMoves, e.result?.timeMs])).toEqual([
       [1, 'quick1', 'won', 1, 100_000],
       [2, 'fast2', 'won', 2, 20_000],
       [3, 'slow2', 'won', 2, 60_000],
       [4, 'loser', 'failed', 1, 1000],
     ]);
-    expect(board.me).toMatchObject({ rank: 4, ending: 'resigned' });
+    expect(board.me).toMatchObject({ rank: 4, result: { ending: 'resigned', stars: 0 } });
+    expect(board.entries[0]?.result?.stars).toBe(3);
+    expect(board.playing.map((u) => u.name)).toEqual(['unfinished']);
     expect(board).toMatchObject({ number: 7, date: '2026-12-07', scope: 'global' });
   });
 
@@ -351,7 +367,7 @@ describe('leaderboard', () => {
       [1, 'fast'],
       [2, 'mid'],
     ]);
-    expect(board.me).toMatchObject({ rank: 3, user: { name: 'slow' }, timeMs: 3000 });
+    expect(board.me).toMatchObject({ rank: 3, user: { name: 'slow' }, result: { timeMs: 3000 } });
     expect((await players[0]!.api.daily.leaderboard({ scope: 'global' })).me).toMatchObject({ rank: 1 });
   });
 
@@ -395,11 +411,294 @@ describe('streaks', () => {
     await alice.api.daily.start();
     expect((await alice.api.daily.today()).streak).toBe(3);
     const failed = await alice.api.daily.resign({ number: 10 });
-    expect(failed.shareText).toBe('Rok daily #10 ❌ Resigned after 0 moves');
+    expect(failed.shareText).toBe('Rok daily quest #10 ❌ Gave up after 0 moves');
     expect((await alice.api.daily.today()).streak).toBe(0);
 
     clock += 2 * 24 * HOUR;
     await alice.api.daily.start();
     expect(await play(alice, 'a1a8')).toMatchObject({ streak: 1, shareText: expect.stringContaining('🔥1') });
+  });
+});
+
+const DAY = 24 * HOUR;
+
+/** Starts today's attempt and mates at once (a 3-star win). */
+async function win(player: TestUser) {
+  await player.api.daily.start();
+  return play(player, 'a1a8');
+}
+
+/** Starts today's attempt and gives up (a miss). */
+async function giveUp(player: TestUser) {
+  const { number } = await player.api.daily.start();
+  return player.api.daily.resign({ number });
+}
+
+/** Puts players in one Discord server's room, so the daily notes them as its members. */
+async function inGuild(guildId: string, instanceId: string, ...players: TestUser[]) {
+  t.discord.addInstance(
+    instanceId,
+    players.map((p) => p.user.id),
+    { guildId, channelId: `chan-${guildId}` },
+  );
+  for (const p of players) {
+    const room = await t.services.rooms.resolve(p.user, { kind: 'discord', instanceId });
+    t.services.rooms.enter(room, p.user);
+    await p.api.daily.today();
+  }
+}
+
+describe('hidden results', () => {
+  it('shows names and status only until you finish, then the full board', async () => {
+    const alice = t.signIn('1', 'alice');
+    const bob = t.signIn('2', 'bob');
+    const carol = t.signIn('3', 'carol');
+    await win(alice);
+    await bob.api.daily.start();
+
+    for (const viewer of [bob, carol]) {
+      const hidden = await viewer.api.daily.leaderboard({ scope: 'global' });
+      expect(hidden).toMatchObject({ revealed: false, me: null });
+      expect(hidden.entries).toEqual([{ rank: null, user: alice.user, status: 'won', result: null }]);
+      expect(hidden.playing.map((u) => u.name)).toEqual(['bob']);
+    }
+    await expect(bob.api.daily.recapUrl({ number: 7, scope: 'global' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+
+    await play(bob, 'h2h3', 'a1a8');
+    const shown = await bob.api.daily.leaderboard({ scope: 'global' });
+    expect(shown.revealed).toBe(true);
+    expect(shown.entries.map((e) => [e.rank, e.user.name, e.result?.playerMoves, e.result?.stars])).toEqual([
+      [1, 'alice', 1, 3],
+      [2, 'bob', 2, 3],
+    ]);
+    expect(shown.entries[0]?.result?.gameId).toBeTruthy();
+
+    // Carol never played #7; once it is over she can't anymore, so she may look.
+    clock += DAY;
+    expect((await carol.api.daily.leaderboard({ scope: 'global', number: 7 })).revealed).toBe(true);
+    expect((await carol.api.daily.leaderboard({ scope: 'global' })).revealed).toBe(false);
+  });
+
+  it('keeps a past day hidden while your attempt at it is still running', async () => {
+    const alice = t.signIn('1', 'alice');
+    const bob = t.signIn('2', 'bob');
+    await win(alice);
+    await bob.api.daily.start();
+    clock += DAY;
+    expect((await bob.api.daily.leaderboard({ scope: 'global', number: 7 })).revealed).toBe(false);
+  });
+});
+
+describe('move quality', () => {
+  /** Engine verdicts for the quality check (depth 12), by ply: h2h3 throws the win away, b7b6 gives it back. */
+  function scriptQuality(): void {
+    const verdicts: SearchResult[] = [
+      { bestmove: 'a1a8', lines: [{ depth: 12, multipv: 1, score: { mate: 1 }, pv: ['a1a8'], nodes: null }] },
+      { bestmove: 'g8f8', lines: [{ depth: 12, multipv: 1, score: { cp: 300 }, pv: ['g8f8'], nodes: null }] },
+      { bestmove: 'a1a8', lines: [{ depth: 12, multipv: 1, score: { mate: 1 }, pv: ['a1a8'], nodes: null }] },
+    ];
+    engine.respond = (req) => (req.depth === 12 ? verdicts[req.moves?.length ?? 0]! : respond(req));
+  }
+
+  it('tags each player move in the background once the attempt ends', async () => {
+    scriptQuality();
+    const alice = t.signIn('1', 'alice');
+    await alice.api.daily.start();
+    const playing = await play(alice, 'h2h3');
+    expect(playing.quality).toBeNull();
+    const won = await play(alice, 'a1a8');
+    expect(won.quality).toBeNull();
+
+    await t.services.daily.quality.idle();
+    expect((await alice.api.daily.today()).myAttempt?.quality).toEqual(['blunder', 'great']);
+    expect((await alice.api.daily.leaderboard({ scope: 'global' })).me?.result?.quality).toEqual(['blunder', 'great']);
+    // The final, mated position is scored without the engine.
+    expect(engine.requests.filter((r) => r.depth === 12).map((r) => r.moves?.length)).toEqual([0, 1, 2]);
+  });
+
+  it('tags attempts that finished before a restart', async () => {
+    scriptQuality();
+    const alice = t.signIn('1', 'alice');
+    await alice.api.daily.start();
+    await play(alice, 'h2h3', 'a1a8');
+    await t.services.daily.quality.idle();
+    // As if the server stopped before the check ran.
+    t.services.db.update(dailyAttempts).set({ quality: null }).run();
+
+    useDaily(BACK_RANK);
+    await t.services.daily.quality.idle();
+    expect((await alice.api.daily.today()).myAttempt?.quality).toEqual(['blunder', 'great']);
+  });
+
+  it('waits and retries when the engine is busy', async () => {
+    useDaily(BACK_RANK, { qualityRetryMs: 1 });
+    scriptQuality();
+    const scripted = engine.respond;
+    let busyAnswers = 2;
+    engine.respond = (req) => {
+      if (req.depth === 12 && busyAnswers-- > 0) throw new EngineBusyError();
+      return scripted(req);
+    };
+    const alice = t.signIn('1', 'alice');
+    await win(alice);
+    await t.services.daily.quality.idle();
+    expect(busyAnswers).toBeLessThan(0);
+    expect((await alice.api.daily.today()).myAttempt?.quality).toEqual(['best']);
+  });
+});
+
+describe('server streak', () => {
+  it('counts days in a row someone in the server won, ignoring other servers', async () => {
+    const alice = t.signIn('1', 'alice');
+    const bob = t.signIn('2', 'bob');
+    const carol = t.signIn('3', 'carol');
+    await inGuild('g1', 'inst-1', alice, bob);
+    await inGuild('g2', 'inst-2', carol);
+    const streak = async () => (await alice.api.daily.leaderboard({ scope: 'guild' })).serverStreak;
+    expect(await streak()).toEqual({ days: 0, since: null, wonToday: false });
+
+    await win(alice); // #7
+    clock += DAY;
+    await giveUp(alice); // #8: alice misses, bob wins
+    await win(bob);
+    clock += DAY;
+    await win(carol); // #9: only the other server so far
+    expect(await streak()).toEqual({ days: 2, since: '2026-12-07', wonToday: false });
+    await win(bob);
+    expect(await streak()).toEqual({ days: 3, since: '2026-12-07', wonToday: true });
+    expect((await carol.api.daily.leaderboard({ scope: 'guild' })).serverStreak).toEqual({ days: 1, since: '2026-12-09', wonToday: true });
+    expect((await alice.api.daily.leaderboard({ scope: 'global' })).serverStreak).toBeNull();
+
+    clock += 2 * DAY; // nobody won #10
+    expect(await streak()).toEqual({ days: 0, since: null, wonToday: false });
+  });
+});
+
+describe('star board', () => {
+  it('sums stars per player for Monday to Sunday, counting today once you finished it', async () => {
+    const alice = t.signIn('1', 'alice');
+    const bob = t.signIn('2', 'bob');
+    const carol = t.signIn('3', 'carol');
+    clock = MONDAY_NOON - DAY; // Sunday #6, last week
+    await win(carol);
+    clock = MONDAY_NOON; // #7
+    await win(alice);
+    await giveUp(bob);
+    clock += DAY; // #8
+    await win(alice);
+    await win(bob);
+    clock += DAY; // #9, today
+    await win(bob);
+
+    const rows = async (period: 'week' | 'all', weeksAgo?: number) => {
+      const board = await alice.api.daily.starBoard({ scope: 'global', period, weeksAgo });
+      return board.entries.map((e) => [e.rank, e.user.name, e.stars, e.cleared, e.played, e.streak]);
+    };
+    const week = await alice.api.daily.starBoard({ scope: 'global', period: 'week' });
+    expect(week).toMatchObject({ from: '2026-12-07', to: '2026-12-13', serverStreak: null, me: { rank: 1, stars: 6 } });
+    // Bob's win today stays hidden from Alice until she finishes today.
+    expect(await rows('week')).toEqual([
+      [1, 'alice', 6, 2, 2, 2],
+      [2, 'bob', 3, 1, 2, 2],
+    ]);
+    await win(alice);
+    expect(await rows('week')).toEqual([
+      [1, 'alice', 9, 3, 3, 3],
+      [2, 'bob', 6, 2, 3, 2],
+    ]);
+    expect(await rows('week', 1)).toEqual([[1, 'carol', 3, 1, 1, 0]]);
+    expect((await rows('all')).map((r) => r[1])).toEqual(['alice', 'bob', 'carol']);
+  });
+
+  it('limits the guild board to the server and adds its streak', async () => {
+    const alice = t.signIn('1', 'alice');
+    const carol = t.signIn('3', 'carol');
+    await inGuild('g1', 'inst-1', alice);
+    await inGuild('g2', 'inst-2', carol);
+    await win(alice);
+    await win(carol);
+    const board = await alice.api.daily.starBoard({ scope: 'guild', period: 'week' });
+    expect(board.entries.map((e) => e.user.name)).toEqual(['alice']);
+    expect(board.serverStreak).toEqual({ days: 1, since: '2026-12-07', wonToday: true });
+  });
+});
+
+describe('history', () => {
+  it('lists your days with stars, missed days included, and lifetime stats', async () => {
+    const alice = t.signIn('1', 'alice');
+    await win(alice); // #7
+    clock += 2 * DAY; // #8 missed
+    await giveUp(alice); // #9
+    clock += DAY; // #10, not started
+    const history = await alice.api.daily.history({ days: 4 });
+    expect(history.days.map((d) => [d.number, d.state, d.stars])).toEqual([
+      [10, 'today', null],
+      [9, 'failed', 0],
+      [8, 'missed', null],
+      [7, 'won', 3],
+    ]);
+    expect(history.stats).toEqual({ quests: 2, stars: 3, streak: 0, bestStreak: 1 });
+  });
+});
+
+describe('recap', () => {
+  const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
+  it('serves the image only for a valid signature', async () => {
+    const app = await buildApp(t.services);
+    try {
+      const alice = t.signIn('1', 'alice');
+      await win(alice);
+      const { url } = await alice.api.daily.recapUrl({ number: 7, scope: 'global' });
+      expect(url).toMatch(/^\/api\/daily\/7\/recap\.png\?g=global&sig=/);
+      const ok = await app.inject({ url });
+      expect(ok.statusCode).toBe(200);
+      expect(ok.headers['content-type']).toBe('image/png');
+      expect([...ok.rawPayload.subarray(0, 8)]).toEqual(PNG_SIGNATURE);
+      expect(ok.rawPayload.readUInt32BE(16)).toBe(800);
+      expect(ok.rawPayload.readUInt32BE(20)).toBe(418);
+
+      // The signature covers the day and the scope; anything else is a 404.
+      expect((await app.inject({ url: url.replace('/7/', '/6/') })).statusCode).toBe(404);
+      expect((await app.inject({ url: url.replace('g=global', 'g=g1') })).statusCode).toBe(404);
+      expect((await app.inject({ url: `${url.slice(0, -2)}xx` })).statusCode).toBe(404);
+      expect((await app.inject({ url: '/api/daily/7/recap.png?g=global' })).statusCode).toBe(404);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("signs only days the caller may see, and only for the caller's server", async () => {
+    const alice = t.signIn('1', 'alice');
+    await expect(alice.api.daily.recapUrl({ number: 7, scope: 'global' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(alice.api.daily.recapUrl({ number: 8, scope: 'global' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(alice.api.daily.recapUrl({ number: 7, scope: 'guild' })).rejects.toMatchObject({ code: 'PRECONDITION_FAILED' });
+    await inGuild('g1', 'inst-1', alice);
+    await win(alice);
+    expect((await alice.api.daily.recapUrl({ number: 7, scope: 'guild' })).url).toContain('g=g1');
+  });
+
+  it('posts the recap to the verified channel when a player asks', async () => {
+    const alice = t.signIn('1', 'alice');
+    const ref = { kind: 'discord', instanceId: 'inst-1' } as const;
+    await inGuild('g1', 'inst-1', alice);
+    await expect(alice.api.daily.postRecap({ number: 7, room: ref })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await win(alice);
+    await expect(alice.api.daily.postRecap({ number: 7, room: { kind: 'web', code: 'ABCD' } })).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+    });
+
+    const spy = vi.spyOn(t.discord, 'request').mockResolvedValue({ id: 'm1' });
+    await alice.api.daily.postRecap({ number: 7, room: ref });
+    const [path, init] = spy.mock.calls[0] as unknown as [string, RequestInit];
+    expect(path).toBe('/channels/chan-g1/messages');
+    const form = init.body as FormData;
+    expect(JSON.parse(form.get('payload_json') as string).embeds[0]).toMatchObject({ title: 'Daily quest #7' });
+    expect((form.get('files[0]') as File).name).toBe('recap.png');
+    await expect(alice.api.daily.postRecap({ number: 7, room: ref })).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' });
+
+    clock += 10_000;
+    spy.mockResolvedValue(null);
+    await expect(alice.api.daily.postRecap({ number: 7, room: ref })).rejects.toMatchObject({ code: 'PRECONDITION_FAILED' });
   });
 });

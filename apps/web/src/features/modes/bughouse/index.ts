@@ -8,7 +8,7 @@ export const bughouseInfo: ModeInfo<'bughouse'> = {
   blurb: 'Pass pieces to your partner',
   illustration: 'people',
   tint: 'bughouse',
-  seatsLabel: '2v2',
+  seatsLabel: '2 v 2',
   start: 'table',
   defaultConfig: { timeControl: DEFAULT_BUGHOUSE_TIME_CONTROL },
   describeConfig: (config) => describeTimeControl(config.timeControl),
@@ -50,4 +50,7 @@ export const bughouseInfo: ModeInfo<'bughouse'> = {
   },
   ownsSeats: true,
   seatColor: (seatId) => (seatId.endsWith('white') ? 'white' : seatId.endsWith('black') ? 'black' : undefined),
+  // Server teams are team1 (White on board 1) and team2; players see them by color.
+  teamTint: (team) => (team === 'team1' ? 'green' : 'pink'),
+  teamLabel: (team) => (team === 'team1' ? 'Team lime' : 'Team pink'),
 };

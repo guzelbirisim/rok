@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { createSearchCollector, goCommand, parseBestMove, parseInfo, positionCommand, scoreValue, searchCommands } from './uci';
+import {
+  createSearchCollector,
+  type EngineLine,
+  goCommand,
+  parseBestMove,
+  parseInfo,
+  positionCommand,
+  scoreValue,
+  searchCommands,
+} from './uci';
 
 describe('parseInfo', () => {
   it('reads depth, multipv, score and pv', () => {
@@ -63,8 +72,7 @@ describe('commands', () => {
 
 describe('createSearchCollector', () => {
   it('keeps the latest line per slot and finishes on bestmove', () => {
-    const seen: number[] = [];
-    const c = createSearchCollector((l) => seen.push(l.depth));
+    const c = createSearchCollector();
     expect(c.push('info depth 1 multipv 1 score cp 10 pv e2e4')).toBeUndefined();
     c.push('info depth 1 multipv 2 score cp 5 pv d2d4');
     c.push('info depth 2 multipv 1 score cp 20 pv g1f3 g8f6');
@@ -75,7 +83,33 @@ describe('createSearchCollector', () => {
       [1, 2, 'g1f3'],
       [2, 1, 'd2d4'],
     ]);
-    expect(seen).toEqual([1, 1, 2]);
+  });
+
+  it('reports every MultiPV line, best first, as each one changes', () => {
+    const seen: string[][] = [];
+    const c = createSearchCollector((lines) => seen.push(lines.map((l) => `${l.multipv}:${l.depth}:${l.pv[0]}`)));
+    c.push('info depth 1 multipv 1 score cp 10 pv e2e4');
+    c.push('info depth 1 multipv 2 score cp 5 pv d2d4');
+    c.push('info depth 2 multipv 1 score cp 20 pv g1f3 g8f6');
+    c.push('info depth 2 multipv 2 score cp 30 lowerbound pv c2c4');
+    c.push('info depth 2 seldepth 3 multipv 2 score cp 15 pv c2c4');
+    c.push('info depth 0 score mate 0');
+    expect(seen).toEqual([['1:1:e2e4'], ['1:1:e2e4', '2:1:d2d4'], ['1:2:g1f3', '2:1:d2d4'], ['1:2:g1f3', '2:2:c2c4']]);
+  });
+
+  it('hands out a fresh list each time', () => {
+    const seen: EngineLine[][] = [];
+    const c = createSearchCollector((lines) => seen.push(lines));
+    c.push('info depth 1 multipv 1 score cp 10 pv e2e4');
+    c.push('info depth 2 multipv 1 score cp 12 pv d2d4');
+    expect(seen[0]?.[0]?.pv).toEqual(['e2e4']);
+    expect(seen[0]).not.toBe(seen[1]);
+  });
+
+  it('ends a search with no legal moves without lines', () => {
+    const c = createSearchCollector();
+    c.push('info depth 0 score mate 0');
+    expect(c.push('bestmove (none)')).toEqual({ bestmove: null, lines: [] });
   });
 });
 

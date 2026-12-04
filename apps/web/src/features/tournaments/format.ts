@@ -53,6 +53,16 @@ export function formatCountdown(ms: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
 }
 
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/** When a tournament starts, in local time: "In 4:05" within the hour, "18:00" later today, "Sun 18:00" after that. */
+export function startTimeLabel(startsAt: number, now: number): string {
+  if (startsAt - now <= 3_600_000) return `In ${formatCountdown(startsAt - now)}`;
+  const d = new Date(startsAt);
+  const time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  return d.toDateString() === new Date(now).toDateString() ? time : `${DAYS[d.getDay()]} ${time}`;
+}
+
 export interface CrossCell {
   /** "1", "½", "0"; null while unplayed. */
   score: string | null;

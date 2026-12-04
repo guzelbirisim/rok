@@ -1,5 +1,5 @@
-import type { Side } from '@rok/rules';
-import type { GameOrigin, GameSummary, PlayerInfo } from '@rok/shared';
+import { aiLevel, type Side } from '@rok/rules';
+import { fullMoves, type GameOrigin, type GameSummary, type PlayerInfo, timeControlText } from '@rok/shared';
 import type { IllustrationName } from '@/assets/illustrations';
 import type { Tint } from '@/ui/kit/tints';
 
@@ -43,8 +43,8 @@ export interface OriginMeta {
 
 export const ORIGINS: Record<GameOrigin, OriginMeta> = {
   live: { label: 'Friends', illustration: 'crossedSwords', tint: 'play' },
-  computer: { label: 'Computer', illustration: 'robot', tint: 'computer' },
-  daily: { label: 'Daily', illustration: 'calendar', tint: 'daily' },
+  computer: { label: 'Bots', illustration: 'robot', tint: 'computer' },
+  daily: { label: 'Quests', illustration: 'calendar', tint: 'daily' },
   import: { label: 'Imported', illustration: 'books', tint: 'games' },
 };
 
@@ -53,7 +53,6 @@ export type GamesFilter = 'all' | GameOrigin;
 export interface GameFilterMeta {
   id: GamesFilter;
   label: string;
-  illustration: IllustrationName;
   /** One line telling a newcomer what this filter shows. */
   caption: string;
 }
@@ -61,20 +60,87 @@ export interface GameFilterMeta {
 const FILTER_CAPTIONS: Record<GamesFilter, string> = {
   all: 'Every game you played, saved or imported',
   live: 'Games against people, here on Rok',
-  computer: 'Games against the computer',
+  computer: 'Games against the bots',
   daily: 'Your Daily quest tries',
   import: 'Games you brought in from chess.com',
 };
 
 export const GAME_FILTERS: readonly GameFilterMeta[] = [
-  { id: 'all', label: 'All', illustration: 'sparkles', caption: FILTER_CAPTIONS.all },
-  ...(['live', 'computer', 'daily', 'import'] as const).map((id) => ({
-    id,
-    label: ORIGINS[id].label,
-    illustration: ORIGINS[id].illustration,
-    caption: FILTER_CAPTIONS[id],
-  })),
+  { id: 'all', label: 'All', caption: FILTER_CAPTIONS.all },
+  ...(['daily', 'live', 'computer', 'import'] as const).map((id) => ({ id, label: ORIGINS[id].label, caption: FILTER_CAPTIONS[id] })),
 ];
+
+const MODE_LABELS: Record<string, string> = {
+  handbrain: 'Hand and brain',
+  vote: 'Vote chess',
+  bughouse: 'Bughouse',
+  fourplayer: '4 Player Chess',
+};
+
+/** Label for non-standard modes; null for plain chess. */
+export function modeLabel(mode: string): string | null {
+  return MODE_LABELS[mode] ?? null;
+}
+
+type RowGame = Pick<GameSummary, 'origin' | 'mode' | 'timeControl' | 'white' | 'black' | 'result' | 'termination' | 'moveCount'>;
+
+/** The colored chip on a history row: "Quest", "Bot · Casual", "Bughouse", "Classic 3+2". */
+export function rowChip(g: Pick<GameSummary, 'origin' | 'mode' | 'timeControl' | 'white' | 'black'>): string {
+  if (g.origin === 'daily') return 'Quest';
+  if (g.origin === 'import') return 'Imported';
+  const bot = g.white.kind === 'ai' ? g.white : g.black.kind === 'ai' ? g.black : null;
+  if (g.origin === 'computer' && bot) return `Bot · ${aiLevel(bot.level).name}`;
+  const mode = modeLabel(g.mode);
+  if (mode) return mode;
+  return g.timeControl ? `Classic ${timeControlText(g.timeControl)}` : 'Classic';
+}
+
+const MODE_TINTS: Record<string, Tint> = { bughouse: 'bughouse', vote: 'vote', handbrain: 'handbrain', fourplayer: 'fourplayer' };
+
+/** The chip's color: lime quests, mode colors for friend games, blue bots. */
+export function rowTint(g: Pick<GameSummary, 'origin' | 'mode'>): Tint {
+  if (g.origin === 'live') return MODE_TINTS[g.mode] ?? 'play';
+  return g.origin === 'daily' ? 'green' : ORIGINS[g.origin].tint;
+}
+
+function playerName(p: PlayerInfo): string {
+  switch (p.kind) {
+    case 'user':
+      return p.user.name;
+    case 'ai':
+      return `${aiLevel(p.level).name} bot`;
+    case 'team':
+      return p.members.length > 0 ? p.members.map((m) => m.name).join(' + ') : p.name;
+    case 'external':
+      return p.name;
+  }
+}
+
+/** "vs mira", "vs Casual bot", "with kai vs mira + lou"; both sides for games you only saved. */
+export function rowTitle(g: RowGame, userId: string): string {
+  const side = sideOf(g, userId);
+  if (!side) return `${playerName(g.white)} vs ${playerName(g.black)}`;
+  const mine = g[side];
+  const opponent = side === 'white' ? g.black : g.white;
+  const partners = mine.kind === 'team' ? mine.members.filter((m) => m.id !== userId).map((m) => m.name) : [];
+  return `${partners.length > 0 ? `with ${partners.join(' + ')} ` : ''}vs ${playerName(opponent)}`;
+}
+
+const SCORES: Record<NonNullable<GameSummary['result']>, string> = { '1-0': '1-0', '0-1': '0-1', '1/2-1/2': '½-½' };
+
+/** "Won · 23 moves" (bots and quests count moves), "Lost on time", "Draw"; the plain score for games you didn't play. */
+export function rowResult(g: RowGame, userId: string): string {
+  const outcome = outcomeFor(g, userId);
+  if (outcome === 'win') return g.origin === 'live' ? 'Won' : `Won · ${fullMoves(g.moveCount)} moves`;
+  if (outcome === 'draw') return 'Draw';
+  if (outcome === 'loss') {
+    if (g.termination === 'timeout') return 'Lost on time';
+    if (g.termination === 'resign') return 'Resigned';
+    if (g.termination === 'move-limit') return 'Out of moves';
+    return 'Lost';
+  }
+  return g.result ? SCORES[g.result] : 'No result';
+}
 
 const DAY_MS = 24 * 60 * 60_000;
 

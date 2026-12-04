@@ -1,6 +1,6 @@
 import type { GameSummary, PlayerInfo } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
-import { formatGameDate, opponentOf, outcomeFor, sideOf } from './gameView';
+import { formatGameDate, opponentOf, outcomeFor, rowChip, rowResult, rowTitle, sideOf } from './gameView';
 
 const alice: PlayerInfo = { kind: 'user', user: { id: 'a', name: 'Alice', avatarUrl: '' } };
 const bob: PlayerInfo = { kind: 'user', user: { id: 'b', name: 'Bob', avatarUrl: '' } };
@@ -40,5 +40,61 @@ describe('formatGameDate', () => {
   it('falls back to a short date, with the year only when it differs', () => {
     expect(formatGameDate(new Date(2026, 2, 4).getTime(), now)).toBe('Mar 4');
     expect(formatGameDate(new Date(2024, 2, 4).getTime(), now)).toBe('Mar 4, 2024');
+  });
+});
+
+describe('history rows', () => {
+  const row = (over: Partial<GameSummary>): GameSummary => ({
+    id: 'g',
+    mode: 'standard',
+    origin: 'live',
+    white: alice,
+    black: bob,
+    timeControl: { initialMs: 180_000, incrementMs: 2000 },
+    result: '1-0',
+    termination: 'checkmate',
+    moveCount: 45,
+    endedAt: 0,
+    ...over,
+  });
+
+  it('labels the chip by where the game came from', () => {
+    expect(rowChip(row({ origin: 'daily' }))).toBe('Quest');
+    expect(rowChip(row({ origin: 'computer', black: { kind: 'ai', level: 5 } }))).toBe('Bot · Club player');
+    expect(rowChip(row({ mode: 'bughouse' }))).toBe('Bughouse');
+    expect(rowChip(row({}))).toBe('Classic 3+2');
+    expect(rowChip(row({ timeControl: null }))).toBe('Classic');
+  });
+
+  it('names the opponent, teammates and bots', () => {
+    expect(rowTitle(row({}), 'a')).toBe('vs Bob');
+    expect(rowTitle(row({ black: { kind: 'ai', level: 3 } }), 'a')).toBe('vs Casual bot');
+    const mine: PlayerInfo = {
+      kind: 'team',
+      name: 'A',
+      members: [
+        { id: 'a', name: 'Alice', avatarUrl: '' },
+        { id: 'k', name: 'kai', avatarUrl: '' },
+      ],
+    };
+    const theirs: PlayerInfo = {
+      kind: 'team',
+      name: 'B',
+      members: [
+        { id: 'm', name: 'mira', avatarUrl: '' },
+        { id: 'l', name: 'lou', avatarUrl: '' },
+      ],
+    };
+    expect(rowTitle(row({ white: mine, black: theirs }), 'a')).toBe('with kai vs mira + lou');
+    expect(rowTitle(row({}), 'z')).toBe('Alice vs Bob');
+  });
+
+  it('says how it went', () => {
+    expect(rowResult(row({}), 'a')).toBe('Won');
+    expect(rowResult(row({ origin: 'computer', black: { kind: 'ai', level: 5 } }), 'a')).toBe('Won · 23 moves');
+    expect(rowResult(row({ termination: 'timeout' }), 'b')).toBe('Lost on time');
+    expect(rowResult(row({ result: '1/2-1/2', termination: 'agreement' }), 'b')).toBe('Draw');
+    expect(rowResult(row({}), 'z')).toBe('1-0');
+    expect(rowResult(row({ result: null, termination: 'aborted' }), 'a')).toBe('No result');
   });
 });

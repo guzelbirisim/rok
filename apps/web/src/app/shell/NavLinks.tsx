@@ -41,7 +41,7 @@ export function BottomTabs() {
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-30 border-t-3 border-ink bg-[color-mix(in_oklab,var(--background)_80%,var(--ink))] px-3 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden"
     >
-      <ul className="mx-auto grid max-w-md grid-cols-3 gap-1.5">
+      <ul className="mx-auto grid max-w-md grid-cols-4 gap-1.5">
         {NAV_ITEMS.map((item) => (
           <li key={item.href}>
             <HrefLink

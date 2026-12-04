@@ -4,18 +4,17 @@ import { FlameIcon, PauseIcon, SwordsIcon } from 'lucide-react';
 import { motion } from 'motion/react';
 import { cn } from '@/lib/utils';
 import { useUser } from '@/stores/session';
-import { Illustration } from '@/ui/kit/Illustration';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { Tip } from '@/ui/tooltip';
 import { formatPoints } from './format';
 
-const MEDALS = ['bg-candy-yellow text-zinc-900', 'bg-zinc-300 text-zinc-900', 'bg-candy-orange text-zinc-900'];
+const RANK_COLORS = ['text-primary', 'text-accent', 'text-warning'];
 
-/** The live table: rank, player, their sheet (arena) and points. */
+/** The live table: rank, player, their sheet (arena) or record (round robin), and points. */
 export function Standings({ rows, format }: { rows: StandingRow[]; format: TournamentFormat }) {
   const me = useUser();
   return (
-    <ol className="flex flex-col gap-1.5">
+    <ol className="flex flex-col gap-1">
       {rows.map((row) => {
         const mine = row.user.id === me.id;
         return (
@@ -24,29 +23,24 @@ export function Standings({ rows, format }: { rows: StandingRow[]; format: Tourn
             layout
             transition={{ type: 'spring', stiffness: 500, damping: 40 }}
             className={cn(
-              'flex items-center gap-2.5 rounded-2xl bg-surface-2 px-2.5 py-2',
-              mine && 'ring-2 ring-primary/70',
+              'flex min-h-13 items-center gap-2.5 rounded-[14px] border-2 border-transparent px-2 py-1.5 sm:gap-4 sm:px-3',
+              mine && 'border-accent bg-[color-mix(in_oklab,var(--accent)_12%,var(--card))]',
               row.withdrawn && 'opacity-50',
             )}
           >
             <span
               className={cn(
-                'grid size-7 shrink-0 place-items-center rounded-full bg-surface-3 font-display text-sm font-semibold tabular-nums',
-                row.rank <= 3 && row.points > 0 && MEDALS[row.rank - 1],
+                'w-6 shrink-0 text-center font-display text-xl',
+                row.rank <= 3 && row.points > 0 ? RANK_COLORS[row.rank - 1] : 'text-muted-foreground',
               )}
             >
               {row.rank}
             </span>
             <UserAvatar user={row.user} size="sm" />
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="flex items-center gap-1.5">
-                <span className="truncate font-display font-semibold">{mine ? 'You' : row.user.name}</span>
-                {row.onFire && (
-                  <Tip label="On fire: next game counts double">
-                    <Illustration name="fire" className="size-5 animate-wiggle" />
-                  </Tip>
-                )}
-                {row.paused && <PauseIcon aria-label="Paused" className="size-4 text-muted-foreground" />}
+            <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
+              <span className="flex min-w-0 items-center gap-1.5 sm:w-28 sm:shrink-0">
+                <span className="truncate font-extrabold">{mine ? 'You' : row.user.name}</span>
+                {row.paused && <PauseIcon aria-label="Paused" className="size-4 shrink-0 text-muted-foreground" />}
                 {row.withdrawn && <span className="text-xs font-semibold text-muted-foreground">left</span>}
               </span>
               {format === 'arena' ? <Sheet row={row} /> : <RecordLine row={row} />}
@@ -57,13 +51,13 @@ export function Standings({ rows, format }: { rows: StandingRow[]; format: Tourn
                   to="/s/$id"
                   params={{ id: row.sessionId }}
                   aria-label={mine ? 'Your game' : `Watch ${row.user.name}`}
-                  className="grid size-8 shrink-0 place-items-center rounded-full bg-candy-sky/20 text-candy-sky outline-none focus-visible:ring-4 focus-visible:ring-ring/60"
+                  className="grid size-8 shrink-0 place-items-center rounded-[10px] border-2 border-ink bg-accent text-ink outline-none focus-visible:ring-4 focus-visible:ring-ring/60"
                 >
                   <SwordsIcon className="size-4" />
                 </Link>
               </Tip>
             )}
-            <span className="min-w-10 text-right font-display text-xl font-semibold tabular-nums">{formatPoints(row.points)}</span>
+            <span className="min-w-10 text-right font-display text-2xl tabular-nums">{formatPoints(row.points)}</span>
           </motion.li>
         );
       })}
@@ -71,26 +65,38 @@ export function Standings({ rows, format }: { rows: StandingRow[]; format: Tourn
   );
 }
 
-/** Arena scores game by game, newest last; doubled ones glow orange. */
+/** Tile color per game score: lime win, yellow draw, orange when it counted double on fire, dark for a loss. */
+function tileClass(points: number, fire: boolean): string {
+  if (fire && points > 0) return 'bg-warning text-ink';
+  if (points >= 2) return 'bg-primary text-ink';
+  if (points > 0) return 'bg-star text-ink';
+  return 'bg-ink text-muted-foreground';
+}
+
+/** Arena scores game by game, newest last, then a flame while on fire. */
 function Sheet({ row }: { row: StandingRow }) {
   if (row.sheet.length === 0) return <span className="text-xs font-semibold text-muted-foreground">No games yet</span>;
-  const recent = row.sheet.slice(-12);
+  const recent = row.sheet.slice(-10);
   return (
-    <span className="flex items-center gap-0.5 font-display text-sm leading-none font-semibold tabular-nums">
+    <span className="flex min-w-0 flex-wrap items-center gap-1">
       {row.sheet.length > recent.length && <span className="text-muted-foreground">…</span>}
       {recent.map((entry, i) => (
         <span
           // biome-ignore lint/suspicious/noArrayIndexKey: sheet entries are positional and append-only
           key={i}
           className={cn(
-            'inline-flex items-center rounded px-0.5',
-            entry.fire ? 'bg-candy-orange/20 text-candy-orange' : entry.result === 'loss' ? 'text-muted-foreground' : 'text-foreground',
+            'grid size-6 place-items-center rounded-[7px] border-2 border-ink text-xs font-black tabular-nums',
+            tileClass(entry.points, entry.fire),
           )}
         >
           {entry.points}
-          {entry.fire && <FlameIcon className="size-3" />}
         </span>
       ))}
+      {row.onFire && (
+        <Tip label="On fire: wins count double">
+          <FlameIcon aria-label="On fire" className="size-5 animate-wiggle fill-warning text-star" />
+        </Tip>
+      )}
     </span>
   );
 }

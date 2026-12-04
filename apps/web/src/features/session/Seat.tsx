@@ -1,13 +1,13 @@
 import type { SessionView } from '@rok/shared';
 import { UserPlusIcon } from 'lucide-react';
-import { createContext, useContext } from 'react';
+import { type CSSProperties, createContext, useContext } from 'react';
 import { cn } from '@/lib/utils';
 import { Clock } from '@/ui/kit/Clock';
 import { type PieceColor, PlayerCard } from '@/ui/kit/PlayerChip';
-import { type Tint, tintStyle } from '@/ui/kit/tints';
-import { UserAvatar } from '@/ui/kit/UserAvatar';
+import { TINTS, type Tint } from '@/ui/kit/tints';
 import type { SeatProps } from '../modes/types';
 import { clockAtReceipt } from './clockMath';
+import { seatLine } from './seatLine';
 
 export interface SeatContextValue {
   session: SessionView;
@@ -22,7 +22,14 @@ export interface SeatContextValue {
 const SeatContext = createContext<SeatContextValue | null>(null);
 export const SeatProvider = SeatContext.Provider;
 
-const PALETTE: readonly Tint[] = ['sky', 'coral', 'mint', 'grape', 'yellow', 'pink'];
+/** The seat context, for screen parts that show a seat's clock outside a card (the reconnecting overlay). */
+export function useSeatContext(): SeatContextValue {
+  const ctx = useContext(SeatContext);
+  if (!ctx) throw new Error('Seat must be rendered inside the session screen');
+  return ctx;
+}
+
+const PALETTE: readonly Tint[] = ['green', 'pink', 'sky', 'yellow', 'orange', 'blue'];
 
 /** Default team accents: a palette by the order teams first appear in the seats. */
 export function defaultTeamTint(session: Pick<SessionView, 'seats'>): (team: string) => Tint {
@@ -30,46 +37,84 @@ export function defaultTeamTint(session: Pick<SessionView, 'seats'>): (team: str
   return (team) => PALETTE[Math.max(0, teams.indexOf(team)) % PALETTE.length]!;
 }
 
-const LOW_MS = 20_000;
+export const LOW_MS = 20_000;
+
+/** A seat's clock as of now: the server reading corrected for transit time; undefined for untimed games. */
+export function useSeatClock(seatId: string): { ms: number; running: boolean } | undefined {
+  const { session, receivedAt, offset } = useSeatContext();
+  const seat = session.seats.find((s) => s.id === seatId);
+  const reading = seat && session.clocks?.[seat.clock];
+  if (!reading) return undefined;
+  return { ms: clockAtReceipt(reading.remainingMs, reading.running, receivedAt, session.serverNow, offset), running: reading.running };
+}
+
+const CLOCK_SIZES = {
+  sm: 'h-6 min-w-0 rounded-lg border-2 px-1.5 text-sm [&>svg]:hidden',
+  md: '[&>svg]:hidden',
+  lg: 'h-14 min-w-24 px-2.5 text-[32px] [&>svg]:hidden',
+  // Plain digits on the tile; the tile itself turns the team color while it runs.
+  tile: 'h-auto min-w-0 border-0 bg-transparent px-0 text-lg data-running:bg-transparent data-running:text-ink [&>svg]:hidden',
+} as const;
 
 /** One seat: avatar, name, clock (server-time corrected), turn glow, connection and team accent. */
-export function Seat({ seatId, size = 'md', className }: SeatProps) {
-  const ctx = useContext(SeatContext);
-  if (!ctx) throw new Error('Seat must be rendered inside the session screen');
-  const { session, receivedAt, offset, active } = ctx;
+export function Seat({ seatId, size = 'md', title, subtitle, bar, className }: SeatProps) {
+  const ctx = useSeatContext();
+  const clockReading = useSeatClock(seatId);
+  const { session, active } = ctx;
   const seat = session.seats.find((s) => s.id === seatId);
   if (!seat) return null;
   const tint = ctx.teamTint(seat.team);
-  const reading = session.clocks?.[seat.clock];
-  const ms = reading && clockAtReceipt(reading.remainingMs, reading.running, receivedAt, session.serverNow, offset);
-  // Compact clocks drop the min width and timer icon so the name keeps room in PiP and corners.
-  const clock =
-    reading && ms !== undefined ? (
-      <Clock
-        ms={ms}
-        running={reading.running}
-        lowMs={LOW_MS}
-        size={size === 'sm' ? 'sm' : 'md'}
-        className={size === 'sm' ? 'h-6 min-w-0 rounded-lg px-1.5 text-sm [&>svg]:hidden' : undefined}
-      />
-    ) : null;
   const isActive = active.includes(seatId);
   const isYou = session.yourSeats.includes(seatId);
+  const style = { '--tint': TINTS[tint], '--glow': bar ? TINTS[tint] : 'var(--primary)' } as CSSProperties;
+  const clock = clockReading ? (
+    <Clock
+      ms={clockReading.ms}
+      running={clockReading.running}
+      lowMs={LOW_MS}
+      size={size === 'sm' || size === 'tile' ? 'sm' : 'md'}
+      className={CLOCK_SIZES[size]}
+    />
+  ) : null;
+  const name = title ?? (isYou ? 'You' : (seat.user?.name ?? seat.label));
+  const line =
+    subtitle ??
+    seatLine({ color: ctx.seatColor?.(seatId), active: isActive, you: isYou, connected: !seat.user || seat.connected, label: seat.label });
+
+  if (size === 'tile') {
+    return (
+      <div
+        style={style}
+        data-active={isActive || undefined}
+        title={seat.user?.name ?? 'Open seat'}
+        className={cn(
+          'flex min-w-0 flex-col items-center gap-1 rounded-[14px] border-3 border-ink bg-card px-1.5 pt-1.5 pb-2 shadow-[0_4px_0_var(--ink)] transition-colors',
+          'data-active:bg-(--tint) data-active:text-ink',
+          !seat.user && 'border-dashed opacity-70',
+          className,
+        )}
+      >
+        <span className="arcade-label w-full truncate text-center text-[11px] leading-tight">{seat.user ? name : 'Open'}</span>
+        {clock ?? <span className="font-display text-lg leading-none">-</span>}
+        <span className="h-2 w-8 rounded-full border-2 border-ink bg-(--tint)" aria-hidden />
+      </div>
+    );
+  }
 
   if (!seat.user) {
     return (
       <div
-        style={tintStyle(tint)}
+        style={style}
         title="Open seat"
         className={cn(
-          'flex min-w-0 items-center rounded-2xl border-2 border-dashed border-(--tint)/50 whitespace-nowrap text-muted-foreground',
-          size === 'sm' ? 'h-8 gap-1.5 rounded-xl px-2' : 'h-14 gap-3 px-3',
+          'flex min-w-0 items-center rounded-[18px] border-3 border-dashed border-(--tint)/60 whitespace-nowrap text-muted-foreground',
+          size === 'sm' ? 'h-8 gap-1.5 rounded-[10px] border-2 px-2' : 'h-16 gap-3 px-3',
           className,
         )}
       >
         <UserPlusIcon className={cn('shrink-0 text-(--tint)', size === 'sm' ? 'size-4' : 'size-5')} aria-hidden />
-        <span className="min-w-0 truncate font-display text-sm font-semibold">{seat.label}</span>
-        {size !== 'sm' && <span className="ml-auto text-sm">Open seat</span>}
+        <span className="arcade-label min-w-0 truncate text-xs">{seat.label}</span>
+        {size !== 'sm' && <span className="ml-auto text-sm font-semibold">Open seat</span>}
       </div>
     );
   }
@@ -78,31 +123,34 @@ export function Seat({ seatId, size = 'md', className }: SeatProps) {
   if (size === 'sm') {
     return (
       <div
-        style={tintStyle(tint)}
+        style={style}
         data-active={isActive || undefined}
         title={seat.user.name}
         className={cn(
-          'flex h-8 min-w-0 items-center gap-1.5 rounded-xl border-l-4 border-(--tint) bg-card py-1 pr-1 pl-1.5 whitespace-nowrap ring-2 ring-transparent data-active:ring-primary/70',
+          'flex h-8 min-w-0 items-center gap-1.5 rounded-[10px] border-2 border-ink bg-card py-1 pr-1 pl-1 whitespace-nowrap data-active:shadow-[0_0_0_2px_var(--glow)]',
+          bar && 'border-l-6 border-l-(--tint)',
           className,
         )}
       >
-        <UserAvatar user={seat.user} size="xs" connection={connection} />
-        <span className="min-w-[3.5ch] flex-1 truncate font-display text-sm font-semibold">{seat.user.name}</span>
+        <span className="arcade-label min-w-[3.5ch] flex-1 truncate pl-0.5 text-xs">{name}</span>
         {clock}
       </div>
     );
   }
 
   return (
-    <div style={tintStyle(tint)} className={cn('relative', className)}>
+    <div style={style} className={cn('relative min-w-0', className)}>
       <PlayerCard
-        user={seat.user}
-        color={ctx.seatColor?.(seatId)}
+        user={{ name, avatarUrl: seat.user.avatarUrl }}
         connection={connection}
         active={isActive}
         clock={clock}
-        subtitle={seat.connected ? (isYou ? 'You' : seat.label) : 'Away'}
-        className={cn('border-l-4 border-(--tint)', isActive && 'shadow-[0_0_24px_-6px_var(--tint)]')}
+        subtitle={line}
+        className={cn(
+          'shadow-[0_6px_0_var(--ink)] data-active:shadow-[0_6px_0_var(--ink),0_0_0_3px_var(--glow),0_0_30px_color-mix(in_oklab,var(--glow)_30%,transparent)]',
+          size === 'lg' && 'px-3.5 py-3',
+          bar && 'border-l-[10px] border-l-(--tint)',
+        )}
       />
     </div>
   );

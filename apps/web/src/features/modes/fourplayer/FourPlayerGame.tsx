@@ -11,29 +11,19 @@ import { FlagIcon, TrophyIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { type CSSProperties, Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { FourPlayerBoard, NO_MOVES } from '@/boards/FourPlayerBoard';
-import { ARMY_COLORS, ARMY_LABELS, CORNER_OF_SIDE, type Corner, parseUci, type Side, sidesFor } from '@/boards/fourPlayerGeometry';
+import { ARMY_COLORS, ARMY_LABELS, parseUci, type Side, sidesFor } from '@/boards/fourPlayerGeometry';
 import { playSound } from '@/lib/sound';
-import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
-import { InfoHint, TipBanner } from '@/ui/kit';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
-import { useTipVisible } from '@/ui/kit/HelpSheet';
+import { TipBanner, useTipVisible } from '@/ui/kit/HelpSheet';
+import { InfoHint } from '@/ui/kit/InfoHint';
+import { Panel } from '@/ui/kit/Panel';
+import { ACTION_BUTTON, ActionRow, RESIGN_BUTTON } from '../shared/GameActions';
 import type { CompactViewProps, GameViewProps } from '../types';
 import { ArmyBadge } from './ArmyBadge';
 
-/** Seat rows above and below the board plus the controls row, when stacked (narrow screens). */
-const STACKED_PX = 2 * 44 + 3 * 8 + 44;
-/** Just the controls row under the board, when seats sit beside it (lg and up). */
-const SIDE_PX = 44 + 8;
-/** The first-game tip above the seats on narrow screens (three lines on a phone) plus its gap. */
-const SEAT_TIP_PX = 84 + 8;
-
-const AREA: Record<Corner, string> = {
-  'top-left': '[grid-area:tl]',
-  'top-right': '[grid-area:tr]',
-  'bottom-left': '[grid-area:bl] lg:self-end',
-  'bottom-right': '[grid-area:br] lg:self-end',
-};
+/** Clockwise from the bottom, the order turns come round from the viewer's seat. */
+const CLOCKWISE: readonly Side[] = ['bottom', 'left', 'top', 'right'];
 
 interface PendingMove {
   ply: number;
@@ -195,81 +185,124 @@ function SeatTip({ you, variant }: { you: FourArmy; variant: FourPlayerView['var
   );
 }
 
-/** The cross-shaped board with a corner badge per army, seat cards around it, resign and claim. */
-export function FourPlayerGame({ session, game, send, Seat, reserve }: GameViewProps<'fourplayer'>) {
+/** Turns go Red, Blue, Yellow, Green: four bars in army colors, the one on turn outlined. */
+function TurnOrder({ game }: { game: FourPlayerView }) {
+  return (
+    <Panel className="flex flex-col gap-2.5 px-4 py-3">
+      <span className="arcade-label text-sm text-accent">Turn order</span>
+      <ol className="grid grid-cols-4 gap-1.5">
+        {FOUR_ARMIES.map((army) => {
+          const out = game.players[army].status !== 'active';
+          return (
+            <li
+              key={army}
+              aria-label={`${ARMY_LABELS[army]}${game.turn === army ? ', on turn' : ''}${out ? ', out' : ''}`}
+              aria-current={game.turn === army || undefined}
+              style={{ background: out ? 'var(--surface-3)' : ARMY_COLORS[army] }}
+              className="h-4 rounded-md border-3 border-ink aria-[current]:outline-3 aria-[current]:outline-offset-1 aria-[current]:outline-white"
+            />
+          );
+        })}
+      </ol>
+    </Panel>
+  );
+}
+
+/** The cross-shaped board with a corner badge per army, the players in turn order, the scores and resign or claim. */
+export function FourPlayerGame({ session, game, send, Seat, wide, frame }: GameViewProps<'fourplayer'>) {
   const bottom = game.you ?? 'red';
   const sides = sidesFor(bottom);
   const { pieces, lastMove, onMove, pending } = useOptimisticMove(game, send);
   useMoveSounds(game);
   const playing = game.you !== null && session.status === 'active' && game.players[game.you].status === 'active';
   const checked = FOUR_ARMIES.filter((a) => game.players[a].inCheck);
-  // Narrow screens: the tip sits above the seats and the board shrinks while it shows.
-  const tipOpen = useTipVisible('fourplayer-first-game') && playing;
-  const stacked = reserve + STACKED_PX + (tipOpen ? SEAT_TIP_PX : 0);
+  const tip = useTipVisible('fourplayer-first-game') && playing && game.you && <SeatTip you={game.you} variant={game.variant} />;
+  const order = CLOCKWISE.map((side) => sides[side]);
+  const subtitle = (army: FourArmy) =>
+    game.variant === 'ffa'
+      ? `${game.players[army].points} points`
+      : `${ARMY_LABELS[army]} · ${army === 'red' || army === 'yellow' ? 'Red + Yellow' : 'Blue + Green'}`;
+  const ticker = (
+    <div className="flex h-9 min-w-0 items-center gap-2">
+      {game.variant === 'ffa' && (
+        <span className="arcade-label flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
+          Points
+          <PointsHint />
+        </span>
+      )}
+      <EventTicker game={game} />
+    </div>
+  );
 
-  return (
-    <div
-      style={{ '--stacked': `${stacked}px`, '--side': `${reserve + SIDE_PX}px` } as CSSProperties}
-      className={cn(
-        "grid w-full grid-cols-2 gap-2 lg:grid-cols-[13rem_minmax(0,1fr)_13rem] lg:grid-rows-[auto_1fr_auto_auto] lg:[grid-template-areas:'tl_board_tr'_'tip_board_.'_'bl_board_br'_'._ctl_.']",
-        tipOpen
-          ? "[grid-template-areas:'tip_tip'_'tl_tr'_'board_board'_'bl_br'_'ctl_ctl']"
-          : "[grid-template-areas:'tl_tr'_'board_board'_'bl_br'_'ctl_ctl']",
-      )}
-    >
-      {tipOpen && game.you && (
-        // Narrow: a row above the seats (the board's reserve makes room for it). Wide: fills the side column.
-        <div className="[grid-area:tip] lg:self-center">
-          <SeatTip you={game.you} variant={game.variant} />
+  return frame({
+    board: (
+      <FourPlayerBoard
+        pieces={pieces}
+        bottom={bottom}
+        legalMoves={pending ? NO_MOVES : game.legalMoves}
+        onMove={playing ? onMove : undefined}
+        lastMove={lastMove}
+        checked={checked}
+        corners={cornerBadges(game)}
+        reserve={0}
+        className="w-full"
+      />
+    ),
+    top: !wide && (
+      <div className="flex flex-col gap-2">
+        {tip}
+        <div className="grid grid-cols-4 gap-2">
+          {order.map((army) => (
+            <Seat key={army} seatId={army} size="tile" />
+          ))}
         </div>
-      )}
-      {(Object.keys(sides) as Side[]).map((side) => (
-        <Seat key={side} seatId={sides[side]} size="sm" className={AREA[CORNER_OF_SIDE[side]]} />
-      ))}
-      <div className="min-w-0 [--board-reserve:var(--stacked)] [grid-area:board] lg:[--board-reserve:var(--side)]">
-        <FourPlayerBoard
-          pieces={pieces}
-          bottom={bottom}
-          legalMoves={pending ? NO_MOVES : game.legalMoves}
-          onMove={playing ? onMove : undefined}
-          lastMove={lastMove}
-          checked={checked}
-          corners={cornerBadges(game)}
-        />
       </div>
-      <div className="flex h-11 min-w-0 items-center gap-2 [grid-area:ctl]">
-        {game.variant === 'ffa' && (
-          <span className="flex shrink-0 items-center gap-1 font-display text-sm font-semibold text-muted-foreground">
-            Points
-            <PointsHint />
+    ),
+    bottom: !wide && ticker,
+    left: order.map((army) => <Seat key={army} seatId={army} size="md" bar subtitle={subtitle(army)} />),
+    side: (
+      <div className="flex flex-1 flex-col justify-center gap-3">
+        {tip}
+        <Panel className="flex flex-col gap-1.5 px-4 py-3">
+          <span className="arcade-label flex items-center gap-1.5 text-sm text-accent">
+            How to win
+            {game.variant === 'ffa' && <PointsHint />}
           </span>
-        )}
-        <EventTicker game={game} />
-        {playing && game.canClaim && (
-          <Button size="sm" onClick={() => void send({ type: 'claim' })}>
+          <p className="text-sm font-bold text-muted-foreground">
+            {game.variant === 'ffa'
+              ? 'Everyone for themselves. Checkmate a king for 20 points, capture pieces for more. Last army standing gets a bonus.'
+              : 'Red and Yellow against Blue and Green. The first team to checkmate one opponent wins.'}
+          </p>
+        </Panel>
+        <TurnOrder game={game} />
+        {ticker}
+      </div>
+    ),
+    controls: playing && (
+      <ActionRow>
+        {game.canClaim && (
+          <Button className={ACTION_BUTTON} onClick={() => void send({ type: 'claim' })}>
             <TrophyIcon /> Claim win
           </Button>
         )}
-        {playing && (
-          <ConfirmButton
-            size="sm"
-            variant="secondary"
-            title="Resign?"
-            description={
-              game.variant === 'teams'
-                ? 'Your team loses this one.'
-                : 'Your army turns grey and your king wanders off on its own. Your points still count.'
-            }
-            illustration="raisedHand"
-            confirmLabel="Resign"
-            onConfirm={() => void send({ type: 'resign' })}
-          >
-            <FlagIcon /> Resign
-          </ConfirmButton>
-        )}
-      </div>
-    </div>
-  );
+        <ConfirmButton
+          variant="secondary"
+          className={RESIGN_BUTTON}
+          title="Resign?"
+          description={
+            game.variant === 'teams'
+              ? 'Your team loses this one.'
+              : 'Your army turns grey and your king wanders off on its own. Your points still count.'
+          }
+          illustration="raisedHand"
+          confirmLabel="Resign"
+          onConfirm={() => void send({ type: 'resign' })}
+        >
+          <FlagIcon /> Resign
+        </ConfirmButton>
+      </ActionRow>
+    ),
+  });
 }
 
 /** PiP: the board beside the four players in turn order. */

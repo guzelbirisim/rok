@@ -5,7 +5,6 @@ import {
   ArrowLeftIcon,
   DoorOpenIcon,
   EyeIcon,
-  HourglassIcon,
   LogInIcon,
   LogOutIcon,
   PauseIcon,
@@ -24,23 +23,23 @@ import { errorMessage, useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
 import { useUser } from '@/stores/session';
-import { Badge } from '@/ui/badge';
 import { Button } from '@/ui/button';
 import { InfoHint } from '@/ui/kit';
 import { Celebration } from '@/ui/kit/Celebration';
+import { Chip } from '@/ui/kit/Chip';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { EmptyState } from '@/ui/kit/EmptyState';
 import { Illustration } from '@/ui/kit/Illustration';
-import { SectionHeader } from '@/ui/kit/SectionHeader';
+import { Meter } from '@/ui/kit/Meter';
+import { Panel } from '@/ui/kit/Panel';
 import { tintStyle } from '@/ui/kit/tints';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
-import { Progress } from '@/ui/progress';
 import { Skeleton } from '@/ui/skeleton';
 import { useNow } from '../daily/useNow';
 import { describeTimeControl } from '../modes/shared/timeControl';
 import { Crosstable } from './Crosstable';
 import { FormatHowTo } from './FormatHowTo';
-import { FORMAT_ART, FORMAT_LABEL, formatCountdown, pointsLabel, STATUS_LABEL, scoreFor } from './format';
+import { FORMAT_LABEL, formatCountdown, pointsLabel, STATUS_LABEL, scoreFor } from './format';
 import { HINTS } from './howTo';
 import { Podium } from './Podium';
 import { Standings } from './Standings';
@@ -79,15 +78,14 @@ export function TournamentPage({ id }: { id: string }) {
 
   const finished = view.status === 'finished';
   return (
-    <div className="flex flex-col gap-5 pt-2" style={tintStyle('tournament')}>
-      <Header view={view} skew={skew} room={room} />
+    <div className="flex flex-col gap-4 pt-1">
+      <Header view={view} />
       {finished && view.standings.length > 0 && <Podium rows={view.standings} />}
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
-        <div className="flex flex-col gap-5">
-          {!finished && <YourGame view={view} />}
-          <section className="flex flex-col gap-3">
-            <div className="flex items-center gap-2">
-              <SectionHeader title="Standings" illustration="trophy" />
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,21rem)]">
+        <div className="flex min-w-0 flex-col gap-3">
+          <Panel className="flex flex-col gap-1 p-3 sm:p-4">
+            <div className="flex items-center gap-2 px-1 pb-1">
+              <h2 className="arcade-label text-sm text-accent">Standings</h2>
               <InfoHint label="How points work">{view.format === 'arena' ? HINTS.arenaPoints : HINTS.roundRobinPoints}</InfoHint>
             </div>
             {view.standings.length === 0 ? (
@@ -95,18 +93,28 @@ export function TournamentPage({ id }: { id: string }) {
             ) : (
               <Standings rows={view.standings} format={view.format} />
             )}
-          </section>
-        </div>
-        <div className="flex flex-col gap-5">
+          </Panel>
+          <p className="text-xs font-bold text-muted-foreground">
+            {view.format === 'arena'
+              ? 'Win 2 · draw 1 · on fire after two wins in a row, then wins score 4'
+              : 'Win 1 · draw ½ · SB breaks ties'}
+          </p>
           {view.format === 'roundRobin' && view.standings.length > 0 && (
-            <section className="flex flex-col gap-3">
+            <Panel className="flex flex-col gap-2 p-4">
               <div className="flex items-center gap-2">
-                <SectionHeader title="Who beat who" illustration="crossedSwords" />
+                <h2 className="arcade-label text-sm text-accent">Who beat who</h2>
                 <InfoHint label="How to read this table">{HINTS.crosstable}</InfoHint>
               </div>
               <Crosstable view={view} />
-            </section>
+            </Panel>
           )}
+        </div>
+        {/* On phones the clock, your game and the buttons come first. */}
+        <div className="order-first flex min-w-0 flex-col gap-4 lg:order-none">
+          <TimePanel view={view} skew={skew} />
+          {!finished && <YourGame view={view} />}
+          <Actions view={view} room={room} />
+          {room.elsewhere && <OtherRoom switchTo={room.elsewhere.switchTo} />}
           <RecentGames pairings={view.pairings} />
         </div>
       </div>
@@ -148,35 +156,29 @@ function YourPlace({ view }: { view: TournamentView }) {
   return `You finished #${mine.rank} with ${pointsLabel(mine.points)}.`;
 }
 
-function Header({ view, skew, room }: { view: TournamentView; skew: number; room: TournamentRoom }) {
+function Header({ view }: { view: TournamentView }) {
   const players = view.standings.filter((s) => !s.withdrawn).length;
+  const live = view.status === 'running' || view.status === 'finishing';
   return (
-    <header className="flex flex-col gap-3">
-      <div className="flex items-center gap-3">
-        <Button asChild variant="ghost" size="icon-sm" aria-label="All tournaments">
-          <Link to="/tournaments">
-            <ArrowLeftIcon />
-          </Link>
-        </Button>
-        <Illustration name={FORMAT_ART[view.format]} className="size-12 shrink-0 animate-float" />
-        <div className="flex min-w-0 flex-col">
-          <h1 className="truncate font-display text-2xl leading-tight font-semibold sm:text-3xl">{view.name}</h1>
-          <span className="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-muted-foreground">
-            <span>{FORMAT_LABEL[view.format]}</span>·<span className="tabular-nums">{describeTimeControl(view.timeControl)}</span>·
-            <span className="inline-flex items-center gap-1">
-              <UsersIcon className="size-3.5" /> {players}
-            </span>
+    <header className="flex items-end gap-3">
+      <Button asChild variant="quiet" size="icon-sm" aria-label="All tournaments" className="mb-1 shrink-0">
+        <Link to="/tournaments">
+          <ArrowLeftIcon />
+        </Link>
+      </Button>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="arcade-label flex flex-wrap items-center gap-x-1.5 text-sm text-accent">
+          <span>{FORMAT_LABEL[view.format]}</span>·<span className="tabular-nums">{describeTimeControl(view.timeControl)}</span>·
+          <span>{live ? 'Live' : STATUS_LABEL[view.status]}</span>·
+          <span className="inline-flex items-center gap-1">
+            <UsersIcon className="size-3.5" /> {players}
           </span>
-        </div>
-        <span className="ml-auto shrink-0">
-          <FormatHowTo format={view.format} size="sm" firstTime />
         </span>
+        <h1 className="arcade-title text-2xl break-words sm:text-4xl">{view.name}</h1>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <StatusPill view={view} skew={skew} />
-        <Actions view={view} room={room} />
-      </div>
-      {room.elsewhere && <OtherRoom switchTo={room.elsewhere.switchTo} />}
+      <span className="mb-1 shrink-0">
+        <FormatHowTo format={view.format} size="sm" firstTime />
+      </span>
     </header>
   );
 }
@@ -184,7 +186,7 @@ function Header({ view, skew, room }: { view: TournamentView; skew: number; room
 /** The tab sits in another room, so joining here would be refused. */
 function OtherRoom({ switchTo }: { switchTo: (() => void) | null }) {
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-card px-3 py-2 shadow-soft">
+    <Panel className="flex flex-wrap items-center gap-3 px-4 py-3">
       <Illustration name="key" className="size-9 shrink-0" />
       <span className="flex-1 text-sm font-semibold text-muted-foreground">
         {switchTo ? 'This tournament lives in another room.' : 'This tournament belongs to another Activity. Open it there to play.'}
@@ -194,35 +196,43 @@ function OtherRoom({ switchTo }: { switchTo: (() => void) | null }) {
           <DoorOpenIcon /> Go to its room
         </Button>
       )}
-    </div>
+    </Panel>
   );
 }
 
-/** Time left, a start countdown, or the round. */
-function StatusPill({ view, skew }: { view: TournamentView; skew: number }) {
+/** Time left with a progress bar, a start countdown, or the round. */
+function TimePanel({ view, skew }: { view: TournamentView; skew: number }) {
   const now = useNow(500) + skew;
-  let label: ReactNode = STATUS_LABEL[view.status];
+  let label = 'Status';
+  let big: string = STATUS_LABEL[view.status];
   let progress: number | null = null;
+  // Countdowns get the big digits; words stay smaller so they fit.
+  let countdown = false;
   if (view.format === 'arena' && view.status === 'running' && view.endsAt && view.startedAt) {
-    label = `${formatCountdown(view.endsAt - now)} left`;
+    label = 'Time left';
+    big = formatCountdown(view.endsAt - now);
+    countdown = true;
     progress = ((now - view.startedAt) / (view.endsAt - view.startedAt)) * 100;
   } else if (view.status === 'waiting') {
-    label = view.startsAt ? `Starts in ${formatCountdown(view.startsAt - now)}` : 'Waiting for the host';
+    label = view.startsAt ? 'Starts in' : 'Waiting for the host';
+    big = view.startsAt ? formatCountdown(view.startsAt - now) : 'Soon';
+    countdown = view.startsAt !== null;
   } else if (view.format === 'roundRobin' && view.status === 'running') {
-    label = `Round ${view.round} of ${view.totalRounds}`;
+    label = 'Round';
+    big = `${view.round} of ${view.totalRounds}`;
     progress = ((view.round - 1) / view.totalRounds) * 100;
+  } else if (view.status === 'finishing') {
+    label = 'Time is up';
+    big = 'Last games';
   }
   return (
-    <span className="flex min-w-44 flex-col gap-1 rounded-2xl bg-card px-3 py-2 shadow-soft">
-      <span className="flex items-center gap-1.5 font-display text-lg leading-none font-semibold tabular-nums">
-        {view.status === 'finishing' ? <HourglassIcon className="size-4 text-(--tint)" /> : <TimerIcon className="size-4 text-(--tint)" />}
-        {label}
-        {(view.status === 'running' || view.status === 'finishing') && (
-          <span role="img" className="ml-auto size-2 animate-pulse rounded-full bg-candy-coral" aria-label="Live" />
-        )}
+    <Panel className="flex flex-col items-center gap-2 px-4 py-3 text-center">
+      <span className="arcade-label text-xs text-accent">{label}</span>
+      <span role="timer" className={cn('font-display leading-none tabular-nums', countdown ? 'text-5xl' : 'text-3xl')}>
+        {big}
       </span>
-      {progress !== null && <Progress value={Math.min(100, Math.max(0, progress))} indicatorClassName="bg-(--tint)" className="h-1.5" />}
-    </span>
+      {progress !== null && <Meter value={Math.min(100, Math.max(0, progress))} label="How far along" size="sm" />}
+    </Panel>
   );
 }
 
@@ -245,7 +255,8 @@ function Actions({ view, room }: { view: TournamentView; room: TournamentRoom })
   const playing = view.standings.some((s) => s.user.id === me.id && !s.withdrawn);
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    // Action buttons share the row; the "?" (it has an aria-label) stays its own size.
+    <div className="flex flex-wrap items-center gap-2.5 [&>button:not([aria-label])]:flex-1">
       {host && view.status === 'waiting' && (
         <Button disabled={start.isPending} onClick={() => start.mutate({ id: view.id })}>
           <RocketIcon /> Start now
@@ -277,7 +288,8 @@ function Actions({ view, room }: { view: TournamentView; room: TournamentRoom })
       )}
       {playing && !over && (
         <ConfirmButton
-          variant="ghost"
+          variant="secondary"
+          className="text-warning"
           title="Leave the tournament?"
           description={
             arena
@@ -312,7 +324,7 @@ function YourGame({ view }: { view: TournamentView }) {
     art = 'crossedSwords';
     title = 'Your game is on!';
     action = (
-      <Button asChild size="lg" className="w-full animate-wiggle sm:w-auto">
+      <Button asChild size="lg" className="w-full animate-wiggle">
         <Link to="/s/$id" params={{ id: you.sessionId }}>
           <PlayIcon /> Play
         </Link>
@@ -346,27 +358,19 @@ function YourGame({ view }: { view: TournamentView }) {
 
   return (
     <AnimatePresence mode="wait">
-      <motion.section
-        key={title}
-        initial={{ opacity: 0, y: 8, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0 }}
-        className={cn(
-          'flex flex-col gap-3 rounded-3xl p-4 shadow-soft sm:flex-row sm:items-center',
-          you.sessionId
-            ? 'bg-[linear-gradient(150deg,color-mix(in_oklab,var(--primary)_35%,var(--card))_0%,var(--card)_70%)]'
-            : 'bg-[linear-gradient(150deg,color-mix(in_oklab,var(--tint)_22%,var(--card))_0%,var(--card)_70%)]',
-        )}
-      >
-        <div className="flex flex-1 items-center gap-3">
-          <Illustration name={art} className={cn('size-14 shrink-0', !you.sessionId && art === 'hourglass' && 'animate-wiggle')} />
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <h2 className="font-display text-xl leading-tight font-semibold">{title}</h2>
-            {detail && <span className="text-sm font-semibold text-muted-foreground">{detail}</span>}
+      <motion.div key={title} initial={{ opacity: 0, y: 8, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0 }}>
+        <Panel glow="primary" className="flex flex-col gap-3 p-4">
+          <span className="arcade-label text-xs text-primary">{you.sessionId ? 'Your game' : 'Next game'}</span>
+          <div className="flex items-center gap-3">
+            <Illustration name={art} className={cn('size-12 shrink-0', !you.sessionId && art === 'hourglass' && 'animate-wiggle')} />
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <h2 className="font-display text-lg leading-tight uppercase">{title}</h2>
+              {detail && <span className="text-xs font-bold text-muted-foreground">{detail}</span>}
+            </div>
           </div>
-        </div>
-        {action}
-      </motion.section>
+          {action}
+        </Panel>
+      </motion.div>
     </AnimatePresence>
   );
 }
@@ -377,28 +381,20 @@ const RESULT_TEXT: Record<string, string> = { '1': '1-0', '0': '0-1', '½': '½-
 function RecentGames({ pairings }: { pairings: PairingView[] }) {
   const games = pairings.filter((p) => p.black !== null && p.result !== 'aborted').slice(0, 10);
   return (
-    <section className="flex flex-col gap-3">
-      <SectionHeader title="Games" illustration="chessPawn" />
+    <Panel className="flex flex-col gap-2 p-4">
+      <h2 className="arcade-label text-sm text-accent">Games</h2>
       {games.length === 0 ? (
-        <EmptyState illustration="sleeping" title="No games yet" description="They show up here as they start." className="py-6" />
+        <EmptyState illustration="sleeping" title="No games yet" description="They show up here as they start." className="py-4" />
       ) : (
         <ul className="flex flex-col gap-1.5">
           {games.map((g) => {
             const score = scoreFor(g.result, true);
             const live = g.result === null && g.sessionId;
             return (
-              <li key={g.id} className="flex items-center gap-2 rounded-2xl bg-card px-2.5 py-2 shadow-soft">
+              <li key={g.id} className="flex items-center gap-2 rounded-[12px] bg-muted px-2.5 py-1.5">
                 <PlayerName user={g.white} won={score === '1'} />
                 <span className="min-w-12 text-center font-display text-sm font-semibold tabular-nums">
-                  {live ? (
-                    <Badge variant="tint" style={tintStyle('coral')}>
-                      Live
-                    </Badge>
-                  ) : g.result === 'doubleForfeit' ? (
-                    '0-0'
-                  ) : (
-                    ((score && RESULT_TEXT[score]) ?? '')
-                  )}
+                  {live ? <Chip tint="pink">Live</Chip> : g.result === 'doubleForfeit' ? '0-0' : ((score && RESULT_TEXT[score]) ?? '')}
                   {g.forfeit && <sup className="text-[9px] text-muted-foreground">F</sup>}
                 </span>
                 <PlayerName user={g.black ?? g.white} won={score === '0' && g.result !== 'doubleForfeit'} />
@@ -414,7 +410,7 @@ function RecentGames({ pairings }: { pairings: PairingView[] }) {
           })}
         </ul>
       )}
-    </section>
+    </Panel>
   );
 }
 

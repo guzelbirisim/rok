@@ -1,34 +1,43 @@
 import type { SeatView, SessionView } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
-import { CheckIcon, CrownIcon, PlayIcon, UserPlusIcon } from 'lucide-react';
+import { Link } from '@tanstack/react-router';
+import { ArrowLeftIcon, CheckIcon, CrownIcon, PlayIcon, PlusIcon, TimerIcon } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useEffect } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import { toast } from 'sonner';
 import { isDiscord } from '@/lib/discord';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { useUser } from '@/stores/session';
 import { Button } from '@/ui/button';
-import { Illustration } from '@/ui/kit/Illustration';
+import { Chip } from '@/ui/kit/Chip';
 import { InfoHint } from '@/ui/kit/InfoHint';
+import { Panel } from '@/ui/kit/Panel';
 import { type Tint, tintStyle } from '@/ui/kit/tints';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
+import { Tip } from '@/ui/tooltip';
+import { InviteButton } from '../room/InviteButton';
 import { useRoom } from '../room/RoomProvider';
 import { useWebRoom } from '../room/store';
 import { roomRefOfId, tableRoomState } from './sessionRoom';
-import { seatTeams } from './teams';
+import { seatTeams, tableHeadline, teamCaption } from './teams';
 
 export interface WaitingRoomProps {
   session: SessionView;
+  /** The mode's name and settings summary, for the title ("Bughouse table", "3+0"). */
+  label: string;
+  describe: string;
   minPlayers: number;
   teamTint: (team: string) => Tint;
   /** One card per team with a Join button, for modes whose team seats are interchangeable. */
   groupByTeam: boolean;
   teamLabel: (team: string) => string;
+  /** The mode's rules button. */
+  rules: ReactNode;
 }
 
 /** A table filling up: sit (or join a team), toggle ready, and the host starts once everyone is set. */
-export function WaitingRoom({ session, minPlayers, teamTint, groupByTeam, teamLabel }: WaitingRoomProps) {
+export function WaitingRoom({ session, label, describe, minPlayers, teamTint, groupByTeam, teamLabel, rules }: WaitingRoomProps) {
   const trpc = useTRPC();
   const me = useUser();
   const onError = (err: unknown) => toast.error(errorMessage(err));
@@ -51,6 +60,10 @@ export function WaitingRoom({ session, minPlayers, teamTint, groupByTeam, teamLa
   const isHost = session.hostId === me.id;
   const everyoneReady = seated.every((s) => s.ready);
   const canStart = isHost && seated.length >= minPlayers && !session.startProblem && everyoneReady;
+  const host = session.seats.find((s) => s.user && s.user.id === session.hostId)?.user;
+  const teams = seatTeams(session.seats);
+  // Every team a single seat (Free for all): one row of seats, no team panels.
+  const solo = teams.every((t) => t.seats.length === 1);
 
   const shared: SeatActions = {
     session,
@@ -64,58 +77,84 @@ export function WaitingRoom({ session, minPlayers, teamTint, groupByTeam, teamLa
   };
 
   return (
-    <div className="flex flex-col items-center gap-5 py-2">
-      <div className="flex items-center gap-3">
-        <Illustration name="hourglass" className="size-12 animate-wiggle" />
-        <div className="flex flex-col">
-          <span className="font-display text-2xl font-semibold">
+    <div className="flex flex-col gap-5 pt-1 pb-2">
+      <header className="flex flex-wrap items-end gap-x-4 gap-y-3">
+        <div className="flex min-w-0 flex-1 basis-full items-center gap-2 sm:basis-auto">
+          <Tip label="Back to the lobby">
+            <Button asChild variant="quiet" size="icon-sm" aria-label="Back to the lobby" className="shrink-0">
+              <Link to="/play">
+                <ArrowLeftIcon />
+              </Link>
+            </Button>
+          </Tip>
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className="arcade-label truncate text-xs text-accent">
+              {tableHeadline(host?.id === me.id ? null : (host?.name ?? null), describe)}
+            </span>
+            <h1 className="arcade-title text-3xl leading-none sm:text-4xl">{label} table</h1>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <InviteButton room={roomRefOfId(session.roomId)} />
+          {rules}
+        </div>
+      </header>
+
+      {groupByTeam ? (
+        <div className="grid gap-4 md:grid-cols-2">
+          {teams.map(({ team, seats }, i) => (
+            <TeamCard key={team} {...shared} team={team} seats={seats} label={teamLabel(team)} tint={teamTint(team)} index={i} />
+          ))}
+        </div>
+      ) : solo ? (
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {session.seats.map((seat, i) => (
+            <SeatTile key={seat.id} {...shared} seat={seat} tint={teamTint(seat.team)} index={i} />
+          ))}
+        </div>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2">
+          {teams.map(({ team, seats }, i) => (
+            <TeamPanel key={team} label={teamLabel(team)} caption={teamCaption(seats)} tint={teamTint(team)}>
+              {seats.map((seat, j) => (
+                <SeatTile key={seat.id} {...shared} seat={seat} tint={teamTint(seat.team)} index={i * seats.length + j} />
+              ))}
+            </TeamPanel>
+          ))}
+        </div>
+      )}
+
+      <Panel className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5">
+        <TimerIcon className="size-6 shrink-0 text-accent" aria-hidden />
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="arcade-label text-base">
             {seated.length < minPlayers
               ? `Need ${minPlayers - seated.length} more`
               : (session.startProblem ?? (everyoneReady ? 'All set!' : 'Almost there'))}
           </span>
           <span className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
-            {seated.length}/{session.seats.length} seated
+            {roomState === 'elsewhere' && !mine
+              ? 'Open this table from its Activity to sit down.'
+              : nextStep({ mine, isHost, canStart, hasFreeSeat: seated.length < session.seats.length })}
             <InfoHint title="How a table works">
               Tap a free seat to sit down. Everyone seated taps Ready, then the host (the person who opened the table) presses Start. Stand
               up to leave your seat.
             </InfoHint>
           </span>
         </div>
-      </div>
-
-      {groupByTeam ? (
-        <div className="grid w-full max-w-xl grid-cols-1 gap-3 min-[420px]:grid-cols-2">
-          {seatTeams(session.seats).map(({ team, seats }, i) => (
-            <TeamCard key={team} {...shared} team={team} seats={seats} label={teamLabel(team)} tint={teamTint(team)} index={i} />
-          ))}
+        <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
+          {mine && (
+            <Button variant="secondary" onClick={() => stand.mutate({ id: session.id })}>
+              Stand up
+            </Button>
+          )}
+          {isHost && (
+            <Button disabled={!canStart || start.isPending} onClick={() => start.mutate({ id: session.id })}>
+              <PlayIcon /> Start
+            </Button>
+          )}
         </div>
-      ) : (
-        <div className={cn('grid w-full max-w-xl gap-3', session.seats.length > 2 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2')}>
-          {session.seats.map((seat, i) => (
-            <SeatTile key={seat.id} {...shared} seat={seat} tint={teamTint(seat.team)} index={i} />
-          ))}
-        </div>
-      )}
-
-      {roomState === 'elsewhere' && !mine ? (
-        <span className="text-sm font-semibold text-muted-foreground">Open this table from its Activity to sit down.</span>
-      ) : (
-        <span className="text-center text-sm font-semibold text-muted-foreground">
-          {nextStep({ mine, isHost, canStart, hasFreeSeat: seated.length < session.seats.length })}
-        </span>
-      )}
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        {mine && (
-          <Button variant="secondary" onClick={() => stand.mutate({ id: session.id })}>
-            Stand up
-          </Button>
-        )}
-        {isHost && (
-          <Button size="lg" disabled={!canStart || start.isPending} onClick={() => start.mutate({ id: session.id })}>
-            <PlayIcon /> Start
-          </Button>
-        )}
-      </div>
+      </Panel>
     </div>
   );
 }
@@ -150,7 +189,23 @@ interface SeatActions {
   toggleReady: (seat: SeatView) => void;
 }
 
-/** Your own seat gets a Ready toggle (the host is always ready); everyone else's shows a badge. */
+/** A team's half of the table: its name and colors, and its seats. */
+function TeamPanel({ label, caption, tint, children }: { label: string; caption: string; tint: Tint; children: ReactNode }) {
+  return (
+    <section
+      style={tintStyle(tint)}
+      className="flex min-w-0 flex-col gap-3 rounded-[22px] border-3 border-ink bg-[color-mix(in_oklab,var(--tint)_12%,var(--card))] p-4"
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+        <h2 className="arcade-label text-base text-(--tint)">{label}</h2>
+        <span className="text-xs font-bold text-muted-foreground">{caption}</span>
+      </div>
+      <div className="grid grid-cols-2 gap-3">{children}</div>
+    </section>
+  );
+}
+
+/** Your own seat gets a Ready toggle (the host is always ready); everyone else's shows a chip. */
 function ReadyControl({ seat, meId, isHost, toggleReady }: { seat: SeatView } & Pick<SeatActions, 'meId' | 'isHost' | 'toggleReady'>) {
   if (seat.user?.id === meId && !isHost) {
     return (
@@ -159,54 +214,44 @@ function ReadyControl({ seat, meId, isHost, toggleReady }: { seat: SeatView } & 
       </Button>
     );
   }
-  return (
-    <span
-      className={cn(
-        'inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 font-display text-xs font-semibold whitespace-nowrap',
-        seat.ready ? 'bg-primary text-primary-foreground' : 'bg-surface-2 text-muted-foreground',
-      )}
-    >
-      {seat.ready && <CheckIcon className="size-3.5" />}
-      {seat.ready ? 'Ready' : 'Not ready'}
-    </span>
-  );
+  return seat.ready ? <Chip tint="primary">Ready</Chip> : <Chip>Not ready</Chip>;
 }
 
 function SeatTile({ seat, tint, index, ...actions }: SeatActions & { seat: SeatView; tint: Tint; index: number }) {
   const { session, meId, canSit, joining, moving, sit } = actions;
+  const motionProps = { initial: { y: 16, opacity: 0 }, animate: { y: 0, opacity: 1 }, transition: { delay: index * 0.05 } };
+  if (!seat.user) {
+    return (
+      <motion.button
+        {...motionProps}
+        type="button"
+        style={tintStyle(tint)}
+        disabled={!canSit}
+        aria-label={`${joining ? 'Joining' : moving ? 'Move to' : 'Sit at'} ${seat.label}`}
+        onClick={() => sit(seat.id)}
+        className="flex min-h-40 min-w-0 flex-col items-center justify-center gap-2 rounded-[18px] border-3 border-dashed border-(--tint) bg-[color-mix(in_oklab,var(--tint)_8%,transparent)] p-3 text-(--tint) outline-none transition-colors enabled:hover:bg-[color-mix(in_oklab,var(--tint)_16%,transparent)] focus-visible:ring-4 focus-visible:ring-ring/60 disabled:opacity-50"
+      >
+        <PlusIcon className="size-8" strokeWidth={2.5} aria-hidden />
+        <span className="arcade-label text-sm">{joining ? 'Joining…' : moving ? 'Move here' : 'Sit here'}</span>
+        <span className="text-xs font-bold text-muted-foreground">{seat.label}</span>
+      </motion.button>
+    );
+  }
+  const you = seat.user.id === meId;
   return (
-    <motion.div
-      initial={{ y: 16, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ delay: index * 0.05 }}
-      style={tintStyle(tint)}
-      className={cn(
-        'flex min-w-0 flex-col items-center gap-2 rounded-3xl p-3 text-center',
-        seat.user
-          ? 'bg-[linear-gradient(160deg,color-mix(in_oklab,var(--tint)_45%,var(--card))_0%,var(--card)_100%)] shadow-soft'
-          : 'border-2 border-dashed border-(--tint)/60 bg-card/40',
-        seat.user?.id === meId && 'ring-4 ring-(--tint)',
-      )}
-    >
-      <span title={seat.label} className="w-full truncate font-display text-sm leading-tight font-semibold text-(--tint)">
-        {seat.label}
-      </span>
-      {seat.user ? (
-        <>
-          <UserAvatar user={seat.user} size="xl" connection={seat.connected ? 'online' : 'away'} />
-          <span className="flex max-w-full items-center gap-1 font-display text-lg font-semibold">
-            <span className="truncate">{seat.user.name}</span>
-            {session.hostId === seat.user.id && <CrownIcon className="size-4 shrink-0 text-candy-yellow" aria-label="Host" />}
-          </span>
-          <ReadyControl seat={seat} {...actions} />
-        </>
-      ) : (
-        <div className="grid flex-1 place-items-center py-4">
-          <Button size="sm" variant="secondary" disabled={!canSit} onClick={() => sit(seat.id)}>
-            <UserPlusIcon /> {joining ? 'Joining…' : moving ? 'Move here' : 'Sit'}
-          </Button>
-        </div>
-      )}
+    <motion.div {...motionProps} style={tintStyle(tint)} className="min-w-0">
+      <Panel
+        glow={you ? tint : undefined}
+        className="flex min-h-40 flex-col items-center justify-center gap-2 bg-[#24154d] p-3 text-center"
+        title={seat.label}
+      >
+        <UserAvatar user={seat.user} size="lg" connection={seat.connected ? 'online' : 'away'} />
+        <span className="flex max-w-full items-center gap-1">
+          <span className="arcade-label truncate text-[15px]">{you ? 'You' : seat.user.name}</span>
+          {session.hostId === seat.user.id && <CrownIcon className="size-4 shrink-0 text-star" aria-label="Host" />}
+        </span>
+        <ReadyControl seat={seat} {...actions} />
+      </Panel>
     </motion.div>
   );
 }
@@ -224,29 +269,29 @@ function TeamCard({
   const free = seats.find((s) => !s.user);
   const onTeam = members.some((s) => s.user?.id === meId);
   return (
-    <motion.div
+    <motion.section
       initial={{ y: 16, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ delay: index * 0.06 }}
       style={tintStyle(tint)}
       data-team={team}
       className={cn(
-        'flex min-w-0 flex-col gap-3 rounded-3xl bg-[linear-gradient(160deg,color-mix(in_oklab,var(--tint)_40%,var(--card))_0%,var(--card)_100%)] p-3 shadow-soft',
-        onTeam && 'ring-4 ring-(--tint)',
+        'flex min-w-0 flex-col gap-3 rounded-[22px] border-3 border-ink bg-[color-mix(in_oklab,var(--tint)_12%,var(--card))] p-4',
+        onTeam && 'shadow-[0_0_0_3px_var(--tint)]',
       )}
     >
       <div className="flex items-center gap-2">
-        <span className="min-w-0 flex-1 truncate font-display text-xl font-semibold">{label}</span>
-        <span className="rounded-full bg-black/25 px-2.5 py-0.5 font-display text-xs font-semibold">
+        <h2 className="arcade-label min-w-0 flex-1 truncate text-base text-(--tint)">{label}</h2>
+        <Chip>
           {members.length}/{seats.length}
-        </span>
+        </Chip>
       </div>
       <ul className="flex flex-col gap-2">
         {members.map((seat) => (
-          <li key={seat.id} className="flex min-w-0 items-center gap-2">
+          <li key={seat.id} className="flex min-w-0 items-center gap-2 rounded-[14px] border-3 border-ink bg-card p-1.5 pr-2">
             <UserAvatar user={seat.user!} size="sm" connection={seat.connected ? 'online' : 'away'} />
-            <span className="min-w-0 flex-1 truncate font-semibold">{seat.user!.name}</span>
-            {session.hostId === seat.user!.id && <CrownIcon className="size-4 shrink-0 text-candy-yellow" aria-label="Host" />}
+            <span className="arcade-label min-w-0 flex-1 truncate text-sm">{seat.user!.id === meId ? 'You' : seat.user!.name}</span>
+            {session.hostId === seat.user!.id && <CrownIcon className="size-4 shrink-0 text-star" aria-label="Host" />}
             <ReadyControl seat={seat} {...actions} />
           </li>
         ))}
@@ -254,9 +299,9 @@ function TeamCard({
       </ul>
       {!onTeam && (
         <Button size="sm" disabled={!free || !canSit} onClick={() => free && sit(free.id)}>
-          <UserPlusIcon /> {joining ? 'Joining…' : free ? `Join ${label}` : 'Full'}
+          <PlusIcon /> {joining ? 'Joining…' : free ? `Join ${label}` : 'Full'}
         </Button>
       )}
-    </motion.div>
+    </motion.section>
   );
 }

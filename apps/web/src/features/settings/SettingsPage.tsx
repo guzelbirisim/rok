@@ -1,109 +1,108 @@
 import { LogIn, LogOut, RotateCcw } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 import { toast } from 'sonner';
-import type { IllustrationName } from '@/assets/illustrations';
-import { Board8 } from '@/boards/Board8';
 import { PIECE_SETS_ART } from '@/boards/pieces';
 import { BOARD_THEME_IDS, BOARD_THEMES, type BoardThemeId } from '@/boards/themes';
+import { ChesscomAccount } from '@/features/profile/ChesscomLink';
 import { isDiscord } from '@/lib/discord';
 import { playSound } from '@/lib/sound';
+import { cn } from '@/lib/utils';
 import { useSession } from '@/stores/session';
 import { PIECE_SETS, type PieceSet, useSettings } from '@/stores/settings';
 import { Button } from '@/ui/button';
-import { Card } from '@/ui/card';
-import { Illustration } from '@/ui/kit/Illustration';
 import { InfoHint } from '@/ui/kit/InfoHint';
+import { Panel } from '@/ui/kit/Panel';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { Switch } from '@/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
 
-// A quiet middlegame so the theme preview shows a last move and some pieces.
-const PREVIEW_FEN = 'r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4';
-const PREVIEW_LAST_MOVE = { from: 'g8', to: 'f6' };
-
+/** Settings: board and pieces on the left, switches and accounts on the right. */
 export function SettingsPage() {
+  const signedIn = useSession((s) => s.status === 'signedIn');
   return (
-    <div className="flex flex-col gap-5 pt-2">
-      <ProfileHeader />
-      <div className="grid gap-5 md:grid-cols-[1fr_minmax(0,18rem)]">
-        <div className="flex flex-col gap-5">
-          <Card className="gap-1 p-2">
+    <div className="flex flex-col gap-4 pt-1">
+      <header className="flex flex-col">
+        <span className="arcade-label text-sm text-accent">Make it yours</span>
+        <h1 className="arcade-title text-3xl sm:text-4xl">Settings</h1>
+      </header>
+      <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+        <div className="flex min-w-0 flex-col gap-5">
+          <BoardLook />
+        </div>
+        <div className="flex min-w-0 flex-col gap-5">
+          <Panel className="flex flex-col px-4 py-1">
             <SoundSetting />
+            <PremoveSetting />
             <AnimationSetting />
             <TipsSetting />
-          </Card>
-          <Card className="gap-1 p-2">
-            <h2 className="px-3 pt-2 font-display text-lg font-semibold">Gameplay</h2>
-            <PremoveSetting />
-          </Card>
-          <BoardThemeSetting />
+            <BotSetting title="DM me new quests" hint="The Rok bot sends you a Discord DM when a quest drops" />
+            <BotSetting
+              title="Post results in the channel"
+              hint="Rok posts the daily recap by itself. Until then, tap Post recap on your quest result."
+            />
+          </Panel>
+          {signedIn && <ChesscomAccount />}
+          <AccountRow />
         </div>
-        <Card className="items-center self-start p-4">
-          <Board8 fen={PREVIEW_FEN} lastMove={PREVIEW_LAST_MOVE} sounds={false} reserve={0} className="w-full max-w-72" />
-        </Card>
       </div>
     </div>
-  );
-}
-
-function ProfileHeader() {
-  const { status, user, signIn, signOut } = useSession();
-  if (status !== 'signedIn' || !user)
-    return (
-      <Card className="flex-row items-center gap-4">
-        <Illustration name="key" className="size-14" />
-        <div className="flex flex-1 flex-col">
-          <h1 className="font-display text-2xl font-semibold">You're not signed in</h1>
-          <p className="text-muted-foreground">Settings are saved on this device.</p>
-        </div>
-        <Button variant="discord" onClick={() => signIn()}>
-          <LogIn /> Sign in
-        </Button>
-      </Card>
-    );
-  return (
-    <Card className="flex-row flex-wrap items-center gap-4">
-      <UserAvatar user={user} size="xl" />
-      <div className="flex min-w-0 flex-1 basis-40 flex-col">
-        <h1 className="truncate font-display text-3xl font-semibold">{user.name}</h1>
-        <p className="text-muted-foreground">{isDiscord ? 'Signed in through Discord' : 'Signed in with Discord'}</p>
-      </div>
-      {!isDiscord && (
-        <Button variant="secondary" onClick={signOut}>
-          <LogOut /> Sign out
-        </Button>
-      )}
-    </Card>
   );
 }
 
 function SwitchRow({
-  illustration,
   title,
   hint,
   info,
   checked,
+  disabled,
   onCheckedChange,
+  children,
 }: {
-  illustration: IllustrationName;
   title: string;
-  hint: string;
-  /** A "?" next to the switch for beginners (kept outside the label so tapping it doesn't flip the switch). */
+  hint: ReactNode;
+  /** A "?" next to the title for beginners (kept outside the label so tapping it doesn't flip the switch). */
   info?: ReactNode;
   checked: boolean;
+  disabled?: boolean;
   onCheckedChange: (on: boolean) => void;
+  /** Extra content under the row, like "Reset tips". */
+  children?: ReactNode;
 }) {
   const id = useId();
   return (
-    <div className="flex items-center gap-4 rounded-2xl p-3 transition-colors hover:bg-white/4">
-      <Illustration name={illustration} className="size-11" />
-      <label htmlFor={id} className="flex min-w-0 flex-1 cursor-pointer flex-col">
-        <span className="arcade-label text-sm">{title}</span>
-        <span className="text-sm text-muted-foreground">{hint}</span>
-      </label>
-      {info}
-      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
+    <div className="flex flex-col gap-2 border-ink border-b-2 py-3 last:border-b-0">
+      <div className="flex items-center gap-4">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <span className="flex items-center gap-1.5">
+            <label htmlFor={id} className={cn('cursor-pointer font-extrabold', disabled && 'cursor-default')}>
+              {title}
+            </label>
+            {info}
+          </span>
+          <label htmlFor={id} className={cn('cursor-pointer text-xs font-semibold text-muted-foreground', disabled && 'cursor-default')}>
+            {hint}
+          </label>
+        </div>
+        <Switch id={id} checked={checked} disabled={disabled} onCheckedChange={onCheckedChange} />
+      </div>
+      {children}
     </div>
+  );
+}
+
+function SoundSetting() {
+  const sound = useSettings((s) => s.sound);
+  const set = useSettings((s) => s.set);
+  return (
+    <SwitchRow
+      title="Sounds"
+      hint="Moves, captures, and the victory jingle"
+      checked={sound}
+      onCheckedChange={(on) => {
+        set({ sound: on });
+        if (on) playSound('click');
+      }}
+    />
   );
 }
 
@@ -112,9 +111,8 @@ function PremoveSetting() {
   const set = useSettings((s) => s.set);
   return (
     <SwitchRow
-      illustration="hourglass"
       title="Premoves"
-      hint="Plan your next move while the other side is thinking"
+      hint="Queue a move while the other side thinks"
       info={
         <InfoHint title="Premoves">
           While it's your opponent's turn, pick a piece and a square anyway. The move is played the instant your turn comes, if it's still
@@ -127,31 +125,13 @@ function PremoveSetting() {
   );
 }
 
-function SoundSetting() {
-  const sound = useSettings((s) => s.sound);
-  const set = useSettings((s) => s.set);
-  return (
-    <SwitchRow
-      illustration="speaker"
-      title="Sounds"
-      hint="Moves, captures and wins"
-      checked={sound}
-      onCheckedChange={(on) => {
-        set({ sound: on });
-        if (on) playSound('click');
-      }}
-    />
-  );
-}
-
 function AnimationSetting() {
   const pieceAnimation = useSettings((s) => s.pieceAnimation);
   const set = useSettings((s) => s.set);
   return (
     <SwitchRow
-      illustration="dash"
       title="Piece animations"
-      hint="Slide pieces across the board"
+      hint="Pieces slide instead of jumping"
       checked={pieceAnimation}
       onCheckedChange={(on) => set({ pieceAnimation: on })}
     />
@@ -163,42 +143,59 @@ function TipsSetting() {
   const set = useSettings((s) => s.set);
   const resetTips = useSettings((s) => s.resetTips);
   return (
-    <>
-      <SwitchRow
-        illustration="raisedHand"
-        title="Show tips for beginners"
-        hint="How to play sheets and tips the first time you see something new. The ? buttons always stay."
-        checked={beginnerTips}
-        onCheckedChange={(on) => set({ beginnerTips: on })}
-      />
-      <div className="flex justify-end px-3 pb-2">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            resetTips();
-            toast('Tips reset. You will see them again.');
-          }}
-        >
-          <RotateCcw /> Reset tips
-        </Button>
-      </div>
-    </>
+    <SwitchRow
+      title="Tips for beginners"
+      hint="Show guides the first time you try a mode. The ? buttons always stay."
+      checked={beginnerTips}
+      onCheckedChange={(on) => set({ beginnerTips: on })}
+    >
+      <Button
+        variant="quiet"
+        size="sm"
+        className="self-start"
+        onClick={() => {
+          resetTips();
+          toast('Tips reset. You will see them again.');
+        }}
+      >
+        <RotateCcw /> Reset tips
+      </Button>
+    </SwitchRow>
   );
 }
 
-// Picked tiles keep their panel color and get a lime ring, like the canvas settings screen.
+/** Things the Rok bot does in Discord. An Activity can't message anyone by itself, so these stay off until a server admin sets the bot up. */
+function BotSetting({ title, hint }: { title: string; hint: string }) {
+  return (
+    <SwitchRow
+      title={title}
+      hint={hint}
+      info={
+        <InfoHint title={title}>
+          This needs the Rok bot in your Discord server. It stays off until a server admin adds the bot and turns it on.
+        </InfoHint>
+      }
+      checked={false}
+      disabled
+      onCheckedChange={() => undefined}
+    />
+  );
+}
+
+/** Picked tiles keep their panel color and get a lime ring, like the canvas settings screen. */
 const LOOK_ITEM =
   'h-auto flex-col gap-2 p-2 data-[state=on]:border-primary data-[state=on]:bg-secondary data-[state=on]:text-secondary-foreground data-[state=on]:[--press-edge:var(--secondary-edge)]';
 
-function BoardThemeSetting() {
+const PIECE_SET_LABELS: Record<PieceSet, string> = { chessnut: 'Chessnut', classic: 'Classic' };
+
+function BoardLook() {
   const boardTheme = useSettings((s) => s.boardTheme);
   const pieceSet = useSettings((s) => s.pieceSet);
   const set = useSettings((s) => s.set);
   return (
     <>
-      <Card>
-        <h2 className="arcade-label text-accent text-sm">Board</h2>
+      <Panel className="flex flex-col gap-3 p-4">
+        <h2 className="arcade-label text-sm text-accent">Board</h2>
         <ToggleGroup
           type="single"
           value={boardTheme}
@@ -216,9 +213,9 @@ function BoardThemeSetting() {
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
-      </Card>
-      <Card>
-        <h2 className="arcade-label text-accent text-sm">Pieces</h2>
+      </Panel>
+      <Panel className="flex flex-col gap-3 p-4">
+        <h2 className="arcade-label text-sm text-accent">Pieces</h2>
         <ToggleGroup
           type="single"
           value={pieceSet}
@@ -238,12 +235,10 @@ function BoardThemeSetting() {
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
-      </Card>
+      </Panel>
     </>
   );
 }
-
-const PIECE_SET_LABELS: Record<PieceSet, string> = { chessnut: 'Chessnut', classic: 'Classic' };
 
 function ThemeSwatch({ id }: { id: BoardThemeId }) {
   const { light, dark } = BOARD_THEMES[id];
@@ -254,5 +249,38 @@ function ThemeSwatch({ id }: { id: BoardThemeId }) {
       // A 4x4 checkerboard: each 50% tile holds 2x2 squares.
       style={{ background: `repeating-conic-gradient(${dark} 0 25%, ${light} 0 50%) 0 0 / 50% 50%` }}
     />
+  );
+}
+
+/** Who you're signed in as, and the way out (or in). Inside Discord you're always signed in through it. */
+function AccountRow() {
+  const { status, user, signIn, signOut } = useSession();
+  if (status !== 'signedIn' || !user)
+    return (
+      <Panel className="flex items-center gap-3 p-4">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <span className="arcade-label text-sm">Not signed in</span>
+          <span className="text-xs font-semibold text-muted-foreground">Settings are saved on this device.</span>
+        </div>
+        <Button variant="discord" size="sm" onClick={() => signIn()}>
+          <LogIn /> Sign in
+        </Button>
+      </Panel>
+    );
+  return (
+    <Panel className="flex items-center gap-3 p-4">
+      <UserAvatar user={user} size="sm" />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate font-extrabold">{user.name}</span>
+        <span className="text-xs font-semibold text-muted-foreground">
+          {isDiscord ? 'Signed in through Discord' : 'Signed in with Discord'}
+        </span>
+      </div>
+      {!isDiscord && (
+        <Button variant="secondary" size="sm" onClick={signOut}>
+          <LogOut /> Sign out
+        </Button>
+      )}
+    </Panel>
   );
 }

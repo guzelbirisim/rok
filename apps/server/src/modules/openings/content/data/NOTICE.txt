@@ -1,0 +1,7 @@
+lines.json: lichess-org/chess-openings, https://github.com/lichess-org/chess-openings
+  "As a collection of facts, this data set is in the public domain", released under CC0 1.0
+  (https://creativecommons.org/publicdomain/zero/1.0/).
+courses.json: move counts from the Lichess open database, https://database.lichess.org/standard/lichess_db_standard_rated_2026-11.pgn.zst,
+  150000 games with both players rated 1800+. "Database exports are released under the
+  Creative Commons CC0 license" (https://database.lichess.org/).
+Built by apps/server/scripts/learn/build-openings.ts. The course lines and explanations in ../courses.ts are our own.

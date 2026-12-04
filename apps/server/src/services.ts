@@ -5,10 +5,17 @@ import type { Env } from './env';
 import { modes } from './modes';
 import { LoginHandoffs } from './modules/auth/handoff';
 import { ChesscomService } from './modules/chesscom/service';
+import { CoachService } from './modules/coach/service';
 import { DailyService } from './modules/daily/service';
+import { EndgamesService } from './modules/endgames/service';
+import { ExercisesService } from './modules/exercises/service';
 import { GamesService } from './modules/games/service';
+import { LearnService } from './modules/learn/service';
 import { LobbyService } from './modules/lobby/service';
+import { OpeningsService } from './modules/openings/service';
 import { ProfileService } from './modules/profile/service';
+import { PuzzlesService } from './modules/puzzles/service';
+import { SchoolService } from './modules/school/service';
 import { ShareService } from './modules/share/service';
 import { TournamentService } from './modules/tournaments/service';
 import { UsersService } from './modules/users/service';
@@ -41,6 +48,13 @@ export interface Services {
   lobby: LobbyService;
   tournaments: TournamentService;
   handoffs: LoginHandoffs;
+  learn: LearnService;
+  school: SchoolService;
+  puzzles: PuzzlesService;
+  coach: CoachService;
+  openings: OpeningsService;
+  endgames: EndgamesService;
+  exercises: ExercisesService;
   /** The one shutdown path: stops tournament and session timers (checkpointing live clocks), then the engine. */
   close(): Promise<void>;
 }
@@ -66,6 +80,25 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
   const sessions = new SessionService({ db, events, rooms, games, modes, time: systemTime, random: Math.random, engine });
   const lobby = new LobbyService({ rooms, events, sessions, time: systemTime });
   const tournaments = new TournamentService({ db, events, rooms, sessions, time: systemTime, random: Math.random });
+  const learn = new LearnService({ db, analyzedGames: (userId) => coach.analyzedGames(userId) });
+  const openings = new OpeningsService({
+    db,
+    engine,
+    games,
+    learn,
+    events,
+    pickPuzzles: (themes, band, n) => puzzles.pick(themes, band, n),
+  });
+  const puzzles = new PuzzlesService({ db, learn, own: () => coach });
+  const coach = new CoachService({
+    db,
+    engine,
+    games,
+    events,
+    learn,
+    puzzles,
+    openingOf: (moves, color) => openings.openingOf(moves, color),
+  });
   return {
     env,
     db,
@@ -79,11 +112,18 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     share: new ShareService({ publicUrl: env.PUBLIC_URL, games, rooms, discord }),
     profile: new ProfileService({ db, users, chesscom }),
     engine,
-    daily: new DailyService({ db, games, users, rooms, engine }),
+    daily: new DailyService({ db, games, users, rooms, engine, discord, secret: env.SESSION_SECRET, publicUrl: env.PUBLIC_URL }),
     sessions,
     lobby,
     tournaments,
     handoffs: new LoginHandoffs(),
+    learn,
+    school: new SchoolService({ puzzles }),
+    puzzles,
+    coach,
+    openings,
+    endgames: new EndgamesService({ db, engine, tablebaseUrl: env.TABLEBASE_URL, publicUrl: env.PUBLIC_URL }),
+    exercises: new ExercisesService(),
     async close() {
       // Tournaments first, so nothing starts new games while sessions settle and checkpoint.
       tournaments.stop();

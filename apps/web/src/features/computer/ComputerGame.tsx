@@ -1,12 +1,37 @@
-import { aiLevel, levelSearch, type MoveInput, moveToUci, pickMove, replayMoves, START_FEN, sideOf, uciToMove } from '@rok/rules';
+import {
+  aiLevel,
+  detectMotifs,
+  levelSearch,
+  type MoveInput,
+  moveToUci,
+  pickMove,
+  replayMoves,
+  START_FEN,
+  scoreValue,
+  sideOf,
+  uciToMove,
+} from '@rok/rules';
 import type { PublicUser } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Chess } from 'chess.js';
-import { BookOpen, FlagIcon, Lightbulb, LogIn, PlayCircle, RotateCcw, Settings2, Sparkles, Undo2 } from 'lucide-react';
+import {
+  BookOpen,
+  Equal,
+  FlagIcon,
+  Lightbulb,
+  LogIn,
+  MoreHorizontal,
+  PlayCircle,
+  RotateCcw,
+  Settings2,
+  Sparkles,
+  Undo2,
+} from 'lucide-react';
 import { motion } from 'motion/react';
-import { type Dispatch, type SetStateAction, useEffect, useMemo, useRef, useState } from 'react';
-import { illustrations } from '@/assets/illustrations';
+import { type Dispatch, type ReactNode, type SetStateAction, useEffect, useMemo, useRef, useState } from 'react';
+import { toast } from 'sonner';
+import { useGameScreen } from '@/app/shell/chrome';
 import { type Arrow, Board8 } from '@/boards/Board8';
 import { GameFrame } from '@/boards/GameFrame';
 import { MoveList } from '@/boards/MoveList';
@@ -14,32 +39,56 @@ import { usePremove } from '@/boards/usePremove';
 import { isDiscord } from '@/lib/discord';
 import { EngineCredit } from '@/lib/engine/EngineCredit';
 import { isAbortError } from '@/lib/engine/engine';
-import { LevelMeter, RobotAvatar } from '@/lib/engine/RobotAvatar';
+import { RobotAvatar } from '@/lib/engine/RobotAvatar';
 import { useEngine } from '@/lib/engine/useEngine';
 import { type Opening, useOpening } from '@/lib/openings/openings';
 import { playSound } from '@/lib/sound';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { useMediaQuery } from '@/lib/useMediaQuery';
+import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
 import { useSession } from '@/stores/session';
 import { Button } from '@/ui/button';
-import { Card } from '@/ui/card';
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from '@/ui/drawer';
+import { InfoHint, Term } from '@/ui/kit';
 import { Celebration } from '@/ui/kit/Celebration';
+import { Clock } from '@/ui/kit/Clock';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { Illustration } from '@/ui/kit/Illustration';
+import { Meter } from '@/ui/kit/Meter';
+import { Panel } from '@/ui/kit/Panel';
 import { PlayerCard } from '@/ui/kit/PlayerChip';
 import { Tip } from '@/ui/tooltip';
-import { type ComputerGame, gamePgn, markSaved, outcomeOf, resigned, takebackMoves, withMove } from './game';
+import { motifText } from '../review/explainText';
+import { botAcceptsDraw, botLine, whosBetter } from './bot';
+import {
+  agreedDraw,
+  type ClockTimes,
+  type ComputerGame,
+  clockTimes,
+  flagged,
+  gamePgn,
+  markSaved,
+  outcomeOf,
+  resigned,
+  sideToMove,
+  takebackMoves,
+  withMove,
+} from './game';
 
-const HINT_COLOR = 'rgb(255 210 63 / 0.9)';
+const HINT_COLOR = 'rgb(60 224 255 / 0.9)';
 const HINT_SEARCH = { depth: 14, movetime: 1000 };
-/** Wide enough for the status and moves beside the board. */
+/** A quick full-strength look at your position for the "Who's better" bar. */
+const EVAL_SEARCH = { depth: 10, movetime: 400 };
+/** Wide enough for the hint, buttons and moves beside the board. */
 const WIDE = '(min-width: 1024px)';
+/** Wide enough for the bot's panels on the left too, without shrinking the board. */
+const BOTH_SIDES = '(min-width: 1200px)';
 
 interface Props {
   game: ComputerGame;
   setGame: Dispatch<SetStateAction<ComputerGame | null>>;
-  /** Back to the level picker. */
+  /** Back to the bot picker. */
   onSetup: () => void;
   /** Same settings, fresh game. */
   onRematch: () => void;
@@ -50,7 +99,16 @@ const DRAW_REASONS: Record<string, string> = {
   insufficient: 'Not enough pieces to mate',
   threefold: 'Same position three times',
   'fifty-move': '50 moves without a capture',
+  agreement: 'You agreed to a draw',
 };
+
+interface Hint {
+  fen: string;
+  uci: string;
+  san: string;
+  /** Why the move is good, when a pattern is recognised. */
+  reason: string | null;
+}
 
 function useComputerGame({ game, setGame }: Pick<Props, 'game' | 'setGame'>) {
   const { engine, status, error, retry } = useEngine();
@@ -61,11 +119,15 @@ function useComputerGame({ game, setGame }: Pick<Props, 'game' | 'setGame'>) {
   const engineToMove = !game.end && !myTurn && status === 'ready';
   const [searchError, setSearchError] = useState<string | null>(null);
   // A hint belongs to the exact position it was computed for (FEN), not just the move number.
-  const [hint, setHint] = useState<{ fen: string; uci: string; san: string } | null>(null);
+  const [hint, setHint] = useState<Hint | null>(null);
   const [hintBusy, setHintBusy] = useState(false);
   const hintAbort = useRef<AbortController | null>(null);
-  // When it became the player's turn, for move times.
+  // Your view of the position, for "Who's better". Kept until the next one is ready, so the bar doesn't jump to even.
+  const [evaluation, setEvaluation] = useState<{ fen: string; cp: number } | null>(null);
+  // When the current turn began, for move times and the clocks.
   const turnStarted = useRef(performance.now());
+  // Derived from the move times, so only new moves (or a takeback) change it.
+  const clocks = useMemo(() => clockTimes({ clock: game.clock, moveTimes: game.moveTimes }), [game.clock, game.moveTimes]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the clock restarts whenever the position changes
   useEffect(() => {
@@ -87,7 +149,7 @@ function useComputerGame({ game, setGame }: Pick<Props, 'game' | 'setGame'>) {
         // Instant replies feel robotic; wait a varied, human-ish moment.
         const pause = 350 + Math.random() * 650 - (performance.now() - started);
         timer = window.setTimeout(
-          () => setGame((g) => (g && g.moves === searched ? withMove(g, uci, Math.round(performance.now() - started)) : g)),
+          () => setGame((g) => (g && g.moves === searched && !g.end ? withMove(g, uci, Math.round(performance.now() - started)) : g)),
           Math.max(0, pause),
         );
       })
@@ -99,6 +161,34 @@ function useComputerGame({ game, setGame }: Pick<Props, 'game' | 'setGame'>) {
       clearTimeout(timer);
     };
   }, [engineToMove, game.moves, engine, level, setGame]);
+
+  // Evaluate your position while you think. A hint request or your move cancels it.
+  useEffect(() => {
+    if (!myTurn || status !== 'ready' || hintBusy) return;
+    const ctrl = new AbortController();
+    engine
+      .search({ fen: START_FEN, moves: game.moves, ...EVAL_SEARCH, signal: ctrl.signal })
+      .then((res) => {
+        const line = res.lines[0];
+        if (line) setEvaluation({ fen, cp: scoreValue(line.score) });
+      })
+      .catch((err: unknown) => {
+        if (!isAbortError(err)) setSearchError(errorMessage(err));
+      });
+    return () => ctrl.abort();
+  }, [myTurn, status, hintBusy, engine, game.moves, fen]);
+
+  // Flag: whoever is to move loses when their clock runs out.
+  useEffect(() => {
+    if (!clocks || game.end) return;
+    const side = sideToMove(game.moves);
+    const left = clocks[side] - (performance.now() - turnStarted.current);
+    const timer = window.setTimeout(
+      () => setGame((g) => (g && g.moves === game.moves && !g.end ? flagged(g, side) : g)),
+      Math.max(0, left),
+    );
+    return () => clearTimeout(timer);
+  }, [clocks, game.end, game.moves, setGame]);
 
   useEffect(() => () => hintAbort.current?.abort(), []);
 
@@ -112,7 +202,7 @@ function useComputerGame({ game, setGame }: Pick<Props, 'game' | 'setGame'>) {
     if (!myTurn) return false;
     stopHint();
     const ms = Math.round(performance.now() - turnStarted.current);
-    setGame((g) => g && withMove(g, moveToUci(move), ms));
+    setGame((g) => (g && !g.end ? withMove(g, moveToUci(move), ms) : g));
     return true;
   }
 
@@ -125,7 +215,8 @@ function useComputerGame({ game, setGame }: Pick<Props, 'game' | 'setGame'>) {
       const res = await engine.search({ fen: START_FEN, moves: game.moves, ...HINT_SEARCH, signal: ctrl.signal });
       if (!res.bestmove) return;
       const san = new Chess(fen).move(uciToMove(res.bestmove)).san;
-      setHint({ fen, uci: res.bestmove, san });
+      const motif = detectMotifs(fen, res.bestmove)[0];
+      setHint({ fen, uci: res.bestmove, san, reason: motif ? motifText(motif) : null });
       setGame((g) => g && { ...g, hintsUsed: g.hintsUsed + 1 });
     } catch (err) {
       if (!isAbortError(err)) setSearchError(errorMessage(err));
@@ -151,6 +242,17 @@ function useComputerGame({ game, setGame }: Pick<Props, 'game' | 'setGame'>) {
     setGame((g) => g && resigned(g));
   }
 
+  const evalCp = evaluation?.cp ?? null;
+  function offerDraw() {
+    if (!myTurn) return;
+    if (botAcceptsDraw(evaluation?.fen === fen ? evalCp : null, game.moves.length)) {
+      stopHint();
+      setGame((g) => (g && !g.end ? agreedDraw(g) : g));
+    } else {
+      toast(`${level.name} wants to play on.`);
+    }
+  }
+
   function retryEngine() {
     setSearchError(null);
     retry();
@@ -162,6 +264,8 @@ function useComputerGame({ game, setGame }: Pick<Props, 'game' | 'setGame'>) {
     steps,
     fen,
     myTurn,
+    clocks,
+    evalCp,
     thinking: engineToMove,
     engineStatus: status,
     engineProblem: status === 'error' ? error : searchError,
@@ -171,6 +275,7 @@ function useComputerGame({ game, setGame }: Pick<Props, 'game' | 'setGame'>) {
     showHint,
     takeback,
     resign,
+    offerDraw,
     onMove,
     canTakeback: game.takebacks && !game.end && takebackMoves(game) !== null,
   };
@@ -227,7 +332,10 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
   const user = useSession((s) => s.user);
   const signIn = useSession((s) => s.signIn);
   const compact = useIsCompact();
+  // Full width for the panels on both sides of the board; phones drop the tab bar like other games.
+  useGameScreen();
   const wide = useMediaQuery(WIDE);
+  const both = useMediaQuery(BOTH_SIDES);
   const g = useComputerGame({ game, setGame });
   const premove = usePremove({ fen: g.fen, myColor: game.color, onMove: g.onMove, enabled: !game.end });
   const save = useSaveFinished(game, setGame, user);
@@ -235,6 +343,8 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
   const opening = useOpening(fens);
   const last = g.steps[g.steps.length - 1];
   const outcome = outcomeOf(game);
+  const botColor = game.color === 'white' ? 'black' : 'white';
+  const toMove = sideToMove(game.moves);
 
   // Celebrate only a win that happens now, not one restored from an earlier visit.
   const [celebrate, setCelebrate] = useState(false);
@@ -246,6 +356,12 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
     }
     wasOver.current = game.end !== null;
   }, [game.end, outcome]);
+
+  const speech = useMemo(() => {
+    const prev = fens[fens.length - 2];
+    const captured = last?.captured && prev ? (new Chess(prev).get(last.to as never)?.type ?? 'p') : null;
+    return botLine({ steps: g.steps, color: game.color, outcome, captured });
+  }, [fens, last, g.steps, game.color, outcome]);
 
   const arrows: Arrow[] = g.activeHint
     ? [{ startSquare: g.activeHint.uci.slice(0, 2), endSquare: g.activeHint.uci.slice(2, 4), color: HINT_COLOR }]
@@ -270,128 +386,172 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
         <div className="h-full shrink-0">{board}</div>
         <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
           <RobotAvatar level={game.level} size="sm" thinking={g.thinking} />
-          <span className="font-display text-lg leading-tight font-semibold">
+          <span className="font-display text-lg leading-tight">
             {outcome === 'win'
               ? 'You won!'
               : outcome === 'loss'
-                ? 'Computer won'
+                ? 'Bot won'
                 : outcome === 'draw'
                   ? 'Draw'
                   : g.myTurn
                     ? 'Your move'
                     : 'Thinking...'}
           </span>
+          {g.clocks && <Clock ms={g.clocks[game.color]} running={!game.end && toMove === game.color} size="sm" />}
           <span className="truncate text-sm text-muted-foreground">{g.level.name}</span>
         </div>
       </div>
     );
   }
 
+  const clockFor = (side: keyof ClockTimes) =>
+    g.clocks ? <Clock ms={g.clocks[side]} running={!game.end && toMove === side} size="sm" /> : undefined;
   const me = user ?? { name: 'You', avatarUrl: '' };
-  const controls = !game.end && (
-    <>
-      {game.hints && (
-        <Tip label="Show the best move">
-          <Button
-            size="sm"
-            variant="warning"
-            onClick={() => void g.showHint()}
-            disabled={!g.myTurn || g.hintBusy || g.engineStatus !== 'ready'}
-          >
-            <Lightbulb /> {g.hintBusy ? 'Hmm...' : 'Hint'}
-          </Button>
-        </Tip>
-      )}
-      {game.takebacks && (
-        <Tip label="Undo your last move">
-          <Button size="sm" variant="secondary" onClick={g.takeback} disabled={!g.canTakeback}>
-            <Undo2 /> Undo
-          </Button>
-        </Tip>
-      )}
-      <ConfirmButton
-        size="sm"
-        variant="secondary"
-        title="Resign?"
-        description="The computer wins this one."
-        illustration="raisedHand"
-        confirmLabel="Resign"
-        onConfirm={g.resign}
-      >
-        <FlagIcon /> Resign
-      </ConfirmButton>
-    </>
+  const myCard = (
+    <PlayerCard
+      user={me}
+      color={game.color}
+      active={g.myTurn}
+      subtitle={g.myTurn ? 'Your move' : undefined}
+      clock={clockFor(game.color)}
+      className="py-1.5"
+    />
   );
-  const info = (
+  const controls = !game.end && (
+    <ControlButtons
+      game={game}
+      hintBusy={g.hintBusy}
+      canHint={g.myTurn && !g.hintBusy && g.engineStatus === 'ready'}
+      canTakeback={g.canTakeback}
+      canDraw={g.myTurn}
+      onHint={() => void g.showHint()}
+      onTakeback={g.takeback}
+      onDraw={g.offerDraw}
+      onResign={g.resign}
+      wide={wide}
+    />
+  );
+  const result = game.end && (
+    <ResultCard
+      game={game}
+      saving={save.saving}
+      saveError={save.error}
+      onRetrySave={save.retry}
+      signedOut={!user}
+      onSignIn={() => signIn()}
+      onRematch={onRematch}
+      onSetup={onSetup}
+    />
+  );
+  const problem = (g.engineProblem || g.engineStatus === 'loading') && (
+    <EngineStatus loading={g.engineStatus === 'loading'} problem={g.engineProblem} onRetry={g.retryEngine} />
+  );
+  const hintPanel = game.hints && !game.end && (
+    <HintPanel hint={g.activeHint} busy={g.hintBusy} used={game.hintsUsed} takebacks={game.takebacksUsed} />
+  );
+  const moves = (
+    <Panel className={cn('flex flex-col gap-1 p-1.5', wide && 'min-h-0 flex-1')}>
+      <OpeningLine opening={opening} />
+      <MoveList sans={g.steps.map((s) => s.san)} current={g.steps.length - 1} className={wide ? 'min-h-0' : 'max-h-56'} />
+    </Panel>
+  );
+  const changeLevel = !game.end && (
+    <Button variant="quiet" size="sm" className="shrink-0 self-start" onClick={onSetup}>
+      <Settings2 /> Change bot
+    </Button>
+  );
+
+  const botRow = (compactSpeech: boolean) => (
+    <BotRow
+      game={game}
+      thinking={g.thinking}
+      speech={speech}
+      clock={clockFor(botColor)}
+      botColor={botColor}
+      compactSpeech={compactSpeech}
+    />
+  );
+  const extras = (
     <>
-      {game.end ? (
-        <ResultCard
-          game={game}
-          saving={save.saving}
-          saveError={save.error}
-          onRetrySave={save.retry}
-          signedOut={!user}
-          onSignIn={() => signIn()}
-          onRematch={onRematch}
-          onSetup={onSetup}
-        />
-      ) : (
-        <StatusCard
-          thinking={g.thinking}
-          loading={g.engineStatus === 'loading'}
-          problem={g.engineProblem}
-          onRetry={g.retryEngine}
-          hint={g.activeHint?.san ?? null}
-          opening={opening}
-        />
-      )}
-      <Card className={wide ? 'min-h-0 gap-0 p-1' : 'gap-0 p-1'}>
-        <MoveList sans={g.steps.map((s) => s.san)} current={g.steps.length - 1} className={wide ? 'min-h-0' : 'max-h-72'} />
-      </Card>
-      {(game.hintsUsed > 0 || game.takebacksUsed > 0) && (
-        <p className="flex shrink-0 gap-3 px-1 text-sm text-muted-foreground">
-          <span className="inline-flex items-center gap-1">
-            <Lightbulb className="size-4 text-candy-yellow" /> {game.hintsUsed}
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <Undo2 className="size-4 text-candy-sky" /> {game.takebacksUsed}
-          </span>
-        </p>
-      )}
-      {!game.end && (
-        <Button variant="ghost" size="sm" className="shrink-0 self-start" onClick={onSetup}>
-          <Settings2 /> Change level
-        </Button>
-      )}
+      {!game.end && <WhosBetter cp={g.evalCp} />}
+      {moves}
+      {changeLevel}
       <EngineCredit />
     </>
   );
+
   return (
     <div className="flex flex-col gap-4">
       <GameFrame
         board={board}
-        top={
-          <PlayerCard
-            user={{ name: 'Computer', avatarUrl: illustrations.robot }}
-            color={game.color === 'white' ? 'black' : 'white'}
-            active={g.thinking}
-            subtitle={g.thinking ? <ThinkingDots /> : `${g.level.name} · ${g.level.strength}`}
-            clock={<LevelMeter level={game.level} className="pr-1" />}
-            className="py-1.5"
-          />
+        top={both ? undefined : botRow(true)}
+        bottom={wide && !g.clocks ? undefined : myCard}
+        // Phones: everything stays on one screen. The hint reason sits over the buttons; the rest opens in a sheet.
+        controls={
+          wide ? undefined : (
+            <div className="flex w-full flex-col items-center gap-2">
+              {problem}
+              {result}
+              {g.activeHint && (
+                <p className="w-full rounded-[12px] bg-muted px-3 py-1.5 text-sm font-bold">
+                  <Lightbulb className="mr-1 inline size-4 text-accent" />
+                  {g.activeHint.reason ?? `Try ${g.activeHint.san}.`}
+                </p>
+              )}
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                {controls}
+                <Drawer>
+                  <DrawerTrigger asChild>
+                    <Button size="sm" variant="secondary" aria-label="Moves and more">
+                      <MoreHorizontal /> More
+                    </Button>
+                  </DrawerTrigger>
+                  <DrawerContent>
+                    <DrawerHeader>
+                      <DrawerTitle>Moves and more</DrawerTitle>
+                    </DrawerHeader>
+                    <div className="flex flex-col gap-3 px-4 pb-6">
+                      {hintPanel}
+                      {extras}
+                    </div>
+                  </DrawerContent>
+                </Drawer>
+              </div>
+            </div>
+          )
         }
-        bottom={
-          <PlayerCard user={me} color={game.color} active={g.myTurn} subtitle={g.myTurn ? 'Your move' : undefined} className="py-1.5" />
+        left={
+          both && (
+            <>
+              {botRow(false)}
+              <SpeechBubble text={speech} />
+              <WhosBetter cp={g.evalCp} />
+            </>
+          )
         }
-        controls={controls}
-        side={wide && info}
+        side={
+          wide && (
+            <>
+              {problem}
+              {result || hintPanel}
+              {controls}
+              {both ? (
+                <>
+                  {moves}
+                  {changeLevel}
+                  <EngineCredit />
+                </>
+              ) : (
+                extras
+              )}
+            </>
+          )
+        }
       />
-      {/* Narrow screens keep the board filling the window; the status and moves sit below it. */}
-      {!wide && <aside className="flex min-w-0 flex-col gap-4">{info}</aside>}
 
       <Celebration
         show={celebrate}
-        title="You beat the computer!"
+        title="You beat the bot!"
         subtitle={`${g.level.name} didn't stand a chance.`}
         onDismiss={() => setCelebrate(false)}
         actions={
@@ -413,6 +573,152 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
   );
 }
 
+/** The bot's card: face, name, color and level; while it thinks the face wiggles. */
+function BotRow({
+  game,
+  thinking,
+  speech,
+  clock,
+  botColor,
+  compactSpeech = false,
+}: {
+  game: ComputerGame;
+  thinking: boolean;
+  speech: string;
+  clock?: ReactNode;
+  botColor: 'white' | 'black';
+  /** Phones: the bot's line goes under its name instead of in a bubble. */
+  compactSpeech?: boolean;
+}) {
+  const level = aiLevel(game.level);
+  return (
+    <div
+      data-active={thinking || undefined}
+      className="arcade-panel flex min-w-0 items-center gap-3 px-3 py-2 transition-[box-shadow] data-active:shadow-[0_6px_0_var(--ink),0_0_0_3px_var(--primary)]"
+    >
+      <RobotAvatar level={game.level} size={compactSpeech ? 'sm' : 'md'} thinking={thinking} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="arcade-label truncate text-base">{level.name}</span>
+        <span className="truncate text-xs font-bold text-muted-foreground">
+          {thinking ? <ThinkingDots /> : compactSpeech ? speech : `${botColor === 'white' ? 'White' : 'Black'} · level ${level.level}`}
+        </span>
+      </div>
+      {clock}
+    </div>
+  );
+}
+
+function SpeechBubble({ text }: { text: string }) {
+  return (
+    <Panel className="relative px-4 py-3">
+      {/* The tail points up at the bot's card. */}
+      <span aria-hidden className="absolute -top-[9px] left-8 size-4 rotate-45 border-t-3 border-l-3 border-ink bg-card" />
+      <motion.p key={text} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="relative font-bold" aria-live="polite">
+        "{text}"
+      </motion.p>
+    </Panel>
+  );
+}
+
+function WhosBetter({ cp }: { cp: number | null }) {
+  const { pct, caption } = whosBetter(cp);
+  return (
+    <Panel className="flex flex-col gap-2 px-4 py-3">
+      <span className="flex items-center gap-1.5">
+        <span className="arcade-label text-xs text-muted-foreground">Who's better</span>
+        <InfoHint title="Who's better">
+          The computer's quick <Term id="eval">evaluation</Term> of the position. More green means better for you. It's a guess, not a
+          promise!
+        </InfoHint>
+      </span>
+      <Meter value={pct} label="Who's better: more is better for you" />
+      <span className="text-xs font-bold text-muted-foreground">{caption}</span>
+    </Panel>
+  );
+}
+
+function HintPanel({ hint, busy, used, takebacks }: { hint: Hint | null; busy: boolean; used: number; takebacks: number }) {
+  return (
+    <Panel className="flex flex-col gap-1.5 px-4 py-3">
+      <span className="arcade-label flex items-center gap-1.5 text-xs text-accent">
+        <Lightbulb className="size-4" /> Hint
+      </span>
+      {hint ? (
+        <motion.p initial={{ scale: 0.96, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="font-bold">
+          {hint.reason ?? `Try ${hint.san}.`}
+        </motion.p>
+      ) : (
+        <p className="font-bold text-muted-foreground">{busy ? 'Looking for a good move...' : 'Stuck? Tap Hint for an arrow.'}</p>
+      )}
+      <span className="text-xs font-bold text-muted-foreground">
+        {used === 1 ? '1 hint' : `${used} hints`} used this game
+        {takebacks > 0 && ` · ${takebacks === 1 ? '1 takeback' : `${takebacks} takebacks`}`}
+      </span>
+    </Panel>
+  );
+}
+
+function ControlButtons({
+  game,
+  hintBusy,
+  canHint,
+  canTakeback,
+  canDraw,
+  onHint,
+  onTakeback,
+  onDraw,
+  onResign,
+  wide,
+}: {
+  game: ComputerGame;
+  hintBusy: boolean;
+  canHint: boolean;
+  canTakeback: boolean;
+  canDraw: boolean;
+  onHint: () => void;
+  onTakeback: () => void;
+  onDraw: () => void;
+  onResign: () => void;
+  wide: boolean;
+}) {
+  const size = wide ? 'md' : 'sm';
+  return (
+    <div className={cn(wide ? 'grid grid-cols-2 gap-2.5' : 'contents')}>
+      {game.hints && (
+        <Tip label="Show the best move">
+          <Button size={size} variant="accent" onClick={onHint} disabled={!canHint}>
+            <Lightbulb /> {hintBusy ? 'Hmm...' : 'Hint'}
+          </Button>
+        </Tip>
+      )}
+      {game.takebacks && (
+        <Tip label="Undo your last move">
+          <Button size={size} variant="secondary" onClick={onTakeback} disabled={!canTakeback}>
+            <Undo2 /> Take back
+          </Button>
+        </Tip>
+      )}
+      <Tip label="Offer a draw">
+        <Button size={size} variant="secondary" onClick={onDraw} disabled={!canDraw}>
+          <Equal /> Draw
+        </Button>
+      </Tip>
+      <ConfirmButton
+        size={size}
+        variant="secondary"
+        className="text-warning"
+        title="Resign?"
+        description="The bot wins this one."
+        illustration="raisedHand"
+        confirmLabel="Resign"
+        onConfirm={onResign}
+      >
+        <FlagIcon /> Resign
+      </ConfirmButton>
+    </div>
+  );
+}
+
 function ThinkingDots() {
   return (
     <span className="inline-flex items-center gap-1">
@@ -429,57 +735,38 @@ function ThinkingDots() {
   );
 }
 
-function StatusCard({
-  thinking,
-  loading,
-  problem,
-  onRetry,
-  hint,
-  opening,
-}: {
-  thinking: boolean;
-  loading: boolean;
-  problem: string | null;
-  onRetry: () => void;
-  hint: string | null;
-  opening: Opening | null;
-}) {
+function OpeningLine({ opening }: { opening: Opening | null }) {
+  if (!opening) return null;
   return (
-    <Card className="gap-3 p-4">
+    <span className="flex items-center gap-2 px-2 pt-1 text-xs text-muted-foreground">
+      <BookOpen className="size-4 shrink-0 text-accent" />
+      <span className="truncate">
+        <span className="font-bold text-foreground">{opening.name}</span> {opening.eco}
+      </span>
+    </span>
+  );
+}
+
+function EngineStatus({ loading, problem, onRetry }: { loading: boolean; problem: string | null; onRetry: () => void }) {
+  return (
+    <Panel className="flex items-center gap-3 px-4 py-3">
       {problem ? (
-        <div className="flex items-center gap-3">
-          <Illustration name="dizzyFace" className="size-10" />
-          <span className="min-w-0 flex-1 text-sm">{problem}</span>
+        <>
+          <Illustration name="dizzyFace" className="size-9" />
+          <span className="min-w-0 flex-1 text-sm font-semibold">{problem}</span>
           <Button size="sm" variant="secondary" onClick={onRetry}>
             <RotateCcw /> Retry
           </Button>
-        </div>
+        </>
       ) : (
-        <div className="flex items-center gap-3">
-          <Illustration name={loading ? 'hourglass' : thinking ? 'brain' : 'chessPawn'} className="size-10" float={thinking} />
-          <span className="font-display text-xl font-semibold">
-            {loading ? 'Waking the robot...' : thinking ? 'Thinking...' : 'Your move'}
-          </span>
-        </div>
+        loading && (
+          <>
+            <Illustration name="hourglass" className="size-9" float />
+            <span className="font-bold">Waking the bot...</span>
+          </>
+        )
       )}
-      {hint && (
-        <motion.div
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          className="flex items-center gap-2 rounded-2xl bg-candy-yellow/15 px-3 py-2 font-semibold text-candy-yellow"
-        >
-          <Lightbulb className="size-5" /> Try {hint}
-        </motion.div>
-      )}
-      {opening && (
-        <span className="flex items-center gap-2 text-sm text-muted-foreground">
-          <BookOpen className="size-4 shrink-0 text-[#c69c6d]" />
-          <span className="truncate">
-            <span className="font-semibold text-foreground">{opening.name}</span> {opening.eco}
-          </span>
-        </span>
-      )}
-    </Card>
+    </Panel>
   );
 }
 
@@ -504,35 +791,41 @@ function ResultCard({
 }) {
   const outcome = outcomeOf(game);
   const end = game.end!;
-  const title = outcome === 'win' ? 'You won!' : outcome === 'draw' ? "It's a draw" : 'The computer won';
+  const title = outcome === 'win' ? 'You won!' : outcome === 'draw' ? "It's a draw" : 'The bot won';
   const reason =
     end.termination === 'resign'
       ? 'You resigned. Next time!'
-      : end.termination === 'checkmate'
+      : end.termination === 'timeout'
         ? outcome === 'win'
-          ? 'Checkmate!'
-          : 'Checkmate. Shake it off!'
-        : (DRAW_REASONS[end.termination] ?? '');
+          ? 'The bot ran out of time.'
+          : outcome === 'draw'
+            ? 'Out of time, but nobody had enough pieces left to mate.'
+            : 'You ran out of time.'
+        : end.termination === 'checkmate'
+          ? outcome === 'win'
+            ? 'Checkmate!'
+            : 'Checkmate. Shake it off!'
+          : (DRAW_REASONS[end.termination] ?? '');
   return (
     <motion.div
       initial={{ scale: 0.92, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ type: 'spring', stiffness: 320, damping: 20 }}
     >
-      <Card className="items-center gap-3 p-5 text-center">
-        <Illustration name={outcome === 'win' ? 'trophy' : outcome === 'draw' ? 'handshake' : 'dizzyFace'} className="size-20" float />
+      <Panel glow={outcome === 'win' ? 'primary' : undefined} className="flex flex-col items-center gap-3 p-4 text-center">
+        <Illustration name={outcome === 'win' ? 'trophy' : outcome === 'draw' ? 'handshake' : 'dizzyFace'} className="size-16" float />
         <div className="flex flex-col">
-          <h2 className="font-display text-2xl font-semibold">{title}</h2>
-          <span className="text-muted-foreground">{reason}</span>
+          <h2 className="arcade-title text-2xl">{title}</h2>
+          <span className="text-sm font-semibold text-muted-foreground">{reason}</span>
         </div>
         {game.savedId ? (
           <div className="grid w-full grid-cols-2 gap-2">
-            <Button asChild>
+            <Button asChild variant="accent" size="sm">
               <Link to="/games/$id/review" params={{ id: game.savedId }}>
                 <Sparkles /> Review
               </Link>
             </Button>
-            <Button variant="secondary" asChild>
+            <Button variant="secondary" size="sm" asChild>
               <Link to="/games/$id" params={{ id: game.savedId }}>
                 <PlayCircle /> Replay
               </Link>
@@ -548,19 +841,19 @@ function ResultCard({
             </Button>
           </div>
         ) : signedOut && game.moves.length > 0 && !isDiscord ? (
-          <Button variant="discord" onClick={onSignIn}>
+          <Button variant="discord" size="sm" onClick={onSignIn}>
             <LogIn /> Sign in to save it
           </Button>
         ) : null}
         <div className="grid w-full grid-cols-2 gap-2">
-          <Button variant="accent" onClick={onRematch}>
+          <Button size="sm" onClick={onRematch}>
             <RotateCcw /> Again
           </Button>
-          <Button variant="secondary" onClick={onSetup}>
-            <Settings2 /> New level
+          <Button variant="secondary" size="sm" onClick={onSetup}>
+            <Settings2 /> New bot
           </Button>
         </div>
-      </Card>
+      </Panel>
     </motion.div>
   );
 }

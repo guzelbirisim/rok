@@ -1,5 +1,6 @@
 import type { TournamentView } from '@rok/shared';
 import { Link } from '@tanstack/react-router';
+import { useMediaQuery } from '@/lib/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { useUser } from '@/stores/session';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
@@ -12,12 +13,59 @@ const SCORE_STYLE: Record<string, string> = {
   '0': 'bg-candy-coral/20 text-candy-coral',
 };
 
-/** Round robin grid: every player against every other, in standings order. Live games link to the board. */
+/**
+ * Round robin results: every player against every other, in standings order. Live games link to the board.
+ * A grid where it fits; on phones a list per player, so nothing hides off to the side.
+ */
 export function Crosstable({ view }: { view: TournamentView }) {
   const me = useUser();
+  const grid = useMediaQuery('(min-width: 768px)');
   const rows = view.standings;
+  if (!grid)
+    return (
+      <ul className="flex flex-col gap-2">
+        {rows.map((row) => (
+          <li key={row.user.id} className="flex flex-col gap-1.5 rounded-[12px] bg-muted p-2">
+            <span className="flex items-center gap-2">
+              <UserAvatar user={row.user} size="xs" />
+              <span className={cn('min-w-0 flex-1 truncate font-extrabold', row.user.id === me.id && 'text-primary')}>
+                {row.user.id === me.id ? 'You' : row.user.name}
+              </span>
+              <span className="font-display text-lg tabular-nums">{formatPoints(row.points)}</span>
+            </span>
+            <span className="flex flex-wrap gap-1.5">
+              {rows
+                .filter((col) => col.user.id !== row.user.id)
+                .map((col) => {
+                  const cell = crossCell(view.pairings, row.user.id, col.user.id);
+                  const label = (
+                    <>
+                      <span className="max-w-20 truncate">vs {col.user.id === me.id ? 'you' : col.user.name}</span>
+                      <span className="font-display">{cell.live ? 'live' : (cell.score ?? '·')}</span>
+                      {cell.forfeit && <sup className="text-[9px]">F</sup>}
+                    </>
+                  );
+                  const chip = cn(
+                    'inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-bold',
+                    cell.score ? SCORE_STYLE[cell.score] : 'bg-surface-2 text-muted-foreground',
+                  );
+                  return cell.live && cell.sessionId ? (
+                    <Link key={col.user.id} to="/s/$id" params={{ id: cell.sessionId }} className={cn(chip, 'text-candy-sky')}>
+                      {label}
+                    </Link>
+                  ) : (
+                    <span key={col.user.id} className={chip}>
+                      {label}
+                    </span>
+                  );
+                })}
+            </span>
+          </li>
+        ))}
+      </ul>
+    );
   return (
-    <div className="overflow-x-auto pb-1 [scrollbar-width:thin]">
+    <div className="pb-1">
       <table className="border-separate border-spacing-1 text-center font-display font-semibold">
         <thead>
           <tr>

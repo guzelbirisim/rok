@@ -95,7 +95,7 @@ Add more by dropping the 3D PNG into `src/assets/illustrations`, exporting it fr
 - `<GameFrame top={<PlayerCard …/>} board={<Board8 reserve={0} className="w-full" …/>} bottom={<PlayerCard …/>} controls={<>…buttons</>} side={<MoveList …/>} />`
   - Use it for any game screen: it fills the viewport below its own top edge (minus the shell's tab bar), measures the player rows and controls, and draws the biggest board that fits. No hand-tuned `reserve`, no scrolling, works at 360px.
   - Picture-in-picture: board on the left at full height, rows and controls stacked beside it (PlayerCard and Clock slim down by themselves). Mark the route `staticData: { compact: true }`.
-  - `side` shows from `lg` up; on smaller screens put that content somewhere else (a Drawer) yourself.
+  - `side` (right) and `left` (left, vertically centered: players, a bot card) are columns beside the board. They show whenever you pass them, never in picture-in-picture, so pass them only when there is room (the session screen uses three columns from about 900px wide) and put that content elsewhere on smaller screens.
 
 - `<Board8 fen={fen} orientation="white" movable={mySide} onMove={(m) => send(m)} lastMove={{from, to}} arrows={[…]} reserve={200} />`
   - `onMove` gets a legal `{from, to, promotion?}`; return false to snap back. Tap or drag; promotion picker built in (`autoQueen` skips it).
@@ -114,7 +114,7 @@ Add more by dropping the 3D PNG into `src/assets/illustrations`, exporting it fr
 | tRPC     | `const trpc = useTRPC(); useQuery(trpc.x.y.queryOptions(input))`; loaders get `context.trpc` and `context.queryClient`; `errorMessage(err)` |
 | Room     | `useRoom()` → `{ ref, snapshot, status, error }`; website rooms: `useWebRoom.getState().open(code)` / `leave()`                             |
 | Layout   | `useLayoutMode()` → `'focused' \| 'pip' \| 'grid'`, `useIsCompact()`                                                                        |
-| Sound    | `playSound('move' \| 'capture' \| 'check' \| 'castle' \| 'notify' \| 'win' \| 'lose' \| 'tick' \| 'click')` (respects the mute setting; howler loads on the first tap) |
+| Sound    | `playSound('move' \| 'capture' \| 'check' \| 'castle' \| 'notify' \| 'win' \| 'lose' \| 'tick' \| 'click' \| 'star' \| 'streak' \| 'oops', { rate? })` (respects the mute setting; howler loads on the first tap). `star` once per star with `rate` stepping up (1, 1.12, 1.24), `streak` when the day streak grows, `oops` for a blunder in review only, never during a live game |
 | Confetti | `burstConfetti()` (no-op with reduced motion)                                                                                               |
 | Discord  | `isDiscord`, `discordRoom`, `launchPath` (read from the launch URL, available at once) and `await loadDiscordSdk()` / `loadDiscordModule()` from `@/lib/discord`. The SDK is a lazy chunk only Discord downloads: check `isDiscord` before calling, never import `@discord/embedded-app-sdk` directly (types via `import type` are fine) |
 | Media    | `useMediaQuery('(min-width: 1024px)')` from `@/lib/useMediaQuery`; element size: `const [ref, { width, height }] = useElementSize()` from `@/lib/useElementSize` |

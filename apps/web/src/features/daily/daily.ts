@@ -1,28 +1,5 @@
 import type { DailyEnding } from '@rok/shared';
 
-export interface Difficulty {
-  /** 1 (Monday) to 7 (Sunday). */
-  stars: number;
-  label: string;
-  weekday: string;
-}
-
-const WEEK: readonly Omit<Difficulty, 'stars'>[] = [
-  { weekday: 'Monday', label: 'Warm-up' },
-  { weekday: 'Tuesday', label: 'Easy' },
-  { weekday: 'Wednesday', label: 'Medium' },
-  { weekday: 'Thursday', label: 'Tricky' },
-  { weekday: 'Friday', label: 'Hard' },
-  { weekday: 'Saturday', label: 'Tough' },
-  { weekday: 'Sunday', label: 'Boss level' },
-];
-
-/** The challenge gets harder through the week: Monday is a warm-up, Sunday the boss. */
-export function difficultyOf(date: string): Difficulty {
-  const monday0 = (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
-  return { ...WEEK[monday0]!, stars: monday0 + 1 };
-}
-
 /** 4:12, or 1:02:03 from an hour up. */
 export function formatDuration(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 1000));
@@ -45,10 +22,10 @@ export function formatCountdown(ms: number): string {
 
 const ENDINGS: Record<DailyEnding, string> = {
   checkmate: 'Checkmate!',
-  'computer-resigned': 'The computer gave up!',
-  checkmated: 'The computer found a mate',
+  'computer-resigned': 'The bot gave up!',
+  checkmated: 'The bot found a mate',
   draw: 'It ended in a draw',
-  resigned: 'You resigned',
+  resigned: 'You gave up',
   'move-limit': 'Out of moves',
 };
 

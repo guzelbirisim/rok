@@ -22,11 +22,21 @@ export interface EnginePoolOptions {
   maxQueuedPerOwner?: number;
   /** How long a search may wait for an engine before it gives up as busy (default 30 s). */
   maxWaitMs?: number;
+  /**
+   * How long a low-priority search waits behind normal ones before it takes its normal round-robin
+   * turn (default 5 s). This bounds how long background work (daily move quality) can be starved.
+   */
+  lowPriorityAgeMs?: number;
+  /** Clock for the low-priority age (ms); injectable for tests. */
+  now?: () => number;
 }
 
 interface Job {
   req: SearchRequest;
   owner: string;
+  /** Background work: served only when no normal search waits, until it has waited `lowPriorityAgeMs`. */
+  low: boolean;
+  queuedAt: number;
   signal: AbortSignal | undefined;
   thread: EngineThread | null;
   /** Gives up on a job that waited too long in the queue. */
@@ -133,6 +143,8 @@ export class EnginePool implements ChessEngine {
   private readonly maxQueued: number;
   private readonly maxQueuedPerOwner: number;
   private readonly maxWaitMs: number;
+  private readonly lowPriorityAgeMs: number;
+  private readonly now: () => number;
   private readonly threads: EngineThread[] = [];
   /** Waiting jobs per owner; the Map's order is the round-robin order (a served owner moves to the back). */
   private readonly queues = new Map<string, Job[]>();
@@ -149,6 +161,8 @@ export class EnginePool implements ChessEngine {
     this.maxQueued = options.maxQueued ?? 32;
     this.maxQueuedPerOwner = options.maxQueuedPerOwner ?? 4;
     this.maxWaitMs = options.maxWaitMs ?? 30_000;
+    this.lowPriorityAgeMs = options.lowPriorityAgeMs ?? 5_000;
+    this.now = options.now ?? Date.now;
   }
 
   search(req: SearchRequest, options: SearchOptions = {}): Promise<SearchResult> {
@@ -169,6 +183,8 @@ export class EnginePool implements ChessEngine {
     const job: Job = {
       req,
       owner,
+      low: options.priority === 'low',
+      queuedAt: this.now(),
       signal,
       thread: null,
       waitTimer: undefined,
@@ -225,16 +241,31 @@ export class EnginePool implements ChessEngine {
     return true;
   }
 
-  /** The next job, round-robin across owners. */
+  /**
+   * The next job, round-robin across owners. An owner whose next job is low priority is skipped
+   * while any normal job waits, unless that low job has waited `lowPriorityAgeMs` (then it is
+   * served like a normal one, so background work can't starve forever).
+   */
   private nextJob(): Job | undefined {
+    const now = this.now();
+    let lowOwner: string | undefined;
     for (const [owner, jobs] of this.queues) {
-      const job = jobs.shift()!;
-      this.queues.delete(owner);
-      if (jobs.length > 0) this.queues.set(owner, jobs);
-      this.queued--;
-      return job;
+      const head = jobs[0]!;
+      if (head.low && now - head.queuedAt < this.lowPriorityAgeMs) {
+        lowOwner ??= owner;
+        continue;
+      }
+      return this.take(owner, jobs);
     }
-    return undefined;
+    return lowOwner === undefined ? undefined : this.take(lowOwner, this.queues.get(lowOwner)!);
+  }
+
+  private take(owner: string, jobs: Job[]): Job {
+    const job = jobs.shift()!;
+    this.queues.delete(owner);
+    if (jobs.length > 0) this.queues.set(owner, jobs);
+    this.queued--;
+    return job;
   }
 
   private dispatch(): void {

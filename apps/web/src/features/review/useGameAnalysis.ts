@@ -1,20 +1,26 @@
-import { otherSide, type Side, sideOf, uciToMove } from '@rok/rules';
+import { otherSide, type PositionEval, type Side, sideOf, toWhiteEval, uciToMove } from '@rok/rules';
 import { Chess } from 'chess.js';
 import { useEffect, useState } from 'react';
 import { isAbortError } from '@/lib/engine/engine';
 import { useEngine } from '@/lib/engine/useEngine';
 import { localStore } from '@/lib/storage';
-import { type PositionEval, toWhiteEval } from './analysis';
 
 /** Fixed depth keeps results comparable across positions; the time cap only matters on slow phones. */
 export const ANALYSIS_DEPTH = 12;
 const MAX_MS_PER_POSITION = 2000;
 const CACHE_PREFIX = 'chessdc.review.';
+/** Moves of the engine's line kept per position, for "The better line". */
+const PV_LENGTH = 6;
+
+/** One analyzed position: the verdict plus the start of the engine's line from it. */
+export interface AnalyzedPosition extends PositionEval {
+  pv: string[];
+}
 
 interface CachedAnalysis {
-  v: 2;
+  v: 3;
   depth: number;
-  evals: PositionEval[];
+  evals: AnalyzedPosition[];
 }
 
 export interface AnalyzedGame {
@@ -25,7 +31,7 @@ export interface AnalyzedGame {
 
 export interface GameAnalysis {
   /** One entry per position (start + after each move); filled in as the engine goes. */
-  evals: readonly (PositionEval | undefined)[];
+  evals: readonly (AnalyzedPosition | undefined)[];
   done: number;
   total: number;
   status: 'running' | 'done' | 'error';
@@ -33,30 +39,30 @@ export interface GameAnalysis {
   retry: () => void;
 }
 
-function readCache(id: string, total: number): PositionEval[] | null {
+function readCache(id: string, total: number): AnalyzedPosition[] | null {
   try {
     const c = JSON.parse(localStore.get(CACHE_PREFIX + id) ?? 'null') as CachedAnalysis | null;
-    return c?.v === 2 && c.depth === ANALYSIS_DEPTH && c.evals.length === total ? c.evals : null;
+    return c?.v === 3 && c.depth === ANALYSIS_DEPTH && c.evals.length === total ? c.evals : null;
   } catch {
     return null;
   }
 }
 
 /** Blocked or full storage just means the review re-analyzes next time. */
-function writeCache(id: string, evals: PositionEval[]): void {
-  const value: CachedAnalysis = { v: 2, depth: ANALYSIS_DEPTH, evals };
+function writeCache(id: string, evals: AnalyzedPosition[]): void {
+  const value: CachedAnalysis = { v: 3, depth: ANALYSIS_DEPTH, evals };
   localStore.set(CACHE_PREFIX + id, JSON.stringify(value));
 }
 
 /** Side to move per position, plus a ready verdict for positions where the game is over. */
-function positionsOf(initialFen: string, moves: readonly string[]): { turn: Side; final: PositionEval | null }[] {
+function positionsOf(initialFen: string, moves: readonly string[]): { turn: Side; final: AnalyzedPosition | null }[] {
   const chess = new Chess(initialFen);
-  const out: { turn: Side; final: PositionEval | null }[] = [];
+  const out: { turn: Side; final: AnalyzedPosition | null }[] = [];
   for (let i = 0; i <= moves.length; i++) {
     const turn = sideOf(chess.turn());
-    let final: PositionEval | null = null;
-    if (chess.isCheckmate()) final = { eval: { type: 'mate', moves: 0, winner: otherSide(turn) }, best: null };
-    else if (chess.isDraw()) final = { eval: { type: 'cp', value: 0 }, best: null };
+    let final: AnalyzedPosition | null = null;
+    if (chess.isCheckmate()) final = { eval: { type: 'mate', moves: 0, winner: otherSide(turn) }, best: null, pv: [] };
+    else if (chess.isDraw()) final = { eval: { type: 'cp', value: 0 }, best: null, pv: [] };
     out.push({ turn, final });
     const uci = moves[i];
     if (uci) chess.move(uciToMove(uci));
@@ -68,7 +74,7 @@ function positionsOf(initialFen: string, moves: readonly string[]): { turn: Side
 export function useGameAnalysis(game: AnalyzedGame): GameAnalysis {
   const { engine, status: engineStatus, error: engineError, retry: retryEngine } = useEngine();
   const total = game.moves.length + 1;
-  const [evals, setEvals] = useState<PositionEval[]>(() => readCache(game.id, total) ?? []);
+  const [evals, setEvals] = useState<AnalyzedPosition[]>(() => readCache(game.id, total) ?? []);
   const [runError, setRunError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
 
@@ -82,7 +88,7 @@ export function useGameAnalysis(game: AnalyzedGame): GameAnalysis {
     if (engineStatus !== 'ready') return;
     const ctrl = new AbortController();
     void (async () => {
-      const out: PositionEval[] = [];
+      const out: AnalyzedPosition[] = [];
       setEvals([]);
       setRunError(null);
       try {
@@ -98,7 +104,11 @@ export function useGameAnalysis(game: AnalyzedGame): GameAnalysis {
               signal: ctrl.signal,
             });
             const top = res.lines[0];
-            ev = { eval: top ? toWhiteEval(top.score, p.turn) : { type: 'cp', value: 0 }, best: res.bestmove };
+            ev = {
+              eval: top ? toWhiteEval(top.score, p.turn) : { type: 'cp', value: 0 },
+              best: res.bestmove,
+              pv: top?.pv.slice(0, PV_LENGTH) ?? [],
+            };
           }
           out.push(ev);
           setEvals([...out]);

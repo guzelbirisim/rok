@@ -1,6 +1,6 @@
 import type { Side } from '@rok/rules';
+import { type Eval, formatEval, winPercent } from '@rok/rules';
 import { cn } from '@/lib/utils';
-import { type Eval, formatEval, winPercent } from './analysis';
 
 /** Vertical bar: White's share of the winning chances, White's part towards White's home rank. */
 export function EvalBar({ ev, orientation, className }: { ev: Eval | undefined; orientation: Side; className?: string }) {
@@ -14,18 +14,18 @@ export function EvalBar({ ev, orientation, className }: { ev: Eval | undefined; 
       role="img"
       aria-label={ev ? `Evaluation ${formatEval(ev)}` : 'Evaluation pending'}
       className={cn(
-        'relative flex w-5 shrink-0 overflow-hidden rounded-full bg-[#2b2f45] shadow-[inset_0_0_0_2px_rgb(255_255_255/0.08)] sm:w-6',
+        'relative flex w-6 shrink-0 overflow-hidden rounded-[10px] border-[3px] border-ink bg-card shadow-[0_4px_0_var(--ink)] sm:w-7',
         orientation === 'white' ? 'flex-col-reverse' : 'flex-col',
         className,
       )}
     >
-      <div className="w-full bg-[#f4f1ff] transition-[height] duration-500 ease-out" style={{ height: `${white}%` }} />
+      <div className="w-full bg-[#f1ecff] transition-[height] duration-500 ease-out" style={{ height: `${white}%` }} />
       {ev && (
         <span
           className={cn(
-            'absolute inset-x-0 text-center font-display text-[10px] leading-none font-bold sm:text-[11px]',
+            'absolute inset-x-0 text-center text-[9px] leading-none font-black sm:text-[10px]',
             labelAtBottom ? 'bottom-1.5' : 'top-1.5',
-            whiteAhead ? 'text-[#2b2f45]' : 'text-white',
+            whiteAhead ? 'text-ink' : 'text-white',
           )}
         >
           {label}

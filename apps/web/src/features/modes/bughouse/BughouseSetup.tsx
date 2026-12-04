@@ -10,7 +10,7 @@ export function BughouseSetup({ value, onChange }: SetupFormProps<'bughouse'>) {
         allowUntimed={false}
         onChange={(timeControl) => timeControl && onChange({ ...value, timeControl })}
       />
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm font-semibold text-muted-foreground">
         Four players on two boards. Each gets this much time, and all four clocks run at once.
       </p>
     </div>

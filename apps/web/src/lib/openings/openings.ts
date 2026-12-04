@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 
-/** EPD (FEN without move counters) -> [ECO code, name]. Built by scripts/build-openings.mjs. */
+/** EPD (FEN without move counters) -> [ECO code, name]. Built by apps/server/scripts/learn/build-openings.ts. */
 export type OpeningBook = Record<string, readonly [string, string] | string[]>;
 
 export interface Opening {

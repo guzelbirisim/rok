@@ -35,7 +35,7 @@ info plus lazy views (render views inside `Suspense`; the session screen and lob
 | `howTo`          | Required. `{ intro, steps: { illustration?, title, text }[], tips? }`: the "How to play" sheet (lobby, game header, auto-shown the first time). 3 to 6 plain-text steps: goal, a turn, the special rule, how it ends; tips are strategy basics. |
 | `SetupForm`      | `({ value, onChange })`: controlled settings form. Reuse `shared/TimeControlPicker` for clocks.                                                                          |
 | `minPlayers?`    | `(config) => number`: fewest seated players before the host can start a table (mirror the server's `minOccupied`). Default: every seat.                                  |
-| `GameView`       | `({ session, game, send, Seat, reserve, frame })`: the board and your mode's controls. See below.                                                                        |
+| `GameView`       | `({ session, game, send, Seat, wide, frame })`: the board and your mode's controls. See below.                                                                          |
 | `CompactView`    | `({ session, game, Seat })`: picture-in-picture (~400x225): board, clocks and whose turn it is, nothing else.                                                            |
 | `ownsSeats?`     | `true` if `GameView` places `<Seat seatId>` cards itself (several boards, four corners). Otherwise the screen shows the other teams above your view and your team below. |
 | `activeSeats?`   | `(session, game) => seatIds` to glow as "their turn". Default: seats whose clock is running (so untimed games need it).                                                  |
@@ -54,13 +54,12 @@ info plus lazy views (render views inside `Suspense`; the session screen and lob
   back optimistic UI. Commands that must not go stale should carry their own precondition (like the
   standard `ply`) and the server mode should set `ignoresRev`.
 - `Seat`: the screen's seat card (avatar, name, clock counting down with server-time correction, turn glow,
-  connection, team accent). `<Seat seatId="a" size="sm" />`.
-- `frame({ board, controls })` (modes without `ownsSeats`): returns the screen's `GameFrame` with the seats above/below
-  (or beside it from 1024px) and your board and controls in between, sized to the space actually left. Return it from
-  your GameView and pass the board with `reserve={0} className="w-full"`. The standard mode is the example.
-- `reserve` (modes with `ownsSeats`): pixels the screen uses outside your view. Add your own controls' height and pass
-  the sum to `Board8 reserve` so the board fits without scrolling. For a measured layout, use `@/boards/GameFrame`
-  directly (see `src/ui/README.md`).
+  connection, team accent). `<Seat seatId="a" size="sm|md|lg|tile" title="mira + lou" subtitle="4 points" bar />`.
+- `wide`: true when the screen lays the game out in three columns (players, board, moves), false when stacked (phones).
+- `frame({ board, controls, moves, top, bottom, left, side })`: returns the screen's `GameFrame`, sized to the space
+  actually left, with the game's title, status and result added. Return it from your GameView and pass the board with
+  `reserve={0} className="w-full"`. Without `ownsSeats` the screen places the seats itself (standard is the example);
+  with it, pass your own `top`/`bottom` rows (both layouts) and `left`/`side` columns (wide only).
 
 The screen handles everything else: waiting/your-move/opponent-left banners, results with celebration,
 rematch, replay links, leaving, spectator badge, sounds for win/lose/low time. `Board8` plays move sounds.

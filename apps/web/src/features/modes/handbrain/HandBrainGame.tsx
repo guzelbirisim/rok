@@ -1,38 +1,41 @@
 import { type MoveInput, moveToUci } from '@rok/rules';
-import { type Color, HAND_BRAIN_PIECES, type HandBrainPiece, type HandBrainRole, type HandBrainView } from '@rok/shared';
+import {
+  type Color,
+  HAND_BRAIN_PIECES,
+  type HandBrainPiece,
+  type HandBrainRole,
+  type HandBrainView,
+  type SessionViewOf,
+} from '@rok/shared';
 import { Chess } from 'chess.js';
-import { FlagIcon, HandshakeIcon, XIcon } from 'lucide-react';
+import { BrainIcon, EqualIcon, FlagIcon, HandshakeIcon, XIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { type ComponentType, type CSSProperties, type ReactNode, useState } from 'react';
-import { defaultPieces } from 'react-chessboard';
 import { Board8 } from '@/boards/Board8';
-import { useMediaQuery } from '@/lib/useMediaQuery';
+import { usePieces } from '@/boards/pieces';
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { Illustration } from '@/ui/kit/Illustration';
 import { InfoHint } from '@/ui/kit/InfoHint';
+import { Panel } from '@/ui/kit/Panel';
 import { Tip } from '@/ui/tooltip';
+import { ACTION_BUTTON, ActionRow, OfferBar, RESIGN_BUTTON } from '../shared/GameActions';
 import { usePendingWrite } from '../shared/pendingWrite';
 import type { CompactViewProps, GameViewProps, SeatProps } from '../types';
+import { teamTitle } from './teamTitle';
 
 type Send = GameViewProps<'handbrain'>['send'];
+type Session = SessionViewOf<'handbrain'>;
 
 const PIECE_LABELS: Record<HandBrainPiece, string> = { p: 'Pawn', n: 'Knight', b: 'Bishop', r: 'Rook', q: 'Queen', k: 'King' };
-
-const ROLE_ART = { brain: 'brain', hand: 'raisedHand' } as const;
-
-/** Seat row above or below the board, gap included. */
-const ROW_PX = 52;
-/** The pick/status tray under the board, gap included. */
-const TRAY_PX = 84;
-const CONTROLS_PX = 48;
 
 const other = (color: Color): Color => (color === 'white' ? 'black' : 'white');
 
 function PieceArt({ piece, color, className }: { piece: HandBrainPiece; color: Color; className?: string }) {
+  const pieces = usePieces();
   const key = `${color === 'white' ? 'w' : 'b'}${piece.toUpperCase()}`;
-  return <span className={cn('inline-block', className)}>{defaultPieces[key]?.()}</span>;
+  return <span className={cn('inline-block [&_svg]:size-full', className)}>{pieces[key]?.()}</span>;
 }
 
 /** Glows the squares holding pieces of the called type, so everyone sees what the hand may move. */
@@ -43,7 +46,7 @@ function calledSquares(fen: string, piece: HandBrainPiece | null): Record<string
   const styles: Record<string, CSSProperties> = {};
   for (const row of chess.board()) {
     for (const sq of row) {
-      if (sq?.type === piece && sq.color === turn) styles[sq.square] = { boxShadow: 'inset 0 0 0 4px rgb(255 210 63 / 0.85)' };
+      if (sq?.type === piece && sq.color === turn) styles[sq.square] = { boxShadow: 'inset 0 0 0 4px rgb(255 79 216 / 0.9)' };
     }
   }
   return styles;
@@ -66,52 +69,41 @@ function useOptimisticMove(game: HandBrainView, send: Send) {
   return { shown: pending, onMove };
 }
 
-function RoleSeat({
-  seatId,
-  seatRole,
+/** A team as one card: both names, the shared clock, and which job the viewer has. */
+function TeamCard({
+  session,
+  game,
+  color,
   Seat,
-  size = 'sm',
+  size,
 }: {
-  seatId: string;
-  seatRole: HandBrainRole;
+  session: Session;
+  game: HandBrainView;
+  color: Color;
   Seat: ComponentType<SeatProps>;
-  size?: 'sm' | 'md';
+  size: 'md' | 'lg';
 }) {
+  const role: HandBrainRole | null = game.you?.color === color ? game.you.role : null;
+  const name = (seat: string) => {
+    const s = session.seats.find((x) => x.id === `${color}-${seat}`);
+    return s?.user ? { name: s.user.name, you: session.yourSeats.includes(s.id) } : null;
+  };
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-1">
-      <Tip label={seatRole === 'brain' ? 'Brain: picks the piece' : 'Hand: moves it'}>
-        <Illustration name={ROLE_ART[seatRole]} className="size-7 shrink-0" alt={seatRole === 'brain' ? 'Brain' : 'Hand'} />
-      </Tip>
-      <Seat seatId={seatId} size={size} className="min-w-0 flex-1" />
-    </div>
+    <Seat
+      seatId={role ? `${color}-${role}` : `${color}-hand`}
+      size={size}
+      title={teamTitle(name('brain'), name('hand'))}
+      subtitle={`${color === 'white' ? 'White' : 'Black'}${role ? ` · you're the ${role}` : ' team'}`}
+    />
   );
 }
 
-function TeamRow({ color, Seat, explain }: { color: Color; Seat: ComponentType<SeatProps>; explain?: boolean }) {
-  return (
-    <div className="flex h-11 w-full max-w-2xl items-center gap-2">
-      <RoleSeat seatId={`${color}-brain`} seatRole="brain" Seat={Seat} />
-      <RoleSeat seatId={`${color}-hand`} seatRole="hand" Seat={Seat} />
-      {explain && (
-        <InfoHint title="Who does what" label="What do brain and hand do?">
-          The brain picks a kind of piece, like Knight. The hand then moves one piece of that kind, choosing which one and where.
-        </InfoHint>
-      )}
-    </div>
-  );
-}
-
-/** The brain's big piece buttons; only types with a legal move are enabled. */
-function PiecePicker({ game, color, send, wide }: { game: HandBrainView; color: Color; send: Send; wide: boolean }) {
+/** The brain's piece buttons; only types with a legal move are enabled. */
+function PiecePicker({ game, color, send, columns }: { game: HandBrainView; color: Color; send: Send; columns: 3 | 6 }) {
   const [sent, setSent] = useState<HandBrainPiece | null>(null);
   const ply = game.moves.length;
   return (
-    <fieldset className={cn('grid w-full gap-1.5', wide ? 'grid-cols-3' : 'grid-cols-6')} aria-label="Pick a piece">
-      {wide && (
-        <legend className="mb-2 flex items-center gap-2 font-display text-lg font-semibold">
-          <Illustration name="brain" className="size-8" /> Pick a piece
-        </legend>
-      )}
+    <fieldset className={cn('grid w-full gap-2', columns === 3 ? 'grid-cols-3' : 'grid-cols-6 gap-1.5')} aria-label="Pick a piece">
       {HAND_BRAIN_PIECES.map((piece, i) => {
         const picked = sent === piece;
         return (
@@ -130,13 +122,14 @@ function PiecePicker({ game, color, send, wide }: { game: HandBrainView; color: 
               void send({ type: 'pick', piece, ply }).then((ok) => !ok && setSent(null));
             }}
             className={cn(
-              'press-3d flex h-16 flex-col items-center justify-center rounded-2xl bg-(--tint)/25 pt-1 font-display text-[11px] font-semibold outline-none [--press-depth:4px] [--press-edge:color-mix(in_oklab,var(--tint)_55%,black)] focus-visible:ring-4 focus-visible:ring-ring/60',
-              'disabled:bg-muted disabled:opacity-40 disabled:[--press-edge:var(--muted)]',
-              picked && 'bg-(--tint) text-background',
+              'press-3d arcade-edge arcade-label flex flex-col items-center justify-center gap-1 rounded-[14px] bg-muted text-[10px] outline-none [--press-depth:4px] focus-visible:ring-4 focus-visible:ring-ring/60',
+              columns === 3 ? 'h-[74px]' : 'h-14',
+              'disabled:opacity-35',
+              picked && 'bg-pink text-ink',
             )}
           >
-            <PieceArt piece={piece} color={color} className="size-9" />
-            {PIECE_LABELS[piece]}
+            <PieceArt piece={piece} color={color} className={columns === 3 ? 'size-9' : 'size-8'} />
+            {columns === 3 && PIECE_LABELS[piece]}
           </motion.button>
         );
       })}
@@ -150,34 +143,43 @@ function StatusLine({ art, children, pulse, hint }: { art: ReactNode; children: 
       initial={{ scale: 0.9, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       exit={{ scale: 0.9, opacity: 0 }}
-      className="flex h-16 w-full items-center justify-center gap-3 rounded-2xl bg-surface-2 px-3 font-display text-lg font-semibold"
+      className="flex h-14 w-full items-center gap-3 rounded-[14px] border-3 border-ink bg-card px-3 shadow-[0_4px_0_var(--ink)]"
     >
       {art}
-      <span className={cn('min-w-0 truncate', pulse && 'animate-pulse')}>{children}</span>
+      <span className={cn('arcade-label min-w-0 flex-1 truncate text-sm', pulse && 'animate-pulse')}>{children}</span>
       {hint && <InfoHint>{hint}</InfoHint>}
     </motion.div>
   );
 }
 
-/** What the viewer should know or do right now. */
+/** What the viewer should know or do right now: pick a piece, wait for one, or move it. */
 function Tray({ game, playing, send, wide }: { game: HandBrainView; playing: boolean; send: Send; wide: boolean }) {
   if (game.outcome) return null;
   const you = game.you;
   const mine = you !== null && you.color === game.turn;
   const piece = game.pick;
-  const pieceArt = piece && <PieceArt piece={piece} color={game.turn} className="size-11" />;
+  const pieceArt = piece && <PieceArt piece={piece} color={game.turn} className="size-9 shrink-0" />;
   const side = game.turn === 'white' ? 'White' : 'Black';
+
+  if (playing && mine && you.role === 'brain' && !piece) {
+    const picker = <PiecePicker game={game} color={game.turn} send={send} columns={wide ? 3 : 6} />;
+    if (!wide) return picker;
+    return (
+      <Panel className="flex flex-col gap-3 p-4">
+        <span className="arcade-label text-sm text-accent">Pick a piece</span>
+        {picker}
+        <span className="text-xs font-bold text-muted-foreground">Only pieces with a legal move light up.</span>
+      </Panel>
+    );
+  }
 
   let content: ReactNode;
   let key: string;
-  if (playing && mine && you.role === 'brain' && !piece) {
-    key = 'pick';
-    content = <PiecePicker game={game} color={game.turn} send={send} wide={wide} />;
-  } else if (playing && mine && you.role === 'hand' && !piece) {
+  if (playing && mine && you.role === 'hand' && !piece) {
     key = 'wait-brain';
     content = (
       <StatusLine
-        art={<Illustration name="brain" className="size-11 animate-wiggle" />}
+        art={<Illustration name="brain" className="size-9 shrink-0 animate-wiggle" />}
         pulse
         hint="Your brain is choosing which kind of piece you move. Then it's your turn to pick the move."
       >
@@ -191,7 +193,7 @@ function Tray({ game, playing, send, wide }: { game: HandBrainView; playing: boo
         art={pieceArt}
         hint="You choose which one and where. Only moves with that kind of piece work, and they light up when you tap."
       >
-        Move a <span className="text-(--tint)">{PIECE_LABELS[piece].toLowerCase()}</span>!
+        Move a <span className="text-pink">{PIECE_LABELS[piece].toLowerCase()}</span>!
       </StatusLine>
     );
   } else if (playing && mine && piece) {
@@ -207,102 +209,127 @@ function Tray({ game, playing, send, wide }: { game: HandBrainView; playing: boo
   } else {
     key = 'their-pick';
     content = (
-      <StatusLine art={<Illustration name="brain" className="size-11 animate-float" />}>
+      <StatusLine art={<Illustration name="brain" className="size-9 shrink-0 animate-float" />}>
         {playing ? 'Their brain is thinking' : `${side}'s brain is thinking`}
       </StatusLine>
     );
   }
   return (
-    <div className={cn('flex w-full max-w-md items-center', !wide && 'h-[76px]')}>
-      <AnimatePresence mode="wait">
-        <motion.div key={key} className="w-full">
-          {content}
-        </motion.div>
-      </AnimatePresence>
-    </div>
+    <AnimatePresence mode="wait">
+      <motion.div key={key} className="w-full">
+        {content}
+      </motion.div>
+    </AnimatePresence>
   );
 }
 
 function Controls({ game, send }: { game: HandBrainView; send: Send }) {
   const you = game.you?.color ?? null;
-  const theirOffer = game.drawOffer !== null && game.drawOffer !== you;
-  return (
-    <div className="flex h-10 w-full max-w-md items-center justify-center gap-2">
-      {theirOffer ? (
-        <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          className="flex items-center gap-2 rounded-2xl bg-surface-2 py-1 pr-1 pl-3"
-        >
-          <HandshakeIcon className="size-5 text-candy-yellow" aria-hidden />
-          <span className="font-display font-semibold">Draw?</span>
-          <Button size="sm" onClick={() => void send({ type: 'draw', action: 'accept', offerId: game.drawOfferId ?? undefined })}>
-            Yes
-          </Button>
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={() => void send({ type: 'draw', action: 'decline', offerId: game.drawOfferId ?? undefined })}
-          >
-            No
-          </Button>
-        </motion.div>
-      ) : (
-        <>
-          {game.canAbort && (
-            <Tip label="Abort, nobody wins or loses">
-              <Button size="sm" variant="secondary" onClick={() => void send({ type: 'abort' })}>
-                <XIcon /> Abort
-              </Button>
-            </Tip>
-          )}
-          <Tip label={game.drawOffer === you ? 'Draw offered' : 'Offer a draw for your team'}>
+  if (game.drawOffer !== null && game.drawOffer !== you) {
+    return (
+      <OfferBar
+        icon={<HandshakeIcon className="text-star" aria-hidden />}
+        actions={
+          <>
+            <Button size="sm" onClick={() => void send({ type: 'draw', action: 'accept', offerId: game.drawOfferId ?? undefined })}>
+              Yes
+            </Button>
             <Button
               size="sm"
               variant="secondary"
-              disabled={game.drawOffer === you}
-              onClick={() => void send({ type: 'draw', action: 'offer' })}
+              onClick={() => void send({ type: 'draw', action: 'decline', offerId: game.drawOfferId ?? undefined })}
             >
-              <HandshakeIcon /> {game.drawOffer === you ? 'Offered' : 'Draw'}
+              No
             </Button>
-          </Tip>
-          <ConfirmButton
-            size="sm"
-            variant="secondary"
-            title="Resign for your team?"
-            description="Your partner loses this one too."
-            illustration="raisedHand"
-            confirmLabel="Resign"
-            onConfirm={() => void send({ type: 'resign' })}
-          >
-            <FlagIcon /> Resign
-          </ConfirmButton>
-        </>
+          </>
+        }
+      >
+        Draw?
+      </OfferBar>
+    );
+  }
+  return (
+    <ActionRow>
+      {game.canAbort && (
+        <Tip label="Abort, nobody wins or loses">
+          <Button variant="secondary" className={ACTION_BUTTON} onClick={() => void send({ type: 'abort' })}>
+            <XIcon /> Abort
+          </Button>
+        </Tip>
       )}
-    </div>
+      <Tip label={game.drawOffer === you ? 'Draw offered' : 'Offer a draw for your team'}>
+        <Button
+          variant="secondary"
+          className={ACTION_BUTTON}
+          disabled={game.drawOffer === you}
+          onClick={() => void send({ type: 'draw', action: 'offer' })}
+        >
+          <EqualIcon /> {game.drawOffer === you ? 'Offered' : 'Draw'}
+        </Button>
+      </Tip>
+      <ConfirmButton
+        variant="secondary"
+        className={RESIGN_BUTTON}
+        title="Resign for your team?"
+        description="Your partner loses this one too."
+        illustration="raisedHand"
+        confirmLabel="Resign"
+        onConfirm={() => void send({ type: 'resign' })}
+      >
+        <FlagIcon /> Resign
+      </ConfirmButton>
+    </ActionRow>
   );
 }
 
-/** Both teams with role badges, the board, the brain's piece picker or the hand's call, and team controls. */
-export function HandBrainGame({ session, game, send, Seat, reserve }: GameViewProps<'handbrain'>) {
+/** "kai says: Knight!" over the board while the hand has to move that piece. */
+function CalledBanner({ session, game }: { session: Session; game: HandBrainView }) {
+  const piece = game.pick;
+  const brain = session.seats.find((s) => s.id === `${game.turn}-brain`);
+  const who = brain && session.yourSeats.includes(brain.id) ? 'You say' : `${brain?.user?.name ?? 'Brain'} says`;
+  return (
+    <AnimatePresence>
+      {piece && !game.outcome && (
+        <motion.div
+          key={`${game.moves.length}-${piece}`}
+          initial={{ y: 8, opacity: 0, rotate: -2, scale: 0.8 }}
+          animate={{ y: 0, opacity: 1, rotate: -2, scale: 1 }}
+          exit={{ opacity: 0 }}
+          className="pointer-events-none absolute -top-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-[12px] border-3 border-ink bg-pink py-1 pr-3 pl-1.5 whitespace-nowrap text-ink shadow-[0_4px_0_var(--ink)]"
+        >
+          <span className="grid size-8 place-items-center rounded-lg bg-white/60">
+            <PieceArt piece={piece} color={game.turn} className="size-7" />
+          </span>
+          <span className="arcade-label text-sm">
+            {who}: {PIECE_LABELS[piece]}!
+          </span>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/** Both teams as cards, the board with the called piece, the brain's picker or the hand's call, and team buttons. */
+export function HandBrainGame({ session, game, send, Seat, wide, frame }: GameViewProps<'handbrain'>) {
   const { shown, onMove } = useOptimisticMove(game, send);
-  // Wide screens keep the tray beside the board, so the board gets the height.
-  const wide = useMediaQuery('(min-width: 1024px)');
   const playing = game.you !== null && session.status === 'active';
   const bottom = game.you?.color ?? 'white';
   const handMoving = !shown && game.legalMoves.length > 0;
-  const below = wide ? 0 : (game.outcome ? 0 : TRAY_PX) + (playing ? CONTROLS_PX : 0);
-  const actions = (
-    <>
-      <Tray game={game} playing={playing} send={send} wide={wide} />
-      {playing && <Controls game={game} send={send} />}
-    </>
+  const team = (color: Color, size: 'md' | 'lg') => <TeamCard session={session} game={game} color={color} Seat={Seat} size={size} />;
+  const explain = (
+    <span className="flex items-center gap-2.5">
+      <BrainIcon className="size-5 shrink-0 text-pink" aria-hidden />
+      <span className="text-sm font-bold text-muted-foreground">The brain names a piece. The hand picks the move with that piece.</span>
+      <InfoHint title="Who does what" label="What do brain and hand do?">
+        The brain picks a kind of piece, like Knight. The hand then moves one piece of that kind, choosing which one and where.
+      </InfoHint>
+    </span>
   );
+  const tray = <Tray game={game} playing={playing} send={send} wide={wide} />;
 
-  return (
-    <div className="flex w-full items-center justify-center gap-6">
-      <div className="flex min-w-0 flex-1 flex-col items-center gap-2">
-        <TeamRow color={other(bottom)} Seat={Seat} />
+  return frame({
+    board: (
+      <div className="relative size-full">
         <Board8
           fen={shown?.fen ?? game.fen}
           orientation={bottom}
@@ -311,14 +338,29 @@ export function HandBrainGame({ session, game, send, Seat, reserve }: GameViewPr
           onMove={onMove}
           lastMove={shown ? { from: shown.from, to: shown.to } : game.lastMove}
           squareStyles={shown || game.outcome ? undefined : calledSquares(game.fen, game.pick)}
-          reserve={reserve + 2 * ROW_PX + below}
+          reserve={0}
+          className="w-full"
         />
-        <TeamRow color={bottom} Seat={Seat} explain />
-        {!wide && actions}
+        <CalledBanner session={session} game={game} />
       </div>
-      {wide && <aside className="flex w-80 shrink-0 flex-col items-center gap-3">{actions}</aside>}
-    </div>
-  );
+    ),
+    top: !wide && team(other(bottom), 'md'),
+    bottom: !wide && (
+      <div className="flex flex-col gap-2.5">
+        {team(bottom, 'md')}
+        {tray}
+      </div>
+    ),
+    left: (
+      <>
+        {team(other(bottom), 'md')}
+        {team(bottom, 'md')}
+        <Panel className="px-4 py-3">{explain}</Panel>
+      </>
+    ),
+    side: <div className="flex flex-1 flex-col justify-center">{tray}</div>,
+    controls: playing && <Controls game={game} send={send} />,
+  });
 }
 
 /** PiP: the board, both teams' seats and the called piece. */
@@ -338,7 +380,7 @@ export function HandBrainCompact({ game, Seat }: CompactViewProps<'handbrain'>) 
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-1 self-stretch py-1">
         {seats(other(bottom))}
         {!game.outcome && (
-          <div className="flex items-center justify-center gap-1 font-display text-sm font-semibold">
+          <div className="arcade-label flex items-center justify-center gap-1 text-xs">
             {game.pick ? (
               <>
                 <PieceArt piece={game.pick} color={game.turn} className="size-6" />

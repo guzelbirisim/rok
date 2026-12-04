@@ -12,17 +12,32 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ComputerRouteImport } from './routes/computer'
 import { Route as DailyRouteImport } from './routes/daily'
+import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as PlayRouteImport } from './routes/play'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as AuthDoneRouteImport } from './routes/auth.done'
 import { Route as GamesIndexRouteImport } from './routes/games.index'
+import { Route as LearnIndexRouteImport } from './routes/learn.index'
+import { Route as LearnAdvancedRouteImport } from './routes/learn.advanced'
+import { Route as LearnPlacementRouteImport } from './routes/learn.placement'
+import { Route as LearnPlanRouteImport } from './routes/learn.plan'
+import { Route as LearnPracticeRouteImport } from './routes/learn.practice'
+import { Route as LearnPuzzlesRouteImport } from './routes/learn.puzzles'
+import { Route as LearnTrainingRouteImport } from './routes/learn.training'
 import { Route as SIdRouteImport } from './routes/s.$id'
 import { Route as TournamentsIndexRouteImport } from './routes/tournaments.index'
 import { Route as TournamentsIdRouteImport } from './routes/tournaments.$id'
 import { Route as UIdRouteImport } from './routes/u.$id'
 import { Route as GamesIdIndexRouteImport } from './routes/games.$id.index'
 import { Route as GamesIdReviewRouteImport } from './routes/games_.$id_.review'
+import { Route as LearnDrillsDrillRouteImport } from './routes/learn.drills.$drill'
+import { Route as LearnOpeningsIndexRouteImport } from './routes/learn.openings.index'
+import { Route as LearnOpeningsCourseRouteImport } from './routes/learn.openings.$course'
+import { Route as LearnRepertoireIndexRouteImport } from './routes/learn.repertoire.index'
+import { Route as LearnRepertoireReviewRouteImport } from './routes/learn.repertoire.review'
+import { Route as LearnSkillsSkillRouteImport } from './routes/learn.skills.$skill'
+import { Route as LearnSchoolUnitLessonRouteImport } from './routes/learn.school.$unit.$lesson'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -37,6 +52,11 @@ const ComputerRoute = ComputerRouteImport.update({
 const DailyRoute = DailyRouteImport.update({
   id: '/daily',
   path: '/daily',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LeaderboardRoute = LeaderboardRouteImport.update({
+  id: '/leaderboard',
+  path: '/leaderboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlayRoute = PlayRouteImport.update({
@@ -62,6 +82,41 @@ const AuthDoneRoute = AuthDoneRouteImport.update({
 const GamesIndexRoute = GamesIndexRouteImport.update({
   id: '/games/',
   path: '/games/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnIndexRoute = LearnIndexRouteImport.update({
+  id: '/learn/',
+  path: '/learn/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnAdvancedRoute = LearnAdvancedRouteImport.update({
+  id: '/learn/advanced',
+  path: '/learn/advanced',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnPlacementRoute = LearnPlacementRouteImport.update({
+  id: '/learn/placement',
+  path: '/learn/placement',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnPlanRoute = LearnPlanRouteImport.update({
+  id: '/learn/plan',
+  path: '/learn/plan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnPracticeRoute = LearnPracticeRouteImport.update({
+  id: '/learn/practice',
+  path: '/learn/practice',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnPuzzlesRoute = LearnPuzzlesRouteImport.update({
+  id: '/learn/puzzles',
+  path: '/learn/puzzles',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnTrainingRoute = LearnTrainingRouteImport.update({
+  id: '/learn/training',
+  path: '/learn/training',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SIdRoute = SIdRouteImport.update({
@@ -94,55 +149,135 @@ const GamesIdReviewRoute = GamesIdReviewRouteImport.update({
   path: '/games/$id/review',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LearnDrillsDrillRoute = LearnDrillsDrillRouteImport.update({
+  id: '/learn/drills/$drill',
+  path: '/learn/drills/$drill',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnOpeningsIndexRoute = LearnOpeningsIndexRouteImport.update({
+  id: '/learn/openings/',
+  path: '/learn/openings/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnOpeningsCourseRoute = LearnOpeningsCourseRouteImport.update({
+  id: '/learn/openings/$course',
+  path: '/learn/openings/$course',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnRepertoireIndexRoute = LearnRepertoireIndexRouteImport.update({
+  id: '/learn/repertoire/',
+  path: '/learn/repertoire/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnRepertoireReviewRoute = LearnRepertoireReviewRouteImport.update({
+  id: '/learn/repertoire/review',
+  path: '/learn/repertoire/review',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnSkillsSkillRoute = LearnSkillsSkillRouteImport.update({
+  id: '/learn/skills/$skill',
+  path: '/learn/skills/$skill',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnSchoolUnitLessonRoute = LearnSchoolUnitLessonRouteImport.update({
+  id: '/learn/school/$unit/$lesson',
+  path: '/learn/school/$unit/$lesson',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/computer': typeof ComputerRoute
   '/daily': typeof DailyRoute
+  '/leaderboard': typeof LeaderboardRoute
   '/play': typeof PlayRoute
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
   '/auth/done': typeof AuthDoneRoute
+  '/learn/advanced': typeof LearnAdvancedRoute
+  '/learn/placement': typeof LearnPlacementRoute
+  '/learn/plan': typeof LearnPlanRoute
+  '/learn/practice': typeof LearnPracticeRoute
+  '/learn/puzzles': typeof LearnPuzzlesRoute
+  '/learn/training': typeof LearnTrainingRoute
   '/s/$id': typeof SIdRoute
   '/tournaments/$id': typeof TournamentsIdRoute
   '/u/$id': typeof UIdRoute
   '/games/': typeof GamesIndexRoute
+  '/learn/': typeof LearnIndexRoute
   '/tournaments/': typeof TournamentsIndexRoute
   '/games/$id/review': typeof GamesIdReviewRoute
+  '/learn/drills/$drill': typeof LearnDrillsDrillRoute
+  '/learn/openings/$course': typeof LearnOpeningsCourseRoute
+  '/learn/repertoire/review': typeof LearnRepertoireReviewRoute
+  '/learn/skills/$skill': typeof LearnSkillsSkillRoute
   '/games/$id/': typeof GamesIdIndexRoute
+  '/learn/openings/': typeof LearnOpeningsIndexRoute
+  '/learn/repertoire/': typeof LearnRepertoireIndexRoute
+  '/learn/school/$unit/$lesson': typeof LearnSchoolUnitLessonRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/computer': typeof ComputerRoute
   '/daily': typeof DailyRoute
+  '/leaderboard': typeof LeaderboardRoute
   '/play': typeof PlayRoute
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
   '/auth/done': typeof AuthDoneRoute
+  '/learn/advanced': typeof LearnAdvancedRoute
+  '/learn/placement': typeof LearnPlacementRoute
+  '/learn/plan': typeof LearnPlanRoute
+  '/learn/practice': typeof LearnPracticeRoute
+  '/learn/puzzles': typeof LearnPuzzlesRoute
+  '/learn/training': typeof LearnTrainingRoute
   '/s/$id': typeof SIdRoute
   '/tournaments/$id': typeof TournamentsIdRoute
   '/u/$id': typeof UIdRoute
   '/games': typeof GamesIndexRoute
+  '/learn': typeof LearnIndexRoute
   '/tournaments': typeof TournamentsIndexRoute
   '/games/$id/review': typeof GamesIdReviewRoute
+  '/learn/drills/$drill': typeof LearnDrillsDrillRoute
+  '/learn/openings/$course': typeof LearnOpeningsCourseRoute
+  '/learn/repertoire/review': typeof LearnRepertoireReviewRoute
+  '/learn/skills/$skill': typeof LearnSkillsSkillRoute
   '/games/$id': typeof GamesIdIndexRoute
+  '/learn/openings': typeof LearnOpeningsIndexRoute
+  '/learn/repertoire': typeof LearnRepertoireIndexRoute
+  '/learn/school/$unit/$lesson': typeof LearnSchoolUnitLessonRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/computer': typeof ComputerRoute
   '/daily': typeof DailyRoute
+  '/leaderboard': typeof LeaderboardRoute
   '/play': typeof PlayRoute
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
   '/auth/done': typeof AuthDoneRoute
+  '/learn/advanced': typeof LearnAdvancedRoute
+  '/learn/placement': typeof LearnPlacementRoute
+  '/learn/plan': typeof LearnPlanRoute
+  '/learn/practice': typeof LearnPracticeRoute
+  '/learn/puzzles': typeof LearnPuzzlesRoute
+  '/learn/training': typeof LearnTrainingRoute
   '/s/$id': typeof SIdRoute
   '/tournaments/$id': typeof TournamentsIdRoute
   '/u/$id': typeof UIdRoute
   '/games/': typeof GamesIndexRoute
+  '/learn/': typeof LearnIndexRoute
   '/tournaments/': typeof TournamentsIndexRoute
   '/games_/$id_/review': typeof GamesIdReviewRoute
+  '/learn/drills/$drill': typeof LearnDrillsDrillRoute
+  '/learn/openings/$course': typeof LearnOpeningsCourseRoute
+  '/learn/repertoire/review': typeof LearnRepertoireReviewRoute
+  '/learn/skills/$skill': typeof LearnSkillsSkillRoute
   '/games/$id/': typeof GamesIdIndexRoute
+  '/learn/openings/': typeof LearnOpeningsIndexRoute
+  '/learn/repertoire/': typeof LearnRepertoireIndexRoute
+  '/learn/school/$unit/$lesson': typeof LearnSchoolUnitLessonRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -150,66 +285,126 @@ export interface FileRouteTypes {
     | '/'
     | '/computer'
     | '/daily'
+    | '/leaderboard'
     | '/play'
     | '/profile'
     | '/settings'
     | '/auth/done'
+    | '/learn/advanced'
+    | '/learn/placement'
+    | '/learn/plan'
+    | '/learn/practice'
+    | '/learn/puzzles'
+    | '/learn/training'
     | '/s/$id'
     | '/tournaments/$id'
     | '/u/$id'
     | '/games/'
+    | '/learn/'
     | '/tournaments/'
     | '/games/$id/review'
+    | '/learn/drills/$drill'
+    | '/learn/openings/$course'
+    | '/learn/repertoire/review'
+    | '/learn/skills/$skill'
     | '/games/$id/'
+    | '/learn/openings/'
+    | '/learn/repertoire/'
+    | '/learn/school/$unit/$lesson'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/computer'
     | '/daily'
+    | '/leaderboard'
     | '/play'
     | '/profile'
     | '/settings'
     | '/auth/done'
+    | '/learn/advanced'
+    | '/learn/placement'
+    | '/learn/plan'
+    | '/learn/practice'
+    | '/learn/puzzles'
+    | '/learn/training'
     | '/s/$id'
     | '/tournaments/$id'
     | '/u/$id'
     | '/games'
+    | '/learn'
     | '/tournaments'
     | '/games/$id/review'
+    | '/learn/drills/$drill'
+    | '/learn/openings/$course'
+    | '/learn/repertoire/review'
+    | '/learn/skills/$skill'
     | '/games/$id'
+    | '/learn/openings'
+    | '/learn/repertoire'
+    | '/learn/school/$unit/$lesson'
   id:
     | '__root__'
     | '/'
     | '/computer'
     | '/daily'
+    | '/leaderboard'
     | '/play'
     | '/profile'
     | '/settings'
     | '/auth/done'
+    | '/learn/advanced'
+    | '/learn/placement'
+    | '/learn/plan'
+    | '/learn/practice'
+    | '/learn/puzzles'
+    | '/learn/training'
     | '/s/$id'
     | '/tournaments/$id'
     | '/u/$id'
     | '/games/'
+    | '/learn/'
     | '/tournaments/'
     | '/games_/$id_/review'
+    | '/learn/drills/$drill'
+    | '/learn/openings/$course'
+    | '/learn/repertoire/review'
+    | '/learn/skills/$skill'
     | '/games/$id/'
+    | '/learn/openings/'
+    | '/learn/repertoire/'
+    | '/learn/school/$unit/$lesson'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ComputerRoute: typeof ComputerRoute
   DailyRoute: typeof DailyRoute
+  LeaderboardRoute: typeof LeaderboardRoute
   PlayRoute: typeof PlayRoute
   ProfileRoute: typeof ProfileRoute
   SettingsRoute: typeof SettingsRoute
   AuthDoneRoute: typeof AuthDoneRoute
+  LearnAdvancedRoute: typeof LearnAdvancedRoute
+  LearnPlacementRoute: typeof LearnPlacementRoute
+  LearnPlanRoute: typeof LearnPlanRoute
+  LearnPracticeRoute: typeof LearnPracticeRoute
+  LearnPuzzlesRoute: typeof LearnPuzzlesRoute
+  LearnTrainingRoute: typeof LearnTrainingRoute
   SIdRoute: typeof SIdRoute
   TournamentsIdRoute: typeof TournamentsIdRoute
   UIdRoute: typeof UIdRoute
   GamesIndexRoute: typeof GamesIndexRoute
+  LearnIndexRoute: typeof LearnIndexRoute
   TournamentsIndexRoute: typeof TournamentsIndexRoute
   GamesIdReviewRoute: typeof GamesIdReviewRoute
+  LearnDrillsDrillRoute: typeof LearnDrillsDrillRoute
+  LearnOpeningsCourseRoute: typeof LearnOpeningsCourseRoute
+  LearnRepertoireReviewRoute: typeof LearnRepertoireReviewRoute
+  LearnSkillsSkillRoute: typeof LearnSkillsSkillRoute
   GamesIdIndexRoute: typeof GamesIdIndexRoute
+  LearnOpeningsIndexRoute: typeof LearnOpeningsIndexRoute
+  LearnRepertoireIndexRoute: typeof LearnRepertoireIndexRoute
+  LearnSchoolUnitLessonRoute: typeof LearnSchoolUnitLessonRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -233,6 +428,13 @@ declare module '@tanstack/react-router' {
       path: '/daily'
       fullPath: '/daily'
       preLoaderRoute: typeof DailyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/leaderboard': {
+      id: '/leaderboard'
+      path: '/leaderboard'
+      fullPath: '/leaderboard'
+      preLoaderRoute: typeof LeaderboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/play': {
@@ -268,6 +470,55 @@ declare module '@tanstack/react-router' {
       path: '/games'
       fullPath: '/games/'
       preLoaderRoute: typeof GamesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/': {
+      id: '/learn/'
+      path: '/learn'
+      fullPath: '/learn/'
+      preLoaderRoute: typeof LearnIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/advanced': {
+      id: '/learn/advanced'
+      path: '/learn/advanced'
+      fullPath: '/learn/advanced'
+      preLoaderRoute: typeof LearnAdvancedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/placement': {
+      id: '/learn/placement'
+      path: '/learn/placement'
+      fullPath: '/learn/placement'
+      preLoaderRoute: typeof LearnPlacementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/plan': {
+      id: '/learn/plan'
+      path: '/learn/plan'
+      fullPath: '/learn/plan'
+      preLoaderRoute: typeof LearnPlanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/practice': {
+      id: '/learn/practice'
+      path: '/learn/practice'
+      fullPath: '/learn/practice'
+      preLoaderRoute: typeof LearnPracticeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/puzzles': {
+      id: '/learn/puzzles'
+      path: '/learn/puzzles'
+      fullPath: '/learn/puzzles'
+      preLoaderRoute: typeof LearnPuzzlesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/training': {
+      id: '/learn/training'
+      path: '/learn/training'
+      fullPath: '/learn/training'
+      preLoaderRoute: typeof LearnTrainingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/s/$id': {
@@ -312,6 +563,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GamesIdReviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/learn/drills/$drill': {
+      id: '/learn/drills/$drill'
+      path: '/learn/drills/$drill'
+      fullPath: '/learn/drills/$drill'
+      preLoaderRoute: typeof LearnDrillsDrillRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/openings/': {
+      id: '/learn/openings/'
+      path: '/learn/openings'
+      fullPath: '/learn/openings/'
+      preLoaderRoute: typeof LearnOpeningsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/openings/$course': {
+      id: '/learn/openings/$course'
+      path: '/learn/openings/$course'
+      fullPath: '/learn/openings/$course'
+      preLoaderRoute: typeof LearnOpeningsCourseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/repertoire/': {
+      id: '/learn/repertoire/'
+      path: '/learn/repertoire'
+      fullPath: '/learn/repertoire/'
+      preLoaderRoute: typeof LearnRepertoireIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/repertoire/review': {
+      id: '/learn/repertoire/review'
+      path: '/learn/repertoire/review'
+      fullPath: '/learn/repertoire/review'
+      preLoaderRoute: typeof LearnRepertoireReviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/skills/$skill': {
+      id: '/learn/skills/$skill'
+      path: '/learn/skills/$skill'
+      fullPath: '/learn/skills/$skill'
+      preLoaderRoute: typeof LearnSkillsSkillRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/school/$unit/$lesson': {
+      id: '/learn/school/$unit/$lesson'
+      path: '/learn/school/$unit/$lesson'
+      fullPath: '/learn/school/$unit/$lesson'
+      preLoaderRoute: typeof LearnSchoolUnitLessonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -319,17 +619,32 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ComputerRoute: ComputerRoute,
   DailyRoute: DailyRoute,
+  LeaderboardRoute: LeaderboardRoute,
   PlayRoute: PlayRoute,
   ProfileRoute: ProfileRoute,
   SettingsRoute: SettingsRoute,
   AuthDoneRoute: AuthDoneRoute,
+  LearnAdvancedRoute: LearnAdvancedRoute,
+  LearnPlacementRoute: LearnPlacementRoute,
+  LearnPlanRoute: LearnPlanRoute,
+  LearnPracticeRoute: LearnPracticeRoute,
+  LearnPuzzlesRoute: LearnPuzzlesRoute,
+  LearnTrainingRoute: LearnTrainingRoute,
   SIdRoute: SIdRoute,
   TournamentsIdRoute: TournamentsIdRoute,
   UIdRoute: UIdRoute,
   GamesIndexRoute: GamesIndexRoute,
+  LearnIndexRoute: LearnIndexRoute,
   TournamentsIndexRoute: TournamentsIndexRoute,
   GamesIdReviewRoute: GamesIdReviewRoute,
+  LearnDrillsDrillRoute: LearnDrillsDrillRoute,
+  LearnOpeningsCourseRoute: LearnOpeningsCourseRoute,
+  LearnRepertoireReviewRoute: LearnRepertoireReviewRoute,
+  LearnSkillsSkillRoute: LearnSkillsSkillRoute,
   GamesIdIndexRoute: GamesIdIndexRoute,
+  LearnOpeningsIndexRoute: LearnOpeningsIndexRoute,
+  LearnRepertoireIndexRoute: LearnRepertoireIndexRoute,
+  LearnSchoolUnitLessonRoute: LearnSchoolUnitLessonRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

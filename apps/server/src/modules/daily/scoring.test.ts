@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { materialEdge, materialEdgeText } from './material';
-import { formatDuration, isLostFor, shareText, streakOf } from './scoring';
+import { bestStreakOf, botHealthOf, formatDuration, isLostFor, scoreCp, serverRunOf, shareText, streakOf } from './scoring';
 
 describe('isLostFor', () => {
   it('counts -10 or worse and any mate against the computer', () => {
@@ -34,15 +34,47 @@ describe('streakOf', () => {
   });
 });
 
-describe('shareText', () => {
-  it('formats wins with time and streak, and fails by how they ended', () => {
-    const base = { number: 4, playerMoves: 23, timeMs: 252_000 };
-    expect(shareText({ ...base, status: 'won', ending: 'checkmate' }, 3)).toBe('Rok daily #4 ♟ Won in 23 moves · 4:12 🔥3');
-    expect(shareText({ ...base, status: 'won', ending: 'computer-resigned' }, 0)).toBe('Rok daily #4 ♟ Won in 23 moves · 4:12');
-    expect(shareText({ ...base, playerMoves: 31, status: 'failed', ending: 'checkmated' }, 3)).toBe('Rok daily #4 ❌ Lost in 31 moves');
-    expect(shareText({ ...base, status: 'failed', ending: 'move-limit' }, 0)).toBe('Rok daily #4 ❌ Out of moves (60)');
+describe('bestStreakOf', () => {
+  it('finds the longest run of won days', () => {
+    const won = (day: number) => ({ day, status: 'won' as const });
+    expect(bestStreakOf([])).toBe(0);
+    expect(bestStreakOf([won(5), won(1), won(2), won(3), { day: 4, status: 'failed' }, won(6)])).toBe(3);
+    expect(bestStreakOf([won(1), won(3), won(5)])).toBe(1);
   });
+});
 
+describe('serverRunOf', () => {
+  it('counts days someone won, back from today, without breaking on today', () => {
+    expect(serverRunOf(new Set([3, 4, 5]), 5)).toEqual({ days: 3, first: 3, wonToday: true });
+    expect(serverRunOf(new Set([3, 4]), 5)).toEqual({ days: 2, first: 3, wonToday: false });
+    expect(serverRunOf(new Set([1, 2]), 5)).toEqual({ days: 0, first: 0, wonToday: false });
+    expect(serverRunOf(new Set(), 1)).toEqual({ days: 0, first: 0, wonToday: false });
+  });
+});
+
+describe('bot health', () => {
+  it('maps scores to the bot winning chances', () => {
+    expect(scoreCp({ cp: -120 })).toBe(-120);
+    expect(scoreCp({ mate: 3 })).toBe(10_000);
+    expect(scoreCp({ mate: 0 })).toBe(-10_000);
+    expect(botHealthOf(0)).toBe(50);
+    expect(botHealthOf(-10_000)).toBe(2);
+    expect(botHealthOf(-500)).toBeLessThan(20);
+  });
+});
+
+describe('shareText', () => {
+  it('formats wins with stars, time and streak, and fails by how they ended', () => {
+    const base = { number: 4, playerMoves: 23, timeMs: 252_000 };
+    expect(shareText({ ...base, status: 'won', ending: 'checkmate' }, 3)).toBe('Rok daily quest #4 ⭐⭐⭐ Cleared in 23 moves · 4:12 🔥3');
+    expect(shareText({ ...base, playerMoves: 41, status: 'won', ending: 'computer-resigned' }, 0)).toBe(
+      'Rok daily quest #4 ⭐☆☆ Cleared in 41 moves · 4:12',
+    );
+    expect(shareText({ ...base, playerMoves: 31, status: 'failed', ending: 'checkmated' }, 3)).toBe(
+      'Rok daily quest #4 ❌ Lost in 31 moves',
+    );
+    expect(shareText({ ...base, status: 'failed', ending: 'move-limit' }, 0)).toBe('Rok daily quest #4 ❌ Out of moves (60)');
+  });
   it('formats durations', () => {
     expect(formatDuration(0)).toBe('0:00');
     expect(formatDuration(59_499)).toBe('0:59');

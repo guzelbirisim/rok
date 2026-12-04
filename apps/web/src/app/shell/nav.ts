@@ -1,4 +1,4 @@
-import { CircleUserRound, type LucideIcon, Swords, Target } from 'lucide-react';
+import { CircleUserRound, GraduationCap, type LucideIcon, Swords, Target } from 'lucide-react';
 
 export interface NavItem {
   href: string;
@@ -12,7 +12,8 @@ export interface NavItem {
 export const NAV_ITEMS: readonly NavItem[] = [
   { href: '/daily', label: 'Quest', icon: Target },
   { href: '/play', label: 'Play', icon: Swords, also: ['/computer', '/tournaments', '/s'] },
-  { href: '/profile', label: 'You', icon: CircleUserRound, also: ['/games', '/settings', '/u'] },
+  { href: '/learn', label: 'Learn', icon: GraduationCap },
+  { href: '/profile', label: 'You', icon: CircleUserRound, also: ['/games', '/settings', '/u', '/leaderboard'] },
 ];
 
 const inSection = (section: string, pathname: string) => pathname === section || pathname.startsWith(`${section}/`);

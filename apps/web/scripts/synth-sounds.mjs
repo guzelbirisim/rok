@@ -149,6 +149,44 @@ const sounds = {
     chirp(out, 0, { from: 520, to: 980, length: 0.05, gain: 0.6 });
     return normalize(out, 0.4);
   },
+  // Daily quest: one chime per star; the app raises the playback rate for each next star.
+  star() {
+    const out = buffer(0.36);
+    chirp(out, 0, { from: 1200, to: 1760, length: 0.04, gain: 0.25 });
+    bell(out, 0.02, { freq: 1760, length: 0.34, gain: 0.5, decay: 0.1 });
+    bell(out, 0.02, { freq: 2637, length: 0.3, gain: 0.18, decay: 0.07 });
+    return normalize(out, 0.5);
+  },
+  // Streak +1: a soft whoosh up, then a few crackles like a flame catching.
+  streak() {
+    const out = buffer(0.5);
+    const rand = mulberry32(7);
+    let low = 0;
+    for (let i = 0; i < RATE * 0.32; i++) {
+      const t = i / RATE;
+      // The low-pass opens as the whoosh rises.
+      low += (0.02 + 0.25 * (t / 0.32)) * (rand() * 2 - 1 - low);
+      out[i] += 0.9 * low * Math.sin(Math.PI * (t / 0.32));
+    }
+    for (const at of [0.18, 0.24, 0.29, 0.35, 0.4]) {
+      knock(out, at, { pitch: 900 + rand() * 600, bright: 0.4, gain: 0.25, seed: Math.floor(at * 100) });
+    }
+    chirp(out, 0.05, { from: 300, to: 700, length: 0.25, gain: 0.2 });
+    return normalize(out, 0.45);
+  },
+  // A blunder in review: a short low wobble. Never played during a live game.
+  oops() {
+    const out = buffer(0.38);
+    let phase = 0;
+    for (let i = 0; i < out.length; i++) {
+      const t = i / RATE;
+      const freq = 260 - 110 * (t / 0.38) + 14 * Math.sin(2 * Math.PI * 11 * t);
+      phase += (2 * Math.PI * freq) / RATE;
+      const env = Math.min(1, t / 0.01) * Math.exp(-t / 0.16);
+      out[i] += env * (Math.sin(phase) + 0.25 * Math.sin(2 * phase));
+    }
+    return normalize(out, 0.45);
+  },
 };
 
 mkdirSync(outDir, { recursive: true });

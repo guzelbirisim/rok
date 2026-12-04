@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { difficultyOf, endingText, formatCountdown, formatDuration } from './daily';
-
-describe('difficultyOf', () => {
-  it('ramps from Monday to Sunday', () => {
-    expect(difficultyOf('2026-12-07')).toEqual({ weekday: 'Monday', label: 'Warm-up', stars: 1 });
-    expect(difficultyOf('2026-12-10')).toMatchObject({ weekday: 'Thursday', stars: 4 });
-    expect(difficultyOf('2026-12-13')).toEqual({ weekday: 'Sunday', label: 'Boss level', stars: 7 });
-  });
-});
+import { endingText, formatCountdown, formatDuration } from './daily';
 
 describe('formatDuration', () => {
   it('shows minutes and seconds, hours when needed', () => {
@@ -28,7 +20,7 @@ describe('formatCountdown', () => {
 
 describe('endingText', () => {
   it('says how it ended', () => {
-    expect(endingText('computer-resigned')).toBe('The computer gave up!');
+    expect(endingText('computer-resigned')).toBe('The bot gave up!');
     expect(endingText('move-limit')).toBe('Out of moves');
   });
 });

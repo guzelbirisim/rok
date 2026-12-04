@@ -1,14 +1,26 @@
 import type { ModeId, RoomRef } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { MegaphoneIcon, PlusIcon } from 'lucide-react';
-import { Suspense, useState } from 'react';
+import {
+  CpuIcon,
+  HandIcon,
+  LayoutGridIcon,
+  type LucideIcon,
+  MegaphoneIcon,
+  PlusIcon,
+  SquareCheckIcon,
+  SwordsIcon,
+  UsersIcon,
+} from 'lucide-react';
+import { type ReactNode, Suspense, useState } from 'react';
 import { toast } from 'sonner';
 import { playSound } from '@/lib/sound';
 import { errorMessage, useTRPC } from '@/lib/trpc';
+import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
+import { Chip } from '@/ui/kit/Chip';
 import { HowToPlayButton } from '@/ui/kit/HelpSheet';
-import { Illustration } from '@/ui/kit/Illustration';
+import { HrefLink } from '@/ui/kit/HrefLink';
 import { InfoHint } from '@/ui/kit/InfoHint';
 import { tintStyle } from '@/ui/kit/tints';
 import { Skeleton } from '@/ui/skeleton';
@@ -17,11 +29,24 @@ import { isModeId, MODE_ORDER, modeInfo, SetupFormFor } from '../modes/registry'
 import { useOpenSession } from '../session/openSession';
 import { configFor, currentSetup, useSetup } from './setupStore';
 
-/** Pick a mode and its settings, then open a challenge or a table. */
-export function NewGamePanel({ room, mode }: { room: RoomRef; mode: ModeId }) {
-  const trpc = useTRPC();
+const MODE_ICONS: Record<ModeId, LucideIcon> = {
+  standard: SwordsIcon,
+  bughouse: UsersIcon,
+  fourplayer: LayoutGridIcon,
+  handbrain: HandIcon,
+  vote: SquareCheckIcon,
+};
+
+/** A mode tile: solid color, ink outline and text, icon and seats tag on top, the name at the bottom. */
+const TILE =
+  'h-auto min-h-[104px] min-w-0 flex-col items-stretch justify-between gap-3 rounded-[18px] p-3.5 text-left text-ink sm:min-h-[124px] sm:p-4 [--press-depth:5px] [@media(max-height:700px)]:min-h-[84px] [@media(max-height:700px)]:p-3';
+
+/**
+ * Pick a mode and its settings. `withAction` adds the Open challenge / Open table button under them; wide lobbies
+ * show it in the side column instead, where it stays in view on short windows.
+ */
+export function NewGamePanel({ room, mode, withAction }: { room: RoomRef; mode: ModeId; withAction: boolean }) {
   const navigate = useNavigate();
-  const openSession = useOpenSession();
   const { configs, setConfig } = useSetup();
   // The mode the player tapped here (not the one the page opened with): its How to play opens once by itself.
   const [picked, setPicked] = useState<ModeId | null>(null);
@@ -29,6 +54,70 @@ export function NewGamePanel({ room, mode }: { room: RoomRef; mode: ModeId }) {
     setPicked(id);
     void navigate({ to: '/play', search: (s) => ({ ...s, mode: id }), replace: true });
   };
+  const ui = modeInfo(mode);
+
+  return (
+    <section className="flex min-w-0 flex-col gap-4" aria-label="New game">
+      <ToggleGroup
+        type="single"
+        aria-label="Mode"
+        value={mode}
+        onValueChange={(id) => {
+          if (isModeId(id)) setMode(id);
+        }}
+        className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4"
+      >
+        {MODE_ORDER.map((id) => {
+          const m = modeInfo(id);
+          const Icon = MODE_ICONS[id];
+          return (
+            <ToggleGroupItem
+              key={id}
+              value={id}
+              style={tintStyle(m.tint)}
+              className={cn(
+                TILE,
+                'bg-(--tint) [--press-edge:color-mix(in_oklab,var(--tint)_50%,var(--ink))] data-[state=on]:bg-(--tint) data-[state=on]:text-ink data-[state=on]:[--press-edge:color-mix(in_oklab,var(--tint)_50%,var(--ink))]',
+                'data-[state=on]:outline-3 data-[state=on]:outline-offset-3 data-[state=on]:outline-white data-[state=on]:outline-solid',
+              )}
+            >
+              <TileTop icon={<Icon />} tag={m.seatsLabel} />
+              <span className="font-display text-lg leading-none font-normal tracking-normal normal-case sm:text-xl">{m.label}</span>
+            </ToggleGroupItem>
+          );
+        })}
+        <HrefLink
+          href="/computer"
+          style={tintStyle('computer')}
+          className={cn(
+            'press-3d arcade-edge flex bg-(--tint) outline-none [--press-edge:color-mix(in_oklab,var(--tint)_50%,var(--ink))] focus-visible:ring-4 focus-visible:ring-ring/60',
+            TILE,
+          )}
+        >
+          <TileTop icon={<CpuIcon />} tag="Solo" />
+          <span className="font-display text-lg leading-none sm:text-xl">Vs computer</span>
+        </HrefLink>
+      </ToggleGroup>
+
+      <Suspense fallback={<Skeleton className="h-24" />}>
+        <SetupFormFor mode={mode} value={configFor(configs, mode)} onChange={(config) => setConfig(mode, config)} />
+      </Suspense>
+      <HowToPlayButton
+        title={`How to play ${ui.label}`}
+        illustration={ui.illustration}
+        {...ui.howTo}
+        firstTimeKey={picked === mode ? `mode:${mode}` : undefined}
+        className="self-start"
+      />
+      {withAction && <OpenGameButton room={room} mode={mode} />}
+    </section>
+  );
+}
+
+/** The lobby's main action for the picked mode: an open challenge (1v1) or a table, with a line saying what happens next. */
+export function OpenGameButton({ room, mode }: { room: RoomRef; mode: ModeId }) {
+  const trpc = useTRPC();
+  const openSession = useOpenSession();
   const ui = modeInfo(mode);
   const onError = (err: unknown) => toast.error(errorMessage(err));
   const challenge = useMutation(
@@ -43,82 +132,44 @@ export function NewGamePanel({ room, mode }: { room: RoomRef; mode: ModeId }) {
   const table = useMutation(trpc.sessions.create.mutationOptions({ onSuccess: ({ id }) => openSession(id), onError }));
 
   return (
-    <section
-      style={tintStyle(ui.tint)}
-      className="flex min-w-0 flex-col gap-4 rounded-3xl bg-[linear-gradient(170deg,color-mix(in_oklab,var(--tint)_28%,var(--card))_0%,var(--card)_55%)] p-4 shadow-soft"
-    >
-      <div className="flex items-center gap-3">
-        <Illustration name={ui.illustration} className="size-14" />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <h2 className="font-display text-2xl leading-tight font-semibold">New game</h2>
-          <span className="text-sm font-semibold text-muted-foreground">
-            {ui.label}: {ui.blurb} · {ui.seatsLabel}
-          </span>
-        </div>
-        <HowToPlayButton
-          title={`How to play ${ui.label}`}
-          illustration={ui.illustration}
-          {...ui.howTo}
-          firstTimeKey={picked === mode ? `mode:${mode}` : undefined}
-        />
-      </div>
-
-      <ToggleGroup
-        type="single"
-        aria-label="Mode"
-        value={mode}
-        onValueChange={(id) => {
-          if (isModeId(id)) setMode(id);
-        }}
-        className="flex-nowrap overflow-x-auto pb-1 [scrollbar-width:none]"
-      >
-        {MODE_ORDER.map((id) => {
-          const m = modeInfo(id);
-          return (
-            <ToggleGroupItem
-              key={id}
-              value={id}
-              style={tintStyle(m.tint)}
-              className="shrink-0 py-1.5 pr-3 pl-1.5 data-[state=on]:bg-(--tint) data-[state=on]:text-white data-[state=on]:[--press-edge:color-mix(in_oklab,var(--tint)_55%,black)]"
-            >
-              <Illustration name={m.illustration} className="size-8! drop-shadow-none" />
-              {m.label}
-            </ToggleGroupItem>
-          );
-        })}
-      </ToggleGroup>
-
-      <Suspense fallback={<Skeleton className="h-44" />}>
-        <SetupFormFor mode={mode} value={configFor(configs, mode)} onChange={(config) => setConfig(mode, config)} />
-      </Suspense>
-
+    <div className="flex flex-col gap-2">
       {ui.start === 'challenge' ? (
-        <div className="flex flex-col gap-1.5">
-          <Button size="lg" disabled={challenge.isPending} onClick={() => challenge.mutate({ room, to: null, setup: currentSetup(mode) })}>
-            <MegaphoneIcon /> Open challenge
-          </Button>
-          <span className="flex items-center justify-center gap-1.5 text-center text-sm font-semibold text-muted-foreground">
-            Anyone here can take it, or tap Play on a friend above
-            <InfoHint title="Open challenge or a friend?">
-              An open challenge is a game offer anyone in this room can accept. To play someone specific, tap Play under their picture: only
-              they get the invite.
-            </InfoHint>
-          </span>
-        </div>
+        <Button size="lg" disabled={challenge.isPending} onClick={() => challenge.mutate({ room, to: null, setup: currentSetup(mode) })}>
+          <MegaphoneIcon /> Open challenge
+        </Button>
       ) : (
-        <div className="flex flex-col gap-1.5">
-          <Button size="lg" disabled={table.isPending} onClick={() => table.mutate({ room, setup: currentSetup(mode) })}>
-            <PlusIcon /> Open a table
-          </Button>
-          <span className="flex items-center justify-center gap-1.5 text-center text-sm font-semibold text-muted-foreground">
+        <Button size="lg" disabled={table.isPending} onClick={() => table.mutate({ room, setup: currentSetup(mode) })}>
+          <PlusIcon /> Open table
+        </Button>
+      )}
+      <span className="flex items-center justify-center gap-1.5 text-center text-sm font-semibold text-muted-foreground">
+        {ui.start === 'challenge' ? (
+          <>
+            Anyone here can take it, or challenge a friend
+            <InfoHint title="Open challenge or a friend?">
+              An open challenge is a game offer anyone in this room can accept. To play someone specific, tap Challenge next to their name:
+              only they get the invite.
+            </InfoHint>
+          </>
+        ) : (
+          <>
             Friends take seats, then you start
             <InfoHint title="What's a table?">
               A table is a game waiting for players. You sit down first, friends pick the free seats, everyone taps Ready, and then you (the
               host) press Start.
             </InfoHint>
-          </span>
-        </div>
-      )}
-    </section>
+          </>
+        )}
+      </span>
+    </div>
+  );
+}
+
+function TileTop({ icon, tag }: { icon: ReactNode; tag: string }) {
+  return (
+    <span className="flex items-start justify-between gap-2 [&>svg]:size-7 [&>svg]:shrink-0">
+      {icon}
+      <Chip className="text-(--tint)">{tag}</Chip>
+    </span>
   );
 }

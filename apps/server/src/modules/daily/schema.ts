@@ -30,6 +30,13 @@ export const dailyAttempts = sqliteTable(
     gameId: text('game_id'),
     startedAt: integer('started_at').notNull(),
     endedAt: integer('ended_at'),
+    /**
+     * Space-separated move labels (`MoveQuality`), one per player move, set by the background
+     * quality check after the attempt ends. Null while playing and until that check is done.
+     */
+    quality: text('quality'),
+    /** The computer's last resign-check score, centipawns from its side (mates as +-10000). Null before its first look. */
+    botCp: integer('bot_cp'),
   },
   (t) => [
     primaryKey({ columns: [t.userId, t.day] }),

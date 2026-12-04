@@ -1,61 +1,72 @@
 import type { ChallengeView, LobbySection, ModeId, PublicUser, RoomRef } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { CheckIcon, CopyIcon, DoorOpenIcon, LinkIcon, SwordsIcon, UserPlusIcon } from 'lucide-react';
+import { CheckIcon, CopyIcon, CpuIcon, DoorOpenIcon, GraduationCapIcon, LinkIcon, PlusIcon, TargetIcon, UserPlusIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { isDiscord, loadDiscordSdk } from '@/lib/discord';
+import { isDiscord } from '@/lib/discord';
 import { playSound } from '@/lib/sound';
 import { errorMessage, useTRPC } from '@/lib/trpc';
-import { cn } from '@/lib/utils';
+import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useUser } from '@/stores/session';
 import { Button } from '@/ui/button';
 import { TipBanner } from '@/ui/kit/HelpSheet';
-import { Illustration } from '@/ui/kit/Illustration';
+import { HrefLink } from '@/ui/kit/HrefLink';
 import { InfoHint } from '@/ui/kit/InfoHint';
-import { SectionHeader } from '@/ui/kit/SectionHeader';
+import { Panel } from '@/ui/kit/Panel';
+import { TINTS, type Tint, tintStyle } from '@/ui/kit/tints';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { Skeleton } from '@/ui/skeleton';
 import { Tip } from '@/ui/tooltip';
 import { modeInfo } from '../modes/registry';
+import { inviteToRoom } from '../room/InviteButton';
 import { RoomError } from '../room/RoomError';
 import { useRoom } from '../room/RoomProvider';
 import { useWebRoom } from '../room/store';
 import { ChallengeCard } from './ChallengeCard';
 import { LiveGames } from './LiveGames';
-import { NewGamePanel } from './NewGamePanel';
+import { NewGamePanel, OpenGameButton } from './NewGamePanel';
+import { memberStatus } from './people';
 import { inviteLink } from './search';
 import { currentSetup } from './setupStore';
 import { TableList } from './TableList';
 
-/** The room lobby: who's here, challenges, tables and games to watch. */
+/** The room lobby: pick a game, challenge the people here, join tables and watch games. */
 export function Lobby({ room, mode }: { room: RoomRef; mode: ModeId }) {
   const { snapshot, status } = useRoom();
   const me = useUser();
+  const [setUpAnyway, setSetUpAnyway] = useState(false);
+  // Two columns from lg: the main button moves to the top of the side column, so short windows still show it.
+  const twoColumns = useMediaQuery('(min-width: 1024px)');
   useRoomInUrl(room);
 
   if (!snapshot) return status === 'error' ? <RoomError className="mt-10" /> : <LobbySkeleton />;
   const lobby: LobbySection = snapshot.sections.lobby ?? { challenges: [], tables: [], live: [] };
   const incoming = lobby.challenges.filter((c) => c.from.id !== me.id && (c.to === null || c.to.id === me.id));
   const outgoing = lobby.challenges.filter((c) => c.from.id === me.id);
+  const others = snapshot.members.filter((m) => m.id !== me.id);
+  const nothingGoingOn = incoming.length === 0 && outgoing.length === 0 && lobby.tables.length === 0 && lobby.live.length === 0;
+
+  if (others.length === 0 && nothingGoingOn && !setUpAnyway) {
+    return <JustYou room={room} me={me} onSetUp={() => setSetUpAnyway(true)} />;
+  }
 
   return (
-    <div className="flex flex-col gap-6 pt-2">
-      <RoomHeader room={room} />
+    <div className="flex flex-col gap-4 pt-1">
+      <LobbyHeader room={room} />
       <TipBanner id="lobby-first-visit" illustration="crossedSwords">
-        Pick a game below, then tap Play on a friend or open a challenge for anyone here.
+        Pick a game below, then tap Challenge next to a friend or open it for anyone here.
       </TipBanner>
-      <PeopleHere members={snapshot.members} outgoing={outgoing} room={room} mode={mode} />
       <AnimatePresence>
         {incoming.length > 0 && (
           <motion.section
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="flex flex-col gap-3"
+            className="flex flex-col gap-2.5"
           >
-            <SectionHeader title="Up for a game?" illustration="raisedHand" />
+            <h2 className="arcade-label text-sm text-star">Up for a game?</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               {incoming.map((c) => (
                 <ChallengeCard key={c.id} challenge={c} direction="incoming" />
@@ -64,16 +75,18 @@ export function Lobby({ room, mode }: { room: RoomRef; mode: ModeId }) {
           </motion.section>
         )}
       </AnimatePresence>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 [&>*]:min-w-0">
-        <NewGamePanel room={room} mode={mode} />
-        <div className="flex flex-col gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start [&>*]:min-w-0">
+        <NewGamePanel room={room} mode={mode} withAction={!twoColumns} />
+        <div className="flex flex-col gap-4">
+          {twoColumns && <OpenGameButton room={room} mode={mode} />}
+          <PeopleHere members={others} outgoing={outgoing} room={room} mode={mode} lobby={lobby} />
           {outgoing.length > 0 && (
-            <section className="flex flex-col gap-3">
-              <SectionHeader title="Your challenges" illustration="hourglass" />
+            <Panel className="flex flex-col gap-2.5 p-4">
+              <h2 className="arcade-label text-sm text-accent">Your challenges</h2>
               {outgoing.map((c) => (
                 <ChallengeCard key={c.id} challenge={c} direction="outgoing" />
               ))}
-            </section>
+            </Panel>
           )}
           <TableList tables={lobby.tables} />
           <LiveGames games={lobby.live} />
@@ -95,74 +108,77 @@ function useRoomInUrl(room: RoomRef) {
 function LobbySkeleton() {
   return (
     <div className="flex flex-col gap-6 pt-2">
-      <Skeleton className="h-14" />
-      <Skeleton className="h-32" />
-      <div className="grid gap-6 lg:grid-cols-2">
+      <Skeleton className="h-12 w-72" />
+      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <Skeleton className="h-80" />
-        <Skeleton className="h-80" />
+        <Skeleton className="h-60" />
       </div>
     </div>
   );
 }
 
-function RoomHeader({ room }: { room: RoomRef }) {
+/** "Play with friends", and the room: its code to copy and a way out on the website, an Invite button in Discord. */
+function LobbyHeader({ room }: { room: RoomRef }) {
   const leave = useWebRoom((s) => s.leave);
   const navigate = useNavigate();
-
-  async function copyInvite(code: string) {
-    await navigator.clipboard.writeText(inviteLink(location.origin, code));
-    toast.success('Invite link copied!');
-  }
-
   return (
     <header className="flex flex-wrap items-center gap-3">
-      <Illustration name="crossedSwords" className="size-12 animate-float" />
-      <h1 className="font-display text-3xl font-semibold">Lobby</h1>
-      <span className="ml-auto flex items-center gap-2">
-        {room.kind === 'web' ? (
-          <>
-            <Tip label="Copy invite link">
-              <button
-                type="button"
-                aria-label={`Copy invite link for room ${room.code}`}
-                onClick={() => void copyInvite(room.code)}
-                className="press-3d inline-flex h-10 items-center gap-2 rounded-2xl bg-secondary px-3 font-display font-semibold tracking-widest text-secondary-foreground outline-none [--press-depth:3px] [--press-edge:var(--secondary-edge)] focus-visible:ring-4 focus-visible:ring-ring/60"
-              >
-                <LinkIcon className="size-4 text-candy-sky" /> {room.code} <CopyIcon className="size-4 opacity-60" />
-              </button>
-            </Tip>
-            <InfoHint title="Your room" side="bottom">
-              Everyone with this code plays in the same lobby. Tap the code to copy an invite link and send it to friends.
-            </InfoHint>
-            <Tip label="Leave room">
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label="Leave room"
-                onClick={() => {
-                  leave();
-                  void navigate({ to: '/play', search: {} });
-                }}
-              >
-                <DoorOpenIcon />
-              </Button>
-            </Tip>
-          </>
-        ) : (
-          isDiscord && (
-            <Button variant="discord" size="sm" onClick={() => void loadDiscordSdk().then((sdk) => sdk.commands.openInviteDialog())}>
-              <UserPlusIcon /> Invite
+      <h1 className="arcade-title mr-auto text-3xl sm:text-[40px] sm:leading-none">Play with friends</h1>
+      {room.kind === 'web' ? (
+        <span className="flex items-center gap-2">
+          <Tip label="Copy invite link">
+            <Button
+              variant="secondary"
+              size="sm"
+              aria-label={`Copy invite link for room ${room.code}`}
+              onClick={() => void inviteToRoom(room)}
+            >
+              <LinkIcon className="text-accent" /> <span className="font-display text-sm tracking-widest normal-case">{room.code}</span>
+              <CopyIcon className="opacity-60" />
             </Button>
-          )
-        )}
-      </span>
+          </Tip>
+          <InfoHint title="Your room" side="bottom">
+            Everyone with this code plays in the same lobby. Tap the code to copy an invite link and send it to friends.
+          </InfoHint>
+          <Tip label="Leave room">
+            <Button
+              variant="quiet"
+              size="icon-sm"
+              aria-label="Leave room"
+              onClick={() => {
+                leave();
+                void navigate({ to: '/play', search: {} });
+              }}
+            >
+              <DoorOpenIcon />
+            </Button>
+          </Tip>
+        </span>
+      ) : (
+        isDiscord && (
+          <Button variant="secondary" size="sm" onClick={() => void inviteToRoom(room)}>
+            <UserPlusIcon /> Invite
+          </Button>
+        )
+      )}
     </header>
   );
 }
 
-/** Big avatars of everyone here; tap a friend to challenge them with the current setup. */
-function PeopleHere({ members, outgoing, room, mode }: { members: PublicUser[]; outgoing: ChallengeView[]; room: RoomRef; mode: ModeId }) {
-  const me = useUser();
+/** Everyone else in the room, what they're up to, and a Challenge button with the current setup. */
+function PeopleHere({
+  members,
+  outgoing,
+  room,
+  mode,
+  lobby,
+}: {
+  members: PublicUser[];
+  outgoing: ChallengeView[];
+  room: RoomRef;
+  mode: ModeId;
+  lobby: LobbySection;
+}) {
   const trpc = useTRPC();
   const canChallenge = modeInfo(mode).start === 'challenge';
   const challenge = useMutation(
@@ -174,61 +190,132 @@ function PeopleHere({ members, outgoing, room, mode }: { members: PublicUser[]; 
       onError: (err) => toast.error(errorMessage(err)),
     }),
   );
-  const others = members.filter((m) => m.id !== me.id);
   const sentTo = new Set(outgoing.flatMap((c) => (c.to ? [c.to.id] : [])));
-  const ordered = [me, ...others];
 
   return (
-    <section className="flex flex-col gap-3">
-      <SectionHeader
-        title={others.length === 0 ? 'Just you so far' : `${members.length} here`}
-        illustration="people"
-        action={
-          canChallenge && others.length > 0 ? (
-            <InfoHint title="Challenge a friend" side="left">
-              Tap Play under a friend to send them a game with the settings below. They get a pop-up to accept.
-            </InfoHint>
-          ) : undefined
-        }
-      />
-      <div className="flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none]">
-        {ordered.map((m, i) => {
-          const isMe = m.id === me.id;
+    <Panel className="flex flex-col gap-3 p-4">
+      <h2 className="arcade-label flex items-center gap-1.5 text-sm text-accent">
+        {room.kind === 'discord' ? 'In the voice channel' : 'In this room'}
+        {canChallenge && members.length > 0 && (
+          <InfoHint title="Challenge a friend" side="left">
+            Tap Challenge next to a friend to send them a game with your settings. They get a pop-up to accept.
+          </InfoHint>
+        )}
+      </h2>
+      {members.length === 0 && <p className="text-sm font-semibold text-muted-foreground">Nobody else yet. Invite a friend!</p>}
+      <ul className="flex flex-col gap-2.5">
+        {members.map((m, i) => {
+          const status = memberStatus(m.id, lobby.live, lobby.tables);
           const sent = sentTo.has(m.id);
           return (
-            <motion.div
+            <motion.li
               key={m.id}
-              initial={{ scale: 0.5, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: 'spring', stiffness: 400, damping: 20, delay: i * 0.04 }}
-              className="flex w-24 shrink-0 flex-col items-center gap-1.5"
+              initial={{ x: 12, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              transition={{ delay: i * 0.04 }}
+              className="flex min-w-0 items-center gap-3"
             >
-              <UserAvatar user={m} size="xl" connection="online" className={cn(isMe && 'rounded-full ring-4 ring-primary/60')} />
-              <span className="w-full truncate text-center font-display font-semibold">{isMe ? 'You' : m.name}</span>
-              {!isMe && canChallenge && (
+              <UserAvatar user={m} size="md" connection="online" />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate font-bold">{m.name}</span>
+                <span className="truncate text-xs font-bold text-muted-foreground">
+                  {status.kind === 'free'
+                    ? 'Free'
+                    : `${status.kind === 'playing' ? 'In' : 'At a'} ${modeInfo(status.mode).label}${status.kind === 'table' ? ' table' : ''}`}
+                </span>
+              </span>
+              {canChallenge && status.kind === 'free' && (
                 <Button
                   size="sm"
-                  variant={sent ? 'secondary' : 'accent'}
+                  variant={sent ? 'secondary' : 'primary'}
                   disabled={sent || challenge.isPending}
                   aria-label={sent ? `Challenge sent to ${m.name}` : `Challenge ${m.name}`}
                   onClick={() => challenge.mutate({ room, to: m.id, setup: currentSetup(mode) })}
                 >
-                  {sent ? <CheckIcon /> : <SwordsIcon />}
-                  {sent ? 'Sent' : 'Play'}
+                  {sent && <CheckIcon />}
+                  {sent ? 'Sent' : 'Challenge'}
                 </Button>
               )}
-            </motion.div>
+            </motion.li>
           );
         })}
-        {others.length === 0 && (
-          <div className="flex min-w-48 flex-1 items-center gap-3 rounded-3xl border-2 border-dashed border-border px-4 py-3 text-muted-foreground">
-            <Illustration name="sleeping" className="size-12" />
-            <span className="font-semibold">
-              {room.kind === 'web' ? 'Copy the invite link up top and send it to a friend.' : 'Invite friends to the Activity.'}
+      </ul>
+    </Panel>
+  );
+}
+
+const EMPTY_SEATS: Tint[] = ['sky', 'yellow', 'pink'];
+
+/** Nobody else is here: invite someone, or play something solo meanwhile. */
+function JustYou({ room, me, onSetUp }: { room: RoomRef; me: PublicUser; onSetUp: () => void }) {
+  const web = room.kind === 'web';
+  const share = web && typeof navigator.share === 'function';
+  const invite = () => {
+    if (share && web)
+      void navigator.share({ title: 'Play chess on Rok', url: inviteLink(location.origin, room.code) }).catch(() => undefined);
+    else void inviteToRoom(room);
+  };
+  return (
+    <div className="grid min-h-[calc(100dvh-var(--shell-top)-var(--shell-bottom)-1rem)] items-center gap-8 py-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-12">
+      <section className="flex flex-col items-start gap-5">
+        <div className="flex items-center gap-3" aria-hidden>
+          <UserAvatar user={me} size="lg" className="rounded-[14px]" />
+          {EMPTY_SEATS.map((tint) => (
+            <span
+              key={tint}
+              style={tintStyle(tint)}
+              className="grid size-14 place-items-center rounded-[14px] border-3 border-dashed border-(--tint) text-(--tint)"
+            >
+              <PlusIcon className="size-5" strokeWidth={2.5} />
             </span>
-          </div>
-        )}
-      </div>
-    </section>
+          ))}
+        </div>
+        <h1 className="arcade-title text-4xl leading-none sm:text-5xl">Just you in here</h1>
+        <p className="max-w-md font-semibold text-muted-foreground">
+          Friend games need someone else {web ? 'in this room' : 'in the voice channel'}. Invite a friend, or play while you wait.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          {(isDiscord || share) && (
+            <Button size="lg" onClick={invite}>
+              <UserPlusIcon /> Invite friends
+            </Button>
+          )}
+          {web && (
+            <Button size="lg" variant={share ? 'secondary' : 'primary'} onClick={() => void inviteToRoom(room)}>
+              <LinkIcon /> Copy invite link
+            </Button>
+          )}
+        </div>
+        <Button variant="quiet" size="sm" onClick={onSetUp}>
+          Set up a game anyway
+        </Button>
+      </section>
+      <section className="flex flex-col gap-3">
+        <h2 className="arcade-label text-sm text-accent">Play solo</h2>
+        <SoloLink href="/daily" icon={<TargetIcon />} tint="green" title="Today's quest" text="One position for the whole server" />
+        <SoloLink href="/computer" icon={<CpuIcon />} tint="blue" title="Play a bot" text="8 levels, from First steps to Master" />
+        <SoloLink href="/learn" icon={<GraduationCapIcon />} tint="sky" title="Learn" text="Short lessons, one idea at a time" />
+      </section>
+    </div>
+  );
+}
+
+function SoloLink({ href, icon, tint, title, text }: { href: string; icon: ReactNode; tint: Tint; title: string; text: string }) {
+  return (
+    <HrefLink
+      href={href}
+      className="arcade-panel press-3d flex items-center gap-4 p-4 outline-none [--press-edge:var(--ink)] focus-visible:ring-4 focus-visible:ring-ring/60"
+    >
+      <span
+        style={{ background: TINTS[tint] }}
+        className="grid size-12 shrink-0 place-items-center rounded-[14px] border-3 border-ink text-ink [&_svg]:size-6"
+      >
+        {icon}
+      </span>
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="arcade-label text-base">{title}</span>
+        <span className="truncate text-xs font-bold text-muted-foreground">{text}</span>
+      </span>
+    </HrefLink>
   );
 }

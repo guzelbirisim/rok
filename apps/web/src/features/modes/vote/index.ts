@@ -7,7 +7,7 @@ export const voteInfo: ModeInfo<'vote'> = {
   blurb: 'The crowd picks the move',
   illustration: 'ballotBox',
   tint: 'vote',
-  seatsLabel: 'Teams',
+  seatsLabel: 'Everyone',
   start: 'table',
   defaultConfig: { opponent: 'team', engineLevel: 3, voteSeconds: 30 },
   describeConfig: (config) =>

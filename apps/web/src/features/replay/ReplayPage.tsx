@@ -16,33 +16,32 @@ import {
 import { useCallback, useMemo, useState } from 'react';
 import type { IllustrationName } from '@/assets/illustrations';
 import { Board8 } from '@/boards/Board8';
+import { GameFrame } from '@/boards/GameFrame';
 import { MoveList } from '@/boards/MoveList';
-import { formatGameDate, ORIGINS, sideOf } from '@/features/games/gameView';
+import { formatGameDate, rowChip, rowTint, sideOf } from '@/features/games/gameView';
 import { LoadError } from '@/features/games/LoadError';
-import { modeLabel, playerVisual } from '@/features/games/players';
+import { playerVisual } from '@/features/games/players';
 import { useTRPC } from '@/lib/trpc';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
 import { useSession } from '@/stores/session';
-import { Badge, badgeVariants } from '@/ui/badge';
 import { Button } from '@/ui/button';
-import { Card } from '@/ui/card';
 import { InfoHint, Term } from '@/ui/kit';
+import { Chip } from '@/ui/kit/Chip';
 import { ExternalLink } from '@/ui/kit/ExternalLink';
 import { HrefLink } from '@/ui/kit/HrefLink';
 import { Illustration } from '@/ui/kit/Illustration';
+import { Panel } from '@/ui/kit/Panel';
 import { PlayerCard } from '@/ui/kit/PlayerChip';
-import { tintStyle } from '@/ui/kit/tints';
 import { Skeleton } from '@/ui/skeleton';
 import { Tip } from '@/ui/tooltip';
 import { buildReplay, endingTerm } from './replay';
 import { ShareActions } from './ShareActions';
 import { type ReplayCursor, useReplayCursor } from './useReplayCursor';
 
-// Vertical space next to the board: top bar, two player rows, controls and padding.
-const RESERVE_PHONE = 64 + 2 * 64 + 60 + 120;
-const RESERVE_WIDE = 64 + 2 * 64 + 64;
+/** Wide enough for the result and moves beside the board. */
+const WIDE = '(min-width: 1024px)';
 
 /** Replay of a stored game: board, moves, players, result and share actions. Public. */
 export function ReplayPage({ id }: { id: string }) {
@@ -61,9 +60,17 @@ function ReplayView({ game }: { game: GameRecord }) {
   const cursor = useReplayCursor(replay.sans.length, flip);
   const frame = replay.frames[cursor.index + 1] ?? replay.frames[0]!;
   const compact = useIsCompact();
-  const wide = useMediaQuery('(min-width: 768px)');
+  const wide = useMediaQuery(WIDE);
 
-  const board = (reserve: number) => <Board8 fen={frame.fen} lastMove={frame.lastMove} orientation={orientation} reserve={reserve} />;
+  const board = (
+    <Board8
+      fen={frame.fen}
+      lastMove={frame.lastMove}
+      orientation={orientation}
+      reserve={compact ? 16 : 0}
+      className={compact ? undefined : 'w-full'}
+    />
+  );
   const top = orientation === 'white' ? 'black' : 'white';
   const bottom = orientation;
 
@@ -71,7 +78,7 @@ function ReplayView({ game }: { game: GameRecord }) {
     return (
       <div className="flex h-dvh items-center gap-3 p-2">
         {/* Height-sized, but always leaves ~2 control buttons of width for the side column. */}
-        <div className="w-[min(calc(100dvh-16px),calc(100vw-136px))] shrink-0">{board(16)}</div>
+        <div className="w-[min(calc(100dvh-16px),calc(100vw-136px))] shrink-0">{board}</div>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <span className="truncate font-display text-sm font-semibold">{resultText(game)}</span>
           <span className="font-display text-xs text-muted-foreground">
@@ -82,29 +89,35 @@ function ReplayView({ game }: { game: GameRecord }) {
       </div>
     );
 
+  const moves = (
+    <Panel className={cn('p-1.5', wide && 'flex min-h-0 flex-1 flex-col')}>
+      <MoveList
+        sans={replay.sans}
+        current={cursor.index}
+        onSelect={cursor.go}
+        blackFirst={replay.blackFirst}
+        firstMoveNumber={replay.firstMoveNumber}
+        className={wide ? 'min-h-0' : 'max-h-56'}
+      />
+    </Panel>
+  );
+  const info = (
+    <>
+      <ResultCard game={game} />
+      {moves}
+      <ShareActions game={game} />
+    </>
+  );
   return (
-    <div className="grid gap-4 pt-2 md:grid-cols-[minmax(0,1fr)_minmax(17rem,22rem)]">
-      <div className="flex min-w-0 flex-col gap-2">
-        <PlayerRow player={game[top]} color={top} result={game.result} />
-        {board(wide ? RESERVE_WIDE : RESERVE_PHONE)}
-        <PlayerRow player={game[bottom]} color={bottom} result={game.result} />
-        <Controls cursor={cursor} onFlip={flip} className="md:hidden" />
-      </div>
-      <div className="flex min-w-0 flex-col gap-3">
-        <ResultCard game={game} />
-        <Controls cursor={cursor} onFlip={flip} className="hidden md:flex" />
-        <Card className="gap-0 p-1">
-          <MoveList
-            sans={replay.sans}
-            current={cursor.index}
-            onSelect={cursor.go}
-            blackFirst={replay.blackFirst}
-            firstMoveNumber={replay.firstMoveNumber}
-            className="max-h-56 md:max-h-[calc(100dvh-30rem)] md:min-h-32"
-          />
-        </Card>
-        <ShareActions game={game} />
-      </div>
+    <div className="flex flex-col gap-4">
+      <GameFrame
+        board={board}
+        top={<PlayerRow player={game[top]} color={top} result={game.result} />}
+        bottom={<PlayerRow player={game[bottom]} color={bottom} result={game.result} />}
+        controls={<Controls cursor={cursor} onFlip={flip} />}
+        side={wide && info}
+      />
+      {!wide && <aside className="flex min-w-0 flex-col gap-3">{info}</aside>}
     </div>
   );
 }
@@ -126,11 +139,10 @@ function PlayerRow({ player, color, result }: { player: PlayerInfo; color: Side;
       clock={
         points && (
           <span
-            className={
-              points === '1'
-                ? 'grid size-9 place-items-center rounded-xl bg-candy-green font-display text-lg font-semibold text-white'
-                : 'grid size-9 place-items-center rounded-xl bg-surface-2 font-display text-lg font-semibold text-muted-foreground'
-            }
+            className={cn(
+              'grid size-9 place-items-center rounded-[10px] border-3 border-ink font-display text-lg',
+              points === '1' ? 'bg-primary text-ink' : 'bg-ink text-muted-foreground',
+            )}
           >
             {points}
           </span>
@@ -147,29 +159,26 @@ function resultIllustration(game: GameRecord): IllustrationName {
 }
 
 function ResultCard({ game }: { game: GameRecord }) {
-  const origin = ORIGINS[game.origin];
-  const mode = modeLabel(game.mode);
   return (
-    <Card className="gap-3 p-4">
+    <Panel className="flex flex-col gap-3 p-4">
       <div className="flex items-center gap-3">
         <Illustration name={resultIllustration(game)} className="size-14 shrink-0" float />
         <div className="flex min-w-0 flex-col">
-          <h1 className="font-display text-xl leading-tight font-semibold">{resultText(game)}</h1>
+          <h1 className="font-display text-xl leading-tight">{resultText(game)}</h1>
           <span className="text-sm font-semibold text-muted-foreground">{formatGameDate(game.endedAt, Date.now())}</span>
           <EndingLine game={game} />
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
-        <Badge variant="tint" style={tintStyle(origin.tint)}>
-          <Illustration name={origin.illustration} className="size-4 drop-shadow-none" />
-          {origin.label}
-        </Badge>
-        {mode && <Badge variant="outline">{mode}</Badge>}
-        <Badge variant="outline">
+        <Chip tint={rowTint(game)}>{rowChip(game)}</Chip>
+        <Chip>
           <Timer /> <Term id="time-control">{timeControlText(game.timeControl)}</Term>
-        </Badge>
+        </Chip>
         {game.source?.url && (
-          <ExternalLink href={game.source.url} className={cn(badgeVariants({ variant: 'outline' }), 'hover:text-foreground')}>
+          <ExternalLink
+            href={game.source.url}
+            className="arcade-label inline-flex items-center gap-1 rounded-md bg-ink px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground [&_svg]:size-3.5"
+          >
             {game.source.site} <ExternalIcon />
           </ExternalLink>
         )}
@@ -180,7 +189,7 @@ function ResultCard({ game }: { game: GameRecord }) {
         </HrefLink>
       </Button>
       <p className="-mt-1 text-center text-xs font-semibold text-muted-foreground">See the best moves and where it turned</p>
-    </Card>
+    </Panel>
   );
 }
 

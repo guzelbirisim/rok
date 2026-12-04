@@ -7,6 +7,9 @@ import click from '@/assets/sounds/click.wav?no-inline';
 import lose from '@/assets/sounds/lose.wav?no-inline';
 import move from '@/assets/sounds/move.wav?no-inline';
 import notify from '@/assets/sounds/notify.wav?no-inline';
+import oops from '@/assets/sounds/oops.wav?no-inline';
+import star from '@/assets/sounds/star.wav?no-inline';
+import streak from '@/assets/sounds/streak.wav?no-inline';
 import tick from '@/assets/sounds/tick.wav?no-inline';
 import win from '@/assets/sounds/win.wav?no-inline';
 import { useSettings } from '@/stores/settings';
@@ -21,6 +24,10 @@ const SOUNDS = {
   lose: { src: lose, volume: 0.6 },
   tick: { src: tick, volume: 0.5 },
   click: { src: click, volume: 0.4 },
+  // Daily quest stars (one per star, pitch stepping up), streak +1, and a blunder in review.
+  star: { src: star, volume: 0.45 },
+  streak: { src: streak, volume: 0.45 },
+  oops: { src: oops, volume: 0.4 },
 } as const;
 
 export type SoundName = keyof typeof SOUNDS;
@@ -50,8 +57,14 @@ function unlock(): void {
 window.addEventListener('pointerdown', unlock, true);
 window.addEventListener('keydown', unlock, true);
 
-/** Plays a sound effect unless sound is turned off in settings. */
-export function playSound(name: SoundName): void {
+/**
+ * Plays a sound effect unless sound is turned off in settings. `rate` speeds it up (and raises its
+ * pitch), e.g. 1, 1.12, 1.26 for three stars in a row.
+ */
+export function playSound(name: SoundName, options: { rate?: number } = {}): void {
   if (!useSettings.getState().sound) return;
-  howls.get(name)?.play();
+  const howl = howls.get(name);
+  if (!howl) return;
+  const id = howl.play();
+  if (options.rate) howl.rate(options.rate, id);
 }

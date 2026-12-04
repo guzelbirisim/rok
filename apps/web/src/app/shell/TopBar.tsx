@@ -6,6 +6,7 @@ import { useSession } from '@/stores/session';
 import { Button } from '@/ui/button';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { HOME_PATH } from './access';
+import { FullscreenButton } from './FullscreenButton';
 import { TopNav } from './NavLinks';
 import { RokLogo } from './RokLogo';
 
@@ -33,6 +34,7 @@ export function TopBar() {
         <TopNav />
       </div>
       <div className="ml-auto flex items-center gap-3 md:ml-0">
+        <FullscreenButton />
         <ConnectionProblem />
         <ProfileChip />
       </div>

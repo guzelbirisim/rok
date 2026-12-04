@@ -1,42 +1,38 @@
 import type { SessionSummary } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { ArrowRightIcon, CrownIcon, UserPlusIcon } from 'lucide-react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { useUser } from '@/stores/session';
 import { Button } from '@/ui/button';
-import { Illustration } from '@/ui/kit/Illustration';
 import { InfoHint } from '@/ui/kit/InfoHint';
-import { SectionHeader } from '@/ui/kit/SectionHeader';
+import { Panel } from '@/ui/kit/Panel';
 import { tintStyle } from '@/ui/kit/tints';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { describeSetup, modeInfo } from '../modes/registry';
 import { useOpenSession } from '../session/openSession';
+import { seatsLeftText } from './people';
 
-/** Tables waiting for players, each with its seats as a little grid. */
+/** Tables waiting for players: who opened it, what it is, how many seats are left, and Join. */
 export function TableList({ tables }: { tables: SessionSummary[] }) {
   if (tables.length === 0) return null;
   return (
-    <section className="flex flex-col gap-3">
-      <SectionHeader
-        title="Open tables"
-        illustration="people"
-        action={
-          <InfoHint title="Tables" side="left">
-            Games waiting for players. Tap Sit down to take a free seat; the host starts once everyone is ready.
-          </InfoHint>
-        }
-      />
+    <Panel className="flex flex-col gap-3 p-4">
+      <h2 className="arcade-label flex items-center gap-1.5 text-sm text-accent">
+        Open tables
+        <InfoHint title="Tables" side="left">
+          Games waiting for players. Tap Join to take a free seat; the host starts once everyone is ready.
+        </InfoHint>
+      </h2>
       {tables.map((t) => (
-        <TableCard key={t.id} table={t} />
+        <TableRow key={t.id} table={t} />
       ))}
-    </section>
+    </Panel>
   );
 }
 
-function TableCard({ table }: { table: SessionSummary }) {
+function TableRow({ table }: { table: SessionSummary }) {
   const trpc = useTRPC();
   const openSession = useOpenSession();
   const me = useUser();
@@ -45,52 +41,40 @@ function TableCard({ table }: { table: SessionSummary }) {
   const sit = useMutation(trpc.sessions.sit.mutationOptions({ onSuccess: open, onError: (err) => toast.error(errorMessage(err)) }));
   const seated = table.seats.some((s) => s.user?.id === me.id);
   const free = table.seats.find((s) => !s.user);
-  const taken = table.seats.filter((s) => s.user).length;
+  const host = table.seats.find((s) => s.user?.id === table.hostId)?.user ?? table.seats.find((s) => s.user)?.user;
 
   return (
     <motion.div
       layout
-      initial={{ y: 10, opacity: 0 }}
+      initial={{ y: 8, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       style={tintStyle(ui.tint)}
-      className="flex flex-col gap-3 rounded-3xl bg-[linear-gradient(120deg,color-mix(in_oklab,var(--tint)_30%,var(--card))_0%,var(--card)_70%)] p-3 shadow-soft"
+      className="flex min-w-0 items-center gap-3"
     >
-      <div className="flex items-center gap-2">
-        <Illustration name={ui.illustration} className="size-9" />
-        <span className="font-display text-lg font-semibold">{ui.label}</span>
-        <span className="font-display text-sm font-semibold text-(--tint)">{describeSetup(table)}</span>
-        <span className="ml-auto rounded-full bg-black/25 px-2.5 py-0.5 font-display text-xs font-semibold">
-          {taken}/{table.seats.length}
+      {host && <UserAvatar user={host} size="md" />}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate font-bold">
+          {ui.label} <span className="text-(--tint)">{describeSetup(table)}</span>
         </span>
-      </div>
-      <div className="grid grid-cols-4 gap-2">
-        {table.seats.map((s) => (
-          <div key={s.id} className="flex flex-col items-center gap-1">
-            {s.user ? (
-              <span className="relative">
-                <UserAvatar user={s.user} size="md" />
-                {table.hostId === s.user.id && (
-                  <CrownIcon className="absolute -top-2 -right-1 size-4 text-candy-yellow" aria-label="Host" />
-                )}
-              </span>
-            ) : (
-              <span className="grid size-10 place-items-center rounded-full border-2 border-dashed border-(--tint)/60 text-(--tint)">
-                <UserPlusIcon className="size-4" />
-              </span>
-            )}
-            <span className="w-full truncate text-center text-xs font-semibold text-muted-foreground">{s.user?.name ?? s.label}</span>
-          </div>
-        ))}
-      </div>
+        <span className="truncate text-xs font-bold text-muted-foreground">
+          {host ? `${host.id === me.id ? 'you' : host.name} · ` : ''}
+          {seatsLeftText(table)}
+        </span>
+      </span>
       {seated ? (
         <Button asChild size="sm" variant="secondary">
           <Link to="/s/$id" params={{ id: table.id }}>
-            <ArrowRightIcon /> Back to my table
+            Open
           </Link>
         </Button>
       ) : (
-        <Button size="sm" disabled={!free || sit.isPending} onClick={() => free && sit.mutate({ id: table.id, seatId: free.id })}>
-          <UserPlusIcon /> {free ? 'Sit down' : 'Full'}
+        <Button
+          size="sm"
+          variant="accent"
+          disabled={!free || sit.isPending}
+          onClick={() => free && sit.mutate({ id: table.id, seatId: free.id })}
+        >
+          {free ? 'Join' : 'Full'}
         </Button>
       )}
     </motion.div>

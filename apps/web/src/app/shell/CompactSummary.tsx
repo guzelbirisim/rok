@@ -1,10 +1,12 @@
 import { useRoom } from '@/features/room/RoomProvider';
 import { AvatarStack } from '@/ui/kit/AvatarStack';
+import { useLearnSummaryText } from './learnSummary';
 import { RokLogo } from './RokLogo';
 
-/** What picture-in-picture shows when the current screen has no compact layout: who's here. */
+/** What picture-in-picture shows when the current screen has no compact layout: who's here, and what you're learning. */
 export function CompactSummary() {
   const { snapshot } = useRoom();
+  const learning = useLearnSummaryText();
   const members = snapshot?.members ?? [];
   return (
     <div className="flex h-dvh items-center gap-4 overflow-hidden p-4">
@@ -19,7 +21,11 @@ export function CompactSummary() {
             </span>
           </span>
         )}
-        <span className="text-sm text-muted-foreground">Open the Activity to play</span>
+        {learning ? (
+          <span className="arcade-label truncate text-sm text-accent">Learning: {learning}</span>
+        ) : (
+          <span className="text-sm text-muted-foreground">Open the Activity to play</span>
+        )}
       </div>
     </div>
   );
