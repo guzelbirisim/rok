@@ -65,7 +65,7 @@ export function NewGamePanel({ room, mode, withAction }: { room: RoomRef; mode: 
         onValueChange={(id) => {
           if (isModeId(id)) setMode(id);
         }}
-        className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4"
+        className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 sm:gap-4"
       >
         {MODE_ORDER.map((id) => {
           const m = modeInfo(id);
@@ -132,7 +132,7 @@ export function OpenGameButton({ room, mode }: { room: RoomRef; mode: ModeId }) 
   const table = useMutation(trpc.sessions.create.mutationOptions({ onSuccess: ({ id }) => openSession(id), onError }));
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
       {ui.start === 'challenge' ? (
         <Button size="lg" disabled={challenge.isPending} onClick={() => challenge.mutate({ room, to: null, setup: currentSetup(mode) })}>
           <MegaphoneIcon /> Open challenge

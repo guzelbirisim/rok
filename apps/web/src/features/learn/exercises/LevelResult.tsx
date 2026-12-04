@@ -32,7 +32,7 @@ export function LevelResult({
             : 'Every level done. Great work!'
           : `You need ${need} of ${outcome.total} to pass. Try a fresh set.`}
       </p>
-      <div className="flex w-full flex-col gap-2">
+      <div className="flex w-full flex-col gap-4">
         {outcome.passed && level < 5 && (
           <Button asChild size="lg" className="w-full">
             <HrefLink href={`/learn/skills/${skill}?level=${level + 1}`}>

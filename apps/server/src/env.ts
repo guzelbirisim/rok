@@ -13,6 +13,11 @@ const schema = z.object({
   DISCORD_CLIENT_ID: z.string().min(1),
   DISCORD_CLIENT_SECRET: z.string().min(1),
   DISCORD_BOT_TOKEN: z.string().min(1),
+  /**
+   * The app's public key (hex, Developer Portal > General Information). Set, the server answers
+   * Discord interactions at /api/discord/interactions and bot messages get a Play now! button.
+   */
+  DISCORD_PUBLIC_KEY: z.union([z.literal(''), z.string().regex(/^[0-9a-fA-F]{64}$/, '64 hex characters')]).optional(),
   /** Contact put in the User-Agent for chess.com's public API (they ask for one). */
   CHESSCOM_CONTACT: z.string().default(''),
   /**

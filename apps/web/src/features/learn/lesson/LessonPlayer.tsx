@@ -53,7 +53,7 @@ export interface LessonPlayerProps {
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 /** Phone heights (px) of what sits below the board, per step kind, so the board leaves room for it. */
-const PHONE_PANEL = { explain: 60, move: 60, collect: 110, finish: 170 } as const;
+const PHONE_PANEL = { explain: 60, move: 60, collect: 110, finish: 178 } as const;
 
 /**
  * Height the rest of the screen takes, so the board fills what is left and nothing scrolls:
@@ -68,7 +68,7 @@ function useBoardReserve(step: LessonStep | undefined, finished: boolean): { res
   const panel = finished
     ? PHONE_PANEL.finish
     : step?.kind === 'choose'
-      ? 60 + 46 * step.options.length
+      ? 60 + 50 * step.options.length
       : PHONE_PANEL[step?.kind ?? 'explain'];
   // The coach bubble grows with the text: about 0.8px of height per character past two short lines.
   const text = !finished && step && 'text' in step ? step.text.length : 0;
@@ -432,7 +432,7 @@ function ChooseStep({ step, frame, onMistake, onDone, fallbackFen, reserve }: St
       />
     ),
     panel: (
-      <fieldset className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0 lg:gap-2" aria-label="Answers">
+      <fieldset className="m-0 flex min-w-0 flex-col gap-2.5 border-0 p-0 lg:gap-3" aria-label="Answers">
         {step.options.map((o, i) => {
           const isWrong = wrong.includes(i);
           const isRight = solved && picked === i;

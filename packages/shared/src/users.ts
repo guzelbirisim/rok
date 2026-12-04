@@ -12,6 +12,8 @@ export interface ActivityAuthResult {
   /** Rok session token for HTTP (Bearer) and WebSocket (connectionParams.token). */
   token: string;
   user: PublicUser;
+  /** Where to open after sign-in: set when the player launched Rok with a Play now! button in a Discord message. */
+  launchPath?: string;
 }
 
 /** Response of POST /api/auth/handoff: the website session token, given once to the browser that signed in. */

@@ -26,6 +26,16 @@ export const discordRoom: RoomRef | null = isDiscord && instanceId ? { kind: 'di
 const customId = launch.get('custom_id');
 export const launchPath = isDiscord && customId?.startsWith('/') ? customId : null;
 
+let openLaunchPath: ((path: string) => void) | null = null;
+
+/**
+ * Where to go when sign-in says the player pressed a Play now! button in a Discord message. Discord
+ * launches the Activity without the button's path, so the server hands it out at sign-in instead.
+ */
+export function onLaunchPath(open: (path: string) => void): void {
+  openLaunchPath = open;
+}
+
 let loading: Promise<{ module: DiscordModule; sdk: DiscordSDK }> | null = null;
 
 /** Website visitors never download the SDK: it's a separate chunk, fetched only inside Discord. */
@@ -64,5 +74,6 @@ export async function signInWithDiscordActivity(): Promise<ActivityAuthResult> {
   });
   const result = await trpcClient.auth.activity.mutate({ code });
   await sdk.commands.authenticate({ access_token: result.accessToken });
+  if (result.launchPath?.startsWith('/')) openLaunchPath?.(result.launchPath);
   return result;
 }

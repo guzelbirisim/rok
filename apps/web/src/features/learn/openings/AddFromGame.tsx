@@ -58,7 +58,7 @@ export function AddFromGame({ open, onOpenChange }: { open: boolean; onOpenChang
         ) : (
           <>
             {fromGame.isError && <p className="text-sm font-bold text-destructive">{fromGame.error.message}</p>}
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col gap-3">
               {games.data.map((g) => (
                 <li key={g.id}>
                   <GameRow game={g} onPick={() => fromGame.mutate({ gameId: g.id })} />
@@ -146,7 +146,7 @@ function PreviewStep({ preview, onBack, onDone }: { preview: LinePreview; onBack
         </ul>
       )}
       {add.isError && <p className="text-sm font-bold text-destructive">{add.error.message}</p>}
-      <div className="flex flex-wrap justify-between gap-2">
+      <div className="flex flex-wrap justify-between gap-x-2 gap-y-3">
         <Button variant="quiet" onClick={onBack}>
           <ArrowLeft /> Other game
         </Button>

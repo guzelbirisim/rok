@@ -7,8 +7,10 @@ import {
   type DailyServerStreak,
   type DailyStarBoard,
   type DailyStarEntry,
+  type DailyStatus,
   type PublicUser,
   QUEST_STAR_MOVES,
+  type QuestStars,
   questStars,
 } from '@rok/shared';
 import { TRPCError } from '@trpc/server';
@@ -311,22 +313,67 @@ export class DailyBoards {
     };
   }
 
-  /** What the channel recap of `number` shows for a server (or everyone). Only for viewers it is revealed to. */
+  /**
+   * What the channel recap of `number` shows for a server (or everyone): finished players best
+   * first, then those still playing with a tile per move so far. Only for viewers it is revealed to.
+   */
   recapData(number: number, guildId: string | null): RecapData {
     const { entries } = this.dayEntries(number, guildId, true, RECAP_ROWS);
+    const finished: RecapData['rows'] = entries.map((e) => ({
+      rank: e.rank,
+      name: e.user.name,
+      status: e.status,
+      stars: e.result?.stars ?? 0,
+      playerMoves: e.result?.playerMoves ?? 0,
+      quality: e.result?.quality ?? null,
+    }));
+    const playingRows = this.db
+      .select({ userId: a.userId, playerMoves: a.playerMoves })
+      .from(a)
+      .where(and(eq(a.day, number), eq(a.status, 'playing'), this.inGuild(guildId)))
+      .orderBy(asc(a.startedAt), asc(a.userId))
+      .limit(Math.max(0, RECAP_ROWS - finished.length))
+      .all();
+    const users = this.users.getMany(playingRows.map((r) => r.userId));
+    const playing: RecapData['rows'] = playingRows.flatMap((r) => {
+      const user = users.get(r.userId);
+      return user
+        ? [{ rank: null, name: user.name, status: 'playing' as const, stars: 0 as const, playerMoves: r.playerMoves, quality: null }]
+        : [];
+    });
+    const rows = [...finished, ...playing];
+    const [total] = this.db
+      .select({ n: count() })
+      .from(a)
+      .where(and(eq(a.day, number), this.inGuild(guildId)))
+      .all();
     return {
       number,
       scopeLabel: guildId ? 'This server' : 'Everyone',
-      rows: entries.map((e) => ({
-        rank: e.rank ?? 0,
-        name: e.user.name,
-        won: e.status === 'won',
-        stars: e.result?.stars ?? 0,
-        playerMoves: e.result?.playerMoves ?? 0,
-        quality: e.result?.quality ?? null,
-      })),
+      rows,
       serverStreak: guildId ? this.serverStreak(guildId) : null,
-      stillPlaying: this.playing(number, guildId).map((u) => u.name),
+      more: Math.max(0, (total?.n ?? 0) - rows.length),
     };
   }
+
+  /** Everyone in the server who played `day`: finished best first, then those still playing. */
+  dayPlayers(day: number, guildId: string): DailyDayPlayer[] {
+    const rows = this.db
+      .select({ userId: a.userId, status: a.status, playerMoves: a.playerMoves })
+      .from(a)
+      .where(and(eq(a.day, day), this.inGuild(guildId)))
+      .orderBy(asc(sql`(${a.status} = 'playing')`), desc(WON), asc(a.playerMoves), asc(a.timeMs), asc(a.startedAt), asc(a.userId))
+      .all();
+    const users = this.users.getMany(rows.map((r) => r.userId));
+    return rows.flatMap((r) => {
+      const user = users.get(r.userId);
+      return user ? [{ user, status: r.status, stars: questStars(r.status, r.playerMoves) }] : [];
+    });
+  }
+}
+
+export interface DailyDayPlayer {
+  user: PublicUser;
+  status: DailyStatus;
+  stars: QuestStars;
 }

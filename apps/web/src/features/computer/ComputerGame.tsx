@@ -489,7 +489,7 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
         // Phones: everything stays on one screen. The hint reason sits over the buttons; the rest opens in a sheet.
         controls={
           wide ? undefined : (
-            <div className="flex w-full flex-col items-center gap-2">
+            <div className="flex w-full flex-col items-center gap-3">
               {problem}
               {result}
               {g.activeHint && (
@@ -498,7 +498,7 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
                   {g.activeHint.reason ?? `Try ${g.activeHint.san}.`}
                 </p>
               )}
-              <div className="flex flex-wrap items-center justify-center gap-2">
+              <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-3">
                 {controls}
                 <Drawer>
                   <DrawerTrigger asChild>
@@ -683,7 +683,7 @@ function ControlButtons({
 }) {
   const size = wide ? 'md' : 'sm';
   return (
-    <div className={cn(wide ? 'grid grid-cols-2 gap-2.5' : 'contents')}>
+    <div className={cn(wide ? 'grid grid-cols-2 gap-x-2.5 gap-y-3' : 'contents')}>
       {game.hints && (
         <Tip label="Show the best move">
           <Button size={size} variant="accent" onClick={onHint} disabled={!canHint}>

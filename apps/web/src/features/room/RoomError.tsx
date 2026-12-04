@@ -18,7 +18,7 @@ export function RoomError({ className }: { className?: string }) {
       description={error ?? 'Something went wrong. Try again in a moment.'}
       className={className}
       action={
-        <div className="flex flex-wrap justify-center gap-2">
+        <div className="flex flex-wrap justify-center gap-x-2 gap-y-3">
           <Button onClick={retry}>
             <RotateCcwIcon /> Try again
           </Button>

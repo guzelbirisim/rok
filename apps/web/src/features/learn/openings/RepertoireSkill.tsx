@@ -69,7 +69,7 @@ export default function RepertoireSkill({ level }: { level: number }) {
           </span>
         </span>
       </Panel>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-x-2 gap-y-4">
         {view.dueCount > 0 && (
           <Button asChild size="lg">
             <HrefLink href="/learn/repertoire/review">

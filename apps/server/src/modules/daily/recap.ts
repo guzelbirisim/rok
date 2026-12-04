@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { renderAsync } from '@resvg/resvg-js';
-import type { DailyServerStreak, MoveQuality, QuestStars } from '@rok/shared';
+import type { DailyServerStreak, DailyStatus, MoveQuality, QuestStars } from '@rok/shared';
 
 export const RECAP_WIDTH = 800;
 export const RECAP_HEIGHT = 418;
@@ -13,17 +13,20 @@ export interface RecapData {
   number: number;
   /** "This server" or "Everyone". */
   scopeLabel: string;
+  /** Finished players best first, then people still playing (earliest start first). */
   rows: {
-    rank: number;
+    /** Place on the board; null while still playing. */
+    rank: number | null;
     name: string;
-    won: boolean;
+    status: DailyStatus;
     stars: QuestStars;
+    /** Moves played so far, shown as tiles (never the moves themselves). */
     playerMoves: number;
     quality: MoveQuality[] | null;
   }[];
   serverStreak: DailyServerStreak | null;
-  /** Names of people in scope still playing. */
-  stillPlaying: string[];
+  /** Players in scope that didn't fit in the rows. */
+  more: number;
 }
 
 // ---- signing: the image route is a plain GET (an <img> can't send the session token) -------------
@@ -86,22 +89,8 @@ function text(x: number, y: number, size: number, fill: string, body: string, ex
 /** The headline: who cleared it fastest, or that nobody has yet. */
 export function recapTitle(data: RecapData): string {
   const best = data.rows[0];
-  if (best?.won) return `${best.name} clears it in ${best.playerMoves}`;
+  if (best?.status === 'won') return `${best.name} clears it in ${best.playerMoves}`;
   return data.rows.length > 0 ? 'Nobody cleared it yet' : 'Nobody played yet';
-}
-
-/** Names that still have time, as a short line. */
-function stillPlayingLine(names: readonly string[]): string {
-  if (names.length === 0) return '';
-  const shown = names.slice(0, 3);
-  const more = names.length - shown.length;
-  const list =
-    more > 0
-      ? `${shown.join(', ')} and ${more} more`
-      : shown.length > 1
-        ? `${shown.slice(0, -1).join(', ')} and ${shown.at(-1)}`
-        : shown[0];
-  return `${list} still ${names.length === 1 ? 'has' : 'have'} time`;
 }
 
 /** Shortens text to about `max` characters (Bungee is wide, so names get a tight budget). */
@@ -140,7 +129,8 @@ export function recapSvg(data: RecapData): string {
     const y = top + i * rowH;
     if (i % 2 === 0) p.push(`<rect x="26" y="${y}" width="748" height="${rowH - 4}" rx="10" fill="${C.panel}"/>`);
     const mid = y + (rowH - 4) / 2;
-    p.push(text(40, mid + 6, 15, i === 0 && row.won ? C.lime : C.muted, String(row.rank)));
+    const won = row.status === 'won';
+    p.push(text(40, mid + 6, 15, i === 0 && won ? C.lime : C.muted, row.rank === null ? '-' : String(row.rank)));
     p.push(
       `<rect x="72" y="${mid - 12}" width="24" height="24" rx="7" fill="${AVATAR[i % AVATAR.length]}" stroke="${C.ink}" stroke-width="2"/>`,
       text(84, mid + 5, 12, C.ink, (row.name[0] ?? '?').toUpperCase(), 'text-anchor="middle"'),
@@ -161,16 +151,16 @@ export function recapSvg(data: RecapData): string {
       const ty = mid - (lines > 1 ? 11 : 4) + line * 12;
       p.push(`<rect x="${tx}" y="${ty}" width="9" height="9" rx="2" fill="${q === null ? C.dim : TILE[tileKind(q)]}"/>`);
     });
-    if (!row.won) p.push(text(762, mid + 5, 9, C.muted, 'missed', 'text-anchor="end"'));
+    if (row.status === 'playing') p.push(text(762, mid + 5, 9, C.cyan, 'playing', 'text-anchor="end"'));
+    else if (!won) p.push(text(762, mid + 5, 9, C.muted, 'missed', 'text-anchor="end"'));
   });
   if (data.rows.length === 0) p.push(text(400, 220, 14, C.muted, 'Be the first to clear it today', 'text-anchor="middle"'));
 
-  const still = stillPlayingLine(data.stillPlaying);
-  if (still) p.push(text(28, 384, 10, C.muted, clip(still, 44)));
+  if (data.more > 0) p.push(text(28, 384, 10, C.muted, `+${data.more} more ${data.more === 1 ? 'player' : 'players'}`));
   p.push(
     `<rect x="516" y="366" width="258" height="34" rx="10" fill="${C.ink}"/>`,
     `<rect x="516" y="364" width="258" height="30" rx="10" fill="${C.lime}" stroke="${C.ink}" stroke-width="2"/>`,
-    text(645, 384, 10, C.ink, 'Open Rok in the voice channel', 'text-anchor="middle"'),
+    text(645, 384, 10, C.ink, "Play today's quest in Rok", 'text-anchor="middle"'),
     '</svg>',
   );
   return p.join('');

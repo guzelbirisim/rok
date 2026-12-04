@@ -258,7 +258,7 @@ function Chips({
       onValueChange={(v) => {
         if (v) onChange(v);
       }}
-      className="flex flex-wrap gap-2"
+      className="flex flex-wrap gap-x-2 gap-y-3"
     >
       {options.map((o) => (
         <ToggleGroupItem

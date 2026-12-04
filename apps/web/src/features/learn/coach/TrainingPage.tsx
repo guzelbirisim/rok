@@ -120,7 +120,7 @@ export function TrainingPage({ level: wanted, fromPlan }: { level?: number; from
       <p className="hidden text-[15px] font-bold leading-snug text-muted-foreground lg:block">
         The coach runs the same three checks strong players do, until it becomes a habit. Turn it off any time.
       </p>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-x-2 gap-y-3">
         <Button variant="secondary" size="sm" onClick={toggleCoach}>
           {coachHidden ? <Eye /> : <EyeOff />} {coachHidden ? 'Show the coach' : 'Hide the coach'}
         </Button>

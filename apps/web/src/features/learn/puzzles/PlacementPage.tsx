@@ -94,7 +94,7 @@ export function PlacementPage() {
           </HrefLink>
         </Button>
       ) : (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-x-2 gap-y-3">
           <Button asChild variant="primary">
             <HrefLink href="/learn?tab=school">Go to school</HrefLink>
           </Button>

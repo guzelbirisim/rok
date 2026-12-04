@@ -78,7 +78,8 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  // Let background move-quality checks finish before the database closes.
+  // Let background move-quality checks and channel cards finish before the database closes.
+  await t.services.daily.cards.idle();
   await t.services.daily.quality.idle();
   t.close();
 });
@@ -688,6 +689,7 @@ describe('recap', () => {
       code: 'FORBIDDEN',
     });
 
+    await t.services.daily.cards.idle();
     const spy = vi.spyOn(t.discord, 'request').mockResolvedValue({ id: 'm1' });
     await alice.api.daily.postRecap({ number: 7, room: ref });
     const [path, init] = spy.mock.calls[0] as unknown as [string, RequestInit];

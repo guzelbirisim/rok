@@ -103,7 +103,10 @@ function PiecePicker({ game, color, send, columns }: { game: HandBrainView; colo
   const [sent, setSent] = useState<HandBrainPiece | null>(null);
   const ply = game.moves.length;
   return (
-    <fieldset className={cn('grid w-full gap-2', columns === 3 ? 'grid-cols-3' : 'grid-cols-6 gap-1.5')} aria-label="Pick a piece">
+    <fieldset
+      className={cn('grid w-full gap-x-2 gap-y-3', columns === 3 ? 'grid-cols-3' : 'grid-cols-6 gap-1.5')}
+      aria-label="Pick a piece"
+    >
       {HAND_BRAIN_PIECES.map((piece, i) => {
         const picked = sent === piece;
         return (

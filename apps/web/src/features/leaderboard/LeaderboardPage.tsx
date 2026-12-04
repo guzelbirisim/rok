@@ -116,7 +116,7 @@ export function LeaderboardPage() {
             title="Couldn't load the board"
             description={errorMessage(active.error)}
             action={
-              <div className="flex flex-wrap justify-center gap-2">
+              <div className="flex flex-wrap justify-center gap-x-2 gap-y-3">
                 <Button onClick={() => void active.refetch()}>Try again</Button>
                 {scope === 'guild' && (
                   <Button variant="secondary" onClick={() => setScope('global')}>

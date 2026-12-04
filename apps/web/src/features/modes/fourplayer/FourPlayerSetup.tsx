@@ -53,7 +53,7 @@ export function FourPlayerSetup({ value, onChange }: SetupFormProps<'fourplayer'
               const picked = VARIANTS.find((v) => v.value === variant);
               if (picked) onChange({ ...value, variant: picked.value });
             }}
-            className="grid grid-cols-2 gap-2 sm:flex"
+            className="grid grid-cols-2 gap-x-2 gap-y-3 sm:flex"
           >
             {VARIANTS.map((v) => (
               <ToggleGroupItem key={v.value} value={v.value} className={cn(SETUP_CHOICE, 'gap-2 px-2.5')}>

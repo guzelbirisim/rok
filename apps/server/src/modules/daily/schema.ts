@@ -55,3 +55,21 @@ export const dailyGuildMembers = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.guildId, t.userId] })],
 );
+
+/**
+ * The bot's "who's playing" message for one day in one Discord channel. `messageId` is null once
+ * the message was deleted (the next change posts a new one); the next day's summary is posted once.
+ */
+export const dailyChannelCards = sqliteTable(
+  'daily_channel_cards',
+  {
+    day: integer('day').notNull(),
+    channelId: text('channel_id').notNull(),
+    guildId: text('guild_id').notNull(),
+    messageId: text('message_id'),
+    summaryPostedAt: integer('summary_posted_at'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.channelId] })],
+);
