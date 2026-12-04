@@ -6,7 +6,8 @@ export interface OgMeta {
   description: string;
   /** Absolute URLs. */
   url: string;
-  image: string;
+  /** Null for games without a board picture (Chaos). */
+  image: string | null;
 }
 
 const HTML_ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -20,27 +21,32 @@ export function gameOgMeta(game: GameRecord, publicUrl: string): OgMeta {
     title: gameTitle(game),
     description: `${resultText(game)} in ${movesText(game.moves.length)}.`,
     url: publicUrl + gamePath(game.id),
-    image: publicUrl + gameImagePath(game.id),
+    image: game.meta?.chaos ? null : publicUrl + gameImagePath(game.id),
   };
 }
 
 /** Puts Open Graph / Twitter card tags (and the page title) into the SPA's index.html. */
 export function injectOgMeta(indexHtml: string, meta: OgMeta): string {
   const title = escapeHtml(meta.title);
+  const image = meta.image;
   const tags = [
     ['property', 'og:site_name', 'Rok'],
     ['property', 'og:type', 'website'],
     ['property', 'og:title', meta.title],
     ['property', 'og:description', meta.description],
     ['property', 'og:url', meta.url],
-    ['property', 'og:image', meta.image],
-    ['property', 'og:image:width', String(BOARD_PX)],
-    ['property', 'og:image:height', String(BOARD_PX)],
+    ...(image
+      ? [
+          ['property', 'og:image', image],
+          ['property', 'og:image:width', String(BOARD_PX)],
+          ['property', 'og:image:height', String(BOARD_PX)],
+        ]
+      : []),
     ['name', 'description', meta.description],
-    ['name', 'twitter:card', 'summary_large_image'],
+    ['name', 'twitter:card', image ? 'summary_large_image' : 'summary'],
     ['name', 'twitter:title', meta.title],
     ['name', 'twitter:description', meta.description],
-    ['name', 'twitter:image', meta.image],
+    ...(image ? [['name', 'twitter:image', image]] : []),
   ]
     .map(([attr, key, value]) => `<meta ${attr}="${key}" content="${escapeHtml(value!)}">`)
     .join('\n    ');

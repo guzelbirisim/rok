@@ -1,5 +1,6 @@
 import type { HandBrainCommand, HandBrainConfig, HandBrainPiece, HandBrainView, SessionView } from '@rok/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { FLAG_DECIDE_MS } from '../../sessions/service';
 import { createLiveTestContext, type LiveTestContext, type Player, ROOM } from '../../sessions/testing';
 import { type Actor, CommandRejected, type ModeContext } from '../../sessions/types';
 import { type HandBrainState, handBrainMode as mode } from './mode';
@@ -222,6 +223,8 @@ describe('hand and brain sessions', () => {
     expect(current(id).clocks).toEqual({ white: { remainingMs: 55_000, running: false }, black: { remainingMs: 60_000, running: true } });
 
     t.time.advance(60_000);
+    expect(current(id)).toMatchObject({ status: 'active', flagPending: { flagged: 'black', decidedBy: ['white'] } });
+    t.time.advance(FLAG_DECIDE_MS);
     expect(current(id)).toMatchObject({ status: 'finished', result: { kind: 'win', winners: ['white'], reason: 'timeout' } });
   });
 

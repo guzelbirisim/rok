@@ -31,9 +31,9 @@ const REASONS: Record<string, string> = {
   aborted: 'before it really started',
 };
 
-/** "by checkmate", "on time", or the raw reason for modes with their own. */
-export function reasonText(reason: string): string {
-  return REASONS[reason] ?? reason.replaceAll('-', ' ');
+/** "by checkmate", "on time": the mode's own words first (`ModeInfo.reasons`), then the shared ones, else the raw reason. */
+export function reasonText(reason: string, modeReasons?: Readonly<Record<string, string>>): string {
+  return modeReasons?.[reason] ?? REASONS[reason] ?? reason.replaceAll('-', ' ');
 }
 
 export type SessionBanner =
@@ -42,6 +42,7 @@ export type SessionBanner =
   | { kind: 'their-turn' }
   | { kind: 'opponent-away'; name: string }
   | { kind: 'watching' }
+  | { kind: 'paused' }
   | { kind: 'over' };
 
 /**
@@ -49,7 +50,7 @@ export type SessionBanner =
  * used while waiting.
  */
 export function bannerFor(
-  session: Pick<SessionView, 'status' | 'seats' | 'yourSeats'>,
+  session: Pick<SessionView, 'status' | 'seats' | 'yourSeats' | 'flagPending'>,
   active: string[],
   minPlayers: number,
 ): SessionBanner {
@@ -58,6 +59,7 @@ export function bannerFor(
     return { kind: 'waiting', missing: Math.max(0, minPlayers - seated) };
   }
   if (session.status !== 'active') return { kind: 'over' };
+  if (session.flagPending) return { kind: 'paused' };
   if (session.yourSeats.length === 0) return { kind: 'watching' };
   const teams = viewerTeams(session);
   const away = session.seats.find((s) => s.user && !s.connected && !teams.has(s.team));

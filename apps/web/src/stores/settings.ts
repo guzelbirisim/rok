@@ -14,6 +14,8 @@ export interface Settings {
   pieceAnimation: boolean;
   /** Queue a move while it's the opponent's turn (played as soon as the turn comes back). */
   premoves: boolean;
+  /** Minis of the room's other live games beside your own game (wide screens). */
+  showOtherGames: boolean;
   /** First-time "How to play" sheets and dismissible tip banners. The "?" buttons always stay. */
   beginnerTips: boolean;
   /** Keys of first-time tips this device has already seen or dismissed. */
@@ -34,6 +36,7 @@ const DEFAULTS: Settings = {
   pieceSet: 'chessnut',
   pieceAnimation: true,
   premoves: true,
+  showOtherGames: true,
   beginnerTips: true,
   seenTips: [],
 };
@@ -53,12 +56,13 @@ export const useSettings = create<SettingsStore>()(
       name: 'chessdc.settings',
       version: 2,
       migrate: migrateSettings,
-      partialize: ({ sound, boardTheme, pieceSet, pieceAnimation, premoves, beginnerTips, seenTips }) => ({
+      partialize: ({ sound, boardTheme, pieceSet, pieceAnimation, premoves, showOtherGames, beginnerTips, seenTips }) => ({
         sound,
         boardTheme,
         pieceSet,
         pieceAnimation,
         premoves,
+        showOtherGames,
         beginnerTips,
         seenTips,
       }),
@@ -88,6 +92,7 @@ export function sanitizeSettings(value: unknown): Partial<Settings> {
   if (typeof v.sound === 'boolean') out.sound = v.sound;
   if (typeof v.pieceAnimation === 'boolean') out.pieceAnimation = v.pieceAnimation;
   if (typeof v.premoves === 'boolean') out.premoves = v.premoves;
+  if (typeof v.showOtherGames === 'boolean') out.showOtherGames = v.showOtherGames;
   if (typeof v.beginnerTips === 'boolean') out.beginnerTips = v.beginnerTips;
   if (Array.isArray(v.seenTips)) out.seenTips = v.seenTips.filter((k): k is string => typeof k === 'string').slice(-MAX_SEEN_TIPS);
   if (typeof v.boardTheme === 'string' && (BOARD_THEME_IDS as readonly string[]).includes(v.boardTheme))

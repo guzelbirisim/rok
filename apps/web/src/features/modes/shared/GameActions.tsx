@@ -7,6 +7,9 @@ export const ACTION_BUTTON = 'h-14 min-w-0 flex-1 flex-col gap-1 px-1.5 text-[11
 /** Resign stands out from the other game buttons without being a red call to action. */
 export const RESIGN_BUTTON = cn(ACTION_BUTTON, 'text-warning');
 
+/** Why the game buttons rest while a clock ran out and the winners decide (see FlagOverlay). */
+export const PAUSED_LABEL = 'Paused: waiting for the answer about the clock';
+
 /** The row of game buttons under the board (phones) or at the bottom of the right column (wide screens). */
 export function ActionRow({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cn('flex w-full items-stretch gap-2 pb-1', className)}>{children}</div>;

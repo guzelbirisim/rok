@@ -132,6 +132,16 @@ export interface ModeInfo<M extends ModeId> {
    * card per team with its members and a "Join <team>" button that takes the team's first free seat.
    */
   groupSeatsByTeam?: boolean;
+  /** The lobby that offers this mode: '/play' (default) or the Chaos tab ('/chaos'), which has its own setup. */
+  home?: 'play' | 'chaos';
+  /** Result reasons this mode adds, as the words after "White wins": `{ explosion: 'by blowing up the king' }`. */
+  reasons?: Readonly<Record<string, string>>;
+  /** Whether the result panel offers Rematch for this finished session. Default: always. */
+  canRematch?: (session: SessionViewOf<M>) => boolean;
+  /** False when the mode's stored games can't be replayed or reviewed on a board: the result panel hides those links. */
+  replays?: false;
+  /** Words for the status chip instead of "Your move"/"Live" while the game is on, e.g. during a draft; null for the default. */
+  statusText?: (session: SessionViewOf<M>, game: ModeViews[M]) => string | null;
 }
 
 /** A mode's screens, in `modes/<mode>/views.ts` (export `views`); the registry loads them lazily. */

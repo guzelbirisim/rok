@@ -166,6 +166,9 @@ export const handBrainMode: Mode<HandBrainConfig, HandBrainState, HandBrainComma
 
   runningClocks: runningBoardClock,
 
+  // Friendly games: the winning team may let the game go on, and players may give the other team time.
+  keepPlaying: { opponentClock: (seat) => (seat.startsWith('white') ? 'black' : seat.startsWith('black') ? 'white' : null) },
+
   onFlag(state, clock) {
     const { result, termination } = board.flagOutcome(state, clock === 'black' ? 'black' : 'white');
     return { state: end(state, result, termination) };

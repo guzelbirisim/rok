@@ -45,6 +45,16 @@ export const sessionsRouter = router({
     .input(z.object({ id: sessionId, rev: z.number().int().min(0), command: modeCommandSchema }))
     .mutation(({ ctx, input }): SessionView => ctx.services.sessions.command(ctx.user, input.id, input.rev, input.command)),
 
+  /** A clock ran out and the game is paused: the winning side keeps playing (`keep`) or takes the win. */
+  decideFlag: authedProcedure.input(z.object({ id: sessionId, keep: z.boolean() })).mutation(({ ctx, input }) => {
+    ctx.services.sessions.decideFlag(ctx.user, input.id, input.keep);
+  }),
+
+  /** "+30 s" on the opponent's clock. */
+  giveTime: authedProcedure.input(byId).mutation(({ ctx, input }) => {
+    ctx.services.sessions.giveTime(ctx.user, input.id);
+  }),
+
   /** Ask for a rematch; once every player asked, `nextSessionId` is set for everyone. */
   rematch: authedProcedure.input(byId).mutation(({ ctx, input }) => ctx.services.sessions.rematch(ctx.user, input.id)),
 

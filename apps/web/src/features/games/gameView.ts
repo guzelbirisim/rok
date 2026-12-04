@@ -84,8 +84,9 @@ export function modeLabel(mode: string): string | null {
 
 type RowGame = Pick<GameSummary, 'origin' | 'mode' | 'timeControl' | 'white' | 'black' | 'result' | 'termination' | 'moveCount'>;
 
-/** The colored chip on a history row: "Quest", "Bot · Casual", "Bughouse", "Classic 3+2". */
-export function rowChip(g: Pick<GameSummary, 'origin' | 'mode' | 'timeControl' | 'white' | 'black'>): string {
+/** The colored chip on a history row: "Quest", "Bot · Casual", "Bughouse", "Chaos · Atomic + Fog", "Classic 3+2". */
+export function rowChip(g: Pick<GameSummary, 'origin' | 'mode' | 'timeControl' | 'white' | 'black' | 'meta'>): string {
+  if (g.meta?.chaos) return g.meta.chaos.label;
   if (g.origin === 'daily') return 'Quest';
   if (g.origin === 'import') return 'Imported';
   const bot = g.white.kind === 'ai' ? g.white : g.black.kind === 'ai' ? g.black : null;
@@ -97,8 +98,9 @@ export function rowChip(g: Pick<GameSummary, 'origin' | 'mode' | 'timeControl' |
 
 const MODE_TINTS: Record<string, Tint> = { bughouse: 'bughouse', vote: 'vote', handbrain: 'handbrain', fourplayer: 'fourplayer' };
 
-/** The chip's color: lime quests, mode colors for friend games, blue bots. */
-export function rowTint(g: Pick<GameSummary, 'origin' | 'mode'>): Tint {
+/** The chip's color: lime quests, mode colors for friend games (mint for Chaos), blue bots. */
+export function rowTint(g: Pick<GameSummary, 'origin' | 'mode' | 'meta'>): Tint {
+  if (g.meta?.chaos) return 'mint';
   if (g.origin === 'live') return MODE_TINTS[g.mode] ?? 'play';
   return g.origin === 'daily' ? 'green' : ORIGINS[g.origin].tint;
 }

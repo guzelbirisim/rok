@@ -83,6 +83,7 @@ function YourClock({ seatId }: { seatId: string }) {
       <Clock
         ms={clock.ms}
         running={clock.running}
+        since={clock.since}
         lowMs={LOW_MS}
         className="bg-warning text-ink data-running:bg-warning data-running:text-ink [&>svg]:hidden"
       />

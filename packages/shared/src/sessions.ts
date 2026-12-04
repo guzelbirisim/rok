@@ -68,6 +68,28 @@ export interface RematchView {
   nextSessionId: string | null;
 }
 
+/**
+ * A clock ran out and the game is paused (Classic, Hand and brain, Bughouse; never tournaments). The
+ * would-be winners take the win or let the flagged side keep playing; nobody can move meanwhile.
+ */
+export interface FlagPendingView {
+  /** Clock key that ran out. */
+  flagged: string;
+  /** Teams that may answer; the first answer counts. */
+  decidedBy: string[];
+  /** Server time the winners take the win if nobody answered. */
+  deadlineAt: number;
+}
+
+/** The latest "+30 s" a player gave their opponent. `id` grows with every gift, so each one toasts once. */
+export interface TimeGiftView {
+  id: number;
+  from: PublicUser;
+  /** Clock key that got the time. */
+  clock: string;
+  at: number;
+}
+
 interface SessionViewBase {
   id: string;
   status: SessionStatus;
@@ -81,6 +103,12 @@ interface SessionViewBase {
   yourSeats: string[];
   /** Null for untimed games. */
   clocks: Record<string, ClockView> | null;
+  /** Set while a flag waits for the winners' answer; every clock is stopped. */
+  flagPending: FlagPendingView | null;
+  /** The clock this viewer's "+30 s" button gives time to; null when they can't give time right now. */
+  giveTimeTo: string | null;
+  /** The latest gift of time in this game, for the toast. */
+  timeGift: TimeGiftView | null;
   /** Server time the view was made; count running clocks down from here. */
   serverNow: number;
   result: SessionResult | null;

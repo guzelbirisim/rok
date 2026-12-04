@@ -1,6 +1,7 @@
-import { type RoomSnapshot, roomRefSchema } from '@rok/shared';
+import { type RoomBoards, type RoomSnapshot, roomRefSchema } from '@rok/shared';
 import { z } from 'zod';
 import { roomTopic } from '../../platform/rooms';
+import { memberRoom } from '../../sessions/service';
 import { authedProcedure, router } from '../../trpc/init';
 
 export const roomsRouter = router({
@@ -31,5 +32,18 @@ export const roomsRouter = router({
       changes.close();
       leave();
     }
+  }),
+
+  /**
+   * Mini boards of every game being played in the room, for Watch all and the minis beside your own
+   * game. Spectator-safe and throttled; the caller must already be in the room (hold `watch`).
+   */
+  watchBoards: authedProcedure.input(z.object({ room: roomRefSchema })).subscription(async function* ({
+    ctx,
+    input,
+    signal,
+  }): AsyncGenerator<RoomBoards> {
+    const room = memberRoom(ctx.services.rooms, ctx.user.id, input.room);
+    yield* ctx.services.roomBoards.watch(room.id, signal);
   }),
 });

@@ -60,6 +60,13 @@ export function shiftClocks(clocks: ClockState, pausedMs: number): ClockState {
   return { ...clocks, running };
 }
 
+/** Adds `ms` to a clock, ticking or not: its flag moves back by exactly that much. */
+export function addTime(clocks: ClockState, key: string, ms: number): ClockState {
+  const remaining = clocks.remaining[key];
+  if (remaining === undefined) return clocks;
+  return { ...clocks, remaining: { ...clocks.remaining, [key]: remaining + ms } };
+}
+
 export function clockViews(clocks: ClockState, now: number): Record<string, ClockView> {
   const views: Record<string, ClockView> = {};
   for (const key of Object.keys(clocks.remaining)) {

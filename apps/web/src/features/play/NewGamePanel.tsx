@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import {
   CpuIcon,
+  DicesIcon,
   HandIcon,
   LayoutGridIcon,
   type LucideIcon,
@@ -11,6 +12,7 @@ import {
   SquareCheckIcon,
   SwordsIcon,
   UsersIcon,
+  UsersRoundIcon,
 } from 'lucide-react';
 import { type ReactNode, Suspense, useState } from 'react';
 import { toast } from 'sonner';
@@ -34,7 +36,10 @@ const MODE_ICONS: Record<ModeId, LucideIcon> = {
   bughouse: UsersIcon,
   fourplayer: LayoutGridIcon,
   handbrain: HandIcon,
+  simul: UsersRoundIcon,
   vote: SquareCheckIcon,
+  chaos: DicesIcon,
+  chaosffa: DicesIcon,
 };
 
 /** A mode tile: solid color, ink outline and text, icon and seats tag on top, the name at the bottom. */

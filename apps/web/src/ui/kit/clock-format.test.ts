@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatClock } from './clock-format';
+import { clockLeft, formatClock } from './clock-format';
 
 describe('formatClock', () => {
   it('shows minutes and seconds', () => {
@@ -24,5 +24,18 @@ describe('formatClock', () => {
 
   it('adds hours for long games', () => {
     expect(formatClock(3_600_000 + 2 * 60_000 + 3_000)).toBe('1:02:03');
+  });
+});
+
+describe('clockLeft', () => {
+  it('counts a running clock down from when its reading arrived, also when drawn later', () => {
+    // A reading of 10:00 arrived at device time 1_000_000; a clock mounted 12 s later (stacked to wide).
+    expect(formatClock(clockLeft(600_000, true, 1_000_000, 1_012_000))).toBe('9:48');
+    expect(clockLeft(600_000, true, 1_000_000, 1_000_000)).toBe(600_000);
+    expect(clockLeft(5_000, true, 1_000_000, 1_009_000)).toBe(0);
+  });
+
+  it('keeps a stopped clock at its reading', () => {
+    expect(clockLeft(600_000, false, 1_000_000, 1_012_000)).toBe(600_000);
   });
 });

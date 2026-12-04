@@ -36,12 +36,13 @@ const seat = (id: string, team: string, userId: string | null, connected = true)
   connected,
 });
 
-type Picked = Pick<SessionView, 'seats' | 'yourSeats' | 'result' | 'status'>;
+type Picked = Pick<SessionView, 'seats' | 'yourSeats' | 'result' | 'status' | 'flagPending'>;
 const session = (over: Partial<Picked>): Picked => ({
   status: 'active',
   seats: [seat('white', 'white', 'a'), seat('black', 'black', 'b')],
   yourSeats: ['white'],
   result: null,
+  flagPending: null,
   ...over,
 });
 
@@ -59,6 +60,8 @@ describe('outcome', () => {
   it('describes known reasons and passes others through', () => {
     expect(reasonText('timeout')).toBe('on time');
     expect(reasonText('king-captured')).toBe('king captured');
+    expect(reasonText('king-captured', { 'king-captured': 'by taking the king' })).toBe('by taking the king');
+    expect(reasonText('timeout', { explosion: 'by blowing up the king' })).toBe('on time');
   });
 });
 
@@ -76,6 +79,9 @@ describe('banner', () => {
     });
     expect(bannerFor(session({ yourSeats: [] }), ['white'], 2)).toEqual({ kind: 'watching' });
     expect(bannerFor(session({ status: 'finished' }), [], 2)).toEqual({ kind: 'over' });
+    const flagPending = { flagged: 'black', decidedBy: ['white'], deadlineAt: 0 };
+    expect(bannerFor(session({ flagPending }), ['white'], 2)).toEqual({ kind: 'paused' });
+    expect(bannerFor(session({ flagPending, yourSeats: [] }), [], 2)).toEqual({ kind: 'paused' });
   });
 });
 

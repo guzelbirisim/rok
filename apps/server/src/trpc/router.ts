@@ -1,4 +1,5 @@
 import { authRouter } from '../modules/auth/router';
+import { chaosRouter } from '../modules/chaos/router';
 import { chesscomRouter } from '../modules/chesscom/router';
 import { dailyRouter } from '../modules/daily/router';
 import { gamesRouter } from '../modules/games/router';
@@ -24,6 +25,7 @@ export const appRouter = router({
   sessions: sessionsRouter,
   tournaments: tournamentsRouter,
   learn: learnRouter,
+  chaos: chaosRouter,
 });
 
 export type AppRouter = typeof appRouter;

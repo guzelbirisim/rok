@@ -1,5 +1,5 @@
 import { replayMoves, type SearchRequest, type SearchResult, START_FEN } from '@rok/rules';
-import type { LibraryPuzzle } from '@rok/shared';
+import type { GameRecord, LibraryPuzzle } from '@rok/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeEngine, firstLegalMove } from '../../engine/testing';
 import { createTestContext, type TestContext, type TestUser } from '../../testing';
@@ -29,7 +29,7 @@ afterEach(() => {
 const ITALIAN = courses().get('italian');
 if (!ITALIAN) throw new Error('no Italian course');
 
-function recordGame(moves: string[], aliceWhite = true): string {
+function recordGame(moves: string[], aliceWhite = true, extra: Partial<GameRecord> = {}): string {
   const me = { kind: 'user' as const, user: alice.user };
   const bot = { kind: 'ai' as const, level: 3 };
   return t.services.games.record({
@@ -49,6 +49,7 @@ function recordGame(moves: string[], aliceWhite = true): string {
     createdAt: Date.now(),
     endedAt: Date.now(),
     ownerId: alice.user.id,
+    ...extra,
   }).id;
 }
 
@@ -214,6 +215,21 @@ describe('repertoire', () => {
     const bob = t.signIn('2', 'bob');
     await expect(bob.api.learn.repertoire.fromGame({ gameId: id })).rejects.toMatchObject({ code: 'NOT_FOUND' });
     expect((await alice.api.learn.repertoire.games()).map((g) => g.id)).toEqual([id]);
+  });
+
+  it('leaves Chaos games out: never offered, refused as a line, and no notices', async () => {
+    await alice.api.learn.repertoire.addLine({ kind: 'course', course: 'italian' });
+    const standard = recordGame(['e2e4', 'e7e5']);
+    // A plain-looking Chaos game: same start, but engine move ids chess.js can't read (castling as king + rook square).
+    const chaosGame = recordGame(['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1b5', 'a7a6', 'e1h1'], true, {
+      mode: 'chaos',
+      meta: { chaos: { variant: 'atomic', guests: false, fog: false, draft: false, label: 'Chaos · Atomic', reason: 'explosion' } },
+    });
+    expect((await alice.api.learn.repertoire.games()).map((g) => g.id)).toEqual([standard]);
+    await expect(alice.api.learn.repertoire.fromGame({ gameId: chaosGame })).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+    await t.services.openings.checkGame(alice.user.id, chaosGame);
+    expect((await alice.api.learn.repertoire.get()).notices).toEqual([]);
+    expect(engine.requests).toEqual([]);
   });
 });
 

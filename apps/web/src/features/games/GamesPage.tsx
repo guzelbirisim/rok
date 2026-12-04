@@ -168,11 +168,14 @@ function GameRow({ game, myId, now }: { game: GameSummary; myId: string; now: nu
             </Link>
           </Button>
         </Tip>
-        <Button asChild variant="accent" size="sm">
-          <Link to="/games/$id/review" params={{ id: game.id }}>
-            <Sparkles className="hidden min-[420px]:block" /> Review
-          </Link>
-        </Button>
+        {/* Chaos games are engine moves the reviewer can't read. */}
+        {!game.meta?.chaos && (
+          <Button asChild variant="accent" size="sm">
+            <Link to="/games/$id/review" params={{ id: game.id }}>
+              <Sparkles className="hidden min-[420px]:block" /> Review
+            </Link>
+          </Button>
+        )}
       </span>
     </div>
   );

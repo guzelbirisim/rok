@@ -1,4 +1,5 @@
 export * from './analysis';
+export * as chaos from './chaos';
 export * from './endgame';
 export * from './engine';
 export * from './explain';

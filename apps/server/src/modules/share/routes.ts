@@ -15,7 +15,7 @@ export function registerShareRoutes(app: FastifyInstance, { share, games }: Serv
     const params = idParams.safeParse(req.params);
     const query = imageQuery.safeParse(req.query);
     const png = params.success ? await share.gameImage(params.data.id, query.success && query.data.flip === '1') : null;
-    if (!png) return reply.status(404).send({ error: 'not_found', message: 'Game not found' });
+    if (!png) return reply.status(404).send({ error: 'not_found', message: 'No board picture for this game' });
     return reply.header('Cache-Control', 'public, max-age=31536000, immutable').type('image/png').send(png);
   });
 

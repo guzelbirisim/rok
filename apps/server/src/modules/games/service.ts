@@ -34,6 +34,7 @@ function toRecord(r: GameRow): GameRecord {
     guildId: r.guildId,
     createdAt: r.createdAt,
     endedAt: r.endedAt,
+    ...(r.meta && { meta: r.meta }),
   };
 }
 
@@ -49,6 +50,7 @@ function toSummary(r: GameRow): GameSummary {
     termination: r.termination,
     moveCount: r.moves ? r.moves.split(' ').length : 0,
     endedAt: r.endedAt,
+    ...(r.meta && { meta: r.meta }),
   };
 }
 

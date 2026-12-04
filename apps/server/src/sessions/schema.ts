@@ -11,10 +11,23 @@ export type SessionOrigin =
   | { kind: 'external'; source: string }
   | { kind: 'tournament'; tournamentId: string };
 
+/** `external` source of duels started by a Chaos Winner stays queue: the queue decides who plays next, so no rematch. */
+export const WINNER_STAYS_SOURCE = 'winner-stays';
+
 export interface RematchState {
   requestedBy: string[];
   left: string[];
   nextSessionId: string | null;
+}
+
+/** A flag waiting for the winners' answer (modes with `keepPlaying`): every clock is stopped meanwhile. */
+export interface FlagPending {
+  /** Clock keys that ran out. */
+  clocks: string[];
+  /** Teams that win if the flag stands; any of their players may answer. */
+  winners: string[];
+  /** When the winners take the win by themselves. */
+  decideBy: number;
 }
 
 /**
@@ -41,6 +54,7 @@ export const gameSessions = sqliteTable(
     result: text('result', { mode: 'json' }).$type<SessionResult>(),
     rematch: text('rematch', { mode: 'json' }).$type<RematchState>().notNull(),
     gameIds: text('game_ids', { mode: 'json' }).$type<string[]>().notNull(),
+    flagPending: text('flag_pending', { mode: 'json' }).$type<FlagPending>(),
     createdAt: integer('created_at').notNull(),
     startedAt: integer('started_at').notNull(),
     endedAt: integer('ended_at'),

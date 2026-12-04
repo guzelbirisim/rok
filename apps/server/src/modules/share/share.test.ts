@@ -30,6 +30,28 @@ async function saveMate(): Promise<string> {
   return id;
 }
 
+/** A stored Chaos duel: engine FEN and move ids that chess.js can't replay. */
+function saveChaos(): GameRecord {
+  return t.services.games.record({
+    mode: 'chaos',
+    origin: 'live',
+    white: { kind: 'user', user: alice.user },
+    black: { kind: 'external', name: 'bob' },
+    timeControl: null,
+    initialFen: 'rnbakbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBAKBNR w KQkq - 0 1',
+    moves: ['e2e4', 'e7e5', 'd1h5', 'g8f6', 'h5f7'],
+    moveTimes: null,
+    result: '1-0',
+    termination: 'unknown',
+    source: null,
+    sessionId: 'chaos-1',
+    guildId: null,
+    createdAt: 1,
+    endedAt: 1,
+    meta: { chaos: { variant: 'atomic', guests: true, fog: false, draft: false, label: 'Chaos · Atomic + Guests', reason: 'explosion' } },
+  });
+}
+
 describe('board image', () => {
   let app: FastifyInstance;
   beforeEach(async () => {
@@ -55,6 +77,12 @@ describe('board image', () => {
 
   it('404s for unknown games', async () => {
     expect((await app.inject({ url: '/api/games/nope/image.png' })).statusCode).toBe(404);
+  });
+
+  it('has no picture for Chaos games instead of failing on their moves', async () => {
+    const res = await app.inject({ url: `/api/games/${saveChaos().id}/image.png` });
+    expect(res.statusCode).toBe(404);
+    expect(res.json()).toMatchObject({ message: 'No board picture for this game' });
   });
 });
 
@@ -86,10 +114,27 @@ describe('link preview html', () => {
     expect(html).toContain('<meta property="og:url" content="https://chess.example/games/a%22b">');
     expect(html.match(/<title>/g)).toHaveLength(1);
   });
+
+  it('leaves the image tags out for Chaos games', () => {
+    const html = injectOgMeta(
+      '<html><head><title>Rok</title></head><body></body></html>',
+      gameOgMeta(saveChaos(), 'https://chess.example'),
+    );
+    expect(html).not.toContain('og:image');
+    expect(html).not.toContain('twitter:image');
+    expect(html).toContain('<meta name="twitter:card" content="summary">');
+  });
 });
 
 describe('post to channel', () => {
   const discordRoom = { kind: 'discord', instanceId: 'i-1' } as const;
+
+  it('refuses to post Chaos games, before calling Discord', async () => {
+    enterRoom(alice);
+    const spy = vi.spyOn(t.discord, 'request');
+    await expect(alice.api.share.postGame({ gameId: saveChaos().id, room: discordRoom })).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+    expect(spy).not.toHaveBeenCalled();
+  });
 
   function enterRoom(user: TestUser, guildId: string | null = 'guild-1') {
     const id = roomIdOf(discordRoom);

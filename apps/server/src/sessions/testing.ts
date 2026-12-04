@@ -3,7 +3,9 @@ import type { PublicUser, RoomRef, RoomSnapshot, SessionView } from '@rok/shared
 import { z } from 'zod';
 import type { ChessEngine } from '../engine/engine';
 import { modes as defaultModes } from '../modes';
+import { ChaosQueueService } from '../modules/chaos/service';
 import { LobbyService } from '../modules/lobby/service';
+import { RoomBoardsService } from '../modules/rooms/service';
 import { TournamentService } from '../modules/tournaments/service';
 import { EventBus } from '../platform/events';
 import { RoomService } from '../platform/rooms';
@@ -94,6 +96,8 @@ export async function createLiveTestContext(options: LiveTestOptions = {}) {
       sessions,
       lobby: new LobbyService({ rooms, events, sessions, time }),
       tournaments: new TournamentService({ db: base.services.db, events, rooms, sessions, time, random: options.random ?? (() => 0) }),
+      roomBoards: new RoomBoardsService({ events, sessions, time }),
+      chaosQueue: new ChaosQueueService({ rooms, events, sessions, time }),
     };
   };
 
@@ -106,6 +110,8 @@ export async function createLiveTestContext(options: LiveTestOptions = {}) {
     services.sessions.stop();
     services.lobby.stop();
     services.tournaments.stop();
+    services.roomBoards.stop();
+    services.chaosQueue.stop();
   };
 
   const ctx = {

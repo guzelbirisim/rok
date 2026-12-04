@@ -15,6 +15,7 @@ import { HrefLink } from '@/ui/kit/HrefLink';
 import { Illustration } from '@/ui/kit/Illustration';
 import { Term } from '@/ui/kit/InfoHint';
 import { Panel } from '@/ui/kit/Panel';
+import { modeInfo, withModeUi } from '../modes/registry';
 import { outcomeFor, reasonText, type ViewerOutcome } from './outcome';
 
 const HEADLINES: Record<ViewerOutcome, { title: string; illustration: IllustrationName }> = {
@@ -76,10 +77,12 @@ function RematchButton({ session, size }: { session: SessionView; size: ActionSi
 }
 
 function ResultActions({ session, onLeave, size = 'md' }: { session: SessionView; onLeave: () => void; size?: ActionSize }) {
-  const gameId = session.gameIds[0];
+  const ui = modeInfo(session.mode);
+  const gameId = ui.replays === false ? undefined : session.gameIds[0];
+  const rematch = withModeUi(session, (mode, s) => mode.canRematch?.(s) ?? true);
   return (
     <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-3">
-      <RematchButton session={session} size={size} />
+      {rematch && <RematchButton session={session} size={size} />}
       {session.tournamentId && (
         <Button asChild variant="accent" size={size}>
           <HrefLink href={`/tournaments/${session.tournamentId}`}>
@@ -125,7 +128,12 @@ export function ResultPanel({ session, justEnded, onDismiss, onLeave }: ResultPa
   if (!outcome || !session.result) return null;
 
   const title = headline(session, outcome);
-  const reason = <ReasonLine reason={session.result.kind === 'aborted' ? 'aborted' : session.result.reason} />;
+  const reason = (
+    <ReasonLine
+      reason={session.result.kind === 'aborted' ? 'aborted' : session.result.reason}
+      modeReasons={modeInfo(session.mode).reasons}
+    />
+  );
   const actions = <ResultActions session={session} onLeave={onLeave} />;
 
   return (
@@ -165,8 +173,8 @@ const REASON_TERMS: Partial<Record<string, [TermId, string]>> = {
 };
 
 /** "by checkmate" with the chess word explained on tap. */
-function ReasonLine({ reason }: { reason: string }) {
-  const text = reasonText(reason);
+function ReasonLine({ reason, modeReasons }: { reason: string; modeReasons?: Readonly<Record<string, string>> }) {
+  const text = reasonText(reason, modeReasons);
   const term = REASON_TERMS[reason];
   const at = term ? text.indexOf(term[1]) : -1;
   if (!term || at < 0) return text;

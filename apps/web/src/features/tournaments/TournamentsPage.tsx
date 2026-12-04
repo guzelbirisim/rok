@@ -18,11 +18,11 @@ import { describeTimeControl } from '../modes/shared/timeControl';
 import { RoomGate } from '../play/RoomGate';
 import { RoomError } from '../room/RoomError';
 import { useRoom } from '../room/RoomProvider';
+import { useRoomSearch } from '../room/useRoomSearch';
 import { CreateTournament } from './CreateTournament';
 import { FormatHowTo } from './FormatHowTo';
 import { FORMAT_LABEL, formatCountdown, startTimeLabel } from './format';
 import { FORMAT_HELP } from './howTo';
-import { useRoomSearch } from './webRoom';
 
 /** Live first, then upcoming, then finished. */
 const STATUS_ORDER = { running: 0, finishing: 0, waiting: 1, finished: 2 } as const;
@@ -30,7 +30,7 @@ const STATUS_ORDER = { running: 0, finishing: 0, waiting: 1, finished: 2 } as co
 /** /tournaments: what's on in this room, and a big button to host one. `room`: a website room code from the URL. */
 export function TournamentsPage({ room }: { room?: string }) {
   const { ref, snapshot, status } = useRoom();
-  useRoomSearch(room);
+  useRoomSearch(room, '/tournaments');
   if (!ref) return <RoomGate />;
   if (!snapshot) {
     if (status === 'error') return <RoomError className="mt-10" />;

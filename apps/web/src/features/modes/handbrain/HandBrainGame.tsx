@@ -20,7 +20,8 @@ import { Illustration } from '@/ui/kit/Illustration';
 import { InfoHint } from '@/ui/kit/InfoHint';
 import { Panel } from '@/ui/kit/Panel';
 import { Tip } from '@/ui/tooltip';
-import { ACTION_BUTTON, ActionRow, OfferBar, RESIGN_BUTTON } from '../shared/GameActions';
+import { FlagOverlay } from '../../session/FlagOverlay';
+import { ACTION_BUTTON, ActionRow, OfferBar, PAUSED_LABEL, RESIGN_BUTTON } from '../shared/GameActions';
 import { usePendingWrite } from '../shared/pendingWrite';
 import type { CompactViewProps, GameViewProps, SeatProps } from '../types';
 import { teamTitle } from './teamTitle';
@@ -226,9 +227,10 @@ function Tray({ game, playing, send, wide }: { game: HandBrainView; playing: boo
   );
 }
 
-function Controls({ game, send }: { game: HandBrainView; send: Send }) {
+/** Draw and resign for the team; they rest while the game is `paused` for a clock that ran out. */
+function Controls({ game, send, paused }: { game: HandBrainView; send: Send; paused: boolean }) {
   const you = game.you?.color ?? null;
-  if (game.drawOffer !== null && game.drawOffer !== you) {
+  if (!paused && game.drawOffer !== null && game.drawOffer !== you) {
     return (
       <OfferBar
         icon={<HandshakeIcon className="text-star" aria-hidden />}
@@ -260,11 +262,11 @@ function Controls({ game, send }: { game: HandBrainView; send: Send }) {
           </Button>
         </Tip>
       )}
-      <Tip label={game.drawOffer === you ? 'Draw offered' : 'Offer a draw for your team'}>
+      <Tip label={paused ? PAUSED_LABEL : game.drawOffer === you ? 'Draw offered' : 'Offer a draw for your team'}>
         <Button
           variant="secondary"
           className={ACTION_BUTTON}
-          disabled={game.drawOffer === you}
+          disabled={paused || game.drawOffer === you}
           onClick={() => void send({ type: 'draw', action: 'offer' })}
         >
           <EqualIcon /> {game.drawOffer === you ? 'Offered' : 'Draw'}
@@ -273,6 +275,7 @@ function Controls({ game, send }: { game: HandBrainView; send: Send }) {
       <ConfirmButton
         variant="secondary"
         className={RESIGN_BUTTON}
+        disabled={paused}
         title="Resign for your team?"
         description="Your partner loses this one too."
         illustration="raisedHand"
@@ -328,7 +331,8 @@ export function HandBrainGame({ session, game, send, Seat, wide, frame }: GameVi
       </InfoHint>
     </span>
   );
-  const tray = <Tray game={game} playing={playing} send={send} wide={wide} />;
+  // While paused for a clock, the brain's picker rests too: the tray just says whose turn it is.
+  const tray = <Tray game={game} playing={playing && session.flagPending === null} send={send} wide={wide} />;
 
   return frame({
     board: (
@@ -343,6 +347,7 @@ export function HandBrainGame({ session, game, send, Seat, wide, frame }: GameVi
           squareStyles={shown || game.outcome ? undefined : calledSquares(game.fen, game.pick)}
           reserve={0}
           className="w-full"
+          overlay={<FlagOverlay />}
         />
         <CalledBanner session={session} game={game} />
       </div>
@@ -362,7 +367,7 @@ export function HandBrainGame({ session, game, send, Seat, wide, frame }: GameVi
       </>
     ),
     side: <div className="flex flex-1 flex-col justify-center">{tray}</div>,
-    controls: playing && <Controls game={game} send={send} />,
+    controls: playing && <Controls game={game} send={send} paused={session.flagPending !== null} />,
   });
 }
 
@@ -378,7 +383,14 @@ export function HandBrainCompact({ game, Seat }: CompactViewProps<'handbrain'>) 
   return (
     <div className="flex h-full items-center gap-2 p-1">
       <div className="h-full shrink-0">
-        <Board8 fen={game.fen} orientation={bottom} lastMove={game.lastMove} reserve={12} className="max-h-full w-auto rounded-xl p-0.5" />
+        <Board8
+          fen={game.fen}
+          orientation={bottom}
+          lastMove={game.lastMove}
+          reserve={12}
+          className="max-h-full w-auto rounded-xl p-0.5"
+          overlay={<FlagOverlay compact />}
+        />
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-1 self-stretch py-1">
         {seats(other(bottom))}

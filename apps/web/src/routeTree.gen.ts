@@ -10,12 +10,14 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ChaosRouteImport } from './routes/chaos'
 import { Route as ComputerRouteImport } from './routes/computer'
 import { Route as DailyRouteImport } from './routes/daily'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as PlayRouteImport } from './routes/play'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as WatchRouteImport } from './routes/watch'
 import { Route as AuthDoneRouteImport } from './routes/auth.done'
 import { Route as GamesIndexRouteImport } from './routes/games.index'
 import { Route as LearnIndexRouteImport } from './routes/learn.index'
@@ -42,6 +44,11 @@ import { Route as LearnSchoolUnitLessonRouteImport } from './routes/learn.school
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChaosRoute = ChaosRouteImport.update({
+  id: '/chaos',
+  path: '/chaos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ComputerRoute = ComputerRouteImport.update({
@@ -72,6 +79,11 @@ const ProfileRoute = ProfileRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WatchRoute = WatchRouteImport.update({
+  id: '/watch',
+  path: '/watch',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthDoneRoute = AuthDoneRouteImport.update({
@@ -187,12 +199,14 @@ const LearnSchoolUnitLessonRoute = LearnSchoolUnitLessonRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/chaos': typeof ChaosRoute
   '/computer': typeof ComputerRoute
   '/daily': typeof DailyRoute
   '/leaderboard': typeof LeaderboardRoute
   '/play': typeof PlayRoute
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
+  '/watch': typeof WatchRoute
   '/auth/done': typeof AuthDoneRoute
   '/learn/advanced': typeof LearnAdvancedRoute
   '/learn/placement': typeof LearnPlacementRoute
@@ -218,12 +232,14 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/chaos': typeof ChaosRoute
   '/computer': typeof ComputerRoute
   '/daily': typeof DailyRoute
   '/leaderboard': typeof LeaderboardRoute
   '/play': typeof PlayRoute
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
+  '/watch': typeof WatchRoute
   '/auth/done': typeof AuthDoneRoute
   '/learn/advanced': typeof LearnAdvancedRoute
   '/learn/placement': typeof LearnPlacementRoute
@@ -250,12 +266,14 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/chaos': typeof ChaosRoute
   '/computer': typeof ComputerRoute
   '/daily': typeof DailyRoute
   '/leaderboard': typeof LeaderboardRoute
   '/play': typeof PlayRoute
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
+  '/watch': typeof WatchRoute
   '/auth/done': typeof AuthDoneRoute
   '/learn/advanced': typeof LearnAdvancedRoute
   '/learn/placement': typeof LearnPlacementRoute
@@ -283,12 +301,14 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/chaos'
     | '/computer'
     | '/daily'
     | '/leaderboard'
     | '/play'
     | '/profile'
     | '/settings'
+    | '/watch'
     | '/auth/done'
     | '/learn/advanced'
     | '/learn/placement'
@@ -314,12 +334,14 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/chaos'
     | '/computer'
     | '/daily'
     | '/leaderboard'
     | '/play'
     | '/profile'
     | '/settings'
+    | '/watch'
     | '/auth/done'
     | '/learn/advanced'
     | '/learn/placement'
@@ -345,12 +367,14 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/chaos'
     | '/computer'
     | '/daily'
     | '/leaderboard'
     | '/play'
     | '/profile'
     | '/settings'
+    | '/watch'
     | '/auth/done'
     | '/learn/advanced'
     | '/learn/placement'
@@ -377,12 +401,14 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ChaosRoute: typeof ChaosRoute
   ComputerRoute: typeof ComputerRoute
   DailyRoute: typeof DailyRoute
   LeaderboardRoute: typeof LeaderboardRoute
   PlayRoute: typeof PlayRoute
   ProfileRoute: typeof ProfileRoute
   SettingsRoute: typeof SettingsRoute
+  WatchRoute: typeof WatchRoute
   AuthDoneRoute: typeof AuthDoneRoute
   LearnAdvancedRoute: typeof LearnAdvancedRoute
   LearnPlacementRoute: typeof LearnPlacementRoute
@@ -414,6 +440,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chaos': {
+      id: '/chaos'
+      path: '/chaos'
+      fullPath: '/chaos'
+      preLoaderRoute: typeof ChaosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/computer': {
@@ -456,6 +489,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/watch': {
+      id: '/watch'
+      path: '/watch'
+      fullPath: '/watch'
+      preLoaderRoute: typeof WatchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth/done': {
@@ -617,12 +657,14 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ChaosRoute: ChaosRoute,
   ComputerRoute: ComputerRoute,
   DailyRoute: DailyRoute,
   LeaderboardRoute: LeaderboardRoute,
   PlayRoute: PlayRoute,
   ProfileRoute: ProfileRoute,
   SettingsRoute: SettingsRoute,
+  WatchRoute: WatchRoute,
   AuthDoneRoute: AuthDoneRoute,
   LearnAdvancedRoute: LearnAdvancedRoute,
   LearnPlacementRoute: LearnPlacementRoute,
