@@ -18,20 +18,22 @@ export function pointsLabel(points: number): string {
 }
 
 /**
- * A tournament's room against the room this tab is in. `ready`: joining works (the tab is in it and
- * has its snapshot). `elsewhere`: the tab is in a different room. `switchCode`: the website room
- * code to enter, null inside Discord (an Activity can't hop rooms) or for Discord tournaments.
+ * A tournament's community against the room this tab is in (`snapshotCommunityId`, null until its
+ * snapshot arrives). `ready`: joining works, from any room of that community (in Discord, any channel
+ * of the server and any launch). `elsewhere`: the tab's room belongs to another community.
+ * `switchCode`: the website room code to enter, null inside Discord (an Activity can't hop rooms) or
+ * for Discord tournaments.
  */
 export function roomStanding(
-  roomId: string,
-  currentRoomId: string | null,
-  snapshotRoomId: string | null,
+  communityId: string,
+  snapshotCommunityId: string | null,
   inDiscord: boolean,
 ): { ready: boolean; elsewhere: boolean; switchCode: string | null } {
-  const code = roomId.startsWith('w:') ? roomId.slice(2) : null;
+  // A website room is its own community.
+  const code = communityId.startsWith('w:') ? communityId.slice(2) : null;
   return {
-    ready: currentRoomId === roomId && snapshotRoomId === roomId,
-    elsewhere: currentRoomId !== null && currentRoomId !== roomId,
+    ready: snapshotCommunityId === communityId,
+    elsewhere: snapshotCommunityId !== null && snapshotCommunityId !== communityId,
     switchCode: !inDiscord && code ? parseRoomCode(code) : null,
   };
 }

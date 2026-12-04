@@ -2,7 +2,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Db } from '../../db/client';
 import { type DiscordApi, DiscordApiError } from '../../platform/discord';
-import type { RoomService } from '../../platform/rooms';
+import { communityOf, type RoomService } from '../../platform/rooms';
 import type { TimeSource } from '../../sessions/time';
 import { playButton } from '../interactions/launches';
 import type { DailyBoards, DailyDayPlayer } from './boards';
@@ -20,11 +20,14 @@ const MAX_MENTIONS = 100;
 
 const sentMessage = z.object({ id: z.string() });
 
-/** One card being kept up to date: writes run one at a time, and edits wait out the gap. */
+/** One server's card for a day, being kept up to date: writes run one at a time, and edits wait out the gap. */
 interface Card {
+  /** `day:community` (the server). */
+  key: string;
   day: number;
-  channelId: string;
   guildId: string;
+  /** Where the card is posted: the channel of the day's first player, or where the stored card already is. */
+  channelId: string;
   /** Who made the latest change: named first on the card. */
   leadUserId: string;
   busy: boolean;
@@ -108,9 +111,10 @@ export function summaryContent(streakDays: number, players: readonly DailyDayPla
 }
 
 /**
- * The bot's messages in Discord channels where people play the Daily quest: one "who's playing"
- * card per channel per day, kept up to date as they play, and the next day a summary that pings
- * them. Discord trouble is logged and never reaches the player's move.
+ * The bot's messages in Discord servers where people play the Daily quest: one "who's playing" card
+ * per server per day, in the channel where the day's first player started and kept up to date as
+ * anyone in the server plays, and the next day one summary there that pings them. Discord trouble is
+ * logged and never reaches the player's move.
  */
 export class DailyChannelCards {
   private readonly db: Db;
@@ -120,8 +124,9 @@ export class DailyChannelCards {
   private readonly time: TimeSource;
   private readonly interactions: boolean;
   private readonly publicUrl: string;
+  /** By `Card.key`. */
   private readonly cards = new Map<string, Card>();
-  /** `day:channel` pairs where the bot may not post (403): left alone for the day. */
+  /** `day:channel` pairs where the bot may not post (403, 404): left alone for the day. */
   private readonly blocked = new Set<string>();
   private readonly running = new Set<Promise<unknown>>();
   private summaryTimer: unknown = null;
@@ -137,7 +142,7 @@ export class DailyChannelCards {
     this.publicUrl = deps.publicUrl;
   }
 
-  /** `userId` started or played on in `day`'s quest: update the cards of the Discord channels they play from. */
+  /** `userId` started or played on in `day`'s quest: update the cards of the Discord servers they play from. */
   touch(userId: string, day: number): void {
     try {
       const now = this.time.now();
@@ -146,16 +151,18 @@ export class DailyChannelCards {
       if (rooms.length === 0) return;
       // The card lists the server's players, so make sure this one counts as one.
       this.boards.noteGuilds(userId, now);
+      const touched = new Set<Card>();
       for (const room of rooms) {
-        const channelId = room.channelId!;
-        const key = `${day}:${channelId}`;
-        if (this.blocked.has(key)) continue;
+        const key = `${day}:${communityOf(room)}`;
         let card = this.cards.get(key);
         if (!card) {
+          // The day's first player picks the channel; one the bot can't post in doesn't count.
+          if (this.blocked.has(`${day}:${room.channelId}`)) continue;
           card = {
+            key,
             day,
-            channelId,
             guildId: room.guildId!,
+            channelId: room.channelId!,
             leadUserId: userId,
             busy: false,
             dirty: false,
@@ -164,6 +171,9 @@ export class DailyChannelCards {
           };
           this.cards.set(key, card);
         }
+        // Open in two channels of one server: still one change.
+        if (touched.has(card)) continue;
+        touched.add(card);
         card.leadUserId = userId;
         this.flush(card);
       }
@@ -194,7 +204,7 @@ export class DailyChannelCards {
   }
 
   /**
-   * Posts yesterday's summary in every channel that had a card and hasn't got one yet. Older days
+   * Posts yesterday's summary, once per server that had a card, in the card's channel. Older days
    * are skipped: after a long outage a stale summary would only confuse.
    */
   checkSummaries(): Promise<void> {
@@ -248,7 +258,7 @@ export class DailyChannelCards {
     this.db
       .update(dailyChannelCards)
       .set({ summaryPostedAt: this.time.now() })
-      .where(and(eq(dailyChannelCards.day, day), eq(dailyChannelCards.channelId, channelId)))
+      .where(and(eq(dailyChannelCards.day, day), eq(dailyChannelCards.guildId, guildId)))
       .run();
   }
 
@@ -275,16 +285,16 @@ export class DailyChannelCards {
         card.busy = false;
         card.lastWriteAt = this.time.now();
         this.running.delete(run);
-        if (card.dirty && this.cards.get(`${card.day}:${card.channelId}`) === card) this.flush(card);
+        if (card.dirty && this.cards.get(card.key) === card) this.flush(card);
       });
     this.running.add(run);
   }
 
   private async write(card: Card): Promise<void> {
-    const key = `${card.day}:${card.channelId}`;
-    if (this.blocked.has(key)) return;
-    const where = and(eq(dailyChannelCards.day, card.day), eq(dailyChannelCards.channelId, card.channelId));
+    const where = and(eq(dailyChannelCards.day, card.day), eq(dailyChannelCards.guildId, card.guildId));
     const row = this.db.select().from(dailyChannelCards).where(where).get();
+    // The server's card stays where it is (also after a restart), unless the bot may no longer post there.
+    if (row && !this.blocked.has(`${card.day}:${row.channelId}`)) card.channelId = row.channelId;
     const players = this.boards.dayPlayers(card.day, card.guildId);
     const lead = players.find((p) => p.user.id === card.leadUserId) ?? players[0];
     if (!lead) return;
@@ -292,7 +302,7 @@ export class DailyChannelCards {
     const png = await recapPng(this.boards.recapData(card.day, card.guildId));
     const now = this.time.now();
     try {
-      if (row?.messageId) {
+      if (row?.messageId && row.channelId === card.channelId) {
         const edited = await this.discord.request(`/channels/${card.channelId}/messages/${row.messageId}`, {
           method: 'PATCH',
           body: messageForm(payload, png),
@@ -324,8 +334,8 @@ export class DailyChannelCards {
           updatedAt: now,
         })
         .onConflictDoUpdate({
-          target: [dailyChannelCards.day, dailyChannelCards.channelId],
-          set: { messageId: sent.data.id, updatedAt: now },
+          target: [dailyChannelCards.day, dailyChannelCards.guildId],
+          set: { channelId: card.channelId, messageId: sent.data.id, updatedAt: now },
         })
         .run();
     } catch (err) {
@@ -338,12 +348,11 @@ export class DailyChannelCards {
     }
   }
 
-  /** Stops updating this channel's card for the day. */
+  /** Stops posting in this channel for the day; the server's next change posts its card elsewhere. */
   private block(card: Card): void {
-    const key = `${card.day}:${card.channelId}`;
-    this.blocked.add(key);
+    this.blocked.add(`${card.day}:${card.channelId}`);
     this.time.clearTimeout(card.timer);
-    this.cards.delete(key);
+    this.cards.delete(card.key);
   }
 
   private buttons(): object[] {

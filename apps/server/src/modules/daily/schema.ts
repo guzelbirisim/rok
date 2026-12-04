@@ -1,5 +1,5 @@
 import type { Color, DailyEnding, DailyStatus, Termination } from '@rok/shared';
-import { index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 /** One row per user per daily challenge they started. */
 export const dailyAttempts = sqliteTable(
@@ -57,8 +57,10 @@ export const dailyGuildMembers = sqliteTable(
 );
 
 /**
- * The bot's "who's playing" message for one day in one Discord channel. `messageId` is null once
- * the message was deleted (the next change posts a new one); the next day's summary is posted once.
+ * The bot's "who's playing" message for one day in one Discord server, in the channel where that
+ * day's first player started (or, if the bot can't post there, the next channel someone plays from).
+ * `messageId` is null once the message was deleted (the next change posts a new one); the next day's
+ * summary is posted once, in the card's channel.
  */
 export const dailyChannelCards = sqliteTable(
   'daily_channel_cards',
@@ -71,5 +73,5 @@ export const dailyChannelCards = sqliteTable(
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
   },
-  (t) => [primaryKey({ columns: [t.day, t.channelId] })],
+  (t) => [primaryKey({ columns: [t.day, t.channelId] }), uniqueIndex('daily_channel_cards_guild').on(t.day, t.guildId)],
 );

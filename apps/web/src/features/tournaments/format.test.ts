@@ -42,16 +42,18 @@ describe('tournament formatting', () => {
 });
 
 describe('tournament room standing', () => {
-  it('only lets you join once you are in the tournament room and have its snapshot', () => {
-    expect(roomStanding('w:abcd', 'w:abcd', null, false)).toMatchObject({ ready: false, elsewhere: false });
-    expect(roomStanding('w:abcd', 'w:abcd', 'w:abcd', false)).toMatchObject({ ready: true, elsewhere: false });
+  it('only lets you join once you are in a room of its community and have the snapshot', () => {
+    expect(roomStanding('w:abcd', null, false)).toEqual({ ready: false, elsewhere: false, switchCode: 'abcd' });
+    expect(roomStanding('w:abcd', 'w:abcd', false)).toMatchObject({ ready: true, elsewhere: false });
+    // Any launch of Rok in any channel of the server.
+    expect(roomStanding('guild-1', 'guild-1', true)).toEqual({ ready: true, elsewhere: false, switchCode: null });
   });
 
   it('offers a switch from another website room, but not inside Discord', () => {
-    expect(roomStanding('w:abcd', 'w:zzzz', 'w:zzzz', false)).toEqual({ ready: false, elsewhere: true, switchCode: 'abcd' });
-    expect(roomStanding('w:abcd', 'd:inst', 'd:inst', true)).toEqual({ ready: false, elsewhere: true, switchCode: null });
-    expect(roomStanding('d:inst', 'w:zzzz', 'w:zzzz', false)).toEqual({ ready: false, elsewhere: true, switchCode: null });
-    expect(roomStanding('w:abcd', null, null, false)).toEqual({ ready: false, elsewhere: false, switchCode: 'abcd' });
+    expect(roomStanding('w:abcd', 'w:zzzz', false)).toEqual({ ready: false, elsewhere: true, switchCode: 'abcd' });
+    expect(roomStanding('w:abcd', 'guild-1', true)).toEqual({ ready: false, elsewhere: true, switchCode: null });
+    expect(roomStanding('guild-1', 'w:zzzz', false)).toEqual({ ready: false, elsewhere: true, switchCode: null });
+    expect(roomStanding('guild-1', 'guild-2', true)).toEqual({ ready: false, elsewhere: true, switchCode: null });
   });
 });
 

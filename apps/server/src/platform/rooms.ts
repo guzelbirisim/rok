@@ -12,6 +12,15 @@ export interface Room {
   readonly channelId: string | null;
 }
 
+/**
+ * The lasting group a room belongs to: its Discord server, else its Discord channel (DMs and group
+ * DMs), else the room itself (website rooms). An Activity instance ends when everyone closes Rok and
+ * the next launch (or another channel) gets a new one, so things people come back to belong here.
+ */
+export function communityOf(room: Pick<Room, 'id' | 'guildId' | 'channelId'>): string {
+  return room.guildId ?? room.channelId ?? room.id;
+}
+
 interface LiveRoom {
   room: Room;
   /** userId → member + number of open connections in this room */
@@ -100,6 +109,11 @@ export class RoomService {
     return this.live.get(roomId)?.members.has(userId) ?? false;
   }
 
+  /** Open rooms of a community (see `communityOf`). */
+  roomsIn(communityId: string): Room[] {
+    return [...this.live.values()].filter((l) => communityOf(l.room) === communityId).map((l) => l.room);
+  }
+
   /** Rooms the user is currently in. Discord rooms carry verified guild/channel ids. */
   roomsOfUser(userId: string): Room[] {
     return [...this.live.values()].filter((l) => l.members.has(userId)).map((l) => l.room);
@@ -120,7 +134,7 @@ export class RoomService {
     if (!live) return null;
     const sections: Partial<RoomSections> = {};
     for (const [key, provide] of this.sections) (sections as Record<string, unknown>)[key] = provide(live.room);
-    return { roomId, kind: live.room.ref.kind, members: this.members(roomId), sections };
+    return { roomId, communityId: communityOf(live.room), kind: live.room.ref.kind, members: this.members(roomId), sections };
   }
 
   /** Tell room watchers to fetch a fresh snapshot (coalesced). */

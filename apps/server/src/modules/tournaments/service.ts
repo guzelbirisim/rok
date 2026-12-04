@@ -14,7 +14,7 @@ import { and, desc, eq, gt, inArray, isNull, ne, sql } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import type { EventBus } from '../../platform/events';
 import { newId } from '../../platform/ids';
-import type { Room, RoomService } from '../../platform/rooms';
+import { communityOf, type Room, type RoomService } from '../../platform/rooms';
 import { IDLE_REASON, type SessionService } from '../../sessions/service';
 import type { TimeSource } from '../../sessions/time';
 import { type ArenaCandidate, arenaStandings, history, pairArena } from './arena';
@@ -26,7 +26,7 @@ export const tournamentTopic = (id: string) => `tournament:${id}`;
 
 /** A free arena player waits this long after a game before the next pairing, to see how it ended. */
 export const PAIR_COOLDOWN_MS = 5_000;
-/** Finished tournaments stay listed in their room this long. */
+/** Finished tournaments stay listed in their community this long. */
 const RECENT_MS = 6 * 60 * 60_000;
 const RECENT_LIMIT = 5;
 
@@ -53,6 +53,14 @@ export interface TournamentServiceDeps {
 
 const notFound = () => new TRPCError({ code: 'NOT_FOUND', message: 'Tournament not found' });
 const notIn = () => new TRPCError({ code: 'BAD_REQUEST', message: "You're not in this tournament" });
+
+/** Where a tournament is listed and who may join; see the `communityId` column. */
+function communityOfTournament(t: Pick<TournamentRow, 'communityId' | 'guildId' | 'roomId'>): string {
+  return t.communityId ?? communityOf({ id: t.roomId, guildId: t.guildId, channelId: null });
+}
+
+/** `communityOfTournament` in SQL. */
+const tournamentCommunity = sql<string>`coalesce(${tournaments.communityId}, ${tournaments.guildId}, ${tournaments.roomId})`;
 
 const asGame = (p: PairingRow): Game => ({ white: p.whiteId, black: p.blackId, result: p.result });
 const isOpen = (p: PairingRow) => p.result === null;
@@ -98,7 +106,7 @@ export class TournamentService {
   private readonly timers = new Map<string, unknown>();
   /** Sessions being ended by the tournament right now; their 'session.finished' is recorded by `settle`. */
   private readonly adjudicating = new Set<string>();
-  /** Per room: the listed summaries, until when they hold, and the timer that ages them out. */
+  /** Per community: the listed summaries, until when they hold, and the timer that ages them out. */
   private readonly summaryCache = new Map<string, { list: TournamentSummary[]; expiresAt: number; timer: unknown }>();
   private readonly unsubscribe: (() => void)[];
 
@@ -109,12 +117,16 @@ export class TournamentService {
     this.sessions = deps.sessions;
     this.time = deps.time;
     this.random = deps.random;
-    this.rooms.provideSection('tournaments', (room) => this.summaries(room.id));
+    this.rooms.provideSection('tournaments', (room) => this.summaries(communityOf(room)));
     this.unsubscribe = [
       this.events.on('session.finished', (event) => {
         if (event.origin.kind === 'tournament') this.sessionEnded(event.sessionId, event.result);
       }),
-      this.events.on('room.closed', ({ roomId }) => this.evictSummaries(roomId)),
+      // A community's list stays cached while any room of it is open.
+      this.events.on('room.closed', () => {
+        for (const community of [...this.summaryCache.keys()])
+          if (this.rooms.roomsIn(community).length === 0) this.evictSummaries(community);
+      }),
       this.events.on('user.presence', ({ userId, online }) => {
         if (online) for (const id of this.runningArenasOf(userId)) this.advance(id);
       }),
@@ -125,7 +137,7 @@ export class TournamentService {
   stop(): void {
     for (const handle of this.timers.values()) this.time.clearTimeout(handle);
     this.timers.clear();
-    for (const roomId of [...this.summaryCache.keys()]) this.evictSummaries(roomId);
+    for (const community of [...this.summaryCache.keys()]) this.evictSummaries(community);
     for (const off of this.unsubscribe) off();
   }
 
@@ -148,43 +160,48 @@ export class TournamentService {
     }
     const arena = input.format === 'arena';
     const name = input.name ?? `${host.name}'s ${arena ? 'Arena' : 'Round Robin'}`;
+    const row: TournamentRow = {
+      id,
+      format: input.format,
+      name,
+      roomId: room.id,
+      guildId: room.guildId,
+      communityId: communityOf(room),
+      host,
+      timeControl: input.timeControl,
+      durationMinutes: arena ? input.durationMinutes : null,
+      status: 'waiting',
+      startsAt: arena && input.startDelayMinutes > 0 ? now + input.startDelayMinutes * 60_000 : null,
+      startedAt: null,
+      endsAt: null,
+      endedAt: null,
+      round: 0,
+      createdAt: now,
+    };
     this.db.transaction((tx) => {
-      tx.insert(tournaments)
-        .values({
-          id,
-          format: input.format,
-          name,
-          roomId: room.id,
-          guildId: room.guildId,
-          host,
-          timeControl: input.timeControl,
-          durationMinutes: arena ? input.durationMinutes : null,
-          status: 'waiting',
-          startsAt: arena && input.startDelayMinutes > 0 ? now + input.startDelayMinutes * 60_000 : null,
-          startedAt: null,
-          endsAt: null,
-          endedAt: null,
-          round: 0,
-          createdAt: now,
-        })
-        .run();
+      tx.insert(tournaments).values(row).run();
       tx.insert(tournamentPlayers)
         .values(
           players.map((user, seed) => ({ tournamentId: id, userId: user.id, user, seed, paused: false, withdrawn: false, joinedAt: now })),
         )
         .run();
     });
-    this.changed(id, room.id);
+    this.changed(row);
     this.advance(id);
     return id;
   }
 
-  /** Arena only: anyone in the room, until the time is up. Joining again after withdrawing keeps your points. */
+  /**
+   * Arena only: anyone in a room of its community (any channel of the server, in any launch of Rok),
+   * until the time is up. Joining again after withdrawing keeps your points.
+   */
   join(user: PublicUser, id: string): void {
     const { t, players } = this.loadOrThrow(id);
     if (t.format !== 'arena') throw new TRPCError({ code: 'BAD_REQUEST', message: 'The host picks who plays in a round robin' });
     if (t.status === 'finishing' || t.status === 'finished') throw new TRPCError({ code: 'CONFLICT', message: 'This arena is over' });
-    if (!this.rooms.isMember(t.roomId, user.id)) throw new TRPCError({ code: 'FORBIDDEN', message: 'Join the room first' });
+    const community = communityOfTournament(t);
+    if (!this.rooms.roomsOfUser(user.id).some((room) => communityOf(room) === community))
+      throw new TRPCError({ code: 'FORBIDDEN', message: 'Join the room first' });
     const existing = players.find((p) => p.userId === user.id);
     if (existing) {
       this.updatePlayer(id, user.id, { user, withdrawn: false, paused: false });
@@ -195,7 +212,7 @@ export class TournamentService {
         .values({ tournamentId: id, userId: user.id, user, seed, paused: false, withdrawn: false, joinedAt: this.time.now() })
         .run();
     }
-    this.changed(id, t.roomId);
+    this.changed(t);
     this.advance(id);
   }
 
@@ -216,7 +233,7 @@ export class TournamentService {
         .delete(tournamentPlayers)
         .where(and(eq(tournamentPlayers.tournamentId, id), eq(tournamentPlayers.userId, user.id)))
         .run();
-      this.changed(id, t.roomId);
+      this.changed(t);
       return;
     }
     this.updatePlayer(id, user.id, { withdrawn: true, paused: false });
@@ -225,7 +242,7 @@ export class TournamentService {
       if (current) this.settle(current, current.whiteId === user.id ? 'black' : 'white');
       this.afterResult(id);
     }
-    this.changed(id, t.roomId);
+    this.changed(t);
   }
 
   /** Arena only: a paused player gets no new pairings. */
@@ -238,7 +255,7 @@ export class TournamentService {
     if (t.status === 'finished') throw new TRPCError({ code: 'CONFLICT', message: 'This tournament is over' });
     if (me.paused === paused) return;
     this.updatePlayer(id, user.id, { paused });
-    this.changed(id, t.roomId);
+    this.changed(t);
     if (!paused) this.advance(id);
   }
 
@@ -326,7 +343,7 @@ export class TournamentService {
       format: t.format,
       name: t.name,
       status: t.status,
-      roomId: t.roomId,
+      communityId: communityOfTournament(t),
       host: t.host,
       timeControl: t.timeControl,
       durationMinutes: t.durationMinutes,
@@ -345,26 +362,26 @@ export class TournamentService {
   }
 
   /**
-   * Tournaments not over yet (newest first), then the most recently finished ones. Cached per room
-   * until a tournament there changes or the oldest listed result ages out; at that moment room
-   * watchers are told, so stale results drop off without waiting for another change.
+   * Tournaments not over yet (newest first), then the most recently finished ones. Cached per
+   * community until a tournament there changes or the oldest listed result ages out; at that moment
+   * its rooms are told, so stale results drop off without waiting for another change.
    */
-  summaries(roomId: string): TournamentSummary[] {
+  summaries(communityId: string): TournamentSummary[] {
     const now = this.time.now();
-    const cached = this.summaryCache.get(roomId);
+    const cached = this.summaryCache.get(communityId);
     if (cached && now < cached.expiresAt) return cached.list;
     const since = now - RECENT_MS;
     const active = this.db
       .select()
       .from(tournaments)
-      .where(and(eq(tournaments.roomId, roomId), ne(tournaments.status, 'finished')))
+      .where(and(eq(tournamentCommunity, communityId), ne(tournaments.status, 'finished')))
       .orderBy(desc(tournaments.createdAt))
       .all();
     const recent = this.db
       .select()
       .from(tournaments)
       // Strictly newer than the cutoff, matching `now < expiresAt`: at the cutoff itself the result is gone.
-      .where(and(eq(tournaments.roomId, roomId), eq(tournaments.status, 'finished'), gt(tournaments.endedAt, since)))
+      .where(and(eq(tournamentCommunity, communityId), eq(tournaments.status, 'finished'), gt(tournaments.endedAt, since)))
       .orderBy(desc(tournaments.endedAt))
       .limit(RECENT_LIMIT)
       .all();
@@ -402,29 +419,29 @@ export class TournamentService {
       };
     });
     const expiresAt = Math.min(...recent.map((t) => (t.endedAt ?? 0) + RECENT_MS), Number.POSITIVE_INFINITY);
-    this.cacheSummaries(roomId, list, expiresAt);
+    this.cacheSummaries(communityId, list, expiresAt);
     return list;
   }
 
-  private cacheSummaries(roomId: string, list: TournamentSummary[], expiresAt: number): void {
-    this.evictSummaries(roomId);
+  private cacheSummaries(communityId: string, list: TournamentSummary[], expiresAt: number): void {
+    this.evictSummaries(communityId);
     const timer =
       expiresAt === Number.POSITIVE_INFINITY
         ? null
         : this.time.setTimeout(
             () => {
-              this.evictSummaries(roomId);
-              this.rooms.changed(roomId);
+              this.evictSummaries(communityId);
+              this.roomsChanged(communityId);
             },
             Math.max(0, expiresAt - this.time.now()),
           );
-    this.summaryCache.set(roomId, { list, expiresAt, timer });
+    this.summaryCache.set(communityId, { list, expiresAt, timer });
   }
 
-  private evictSummaries(roomId: string): void {
-    const cached = this.summaryCache.get(roomId);
+  private evictSummaries(communityId: string): void {
+    const cached = this.summaryCache.get(communityId);
     if (cached?.timer != null) this.time.clearTimeout(cached.timer);
-    this.summaryCache.delete(roomId);
+    this.summaryCache.delete(communityId);
   }
 
   assertExists(id: string): void {
@@ -436,7 +453,7 @@ export class TournamentService {
   private beginArena(t: TournamentRow, now: number): TournamentRow {
     const patch = { status: 'running' as const, startedAt: now, endsAt: now + (t.durationMinutes ?? 0) * 60_000 };
     this.db.update(tournaments).set(patch).where(eq(tournaments.id, t.id)).run();
-    this.changed(t.id, t.roomId);
+    this.changed(t);
     return { ...t, ...patch };
   }
 
@@ -454,7 +471,7 @@ export class TournamentService {
       const done = !loaded.pairings.some(isOpen);
       const patch = done ? { status: 'finished' as const, endedAt: now } : { status: 'finishing' as const };
       this.db.update(tournaments).set(patch).where(eq(tournaments.id, id)).run();
-      this.changed(id, t.roomId);
+      this.changed(t);
       t = { ...t, ...patch };
     }
     if (t.status === 'finishing' && now >= finishDeadline(t)) {
@@ -523,7 +540,7 @@ export class TournamentService {
       if (unlaunched.length > 0) {
         const users = new Map(players.map((p) => [p.userId, p.user]));
         for (const p of unlaunched) this.launch(t, p, users);
-        this.changed(id, t.roomId);
+        this.changed(t);
       }
       if (current.some(isOpen)) return;
       const games = roundRobinSchedule(players.map((p) => p.userId))[t.round];
@@ -560,7 +577,7 @@ export class TournamentService {
       tx.update(tournaments).set({ round }).where(eq(tournaments.id, t.id)).run();
       if (rows.length > 0) tx.insert(tournamentPairings).values(rows).onConflictDoNothing().run();
     });
-    this.changed(t.id, t.roomId);
+    this.changed(t);
   }
 
   private nextGame(loaded: Loaded, userId: string, userOf: (id: string) => PublicUser): TournamentYou['next'] {
@@ -584,7 +601,7 @@ export class TournamentService {
       mode: 'standard',
       config: { timeControl: t.timeControl, color: 'white' },
       players: [white, black],
-      roomId: t.roomId,
+      roomId: this.gameRoomId(t, white, black),
       guildId: t.guildId,
       origin: { kind: 'tournament', tournamentId: t.id },
     });
@@ -652,7 +669,7 @@ export class TournamentService {
       const black = pairing.blackId === null ? undefined : players.get(pairing.blackId);
       if (white && black) {
         this.launch(t, pairing, players);
-        this.changed(t.id, t.roomId);
+        this.changed(t);
         return;
       }
     }
@@ -717,7 +734,7 @@ export class TournamentService {
     const loaded = this.load(id);
     if (!loaded) return;
     const { t, pairings } = loaded;
-    this.changed(id, t.roomId);
+    this.changed(t);
     if (t.format === 'roundRobin') {
       this.advanceRounds(id);
       return;
@@ -732,7 +749,7 @@ export class TournamentService {
   private finish(t: TournamentRow): void {
     this.db.update(tournaments).set({ status: 'finished', endedAt: this.time.now() }).where(eq(tournaments.id, t.id)).run();
     this.setTimer(t.id, null);
-    this.changed(t.id, t.roomId);
+    this.changed(t);
   }
 
   // ---------- internals: storage, timers ----------
@@ -780,10 +797,28 @@ export class TournamentService {
       .map((r) => r.id);
   }
 
-  private changed(id: string, roomId: string): void {
-    this.evictSummaries(roomId);
-    this.events.notify(tournamentTopic(id));
-    this.rooms.changed(roomId);
+  private changed(t: TournamentRow): void {
+    const community = communityOfTournament(t);
+    this.evictSummaries(community);
+    this.events.notify(tournamentTopic(t.id));
+    this.roomsChanged(community);
+  }
+
+  private roomsChanged(communityId: string): void {
+    for (const room of this.rooms.roomsIn(communityId)) this.rooms.changed(room.id);
+  }
+
+  /**
+   * The room a new game is listed in: a room of the community its white (else black) player is in
+   * right now, so it shows with them even after the room the tournament started in has closed.
+   */
+  private gameRoomId(t: TournamentRow, white: PublicUser, black: PublicUser): string {
+    const rooms = this.rooms.roomsIn(communityOfTournament(t));
+    for (const user of [white, black]) {
+      const room = rooms.find((r) => this.rooms.isMember(r.id, user.id));
+      if (room) return room.id;
+    }
+    return t.roomId;
   }
 
   private setTimer(id: string, at: number | null): void {

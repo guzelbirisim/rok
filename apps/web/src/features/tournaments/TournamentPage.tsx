@@ -54,7 +54,7 @@ export function TournamentPage({ id }: { id: string }) {
   const { view, skew, error } = useTournamentFeed(id);
   const compact = useIsCompact();
   useFollowPairings(view, null);
-  const room = useTournamentRoom(view?.roomId);
+  const room = useTournamentRoom(view?.communityId);
   const [celebrate, dismissCelebration] = useFinishMoment(view);
 
   if (!view) {
@@ -202,7 +202,7 @@ function OtherRoom({ switchTo }: { switchTo: (() => void) | null }) {
     <Panel className="flex flex-wrap items-center gap-3 px-4 py-3">
       <Illustration name="key" className="size-9 shrink-0" />
       <span className="flex-1 text-sm font-semibold text-muted-foreground">
-        {switchTo ? 'This tournament lives in another room.' : 'This tournament belongs to another Activity. Open it there to play.'}
+        {switchTo ? 'This tournament lives in another room.' : 'This tournament belongs to another server or chat. Open Rok there to play.'}
       </span>
       {switchTo && (
         <Button size="sm" variant="accent" onClick={switchTo}>

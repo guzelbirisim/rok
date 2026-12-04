@@ -1,5 +1,6 @@
 import { createTournamentSchema, roomRefSchema, type TournamentSummary, type TournamentView } from '@rok/shared';
 import { z } from 'zod';
+import { communityOf } from '../../platform/rooms';
 import { memberRoom } from '../../sessions/service';
 import { authedProcedure, publicProcedure, router } from '../../trpc/init';
 import { tournamentTopic } from './service';
@@ -7,7 +8,7 @@ import { tournamentTopic } from './service';
 const byId = z.object({ id: z.string().min(1).max(32) });
 
 export const tournamentsRouter = router({
-  /** Host an arena or a round robin in the caller's room. */
+  /** Host an arena or a round robin in the caller's room; it belongs to the room's community (`communityOf`). */
   create: authedProcedure.input(createTournamentSchema).mutation(({ ctx, input }) => {
     const { tournaments, rooms } = ctx.services;
     return { id: tournaments.create(ctx.user, memberRoom(rooms, ctx.user.id, input.room), input) };
@@ -53,10 +54,10 @@ export const tournamentsRouter = router({
     }
   }),
 
-  /** Tournaments not over yet, then recent ones. Also in the room snapshot's 'tournaments' section. */
+  /** The community's tournaments not over yet, then recent ones. Also in the room snapshot's 'tournaments' section. */
   listInRoom: authedProcedure
     .input(z.object({ room: roomRefSchema }))
     .query(({ ctx, input }): TournamentSummary[] =>
-      ctx.services.tournaments.summaries(memberRoom(ctx.services.rooms, ctx.user.id, input.room).id),
+      ctx.services.tournaments.summaries(communityOf(memberRoom(ctx.services.rooms, ctx.user.id, input.room))),
     ),
 });

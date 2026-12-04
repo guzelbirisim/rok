@@ -114,7 +114,8 @@ export interface TournamentView {
   format: TournamentFormat;
   name: string;
   status: TournamentStatus;
-  roomId: string;
+  /** Whose tournament it is (`RoomSnapshot.communityId`): any room there can join and play. */
+  communityId: string;
   host: PublicUser;
   timeControl: TimeControl;
   /** Arena only. */
