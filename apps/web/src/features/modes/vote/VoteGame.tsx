@@ -1,10 +1,12 @@
-import { aiLevel, type MoveInput, moveToUci, uciToMove } from '@rok/rules';
+import { aiLevel, type MoveInput, materialLead, moveToUci, uciToMove } from '@rok/rules';
 import { type Color, type PublicUser, RESIGN_VOTE, type SessionViewOf, type VoteTally, type VoteView } from '@rok/shared';
 import { Chess } from 'chess.js';
 import { CheckIcon, DicesIcon, FlagIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { type CSSProperties, useEffect, useState } from 'react';
 import { Board8 } from '@/boards/Board8';
+import { CapturedTray, TrayLine } from '@/boards/CapturedTray';
+import { type Trays, type TrayView, useCaptureTrays } from '@/boards/captureTrays';
 import { RobotAvatar } from '@/lib/engine/RobotAvatar';
 import { cn } from '@/lib/utils';
 import { Chip } from '@/ui/kit/Chip';
@@ -15,6 +17,8 @@ import { Meter } from '@/ui/kit/Meter';
 import { Panel } from '@/ui/kit/Panel';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { Tip } from '@/ui/tooltip';
+import { BoardEndMarks } from '../../session/FinalMarks';
+import { CompactResult } from '../../session/ResultPanel';
 import { ActionRow, RESIGN_BUTTON } from '../shared/GameActions';
 import { usePendingWrite } from '../shared/pendingWrite';
 import type { CompactViewProps, GameViewProps } from '../types';
@@ -104,8 +108,8 @@ function CountdownRing({ ms, totalMs, size }: { ms: number; totalMs: number; siz
   );
 }
 
-/** The other side: the computer, or the other team's faces, and what they're up to. */
-function OpponentStrip({ session, game, side }: { session: Session; game: VoteView; side: Color }) {
+/** One side: the computer, or the team's faces, the pieces it has taken, and what it's up to. */
+function TeamStrip({ session, game, side, tray }: { session: Session; game: VoteView; side: Color; tray: TrayView }) {
   const theirTurn = !game.outcome && game.turn === side;
   const status =
     game.phase === 'thinking' && theirTurn ? (
@@ -122,7 +126,9 @@ function OpponentStrip({ session, game, side }: { session: Session; game: VoteVi
         <RobotAvatar level={session.config.engineLevel} size="sm" thinking={theirTurn} className="size-9 rounded-[10px] [&_img]:size-8" />
         <span className="flex min-w-0 flex-col">
           <span className="arcade-label text-sm">Computer</span>
-          <span className="truncate text-xs font-bold text-muted-foreground">{aiLevel(session.config.engineLevel).name}</span>
+          <span className="truncate text-xs font-bold text-muted-foreground">
+            <TrayLine tray={tray}>{aiLevel(session.config.engineLevel).name}</TrayLine>
+          </span>
         </span>
         <span className="ml-auto">{status}</span>
       </Panel>
@@ -134,7 +140,10 @@ function OpponentStrip({ session, game, side }: { session: Session; game: VoteVi
       <span
         className={cn('size-4 shrink-0 rounded-full border-2 border-ink', side === 'white' ? 'bg-white' : 'bg-ink ring-2 ring-white/40')}
       />
-      <span className="arcade-label shrink-0 text-sm">{teamName(side)}</span>
+      <span className="flex shrink-0 flex-col">
+        <span className="arcade-label text-sm">{teamName(side)}</span>
+        <CapturedTray tray={tray} />
+      </span>
       <div className="flex min-w-0 items-center">
         {members.slice(0, 6).map((m, i) => (
           <Tip key={m.seatId} label={m.user.name}>
@@ -150,10 +159,10 @@ function OpponentStrip({ session, game, side }: { session: Session; game: VoteVi
 }
 
 /** The viewer's team (or White for spectators), with a check on everyone who voted. */
-function Roster({ session, game, side }: { session: Session; game: VoteView; side: Color }) {
+function Roster({ session, game, side, className }: { session: Session; game: VoteView; side: Color; className?: string }) {
   const members = usersOf(session, game.members[side]);
   return (
-    <div className="flex min-w-0 flex-wrap items-center justify-center gap-1.5">
+    <div className={cn('flex min-w-0 flex-wrap items-center justify-center gap-1.5', className)}>
       {members.map((m) => {
         const voted = game.voted?.includes(m.seatId) ?? false;
         const you = session.yourSeats.includes(m.seatId);
@@ -195,6 +204,7 @@ interface VoteState {
   cast: (choice: string) => void;
   msLeft: number | null;
   tally: VoteTally[];
+  trays: Trays;
 }
 
 /** The headline and second line for the vote: whose vote it is, the viewer's pick, what's leading. */
@@ -279,7 +289,7 @@ function ResignVote({
 
 /** Wide screens, left: the big countdown and who has voted. */
 function VoteClockPanel(state: VoteState) {
-  const { session, game, msLeft } = state;
+  const { session, game, msLeft, trays } = state;
   if (game.outcome) return null;
   const side = game.you ?? 'white';
   const { title, subtitle, random } = voteLines(state);
@@ -303,7 +313,10 @@ function VoteClockPanel(state: VoteState) {
           {subtitle}
         </span>
       )}
-      <Roster session={session} game={game} side={side} />
+      <div className="flex max-w-full items-center justify-center gap-3">
+        <Roster session={session} game={game} side={side} />
+        <CapturedTray tray={trays[side]} />
+      </div>
     </Panel>
   );
 }
@@ -370,7 +383,11 @@ export function VoteGame({ session, game, send, wide, frame }: GameViewProps<'vo
   // Show my pending vote before the server's tally includes it.
   const tally = game.tally ?? [];
   const shownTally = myVote && !game.tally?.some((t) => t.choice === myVote) ? [...tally, { choice: myVote, votes: 1 }] : tally;
-  const state: VoteState = { session, game, myVote, cast, msLeft, tally: shownTally };
+  const { trays, flights } = useCaptureTrays(
+    game.initialFen,
+    game.moves.map((m) => m.uci),
+  );
+  const state: VoteState = { session, game, myVote, cast, msLeft, tally: shownTally, trays };
 
   return frame({
     board: (
@@ -381,18 +398,26 @@ export function VoteGame({ session, game, send, wide, frame }: GameViewProps<'vo
         legalMoves={voting ? game.legalMoves : undefined}
         onMove={onMove}
         lastMove={game.lastMove}
+        flights={flights}
         autoQueen
         reserve={0}
         className="w-full"
-        overlay={!game.outcome && <VoteArrows tally={shownTally} orientation={bottom} />}
+        overlay={
+          game.outcome ? (
+            <BoardEndMarks fen={game.fen} orientation={bottom} outcome={game.outcome} />
+          ) : (
+            <VoteArrows tally={shownTally} orientation={bottom} />
+          )
+        }
       />
     ),
-    top: !wide && <OpponentStrip session={session} game={game} side={other(bottom)} />,
+    top: !wide && <TeamStrip session={session} game={game} side={other(bottom)} tray={trays[other(bottom)]} />,
     bottom: !wide && (
       <div className="flex flex-col gap-2.5">
         <VotingTray {...state} />
-        <Panel className="flex min-h-12 items-center px-2 py-1.5">
-          <Roster session={session} game={game} side={bottom} />
+        <Panel className="flex min-h-12 items-center gap-2 px-2 py-1.5">
+          <CapturedTray tray={trays[bottom]} />
+          <Roster session={session} game={game} side={bottom} className="flex-1" />
         </Panel>
       </div>
     ),
@@ -401,8 +426,8 @@ export function VoteGame({ session, game, send, wide, frame }: GameViewProps<'vo
         <p className="text-sm font-bold text-muted-foreground">
           {voteBlurb(game.opponent, game.you, aiLevel(session.config.engineLevel).name)}
         </p>
-        <OpponentStrip session={session} game={game} side={other(bottom)} />
-        <VoteClockPanel {...state} />
+        <TeamStrip session={session} game={game} side={other(bottom)} tray={trays[other(bottom)]} />
+        {game.outcome ? <TeamStrip session={session} game={game} side={bottom} tray={trays[bottom]} /> : <VoteClockPanel {...state} />}
       </>
     ),
     side: (
@@ -420,10 +445,19 @@ export function VoteGame({ session, game, send, wide, frame }: GameViewProps<'vo
 export function VoteCompact({ session, game }: CompactViewProps<'vote'>) {
   const msLeft = useTimeLeft(game.deadlineAt, session.serverNow);
   const bottom = game.you ?? 'white';
+  const lead = materialLead(game.fen);
+  const leader: Color = lead > 0 ? 'white' : 'black';
   return (
     <div className="flex h-full items-center gap-3 p-1">
       <div className="relative h-full shrink-0">
-        <Board8 fen={game.fen} orientation={bottom} lastMove={game.lastMove} reserve={12} className="max-h-full w-auto rounded-xl p-0.5" />
+        <Board8
+          fen={game.fen}
+          orientation={bottom}
+          lastMove={game.lastMove}
+          reserve={12}
+          className="max-h-full w-auto rounded-xl p-0.5"
+          overlay={<BoardEndMarks fen={game.fen} orientation={bottom} outcome={game.outcome} />}
+        />
       </div>
       <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-2">
         {msLeft !== null ? (
@@ -436,6 +470,12 @@ export function VoteCompact({ session, game }: CompactViewProps<'vote'>) {
             {game.phase === 'thinking'
               ? 'Computer thinking'
               : `${teamName(game.turn)}: ${game.voteCount}/${game.members[game.turn].length} voted`}
+          </span>
+        )}
+        <CompactResult />
+        {lead !== 0 && (
+          <span className="arcade-label text-xs">
+            {game.computer === leader ? 'Computer' : teamName(leader)} +{Math.abs(lead)}
           </span>
         )}
       </div>

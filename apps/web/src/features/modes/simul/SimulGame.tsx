@@ -4,6 +4,8 @@ import { Chess } from 'chess.js';
 import { EqualIcon, FlagIcon, HandshakeIcon, LayoutGridIcon, SkipForwardIcon, XIcon } from 'lucide-react';
 import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Board8 } from '@/boards/Board8';
+import { CapturedTray, TrayLine } from '@/boards/CapturedTray';
+import { type TrayView, useCaptureTrays } from '@/boards/captureTrays';
 import { GameFrame } from '@/boards/GameFrame';
 import { MiniBoard, type MiniPlayer } from '@/boards/MiniBoard';
 import { MoveList } from '@/boards/MoveList';
@@ -20,12 +22,14 @@ import { PlayerCard } from '@/ui/kit/PlayerChip';
 import { Switch } from '@/ui/switch';
 import { Tip } from '@/ui/tooltip';
 import { clockAtReceipt } from '../../session/clockMath';
+import { BoardEndMarks } from '../../session/FinalMarks';
 import { MoveStrip } from '../../session/MoveStrip';
+import { CompactResult } from '../../session/ResultPanel';
 import { LOW_MS, type SeatContextValue, useSeatContext } from '../../session/Seat';
 import { seatLine } from '../../session/seatLine';
 import { ACTION_BUTTON, ActionRow, OfferBar, RESIGN_BUTTON } from '../shared/GameActions';
 import { usePendingWrite } from '../shared/pendingWrite';
-import type { CompactViewProps, FrameSlots, GameViewProps } from '../types';
+import type { CompactViewProps, GameViewProps } from '../types';
 import { useSimulBoards } from './boardStore';
 import { boardBadge, boardOutcomeFor, firstBoard, nextWaitingBoard } from './simulNav';
 
@@ -65,7 +69,7 @@ function miniPlayer(ctx: SeatContextValue, board: SimulBoardView, side: Side): M
 }
 
 /** One side of one board: the host's card shows the host's clock on this board, not a session-wide one. */
-function BoardSeat({ board, side, size = 'md' }: { board: SimulBoardView; side: Side; size?: 'md' | 'sm' }) {
+function BoardSeat({ board, side, size = 'md', tray }: { board: SimulBoardView; side: Side; size?: 'md' | 'sm'; tray?: TrayView }) {
   const ctx = useSeatContext();
   const seatId = seatOf(board, side);
   const seat = ctx.session.seats.find((s) => s.id === seatId);
@@ -87,6 +91,7 @@ function BoardSeat({ board, side, size = 'md' }: { board: SimulBoardView; side: 
           className={cn('size-2.5 shrink-0 rounded-full ring-2', color === 'white' ? 'bg-white ring-ink' : 'bg-ink ring-white/60')}
         />
         <span className="arcade-label min-w-0 flex-1 truncate text-xs">{name}</span>
+        {tray && <CapturedTray tray={tray} />}
         {clock && (
           <Clock
             ms={clock.ms}
@@ -107,7 +112,11 @@ function BoardSeat({ board, side, size = 'md' }: { board: SimulBoardView; side: 
       connection={seat.connected ? 'online' : 'away'}
       active={active}
       clock={clock && <Clock ms={clock.ms} running={clock.running} since={clock.since} lowMs={LOW_MS} className="[&>svg]:hidden" />}
-      subtitle={seatLine({ color, active, you, connected: seat.connected, label: side === 'host' ? 'Host' : `Board ${board.number}` })}
+      subtitle={
+        <TrayLine tray={tray}>
+          {seatLine({ color, active, you, connected: seat.connected, label: side === 'host' ? 'Host' : `Board ${board.number}` })}
+        </TrayLine>
+      }
       className="shadow-[0_6px_0_var(--ink)]"
     />
   );
@@ -117,16 +126,27 @@ function BoardSeat({ board, side, size = 'md' }: { board: SimulBoardView; side: 
 interface PendingMove {
   from: string;
   to: string;
+  uci: string;
   fen: string;
 }
 
-/** The big board: playable when it's the viewer's move there, with the move shown at once (optimistic). */
-function BigBoard({
+/** What `BoardPlay` hands its layout: the big board, and either side's seat with the pieces it has taken on this board. */
+interface BoardParts {
+  big: ReactNode;
+  seat: (of: Side, size?: 'md' | 'sm') => ReactNode;
+}
+
+/**
+ * One board in play: the big board, playable when it's the viewer's move there, with the move shown at
+ * once (optimistic), and its two seats with capture trays that count that move too.
+ */
+function BoardPlay({
   board,
   side,
   send,
   onMoved,
   premoves = false,
+  children,
 }: {
   board: SimulBoardView;
   /** The viewer's side on this board; null for spectators. */
@@ -136,6 +156,7 @@ function BigBoard({
   onMoved?: () => void;
   /** Friends queue a move while the host is away; the host switches boards, so premoves would fire on the wrong one. */
   premoves?: boolean;
+  children: (parts: BoardParts) => ReactNode;
 }) {
   const { pending, run } = usePendingWrite<PendingMove>(`${board.seat}:${board.moves.length}`);
   const color = side && colorOf(board, side);
@@ -145,23 +166,34 @@ function BigBoard({
     const chess = new Chess(board.fen);
     chess.move(move);
     const ply = board.moves.length;
-    run({ from: move.from, to: move.to, fen: chess.fen() }, () => send({ type: 'move', board: board.seat, uci, ply }));
+    run({ from: move.from, to: move.to, uci, fen: chess.fen() }, () => send({ type: 'move', board: board.seat, uci, ply }));
     onMoved?.();
     return true;
   }
   const premove = usePremove({ fen: pending?.fen ?? board.fen, myColor: color, onMove, enabled: premoves && board.outcome === null });
-  return (
-    <Board8
-      fen={pending?.fen ?? board.fen}
-      orientation={color ?? board.hostColor}
-      movable={!pending && board.legalMoves.length > 0 ? color : null}
-      onMove={onMove}
-      premove={premoves ? premove : undefined}
-      lastMove={pending ? { from: pending.from, to: pending.to } : board.lastMove}
-      reserve={0}
-      className="w-full"
-    />
-  );
+  const ucis = board.moves.map((m) => m.uci);
+  if (pending) ucis.push(pending.uci);
+  // Switching boards is a jump, not a move: the trays start over and nothing flies.
+  const { trays, flights } = useCaptureTrays(board.initialFen, ucis, { source: board.seat });
+  return children({
+    big: (
+      <Board8
+        // A fresh board per seat: pieces never slide from one board's position to another's.
+        key={board.seat}
+        fen={pending?.fen ?? board.fen}
+        orientation={color ?? board.hostColor}
+        movable={!pending && board.legalMoves.length > 0 ? color : null}
+        onMove={onMove}
+        premove={premoves ? premove : undefined}
+        lastMove={pending ? { from: pending.from, to: pending.to } : board.lastMove}
+        flights={flights}
+        reserve={0}
+        className="w-full"
+        overlay={<BoardEndMarks fen={board.fen} orientation={color ?? board.hostColor} outcome={board.outcome} />}
+      />
+    ),
+    seat: (of, size) => <BoardSeat board={board} side={of} size={size} tray={trays[colorOf(board, of)]} />,
+  });
 }
 
 /** The other boards as minis; tap one to show it big. `side` is whose view they're drawn from. */
@@ -366,9 +398,11 @@ function HostView({ session, game, send, wide, frame }: GameViewProps<'simul'>) 
       </Button>
     </Tip>
   );
-  const bigBoard = (
-    <BigBoard
-      key={board.seat}
+  const controls = playing && <BoardActions board={board} side="host" send={send} lead={nextButton} />;
+  const title = <span className="arcade-label text-sm text-accent">Board {board.number}</span>;
+
+  return (
+    <BoardPlay
       board={board}
       side="host"
       send={send}
@@ -377,55 +411,60 @@ function HostView({ session, game, send, wide, frame }: GameViewProps<'simul'>) 
         const seat = nextWaitingBoard(latest.current.boards, board.seat);
         if (seat) setCurrent(seat);
       }}
-    />
+    >
+      {({ big, seat }) =>
+        wide
+          ? frame({
+              board: big,
+              left: (
+                <>
+                  <ScoreLine game={game} />
+                  {playing && <AutoJumpSwitch on={autoJump} onChange={setAutoJump} />}
+                  {title}
+                  {seat('friend')}
+                  {seat('host')}
+                </>
+              ),
+              side: (
+                <Rail
+                  boards={game.boards}
+                  current={current}
+                  side="host"
+                  onSelect={setCurrent}
+                  className={railColumns(game.boards.length, true)}
+                />
+              ),
+              controls,
+            })
+          : frame({
+              board: big,
+              top: (
+                <div className="flex flex-col gap-2">
+                  <Rail
+                    boards={game.boards}
+                    current={current}
+                    side="host"
+                    onSelect={setCurrent}
+                    players={false}
+                    className={railColumns(game.boards.length, false)}
+                  />
+                  {seat('friend', 'sm')}
+                </div>
+              ),
+              bottom: (
+                <div className="flex flex-col gap-2">
+                  {seat('host', 'sm')}
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                    <ScoreLine game={game} />
+                    {playing && <AutoJumpSwitch on={autoJump} onChange={setAutoJump} short />}
+                  </div>
+                </div>
+              ),
+              controls,
+            })
+      }
+    </BoardPlay>
   );
-  const controls = playing && <BoardActions board={board} side="host" send={send} lead={nextButton} />;
-  const title = <span className="arcade-label text-sm text-accent">Board {board.number}</span>;
-
-  if (wide) {
-    return frame({
-      board: bigBoard,
-      left: (
-        <>
-          <ScoreLine game={game} />
-          {playing && <AutoJumpSwitch on={autoJump} onChange={setAutoJump} />}
-          {title}
-          <BoardSeat board={board} side="friend" />
-          <BoardSeat board={board} side="host" />
-        </>
-      ),
-      side: (
-        <Rail boards={game.boards} current={current} side="host" onSelect={setCurrent} className={railColumns(game.boards.length, true)} />
-      ),
-      controls,
-    });
-  }
-  return frame({
-    board: bigBoard,
-    top: (
-      <div className="flex flex-col gap-2">
-        <Rail
-          boards={game.boards}
-          current={current}
-          side="host"
-          onSelect={setCurrent}
-          players={false}
-          className={railColumns(game.boards.length, false)}
-        />
-        <BoardSeat board={board} side="friend" size="sm" />
-      </div>
-    ),
-    bottom: (
-      <div className="flex flex-col gap-2">
-        <BoardSeat board={board} side="host" size="sm" />
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <ScoreLine game={game} />
-          {playing && <AutoJumpSwitch on={autoJump} onChange={setAutoJump} short />}
-        </div>
-      </div>
-    ),
-    controls,
-  });
 }
 
 /** A friend's line about their own board once it's over, while the others play on. */
@@ -457,42 +496,46 @@ function FriendView({ session, game, send, wide, frame }: GameViewProps<'simul'>
     onSelect: () => {},
   };
   const controls = playing && (board.outcome ? <YourBoardDone board={board} /> : <BoardActions board={board} side="friend" send={send} />);
-  const bigBoard = <BigBoard board={board} side="friend" send={send} premoves={playing} />;
 
-  if (wide) {
-    return frame({
-      board: bigBoard,
-      left: (
-        <>
-          <ScoreLine game={game} />
-          <BoardSeat board={board} side="host" />
-          <BoardSeat board={board} side="friend" />
-          <Panel className="flex min-h-0 flex-1 flex-col gap-1 p-2.5">
-            <span className="arcade-label px-1.5 pt-1 text-sm text-accent">Moves</span>
-            <MoveList {...moves} className="min-h-0 flex-1" />
-          </Panel>
-        </>
-      ),
-      side: (
-        <>
-          <span className="arcade-label text-sm text-muted-foreground">Other boards</span>
-          <Rail boards={others} current={null} side="friend" className={railColumns(others.length, true)} />
-        </>
-      ),
-      controls,
-    });
-  }
-  return frame({
-    board: bigBoard,
-    top: <BoardSeat board={board} side="host" />,
-    bottom: (
-      <div className="flex flex-col gap-2.5">
-        <BoardSeat board={board} side="friend" />
-        <MoveStrip {...moves} />
-      </div>
-    ),
-    controls,
-  });
+  return (
+    <BoardPlay board={board} side="friend" send={send} premoves={playing}>
+      {({ big, seat }) =>
+        wide
+          ? frame({
+              board: big,
+              left: (
+                <>
+                  <ScoreLine game={game} />
+                  {seat('host')}
+                  {seat('friend')}
+                  <Panel className="flex min-h-0 flex-1 flex-col gap-1 p-2.5">
+                    <span className="arcade-label px-1.5 pt-1 text-sm text-accent">Moves</span>
+                    <MoveList {...moves} className="min-h-0 flex-1" />
+                  </Panel>
+                </>
+              ),
+              side: (
+                <>
+                  <span className="arcade-label text-sm text-muted-foreground">Other boards</span>
+                  <Rail boards={others} current={null} side="friend" className={railColumns(others.length, true)} />
+                </>
+              ),
+              controls,
+            })
+          : frame({
+              board: big,
+              top: seat('host'),
+              bottom: (
+                <div className="flex flex-col gap-2.5">
+                  {seat('friend')}
+                  <MoveStrip {...moves} />
+                </div>
+              ),
+              controls,
+            })
+      }
+    </BoardPlay>
+  );
 }
 
 /** Spectators: every board in a grid; tap one to see it big with the others beside it. */
@@ -521,54 +564,72 @@ function SpectatorView({ session, game, send, wide, frame }: GameViewProps<'simu
       top: !wide && <ScoreLine game={game} className="justify-center" />,
     });
   }
-  const slots: FrameSlots = {
-    board: <BigBoard key={board.seat} board={board} side={null} send={send} />,
-    controls: back,
-  };
-  if (wide) {
-    return frame({
-      ...slots,
-      left: (
-        <>
-          <ScoreLine game={game} />
-          <span className="arcade-label text-sm text-accent">Board {board.number}</span>
-          <BoardSeat board={board} side="friend" />
-          <BoardSeat board={board} side="host" />
-        </>
-      ),
-      side: (
-        <Rail boards={game.boards} current={board.seat} side="host" onSelect={setFocus} className={railColumns(game.boards.length, true)} />
-      ),
-    });
-  }
-  return frame({
-    ...slots,
-    top: (
-      <div className="flex flex-col gap-2">
-        <Rail
-          boards={game.boards}
-          current={board.seat}
-          side="host"
-          onSelect={setFocus}
-          players={false}
-          className={railColumns(game.boards.length, false)}
-        />
-        <BoardSeat board={board} side="friend" size="sm" />
-      </div>
-    ),
-    bottom: (
-      <div className="flex flex-col gap-2">
-        <BoardSeat board={board} side="host" size="sm" />
-        <ScoreLine game={game} />
-      </div>
-    ),
-  });
+  return (
+    <BoardPlay board={board} side={null} send={send}>
+      {({ big, seat }) =>
+        wide
+          ? frame({
+              board: big,
+              controls: back,
+              left: (
+                <>
+                  <ScoreLine game={game} />
+                  <span className="arcade-label text-sm text-accent">Board {board.number}</span>
+                  {seat('friend')}
+                  {seat('host')}
+                </>
+              ),
+              side: (
+                <Rail
+                  boards={game.boards}
+                  current={board.seat}
+                  side="host"
+                  onSelect={setFocus}
+                  className={railColumns(game.boards.length, true)}
+                />
+              ),
+            })
+          : frame({
+              board: big,
+              controls: back,
+              top: (
+                <div className="flex flex-col gap-2">
+                  <Rail
+                    boards={game.boards}
+                    current={board.seat}
+                    side="host"
+                    onSelect={setFocus}
+                    players={false}
+                    className={railColumns(game.boards.length, false)}
+                  />
+                  {seat('friend', 'sm')}
+                </div>
+              ),
+              bottom: (
+                <div className="flex flex-col gap-2">
+                  {seat('host', 'sm')}
+                  <ScoreLine game={game} />
+                </div>
+              ),
+            })
+      }
+    </BoardPlay>
+  );
 }
 
 export function SimulGame(props: GameViewProps<'simul'>) {
   if (props.game.role === 'host') return <HostView {...props} />;
   if (props.game.role === 'friend') return <FriendView {...props} />;
   return <SpectatorView {...props} />;
+}
+
+/** A PiP seat with its side's material lead on this board. */
+function CompactSeat({ board, side }: { board: SimulBoardView; side: Side }) {
+  const { trays } = useCaptureTrays(
+    board.initialFen,
+    board.moves.map((m) => m.uci),
+  );
+  return <BoardSeat board={board} side={side} size="sm" tray={trays[colorOf(board, side)]} />;
 }
 
 /** PiP: one board (yours, the one picked on the full screen, or the first waiting for the host) with its two players and the score. */
@@ -588,15 +649,17 @@ export function SimulCompact({ session, game }: CompactViewProps<'simul'>) {
           sounds={false}
           reserve={0}
           className="w-full rounded-xl p-0.5"
+          overlay={<BoardEndMarks fen={board.fen} orientation={colorOf(board, side)} outcome={board.outcome} />}
         />
       }
-      top={<BoardSeat board={board} side={side === 'host' ? 'friend' : 'host'} size="sm" />}
+      top={<CompactSeat board={board} side={side === 'host' ? 'friend' : 'host'} />}
       bottom={
         <>
-          <BoardSeat board={board} side={side} size="sm" />
+          <CompactSeat board={board} side={side} />
           <span className="flex flex-wrap items-center gap-1.5">
             <Chip>Board {board.number}</Chip>
             {waiting > 0 && <Chip tint="primary">{waiting} waiting</Chip>}
+            <CompactResult />
             <span className="text-xs font-bold whitespace-nowrap">{simulScoreLine(game.score)}</span>
           </span>
         </>

@@ -28,11 +28,13 @@ import {
   Sparkles,
   Undo2,
 } from 'lucide-react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { type Dispatch, type ReactNode, type SetStateAction, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useGameScreen } from '@/app/shell/chrome';
 import { type Arrow, Board8 } from '@/boards/Board8';
+import { CapturedTray, TrayLine } from '@/boards/CapturedTray';
+import { type TrayView, useCaptureTrays } from '@/boards/captureTrays';
 import { GameFrame } from '@/boards/GameFrame';
 import { MoveList } from '@/boards/MoveList';
 import { usePremove } from '@/boards/usePremove';
@@ -51,7 +53,7 @@ import { useSession } from '@/stores/session';
 import { Button } from '@/ui/button';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from '@/ui/drawer';
 import { InfoHint, Term } from '@/ui/kit';
-import { Celebration } from '@/ui/kit/Celebration';
+import { useCelebration } from '@/ui/kit/Celebration';
 import { Clock } from '@/ui/kit/Clock';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { Illustration } from '@/ui/kit/Illustration';
@@ -60,6 +62,9 @@ import { Panel } from '@/ui/kit/Panel';
 import { PlayerCard } from '@/ui/kit/PlayerChip';
 import { Tip } from '@/ui/tooltip';
 import { motifText } from '../review/explainText';
+import { BoardEndMarks, ShowResultButton } from '../session/FinalMarks';
+import { FinalPauseContext, useFinalPause } from '../session/finalPause';
+import { isBoardReason } from '../session/finalPosition';
 import { botAcceptsDraw, botLine, whosBetter } from './bot';
 import {
   agreedDraw,
@@ -345,17 +350,19 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
   const outcome = outcomeOf(game);
   const botColor = game.color === 'white' ? 'black' : 'white';
   const toMove = sideToMove(game.moves);
+  const captures = useCaptureTrays(START_FEN, game.moves);
+  const myTray = captures.trays[game.color];
+  const botTray = captures.trays[botColor];
 
-  // Celebrate only a win that happens now, not one restored from an earlier visit.
-  const [celebrate, setCelebrate] = useState(false);
-  const wasOver = useRef(game.end !== null);
+  // Pause on the final position and celebrate only for an ending that happens now, not one restored from an earlier visit.
+  const [restored] = useState(() => (game.end ? game.id : null));
+  const endedHere = game.end !== null && restored !== game.id;
+  const { pausing, skip } = useFinalPause(game.id, endedHere && isBoardReason(game.end?.termination ?? ''));
+  const showEnd = endedHere && !pausing;
+  useCelebration(showEnd && outcome === 'win');
   useEffect(() => {
-    if (game.end && !wasOver.current) {
-      if (outcome === 'win') setCelebrate(true);
-      else playSound(outcome === 'draw' ? 'notify' : 'lose');
-    }
-    wasOver.current = game.end !== null;
-  }, [game.end, outcome]);
+    if (showEnd && outcome !== 'win') playSound(outcome === 'draw' ? 'notify' : 'lose');
+  }, [showEnd, outcome]);
 
   const speech = useMemo(() => {
     const prev = fens[fens.length - 2];
@@ -373,34 +380,43 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
       movable={game.end ? null : game.color}
       onMove={g.onMove}
       lastMove={last ?? null}
+      flights={captures.flights}
       arrows={arrows}
       premove={premove}
       reserve={compact ? 12 : 0}
       className={compact ? 'max-h-full w-auto rounded-xl p-0.5' : 'w-full'}
+      overlay={<BoardEndMarks fen={g.fen} orientation={game.color} outcome={game.end} />}
     />
   );
 
   if (compact) {
     return (
-      <div className="flex h-full items-center gap-3 p-1">
-        <div className="h-full shrink-0">{board}</div>
-        <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
-          <RobotAvatar level={game.level} size="sm" thinking={g.thinking} />
-          <span className="font-display text-lg leading-tight">
-            {outcome === 'win'
-              ? 'You won!'
-              : outcome === 'loss'
-                ? 'Bot won'
-                : outcome === 'draw'
-                  ? 'Draw'
-                  : g.myTurn
-                    ? 'Your move'
-                    : 'Thinking...'}
-          </span>
-          {g.clocks && <Clock ms={g.clocks[game.color]} running={!game.end && toMove === game.color} size="sm" />}
-          <span className="truncate text-sm text-muted-foreground">{g.level.name}</span>
+      <FinalPauseContext value={pausing}>
+        <div className="flex h-full items-center gap-3 p-1">
+          <div className="h-full shrink-0">{board}</div>
+          <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
+            <RobotAvatar level={game.level} size="sm" thinking={g.thinking} />
+            <span className="font-display text-lg leading-tight">
+              {pausing
+                ? null
+                : outcome === 'win'
+                  ? 'You won!'
+                  : outcome === 'loss'
+                    ? 'Bot won'
+                    : outcome === 'draw'
+                      ? 'Draw'
+                      : g.myTurn
+                        ? 'Your move'
+                        : 'Thinking...'}
+            </span>
+            {g.clocks && <Clock ms={g.clocks[game.color]} running={!game.end && toMove === game.color} size="sm" />}
+            <span className="truncate text-sm text-muted-foreground">{g.level.name}</span>
+            {(myTray.lead > 0 || botTray.lead > 0) && (
+              <span className="arcade-label text-xs">{myTray.lead > 0 ? `You +${myTray.lead}` : `Bot +${botTray.lead}`}</span>
+            )}
+          </div>
         </div>
-      </div>
+      </FinalPauseContext>
     );
   }
 
@@ -412,7 +428,7 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
       user={me}
       color={game.color}
       active={g.myTurn}
-      subtitle={g.myTurn ? 'Your move' : undefined}
+      subtitle={<TrayLine tray={myTray}>{g.myTurn ? 'Your move' : undefined}</TrayLine>}
       clock={clockFor(game.color)}
       className="py-1.5"
     />
@@ -431,18 +447,22 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
       wide={wide}
     />
   );
-  const result = game.end && (
-    <ResultCard
-      game={game}
-      saving={save.saving}
-      saveError={save.error}
-      onRetrySave={save.retry}
-      signedOut={!user}
-      onSignIn={() => signIn()}
-      onRematch={onRematch}
-      onSetup={onSetup}
-    />
-  );
+  const result =
+    game.end &&
+    (pausing ? (
+      <ShowResultButton onClick={skip} />
+    ) : (
+      <ResultCard
+        game={game}
+        saving={save.saving}
+        saveError={save.error}
+        onRetrySave={save.retry}
+        signedOut={!user}
+        onSignIn={() => signIn()}
+        onRematch={onRematch}
+        onSetup={onSetup}
+      />
+    ));
   const problem = (g.engineProblem || g.engineStatus === 'loading') && (
     <EngineStatus loading={g.engineStatus === 'loading'} problem={g.engineProblem} onRetry={g.retryEngine} />
   );
@@ -468,6 +488,7 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
       speech={speech}
       clock={clockFor(botColor)}
       botColor={botColor}
+      tray={botTray}
       compactSpeech={compactSpeech}
     />
   );
@@ -479,97 +500,89 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
       <EngineCredit />
     </>
   );
+  // Wide and untimed: no row under the board (it would shrink it). With panels on both sides your card
+  // sits under the bot's; otherwise the right column only has room for a slim line with your tray.
+  const myCardBeside = wide && !g.clocks;
+  const myTrayLine = (
+    <div className="flex h-6 shrink-0 items-center gap-2 px-1">
+      <span className="arcade-label text-xs text-muted-foreground">You</span>
+      <CapturedTray tray={myTray} />
+    </div>
+  );
 
   return (
-    <div className="flex flex-col gap-4">
-      <GameFrame
-        board={board}
-        top={both ? undefined : botRow(true)}
-        bottom={wide && !g.clocks ? undefined : myCard}
-        // Phones: everything stays on one screen. The hint reason sits over the buttons; the rest opens in a sheet.
-        controls={
-          wide ? undefined : (
-            <div className="flex w-full flex-col items-center gap-3">
-              {problem}
-              {result}
-              {g.activeHint && (
-                <p className="w-full rounded-[12px] bg-muted px-3 py-1.5 text-sm font-bold">
-                  <Lightbulb className="mr-1 inline size-4 text-accent" />
-                  {g.activeHint.reason ?? `Try ${g.activeHint.san}.`}
-                </p>
-              )}
-              <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-3">
-                {controls}
-                <Drawer>
-                  <DrawerTrigger asChild>
-                    <Button size="sm" variant="secondary" aria-label="Moves and more">
-                      <MoreHorizontal /> More
-                    </Button>
-                  </DrawerTrigger>
-                  <DrawerContent>
-                    <DrawerHeader>
-                      <DrawerTitle>Moves and more</DrawerTitle>
-                    </DrawerHeader>
-                    <div className="flex flex-col gap-3 px-4 pb-6">
-                      {hintPanel}
-                      {extras}
-                    </div>
-                  </DrawerContent>
-                </Drawer>
+    <FinalPauseContext value={pausing}>
+      <div className="flex flex-col gap-4">
+        <GameFrame
+          board={board}
+          top={both ? undefined : botRow(true)}
+          bottom={myCardBeside ? undefined : myCard}
+          // Phones: everything stays on one screen. The hint reason sits over the buttons; the rest opens in a sheet.
+          controls={
+            wide ? undefined : (
+              <div className="flex w-full flex-col items-center gap-3">
+                {problem}
+                {result}
+                {g.activeHint && (
+                  <p className="w-full rounded-[12px] bg-muted px-3 py-1.5 text-sm font-bold">
+                    <Lightbulb className="mr-1 inline size-4 text-accent" />
+                    {g.activeHint.reason ?? `Try ${g.activeHint.san}.`}
+                  </p>
+                )}
+                <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-3">
+                  {controls}
+                  <Drawer>
+                    <DrawerTrigger asChild>
+                      <Button size="sm" variant="secondary" aria-label="Moves and more">
+                        <MoreHorizontal /> More
+                      </Button>
+                    </DrawerTrigger>
+                    <DrawerContent>
+                      <DrawerHeader>
+                        <DrawerTitle>Moves and more</DrawerTitle>
+                      </DrawerHeader>
+                      <div className="flex flex-col gap-3 px-4 pb-6">
+                        {hintPanel}
+                        {extras}
+                      </div>
+                    </DrawerContent>
+                  </Drawer>
+                </div>
               </div>
-            </div>
-          )
-        }
-        left={
-          both && (
-            <>
-              {botRow(false)}
-              <SpeechBubble text={speech} />
-              <WhosBetter cp={g.evalCp} />
-            </>
-          )
-        }
-        side={
-          wide && (
-            <>
-              {problem}
-              {result || hintPanel}
-              {controls}
-              {both ? (
-                <>
-                  {moves}
-                  {changeLevel}
-                  <EngineCredit />
-                </>
-              ) : (
-                extras
-              )}
-            </>
-          )
-        }
-      />
-
-      <Celebration
-        show={celebrate}
-        title="You beat the bot!"
-        subtitle={`${g.level.name} didn't stand a chance.`}
-        onDismiss={() => setCelebrate(false)}
-        actions={
-          <>
-            {game.savedId && (
-              <Button asChild>
-                <Link to="/games/$id/review" params={{ id: game.savedId }}>
-                  <Sparkles /> Review
-                </Link>
-              </Button>
-            )}
-            <Button variant="secondary" onClick={() => setCelebrate(false)}>
-              Nice!
-            </Button>
-          </>
-        }
-      />
-    </div>
+            )
+          }
+          left={
+            both && (
+              <>
+                {botRow(false)}
+                <SpeechBubble text={speech} />
+                <WhosBetter cp={g.evalCp} />
+                {myCardBeside && myCard}
+              </>
+            )
+          }
+          side={
+            wide && (
+              <>
+                {!both && myCardBeside && myTrayLine}
+                {problem}
+                {result || hintPanel}
+                {controls}
+                {both ? (
+                  <>
+                    {moves}
+                    {changeLevel}
+                    <EngineCredit />
+                  </>
+                ) : (
+                  extras
+                )}
+              </>
+            )
+          }
+        />
+      </div>
+    </FinalPauseContext>
   );
 }
 
@@ -580,6 +593,7 @@ function BotRow({
   speech,
   clock,
   botColor,
+  tray,
   compactSpeech = false,
 }: {
   game: ComputerGame;
@@ -587,6 +601,8 @@ function BotRow({
   speech: string;
   clock?: ReactNode;
   botColor: 'white' | 'black';
+  /** The pieces the bot has taken, beside its name so the line under it keeps the bot's words. */
+  tray: TrayView;
   /** Phones: the bot's line goes under its name instead of in a bubble. */
   compactSpeech?: boolean;
 }) {
@@ -598,7 +614,10 @@ function BotRow({
     >
       <RobotAvatar level={game.level} size={compactSpeech ? 'sm' : 'md'} thinking={thinking} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="arcade-label truncate text-base">{level.name}</span>
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="arcade-label truncate text-base">{level.name}</span>
+          <CapturedTray tray={tray} />
+        </span>
         <span className="truncate text-xs font-bold text-muted-foreground">
           {thinking ? <ThinkingDots /> : compactSpeech ? speech : `${botColor === 'white' ? 'White' : 'Black'} · level ${level.level}`}
         </span>
@@ -790,6 +809,7 @@ function ResultCard({
   onSetup: () => void;
 }) {
   const outcome = outcomeOf(game);
+  const reduced = useReducedMotion();
   const end = game.end!;
   const title = outcome === 'win' ? 'You won!' : outcome === 'draw' ? "It's a draw" : 'The bot won';
   const reason =
@@ -808,7 +828,7 @@ function ResultCard({
           : (DRAW_REASONS[end.termination] ?? '');
   return (
     <motion.div
-      initial={{ scale: 0.92, opacity: 0 }}
+      initial={reduced ? false : { scale: 0.92, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ type: 'spring', stiffness: 320, damping: 20 }}
     >

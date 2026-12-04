@@ -1,4 +1,4 @@
-import type { DailyEnding } from '@rok/shared';
+import type { DailyAttemptView, DailyEnding, GameResult } from '@rok/shared';
 
 /** 4:12, or 1:02:03 from an hour up. */
 export function formatDuration(ms: number): string {
@@ -32,4 +32,17 @@ const ENDINGS: Record<DailyEnding, string> = {
 /** One short line about how an attempt ended. */
 export function endingText(ending: DailyEnding): string {
   return ENDINGS[ending];
+}
+
+/**
+ * A finished attempt as a board result (who won, and the termination behind it) for the final-position
+ * marks; null while it's being played. Out of moves has no winner on the board, so it gets none.
+ */
+export function attemptOutcome(
+  attempt: Pick<DailyAttemptView, 'status' | 'ending' | 'termination' | 'color'>,
+): { result: GameResult; termination: string } | null {
+  if (attempt.status === 'playing' || !attempt.ending || !attempt.termination || attempt.ending === 'move-limit') return null;
+  if (attempt.ending === 'draw') return { result: '1/2-1/2', termination: attempt.termination };
+  const whiteWon = (attempt.status === 'won') === (attempt.color === 'white');
+  return { result: whiteWon ? '1-0' : '0-1', termination: attempt.termination };
 }

@@ -18,7 +18,10 @@ import { TipBanner } from '@/ui/kit/HelpSheet';
 import { InfoHint } from '@/ui/kit/InfoHint';
 import { Panel } from '@/ui/kit/Panel';
 import { Tip } from '@/ui/tooltip';
+import { BoardEndMarks } from '../../session/FinalMarks';
 import { FlagOverlay } from '../../session/FlagOverlay';
+import { bughouseBoardOutcome } from '../../session/finalPosition';
+import { CompactResult } from '../../session/ResultPanel';
 import { useSeatContext } from '../../session/Seat';
 import { PAUSED_LABEL, RESIGN_BUTTON } from '../shared/GameActions';
 import type { CompactViewProps, GameViewProps, SeatProps } from '../types';
@@ -170,6 +173,13 @@ function MiniPill({ board }: { board: BughouseBoardView }) {
   return board.waiting ? <BoardPill small>Waiting for a piece</BoardPill> : null;
 }
 
+/** The result on the board where the game ended (the other board stays as it was). */
+function EndMarks({ board, orientation }: { board: BughouseBoardView; orientation: Side }) {
+  const { session } = useSeatContext();
+  const outcome = session.mode === 'bughouse' ? (session.game?.outcome ?? null) : null;
+  return <BoardEndMarks fen={board.fen} orientation={orientation} outcome={bughouseBoardOutcome(outcome, board.id)} />;
+}
+
 /** The partner's board, small: tap it to swap which board is big. */
 function MiniBoard({
   board,
@@ -196,6 +206,7 @@ function MiniBoard({
         sounds={false}
         reserve={0}
         className="w-full"
+        overlay={<EndMarks board={board} orientation={orientation} />}
       />
       <MiniPill board={board} />
       <button
@@ -348,6 +359,7 @@ export function BughouseGame({ session, game, send, Seat, wide, frame }: GameVie
               <DropLayer control={control} squares={control.selected ? game.legalDrops[control.selected] : []} orientation={myColor} />
             )}
             <FlagOverlay />
+            <EndMarks board={big} orientation={bigOrientation} />
           </>
         }
       />
@@ -491,7 +503,12 @@ export function BughouseCompact({ game, Seat }: CompactViewProps<'bughouse'>) {
           fen={board.fen}
           orientation={bottom}
           lastMove={highlight(board.lastMove)}
-          overlay={<FlagOverlay compact />}
+          overlay={
+            <>
+              <FlagOverlay compact />
+              <EndMarks board={board} orientation={bottom} />
+            </>
+          }
           reserve={12}
           className="max-h-full w-auto rounded-xl p-0.5"
         />
@@ -500,6 +517,7 @@ export function BughouseCompact({ game, Seat }: CompactViewProps<'bughouse'>) {
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-1 self-stretch py-1">
         <Seat seatId={board.seats[top]} size="sm" />
         <Pocket pocket={board.pockets[top]} color={top} size="sm" />
+        <CompactResult />
         <Pocket pocket={board.pockets[bottom]} color={bottom} size="sm" />
         <Seat seatId={board.seats[bottom]} size="sm" />
       </div>

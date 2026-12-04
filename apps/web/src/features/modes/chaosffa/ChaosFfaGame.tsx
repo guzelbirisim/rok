@@ -16,6 +16,8 @@ import { MutatorChips } from '../../chaos/MutatorChips';
 import { draftSeatLine } from '../../chaos/seats';
 import { useChaosPlay } from '../../chaos/useChaosPlay';
 import { useCountdown } from '../../chaos/useCountdown';
+import { CenterEndBadge } from '../../session/FinalMarks';
+import { CompactResult } from '../../session/ResultPanel';
 import { RESIGN_BUTTON } from '../shared/GameActions';
 import type { CompactViewProps, GameViewProps } from '../types';
 
@@ -162,6 +164,7 @@ function FfaPlay({ session, game, send, Seat, wide, frame }: GameViewProps<'chao
       lastMove={play.lastMove}
       checks={play.checks}
       corners={corners}
+      overlay={<CenterEndBadge result={session.result} />}
       reserve={0}
       className="w-full"
     />
@@ -263,7 +266,7 @@ function FfaPlay({ session, game, send, Seat, wide, frame }: GameViewProps<'chao
 }
 
 /** PiP: the cross board beside the players in turn order. */
-export function ChaosFfaCompact({ game, Seat }: CompactViewProps<'chaosffa'>) {
+export function ChaosFfaCompact({ session, game, Seat }: CompactViewProps<'chaosffa'>) {
   const order = seatOrder(game);
   const seats = order.map((army) => <Seat key={army} seatId={army} size="sm" />);
   if (game.phase === 'draft') {
@@ -276,9 +279,17 @@ export function ChaosFfaCompact({ game, Seat }: CompactViewProps<'chaosffa'>) {
   return (
     <div className="flex h-full items-center gap-2 p-1">
       <div className="w-[calc(100dvh-12px)] shrink-0">
-        <ChaosViewBoard game={game} bottom={bottomOf(game)} className="rounded-xl p-0.5 [--board-reserve:12px]" />
+        <ChaosViewBoard
+          game={game}
+          bottom={bottomOf(game)}
+          overlay={<CenterEndBadge result={session.result} />}
+          className="rounded-xl p-0.5 [--board-reserve:12px]"
+        />
       </div>
-      <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 self-stretch">{seats}</div>
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 self-stretch">
+        {seats}
+        <CompactResult />
+      </div>
     </div>
   );
 }

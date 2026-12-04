@@ -16,6 +16,8 @@ import {
 import { useCallback, useMemo, useState } from 'react';
 import type { IllustrationName } from '@/assets/illustrations';
 import { Board8 } from '@/boards/Board8';
+import { TrayLine } from '@/boards/CapturedTray';
+import { type TrayView, useCaptureTrays } from '@/boards/captureTrays';
 import { GameFrame } from '@/boards/GameFrame';
 import { MoveList } from '@/boards/MoveList';
 import { CHAOS_RESULT_REASONS } from '@/features/chaos/labels';
@@ -96,6 +98,8 @@ function ReplayView({ game }: { game: GameRecord }) {
   const frame = replay.frames[cursor.index + 1] ?? replay.frames[0]!;
   const compact = useIsCompact();
   const wide = useMediaQuery(WIDE);
+  // Stepping through a replay never animates: the trays just follow the shown move.
+  const { trays } = useCaptureTrays(game.initialFen, game.moves, { shownPly: cursor.index });
 
   const board = (
     <Board8
@@ -147,8 +151,8 @@ function ReplayView({ game }: { game: GameRecord }) {
     <div className="flex flex-col gap-4">
       <GameFrame
         board={board}
-        top={<PlayerRow player={game[top]} color={top} result={game.result} />}
-        bottom={<PlayerRow player={game[bottom]} color={bottom} result={game.result} />}
+        top={<PlayerRow player={game[top]} color={top} result={game.result} tray={trays[top]} />}
+        bottom={<PlayerRow player={game[bottom]} color={bottom} result={game.result} tray={trays[bottom]} />}
         controls={<Controls cursor={cursor} onFlip={flip} />}
         side={wide && info}
       />
@@ -163,14 +167,14 @@ function score(result: GameRecord['result'], color: Side): string | null {
   return (result === '1-0') === (color === 'white') ? '1' : '0';
 }
 
-function PlayerRow({ player, color, result }: { player: PlayerInfo; color: Side; result: GameRecord['result'] }) {
+function PlayerRow({ player, color, result, tray }: { player: PlayerInfo; color: Side; result: GameRecord['result']; tray?: TrayView }) {
   const visual = playerVisual(player);
   const points = score(result, color);
   return (
     <PlayerCard
       user={visual}
       color={color}
-      subtitle={visual.detail}
+      subtitle={<TrayLine tray={tray}>{visual.detail}</TrayLine>}
       clock={
         points && (
           <span

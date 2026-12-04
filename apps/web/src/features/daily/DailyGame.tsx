@@ -22,7 +22,10 @@ import { Meter } from '@/ui/kit/Meter';
 import { Panel } from '@/ui/kit/Panel';
 import { Stars } from '@/ui/kit/Stars';
 import { StreakChip } from '@/ui/kit/StreakChip';
-import { formatDuration } from './daily';
+import { BoardEndMarks, ShowResultButton } from '../session/FinalMarks';
+import { FinalPauseContext, useFinalPause } from '../session/finalPause';
+import { isBoardReason } from '../session/finalPosition';
+import { attemptOutcome, formatDuration } from './daily';
 import { BotCard, MoveBudget, PanelLabel, PartyChips, PartyPanel } from './QuestParts';
 import { GREAT_MOVE_DROP, partyRows, starsOnTrackText } from './quest';
 import { useNow } from './useNow';
@@ -91,19 +94,29 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
   const steps = useMemo(() => replayMoves(attempt.initialFen, attempt.moves).steps, [attempt]);
   const thinking = pending !== null;
   const level = aiLevel(attempt.level);
-  const timeMs = attempt.timeMs + (thinking ? 0 : Math.max(0, now - turnStarted));
+  const playing = attempt.status === 'playing';
+  const timeMs = attempt.timeMs + (thinking || !playing ? 0 : Math.max(0, now - turnStarted));
   const track = starsOnTrack(attempt.playerMoves);
   const lastBotMove = attempt.moves.length >= 2 && attempt.moves.length % 2 === 0 ? steps.at(-1)?.san : undefined;
   const botLine = thinking ? 'Thinking...' : lastBotMove ? `played ${lastBotMove}` : level.strength;
   const rows = board ? partyRows(board, me?.id ?? null) : [];
+
+  // A quest decided on the board (mate, stalemate) keeps its final position up for a moment before the result.
+  const [ended, setEnded] = useState<DailyAttemptView | DailyMoveResult | null>(null);
+  const { pausing, skip } = useFinalPause(String(attempt.number), ended !== null);
+  useEffect(() => {
+    if (ended && !pausing) onFinished(ended);
+  }, [ended, pausing, onFinished]);
+  const outcome = useMemo(() => attemptOutcome(attempt), [attempt]);
 
   function finish(result: DailyAttemptView | DailyMoveResult) {
     setPending(null);
     if (attempt.botHealth - result.botHealth >= GREAT_MOVE_DROP && result.status === 'playing') setSticker(Date.now());
     setAttempt(result);
     setTurnStarted(Date.now());
-    if (result.status !== 'playing') onFinished(result);
-    else onSync();
+    if (result.status === 'playing') onSync();
+    else if (result.termination && isBoardReason(result.termination)) setEnded(result);
+    else onFinished(result);
   }
 
   function onMove(m: MoveInput): boolean {
@@ -145,16 +158,19 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
   const premove = usePremove({ fen: shownFen, myColor: attempt.color, onMove, enabled: attempt.status === 'playing' });
 
   const board8 = (
-    <Board8
-      fen={shownFen}
-      orientation={attempt.color}
-      movable={thinking ? null : attempt.color}
-      onMove={onMove}
-      lastMove={pending ? { from: pending.from, to: pending.to } : lastMoveOf(attempt.moves)}
-      premove={premove}
-      reserve={compact ? 12 : 0}
-      className={compact ? 'max-h-full w-auto' : 'w-full'}
-    />
+    <FinalPauseContext value={pausing}>
+      <Board8
+        fen={shownFen}
+        orientation={attempt.color}
+        movable={thinking || !playing ? null : attempt.color}
+        onMove={onMove}
+        lastMove={pending ? { from: pending.from, to: pending.to } : lastMoveOf(attempt.moves)}
+        premove={premove}
+        reserve={compact ? 12 : 0}
+        className={compact ? 'max-h-full w-auto' : 'w-full'}
+        overlay={<BoardEndMarks fen={attempt.fen} orientation={attempt.color} outcome={outcome} />}
+      />
+    </FinalPauseContext>
   );
   const boardWithSticker = (
     <div className="relative h-full w-full">
@@ -171,7 +187,9 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
     </div>
   );
 
-  const giveUp = (
+  const giveUp = pausing ? (
+    <ShowResultButton onClick={skip} />
+  ) : (
     <ConfirmButton
       variant="quiet"
       className="w-full"
@@ -199,7 +217,7 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
           <MoveBudget used={attempt.playerMoves} className="h-3.5" />
           <Stars value={track.stars} size="sm" />
           <span className="truncate text-xs font-bold text-muted-foreground">
-            {thinking ? 'Bot is thinking...' : 'Your move'} · {formatDuration(timeMs)}
+            {!playing ? 'Game over' : thinking ? 'Bot is thinking...' : 'Your move'} · {formatDuration(timeMs)}
           </span>
         </div>
       </div>

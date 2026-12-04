@@ -59,15 +59,22 @@ info plus lazy views (render views inside `Suspense`; the session screen and lob
   back optimistic UI. Commands that must not go stale should carry their own precondition (like the
   standard `ply`) and the server mode should set `ignoresRev`.
 - `Seat`: the screen's seat card (avatar, name, clock counting down with server-time correction, turn glow,
-  connection, team accent). `<Seat seatId="a" size="sm|md|lg|tile" title="mira + lou" subtitle="4 points" bar />`.
+  connection, team accent). `<Seat seatId="a" size="sm|md|lg|tile" title="mira + lou" subtitle="4 points" bar tray={trays.white} />`;
+  `tray` (from `useCaptureTrays`, see the UI README) shows the pieces that side took beside its name or second line, just the lead in picture-in-picture.
 - `wide`: true when the screen lays the game out in three columns (players, board, moves), false when stacked (phones).
-- `frame({ board, controls, moves, top, bottom, left, side })`: returns the screen's `GameFrame`, sized to the space
+- `frame({ board, controls, moves, top, bottom, left, side, trays })`: returns the screen's `GameFrame`, sized to the space
   actually left, with the game's title, status and result added. Return it from your GameView and pass the board with
-  `reserve={0} className="w-full"`. Without `ownsSeats` the screen places the seats itself (standard is the example);
-  with it, pass your own `top`/`bottom` rows (both layouts) and `left`/`side` columns (wide only).
+  `reserve={0} className="w-full"`. Without `ownsSeats` the screen places the seats itself (standard is the example)
+  and shows `trays` (by seat id) on them; with it, pass your own `top`/`bottom` rows (both layouts) and `left`/`side` columns (wide only).
 
 The screen handles everything else: waiting/your-move/opponent-left banners, results with celebration,
 rematch, replay links, leaving, spectator badge, sounds for win/lose/low time. `Board8` plays move sounds.
+
+When a game ends with a move on the board (`endedOnBoard` in `session/finalPosition.ts` lists the reasons; add yours
+there), the screen holds the final position for 2.5 s before the result shows in the controls slot, never over the
+board. Your views mark the result on the board itself: `<BoardEndMarks fen orientation outcome />` in an 8x8 board's
+`overlay` (red mated king, gold winner, a small badge), `<CenterEndBadge result={session.result} />` over other boards,
+and `<CompactResult />` in the picture-in-picture column beside the board.
 
 ## Helpers in `shared/`
 
