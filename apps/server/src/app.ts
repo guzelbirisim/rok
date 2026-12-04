@@ -17,7 +17,11 @@ import { type AppRouter, appRouter } from './trpc/router';
 
 export async function buildApp(services: Services): Promise<FastifyInstance> {
   const app = Fastify({
-    logger: services.env.NODE_ENV === 'test' ? false : { level: 'info' },
+    // No IP addresses or ports in request logs: the privacy policy promises it.
+    logger:
+      services.env.NODE_ENV === 'test'
+        ? false
+        : { level: 'info', serializers: { req: (req: { method: string; url: string }) => ({ method: req.method, url: req.url }) } },
     trustProxy: true,
     // tRPC batches several calls into one GET URL.
     routerOptions: { maxParamLength: 5000 },
