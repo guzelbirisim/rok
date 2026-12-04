@@ -32,6 +32,22 @@ export function ReviewPage({ id, search }: { id: string; search: ReviewSearch })
       />
     );
   }
+  if (query.data.meta?.chaos) {
+    return (
+      <EmptyState
+        illustration="dizzyFace"
+        title="Chaos games can't be reviewed yet"
+        description="The computer only knows normal chess. Open the game to see its moves."
+        action={
+          <Button asChild>
+            <Link to="/games/$id" params={{ id }}>
+              Open the game
+            </Link>
+          </Button>
+        }
+      />
+    );
+  }
   return <Review game={query.data} search={search} />;
 }
 

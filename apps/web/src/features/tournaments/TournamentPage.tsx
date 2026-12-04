@@ -35,8 +35,10 @@ import { Panel } from '@/ui/kit/Panel';
 import { tintStyle } from '@/ui/kit/tints';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { Skeleton } from '@/ui/skeleton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/ui/tabs';
 import { useNow } from '../daily/useNow';
 import { describeTimeControl } from '../modes/shared/timeControl';
+import { TournamentWatch } from '../watch/TournamentWatch';
 import { Crosstable } from './Crosstable';
 import { FormatHowTo } from './FormatHowTo';
 import { FORMAT_LABEL, formatCountdown, pointsLabel, STATUS_LABEL, scoreFor } from './format';
@@ -82,33 +84,44 @@ export function TournamentPage({ id }: { id: string }) {
       <Header view={view} />
       {finished && view.standings.length > 0 && <Podium rows={view.standings} />}
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,21rem)]">
-        <div className="flex min-w-0 flex-col gap-3">
-          <Panel className="flex flex-col gap-1 p-3 sm:p-4">
-            <div className="flex items-center gap-2 px-1 pb-1">
-              <h2 className="arcade-label text-sm text-accent">Standings</h2>
-              <InfoHint label="How points work">{view.format === 'arena' ? HINTS.arenaPoints : HINTS.roundRobinPoints}</InfoHint>
-            </div>
-            {view.standings.length === 0 ? (
-              <EmptyState illustration="sleeping" title="Nobody yet" description="Be the first to join!" className="py-6" />
-            ) : (
-              <Standings rows={view.standings} format={view.format} />
-            )}
-          </Panel>
-          <p className="text-xs font-bold text-muted-foreground">
-            {view.format === 'arena'
-              ? 'Win 2 · draw 1 · on fire after two wins in a row, then wins score 4'
-              : 'Win 1 · draw ½ · SB breaks ties'}
-          </p>
-          {view.format === 'roundRobin' && view.standings.length > 0 && (
-            <Panel className="flex flex-col gap-2 p-4">
-              <div className="flex items-center gap-2">
-                <h2 className="arcade-label text-sm text-accent">Who beat who</h2>
-                <InfoHint label="How to read this table">{HINTS.crosstable}</InfoHint>
+        <Tabs defaultValue="standings" className="min-w-0">
+          <TabsList>
+            <TabsTrigger value="standings">Standings</TabsTrigger>
+            <TabsTrigger value="watch">
+              <EyeIcon /> Watch
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="watch">
+            <TournamentWatch tournamentId={view.id} inRoom={room.ready} />
+          </TabsContent>
+          <TabsContent value="standings" className="flex min-w-0 flex-col gap-3">
+            <Panel className="flex flex-col gap-1 p-3 sm:p-4">
+              <div className="flex items-center gap-2 px-1 pb-1">
+                <h2 className="arcade-label text-sm text-accent">Standings</h2>
+                <InfoHint label="How points work">{view.format === 'arena' ? HINTS.arenaPoints : HINTS.roundRobinPoints}</InfoHint>
               </div>
-              <Crosstable view={view} />
+              {view.standings.length === 0 ? (
+                <EmptyState illustration="sleeping" title="Nobody yet" description="Be the first to join!" className="py-6" />
+              ) : (
+                <Standings rows={view.standings} format={view.format} />
+              )}
             </Panel>
-          )}
-        </div>
+            <p className="text-xs font-bold text-muted-foreground">
+              {view.format === 'arena'
+                ? 'Win 2 · draw 1 · on fire after two wins in a row, then wins score 4'
+                : 'Win 1 · draw ½ · SB breaks ties'}
+            </p>
+            {view.format === 'roundRobin' && view.standings.length > 0 && (
+              <Panel className="flex flex-col gap-2 p-4">
+                <div className="flex items-center gap-2">
+                  <h2 className="arcade-label text-sm text-accent">Who beat who</h2>
+                  <InfoHint label="How to read this table">{HINTS.crosstable}</InfoHint>
+                </div>
+                <Crosstable view={view} />
+              </Panel>
+            )}
+          </TabsContent>
+        </Tabs>
         {/* On phones the clock, your game and the buttons come first. */}
         <div className="order-first flex min-w-0 flex-col gap-4 lg:order-none">
           <TimePanel view={view} skew={skew} />

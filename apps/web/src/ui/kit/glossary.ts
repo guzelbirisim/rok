@@ -47,6 +47,10 @@ export const GLOSSARY = {
   },
   table: { title: 'Table', text: 'A game waiting for players. Sit in a free seat, then the host starts it when enough people are ready.' },
   spectate: { title: 'Watch', text: 'Follow a game live without playing in it.' },
+  simul: {
+    title: 'Simul',
+    text: 'Short for simultaneous: one player plays several opponents at once, each on their own board.',
+  },
   quest: {
     title: 'Daily quest',
     text: 'One new winning position each day, the same for everyone. Win it in as few moves as you can.',
@@ -83,6 +87,18 @@ export const GLOSSARY = {
     title: 'Top lines',
     text: "The computer's best moves from here, each with the moves it expects next and who comes out ahead.",
   },
+  amazon: { title: 'Amazon', text: 'A guest piece from Chaos that moves like a queen or like a knight.' },
+  cannon: { title: 'Cannon', text: 'A guest piece from Chinese chess: moves like a rook, but captures by jumping over exactly one piece.' },
+  'pac-man': { title: 'Pac-Man', text: 'A guest piece that moves like a rook and wraps around from the left edge to the right one.' },
+  'draughts-man': {
+    title: 'Draughts man',
+    text: 'A guest piece from draughts: steps diagonally forward and captures by jumping over a neighbor, maybe several times.',
+  },
+  'draughts-king': {
+    title: 'Draughts king',
+    text: 'A Draughts man that reached the last row: it steps and jumps diagonally in any direction.',
+  },
+  'grey-stone': { title: 'Grey stone', text: 'A piece of a player who is out. It blocks the way and can be taken, but never moves.' },
 } as const satisfies Record<string, { title: string; text: string }>;
 
 export type TermId = keyof typeof GLOSSARY;

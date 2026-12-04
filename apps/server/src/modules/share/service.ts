@@ -49,7 +49,7 @@ export class ShareService {
     return this.publicUrl;
   }
 
-  /** PNG of the game's final position, from Black's side when `flip`. Null for unknown games. */
+  /** PNG of the game's final position, from Black's side when `flip`. Null for unknown games and Chaos games (no chess.js board). */
   async gameImage(id: string, flip: boolean): Promise<Buffer | null> {
     const key = `${id}:${flip ? 'b' : 'w'}`;
     const cached = this.pngCache.get(key);
@@ -59,7 +59,7 @@ export class ShareService {
       return cached;
     }
     const game = this.games.get(id);
-    if (!game) return null;
+    if (!game || game.meta?.chaos) return null;
     const png = await boardPng({ initialFen: game.initialFen, moves: game.moves, orientation: flip ? 'black' : 'white' });
     this.pngCache.set(key, png);
     if (this.pngCache.size > PNG_CACHE_SIZE) this.pngCache.delete(this.pngCache.keys().next().value!);
@@ -77,6 +77,7 @@ export class ShareService {
       throw new TRPCError({ code: 'BAD_REQUEST', message: 'The bot can only post in server channels. Use Share to send this game.' });
     const game = this.games.get(input.gameId);
     if (!game) throw new TRPCError({ code: 'NOT_FOUND', message: 'Game not found' });
+    if (game.meta?.chaos) throw new TRPCError({ code: 'BAD_REQUEST', message: "Chaos games can't be posted yet. Share the link instead." });
     this.takePostSlot(me.id);
 
     const png = (await this.gameImage(game.id, false))!;

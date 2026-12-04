@@ -410,12 +410,13 @@ export class OpeningsService {
     return this.repertoire(userId);
   }
 
-  /** The player's recent standard games from the start position, to pick a line from. */
+  /** The player's recent standard games from the start position, to pick a line from. Chaos games play by other rules. */
   recentGames(userId: string): RepertoireGameOption[] {
     const book = loadBook();
     return this.games
       .listForUser(userId, 30)
-      .games.map((summary) => this.games.get(summary.id))
+      .games.filter((summary) => !summary.meta?.chaos)
+      .map((summary) => this.games.get(summary.id))
       .filter((g): g is GameRecord => g !== null && epdOf(g.initialFen) === epdOf(START_FEN) && g.moves.length >= 2)
       .flatMap((g) => {
         const color = colorIn(g, userId);
@@ -439,6 +440,8 @@ export class OpeningsService {
     const game = this.games.get(gameId);
     const color = game ? colorIn(game, userId) : null;
     if (!game || !color) throw new TRPCError({ code: 'NOT_FOUND', message: 'That game is not one of yours.' });
+    if (game.meta?.chaos)
+      throw new TRPCError({ code: 'BAD_REQUEST', message: "Chaos games play by other rules, so they can't become a line." });
     if (epdOf(game.initialFen) !== epdOf(START_FEN))
       throw new TRPCError({ code: 'BAD_REQUEST', message: 'That game did not start from the normal position.' });
     const book = loadBook();
@@ -488,7 +491,7 @@ export class OpeningsService {
   async checkGame(userId: string, gameId: string): Promise<void> {
     const game = this.games.get(gameId);
     const color = game ? colorIn(game, userId) : null;
-    if (!game || !color || epdOf(game.initialFen) !== epdOf(START_FEN)) return;
+    if (!game || !color || game.meta?.chaos || epdOf(game.initialFen) !== epdOf(START_FEN)) return;
     const seen = this.db
       .select({ id: repertoireNotices.id })
       .from(repertoireNotices)

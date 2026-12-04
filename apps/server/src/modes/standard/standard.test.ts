@@ -1,7 +1,7 @@
 import type { SessionView, StandardConfig, StandardView } from '@rok/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { SessionFinishedEvent } from '../../sessions/service';
-import { ABANDON_MS } from '../../sessions/service';
+import { ABANDON_MS, FLAG_DECIDE_MS } from '../../sessions/service';
 import { createLiveTestContext, type LiveTestContext, type Player, ROOM } from '../../sessions/testing';
 
 let t: LiveTestContext;
@@ -189,16 +189,23 @@ describe('standard 1v1', () => {
     expect(t.services.games.get(recorded.gameIds[0]!)?.moveTimes).toEqual([30_000, 20_000, 10_000]);
   });
 
-  it('flags the side whose clock runs out, without anyone polling', async () => {
+  it('flags the side whose clock runs out, without anyone polling, and the winner takes it after the wait', async () => {
     const { alice, bob, id } = await startGame(timed(60_000));
     await play(alice, bob, id, ['e2e4', 'e7e5']);
     t.time.advance(59_000);
     await play(alice, bob, id, ['g1f3']);
     t.time.advance(59_999);
-    expect(current(id).status).toBe('active');
+    expect(current(id).flagPending).toBeNull();
     t.time.advance(1);
     expect(current(id)).toMatchObject({
+      status: 'active',
+      flagPending: { flagged: 'black', decidedBy: ['white'] },
+      clocks: { white: { remainingMs: 1_000, running: false }, black: { remainingMs: 0, running: false } },
+    });
+    t.time.advance(FLAG_DECIDE_MS);
+    expect(current(id)).toMatchObject({
       status: 'finished',
+      flagPending: null,
       result: { kind: 'win', winners: ['white'], reason: 'timeout' },
       clocks: { white: { remainingMs: 1_000, running: false }, black: { remainingMs: 0, running: false } },
     });
@@ -225,6 +232,8 @@ describe('standard 1v1', () => {
     await play(alice, bob, id, ['b8c6']);
     expect(current(id).clocks?.black?.remainingMs).toBe(30_000);
     t.time.advance(50_000);
+    expect(current(id).flagPending).toMatchObject({ flagged: 'white', decidedBy: ['black'] });
+    t.time.advance(FLAG_DECIDE_MS);
     expect(current(id)).toMatchObject({ status: 'finished', result: { winners: ['black'], reason: 'timeout' } });
   });
 

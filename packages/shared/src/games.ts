@@ -66,6 +66,25 @@ export interface GameRecord {
   guildId: string | null;
   createdAt: number;
   endedAt: number;
+  /** Extra facts some modes keep (Chaos: its mutators); absent or null for most games. */
+  meta?: GameMeta | null;
+}
+
+/**
+ * Mode-specific facts about a stored game. A Chaos game is not standard chess: its `initialFen`
+ * uses the engine's FEN (guest letters) and its `moves` are engine move ids, so chess.js can't replay it.
+ */
+export interface GameMeta {
+  chaos?: {
+    variant: string;
+    guests: boolean;
+    fog: boolean;
+    draft: boolean;
+    /** For the history row: "Chaos · Atomic + Fog". */
+    label: string;
+    /** The session's result reason ('king-captured', 'explosion', ...); `termination` is the nearest classic one or 'unknown'. */
+    reason: string;
+  };
 }
 
 export interface GameSummary {
@@ -79,6 +98,7 @@ export interface GameSummary {
   termination: Termination;
   moveCount: number;
   endedAt: number;
+  meta?: GameMeta | null;
 }
 
 export const playerInputSchema = z.discriminatedUnion('kind', [

@@ -25,13 +25,14 @@ import { Tip } from '@/ui/tooltip';
 import { withModeUi } from '../modes/registry';
 import type { FrameSlots, ModeUi } from '../modes/types';
 import { TournamentFollower } from '../tournaments/TournamentFollower';
+import { OtherGames } from '../watch/OtherGames';
 import { MoveStrip } from './MoveStrip';
 import { useAutoOpenSession } from './openSession';
 import { bannerFor, type SessionBanner, viewerTeams } from './outcome';
 import { ReconnectingOverlay } from './Reconnecting';
 import { ResultPanel } from './ResultPanel';
 import { defaultTeamTint, Seat, type SeatContextValue, SeatProvider } from './Seat';
-import { useLowTimeWarning, useRichPresence } from './sessionHooks';
+import { useLowTimeWarning, useRichPresence, useTimeGiftToast } from './sessionHooks';
 import { defaultTeamLabel } from './teams';
 import { type SessionFeed, useSessionFeed } from './useSessionFeed';
 import { WaitingRoom } from './WaitingRoom';
@@ -42,8 +43,14 @@ import { WaitingRoom } from './WaitingRoom';
  */
 const WIDE_QUERY = '(min-width: 1024px), (min-width: 900px) and (min-aspect-ratio: 5/4)';
 
-/** /s/$id: any live session, for players and spectators. */
-export function SessionScreen({ id }: { id: string }) {
+/** Minis of other games: a column beside the board on wide screens, a strip above the game on phones. */
+export type SessionRail = (layout: 'column' | 'strip') => ReactNode;
+
+/**
+ * /s/$id: any live session, for players and spectators. `rail` (Watch all's focus view) replaces the
+ * room's other games that wide screens show beside the board.
+ */
+export function SessionScreen({ id, rail }: { id: string; rail?: SessionRail }) {
   const feed = useSessionFeed(id);
   const compact = useIsCompact();
   const navigate = useNavigate();
@@ -73,7 +80,7 @@ export function SessionScreen({ id }: { id: string }) {
     );
   }
   if (!feed.view) return compact ? <div className="grid h-dvh place-items-center">Loading…</div> : <SessionSkeleton />;
-  return <LoadedSession feed={feed} view={feed.view} compact={compact} />;
+  return <LoadedSession feed={feed} view={feed.view} compact={compact} rail={rail} />;
 }
 
 function SessionSkeleton() {
@@ -91,7 +98,9 @@ function SessionSkeleton() {
 interface ModeBits {
   label: string;
   describe: string;
-  ui: Pick<ModeUi<'standard'>, 'illustration' | 'tint' | 'ownsSeats' | 'howTo'>;
+  ui: Pick<ModeUi<'standard'>, 'illustration' | 'tint' | 'ownsSeats' | 'howTo' | 'home'>;
+  /** The mode's own words for the status chip while the game is on (a draft), or null. */
+  status: string | null;
   active: string[];
   minPlayers: number;
   seatColor: SeatContextValue['seatColor'];
@@ -113,7 +122,8 @@ function modeBits(view: SessionView): ModeBits {
     return {
       label: ui.label,
       describe: ui.describeConfig(session.config),
-      ui: { illustration: ui.illustration, tint: ui.tint, ownsSeats: ui.ownsSeats, howTo: ui.howTo },
+      ui: { illustration: ui.illustration, tint: ui.tint, ownsSeats: ui.ownsSeats, howTo: ui.howTo, home: ui.home },
+      status: game && session.status === 'active' ? (ui.statusText?.(session, game) ?? null) : null,
       active,
       minPlayers: ui.minPlayers?.(session.config) ?? session.seats.length,
       seatColor: ui.seatColor,
@@ -137,7 +147,7 @@ function modeBits(view: SessionView): ModeBits {
   });
 }
 
-function LoadedSession({ feed, view, compact }: { feed: SessionFeed; view: SessionView; compact: boolean }) {
+function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view: SessionView; compact: boolean; rail?: SessionRail }) {
   const trpc = useTRPC();
   const navigate = useNavigate();
   const wide = useMediaQuery(WIDE_QUERY);
@@ -170,6 +180,7 @@ function LoadedSession({ feed, view, compact }: { feed: SessionFeed; view: Sessi
   }, [next, autoOpen]);
 
   useLowTimeWarning(view, feed.receivedAt, feed.offset);
+  useTimeGiftToast(view);
   useRichPresence(view, bits.label);
 
   const seatContext: SeatContextValue = {
@@ -183,7 +194,7 @@ function LoadedSession({ feed, view, compact }: { feed: SessionFeed; view: Sessi
 
   const playing = view.yourSeats.length > 0;
   const showHowToTip = useHowToTip(view.mode) && playing && view.status === 'active';
-  const toLobby = () => void navigate({ to: '/play' });
+  const toLobby = () => void navigate({ to: `/${bits.ui.home ?? 'play'}` });
   const leaveAndGo = () => {
     if (playing) leave.mutate({ id: view.id }, { onSettled: toLobby });
     else toLobby();
@@ -248,12 +259,13 @@ function LoadedSession({ feed, view, compact }: { feed: SessionFeed; view: Sessi
       label={bits.label}
       describe={bits.describe}
       banner={banner}
+      status={bits.status}
       stacked={wide}
       actions={
         <>
           <Tip label="Back to the lobby">
             <Button asChild variant="quiet" size="icon-sm" aria-label="Back to the lobby">
-              <Link to="/play">
+              <Link to={`/${bits.ui.home ?? 'play'}`}>
                 <ArrowLeftIcon />
               </Link>
             </Button>
@@ -281,13 +293,20 @@ function LoadedSession({ feed, view, compact }: { feed: SessionFeed; view: Sessi
     />
   );
 
-  const howToTip = showHowToTip && (
+  // One tip at a time: "how to play" first, then the "+30 s" button once a timed game offers it.
+  const howToTip = showHowToTip ? (
     <TipBanner id={howToKey(view.mode)} illustration={bits.ui.illustration}>
       <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
         New to {bits.label}?
         <HowToPlayButton title={`How to play ${bits.label}`} illustration={bits.ui.illustration} {...bits.ui.howTo} />
       </span>
     </TipBanner>
+  ) : (
+    view.giveTimeTo && (
+      <TipBanner id="give-time" illustration="hourglass">
+        Feeling generous? Tap +30 s by your opponent's clock to give them more time.
+      </TipBanner>
+    )
   );
 
   const result = view.result && (
@@ -325,6 +344,7 @@ function LoadedSession({ feed, view, compact }: { feed: SessionFeed; view: Sessi
                   {seatColumn(bottomSeats, 'lg')}
                 </>
               )}
+              {rail ? rail('column') : <OtherGames currentId={view.id} />}
             </>
           }
           side={
@@ -358,6 +378,7 @@ function LoadedSession({ feed, view, compact }: { feed: SessionFeed; view: Sessi
   return (
     <SeatProvider value={seatContext}>
       <div className="flex flex-col gap-2" style={tintStyle(bits.ui.tint)}>
+        {!wide && rail?.('strip')}
         {!wide && title}
         {!wide && howToTip}
         {bits.renderGame(send, wide, frame)}
@@ -383,12 +404,14 @@ function SessionTitle({
   label,
   describe,
   banner,
+  status,
   stacked,
   actions,
 }: {
   label: string;
   describe: string;
   banner: SessionBanner;
+  status: string | null;
   stacked: boolean;
   actions: ReactNode;
 }) {
@@ -396,7 +419,13 @@ function SessionTitle({
     <header className={cn('flex min-w-0 gap-2', stacked ? 'flex-col' : 'h-12 items-center')}>
       <div className="flex min-w-0 flex-1 items-center gap-2.5">
         <h1 className="arcade-title min-w-0 truncate text-xl leading-tight max-[380px]:text-lg">{label}</h1>
-        <StatusChip banner={banner} />
+        {status && (banner.kind === 'your-turn' || banner.kind === 'their-turn') ? (
+          <Chip role="status" tint="star" className="min-w-0 shrink">
+            <span className="truncate">{status}</span>
+          </Chip>
+        ) : (
+          <StatusChip banner={banner} />
+        )}
         <StatusHint banner={banner} />
       </div>
       <div className={cn('flex items-center gap-1.5', stacked ? 'justify-between' : 'shrink-0')}>
@@ -441,6 +470,12 @@ function StatusChip({ banner }: { banner: SessionBanner }) {
           Watching
         </Chip>
       );
+    case 'paused':
+      return (
+        <Chip role="status" tint="warning">
+          Paused
+        </Chip>
+      );
     case 'waiting':
       return <Chip role="status">Waiting</Chip>;
     case 'over':
@@ -454,6 +489,13 @@ function StatusHint({ banner }: { banner: SessionBanner }) {
     return (
       <InfoHint title="Opponent stepped away">
         They closed the game. If they don't come back within 2 minutes, you win (or the game is cancelled if it had barely started).
+      </InfoHint>
+    );
+  }
+  if (banner.kind === 'paused') {
+    return (
+      <InfoHint title="Out of time">
+        A clock ran out. The other side can take the win, or give 2:00 and keep playing. If they don't answer in 30 seconds, they win.
       </InfoHint>
     );
   }

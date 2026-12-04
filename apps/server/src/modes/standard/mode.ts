@@ -128,6 +128,9 @@ export const standardMode: Mode<StandardConfig, StandardState, StandardCommand, 
 
   runningClocks: runningBoardClock,
 
+  // Friendly games: the winner of a flag may let the game go on, and players may give time.
+  keepPlaying: { opponentClock: (seatId) => (seatId === 'white' ? 'black' : seatId === 'black' ? 'white' : null) },
+
   onFlag(state, clock) {
     const { result, termination } = board.flagOutcome(state, clock === 'black' ? 'black' : 'white');
     return { state: end(state, result, termination) };

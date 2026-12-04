@@ -1,4 +1,4 @@
-import type { GameOrigin, GameResult, GameSource, PlayerInfo, Termination, TimeControl } from '@rok/shared';
+import type { GameMeta, GameOrigin, GameResult, GameSource, PlayerInfo, Termination, TimeControl } from '@rok/shared';
 import { sql } from 'drizzle-orm';
 import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
@@ -29,6 +29,8 @@ export const games = sqliteTable(
     clientId: text('client_id'),
     createdAt: integer('created_at').notNull(),
     endedAt: integer('ended_at').notNull(),
+    /** Mode-specific facts (Chaos mutators); null for most games. */
+    meta: text('meta', { mode: 'json' }).$type<GameMeta>(),
   },
   (t) => [
     index('games_ended_at').on(t.endedAt),

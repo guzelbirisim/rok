@@ -33,6 +33,7 @@ export function SettingsPage() {
           <Panel className="flex flex-col px-4 py-1">
             <SoundSetting />
             <PremoveSetting />
+            <OtherGamesSetting />
             <AnimationSetting />
             <TipsSetting />
             <BotSetting title="DM me new quests" hint="The Rok bot sends you a Discord DM when a quest drops" />
@@ -121,6 +122,24 @@ function PremoveSetting() {
       }
       checked={premoves}
       onCheckedChange={(on) => set({ premoves: on })}
+    />
+  );
+}
+
+function OtherGamesSetting() {
+  const showOtherGames = useSettings((s) => s.showOtherGames);
+  const set = useSettings((s) => s.set);
+  return (
+    <SwitchRow
+      title="Show other games while I play"
+      hint="Small boards of the room's other games beside yours"
+      info={
+        <InfoHint title="Other games">
+          On big screens, the other games in your room show up small next to your board. Tap one to watch it big. Your game keeps going.
+        </InfoHint>
+      }
+      checked={showOtherGames}
+      onCheckedChange={(on) => set({ showOtherGames: on })}
     />
   );
 }

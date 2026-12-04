@@ -11,12 +11,16 @@ import { DragGhost, type DropControl, DropLayer, Pocket, useDropControl } from '
 import { fenAfterDrop } from '@/boards/pocketFen';
 import { usePremove } from '@/boards/usePremove';
 import { playSound } from '@/lib/sound';
+import { useElementSize } from '@/lib/useElementSize';
 import { cn } from '@/lib/utils';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { TipBanner } from '@/ui/kit/HelpSheet';
 import { InfoHint } from '@/ui/kit/InfoHint';
 import { Panel } from '@/ui/kit/Panel';
-import { RESIGN_BUTTON } from '../shared/GameActions';
+import { Tip } from '@/ui/tooltip';
+import { FlagOverlay } from '../../session/FlagOverlay';
+import { useSeatContext } from '../../session/Seat';
+import { PAUSED_LABEL, RESIGN_BUTTON } from '../shared/GameActions';
 import type { CompactViewProps, GameViewProps, SeatProps } from '../types';
 import { HintArt, HintChips, hintText } from './hints';
 
@@ -140,7 +144,8 @@ function PocketRow({
   );
 }
 
-function WaitingPill({ small }: { small?: boolean }) {
+/** A small notice across the top of a board. */
+function BoardPill({ small, children }: { small?: boolean; children: ReactNode }) {
   return (
     <motion.span
       initial={{ y: -8, opacity: 0 }}
@@ -150,9 +155,19 @@ function WaitingPill({ small }: { small?: boolean }) {
         small ? 'px-2 py-0.5 text-[10px] [&_svg]:size-3' : 'px-3 py-1 text-xs [&_svg]:size-4',
       )}
     >
-      <HourglassIcon aria-hidden /> Waiting for a piece
+      <HourglassIcon aria-hidden /> {children}
     </motion.span>
   );
+}
+
+/** The small board's notice: whether its game is paused (and if this is where time ran out), or waiting for a piece. */
+function MiniPill({ board }: { board: BughouseBoardView }) {
+  const pending = useSeatContext().session.flagPending;
+  if (pending) {
+    const here = board.seats.white === pending.flagged || board.seats.black === pending.flagged;
+    return <BoardPill small>{here ? 'Out of time' : 'Paused'}</BoardPill>;
+  }
+  return board.waiting ? <BoardPill small>Waiting for a piece</BoardPill> : null;
 }
 
 /** The partner's board, small: tap it to swap which board is big. */
@@ -162,15 +177,17 @@ function MiniBoard({
   mine,
   onSwap,
   className,
+  style,
 }: {
   board: BughouseBoardView;
   orientation: Side;
   mine: boolean;
   onSwap: () => void;
   className?: string;
+  style?: CSSProperties;
 }) {
   return (
-    <div className={cn('relative', className)}>
+    <div className={cn('relative', className)} style={style}>
       <Board8
         fen={board.fen}
         orientation={orientation}
@@ -180,7 +197,7 @@ function MiniBoard({
         reserve={0}
         className="w-full"
       />
-      {board.waiting && <WaitingPill small />}
+      <MiniPill board={board} />
       <button
         type="button"
         aria-label={mine ? 'Show your board big' : "Show your partner's board big"}
@@ -205,10 +222,17 @@ export function BughouseGame({ session, game, send, Seat, wide, frame }: GameVie
   const swap = () => setFocus((f) => (f === 'mine' ? 'partner' : 'mine'));
   const bigId = focus === 'mine' ? myId : partnerId;
   const smallId = bigId === myId ? partnerId : myId;
+  // A flag pauses both boards: show the one where time ran out big, where the answer is given.
+  const flaggedBoard = session.flagPending && (session.flagPending.flagged.startsWith('a') ? 'a' : 'b');
+  useEffect(() => {
+    if (flaggedBoard) setFocus(flaggedBoard === myId ? 'mine' : 'partner');
+  }, [flaggedBoard, myId]);
   const orientationOf = (id: BughouseBoardId): Side => (id === myId ? myColor : other(myColor));
 
   const mine = game.boards[myId];
   const playing = you !== null && session.status === 'active';
+  // A clock ran out on either board: everything waits for the answer.
+  const paused = session.flagPending !== null;
   const myTurn = playing && mine.turn === myColor;
   const { shown, onMove, onDrop } = useMyMoves(mine, send);
   const playMove = (move: MoveInput) => onMove(move, game.legalMoves);
@@ -275,26 +299,29 @@ export function BughouseGame({ session, game, send, Seat, wide, frame }: GameVie
 
   const chat = playing && (
     <div className="flex min-w-0 flex-1 items-center gap-1.5">
-      <HintChips color={myColor} disabled={hintCooldown} onSend={sendHint} />
+      <HintChips color={myColor} disabled={hintCooldown || paused} onSend={sendHint} />
       <InfoHint title="Partner chat" label="What do these buttons do?">
         Quick messages your partner sees right away. Tap a piece to ask them to capture one for you.
       </InfoHint>
     </div>
   );
   const resign = playing && (
-    <ConfirmButton
-      variant="secondary"
-      size={wide ? 'md' : 'icon'}
-      className={wide ? RESIGN_BUTTON : 'text-warning'}
-      aria-label="Resign"
-      title="Resign for your team?"
-      description="Both of you lose this match."
-      illustration="raisedHand"
-      confirmLabel="Resign"
-      onConfirm={() => void send({ type: 'resign' })}
-    >
-      <FlagIcon /> {wide && 'Resign'}
-    </ConfirmButton>
+    <Tip label={paused ? PAUSED_LABEL : 'Give up for your team'}>
+      <ConfirmButton
+        variant="secondary"
+        size={wide ? 'md' : 'icon'}
+        className={wide ? RESIGN_BUTTON : 'text-warning'}
+        disabled={paused}
+        aria-label="Resign"
+        title="Resign for your team?"
+        description="Both of you lose this match."
+        illustration="raisedHand"
+        confirmLabel="Resign"
+        onConfirm={() => void send({ type: 'resign' })}
+      >
+        <FlagIcon /> {wide && 'Resign'}
+      </ConfirmButton>
+    </Tip>
   );
   const pocketHint = bigId === myId && playing && (
     <InfoHint title="Your pocket" label="What's the pocket?">
@@ -316,12 +343,15 @@ export function BughouseGame({ session, game, send, Seat, wide, frame }: GameVie
         reserve={0}
         className="w-full"
         overlay={
-          bigId === myId && (
-            <DropLayer control={control} squares={control.selected ? game.legalDrops[control.selected] : []} orientation={myColor} />
-          )
+          <>
+            {bigId === myId && (
+              <DropLayer control={control} squares={control.selected ? game.legalDrops[control.selected] : []} orientation={myColor} />
+            )}
+            <FlagOverlay />
+          </>
         }
       />
-      {big.waiting && <WaitingPill />}
+      {big.waiting && !session.flagPending && <BoardPill>Waiting for a piece</BoardPill>}
       {!wide && bubble}
       <DragGhost drag={control.drag} color={myColor} />
     </div>
@@ -424,19 +454,24 @@ function PartnerPanel({
   line: (board: BughouseBoardView, color: Side) => string;
   children: ReactNode;
 }) {
+  // The board takes whatever height the column has left, and the pockets give way on short screens
+  // (1260x555 with a tip open), so both seats always fit. The panel's own height comes from the column,
+  // not its content, so hiding the pockets can't flip it back.
+  const [panelRef, panel] = useElementSize<HTMLDivElement>();
+  const [slotRef, slot] = useElementSize<HTMLDivElement>();
+  const roomy = panel.height >= 300;
+  const size = Math.floor(Math.min(slot.width, slot.height));
   return (
-    <div className="flex min-h-0 flex-col gap-2">
+    <div ref={panelRef} className="flex min-h-0 flex-1 flex-col gap-2">
       <span className="arcade-label text-sm text-accent">{mine ? 'Your board' : 'Partner board'}</span>
       <Seat seatId={board.seats[other(orientation)]} size="sm" subtitle={line(board, other(orientation))} />
-      <Pocket pocket={board.pockets[other(orientation)]} color={other(orientation)} size="sm" />
-      <MiniBoard
-        board={board}
-        orientation={orientation}
-        mine={mine}
-        onSwap={onSwap}
-        className="mx-auto w-full max-w-[min(100%,calc(100dvh-var(--shell-top)-360px))]"
-      />
-      <Pocket pocket={board.pockets[orientation]} color={orientation} size="sm" />
+      {roomy && <Pocket pocket={board.pockets[other(orientation)]} color={other(orientation)} size="sm" />}
+      <div ref={slotRef} className="flex min-h-0 flex-1 justify-center">
+        {size >= 48 && (
+          <MiniBoard board={board} orientation={orientation} mine={mine} onSwap={onSwap} className="shrink-0" style={{ width: size }} />
+        )}
+      </div>
+      {roomy && <Pocket pocket={board.pockets[orientation]} color={orientation} size="sm" />}
       <Seat seatId={board.seats[orientation]} size="sm" subtitle={line(board, orientation)} />
       {children}
     </div>
@@ -456,10 +491,11 @@ export function BughouseCompact({ game, Seat }: CompactViewProps<'bughouse'>) {
           fen={board.fen}
           orientation={bottom}
           lastMove={highlight(board.lastMove)}
+          overlay={<FlagOverlay compact />}
           reserve={12}
           className="max-h-full w-auto rounded-xl p-0.5"
         />
-        {board.waiting && <WaitingPill small />}
+        {board.waiting && <BoardPill small>Waiting for a piece</BoardPill>}
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-1 self-stretch py-1">
         <Seat seatId={board.seats[top]} size="sm" />

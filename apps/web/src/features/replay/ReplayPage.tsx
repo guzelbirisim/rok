@@ -18,6 +18,7 @@ import type { IllustrationName } from '@/assets/illustrations';
 import { Board8 } from '@/boards/Board8';
 import { GameFrame } from '@/boards/GameFrame';
 import { MoveList } from '@/boards/MoveList';
+import { CHAOS_RESULT_REASONS } from '@/features/chaos/labels';
 import { formatGameDate, rowChip, rowTint, sideOf } from '@/features/games/gameView';
 import { LoadError } from '@/features/games/LoadError';
 import { playerVisual } from '@/features/games/players';
@@ -49,7 +50,41 @@ export function ReplayPage({ id }: { id: string }) {
   const game = useQuery(trpc.games.get.queryOptions({ id }));
   if (game.isPending) return <ReplaySkeleton />;
   if (game.isError) return <LoadError error={game.error} notFoundTitle="Game not found" onRetry={() => void game.refetch()} />;
+  // Chaos games are stored as engine moves that chess.js can't replay: show the record without a board.
+  if (game.data.meta?.chaos) return <ChaosRecordView game={game.data} />;
   return <ReplayView game={game.data} />;
+}
+
+function ChaosRecordView({ game }: { game: GameRecord }) {
+  const reason = game.meta?.chaos ? CHAOS_RESULT_REASONS[game.meta.chaos.reason] : undefined;
+  return (
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-4 pt-2">
+      <Panel className="flex flex-col gap-3 p-4">
+        <div className="flex items-center gap-3">
+          <Illustration name="dizzyFace" className="size-14 shrink-0" float />
+          <div className="flex min-w-0 flex-col">
+            <h1 className="font-display text-xl leading-tight">{resultText(game)}</h1>
+            <span className="text-sm font-semibold text-muted-foreground">{formatGameDate(game.endedAt, Date.now())}</span>
+            {reason && <span className="text-sm font-semibold text-muted-foreground">Won {reason}</span>}
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Chip tint={rowTint(game)}>{rowChip(game)}</Chip>
+          <Chip>
+            <Timer /> <Term id="time-control">{timeControlText(game.timeControl)}</Term>
+          </Chip>
+        </div>
+        <p className="text-sm font-semibold text-muted-foreground">
+          Chaos games can't be replayed on a board yet. Here are the moves as they were played.
+        </p>
+      </Panel>
+      <PlayerRow player={game.white} color="white" result={game.result} />
+      <PlayerRow player={game.black} color="black" result={game.result} />
+      <Panel className="p-1.5">
+        <MoveList sans={game.moves} current={game.moves.length - 1} className="max-h-72" />
+      </Panel>
+    </div>
+  );
 }
 
 function ReplayView({ game }: { game: GameRecord }) {

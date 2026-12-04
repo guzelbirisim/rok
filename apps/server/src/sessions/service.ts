@@ -1,4 +1,4 @@
-import type { PublicUser, RoomRef, SeatView, SessionResult, SessionStatus, SessionSummary, SessionView } from '@rok/shared';
+import type { PublicUser, RoomRef, SeatView, SessionResult, SessionStatus, SessionSummary, SessionView, TimeGiftView } from '@rok/shared';
 import { roomIdOf } from '@rok/shared';
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
@@ -7,8 +7,8 @@ import type { ChessEngine } from '../engine/engine';
 import type { EventBus } from '../platform/events';
 import { newId } from '../platform/ids';
 import type { Room, RoomService } from '../platform/rooms';
-import { advanceClocks, type ClockState, clockViews, initClocks, nextFlag, shiftClocks } from './clocks';
-import { gameSessions, type RematchState, type SessionOrigin } from './schema';
+import { addTime, advanceClocks, type ClockState, clockViews, initClocks, nextFlag, shiftClocks } from './clocks';
+import { type FlagPending, gameSessions, type RematchState, type SessionOrigin, WINNER_STAYS_SOURCE } from './schema';
 import type { TimeSource } from './time';
 import {
   type Actor,
@@ -62,6 +62,18 @@ export const IDLE_REASON = 'idle';
 
 const IDLE_RESULT: SessionResult = { kind: 'aborted', winners: [], reason: IDLE_REASON };
 
+/** How long the winners of a flag have to answer (modes with `keepPlaying`); then they take the win. */
+export const FLAG_DECIDE_MS = 30_000;
+
+/** What "Keep playing" puts on the flagged clock. */
+export const KEEP_PLAYING_MS = 2 * 60_000;
+
+/** What one "+30 s" gift adds to the opponent's clock. */
+export const GIFT_MS = 30_000;
+
+/** One gift per player this often. */
+export const GIFT_COOLDOWN_MS = 3_000;
+
 /** Where finished boards go (GamesService). */
 export interface GameRecorder {
   record(input: SessionGameRecord): { id: string };
@@ -97,6 +109,8 @@ interface SessionData {
   result: SessionResult | null;
   rematch: RematchState;
   gameIds: string[];
+  /** A flag waiting for the winners' answer; every clock is stopped meanwhile. */
+  flagPending: FlagPending | null;
   createdAt: number;
   startedAt: number | null;
   endedAt: number | null;
@@ -113,9 +127,13 @@ interface LiveSession {
   timer: unknown;
   /** The mode task for the current key, running or done (see Mode.task). */
   task: { key: string; controller: AbortController } | null;
+  /** When each player last gave time, for GIFT_COOLDOWN_MS. */
+  giftAt: Map<string, number>;
+  /** The latest gift, for everyone's toast; it only matters while people watch, so it isn't stored. */
+  lastGift: TimeGiftView | null;
 }
 
-type DueOutcome = { applied: Applied<unknown>; abandonedSeat?: string } | { endWith: SessionResult };
+type DueOutcome = { applied: Applied<unknown>; abandonedSeat?: string } | { endWith: SessionResult } | { pause: FlagPending };
 
 interface DueEvent {
   at: number;
@@ -242,7 +260,7 @@ export class SessionService {
       hostId: host.id,
       seats: specs.map((s) => ({ seatId: s.id, user: s.id === hostSeat ? host : null, ready: s.id === hostSeat })),
     };
-    this.live.set(data.id, { data, mode, specs, awaySince: new Map(), timer: null, task: null });
+    this.live.set(data.id, { data, mode, specs, awaySince: new Map(), timer: null, task: null, giftAt: new Map(), lastGift: null });
     this.rooms.changed(room.id);
     return data.id;
   }
@@ -338,6 +356,8 @@ export class SessionService {
     // A flag or abandonment may be due before its timer fired.
     this.settle(live, now);
     if (this.live.get(id) !== live) throw gameOver();
+    if (live.data.flagPending)
+      throw new TRPCError({ code: 'CONFLICT', message: 'Time ran out, so the game is paused. Wait for the answer.' });
 
     const parsed = live.mode.commandSchema.safeParse(rawCommand);
     if (!parsed.success) throw new TRPCError({ code: 'BAD_REQUEST', message: "That move isn't valid", cause: parsed.error });
@@ -393,6 +413,9 @@ export class SessionService {
     const players = this.playersOf(data);
     if (!players.includes(user.id)) throw new TRPCError({ code: 'FORBIDDEN', message: "You didn't play in this game" });
     if (data.origin.kind === 'tournament') throw new TRPCError({ code: 'BAD_REQUEST', message: "Tournament games don't have rematches" });
+    if (data.origin.kind === 'external' && data.origin.source === WINNER_STAYS_SOURCE) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'In Winner stays the line decides who plays next, so no rematch.' });
+    }
     if (data.rematch.nextSessionId) return { nextSessionId: data.rematch.nextSessionId };
     if (data.rematch.left.length > 0) throw new TRPCError({ code: 'CONFLICT', message: 'Someone left, so no rematch this time' });
     const requestedBy = data.rematch.requestedBy.includes(user.id) ? data.rematch.requestedBy : [...data.rematch.requestedBy, user.id];
@@ -421,6 +444,54 @@ export class SessionService {
     if (this.live.get(id) !== live) return this.load(id)?.result ?? result;
     this.endWith(live, result, now);
     return result;
+  }
+
+  // ---------- out of time ----------
+
+  /**
+   * The winners' answer to a pending flag: take the win (the usual timeout result), or let the
+   * flagged side keep playing with KEEP_PLAYING_MS on its clock. The first answer counts.
+   */
+  decideFlag(user: PublicUser, id: string, keep: boolean): void {
+    const live = this.started(id);
+    const now = this.time.now();
+    // An answer arriving after the time to decide ran out finds the game already over.
+    this.settle(live, now);
+    if (this.live.get(id) !== live) throw gameOver();
+    const pending = live.data.flagPending;
+    if (!pending) throw new TRPCError({ code: 'CONFLICT', message: 'Nobody is out of time right now' });
+    if (!this.teamsOf(live, user.id).some((team) => pending.winners.includes(team))) {
+      throw new TRPCError({ code: 'FORBIDDEN', message: 'Only the other side can decide this' });
+    }
+    if (!keep) {
+      this.transition(live, this.flagApplied(live, pending.clocks, this.context(now, live)), now);
+      return;
+    }
+    const { data } = live;
+    let clocks = data.clocks;
+    for (const key of pending.clocks) clocks = clocks && addTime(clocks, key, KEEP_PLAYING_MS);
+    // Nothing moved while paused, so exactly the clocks that ran before tick again.
+    clocks = clocks && advanceClocks(clocks, now, [], live.mode.runningClocks(data.state));
+    this.update(live, { ...data, clocks, flagPending: null, rev: data.rev + 1, updatedAt: now });
+  }
+
+  /** "+30 s": adds GIFT_MS to the caller's opponent's clock, once per GIFT_COOLDOWN_MS per player. */
+  giveTime(user: PublicUser, id: string): void {
+    const live = this.started(id);
+    const now = this.time.now();
+    this.settle(live, now);
+    if (this.live.get(id) !== live) throw gameOver();
+    if (live.data.flagPending) throw new TRPCError({ code: 'CONFLICT', message: 'The game is paused right now' });
+    const clock = this.giftClock(live, user.id);
+    if (!clock) throw new TRPCError({ code: 'BAD_REQUEST', message: "You can't give time right now" });
+    const last = live.giftAt.get(user.id);
+    if (last !== undefined && now - last < GIFT_COOLDOWN_MS) {
+      throw new TRPCError({ code: 'TOO_MANY_REQUESTS', message: 'One gift every 3 seconds' });
+    }
+    live.giftAt.set(user.id, now);
+    live.lastGift = { id: (live.lastGift?.id ?? 0) + 1, from: user, clock, at: now };
+    const { data } = live;
+    this.update(live, { ...data, clocks: data.clocks && addTime(data.clocks, clock, GIFT_MS), rev: data.rev + 1, updatedAt: now });
   }
 
   // ---------- watching ----------
@@ -485,6 +556,11 @@ export class SessionService {
       seats,
       yourSeats: actor?.seatIds ?? [],
       clocks: data.clocks ? clockViews(data.clocks, now) : null,
+      flagPending: data.flagPending
+        ? { flagged: data.flagPending.clocks[0] ?? '', decidedBy: data.flagPending.winners, deadlineAt: data.flagPending.decideBy }
+        : null,
+      giveTimeTo: live && viewer ? this.giftClock(live, viewer.id) : null,
+      timeGift: live?.lastGift ?? null,
       serverNow: now,
       game: data.status === 'waiting' ? null : mode.view(data.state, actor),
       result: data.result,
@@ -528,6 +604,13 @@ export class SessionService {
     return list.sort((a, b) => a.createdAt - b.createdAt);
   }
 
+  /** Games being played in a room as a spectator sees them, oldest first (the room's mini board feed). */
+  spectatorViews(roomId: string): SessionView[] {
+    const list: SessionView[] = [];
+    for (const { data } of this.live.values()) if (data.roomId === roomId && data.status === 'active') list.push(this.view(data.id, null));
+    return list.sort((a, b) => a.createdAt - b.createdAt);
+  }
+
   // ---------- internals: lifecycle ----------
 
   private blank(
@@ -555,6 +638,7 @@ export class SessionService {
       result: null,
       rematch: { requestedBy: [], left: [], nextSessionId: null },
       gameIds: [],
+      flagPending: null,
       createdAt: now,
       startedAt: null,
       endedAt: null,
@@ -581,7 +665,7 @@ export class SessionService {
       ...this.blank(modeId, config, roomId, guildId, origin, now),
       seats: specs.map((s, i) => ({ seatId: s.id, user: users[i] ?? null, ready: true })),
     };
-    this.activate({ data, mode, specs, awaySince: new Map(), timer: null, task: null }, data.seats, now);
+    this.activate({ data, mode, specs, awaySince: new Map(), timer: null, task: null, giftAt: new Map(), lastGift: null }, data.seats, now);
     return data.id;
   }
 
@@ -605,23 +689,45 @@ export class SessionService {
   private transition(live: LiveSession, applied: Applied<unknown>, now: number, abandonedSeat?: string): void {
     const { mode, data } = live;
     const result = mode.result(applied.state);
-    const running = result ? [] : mode.runningClocks(applied.state);
+    // A paused game stays paused until the winners answer.
+    const running = result || data.flagPending ? [] : mode.runningClocks(applied.state);
     const next: SessionData = {
       ...data,
       state: applied.state,
       clocks: data.clocks && advanceClocks(data.clocks, now, applied.turnEndedFor ?? [], running),
       rev: data.rev + 1,
       abandoned: abandonedSeat ? [...data.abandoned, abandonedSeat] : data.abandoned,
+      flagPending: result ? null : data.flagPending,
       updatedAt: now,
     };
     if (result) {
       this.finish(live, next, result, now);
       return;
     }
+    this.update(live, next);
+  }
+
+  /** Stores a change to a session that goes on, then reschedules and tells everyone. */
+  private update(live: LiveSession, next: SessionData): void {
     this.persist(next);
     live.data = next;
     this.schedule(live);
     this.publish(next);
+  }
+
+  /** A flag the winners may forgive: every clock stops until they answer or FLAG_DECIDE_MS runs out. */
+  private pause(live: LiveSession, pending: FlagPending, now: number): void {
+    const { data } = live;
+    const clocks = data.clocks && advanceClocks(data.clocks, now, [], []);
+    this.update(live, { ...data, clocks, flagPending: pending, rev: data.rev + 1, updatedAt: now });
+  }
+
+  /** A live session that has started; one that is over or still waiting is refused. */
+  private started(id: string): LiveSession {
+    const live = this.live.get(id);
+    if (!live) throw this.load(id) ? gameOver() : notFound();
+    if (live.data.status === 'waiting') throw new TRPCError({ code: 'CONFLICT', message: "The game hasn't started yet" });
+    return live;
   }
 
   private finish(live: LiveSession, data: SessionData, result: SessionResult, now: number): void {
@@ -639,7 +745,14 @@ export class SessionService {
             endedAt: now,
           });
     const gameIds = (records ?? []).map((r) => this.games.record(r).id);
-    const ended: SessionData = { ...data, status: result.kind === 'aborted' ? 'aborted' : 'finished', result, gameIds, endedAt: now };
+    const ended: SessionData = {
+      ...data,
+      status: result.kind === 'aborted' ? 'aborted' : 'finished',
+      result,
+      gameIds,
+      flagPending: null,
+      endedAt: now,
+    };
     this.persist(ended);
     this.clearTimer(live);
     live.task?.controller.abort();
@@ -800,16 +913,18 @@ export class SessionService {
     const consider = (event: DueEvent) => {
       if (!next || event.at < next.at) next = event;
     };
+    // Paused for a flag: only the winners' answer (or their time running out) moves the game on.
+    const pending = data.flagPending;
+    if (pending) return { at: pending.decideBy, run: (l, ctx) => ({ applied: this.flagApplied(l, pending.clocks, ctx) }) };
     const flag = data.clocks ? nextFlag(data.clocks) : null;
     if (flag) {
       consider({
         at: flag.at,
-        run: (l, ctx) => ({
-          applied:
-            flag.keys.length > 1 && l.mode.onSimultaneousFlags
-              ? l.mode.onSimultaneousFlags(l.data.state, flag.keys, ctx)
-              : l.mode.onFlag(l.data.state, flag.keys[0]!, ctx),
-        }),
+        run: (l, ctx) => {
+          const applied = this.flagApplied(l, flag.keys, ctx);
+          const pause = this.flagPendingFor(l, flag.keys, applied, ctx.now);
+          return pause ? { pause } : { applied };
+        },
       });
     }
     const deadline = mode.deadline?.(data.state) ?? null;
@@ -853,6 +968,7 @@ export class SessionService {
       if (!event || event.at > now) return;
       const outcome = event.run(live, this.context(now, live));
       if ('endWith' in outcome) this.endWith(live, outcome.endWith, now);
+      else if ('pause' in outcome) this.pause(live, outcome.pause, now);
       else this.transition(live, outcome.applied, now, outcome.abandonedSeat);
     }
   }
@@ -986,8 +1102,18 @@ export class SessionService {
         ...row,
         state: mode.onResume ? mode.onResume(row.state, pausedMs) : row.state,
         clocks: row.clocks && shiftClocks(row.clocks, pausedMs),
+        flagPending: row.flagPending && { ...row.flagPending, decideBy: row.flagPending.decideBy + pausedMs },
       };
-      const live: LiveSession = { data, mode, specs: mode.seats(data.config), awaySince: new Map(), timer: null, task: null };
+      const live: LiveSession = {
+        data,
+        mode,
+        specs: mode.seats(data.config),
+        awaySince: new Map(),
+        timer: null,
+        task: null,
+        giftAt: new Map(),
+        lastGift: null,
+      };
       for (const s of data.seats) if (s.user) live.awaySince.set(s.user.id, now);
       this.live.set(data.id, live);
       this.schedule(live);
@@ -1011,6 +1137,44 @@ export class SessionService {
 
   private actorOf(data: SessionData, userId: string): Actor {
     return { userId, seatIds: data.seats.filter((s) => s.user?.id === userId).map((s) => s.seatId) };
+  }
+
+  /** Teams the user plays for in this session. */
+  private teamsOf(live: LiveSession, userId: string): string[] {
+    const seatIds = this.actorOf(live.data, userId).seatIds;
+    return live.specs.filter((spec) => seatIds.includes(spec.id)).map((spec) => spec.team);
+  }
+
+  /** What the mode says these flags mean. */
+  private flagApplied(live: LiveSession, clocks: string[], ctx: ModeContext): Applied<unknown> {
+    const { mode, data } = live;
+    return clocks.length > 1 && mode.onSimultaneousFlags
+      ? mode.onSimultaneousFlags(data.state, clocks, ctx)
+      : mode.onFlag(data.state, clocks[0]!, ctx);
+  }
+
+  /**
+   * The pause a flag calls for, or null when it simply ends the game as `applied` says: modes
+   * without `keepPlaying`, tournament games, and flags without a winner (the other side can't
+   * mate, both teams out at once).
+   */
+  private flagPendingFor(live: LiveSession, clocks: string[], applied: Applied<unknown>, now: number): FlagPending | null {
+    if (!live.mode.keepPlaying || live.data.origin.kind === 'tournament') return null;
+    const result = live.mode.result(applied.state);
+    if (result?.kind !== 'win') return null;
+    return { clocks, winners: result.winners, decideBy: now + FLAG_DECIDE_MS };
+  }
+
+  /** The clock `userId` may give time to right now, or null. */
+  private giftClock(live: LiveSession, userId: string): string | null {
+    const { data, mode } = live;
+    const keepPlaying = mode.keepPlaying;
+    if (!keepPlaying || !data.clocks || data.status !== 'active' || data.flagPending || data.origin.kind === 'tournament') return null;
+    for (const seat of this.actorOf(data, userId).seatIds) {
+      const clock = keepPlaying.opponentClock(seat, data.state);
+      if (clock !== null && clock in data.clocks.remaining) return clock;
+    }
+    return null;
   }
 
   /** Distinct users who sat in the session. */

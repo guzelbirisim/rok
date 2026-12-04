@@ -2,13 +2,19 @@ import { TimerIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
-import { formatClock } from './clock-format';
+import { clockLeft, formatClock } from './clock-format';
 
 export interface ClockProps {
   /** Time left as of the latest server update. */
   ms: number;
   /** Counting down right now (it's this player's turn). */
   running?: boolean;
+  /**
+   * Device time (`Date.now()`) when `ms` was the time left, e.g. when the server's reading arrived.
+   * A clock mounted later (a layout switch, picture-in-picture) then shows the time that has passed
+   * since. Default: the moment the clock mounts or `ms` changes.
+   */
+  since?: number;
   /** Below this, the clock turns red and pulses. */
   lowMs?: number;
   size?: 'sm' | 'md' | 'lg';
@@ -21,13 +27,13 @@ const SIZES = {
   lg: 'h-14 min-w-32 px-4 text-4xl rounded-[12px]',
 };
 
-/** Counts down locally between updates, restarting from `ms` whenever it changes. */
-function useCountdown(ms: number, running: boolean): number {
-  const [anchor, setAnchor] = useState(() => ({ ms, running, at: Date.now() }));
-  const [now, setNow] = useState(anchor.at);
-  if (anchor.ms !== ms || anchor.running !== running) {
+/** Counts down locally between updates from `ms` as of `since` (default: when `ms` arrived here). */
+function useCountdown(ms: number, running: boolean, since: number | undefined): number {
+  const [anchor, setAnchor] = useState(() => ({ ms, running, since, at: since ?? Date.now() }));
+  const [now, setNow] = useState(() => Date.now());
+  if (anchor.ms !== ms || anchor.running !== running || anchor.since !== since) {
     const at = Date.now();
-    setAnchor({ ms, running, at });
+    setAnchor({ ms, running, since, at: since ?? at });
     setNow(at);
   }
   useEffect(() => {
@@ -35,12 +41,12 @@ function useCountdown(ms: number, running: boolean): number {
     const id = setInterval(() => setNow(Date.now()), 100);
     return () => clearInterval(id);
   }, [running]);
-  return running ? Math.max(0, anchor.ms - (now - anchor.at)) : ms;
+  return clockLeft(ms, running, anchor.at, now);
 }
 
 /** Chess clock: Bungee digits in an ink box, lime while running, red and pulsing when low. Shrinks to fit picture-in-picture. */
-export function Clock({ ms, running = false, lowMs = 20_000, size = 'md', className }: ClockProps) {
-  const left = useCountdown(ms, running);
+export function Clock({ ms, running = false, since, lowMs = 20_000, size = 'md', className }: ClockProps) {
+  const left = useCountdown(ms, running, since);
   const low = left < lowMs;
   const compact = useIsCompact();
   return (

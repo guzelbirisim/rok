@@ -55,7 +55,7 @@ Before you call a change done: `npm run check` and `npm test` pass, and UI chang
 
 **Licenses**
 - Nothing GPL goes in the web bundle, except the Stockfish worker, which is loaded as a separate file and credited.
-- `chessops` (GPL) is allowed only in `apps/server/src/modes/bughouse/`.
+- `chessops` (GPL) is allowed only in `apps/server/src/modes/bughouse/` and, as a perft oracle in tests, in `apps/server/src/chaos/`. Never in `packages/*` or the web bundle.
 
 **Layouts**: every screen must work at 360px wide, in Discord's focused view (about 1030x583, wide but short) and in picture-in-picture (about 400x225, `useLayoutMode()`). Boards must fit without scrolling.
 

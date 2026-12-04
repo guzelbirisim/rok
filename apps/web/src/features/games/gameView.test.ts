@@ -1,6 +1,6 @@
 import type { GameSummary, PlayerInfo } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
-import { formatGameDate, opponentOf, outcomeFor, rowChip, rowResult, rowTitle, sideOf } from './gameView';
+import { formatGameDate, opponentOf, outcomeFor, rowChip, rowResult, rowTint, rowTitle, sideOf } from './gameView';
 
 const alice: PlayerInfo = { kind: 'user', user: { id: 'a', name: 'Alice', avatarUrl: '' } };
 const bob: PlayerInfo = { kind: 'user', user: { id: 'b', name: 'Bob', avatarUrl: '' } };
@@ -64,6 +64,9 @@ describe('history rows', () => {
     expect(rowChip(row({ mode: 'bughouse' }))).toBe('Bughouse');
     expect(rowChip(row({}))).toBe('Classic 3+2');
     expect(rowChip(row({ timeControl: null }))).toBe('Classic');
+    const chaos = { variant: 'atomic', guests: false, fog: true, draft: false, label: 'Chaos · Atomic + Fog', reason: 'explosion' };
+    expect(rowChip(row({ mode: 'chaos', meta: { chaos } }))).toBe('Chaos · Atomic + Fog');
+    expect(rowTint(row({ mode: 'chaos', meta: { chaos } }))).toBe('mint');
   });
 
   it('names the opponent, teammates and bots', () => {

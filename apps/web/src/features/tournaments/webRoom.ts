@@ -1,25 +1,9 @@
 import { roomIdOf } from '@rok/shared';
-import { useNavigate } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { isDiscord } from '@/lib/discord';
-import { parseRoomCode } from '../play/search';
 import { useRoom } from '../room/RoomProvider';
 import { useWebRoom } from '../room/store';
 import { roomStanding } from './format';
-
-/** Website rooms ride in the URL: `?room=` opens the room on arrival, and the open room stays in the address bar. */
-export function useRoomSearch(room: string | undefined): void {
-  const open = useWebRoom((s) => s.open);
-  const code = useWebRoom((s) => s.code);
-  const navigate = useNavigate();
-  useEffect(() => {
-    const parsed = room ? parseRoomCode(room) : null;
-    if (parsed && !isDiscord) open(parsed);
-  }, [room, open]);
-  useEffect(() => {
-    if (code && code !== room) void navigate({ to: '/tournaments', search: { room: code }, replace: true });
-  }, [code, room, navigate]);
-}
 
 export interface TournamentRoom {
   /** This tab is in the tournament's room and its snapshot has arrived, so joining works. */

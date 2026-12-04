@@ -7,6 +7,7 @@ import { type PieceColor, PlayerCard } from '@/ui/kit/PlayerChip';
 import { TINTS, type Tint } from '@/ui/kit/tints';
 import type { SeatProps } from '../modes/types';
 import { clockAtReceipt } from './clockMath';
+import { GiveTimeButton } from './GiveTimeButton';
 import { seatLine } from './seatLine';
 
 export interface SeatContextValue {
@@ -39,13 +40,20 @@ export function defaultTeamTint(session: Pick<SessionView, 'seats'>): (team: str
 
 export const LOW_MS = 20_000;
 
-/** A seat's clock as of now: the server reading corrected for transit time; undefined for untimed games. */
-export function useSeatClock(seatId: string): { ms: number; running: boolean } | undefined {
+/**
+ * A seat's clock as the server read it, corrected for transit time, and the device time it was true
+ * (`since`, the view's arrival): undefined for untimed games.
+ */
+export function useSeatClock(seatId: string): { ms: number; running: boolean; since: number } | undefined {
   const { session, receivedAt, offset } = useSeatContext();
   const seat = session.seats.find((s) => s.id === seatId);
   const reading = seat && session.clocks?.[seat.clock];
   if (!reading) return undefined;
-  return { ms: clockAtReceipt(reading.remainingMs, reading.running, receivedAt, session.serverNow, offset), running: reading.running };
+  return {
+    ms: clockAtReceipt(reading.remainingMs, reading.running, receivedAt, session.serverNow, offset),
+    running: reading.running,
+    since: receivedAt,
+  };
 }
 
 const CLOCK_SIZES = {
@@ -71,6 +79,7 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, className }: S
     <Clock
       ms={clockReading.ms}
       running={clockReading.running}
+      since={clockReading.since}
       lowMs={LOW_MS}
       size={size === 'sm' || size === 'tile' ? 'sm' : 'md'}
       className={CLOCK_SIZES[size]}
@@ -145,7 +154,17 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, className }: S
         connection={connection}
         active={isActive}
         clock={clock}
-        subtitle={line}
+        subtitle={
+          // On the second line, so the name keeps its room. md and lg only: PiP and partner boards use sm.
+          session.giveTimeTo === seat.clock && clock ? (
+            <>
+              <GiveTimeButton sessionId={session.id} className="mr-1.5 h-6 rounded-lg px-1.5 align-middle text-[11px]" />
+              {line}
+            </>
+          ) : (
+            line
+          )
+        }
         className={cn(
           'shadow-[0_6px_0_var(--ink)] data-active:shadow-[0_6px_0_var(--ink),0_0_0_3px_var(--glow),0_0_30px_color-mix(in_oklab,var(--glow)_30%,transparent)]',
           size === 'lg' && 'px-3.5 py-3',

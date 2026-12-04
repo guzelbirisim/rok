@@ -9,7 +9,8 @@ import { usePremove } from '@/boards/usePremove';
 import { Button } from '@/ui/button';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { Tip } from '@/ui/tooltip';
-import { ACTION_BUTTON, ActionRow, OfferBar, RESIGN_BUTTON } from '../shared/GameActions';
+import { FlagOverlay } from '../../session/FlagOverlay';
+import { ACTION_BUTTON, ActionRow, OfferBar, PAUSED_LABEL, RESIGN_BUTTON } from '../shared/GameActions';
 import { usePendingWrite } from '../shared/pendingWrite';
 import type { CompactViewProps, GameViewProps } from '../types';
 import { UndoButton, UndoOfferBar, useUndoNotice } from './UndoControls';
@@ -72,8 +73,10 @@ export function StandardGame({ session, game, send, frame }: GameViewProps<'stan
   const viewer = useMoveViewer(game);
   const playing = game.you !== null && session.status === 'active';
   const premove = usePremove({ fen: shown?.fen ?? game.fen, myColor: game.you, onMove, enabled: playing });
-  const theirOffer = playing && game.drawOffer !== null && game.drawOffer !== game.you;
-  const theirUndo = playing && game.undoOffer !== null && game.undoOffer !== game.you;
+  // A clock ran out: nothing but the answer to it counts until the game goes on.
+  const paused = session.flagPending !== null;
+  const theirOffer = playing && !paused && game.drawOffer !== null && game.drawOffer !== game.you;
+  const theirUndo = playing && !paused && game.undoOffer !== null && game.undoOffer !== game.you;
   const opponentName = session.seats.find((s) => s.id !== game.you && s.user)?.user?.name ?? 'Your opponent';
   useUndoNotice(game, opponentName);
 
@@ -86,6 +89,7 @@ export function StandardGame({ session, game, send, frame }: GameViewProps<'stan
         lastMove={viewer.position.lastMove}
         reserve={0}
         className="w-full"
+        overlay={<FlagOverlay />}
       />
     ) : (
       <Board8
@@ -97,6 +101,7 @@ export function StandardGame({ session, game, send, frame }: GameViewProps<'stan
         lastMove={shown ? { from: shown.from, to: shown.to } : game.lastMove}
         reserve={0}
         className="w-full"
+        overlay={<FlagOverlay />}
       />
     ),
     moves: viewer.moves,
@@ -139,21 +144,26 @@ export function StandardGame({ session, game, send, frame }: GameViewProps<'stan
               </Button>
             </Tip>
           )}
-          <Tip label={game.drawOffer === game.you ? 'Waiting for their answer' : 'Offer a draw: if they agree, nobody wins'}>
+          <Tip
+            label={
+              paused ? PAUSED_LABEL : game.drawOffer === game.you ? 'Waiting for their answer' : 'Offer a draw: if they agree, nobody wins'
+            }
+          >
             <Button
               variant="secondary"
               className={ACTION_BUTTON}
-              disabled={game.drawOffer === game.you}
+              disabled={paused || game.drawOffer === game.you}
               onClick={() => void send({ type: 'draw', action: 'offer' })}
             >
               <EqualIcon /> {game.drawOffer === game.you ? 'Offered' : 'Draw'}
             </Button>
           </Tip>
-          <UndoButton game={game} send={send} />
-          <Tip label="Give up this game. Your opponent wins.">
+          <UndoButton game={game} send={send} paused={paused} />
+          <Tip label={paused ? PAUSED_LABEL : 'Give up this game. Your opponent wins.'}>
             <ConfirmButton
               variant="secondary"
               className={RESIGN_BUTTON}
+              disabled={paused}
               title="Resign?"
               description="Your opponent wins this one."
               illustration="raisedHand"
@@ -176,7 +186,14 @@ export function StandardCompact({ game, Seat }: CompactViewProps<'standard'>) {
   return (
     <GameFrame
       board={
-        <Board8 fen={game.fen} orientation={game.you ?? 'white'} lastMove={game.lastMove} reserve={0} className="w-full rounded-xl p-0.5" />
+        <Board8
+          fen={game.fen}
+          orientation={game.you ?? 'white'}
+          lastMove={game.lastMove}
+          reserve={0}
+          className="w-full rounded-xl p-0.5"
+          overlay={<FlagOverlay compact />}
+        />
       }
       top={<Seat seatId={top} size="sm" />}
       bottom={<Seat seatId={bottom} size="sm" />}

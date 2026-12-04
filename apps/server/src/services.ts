@@ -4,6 +4,7 @@ import { EnginePool } from './engine/pool';
 import type { Env } from './env';
 import { modes } from './modes';
 import { LoginHandoffs } from './modules/auth/handoff';
+import { ChaosQueueService } from './modules/chaos/service';
 import { ChesscomService } from './modules/chesscom/service';
 import { CoachService } from './modules/coach/service';
 import { DailyService } from './modules/daily/service';
@@ -16,6 +17,7 @@ import { LobbyService } from './modules/lobby/service';
 import { OpeningsService } from './modules/openings/service';
 import { ProfileService } from './modules/profile/service';
 import { PuzzlesService } from './modules/puzzles/service';
+import { RoomBoardsService } from './modules/rooms/service';
 import { SchoolService } from './modules/school/service';
 import { ShareService } from './modules/share/service';
 import { TournamentService } from './modules/tournaments/service';
@@ -48,6 +50,10 @@ export interface Services {
   sessions: SessionService;
   lobby: LobbyService;
   tournaments: TournamentService;
+  /** Mini boards of every live game in a room (Watch all, minis beside your game). */
+  roomBoards: RoomBoardsService;
+  /** Winner stays: the room's line of Chaos duels. */
+  chaosQueue: ChaosQueueService;
   handoffs: LoginHandoffs;
   /** Where Play now! presses in Discord should open the Activity (handed out at sign-in). */
   launches: LaunchIntents;
@@ -83,6 +89,8 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
   const sessions = new SessionService({ db, events, rooms, games, modes, time: systemTime, random: Math.random, engine });
   const lobby = new LobbyService({ rooms, events, sessions, time: systemTime });
   const tournaments = new TournamentService({ db, events, rooms, sessions, time: systemTime, random: Math.random });
+  const roomBoards = new RoomBoardsService({ events, sessions, time: systemTime });
+  const chaosQueue = new ChaosQueueService({ rooms, events, sessions, time: systemTime });
   const learn = new LearnService({ db, analyzedGames: (userId) => coach.analyzedGames(userId) });
   const openings = new OpeningsService({
     db,
@@ -130,6 +138,8 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     sessions,
     lobby,
     tournaments,
+    roomBoards,
+    chaosQueue,
     handoffs: new LoginHandoffs(),
     launches: new LaunchIntents(),
     learn,
@@ -143,6 +153,8 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
       // Tournaments first, so nothing starts new games while sessions settle and checkpoint.
       tournaments.stop();
       lobby.stop();
+      roomBoards.stop();
+      chaosQueue.stop();
       sessions.stop();
       daily.cards.stop();
       await engine.close();

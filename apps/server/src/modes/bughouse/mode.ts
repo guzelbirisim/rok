@@ -167,6 +167,12 @@ export const bughouseMode: Mode<BughouseConfig, BughouseState, BughouseCommand, 
 
   runningClocks: (state) => (state.outcome ? [] : BUGHOUSE_BOARDS.map((id) => seatOf(id, turnOf(state.boards[id])))),
 
+  // Friendly games: a flag pauses both boards for the winning team, and players may give time to
+  // the opponent on their own board.
+  keepPlaying: {
+    opponentClock: (seatId) => (isSeat(seatId) ? seatOf(boardOfSeat(seatId), colorOfSeat(seatId) === 'white' ? 'black' : 'white') : null),
+  },
+
   onFlag(state, clock) {
     const seat = isSeat(clock) ? clock : 'a-white';
     return { state: end(state, otherTeam(teamOf(seat)), boardOfSeat(seat), 'timeout') };

@@ -43,6 +43,11 @@ info plus lazy views (render views inside `Suspense`; the session screen and lob
 | `teamTint?`      | `(team) => Tint`: accent for a team's seat cards. Default: a palette by team order.                                                                                      |
 | `teamLabel?`        | `(team) => string`: team display name. Default: the team id capitalized (`'white'` → `'White'`).                                                                   |
 | `groupSeatsByTeam?` | `true` when seats within a team are interchangeable (vote chess): the waiting room shows one card per team and "Join <team>" takes that team's first free seat. |
+| `home?`             | `'chaos'` for modes offered only in the Chaos tab (`/chaos`); default `'play'` lists the mode in `/play`'s picker. |
+| `reasons?`          | Result reasons the mode adds, as the words after "White wins" (`{ explosion: 'by blowing up the king' }`); the result panel uses them before the shared ones. |
+| `canRematch?`       | `(session) => boolean`: whether the result panel offers Rematch (default always; Winner stays duels say no). |
+| `replays?`          | `false` when the mode's stored games can't be replayed on a board: the result panel hides Replay and Review. |
+| `statusText?`       | `(session, game) => string \| null`: the status chip's words instead of "Your move"/"Live" while the game is on (Chaos drafts: "Draft: pick your army"). |
 
 ## GameView props
 

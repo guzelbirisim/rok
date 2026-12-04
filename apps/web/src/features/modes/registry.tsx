@@ -1,8 +1,11 @@
 import type { ModeConfigs, ModeId, ModeSetup, SessionView, SessionViewOf } from '@rok/shared';
 import { lazy } from 'react';
 import { bughouseInfo } from './bughouse';
+import { chaosInfo } from './chaos';
+import { chaosFfaInfo } from './chaosffa';
 import { fourplayerInfo } from './fourplayer';
 import { handBrainInfo } from './handbrain';
+import { simulInfo } from './simul';
 import { standardInfo } from './standard';
 import type { ModeInfo, ModeUi, ModeViewSet } from './types';
 import { voteInfo } from './vote';
@@ -19,16 +22,19 @@ interface ModeEntry<M extends ModeId> {
  */
 const MODES = {
   bughouse: { info: bughouseInfo, load: () => import('./bughouse/views') },
+  chaos: { info: chaosInfo, load: () => import('./chaos/views') },
+  chaosffa: { info: chaosFfaInfo, load: () => import('./chaosffa/views') },
   fourplayer: { info: fourplayerInfo, load: () => import('./fourplayer/views') },
   handbrain: { info: handBrainInfo, load: () => import('./handbrain/views') },
+  simul: { info: simulInfo, load: () => import('./simul/views') },
   standard: { info: standardInfo, load: () => import('./standard/views') },
   vote: { info: voteInfo, load: () => import('./vote/views') },
 } satisfies { [M in ModeId]: ModeEntry<M> };
 
-/** Display order for pickers: classic chess first, then the rest as registered. */
-export const MODE_ORDER: readonly ModeId[] = (Object.keys(MODES) as ModeId[]).sort(
-  (a, b) => Number(b === 'standard') - Number(a === 'standard'),
-);
+/** Display order for /play's picker: classic chess first, then the rest as registered. Chaos modes live in their own tab. */
+export const MODE_ORDER: readonly ModeId[] = (Object.keys(MODES) as ModeId[])
+  .filter((id) => (MODES[id].info.home ?? 'play') === 'play')
+  .sort((a, b) => Number(b === 'standard') - Number(a === 'standard'));
 
 export function isModeId(value: unknown): value is ModeId {
   return typeof value === 'string' && Object.hasOwn(MODES, value);

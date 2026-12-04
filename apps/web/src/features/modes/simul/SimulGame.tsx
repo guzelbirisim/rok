@@ -1,0 +1,606 @@
+import { type MoveInput, moveToUci } from '@rok/rules';
+import { type SimulBoardView, type SimulView, simulScoreLine, waitsForHost } from '@rok/shared';
+import { Chess } from 'chess.js';
+import { EqualIcon, FlagIcon, HandshakeIcon, LayoutGridIcon, SkipForwardIcon, XIcon } from 'lucide-react';
+import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { Board8 } from '@/boards/Board8';
+import { GameFrame } from '@/boards/GameFrame';
+import { MiniBoard, type MiniPlayer } from '@/boards/MiniBoard';
+import { MoveList } from '@/boards/MoveList';
+import { usePremove } from '@/boards/usePremove';
+import { localStore } from '@/lib/storage';
+import { cn } from '@/lib/utils';
+import { Button } from '@/ui/button';
+import { Chip } from '@/ui/kit/Chip';
+import { Clock } from '@/ui/kit/Clock';
+import { ConfirmButton } from '@/ui/kit/ConfirmButton';
+import { InfoHint } from '@/ui/kit/InfoHint';
+import { Panel } from '@/ui/kit/Panel';
+import { PlayerCard } from '@/ui/kit/PlayerChip';
+import { Switch } from '@/ui/switch';
+import { Tip } from '@/ui/tooltip';
+import { clockAtReceipt } from '../../session/clockMath';
+import { MoveStrip } from '../../session/MoveStrip';
+import { LOW_MS, type SeatContextValue, useSeatContext } from '../../session/Seat';
+import { seatLine } from '../../session/seatLine';
+import { ACTION_BUTTON, ActionRow, OfferBar, RESIGN_BUTTON } from '../shared/GameActions';
+import { usePendingWrite } from '../shared/pendingWrite';
+import type { CompactViewProps, FrameSlots, GameViewProps } from '../types';
+import { useSimulBoards } from './boardStore';
+import { boardBadge, boardOutcomeFor, firstBoard, nextWaitingBoard } from './simulNav';
+
+type Send = GameViewProps<'simul'>['send'];
+type Color = SimulBoardView['hostColor'];
+type Side = 'host' | 'friend';
+
+const other = (color: Color): Color => (color === 'white' ? 'black' : 'white');
+const colorOf = (board: SimulBoardView, side: Side): Color => (side === 'host' ? board.hostColor : other(board.hostColor));
+const seatOf = (board: SimulBoardView, side: Side) => (side === 'host' ? 'host' : board.seat);
+
+const AUTO_JUMP_KEY = 'chessdc.simul.autoJump';
+
+/**
+ * A clock as of the view's arrival (`since`, device time), from the screen's last server reading, so
+ * a clock mounted later (layout switch, PiP) counts from then instead of jumping back; null for untimed simuls.
+ */
+function readClock(ctx: SeatContextValue, key: string): { ms: number; running: boolean; since: number } | null {
+  const reading = ctx.session.clocks?.[key];
+  if (!reading) return null;
+  return {
+    ms: clockAtReceipt(reading.remainingMs, reading.running, ctx.receivedAt, ctx.session.serverNow, ctx.offset),
+    running: reading.running,
+    since: ctx.receivedAt,
+  };
+}
+
+function nameOn(ctx: SeatContextValue, board: SimulBoardView, side: Side): string {
+  const seatId = seatOf(board, side);
+  if (ctx.session.yourSeats.includes(seatId)) return 'You';
+  return ctx.session.seats.find((s) => s.id === seatId)?.user?.name ?? (side === 'host' ? 'Host' : `Board ${board.number}`);
+}
+
+function miniPlayer(ctx: SeatContextValue, board: SimulBoardView, side: Side): MiniPlayer {
+  const clock = readClock(ctx, side === 'host' ? board.hostClock : board.friendClock);
+  return { name: nameOn(ctx, board, side), clock, active: board.outcome === null && board.turn === colorOf(board, side) };
+}
+
+/** One side of one board: the host's card shows the host's clock on this board, not a session-wide one. */
+function BoardSeat({ board, side, size = 'md' }: { board: SimulBoardView; side: Side; size?: 'md' | 'sm' }) {
+  const ctx = useSeatContext();
+  const seatId = seatOf(board, side);
+  const seat = ctx.session.seats.find((s) => s.id === seatId);
+  if (!seat?.user) return null;
+  const color = colorOf(board, side);
+  const clock = readClock(ctx, side === 'host' ? board.hostClock : board.friendClock);
+  const active = ctx.session.status === 'active' && board.outcome === null && board.turn === color;
+  const you = ctx.session.yourSeats.includes(seatId);
+  const name = you ? 'You' : seat.user.name;
+  if (size === 'sm') {
+    return (
+      <div
+        data-active={active || undefined}
+        title={seat.user.name}
+        className="flex h-8 min-w-0 items-center gap-1.5 rounded-[10px] border-2 border-ink bg-card py-1 pr-1 pl-2 whitespace-nowrap data-active:shadow-[0_0_0_2px_var(--primary)]"
+      >
+        <span
+          aria-hidden
+          className={cn('size-2.5 shrink-0 rounded-full ring-2', color === 'white' ? 'bg-white ring-ink' : 'bg-ink ring-white/60')}
+        />
+        <span className="arcade-label min-w-0 flex-1 truncate text-xs">{name}</span>
+        {clock && (
+          <Clock
+            ms={clock.ms}
+            running={clock.running}
+            since={clock.since}
+            lowMs={LOW_MS}
+            size="sm"
+            className="h-6 min-w-0 rounded-lg border-2 px-1.5 text-sm [&>svg]:hidden"
+          />
+        )}
+      </div>
+    );
+  }
+  return (
+    <PlayerCard
+      user={{ name, avatarUrl: seat.user.avatarUrl }}
+      color={color}
+      connection={seat.connected ? 'online' : 'away'}
+      active={active}
+      clock={clock && <Clock ms={clock.ms} running={clock.running} since={clock.since} lowMs={LOW_MS} className="[&>svg]:hidden" />}
+      subtitle={seatLine({ color, active, you, connected: seat.connected, label: side === 'host' ? 'Host' : `Board ${board.number}` })}
+      className="shadow-[0_6px_0_var(--ink)]"
+    />
+  );
+}
+
+/** A move shown on the big board before the server confirms it. */
+interface PendingMove {
+  from: string;
+  to: string;
+  fen: string;
+}
+
+/** The big board: playable when it's the viewer's move there, with the move shown at once (optimistic). */
+function BigBoard({
+  board,
+  side,
+  send,
+  onMoved,
+  premoves = false,
+}: {
+  board: SimulBoardView;
+  /** The viewer's side on this board; null for spectators. */
+  side: Side | null;
+  send: Send;
+  /** Right after the viewer moved here (the host jumps on). */
+  onMoved?: () => void;
+  /** Friends queue a move while the host is away; the host switches boards, so premoves would fire on the wrong one. */
+  premoves?: boolean;
+}) {
+  const { pending, run } = usePendingWrite<PendingMove>(`${board.seat}:${board.moves.length}`);
+  const color = side && colorOf(board, side);
+  function onMove(move: MoveInput): boolean {
+    const uci = moveToUci(move);
+    if (!board.legalMoves.includes(uci)) return false;
+    const chess = new Chess(board.fen);
+    chess.move(move);
+    const ply = board.moves.length;
+    run({ from: move.from, to: move.to, fen: chess.fen() }, () => send({ type: 'move', board: board.seat, uci, ply }));
+    onMoved?.();
+    return true;
+  }
+  const premove = usePremove({ fen: pending?.fen ?? board.fen, myColor: color, onMove, enabled: premoves && board.outcome === null });
+  return (
+    <Board8
+      fen={pending?.fen ?? board.fen}
+      orientation={color ?? board.hostColor}
+      movable={!pending && board.legalMoves.length > 0 ? color : null}
+      onMove={onMove}
+      premove={premoves ? premove : undefined}
+      lastMove={pending ? { from: pending.from, to: pending.to } : board.lastMove}
+      reserve={0}
+      className="w-full"
+    />
+  );
+}
+
+/** The other boards as minis; tap one to show it big. `side` is whose view they're drawn from. */
+function Rail({
+  boards,
+  current,
+  side,
+  onSelect,
+  players = true,
+  className,
+}: {
+  boards: SimulBoardView[];
+  current: string | null;
+  side: Side;
+  onSelect?: (seat: string) => void;
+  /** Names and clocks above and below each mini; off on phone strips. */
+  players?: boolean;
+  className?: string;
+}) {
+  const ctx = useSeatContext();
+  const host = side === 'host' && ctx.session.yourSeats.includes('host');
+  return (
+    <div className={cn('grid gap-x-2 gap-y-2', className)}>
+      {boards.map((b) => {
+        const away = side === 'host' ? 'friend' : 'host';
+        const theirOffer = host && b.drawOffer !== null && b.drawOffer !== b.hostColor;
+        return (
+          <MiniBoard
+            key={b.seat}
+            fen={b.fen}
+            orientation={colorOf(b, side)}
+            lastMove={b.lastMove}
+            check={b.check ? b.turn : null}
+            top={players ? miniPlayer(ctx, b, away) : undefined}
+            bottom={players ? miniPlayer(ctx, b, side) : undefined}
+            badge={boardBadge(b.outcome) ?? (theirOffer ? 'Draw?' : null)}
+            glow={host && ctx.session.status === 'active' && waitsForHost(b)}
+            selected={b.seat === current}
+            onSelect={onSelect && (() => onSelect(b.seat))}
+            label={`Board ${b.number}: ${nameOn(ctx, b, 'friend')}`}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+/** "Host 2½ – 1½" plus how many boards are still going. */
+function ScoreLine({ game, className }: { game: SimulView; className?: string }) {
+  const left = game.boards.filter((b) => b.outcome === null).length;
+  return (
+    <div className={cn('flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1', className)}>
+      <span className="font-display text-lg leading-tight whitespace-nowrap">{simulScoreLine(game.score)}</span>
+      <span className="arcade-label text-xs text-muted-foreground">{left > 0 ? `${left} on` : 'All done'}</span>
+      <InfoHint title="Score">A win is 1 point and a draw ½. When every board is over, the side with more points wins.</InfoHint>
+    </div>
+  );
+}
+
+/** Draw, abort and resign for one board, or the answer to a draw offer there. */
+function BoardActions({ board, side, send, lead }: { board: SimulBoardView; side: Side; send: Send; lead?: ReactNode }) {
+  const color = colorOf(board, side);
+  if (board.outcome) return lead ? <ActionRow>{lead}</ActionRow> : null;
+  const offerId = board.drawOfferId ?? undefined;
+  if (board.drawOffer !== null && board.drawOffer !== color) {
+    return (
+      <OfferBar
+        icon={<HandshakeIcon className="text-star" aria-hidden />}
+        actions={
+          <>
+            <Button size="sm" onClick={() => void send({ type: 'draw', board: board.seat, action: 'accept', offerId })}>
+              Yes
+            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => void send({ type: 'draw', board: board.seat, action: 'decline', offerId })}
+            >
+              No
+            </Button>
+          </>
+        }
+      >
+        {side === 'host' ? `Draw on board ${board.number}?` : 'Accept a draw?'}
+      </OfferBar>
+    );
+  }
+  const offered = board.drawOffer === color;
+  return (
+    <ActionRow>
+      {lead}
+      {board.canAbort && (
+        <Tip label="Cancel this board before it gets going. Nobody wins or loses.">
+          <Button variant="secondary" className={ACTION_BUTTON} onClick={() => void send({ type: 'abort', board: board.seat })}>
+            <XIcon /> Abort
+          </Button>
+        </Tip>
+      )}
+      <Tip label={offered ? 'Waiting for their answer' : 'Offer a draw on this board'}>
+        <Button
+          variant="secondary"
+          className={ACTION_BUTTON}
+          disabled={offered}
+          onClick={() => void send({ type: 'draw', board: board.seat, action: 'offer' })}
+        >
+          <EqualIcon /> {offered ? 'Offered' : 'Draw'}
+        </Button>
+      </Tip>
+      <Tip label="Give up this board">
+        <ConfirmButton
+          variant="secondary"
+          className={RESIGN_BUTTON}
+          title="Resign this board?"
+          description={
+            side === 'host' ? `Board ${board.number} goes to your friend. The other boards play on.` : 'The host wins your board.'
+          }
+          illustration="raisedHand"
+          confirmLabel="Resign"
+          onConfirm={() => void send({ type: 'resign', board: board.seat })}
+        >
+          <FlagIcon /> Resign
+        </ConfirmButton>
+      </Tip>
+    </ActionRow>
+  );
+}
+
+/** The host's "Jump to the next board after I move" setting, remembered on this device. */
+function useAutoJump(): [boolean, (on: boolean) => void] {
+  const [on, setOn] = useState(() => localStore.get(AUTO_JUMP_KEY) !== 'off');
+  return [
+    on,
+    (next) => {
+      setOn(next);
+      localStore.set(AUTO_JUMP_KEY, next ? 'on' : 'off');
+    },
+  ];
+}
+
+function AutoJumpSwitch({ on, onChange, short }: { on: boolean; onChange: (on: boolean) => void; short?: boolean }) {
+  const id = useId();
+  return (
+    <span className="flex items-center gap-2">
+      <Switch id={id} checked={on} onCheckedChange={onChange} />
+      <label htmlFor={id} className="text-sm font-semibold leading-tight">
+        {short ? 'Auto next' : 'Jump to the next board after I move'}
+      </label>
+      {short && <InfoHint title="Auto next">After you move, the next board that waits for you opens by itself.</InfoHint>}
+    </span>
+  );
+}
+
+/**
+ * Up to 3 minis per row on wide side columns. Phone strips keep every board on one row, at least 4
+ * slots wide so a short simul doesn't eat the big board's height.
+ */
+const railColumns = (count: number, wide: boolean) =>
+  wide ? (count > 4 ? 'grid-cols-3' : 'grid-cols-2') : count > 5 ? 'grid-cols-6' : count > 4 ? 'grid-cols-5' : 'grid-cols-4';
+
+/** The board shown big: the viewer's pick while it exists, else where the view says to start. */
+function shownBoard(game: SimulView, picked: string | null | undefined): SimulBoardView | undefined {
+  const seat = picked && game.boards.some((b) => b.seat === picked) ? picked : firstBoard(game);
+  return game.boards.find((b) => b.seat === seat);
+}
+
+/** This session's picked board, kept in the store so it survives the view being rebuilt (PiP). */
+function usePickedBoard(sessionId: string): [string | null, (seat: string | null) => void] {
+  const picked = useSimulBoards((s) => s.picked[sessionId] ?? null);
+  const pick = useSimulBoards((s) => s.pick);
+  return [picked, useCallback((seat: string | null) => pick(sessionId, seat), [pick, sessionId])];
+}
+
+/** The host's screen: the current board big, every board as a mini, Next board and N to jump on. */
+function HostView({ session, game, send, wide, frame }: GameViewProps<'simul'>) {
+  const [picked, setCurrent] = usePickedBoard(session.id);
+  const board = shownBoard(game, picked);
+  const [autoJump, setAutoJump] = useAutoJump();
+  const latest = useRef(game);
+  latest.current = game;
+  const current = board?.seat ?? null;
+  const next = nextWaitingBoard(game.boards, current);
+  const playing = session.status === 'active';
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'n' && e.key !== 'N') return;
+      if (e.ctrlKey || e.metaKey || e.altKey || (e.target instanceof HTMLElement && e.target.closest('input, textarea, [contenteditable]')))
+        return;
+      const seat = nextWaitingBoard(latest.current.boards, current);
+      if (seat) setCurrent(seat);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [current, setCurrent]);
+
+  if (!board) return null;
+  const waiting = game.boards.filter((b) => b.seat !== current && waitsForHost(b)).length;
+  const nextButton = playing && (
+    <Tip label="Next board that waits for you (N)">
+      <Button variant={next ? 'primary' : 'secondary'} className={ACTION_BUTTON} disabled={!next} onClick={() => next && setCurrent(next)}>
+        <SkipForwardIcon /> {waiting > 0 ? `Next (${waiting})` : 'Next'}
+      </Button>
+    </Tip>
+  );
+  const bigBoard = (
+    <BigBoard
+      key={board.seat}
+      board={board}
+      side="host"
+      send={send}
+      onMoved={() => {
+        if (!autoJump) return;
+        const seat = nextWaitingBoard(latest.current.boards, board.seat);
+        if (seat) setCurrent(seat);
+      }}
+    />
+  );
+  const controls = playing && <BoardActions board={board} side="host" send={send} lead={nextButton} />;
+  const title = <span className="arcade-label text-sm text-accent">Board {board.number}</span>;
+
+  if (wide) {
+    return frame({
+      board: bigBoard,
+      left: (
+        <>
+          <ScoreLine game={game} />
+          {playing && <AutoJumpSwitch on={autoJump} onChange={setAutoJump} />}
+          {title}
+          <BoardSeat board={board} side="friend" />
+          <BoardSeat board={board} side="host" />
+        </>
+      ),
+      side: (
+        <Rail boards={game.boards} current={current} side="host" onSelect={setCurrent} className={railColumns(game.boards.length, true)} />
+      ),
+      controls,
+    });
+  }
+  return frame({
+    board: bigBoard,
+    top: (
+      <div className="flex flex-col gap-2">
+        <Rail
+          boards={game.boards}
+          current={current}
+          side="host"
+          onSelect={setCurrent}
+          players={false}
+          className={railColumns(game.boards.length, false)}
+        />
+        <BoardSeat board={board} side="friend" size="sm" />
+      </div>
+    ),
+    bottom: (
+      <div className="flex flex-col gap-2">
+        <BoardSeat board={board} side="host" size="sm" />
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <ScoreLine game={game} />
+          {playing && <AutoJumpSwitch on={autoJump} onChange={setAutoJump} short />}
+        </div>
+      </div>
+    ),
+    controls,
+  });
+}
+
+/** A friend's line about their own board once it's over, while the others play on. */
+function YourBoardDone({ board }: { board: SimulBoardView }) {
+  const outcome = boardOutcomeFor(board, false);
+  const text = {
+    win: 'You won your board!',
+    loss: 'The host won your board.',
+    draw: 'Your board is a draw.',
+    off: 'Your board was called off.',
+  };
+  return (
+    <Panel className="flex w-full flex-col gap-1 p-3">
+      <span className="arcade-title text-lg leading-tight">{outcome ? text[outcome] : ''}</span>
+      <span className="text-sm text-muted-foreground">The simul goes on until every board is over.</span>
+    </Panel>
+  );
+}
+
+/** A friend's screen: their board as in a normal game, the other boards in a small rail on wide screens. */
+function FriendView({ session, game, send, wide, frame }: GameViewProps<'simul'>) {
+  const board = game.boards.find((b) => b.seat === game.yourBoard);
+  if (!board) return null;
+  const others = game.boards.filter((b) => b.seat !== board.seat);
+  const playing = session.status === 'active';
+  const moves = {
+    sans: board.moves.map((m) => m.san),
+    current: board.moves.length - 1,
+    onSelect: () => {},
+  };
+  const controls = playing && (board.outcome ? <YourBoardDone board={board} /> : <BoardActions board={board} side="friend" send={send} />);
+  const bigBoard = <BigBoard board={board} side="friend" send={send} premoves={playing} />;
+
+  if (wide) {
+    return frame({
+      board: bigBoard,
+      left: (
+        <>
+          <ScoreLine game={game} />
+          <BoardSeat board={board} side="host" />
+          <BoardSeat board={board} side="friend" />
+          <Panel className="flex min-h-0 flex-1 flex-col gap-1 p-2.5">
+            <span className="arcade-label px-1.5 pt-1 text-sm text-accent">Moves</span>
+            <MoveList {...moves} className="min-h-0 flex-1" />
+          </Panel>
+        </>
+      ),
+      side: (
+        <>
+          <span className="arcade-label text-sm text-muted-foreground">Other boards</span>
+          <Rail boards={others} current={null} side="friend" className={railColumns(others.length, true)} />
+        </>
+      ),
+      controls,
+    });
+  }
+  return frame({
+    board: bigBoard,
+    top: <BoardSeat board={board} side="host" />,
+    bottom: (
+      <div className="flex flex-col gap-2.5">
+        <BoardSeat board={board} side="friend" />
+        <MoveStrip {...moves} />
+      </div>
+    ),
+    controls,
+  });
+}
+
+/** Spectators: every board in a grid; tap one to see it big with the others beside it. */
+function SpectatorView({ session, game, send, wide, frame }: GameViewProps<'simul'>) {
+  const [focus, setFocus] = usePickedBoard(session.id);
+  const board = game.boards.find((b) => b.seat === focus);
+  const back = (
+    <ActionRow>
+      <Button variant="secondary" className={ACTION_BUTTON} onClick={() => setFocus(null)}>
+        <LayoutGridIcon /> All boards
+      </Button>
+    </ActionRow>
+  );
+  if (!board) {
+    // The grid fills the board's square: names and clocks make each mini taller than wide, so two
+    // rows of three fit where two rows of two would overflow.
+    const cols = game.boards.length > 2 ? 'grid-cols-3' : 'grid-cols-2';
+    return frame({
+      board: <Rail boards={game.boards} current={null} side="host" onSelect={setFocus} className={cn('h-full content-center', cols)} />,
+      left: wide && (
+        <>
+          <ScoreLine game={game} />
+          <span className="text-sm text-muted-foreground">Tap a board to watch it big.</span>
+        </>
+      ),
+      top: !wide && <ScoreLine game={game} className="justify-center" />,
+    });
+  }
+  const slots: FrameSlots = {
+    board: <BigBoard key={board.seat} board={board} side={null} send={send} />,
+    controls: back,
+  };
+  if (wide) {
+    return frame({
+      ...slots,
+      left: (
+        <>
+          <ScoreLine game={game} />
+          <span className="arcade-label text-sm text-accent">Board {board.number}</span>
+          <BoardSeat board={board} side="friend" />
+          <BoardSeat board={board} side="host" />
+        </>
+      ),
+      side: (
+        <Rail boards={game.boards} current={board.seat} side="host" onSelect={setFocus} className={railColumns(game.boards.length, true)} />
+      ),
+    });
+  }
+  return frame({
+    ...slots,
+    top: (
+      <div className="flex flex-col gap-2">
+        <Rail
+          boards={game.boards}
+          current={board.seat}
+          side="host"
+          onSelect={setFocus}
+          players={false}
+          className={railColumns(game.boards.length, false)}
+        />
+        <BoardSeat board={board} side="friend" size="sm" />
+      </div>
+    ),
+    bottom: (
+      <div className="flex flex-col gap-2">
+        <BoardSeat board={board} side="host" size="sm" />
+        <ScoreLine game={game} />
+      </div>
+    ),
+  });
+}
+
+export function SimulGame(props: GameViewProps<'simul'>) {
+  if (props.game.role === 'host') return <HostView {...props} />;
+  if (props.game.role === 'friend') return <FriendView {...props} />;
+  return <SpectatorView {...props} />;
+}
+
+/** PiP: one board (yours, the one picked on the full screen, or the first waiting for the host) with its two players and the score. */
+export function SimulCompact({ session, game }: CompactViewProps<'simul'>) {
+  const picked = useSimulBoards((s) => s.picked[session.id]);
+  const board = shownBoard(game, game.role === 'friend' ? null : picked);
+  if (!board) return null;
+  const side: Side = game.role === 'friend' ? 'friend' : 'host';
+  const waiting = game.role === 'host' ? game.boards.filter(waitsForHost).length : 0;
+  return (
+    <GameFrame
+      board={
+        <Board8
+          fen={board.fen}
+          orientation={colorOf(board, side)}
+          lastMove={board.lastMove}
+          sounds={false}
+          reserve={0}
+          className="w-full rounded-xl p-0.5"
+        />
+      }
+      top={<BoardSeat board={board} side={side === 'host' ? 'friend' : 'host'} size="sm" />}
+      bottom={
+        <>
+          <BoardSeat board={board} side={side} size="sm" />
+          <span className="flex flex-wrap items-center gap-1.5">
+            <Chip>Board {board.number}</Chip>
+            {waiting > 0 && <Chip tint="primary">{waiting} waiting</Chip>}
+            <span className="text-xs font-bold whitespace-nowrap">{simulScoreLine(game.score)}</span>
+          </span>
+        </>
+      }
+    />
+  );
+}

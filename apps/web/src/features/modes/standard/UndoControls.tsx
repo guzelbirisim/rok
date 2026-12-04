@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { playSound } from '@/lib/sound';
 import { Button } from '@/ui/button';
 import { Tip } from '@/ui/tooltip';
-import { ACTION_BUTTON, OfferBar } from '../shared/GameActions';
+import { ACTION_BUTTON, OfferBar, PAUSED_LABEL } from '../shared/GameActions';
 import type { GameViewProps } from '../types';
 
 type Send = GameViewProps<'standard'>['send'];
@@ -32,23 +32,28 @@ export function UndoOfferBar({ game, send, name }: { game: StandardView; send: S
   );
 }
 
-/** Ask to take back your last move, or cancel the request while it waits. */
-export function UndoButton({ game, send }: { game: StandardView; send: Send }) {
+/** Ask to take back your last move, or cancel the request while it waits. Rests while the game is `paused`. */
+export function UndoButton({ game, send, paused }: { game: StandardView; send: Send; paused: boolean }) {
   if (game.undoOffer !== null && game.undoOffer === game.you) {
     return (
-      <Tip label="Cancel your request">
-        <Button variant="secondary" className={ACTION_BUTTON} onClick={() => void send({ type: 'undo', action: 'cancel' })}>
+      <Tip label={paused ? PAUSED_LABEL : 'Cancel your request'}>
+        <Button
+          variant="secondary"
+          className={ACTION_BUTTON}
+          disabled={paused}
+          onClick={() => void send({ type: 'undo', action: 'cancel' })}
+        >
           <XIcon /> Asked
         </Button>
       </Tip>
     );
   }
   return (
-    <Tip label="Ask to take back your last move">
+    <Tip label={paused ? PAUSED_LABEL : 'Ask to take back your last move'}>
       <Button
         variant="secondary"
         className={ACTION_BUTTON}
-        disabled={!game.canUndo}
+        disabled={paused || !game.canUndo}
         onClick={() => void send({ type: 'undo', action: 'offer' })}
       >
         <Undo2Icon /> Undo

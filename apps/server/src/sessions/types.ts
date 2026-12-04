@@ -141,6 +141,18 @@ export interface Mode<Config, State, Command, View> {
    * engine calls `onFlag` for the first; the others are still out, so they follow if the game goes on.
    */
   onSimultaneousFlags?(state: State, clocks: string[], ctx: ModeContext): Applied<State>;
+  /**
+   * Opt-in for friendly clocks (never in tournaments): a flag that would win pauses the game, and the
+   * winners either take the win or let the flagged side keep playing with fresh time. Players can
+   * also give their opponent time. Without it a flag ends the game the way `onFlag` says.
+   */
+  keepPlaying?: {
+    /**
+     * The clock a player in `seatId` gives time to: their opponent's (on their own board), or null,
+     * also when the game proper hasn't started (a Chaos draft).
+     */
+    opponentClock(seatId: string, state: State): string | null;
+  };
   /** The seat's occupant left (or stayed away while an opponent waited). */
   onAbandon(state: State, seatId: string, ctx: ModeContext): Applied<State>;
   /** After a restart: shift the mode's own timestamps by the downtime so nobody is charged for it. */

@@ -6,6 +6,7 @@ const active = (pathname: string) => NAV_ITEMS.filter((item) => isNavActive(item
 describe('isNavActive', () => {
   it('lights exactly one item for each section', () => {
     expect(active('/daily')).toEqual(['Quest']);
+    expect(active('/chaos')).toEqual(['Chaos']);
     expect(active('/play')).toEqual(['Play']);
     expect(active('/computer')).toEqual(['Play']);
     expect(active('/tournaments/abc')).toEqual(['Play']);
