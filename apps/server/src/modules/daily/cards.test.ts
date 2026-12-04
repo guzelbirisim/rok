@@ -103,7 +103,7 @@ async function giveUp(p: TestUser) {
 const cardRow = (day: number) => t.services.db.select().from(dailyChannelCards).where(eq(dailyChannelCards.day, day)).all();
 
 describe("who's playing card", () => {
-  it('posts one card per channel per day and edits it at most every 15 s, the last change landing', async () => {
+  it('posts one card per server per day and edits it at most every 15 s, the last change landing', async () => {
     const alice = t.signIn('111', 'alice');
     const bob = t.signIn('222', 'bob');
     await inChannel('g1', 'c1', alice, bob);
@@ -211,6 +211,58 @@ describe("who's playing card", () => {
     await settle();
     expect(calls).toEqual([]);
   });
+
+  it('keeps one card per server: plays from its other channels update the card where the day started', async () => {
+    const alice = t.signIn('111', 'alice');
+    const bob = t.signIn('222', 'bob');
+    const carol = t.signIn('333', 'carol');
+    await inChannel('g1', 'c1', alice);
+    await inChannel('g1', 'c2', bob, carol);
+
+    await alice.api.daily.start();
+    await settle();
+    await bob.api.daily.start();
+    time.advance(CARD_EDIT_GAP_MS);
+    await settle();
+    expect(calls.map((c) => `${c.method} ${c.path}`)).toEqual(['POST /channels/c1/messages', 'PATCH /channels/c1/messages/m1']);
+    expect(calls[1]!.payload.content).toBe('**bob** and 1 other are playing the Daily quest');
+    expect(cardRow(7)).toMatchObject([{ channelId: 'c1', guildId: 'g1', messageId: 'm1' }]);
+
+    // After a restart the server's card is found where it is.
+    t.services.daily.cards.stop();
+    useDaily();
+    await carol.api.daily.start();
+    await settle();
+    expect(calls.at(-1)).toMatchObject({ method: 'PATCH', path: '/channels/c1/messages/m1' });
+    expect(cardRow(7)).toHaveLength(1);
+    // The database holds one card per server and day.
+    const second = { day: 7, channelId: 'c2', guildId: 'g1', createdAt: 0, updatedAt: 0 };
+    expect(() => t.services.db.insert(dailyChannelCards).values(second).run()).toThrow();
+  });
+
+  it("moves the server's card to another channel when the bot can't post where the day started", async () => {
+    const alice = t.signIn('111', 'alice');
+    const bob = t.signIn('222', 'bob');
+    await inChannel('g1', 'c1', alice);
+    await inChannel('g1', 'c2', bob);
+    reply = (call) => {
+      if (call.path.startsWith('/channels/c1/')) throw new DiscordApiError(403, 'Missing Access');
+      return { id: 'm1' };
+    };
+
+    await alice.api.daily.start();
+    await settle();
+    await bob.api.daily.start();
+    await settle();
+    expect(calls.map((c) => `${c.method} ${c.path}`)).toEqual(['POST /channels/c1/messages', 'POST /channels/c2/messages']);
+    expect(cardRow(7)).toMatchObject([{ channelId: 'c2', messageId: 'm1' }]);
+
+    // alice plays on in c1: the card in c2 shows it.
+    await alice.api.daily.move({ number: 7, uci: 'h2h3', ply: 0 });
+    time.advance(CARD_EDIT_GAP_MS);
+    await settle();
+    expect(calls.at(-1)).toMatchObject({ method: 'PATCH', path: '/channels/c2/messages/m1' });
+  });
 });
 
 describe('next-day summary', () => {
@@ -262,6 +314,29 @@ describe('next-day summary', () => {
     useDaily().cards.startSummaries();
     await settle();
     expect(calls.filter((c) => c.payload.content?.includes('results'))).toHaveLength(1);
+  });
+
+  it('posts once per server in the card’s channel, pinging each player once, whichever channel they played in', async () => {
+    const alice = t.signIn('111', 'alice');
+    const bob = t.signIn('222', 'bob');
+    const dan = t.signIn('444', 'dan');
+    await inChannel('g1', 'c1', alice);
+    await inChannel('g1', 'c2', bob);
+    await inChannel('g2', 'c9', dan);
+    await win(alice);
+    await giveUp(bob);
+    await win(dan);
+    await settle();
+
+    time.advance(DAY);
+    t.services.daily.cards.startSummaries();
+    await settle();
+    const summaries = calls.filter((c) => c.payload.content?.includes('results'));
+    expect(summaries.map((c) => [c.path, c.payload.allowed_mentions]).sort()).toEqual([
+      ['/channels/c1/messages', { parse: [], users: ['111', '222'] }],
+      ['/channels/c9/messages', { parse: [], users: ['444'] }],
+    ]);
+    expect(cardRow(7).map((r) => r.summaryPostedAt)).toEqual([time.now(), time.now()]);
   });
 
   it('opens without a streak below two days and groups every result', () => {

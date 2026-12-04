@@ -20,6 +20,11 @@ export interface RoomSections {}
 
 export interface RoomSnapshot {
   roomId: string;
+  /**
+   * The lasting group the room belongs to: its Discord server, else its Discord channel, else the
+   * room itself (website rooms). Tournaments belong to it, so every Activity launch there sees them.
+   */
+  communityId: string;
   kind: RoomRef['kind'];
   members: PublicUser[];
   sections: Partial<RoomSections>;

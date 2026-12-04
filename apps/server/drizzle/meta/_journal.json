@@ -29,6 +29,13 @@
       "when": 1796385735659,
       "tag": "0003_keep_playing_chaos",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796391241557,
+      "tag": "0004_server_scope",
+      "breakpoints": true
     }
   ]
 }

@@ -7,8 +7,14 @@ export const tournaments = sqliteTable(
     id: text('id').primaryKey(),
     format: text('format').$type<TournamentFormat>().notNull(),
     name: text('name').notNull(),
+    /** The room it was created in. */
     roomId: text('room_id').notNull(),
     guildId: text('guild_id'),
+    /**
+     * Where it's listed and who may join: `communityOf` the room it was created in. Null on rows from
+     * before it was kept; those belong to their server, else their room (`communityOfTournament`).
+     */
+    communityId: text('community_id'),
     host: text('host', { mode: 'json' }).$type<PublicUser>().notNull(),
     timeControl: text('time_control', { mode: 'json' }).$type<TimeControl>().notNull(),
     /** Arena only. */

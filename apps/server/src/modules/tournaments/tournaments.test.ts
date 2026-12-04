@@ -1,9 +1,9 @@
-import type { TournamentView } from '@rok/shared';
+import type { RoomRef, TournamentView } from '@rok/shared';
 import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IDLE_MS } from '../../sessions/service';
 import { createLiveTestContext, type LiveTestContext, type Player, ROOM, tick } from '../../sessions/testing';
-import { tournamentPairings } from './schema';
+import { tournamentPairings, tournaments } from './schema';
 import { PAIR_COOLDOWN_MS } from './service';
 
 let t: LiveTestContext;
@@ -587,5 +587,107 @@ describe('room section', () => {
       if (snapshot.sections.tournaments?.length === 0) break;
     }
     expect(t.services.tournaments.summaries('w:room1')).toEqual([]);
+  });
+});
+
+describe('community', () => {
+  /** Someone opens Rok in a Discord channel: a new Activity instance with these users in it. */
+  function launch(instanceId: string, users: Player[], where: { guildId: string | null; channelId: string }): RoomRef {
+    t.base.discord.addInstance(
+      instanceId,
+      users.map((u) => u.id),
+      where,
+    );
+    return { kind: 'discord', instanceId };
+  }
+
+  function signIn(...names: string[]): Player[] {
+    return names.map((name) => {
+      const p = t.signIn(name, name);
+      players.set(p.id, p);
+      return p;
+    });
+  }
+
+  const arenaIn = async (host: Player, room: RoomRef) =>
+    (await host.api.tournaments.create({ format: 'arena', room, timeControl: tc, durationMinutes: 30, startDelayMinutes: 0 })).id;
+  const listed = async (p: Player, room: RoomRef) => (await p.api.tournaments.listInRoom({ room })).map((s) => s.id);
+
+  it("belongs to the server: every channel and every launch lists it, joins it and gets paired; other servers don't", async () => {
+    const [a, b, c, x] = signIn('a', 'b', 'c', 'x');
+    const general = launch('i1', [a!], { guildId: 'g1', channelId: 'general' });
+    const first = await a!.join(general);
+    const id = await arenaIn(a!, general);
+
+    // Another channel of the server.
+    const games = launch('i2', [b!], { guildId: 'g1', channelId: 'games' });
+    await b!.join(games);
+    expect(await listed(b!, games)).toEqual([id]);
+    await b!.api.tournaments.join({ id });
+    expect(t.services.rooms.snapshot('d:i2')).toMatchObject({ communityId: 'g1', sections: { tournaments: [{ id }] } });
+
+    // Everyone closes Rok in #general, and it's launched there again later: a new instance.
+    await first.leave();
+    await tick();
+    expect(t.services.rooms.get('d:i1')).toBeUndefined();
+    const relaunch = launch('i3', [a!, c!], { guildId: 'g1', channelId: 'general' });
+    await a!.join(relaunch);
+    await c!.join(relaunch);
+    expect(await listed(c!, relaunch)).toEqual([id]);
+    await c!.api.tournaments.join({ id });
+    expect(view(id, c).communityId).toBe('g1');
+
+    // Another server neither sees it nor joins it.
+    const other = launch('i4', [x!], { guildId: 'g2', channelId: 'general' });
+    await x!.join(other);
+    expect(await listed(x!, other)).toEqual([]);
+    await expect(x!.api.tournaments.join({ id })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+
+    // a (in the relaunch) and b (in #games) play each other; the game is listed with a.
+    await a!.api.tournaments.start({ id });
+    expect(pairNames(id)).toEqual(['a-b']);
+    expect(t.services.sessions.view(open(id)[0]?.sessionId ?? '', null).roomId).toBe('d:i3');
+    await win(id, b!);
+    t.time.advance(PAIR_COOLDOWN_MS);
+    expect(pairNames(id)).toHaveLength(1);
+    expect(pairNames(id)[0]).toContain('c');
+  });
+
+  it('belongs to the chat in DMs and group DMs, and to the room on the website', async () => {
+    const [a, b, c] = signIn('a', 'b', 'c');
+    const dm = launch('dm1', [a!, b!], { guildId: null, channelId: 'dm-ab' });
+    await a!.join(dm);
+    const id = await arenaIn(a!, dm);
+    expect(view(id).communityId).toBe('dm-ab');
+    const again = launch('dm2', [b!], { guildId: null, channelId: 'dm-ab' });
+    await b!.join(again);
+    expect(await listed(b!, again)).toEqual([id]);
+    await b!.api.tournaments.join({ id });
+    const otherDm = launch('dm3', [c!], { guildId: null, channelId: 'dm-ac' });
+    await c!.join(otherDm);
+    expect(await listed(c!, otherDm)).toEqual([]);
+
+    await c!.join(ROOM);
+    const web = await arenaIn(c!, ROOM);
+    expect(view(web).communityId).toBe('w:room1');
+    const elsewhere: RoomRef = { kind: 'web', code: 'room2' };
+    await b!.join(elsewhere);
+    expect(await listed(b!, elsewhere)).toEqual([]);
+    await expect(b!.api.tournaments.join({ id: web })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
+
+  it('lists tournaments made before it kept their community with their server', async () => {
+    const [a, b] = signIn('a', 'b');
+    const room = launch('i1', [a!], { guildId: 'g1', channelId: 'general' });
+    await a!.join(room);
+    const id = await arenaIn(a!, room);
+    t.services.db.update(tournaments).set({ communityId: null }).where(eq(tournaments.id, id)).run();
+    await t.restart();
+
+    const later = launch('i2', [b!], { guildId: 'g1', channelId: 'games' });
+    await b!.join(later);
+    expect(await listed(b!, later)).toEqual([id]);
+    await b!.api.tournaments.join({ id });
+    expect(view(id).communityId).toBe('g1');
   });
 });
