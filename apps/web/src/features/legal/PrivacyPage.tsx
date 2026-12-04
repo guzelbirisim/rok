@@ -43,8 +43,9 @@ export function PrivacyPage() {
             public API: your public profile stats and public game archives, and any games you import.
           </li>
           <li>
-            <strong>Technical logs.</strong> Our server logs requests (like the page asked for, your IP address and errors) to keep Rok
-            running and fix bugs. We keep them only for a short time.
+            <strong>Technical logs.</strong> Our server logs requests (which address was asked for, and errors) to keep Rok running and fix
+            bugs. It doesn't log your IP address. The central log copy is deleted after 72 hours, and the server's own log files are
+            overwritten as they fill up.
           </li>
         </ul>
       </LegalSection>
@@ -102,15 +103,23 @@ export function PrivacyPage() {
             <strong>Endgame tablebase</strong>: this is off right now. If we turn it on, our server will look up board positions for some
             endgame lessons in a public tablebase (Lichess). Only the position is sent, nothing about you.
           </li>
+          <li>
+            <strong>Backup storage</strong>: an encrypted copy of our database is kept with a cloud storage provider in the EU (Backblaze
+            B2). They store it but can't read it.
+          </li>
           <li>Puzzle and opening data come from public datasets. They contain no personal data.</li>
         </ul>
       </LegalSection>
 
       <LegalSection title="Where and how long">
-        <p>Your data is stored on our own servers. We keep it while you use Rok. Backups are kept for about 7 days and then deleted.</p>
+        <p>Your data is stored on our own servers. We keep it while you use Rok.</p>
         <p>
-          Want a copy of your data, or want it deleted? Email <Email /> with your Discord username. We'll handle a deletion within 30 days,
-          and deleted data drops out of backups as they expire.
+          We make an encrypted backup every day. The copy on our server is kept for 7 days, and the copy in backup storage for up to about
+          32 days. Backups can't be changed one record at a time, so they are deleted as a whole when they expire.
+        </p>
+        <p>
+          Want a copy of your data, or want it deleted? Email <Email /> with your Discord username. We'll delete it from Rok within 30 days,
+          and it then drops out of the backups within about 32 more days.
         </p>
       </LegalSection>
 
