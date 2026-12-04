@@ -15,8 +15,10 @@ import { Route as ComputerRouteImport } from './routes/computer'
 import { Route as DailyRouteImport } from './routes/daily'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as PlayRouteImport } from './routes/play'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WatchRouteImport } from './routes/watch'
 import { Route as AuthDoneRouteImport } from './routes/auth.done'
 import { Route as GamesIndexRouteImport } from './routes/games.index'
@@ -71,6 +73,11 @@ const PlayRoute = PlayRouteImport.update({
   path: '/play',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -79,6 +86,11 @@ const ProfileRoute = ProfileRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WatchRoute = WatchRouteImport.update({
@@ -204,8 +216,10 @@ export interface FileRoutesByFullPath {
   '/daily': typeof DailyRoute
   '/leaderboard': typeof LeaderboardRoute
   '/play': typeof PlayRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
+  '/terms': typeof TermsRoute
   '/watch': typeof WatchRoute
   '/auth/done': typeof AuthDoneRoute
   '/learn/advanced': typeof LearnAdvancedRoute
@@ -237,8 +251,10 @@ export interface FileRoutesByTo {
   '/daily': typeof DailyRoute
   '/leaderboard': typeof LeaderboardRoute
   '/play': typeof PlayRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
+  '/terms': typeof TermsRoute
   '/watch': typeof WatchRoute
   '/auth/done': typeof AuthDoneRoute
   '/learn/advanced': typeof LearnAdvancedRoute
@@ -271,8 +287,10 @@ export interface FileRoutesById {
   '/daily': typeof DailyRoute
   '/leaderboard': typeof LeaderboardRoute
   '/play': typeof PlayRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
+  '/terms': typeof TermsRoute
   '/watch': typeof WatchRoute
   '/auth/done': typeof AuthDoneRoute
   '/learn/advanced': typeof LearnAdvancedRoute
@@ -306,8 +324,10 @@ export interface FileRouteTypes {
     | '/daily'
     | '/leaderboard'
     | '/play'
+    | '/privacy'
     | '/profile'
     | '/settings'
+    | '/terms'
     | '/watch'
     | '/auth/done'
     | '/learn/advanced'
@@ -339,8 +359,10 @@ export interface FileRouteTypes {
     | '/daily'
     | '/leaderboard'
     | '/play'
+    | '/privacy'
     | '/profile'
     | '/settings'
+    | '/terms'
     | '/watch'
     | '/auth/done'
     | '/learn/advanced'
@@ -372,8 +394,10 @@ export interface FileRouteTypes {
     | '/daily'
     | '/leaderboard'
     | '/play'
+    | '/privacy'
     | '/profile'
     | '/settings'
+    | '/terms'
     | '/watch'
     | '/auth/done'
     | '/learn/advanced'
@@ -406,8 +430,10 @@ export interface RootRouteChildren {
   DailyRoute: typeof DailyRoute
   LeaderboardRoute: typeof LeaderboardRoute
   PlayRoute: typeof PlayRoute
+  PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
   SettingsRoute: typeof SettingsRoute
+  TermsRoute: typeof TermsRoute
   WatchRoute: typeof WatchRoute
   AuthDoneRoute: typeof AuthDoneRoute
   LearnAdvancedRoute: typeof LearnAdvancedRoute
@@ -477,6 +503,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlayRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile': {
       id: '/profile'
       path: '/profile'
@@ -489,6 +522,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/watch': {
@@ -662,8 +702,10 @@ const rootRouteChildren: RootRouteChildren = {
   DailyRoute: DailyRoute,
   LeaderboardRoute: LeaderboardRoute,
   PlayRoute: PlayRoute,
+  PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
   SettingsRoute: SettingsRoute,
+  TermsRoute: TermsRoute,
   WatchRoute: WatchRoute,
   AuthDoneRoute: AuthDoneRoute,
   LearnAdvancedRoute: LearnAdvancedRoute,

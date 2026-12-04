@@ -3,6 +3,7 @@ import { type ReactNode, useId } from 'react';
 import { toast } from 'sonner';
 import { PIECE_SETS_ART } from '@/boards/pieces';
 import { BOARD_THEME_IDS, BOARD_THEMES, type BoardThemeId } from '@/boards/themes';
+import { LegalLinks } from '@/features/legal/LegalPage';
 import { ChesscomAccount } from '@/features/profile/ChesscomLink';
 import { isDiscord } from '@/lib/discord';
 import { playSound } from '@/lib/sound';
@@ -46,6 +47,7 @@ export function SettingsPage() {
           <AccountRow />
         </div>
       </div>
+      <LegalLinks />
     </div>
   );
 }
