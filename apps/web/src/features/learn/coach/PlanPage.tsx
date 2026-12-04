@@ -169,7 +169,7 @@ function NotYet({ data }: { data: WeakSpotsView }) {
           : `Play ${WEAK_SPOTS_MIN_GAMES - data.analyzed} more ${WEAK_SPOTS_MIN_GAMES - data.analyzed === 1 ? 'game' : 'games'} and the coach will show what to practice, with a plan for the week.`
       }
       action={
-        <div className="flex flex-wrap justify-center gap-2">
+        <div className="flex flex-wrap justify-center gap-x-2 gap-y-3">
           <Button asChild variant="primary">
             <HrefLink href="/learn/training">Play a training game</HrefLink>
           </Button>

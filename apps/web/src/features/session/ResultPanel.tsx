@@ -78,7 +78,7 @@ function RematchButton({ session, size }: { session: SessionView; size: ActionSi
 function ResultActions({ session, onLeave, size = 'md' }: { session: SessionView; onLeave: () => void; size?: ActionSize }) {
   const gameId = session.gameIds[0];
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2">
+    <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-3">
       <RematchButton session={session} size={size} />
       {session.tournamentId && (
         <Button asChild variant="accent" size={size}>

@@ -112,7 +112,7 @@ export function SchoolLesson({ unit, lesson }: { unit: string; lesson: string })
               </Button>
             </span>
           )}
-          <div className="grid w-full grid-cols-2 gap-2 lg:grid-cols-1">
+          <div className="grid w-full grid-cols-2 gap-x-2 gap-y-4 lg:grid-cols-1">
             {result.stars > 0 && next && !record.isError && (
               <Button asChild size="lg" className="col-span-2 lg:col-span-1">
                 <HrefLink href={next}>

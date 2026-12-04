@@ -1,0 +1,131 @@
+import { generateKeyPairSync, type KeyObject, sign } from 'node:crypto';
+import type { FastifyInstance } from 'fastify';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { buildApp } from '../../app';
+import { createTestContext, type TestContext } from '../../testing';
+import { LAUNCH_INTENT_TTL_MS, LaunchIntents, parsePlayCustomId, playButton } from './launches';
+
+let t: TestContext;
+let app: FastifyInstance;
+let privateKey: KeyObject;
+
+beforeEach(async () => {
+  t = await createTestContext();
+  const pair = generateKeyPairSync('ed25519');
+  privateKey = pair.privateKey;
+  // The raw key is the last 32 bytes of its SPKI encoding, as the Portal shows it (hex).
+  const publicKeyHex = pair.publicKey.export({ format: 'der', type: 'spki' }).subarray(-32).toString('hex');
+  app = await buildApp({ ...t.services, env: { ...t.services.env, DISCORD_PUBLIC_KEY: publicKeyHex } });
+});
+
+afterEach(async () => {
+  await app.close();
+  t.close();
+});
+
+function send(body: object, signWith: KeyObject | null = privateKey) {
+  const raw = JSON.stringify(body);
+  const timestamp = '1765000000';
+  const headers: Record<string, string> = { 'content-type': 'application/json', 'x-signature-timestamp': timestamp };
+  if (signWith) headers['x-signature-ed25519'] = sign(null, Buffer.from(timestamp + raw), signWith).toString('hex');
+  return app.inject({ method: 'POST', url: '/api/discord/interactions', headers, payload: raw });
+}
+
+const button = (customId: string, userId = '42') => ({
+  type: 3,
+  data: { custom_id: customId, component_type: 2 },
+  member: { user: { id: userId } },
+});
+
+describe('POST /api/discord/interactions', () => {
+  it('refuses requests without a valid signature', async () => {
+    expect((await send({ type: 1 }, null)).statusCode).toBe(401);
+    expect((await send({ type: 1 }, generateKeyPairSync('ed25519').privateKey)).statusCode).toBe(401);
+
+    // A signature over different bytes than the ones sent.
+    const signed = sign(null, Buffer.from('1765000000{"type":1}'), privateKey).toString('hex');
+    const tampered = await app.inject({
+      method: 'POST',
+      url: '/api/discord/interactions',
+      headers: { 'content-type': 'application/json', 'x-signature-timestamp': '1765000000', 'x-signature-ed25519': signed },
+      payload: '{"type": 1}',
+    });
+    expect(tampered.statusCode).toBe(401);
+  });
+
+  it('answers PING with PONG', async () => {
+    const res = await send({ type: 1 });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ type: 1 });
+  });
+
+  it('launches the Activity from the entry point command', async () => {
+    expect((await send({ type: 2, data: { type: 4, name: 'launch' }, user: { id: '7' } })).json()).toEqual({ type: 12 });
+  });
+
+  it('launches the Activity from Play now! and opens its path once at sign-in', async () => {
+    expect((await send(button('rok:play:/daily'))).json()).toEqual({ type: 12 });
+    vi.spyOn(t.discord, 'exchangeCode').mockResolvedValue({ access_token: 'discord-access', scope: 'identify' });
+    vi.spyOn(t.discord, 'getCurrentUser').mockResolvedValue({ id: '42', username: 'alice', global_name: 'Alice', avatar: null });
+
+    expect(await t.anon.auth.activity({ code: 'abc' })).toMatchObject({ user: { id: '42' }, launchPath: '/daily' });
+    expect(await t.anon.auth.activity({ code: 'abc' })).not.toHaveProperty('launchPath');
+  });
+
+  it('opens the home screen for a plain Play now!, and refuses other components', async () => {
+    expect((await send(button('rok:play', '43'))).json()).toEqual({ type: 12 });
+    expect(t.services.launches.take('43')).toBeNull();
+    for (const id of ['other', 'rok:play://evil.example', 'rok:playx']) {
+      expect((await send(button(id))).json()).toMatchObject({ type: 4, data: { flags: 64 } });
+    }
+    expect(t.services.launches.take('42')).toBeNull();
+  });
+});
+
+describe('interactions route', () => {
+  it('is absent without DISCORD_PUBLIC_KEY', async () => {
+    const plain = await buildApp(t.services);
+    try {
+      expect((await plain.inject({ method: 'POST', url: '/api/discord/interactions', payload: {} })).statusCode).toBe(404);
+    } finally {
+      await plain.close();
+    }
+  });
+});
+
+describe('launch intents', () => {
+  it('expire after two minutes and are handed out once', () => {
+    let now = 0;
+    const intents = new LaunchIntents(() => now);
+    intents.remember('1', '/daily');
+    intents.remember('2', '/daily');
+    now += LAUNCH_INTENT_TTL_MS - 1;
+    expect(intents.take('1')).toBe('/daily');
+    expect(intents.take('1')).toBeNull();
+    now += 1;
+    expect(intents.take('2')).toBeNull();
+  });
+
+  it('reads only in-app paths from button ids', () => {
+    expect(parsePlayCustomId('rok:play:/daily')).toEqual({ path: '/daily' });
+    expect(parsePlayCustomId('rok:play')).toEqual({ path: null });
+    expect(parsePlayCustomId('rok:play:https://x.example')).toBeNull();
+    expect(parsePlayCustomId('rok:play:/\\x.example')).toBeNull();
+  });
+
+  it('builds Play now! when interactions are on, else an https website link', () => {
+    expect(playButton({ interactions: true, publicUrl: 'http://localhost', path: '/daily', linkLabel: 'Play' })).toEqual({
+      type: 2,
+      style: 1,
+      label: 'Play now!',
+      custom_id: 'rok:play:/daily',
+    });
+    expect(playButton({ interactions: false, publicUrl: 'https://rok.example/', path: '/daily', linkLabel: 'Play' })).toEqual({
+      type: 2,
+      style: 5,
+      label: 'Play',
+      url: 'https://rok.example/daily',
+    });
+    expect(playButton({ interactions: false, publicUrl: 'http://localhost', path: '/daily', linkLabel: 'Play' })).toBeNull();
+  });
+});

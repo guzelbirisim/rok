@@ -38,7 +38,7 @@ export function TimeControlPicker({ value, onChange, allowUntimed = true, classN
           const picked = presets.find((p) => p.id === id);
           if (picked) onChange(picked.timeControl);
         }}
-        className="grid grid-cols-4 gap-2 sm:flex sm:flex-wrap sm:gap-1.5"
+        className="grid grid-cols-4 gap-x-2 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-1.5"
       >
         {presets.map((p) => (
           <ToggleGroupItem

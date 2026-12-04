@@ -185,7 +185,7 @@ export function ReportView({ model, go }: { model: ReviewModel; go: (search: Rev
               Key moments
               <InfoHint title="Key moments">The big slips and the best finds. Tap one to see it on the board.</InfoHint>
             </span>
-            <ul className="grid gap-1.5 sm:grid-cols-2">
+            <ul className="grid gap-x-1.5 gap-y-3 sm:grid-cols-2">
               {moments.map((r) => (
                 <li key={r.index}>
                   <button

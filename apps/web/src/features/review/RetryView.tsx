@@ -347,7 +347,7 @@ function Position({
         side={
           <div className="my-auto flex flex-col gap-3">
             {triesPanel}
-            <div className="flex flex-col gap-2">{buttons}</div>
+            <div className="flex flex-col gap-3">{buttons}</div>
           </div>
         }
       />
@@ -404,7 +404,7 @@ function Results({
           <ResultCard key={o.index} model={model} outcome={o} />
         ))}
       </ul>
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className="flex flex-wrap justify-center gap-x-3 gap-y-4">
         {missed.length > 0 && (
           <Button size="lg" onClick={() => onAgain(missed)}>
             <RotateCcw />{' '}

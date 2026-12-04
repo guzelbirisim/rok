@@ -16,7 +16,7 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
       <p className="max-w-md font-bold text-muted-foreground">
         That one's on us. Your streak and games are safe. Try again, and if it keeps happening, tell us what you were doing.
       </p>
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className="flex flex-wrap justify-center gap-x-3 gap-y-4">
         <Button
           size="lg"
           onClick={() => {

@@ -20,7 +20,7 @@ export function VoteSetup({ value, onChange }: SetupFormProps<'vote'>) {
           value={value.opponent}
           // Radix sends '' when the active item is clicked again.
           onValueChange={(opponent) => opponent && onChange({ ...value, opponent: opponent as VoteConfig['opponent'] })}
-          className="grid grid-cols-2 gap-2 sm:flex"
+          className="grid grid-cols-2 gap-x-2 gap-y-3 sm:flex"
           aria-label="Opponent"
         >
           <ToggleGroupItem value="team" title="Two teams vote against each other" className={cn(SETUP_CHOICE, 'gap-1.5 px-2.5')}>
@@ -46,7 +46,7 @@ export function VoteSetup({ value, onChange }: SetupFormProps<'vote'>) {
             type="single"
             value={String(value.engineLevel)}
             onValueChange={(level) => level && onChange({ ...value, engineLevel: Number(level) })}
-            className="grid grid-cols-4 gap-2 sm:grid-cols-8"
+            className="grid grid-cols-4 gap-x-2 gap-y-3 sm:grid-cols-8"
             aria-label="Computer level"
           >
             {AI_LEVELS.map((l) => (
@@ -70,7 +70,7 @@ export function VoteSetup({ value, onChange }: SetupFormProps<'vote'>) {
           type="single"
           value={String(value.voteSeconds)}
           onValueChange={(seconds) => seconds && onChange({ ...value, voteSeconds: Number(seconds) })}
-          className="grid grid-cols-4 gap-2 sm:flex"
+          className="grid grid-cols-4 gap-x-2 gap-y-3 sm:flex"
           aria-label="Time per vote"
         >
           {VOTE_SECONDS.map((s) => (

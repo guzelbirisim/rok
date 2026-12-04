@@ -60,7 +60,7 @@ export function Celebration({ show, title, subtitle, illustration = 'trophy', ac
               {title}
             </h2>
             {subtitle && <p className="text-muted-foreground">{subtitle}</p>}
-            {actions && <div className="mt-3 flex w-full flex-col gap-2">{actions}</div>}
+            {actions && <div className="mt-3 flex w-full flex-col gap-3">{actions}</div>}
           </motion.div>
         </motion.div>
       )}

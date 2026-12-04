@@ -56,7 +56,7 @@ export function PuzzlesPage({ theme }: { theme: PuzzleTheme }) {
   if (next.isError) return <LoadError error={next.error} notFoundTitle="No puzzles" onRetry={() => void next.refetch()} />;
 
   const chips = (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-x-2 gap-y-3">
       {PUZZLE_CHIPS.map((c) => (
         <button
           key={c.theme}

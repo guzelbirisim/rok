@@ -10,6 +10,7 @@ import { DailyService } from './modules/daily/service';
 import { EndgamesService } from './modules/endgames/service';
 import { ExercisesService } from './modules/exercises/service';
 import { GamesService } from './modules/games/service';
+import { LaunchIntents } from './modules/interactions/launches';
 import { LearnService } from './modules/learn/service';
 import { LobbyService } from './modules/lobby/service';
 import { OpeningsService } from './modules/openings/service';
@@ -48,6 +49,8 @@ export interface Services {
   lobby: LobbyService;
   tournaments: TournamentService;
   handoffs: LoginHandoffs;
+  /** Where Play now! presses in Discord should open the Activity (handed out at sign-in). */
+  launches: LaunchIntents;
   learn: LearnService;
   school: SchoolService;
   puzzles: PuzzlesService;
@@ -99,6 +102,17 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     puzzles,
     openingOf: (moves, color) => openings.openingOf(moves, color),
   });
+  const daily = new DailyService({
+    db,
+    games,
+    users,
+    rooms,
+    engine,
+    discord,
+    secret: env.SESSION_SECRET,
+    publicUrl: env.PUBLIC_URL,
+    interactions: Boolean(env.DISCORD_PUBLIC_KEY),
+  });
   return {
     env,
     db,
@@ -112,11 +126,12 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     share: new ShareService({ publicUrl: env.PUBLIC_URL, games, rooms, discord }),
     profile: new ProfileService({ db, users, chesscom }),
     engine,
-    daily: new DailyService({ db, games, users, rooms, engine, discord, secret: env.SESSION_SECRET, publicUrl: env.PUBLIC_URL }),
+    daily,
     sessions,
     lobby,
     tournaments,
     handoffs: new LoginHandoffs(),
+    launches: new LaunchIntents(),
     learn,
     school: new SchoolService({ puzzles }),
     puzzles,
@@ -129,6 +144,7 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
       tournaments.stop();
       lobby.stop();
       sessions.stop();
+      daily.cards.stop();
       await engine.close();
     },
   };

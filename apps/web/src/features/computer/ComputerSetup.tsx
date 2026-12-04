@@ -37,7 +37,7 @@ export function ComputerSetup({ onStart }: { onStart: (settings: ComputerSetting
             </InfoHint>
           </h1>
         </header>
-        <fieldset aria-label="Bot" className="grid grid-cols-2 gap-3 min-[560px]:grid-cols-4">
+        <fieldset aria-label="Bot" className="grid grid-cols-2 gap-x-3 gap-y-4 min-[560px]:grid-cols-4">
           {AI_LEVELS.map((l) => (
             <BotCard
               key={l.level}

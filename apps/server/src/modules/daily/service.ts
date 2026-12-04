@@ -24,9 +24,12 @@ import type { Db } from '../../db/client';
 import { type ChessEngine, EngineBusyError } from '../../engine/engine';
 import { type DiscordApi, DiscordApiError } from '../../platform/discord';
 import type { RoomService } from '../../platform/rooms';
+import { systemTime, type TimeSource } from '../../sessions/time';
 import type { GamesService } from '../games/service';
+import { playButton } from '../interactions/launches';
 import type { UsersService } from '../users/service';
 import { DailyBoards } from './boards';
+import { DailyChannelCards, messageForm } from './cards';
 import { materialEdgeText } from './material';
 import { DailyQualityTagger, decodeQuality } from './quality';
 import { recapKey, recapPng, signRecap, verifyRecap } from './recap';
@@ -66,8 +69,12 @@ export interface DailyServiceDeps {
   secret: string;
   /** Where the website lives (links in recap posts). */
   publicUrl: string;
-  /** Clock (ms); injectable for tests. */
+  /** The server answers Discord interactions, so bot messages get a Play now! button instead of a website link. */
+  interactions?: boolean;
+  /** Clock (ms); injectable for tests. Defaults to `time.now`. */
   now?: () => number;
+  /** Timers for the channel cards (default: real time). */
+  time?: TimeSource;
   /** Positions to draw from (default: the bundled seed, loaded on first use). */
   positions?: readonly DailyPosition[];
   /** Rows on a leaderboard (default 50); the viewer's own rank is always included. */
@@ -112,6 +119,8 @@ const drawEnding = (o: Outcome): Ended => ({ status: 'failed', ending: 'draw', t
 export class DailyService {
   readonly boards: DailyBoards;
   readonly quality: DailyQualityTagger;
+  /** The "who's playing" cards and next-day summaries in Discord channels. */
+  readonly cards: DailyChannelCards;
   private readonly db: Db;
   private readonly games: GamesService;
   private readonly rooms: RoomService;
@@ -119,6 +128,7 @@ export class DailyService {
   private readonly discord: DiscordApi;
   private readonly recapKey: Buffer;
   private readonly publicUrl: string;
+  private readonly interactions: boolean;
   private readonly now: () => number;
   private readonly positions: readonly DailyPosition[] | undefined;
   private scheduleCache: DailySchedule | null = null;
@@ -134,10 +144,21 @@ export class DailyService {
     this.discord = deps.discord;
     this.recapKey = recapKey(deps.secret);
     this.publicUrl = deps.publicUrl.replace(/\/+$/, '');
-    this.now = deps.now ?? Date.now;
+    this.interactions = deps.interactions ?? false;
+    const time = deps.time ?? systemTime;
+    this.now = deps.now ?? time.now;
     this.positions = deps.positions;
     this.boards = new DailyBoards({ db: deps.db, users: deps.users, rooms: deps.rooms, now: this.now, size: deps.leaderboardSize ?? 50 });
     this.quality = new DailyQualityTagger({ db: deps.db, engine: deps.engine, retryMs: deps.qualityRetryMs });
+    this.cards = new DailyChannelCards({
+      db: deps.db,
+      boards: this.boards,
+      rooms: deps.rooms,
+      discord: deps.discord,
+      time: { ...time, now: this.now },
+      interactions: this.interactions,
+      publicUrl: this.publicUrl,
+    });
     // Restart recovery: attempts that finished before the check ran get it now.
     this.quality.resume();
   }
@@ -214,6 +235,7 @@ export class DailyService {
         botCp: null,
       };
       this.db.insert(dailyAttempts).values(row).run();
+      this.cards.touch(user.id, day);
       return this.viewWithStreak(row);
     });
   }
@@ -288,6 +310,7 @@ export class DailyService {
     const png = await recapPng(this.boards.recapData(number, room.guildId));
     // Discord rejects link buttons that are not https.
     const link = this.publicUrl.startsWith('https://') ? `${this.publicUrl}/daily` : null;
+    const button = playButton({ interactions: this.interactions, publicUrl: this.publicUrl, path: '/daily', linkLabel: 'Play the quest' });
     const payload = {
       allowed_mentions: { parse: [] },
       embeds: [
@@ -299,12 +322,9 @@ export class DailyService {
           footer: { text: `Posted by ${viewer.name}` },
         },
       ],
-      attachments: [{ id: 0, filename: 'recap.png' }],
-      components: link ? [{ type: 1, components: [{ type: 2, style: 5, label: 'Play the quest', url: link }] }] : [],
+      components: button ? [{ type: 1, components: [button] }] : [],
     };
-    const form = new FormData();
-    form.set('payload_json', JSON.stringify(payload));
-    form.set('files[0]', new Blob([Uint8Array.from(png)], { type: 'image/png' }), 'recap.png');
+    const form = messageForm(payload, png);
     let sent: unknown;
     try {
       sent = await this.discord.request(`/channels/${room.channelId}/messages`, { method: 'POST', body: form });
@@ -407,6 +427,7 @@ export class DailyService {
     };
     this.db.transaction(update);
     if (ended) this.quality.add({ userId: row.userId, day: row.day });
+    this.cards.touch(row.userId, row.day);
     return row;
   }
 

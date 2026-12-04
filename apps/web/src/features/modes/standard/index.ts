@@ -9,7 +9,7 @@ export const standardInfo: ModeInfo<'standard'> = {
   tint: 'play',
   seatsLabel: '1 v 1',
   start: 'challenge',
-  defaultConfig: { timeControl: { initialMs: 3 * 60_000, incrementMs: 2_000 }, color: 'random' },
+  defaultConfig: { timeControl: { initialMs: 10 * 60_000, incrementMs: 0 }, color: 'random' },
   describeConfig: (config) => describeTimeControl(config.timeControl),
   howTo: {
     intro: 'Two players, 16 pieces each. Trap the other king so it has no way out, and you win.',

@@ -104,7 +104,7 @@ function Header({ summary, isMe, history }: { summary: ProfileSummary; isMe: boo
         </span>
       </div>
       {isMe && (
-        <nav aria-label="More about you" className="flex flex-wrap gap-2">
+        <nav aria-label="More about you" className="flex flex-wrap gap-x-2 gap-y-3">
           <Button asChild variant="secondary" size="sm">
             <Link to="/games">
               <History /> Your games

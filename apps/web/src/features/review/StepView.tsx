@@ -124,7 +124,7 @@ export function StepView({ model, ply, go }: Props) {
   );
   const card = <ExplainCard model={model} ply={ply} compactCard={!wide} onPlayLine={(line) => go({ view: 'explore', ply: index, line })} />;
   const actions = (
-    <div className="grid grid-cols-2 gap-2">
+    <div className="grid grid-cols-2 gap-x-2 gap-y-3">
       {canRetry ? (
         <Button variant="secondary" className={PINK_BUTTON} onClick={() => go({ view: 'retry', move: index })}>
           <Target /> {wide ? 'Retry this move' : 'Retry'}
@@ -195,7 +195,7 @@ export function StepView({ model, ply, go }: Props) {
           </div>
         }
         bottom={
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-3">
             {card}
             {actions}
           </div>

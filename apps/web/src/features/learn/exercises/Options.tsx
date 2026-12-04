@@ -21,7 +21,7 @@ export function Options({
 }) {
   return (
     <fieldset
-      className={cn('m-0 grid min-w-0 gap-2 border-0 p-0', columns === 2 ? 'grid-cols-2' : 'grid-cols-1', className)}
+      className={cn('m-0 grid min-w-0 gap-x-2 gap-y-3 border-0 p-0', columns === 2 ? 'grid-cols-2' : 'grid-cols-1', className)}
       aria-label={label}
     >
       {options.map((text, i) => {

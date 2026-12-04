@@ -29,3 +29,5 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
 }
 
 await app.listen({ host: env.HOST, port: env.PORT });
+// The next day's summaries in channels with a "who's playing" card: once now, then every minute.
+services.daily.cards.startSummaries();

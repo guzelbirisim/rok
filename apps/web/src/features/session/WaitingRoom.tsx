@@ -142,7 +142,7 @@ export function WaitingRoom({ session, label, describe, minPlayers, teamTint, gr
             </InfoHint>
           </span>
         </div>
-        <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-3 max-sm:w-full max-sm:[&>*]:flex-1">
           {mine && (
             <Button variant="secondary" onClick={() => stand.mutate({ id: session.id })}>
               Stand up

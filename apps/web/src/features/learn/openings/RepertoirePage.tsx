@@ -65,7 +65,7 @@ export function RepertoirePage() {
           title="Your repertoire is empty"
           description="A repertoire is the openings you choose to play. Add a course or a line from one of your games, then review a few positions a day."
           action={
-            <div className="flex flex-wrap justify-center gap-2">
+            <div className="flex flex-wrap justify-center gap-x-2 gap-y-3">
               <Button asChild>
                 <HrefLink href="/learn/openings">
                   <BookOpen /> Pick a course

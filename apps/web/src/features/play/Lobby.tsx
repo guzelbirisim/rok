@@ -195,10 +195,13 @@ function PeopleHere({
   return (
     <Panel className="flex flex-col gap-3 p-4">
       <h2 className="arcade-label flex items-center gap-1.5 text-sm text-accent">
-        {room.kind === 'discord' ? 'In the voice channel' : 'In this room'}
-        {canChallenge && members.length > 0 && (
-          <InfoHint title="Challenge a friend" side="left">
-            Tap Challenge next to a friend to send them a game with your settings. They get a pop-up to accept.
+        {room.kind === 'discord' ? 'Here now' : 'In this room'}
+        {(room.kind === 'discord' || (canChallenge && members.length > 0)) && (
+          <InfoHint title={room.kind === 'discord' ? 'Here now' : 'Challenge a friend'} side="left">
+            {room.kind === 'discord' && 'The people who have Rok open in this channel, voice or text. '}
+            {canChallenge &&
+              members.length > 0 &&
+              'Tap Challenge next to a friend to send them a game with your settings. They get a pop-up to accept.'}
           </InfoHint>
         )}
       </h2>
@@ -272,9 +275,9 @@ function JustYou({ room, me, onSetUp }: { room: RoomRef; me: PublicUser; onSetUp
         </div>
         <h1 className="arcade-title text-4xl leading-none sm:text-5xl">Just you in here</h1>
         <p className="max-w-md font-semibold text-muted-foreground">
-          Friend games need someone else {web ? 'in this room' : 'in the voice channel'}. Invite a friend, or play while you wait.
+          Friend games need someone else {web ? 'in this room' : 'with Rok open in this channel'}. Invite a friend, or play while you wait.
         </p>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-x-3 gap-y-4">
           {(isDiscord || share) && (
             <Button size="lg" onClick={invite}>
               <UserPlusIcon /> Invite friends

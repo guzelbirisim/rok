@@ -20,8 +20,8 @@ export interface GameFrameProps {
   className?: string;
 }
 
-/** Vertical gap between the stacked rows (Tailwind gap-2). */
-const ROW_GAP = 8;
+/** Vertical gap between the stacked rows (Tailwind gap-3): room for the ink edge below a panel or button row. */
+const ROW_GAP = 12;
 /** Narrowest player row next to a small board. */
 const ROW_MIN_WIDTH = 320;
 
@@ -62,7 +62,7 @@ function StackedFrame({ board, top, bottom, controls, side, left, className }: G
     >
       {/* p-1 pb-2 leaves room for panel glows and ink edges, which overflow-hidden would clip. */}
       {left && <aside className="flex min-h-0 min-w-0 flex-col justify-center gap-3 overflow-hidden p-1 pb-2">{left}</aside>}
-      <div ref={columnRef} className="flex min-h-0 min-w-0 flex-col items-center justify-center gap-2">
+      <div ref={columnRef} className="flex min-h-0 min-w-0 flex-col items-center justify-center gap-3">
         {top && (
           <div ref={topRef} className="w-full" style={rowStyle}>
             {top}
@@ -79,7 +79,7 @@ function StackedFrame({ board, top, bottom, controls, side, left, className }: G
           </div>
         )}
         {controls && (
-          <div ref={controlsRef} className="flex w-full flex-wrap items-center justify-center gap-2">
+          <div ref={controlsRef} className="flex w-full flex-wrap items-center justify-center gap-x-2 gap-y-3">
             {controls}
           </div>
         )}

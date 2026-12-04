@@ -44,7 +44,7 @@ function FilterChips({ value, onChange }: { value: GamesFilter; onChange: (f: Ga
   const caption = GAME_FILTERS.find((f) => f.id === value)?.caption;
   return (
     <div className="flex min-w-0 flex-col gap-1.5 md:items-end">
-      <div className="flex flex-wrap gap-2 pt-0.5 pb-1 md:justify-end">
+      <div className="flex flex-wrap gap-x-2 gap-y-3 pt-0.5 pb-1 md:justify-end">
         {GAME_FILTERS.map((f) => {
           const active = f.id === value;
           return (

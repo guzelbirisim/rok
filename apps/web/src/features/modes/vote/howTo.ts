@@ -32,7 +32,7 @@ export const voteHowTo = {
   ] satisfies { illustration: IllustrationName; title: string; text: string }[],
   tips: [
     'Always vote: a random move is almost never a good one.',
-    'Talk it over in voice chat before the timer runs out.',
+    'Talk it over in chat or voice before the timer runs out.',
     'The other team only sees how many voted, not what you picked.',
   ],
 };

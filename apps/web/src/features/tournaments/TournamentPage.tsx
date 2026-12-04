@@ -256,7 +256,7 @@ function Actions({ view, room }: { view: TournamentView; room: TournamentRoom })
 
   return (
     // Action buttons share the row; the "?" (it has an aria-label) stays its own size.
-    <div className="flex flex-wrap items-center gap-2.5 [&>button:not([aria-label])]:flex-1">
+    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-3 [&>button:not([aria-label])]:flex-1">
       {host && view.status === 'waiting' && (
         <Button disabled={start.isPending} onClick={() => start.mutate({ id: view.id })}>
           <RocketIcon /> Start now

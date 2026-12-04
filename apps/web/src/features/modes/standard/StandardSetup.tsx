@@ -34,7 +34,7 @@ export function StandardSetup({ value, onChange }: SetupFormProps<'standard'>) {
             const picked = COLORS.find((c) => c.value === color);
             if (picked) onChange({ ...value, color: picked.value });
           }}
-          className="grid grid-cols-3 gap-2 sm:flex"
+          className="grid grid-cols-3 gap-x-2 gap-y-3 sm:flex"
         >
           {COLORS.map((c) => (
             <ToggleGroupItem key={c.value} value={c.value} title={c.caption} className={cn(SETUP_CHOICE, 'gap-1.5 px-2.5')}>

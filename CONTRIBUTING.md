@@ -23,6 +23,7 @@ Use your own Discord application so you don't disturb the shared test server.
 3. Under **Activities**, enable Activities. Under **URL Mappings**, map `/` to your tunnel host (next step), without `https://`.
 4. Start a tunnel to the web port with `npm run tunnel` (it needs `cloudflared`) and copy the `*.trycloudflare.com` host into the URL mapping. Quick tunnels get a new host every time they start.
 5. Under **Installation**, invite the bot to a test server. Then open a voice channel, start an Activity and pick your app.
+6. Optional, for the Play now! buttons on the bot's messages: copy the app's public key (**General Information**) into `DISCORD_PUBLIC_KEY`, restart the API, and set **Interactions Endpoint URL** to `https://<tunnel host>/api/discord/interactions`. Discord checks the URL when you save it, so the server must be running.
 
 Inside Discord only same-origin requests work. If something loads on the website but not in Discord, look for an external URL first.
 
@@ -59,6 +60,7 @@ The server reads these environment variables at runtime:
 | `DISCORD_CLIENT_ID` | same as the build arg |
 | `DISCORD_CLIENT_SECRET` | secret |
 | `DISCORD_BOT_TOKEN` | secret |
+| `DISCORD_PUBLIC_KEY` | optional, public; enables `/api/discord/interactions` (the Portal's Interactions Endpoint URL) and Play now! buttons |
 | `SESSION_SECRET` | secret, 32+ random characters |
 | `PUBLIC_URL` | origin players reach, for example `http://localhost:3001` locally |
 | `CHESSCOM_CONTACT` | optional, sent to chess.com's API |
