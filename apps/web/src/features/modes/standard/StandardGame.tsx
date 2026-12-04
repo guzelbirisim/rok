@@ -4,12 +4,15 @@ import { Chess } from 'chess.js';
 import { EqualIcon, FlagIcon, HandshakeIcon, RadioIcon, XIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Board8 } from '@/boards/Board8';
+import { useCaptureTrays } from '@/boards/captureTrays';
 import { GameFrame } from '@/boards/GameFrame';
 import { usePremove } from '@/boards/usePremove';
 import { Button } from '@/ui/button';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { Tip } from '@/ui/tooltip';
+import { BoardEndMarks } from '../../session/FinalMarks';
 import { FlagOverlay } from '../../session/FlagOverlay';
+import { CompactResult } from '../../session/ResultPanel';
 import { ACTION_BUTTON, ActionRow, OfferBar, PAUSED_LABEL, RESIGN_BUTTON } from '../shared/GameActions';
 import { usePendingWrite } from '../shared/pendingWrite';
 import type { CompactViewProps, GameViewProps } from '../types';
@@ -19,6 +22,7 @@ import { UndoButton, UndoOfferBar, useUndoNotice } from './UndoControls';
 interface PendingMove {
   from: string;
   to: string;
+  uci: string;
   fen: string;
 }
 
@@ -33,7 +37,7 @@ function useOptimisticMove(game: StandardView, send: GameViewProps<'standard'>['
     const chess = new Chess(game.fen);
     chess.move(move);
     const ply = game.moves.length;
-    run({ from: move.from, to: move.to, fen: chess.fen() }, () => send({ type: 'move', uci, ply }));
+    run({ from: move.from, to: move.to, uci, fen: chess.fen() }, () => send({ type: 'move', uci, ply }));
     return true;
   }
 
@@ -79,6 +83,9 @@ export function StandardGame({ session, game, send, frame }: GameViewProps<'stan
   const theirUndo = playing && !paused && game.undoOffer !== null && game.undoOffer !== game.you;
   const opponentName = session.seats.find((s) => s.id !== game.you && s.user)?.user?.name ?? 'Your opponent';
   useUndoNotice(game, opponentName);
+  const ucis = game.moves.map((m) => m.uci);
+  if (shown) ucis.push(shown.uci);
+  const captures = useCaptureTrays(game.initialFen, ucis, { shownPly: viewer.position ? viewer.moves.current : null });
 
   return frame({
     board: viewer.position ? (
@@ -99,12 +106,19 @@ export function StandardGame({ session, game, send, frame }: GameViewProps<'stan
         onMove={onMove}
         premove={premove}
         lastMove={shown ? { from: shown.from, to: shown.to } : game.lastMove}
+        flights={captures.flights}
         reserve={0}
         className="w-full"
-        overlay={<FlagOverlay />}
+        overlay={
+          <>
+            <FlagOverlay />
+            <BoardEndMarks fen={game.fen} orientation={game.you ?? 'white'} outcome={game.outcome} />
+          </>
+        }
       />
     ),
     moves: viewer.moves,
+    trays: captures.trays,
     controls: viewer.position ? (
       <ActionRow>
         <Button variant="accent" className={ACTION_BUTTON} onClick={viewer.backToLive}>
@@ -183,6 +197,10 @@ export function StandardGame({ session, game, send, frame }: GameViewProps<'stan
 export function StandardCompact({ game, Seat }: CompactViewProps<'standard'>) {
   const top = game.you === 'black' ? 'white' : 'black';
   const bottom = top === 'white' ? 'black' : 'white';
+  const { trays } = useCaptureTrays(
+    game.initialFen,
+    game.moves.map((m) => m.uci),
+  );
   return (
     <GameFrame
       board={
@@ -192,11 +210,21 @@ export function StandardCompact({ game, Seat }: CompactViewProps<'standard'>) {
           lastMove={game.lastMove}
           reserve={0}
           className="w-full rounded-xl p-0.5"
-          overlay={<FlagOverlay compact />}
+          overlay={
+            <>
+              <FlagOverlay compact />
+              <BoardEndMarks fen={game.fen} orientation={game.you ?? 'white'} outcome={game.outcome} />
+            </>
+          }
         />
       }
-      top={<Seat seatId={top} size="sm" />}
-      bottom={<Seat seatId={bottom} size="sm" />}
+      top={<Seat seatId={top} size="sm" tray={trays[top]} />}
+      bottom={
+        <>
+          <Seat seatId={bottom} size="sm" tray={trays[bottom]} />
+          <CompactResult />
+        </>
+      }
     />
   );
 }

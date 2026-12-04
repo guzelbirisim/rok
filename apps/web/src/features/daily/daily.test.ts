@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { endingText, formatCountdown, formatDuration } from './daily';
+import { attemptOutcome, endingText, formatCountdown, formatDuration } from './daily';
 
 describe('formatDuration', () => {
   it('shows minutes and seconds, hours when needed', () => {
@@ -22,5 +22,27 @@ describe('endingText', () => {
   it('says how it ended', () => {
     expect(endingText('computer-resigned')).toBe('The bot gave up!');
     expect(endingText('move-limit')).toBe('Out of moves');
+  });
+});
+
+describe('attemptOutcome', () => {
+  it('turns a finished quest into the board result for its marks', () => {
+    expect(attemptOutcome({ status: 'won', ending: 'checkmate', termination: 'checkmate', color: 'black' })).toEqual({
+      result: '0-1',
+      termination: 'checkmate',
+    });
+    expect(attemptOutcome({ status: 'failed', ending: 'checkmated', termination: 'checkmate', color: 'white' })).toEqual({
+      result: '0-1',
+      termination: 'checkmate',
+    });
+    expect(attemptOutcome({ status: 'failed', ending: 'draw', termination: 'stalemate', color: 'white' })).toEqual({
+      result: '1/2-1/2',
+      termination: 'stalemate',
+    });
+  });
+
+  it('has nothing to mark while playing or when the moves ran out', () => {
+    expect(attemptOutcome({ status: 'playing', ending: null, termination: null, color: 'white' })).toBeNull();
+    expect(attemptOutcome({ status: 'failed', ending: 'move-limit', termination: 'move-limit', color: 'white' })).toBeNull();
   });
 });

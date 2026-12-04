@@ -12,6 +12,7 @@ import { BrainIcon, EqualIcon, FlagIcon, HandshakeIcon, XIcon } from 'lucide-rea
 import { AnimatePresence, motion } from 'motion/react';
 import { type ComponentType, type CSSProperties, type ReactNode, useState } from 'react';
 import { Board8 } from '@/boards/Board8';
+import { type TrayView, useCaptureTrays } from '@/boards/captureTrays';
 import { usePieces } from '@/boards/pieces';
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
@@ -20,7 +21,9 @@ import { Illustration } from '@/ui/kit/Illustration';
 import { InfoHint } from '@/ui/kit/InfoHint';
 import { Panel } from '@/ui/kit/Panel';
 import { Tip } from '@/ui/tooltip';
+import { BoardEndMarks } from '../../session/FinalMarks';
 import { FlagOverlay } from '../../session/FlagOverlay';
+import { CompactResult } from '../../session/ResultPanel';
 import { ACTION_BUTTON, ActionRow, OfferBar, PAUSED_LABEL, RESIGN_BUTTON } from '../shared/GameActions';
 import { usePendingWrite } from '../shared/pendingWrite';
 import type { CompactViewProps, GameViewProps, SeatProps } from '../types';
@@ -55,7 +58,7 @@ function calledSquares(fen: string, piece: HandBrainPiece | null): Record<string
 
 /** Plays the hand's move locally right away; the server's answer confirms or rolls it back. */
 function useOptimisticMove(game: HandBrainView, send: Send) {
-  const { pending, run } = usePendingWrite<{ from: string; to: string; fen: string }>(game.moves.length);
+  const { pending, run } = usePendingWrite<{ from: string; to: string; uci: string; fen: string }>(game.moves.length);
 
   function onMove(move: MoveInput): boolean {
     const uci = moveToUci(move);
@@ -63,7 +66,7 @@ function useOptimisticMove(game: HandBrainView, send: Send) {
     const chess = new Chess(game.fen);
     chess.move(move);
     const ply = game.moves.length;
-    run({ from: move.from, to: move.to, fen: chess.fen() }, () => send({ type: 'move', uci, ply }));
+    run({ from: move.from, to: move.to, uci, fen: chess.fen() }, () => send({ type: 'move', uci, ply }));
     return true;
   }
 
@@ -77,12 +80,14 @@ function TeamCard({
   color,
   Seat,
   size,
+  tray,
 }: {
   session: Session;
   game: HandBrainView;
   color: Color;
   Seat: ComponentType<SeatProps>;
   size: 'md' | 'lg';
+  tray: TrayView;
 }) {
   const role: HandBrainRole | null = game.you?.color === color ? game.you.role : null;
   const name = (seat: string) => {
@@ -95,6 +100,7 @@ function TeamCard({
       size={size}
       title={teamTitle(name('brain'), name('hand'))}
       subtitle={`${color === 'white' ? 'White' : 'Black'}${role ? ` · you're the ${role}` : ' team'}`}
+      tray={tray}
     />
   );
 }
@@ -321,7 +327,12 @@ export function HandBrainGame({ session, game, send, Seat, wide, frame }: GameVi
   const playing = game.you !== null && session.status === 'active';
   const bottom = game.you?.color ?? 'white';
   const handMoving = !shown && game.legalMoves.length > 0;
-  const team = (color: Color, size: 'md' | 'lg') => <TeamCard session={session} game={game} color={color} Seat={Seat} size={size} />;
+  const ucis = game.moves.map((m) => m.uci);
+  if (shown) ucis.push(shown.uci);
+  const captures = useCaptureTrays(game.initialFen, ucis);
+  const team = (color: Color, size: 'md' | 'lg') => (
+    <TeamCard session={session} game={game} color={color} Seat={Seat} size={size} tray={captures.trays[color]} />
+  );
   const explain = (
     <span className="flex items-center gap-2.5">
       <BrainIcon className="size-5 shrink-0 text-pink" aria-hidden />
@@ -344,10 +355,16 @@ export function HandBrainGame({ session, game, send, Seat, wide, frame }: GameVi
           legalMoves={handMoving ? game.legalMoves : undefined}
           onMove={onMove}
           lastMove={shown ? { from: shown.from, to: shown.to } : game.lastMove}
+          flights={captures.flights}
           squareStyles={shown || game.outcome ? undefined : calledSquares(game.fen, game.pick)}
           reserve={0}
           className="w-full"
-          overlay={<FlagOverlay />}
+          overlay={
+            <>
+              <FlagOverlay />
+              <BoardEndMarks fen={game.fen} orientation={bottom} outcome={game.outcome} />
+            </>
+          }
         />
         <CalledBanner session={session} game={game} />
       </div>
@@ -374,9 +391,13 @@ export function HandBrainGame({ session, game, send, Seat, wide, frame }: GameVi
 /** PiP: the board, both teams' seats and the called piece. */
 export function HandBrainCompact({ game, Seat }: CompactViewProps<'handbrain'>) {
   const bottom = game.you?.color ?? 'white';
+  const { trays } = useCaptureTrays(
+    game.initialFen,
+    game.moves.map((m) => m.uci),
+  );
   const seats = (color: Color) => (
     <div className="flex flex-col gap-1">
-      <Seat seatId={`${color}-brain`} size="sm" />
+      <Seat seatId={`${color}-brain`} size="sm" tray={trays[color]} />
       <Seat seatId={`${color}-hand`} size="sm" />
     </div>
   );
@@ -389,7 +410,12 @@ export function HandBrainCompact({ game, Seat }: CompactViewProps<'handbrain'>) 
           lastMove={game.lastMove}
           reserve={12}
           className="max-h-full w-auto rounded-xl p-0.5"
-          overlay={<FlagOverlay compact />}
+          overlay={
+            <>
+              <FlagOverlay compact />
+              <BoardEndMarks fen={game.fen} orientation={bottom} outcome={game.outcome} />
+            </>
+          }
         />
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-1 self-stretch py-1">
@@ -409,6 +435,7 @@ export function HandBrainCompact({ game, Seat }: CompactViewProps<'handbrain'>) 
             )}
           </div>
         )}
+        <CompactResult />
         {seats(bottom)}
       </div>
     </div>

@@ -18,6 +18,8 @@ import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { TipBanner, useTipVisible } from '@/ui/kit/HelpSheet';
 import { InfoHint } from '@/ui/kit/InfoHint';
 import { Panel } from '@/ui/kit/Panel';
+import { CenterEndBadge } from '../../session/FinalMarks';
+import { CompactResult } from '../../session/ResultPanel';
 import { ACTION_BUTTON, ActionRow, RESIGN_BUTTON } from '../shared/GameActions';
 import type { CompactViewProps, GameViewProps } from '../types';
 import { ArmyBadge } from './ArmyBadge';
@@ -236,17 +238,20 @@ export function FourPlayerGame({ session, game, send, Seat, wide, frame }: GameV
 
   return frame({
     board: (
-      <FourPlayerBoard
-        pieces={pieces}
-        bottom={bottom}
-        legalMoves={pending ? NO_MOVES : game.legalMoves}
-        onMove={playing ? onMove : undefined}
-        lastMove={lastMove}
-        checked={checked}
-        corners={cornerBadges(game)}
-        reserve={0}
-        className="w-full"
-      />
+      <div className="relative size-full">
+        <FourPlayerBoard
+          pieces={pieces}
+          bottom={bottom}
+          legalMoves={pending ? NO_MOVES : game.legalMoves}
+          onMove={playing ? onMove : undefined}
+          lastMove={lastMove}
+          checked={checked}
+          corners={cornerBadges(game)}
+          reserve={0}
+          className="w-full"
+        />
+        <CenterEndBadge result={session.result} />
+      </div>
     ),
     top: !wide && (
       <div className="flex flex-col gap-2">
@@ -306,11 +311,11 @@ export function FourPlayerGame({ session, game, send, Seat, wide, frame }: GameV
 }
 
 /** PiP: the board beside the four players in turn order. */
-export function FourPlayerCompact({ game, Seat }: CompactViewProps<'fourplayer'>) {
+export function FourPlayerCompact({ session, game, Seat }: CompactViewProps<'fourplayer'>) {
   const bottom = game.you ?? 'red';
   return (
     <div className="flex h-full items-center gap-2 p-1">
-      <div className="w-[calc(100dvh-12px)] shrink-0">
+      <div className="relative w-[calc(100dvh-12px)] shrink-0">
         <FourPlayerBoard
           pieces={game.pieces}
           bottom={bottom}
@@ -319,6 +324,7 @@ export function FourPlayerCompact({ game, Seat }: CompactViewProps<'fourplayer'>
           reserve={12}
           className="rounded-xl p-0.5"
         />
+        <CenterEndBadge result={session.result} />
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 self-stretch">
         {FOUR_ARMIES.map((army) => (
@@ -332,6 +338,7 @@ export function FourPlayerCompact({ game, Seat }: CompactViewProps<'fourplayer'>
             <Seat seatId={army} size="sm" className="min-w-0 flex-1" />
           </div>
         ))}
+        <CompactResult />
       </div>
     </div>
   );

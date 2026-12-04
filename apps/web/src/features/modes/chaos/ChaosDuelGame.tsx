@@ -16,8 +16,10 @@ import { DraftPoolPanel, useDraftScreen } from '../../chaos/DraftScreen';
 import { MutatorChips } from '../../chaos/MutatorChips';
 import { draftSeatLine } from '../../chaos/seats';
 import { useChaosPlay } from '../../chaos/useChaosPlay';
+import { CenterEndBadge } from '../../session/FinalMarks';
 import { FlagOverlay } from '../../session/FlagOverlay';
 import { MoveStrip } from '../../session/MoveStrip';
+import { CompactResult } from '../../session/ResultPanel';
 import { ACTION_BUTTON, ActionRow, OfferBar, PAUSED_LABEL, RESIGN_BUTTON } from '../shared/GameActions';
 import type { CompactViewProps, GameViewProps } from '../types';
 
@@ -131,7 +133,12 @@ function DuelPlay({ session, game, send, Seat, wide, frame }: GameViewProps<'cha
             }
           : null
       }
-      overlay={<FlagOverlay />}
+      overlay={
+        <>
+          <FlagOverlay />
+          <CenterEndBadge result={session.result} />
+        </>
+      }
       reserve={0}
       className="w-full"
     />
@@ -263,13 +270,30 @@ export function ChaosDuelCompact({ session, game, Seat }: CompactViewProps<'chao
   );
 }
 
-function DuelCompactBoard({ game, Seat }: CompactViewProps<'chaos'>) {
+function DuelCompactBoard({ session, game, Seat }: CompactViewProps<'chaos'>) {
   const { bottom, top } = sidesOf(game);
   return (
     <GameFrame
-      board={<ChaosViewBoard game={game} bottom={bottom} overlay={<FlagOverlay compact />} className="w-full rounded-xl p-0.5" />}
+      board={
+        <ChaosViewBoard
+          game={game}
+          bottom={bottom}
+          overlay={
+            <>
+              <FlagOverlay compact />
+              <CenterEndBadge result={session.result} />
+            </>
+          }
+          className="w-full rounded-xl p-0.5"
+        />
+      }
       top={<Seat seatId={top} size="sm" />}
-      bottom={<Seat seatId={bottom} size="sm" />}
+      bottom={
+        <>
+          <Seat seatId={bottom} size="sm" />
+          <CompactResult />
+        </>
+      }
     />
   );
 }

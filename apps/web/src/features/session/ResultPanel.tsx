@@ -1,22 +1,26 @@
 import type { SessionView } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { DoorOpenIcon, FilmIcon, RotateCcwIcon, SearchIcon, TrophyIcon } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
-import { type ReactNode, useEffect } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { useContext, useEffect } from 'react';
 import { toast } from 'sonner';
 import type { IllustrationName } from '@/assets/illustrations';
 import { playSound } from '@/lib/sound';
 import { errorMessage, useTRPC } from '@/lib/trpc';
+import { cn } from '@/lib/utils';
 import { useUser } from '@/stores/session';
 import { Button } from '@/ui/button';
-import { Celebration } from '@/ui/kit/Celebration';
+import { useCelebration } from '@/ui/kit/Celebration';
+import { Chip } from '@/ui/kit/Chip';
 import type { TermId } from '@/ui/kit/glossary';
 import { HrefLink } from '@/ui/kit/HrefLink';
 import { Illustration } from '@/ui/kit/Illustration';
 import { Term } from '@/ui/kit/InfoHint';
 import { Panel } from '@/ui/kit/Panel';
 import { modeInfo, withModeUi } from '../modes/registry';
+import { FinalPauseContext } from './finalPause';
 import { outcomeFor, reasonText, type ViewerOutcome } from './outcome';
+import { useSeatContext } from './Seat';
 
 const HEADLINES: Record<ViewerOutcome, { title: string; illustration: IllustrationName }> = {
   win: { title: 'You won!', illustration: 'trophy' },
@@ -115,49 +119,72 @@ export interface ResultPanelProps {
   session: SessionView;
   /** True when the game ended while this screen was open: celebrate. False when opened afterwards. */
   justEnded: boolean;
-  onDismiss: () => void;
   onLeave: () => void;
 }
 
-/** End of game: a big moment when it just happened (confetti or a sad face), then a calm summary bar. */
-export function ResultPanel({ session, justEnded, onDismiss, onLeave }: ResultPanelProps) {
+/**
+ * End of game, where the game's buttons were (under the board, or in the right column), so the final
+ * position stays in view. When it just happened it pops in with confetti or a wobbly sad face.
+ */
+export function ResultPanel({ session, justEnded, onLeave }: ResultPanelProps) {
   const outcome = outcomeFor(session);
+  const reduced = useReducedMotion();
+  const moment = justEnded && !reduced;
+  useCelebration(justEnded && outcome === 'win');
   useEffect(() => {
     if (justEnded && outcome === 'loss') playSound('lose');
   }, [justEnded, outcome]);
   if (!outcome || !session.result) return null;
 
-  const title = headline(session, outcome);
-  const reason = (
-    <ReasonLine
-      reason={session.result.kind === 'aborted' ? 'aborted' : session.result.reason}
-      modeReasons={modeInfo(session.mode).reasons}
-    />
-  );
-  const actions = <ResultActions session={session} onLeave={onLeave} />;
-
   return (
-    <>
-      <Celebration show={justEnded && outcome === 'win'} title={title} subtitle={reason} actions={actions} onDismiss={onDismiss} />
-      <AnimatePresence>
-        {justEnded && outcome !== 'win' && (
-          <Moment illustration={HEADLINES[outcome].illustration} title={title} subtitle={reason} onDismiss={onDismiss}>
-            {actions}
-          </Moment>
-        )}
-      </AnimatePresence>
-      {/* The calm summary sits where the game's buttons were: under the board, or in the right column. */}
-      <Panel className="flex w-full flex-col items-center gap-2.5 p-3">
+    <motion.div
+      className="w-full"
+      initial={moment ? { scale: 0.9, y: 16, opacity: 0 } : false}
+      animate={{ scale: 1, y: 0, opacity: 1 }}
+      transition={{ type: 'spring', stiffness: 320, damping: 20 }}
+    >
+      <Panel glow={justEnded && outcome === 'win' ? 'primary' : undefined} className="flex w-full flex-col items-center gap-2.5 p-3">
         <span className="flex items-center gap-2.5 self-stretch">
-          <Illustration name={HEADLINES[outcome].illustration} className="size-10" />
+          <motion.span
+            className="shrink-0"
+            animate={moment && outcome !== 'win' ? { rotate: [0, -8, 8, -4, 0] } : undefined}
+            transition={{ duration: 1.2, delay: 0.2 }}
+          >
+            <Illustration name={HEADLINES[outcome].illustration} className="size-10" />
+          </motion.span>
           <span className="flex min-w-0 flex-col">
-            <span className="arcade-title truncate text-xl leading-tight">{title}</span>
-            <span className="text-sm font-semibold text-muted-foreground">{reason}</span>
+            <span className={cn('arcade-title truncate text-xl leading-tight', justEnded && 'animate-title-slam')}>
+              {headline(session, outcome)}
+            </span>
+            <span className="text-sm font-semibold text-muted-foreground">
+              <ReasonLine
+                reason={session.result.kind === 'aborted' ? 'aborted' : session.result.reason}
+                modeReasons={modeInfo(session.mode).reasons}
+              />
+            </span>
           </span>
         </span>
         <ResultActions session={session} onLeave={onLeave} size="sm" />
       </Panel>
-    </>
+    </motion.div>
+  );
+}
+
+const CHIP_TINT = { win: 'primary', loss: 'danger', draw: 'star', aborted: undefined, watched: 'accent' } as const;
+
+/**
+ * Picture-in-picture: the result as one chip, for the column beside the board. Shows once the final
+ * position has had its moment.
+ */
+export function CompactResult() {
+  const { session } = useSeatContext();
+  const pausing = useContext(FinalPauseContext);
+  const outcome = outcomeFor(session);
+  if (!outcome || pausing) return null;
+  return (
+    <Chip role="status" tint={CHIP_TINT[outcome]} className="max-w-full self-center shadow-[0_3px_0_var(--ink)]">
+      <span className="truncate">{headline(session, outcome)}</span>
+    </Chip>
   );
 }
 
@@ -184,48 +211,5 @@ function ReasonLine({ reason, modeReasons }: { reason: string; modeReasons?: Rea
       <Term id={term[0]}>{term[1]}</Term>
       {text.slice(at + term[1].length)}
     </>
-  );
-}
-
-/** A gentle overlay for losses, draws and aborts: a wobbly illustration instead of confetti. */
-function Moment({
-  illustration,
-  title,
-  subtitle,
-  onDismiss,
-  children,
-}: {
-  illustration: IllustrationName;
-  title: string;
-  subtitle: ReactNode;
-  onDismiss: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <motion.div
-      role="dialog"
-      aria-label={title}
-      className="fixed inset-0 z-40 grid place-items-center bg-black/55 p-4 backdrop-blur-[2px]"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onDismiss();
-      }}
-    >
-      <motion.div
-        className="arcade-panel flex w-full max-w-sm flex-col items-center gap-2 p-6 text-center"
-        initial={{ y: 30, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-      >
-        <motion.div animate={{ rotate: [0, -8, 8, -4, 0] }} transition={{ duration: 1.2, delay: 0.2 }}>
-          <Illustration name={illustration} className="size-24" />
-        </motion.div>
-        <h2 className="arcade-title text-3xl">{title}</h2>
-        <p className="text-muted-foreground">{subtitle}</p>
-        <div className="mt-2">{children}</div>
-      </motion.div>
-    </motion.div>
   );
 }

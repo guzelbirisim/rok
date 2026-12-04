@@ -2,7 +2,7 @@ import type { ModeCommand, SessionView } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { ArrowLeftIcon, LogOutIcon } from 'lucide-react';
-import { type ReactNode, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { type ReactNode, Suspense, useCallback, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import { GameFrame } from '@/boards/GameFrame';
 import { MoveList } from '@/boards/MoveList';
@@ -26,6 +26,9 @@ import { withModeUi } from '../modes/registry';
 import type { FrameSlots, ModeUi } from '../modes/types';
 import { TournamentFollower } from '../tournaments/TournamentFollower';
 import { OtherGames } from '../watch/OtherGames';
+import { ShowResultButton } from './FinalMarks';
+import { FinalPauseContext, useFinalPause } from './finalPause';
+import { endedOnBoard } from './finalPosition';
 import { MoveStrip } from './MoveStrip';
 import { useAutoOpenSession } from './openSession';
 import { bannerFor, type SessionBanner, viewerTeams } from './outcome';
@@ -170,7 +173,8 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
   );
 
   const justEnded = useJustEnded(view);
-  const [dismissed, setDismissed] = useState(false);
+  // A game that ended with a move on the board holds its final position for a moment before the result comes in.
+  const { pausing, skip } = useFinalPause(view.id, justEnded && endedOnBoard(view));
 
   // Everyone agreed to a rematch: follow it.
   const next = view.rematch.nextSessionId;
@@ -203,17 +207,19 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
   if (compact) {
     return (
       <SeatProvider value={seatContext}>
-        <div className="h-dvh overflow-hidden" style={tintStyle(bits.ui.tint)}>
-          {view.status === 'waiting' ? (
-            <div className="flex h-full items-center justify-center gap-3">
-              <Illustration name="hourglass" className="size-14" />
-              <span className="font-display text-xl">Waiting for players</span>
-            </div>
-          ) : (
-            bits.renderCompact()
-          )}
-        </div>
-        <ReconnectingOverlay session={view} compact />
+        <FinalPauseContext value={pausing}>
+          <div className="h-dvh overflow-hidden" style={tintStyle(bits.ui.tint)}>
+            {view.status === 'waiting' ? (
+              <div className="flex h-full items-center justify-center gap-3">
+                <Illustration name="hourglass" className="size-14" />
+                <span className="font-display text-xl">Waiting for players</span>
+              </div>
+            ) : (
+              bits.renderCompact()
+            )}
+          </div>
+          <ReconnectingOverlay session={view} compact />
+        </FinalPauseContext>
       </SeatProvider>
     );
   }
@@ -309,14 +315,12 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
     )
   );
 
-  const result = view.result && (
-    <ResultPanel session={view} justEnded={justEnded && !dismissed} onDismiss={() => setDismissed(true)} onLeave={leaveAndGo} />
-  );
+  const result = view.result && !pausing && <ResultPanel session={view} justEnded={justEnded} onLeave={leaveAndGo} />;
 
-  const seatColumn = (seats: typeof topSeats, size: 'md' | 'lg') => (
+  const seatColumn = (seats: typeof topSeats, size: 'md' | 'lg', trays: FrameSlots['trays']) => (
     <div className={cn('flex flex-col', size === 'lg' ? 'gap-4' : 'gap-2')}>
       {seats.map((s) => (
-        <Seat key={s.id} seatId={s.id} size={size} />
+        <Seat key={s.id} seatId={s.id} size={size} tray={trays?.[s.id]} />
       ))}
     </div>
   );
@@ -325,7 +329,7 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
   // Stacked: players above and below the board, a one-line move strip, buttons at the bottom.
   const frame = (slots: FrameSlots) => {
     const owns = bits.ui.ownsSeats;
-    const controls = result ?? slots.controls;
+    const controls = pausing ? <ShowResultButton onClick={skip} /> : result || slots.controls;
     if (wide) {
       return (
         <GameFrame
@@ -340,8 +344,8 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
                 slots.left
               ) : (
                 <>
-                  {seatColumn(topSeats, 'lg')}
-                  {seatColumn(bottomSeats, 'lg')}
+                  {seatColumn(topSeats, 'lg', slots.trays)}
+                  {seatColumn(bottomSeats, 'lg', slots.trays)}
                 </>
               )}
               {rail ? rail('column') : <OtherGames currentId={view.id} />}
@@ -359,13 +363,13 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
     return (
       <GameFrame
         board={slots.board}
-        top={owns ? slots.top : topSeats.length > 0 && seatColumn(topSeats, 'md')}
+        top={owns ? slots.top : topSeats.length > 0 && seatColumn(topSeats, 'md', slots.trays)}
         bottom={
           owns ? (
             slots.bottom
           ) : (
             <div className="flex flex-col gap-2.5">
-              {seatColumn(bottomSeats, 'md')}
+              {seatColumn(bottomSeats, 'md', slots.trays)}
               {slots.moves && <MoveStrip {...slots.moves} />}
             </div>
           )
@@ -377,13 +381,15 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
 
   return (
     <SeatProvider value={seatContext}>
-      <div className="flex flex-col gap-2" style={tintStyle(bits.ui.tint)}>
-        {!wide && rail?.('strip')}
-        {!wide && title}
-        {!wide && howToTip}
-        {bits.renderGame(send, wide, frame)}
-        {view.result && view.tournamentId && playing && <TournamentFollower tournamentId={view.tournamentId} currentSessionId={view.id} />}
-      </div>
+      <FinalPauseContext value={pausing}>
+        <div className="flex flex-col gap-2" style={tintStyle(bits.ui.tint)}>
+          {!wide && rail?.('strip')}
+          {!wide && title}
+          {!wide && howToTip}
+          {bits.renderGame(send, wide, frame)}
+          {result && view.tournamentId && playing && <TournamentFollower tournamentId={view.tournamentId} currentSessionId={view.id} />}
+        </div>
+      </FinalPauseContext>
       <ReconnectingOverlay session={view} />
     </SeatProvider>
   );

@@ -18,15 +18,25 @@ export interface CelebrationProps {
   onDismiss?: () => void;
 }
 
-/** Victory moment: confetti, a bouncing trophy and a big title. Calm when reduced motion is on. */
-export function Celebration({ show, title, subtitle, illustration = 'trophy', actions, sound = true, onDismiss }: CelebrationProps) {
-  const reduced = useReducedMotion();
-
+/**
+ * The victory burst without the overlay: confetti (none with reduced motion) and the win jingle each
+ * time `show` turns true. Game screens use it with their result panel so the final board stays in view.
+ */
+export function useCelebration(show: boolean, sound = true): void {
   useEffect(() => {
     if (!show) return;
     burstConfetti();
     if (sound) playSound('win');
   }, [show, sound]);
+}
+
+/**
+ * Victory moment over the whole screen: confetti, a bouncing trophy and a big title. Calm when reduced
+ * motion is on. It covers what is under it, so game screens use `useCelebration` with an in-place panel instead.
+ */
+export function Celebration({ show, title, subtitle, illustration = 'trophy', actions, sound = true, onDismiss }: CelebrationProps) {
+  const reduced = useReducedMotion();
+  useCelebration(show, sound);
 
   return (
     <AnimatePresence>

@@ -9,6 +9,7 @@ import { useSettings } from '@/stores/settings';
 import { allSquares, type BoardMarks, boxEdges, squareXY } from './boardMarks';
 import { moveSoundBetween } from './moveSound';
 import { PromotionDialog, type PromotionPiece } from './PromotionDialog';
+import { type PieceFlight, useFlights } from './pieceFlight';
 import { usePieces } from './pieces';
 import { premoveTargets } from './premove';
 import { BOARD_INK, BOARD_THEMES, type BoardTheme } from './themes';
@@ -57,6 +58,11 @@ export interface Board8Props {
   marks?: BoardMarks;
   /** Writes each square's name on it (the visualization board, where pieces are hidden). */
   coordinatesOnSquares?: boolean;
+  /**
+   * Pieces flying to or from a capture tray (`useCaptureTrays`). Pass them only for a move that just
+   * arrived live; each id plays once, and nothing flies with reduced motion or piece animation off.
+   */
+  flights?: readonly PieceFlight[];
   className?: string;
 }
 
@@ -109,12 +115,14 @@ export function Board8({
   onSquareTap,
   marks,
   coordinatesOnSquares,
+  flights,
   className,
 }: Board8Props) {
   const id = useId();
   const theme = BOARD_THEMES[useSettings((s) => s.boardTheme)];
   const animate = useSettings((s) => s.pieceAnimation);
-  const pieces = usePieces();
+  const flying = useFlights(flights, id, usePieces());
+  const pieces = flying.pieces;
   const [frameRef, frameBox] = useElementSize<HTMLDivElement>();
   // Without validation a board can show any position, including an empty one (pieces hidden) or a lone piece.
   const chess = useMemo(() => new Chess(fen, { skipValidation: true }), [fen]);
@@ -300,6 +308,7 @@ export function Board8({
           />
           {overlay}
           {(marks || coordinatesOnSquares) && <MarksLayer marks={marks} orientation={orientation} coordinates={!!coordinatesOnSquares} />}
+          {flying.layer}
         </div>
       </div>
       <PromotionDialog
