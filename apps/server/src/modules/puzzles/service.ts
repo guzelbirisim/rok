@@ -8,9 +8,9 @@ import type {
   PuzzleTheme,
   PuzzleView,
 } from '@rok/shared';
-import { TRPCError } from '@trpc/server';
 import { and, count, eq, gte } from 'drizzle-orm';
 import type { Db } from '../../db/client';
+import { UserError } from '../../i18n';
 import type { LearnProfile, LearnService } from '../learn/service';
 import { PuzzleIndex, pickNear, readLibraryFile } from './library';
 import { pickPlacement } from './placement';
@@ -86,7 +86,7 @@ export class PuzzlesService {
   result(userId: string, input: PuzzleResultInput): PuzzleResultView {
     const library = this.index.byId.get(input.id) ?? null;
     const puzzle = library ?? this.own()?.ownPuzzle(userId, input.id) ?? null;
-    if (!puzzle) throw new TRPCError({ code: 'NOT_FOUND', message: 'That puzzle does not exist.' });
+    if (!puzzle) throw new UserError('NOT_FOUND', /*i18n*/ 'That puzzle does not exist.');
     const profile = this.learn.profile(userId);
     const inserted = this.db
       .insert(puzzleSeen)

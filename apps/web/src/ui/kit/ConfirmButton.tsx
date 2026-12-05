@@ -1,14 +1,17 @@
+import { useLingui } from '@lingui/react';
+import { Trans } from '@lingui/react/macro';
 import { type ReactNode, useState } from 'react';
 import type { IllustrationName } from '@/assets/illustrations';
+import { renderText, type Text } from '@/lib/i18n/text';
 import { Button, type ButtonProps } from '@/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/ui/dialog';
 import { Illustration } from '@/ui/kit/Illustration';
 
 export interface ConfirmButtonProps extends Omit<ButtonProps, 'onClick' | 'title'> {
-  title: string;
-  description?: string;
+  title: Text;
+  description?: Text;
   illustration?: IllustrationName;
-  confirmLabel: string;
+  confirmLabel: Text;
   confirmVariant?: ButtonProps['variant'];
   onConfirm: () => void;
   children: ReactNode;
@@ -25,6 +28,7 @@ export function ConfirmButton({
   children,
   ...button
 }: ConfirmButtonProps) {
+  const { i18n } = useLingui();
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -34,12 +38,14 @@ export function ConfirmButton({
       <DialogContent className="max-w-xs">
         <DialogHeader className="items-center text-center">
           <Illustration name={illustration} className="size-16" />
-          <DialogTitle>{title}</DialogTitle>
-          {description && <DialogDescription>{description}</DialogDescription>}
+          <DialogTitle>{renderText(i18n, title)}</DialogTitle>
+          {description && <DialogDescription>{renderText(i18n, description)}</DialogDescription>}
         </DialogHeader>
         <DialogFooter className="grid grid-cols-2 gap-2">
           <DialogClose asChild>
-            <Button variant="secondary">Keep going</Button>
+            <Button variant="secondary">
+              <Trans>Keep going</Trans>
+            </Button>
           </DialogClose>
           <Button
             variant={confirmVariant}
@@ -48,7 +54,7 @@ export function ConfirmButton({
               onConfirm();
             }}
           >
-            {confirmLabel}
+            {renderText(i18n, confirmLabel)}
           </Button>
         </DialogFooter>
       </DialogContent>

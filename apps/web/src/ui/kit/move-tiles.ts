@@ -1,3 +1,6 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+
 /** Move classification names, matching the review's `Classification`. `null` means not analyzed yet. */
 export type MoveQuality = 'brilliant' | 'great' | 'best' | 'excellent' | 'good' | 'book' | 'inaccuracy' | 'mistake' | 'blunder';
 
@@ -8,15 +11,15 @@ export interface TileLook {
   /** Printed on the tile so color is never the only signal. */
   mark: '' | '·' | '?' | '✕';
   /** Plain word for screen readers and the legend. */
-  label: string;
+  label: MessageDescriptor;
 }
 
 const LOOKS: Record<TileKind, TileLook> = {
-  good: { kind: 'good', mark: '', label: 'Good' },
-  inaccuracy: { kind: 'inaccuracy', mark: '·', label: 'Inaccuracy' },
-  mistake: { kind: 'mistake', mark: '?', label: 'Mistake' },
-  blunder: { kind: 'blunder', mark: '✕', label: 'Blunder' },
-  pending: { kind: 'pending', mark: '', label: 'Not checked yet' },
+  good: { kind: 'good', mark: '', label: msg`Good` },
+  inaccuracy: { kind: 'inaccuracy', mark: '·', label: msg`Inaccuracy` },
+  mistake: { kind: 'mistake', mark: '?', label: msg`Mistake` },
+  blunder: { kind: 'blunder', mark: '✕', label: msg`Blunder` },
+  pending: { kind: 'pending', mark: '', label: msg`Not checked yet` },
 };
 
 /** How a move's tile looks: every non-error move is "good"; errors get a mark. */

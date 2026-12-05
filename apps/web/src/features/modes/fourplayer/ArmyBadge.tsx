@@ -1,10 +1,14 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg, plural } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import type { FourArmy, FourOutReason, FourPlayerState, FourVariant } from '@rok/shared';
 import { CrownIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { FourPieceArt } from '@/boards/FourPlayerBoard';
-import { ARMY_COLORS, ARMY_LABELS } from '@/boards/fourPlayerGeometry';
+import { ARMY_COLORS } from '@/boards/fourPlayerGeometry';
 import { cn } from '@/lib/utils';
+import { ARMY_NAMES } from './names';
 
 export interface ArmyBadgeProps {
   army: FourArmy;
@@ -17,28 +21,31 @@ export interface ArmyBadgeProps {
   fallen?: FourOutReason;
 }
 
-const STATUS_TEXT: Record<FourOutReason, string> = {
-  checkmated: 'Mated',
-  stalemated: 'Stalemated',
-  'king-captured': 'King lost',
-  resigned: 'Resigned',
-  timeout: 'Flagged',
-  abandoned: 'Left',
-  claimed: 'Claimed',
-  empty: 'Empty',
+/** One or two short words: they sit in a small corner tile. */
+const STATUS_TEXT: Record<FourOutReason, MessageDescriptor> = {
+  checkmated: msg({ message: 'Mated', context: '4 Player Chess army status' }),
+  stalemated: msg({ message: 'Stalemated', context: '4 Player Chess army status' }),
+  'king-captured': msg({ message: 'King lost', context: '4 Player Chess army status' }),
+  resigned: msg({ message: 'Resigned', context: '4 Player Chess army status' }),
+  timeout: msg({ message: 'Flagged', context: '4 Player Chess army status' }),
+  abandoned: msg({ message: 'Left', context: '4 Player Chess army status' }),
+  claimed: msg({ message: 'Claimed', context: '4 Player Chess army status' }),
+  empty: msg({ message: 'Empty', context: '4 Player Chess army status' }),
 };
 
 /** The army's tile in its cut-away corner: king, points with a "+N" pop, turn glow and status. */
 export function ArmyBadge({ army, player, variant, isTurn, leading, fallen }: ArmyBadgeProps) {
+  const { t } = useLingui();
   const out = player.status !== 'active';
   const gained = useGain(player.points);
+  const name = t(ARMY_NAMES[army]);
   // A seat nobody took (1v1v1): its corner has no army at all.
   if (player.reason === 'empty')
     return (
       <div className="@container grid size-full place-items-center rounded-[18%] border-2 border-dashed border-muted-foreground/40 opacity-70">
-        <span className="sr-only">{ARMY_LABELS[army]}</span>
+        <span className="sr-only">{name}</span>
         <span className="rounded-full bg-background/80 px-[8%] font-display text-[13cqw] leading-snug font-semibold whitespace-nowrap">
-          {STATUS_TEXT.empty}
+          {t(STATUS_TEXT.empty)}
         </span>
       </div>
     );
@@ -47,7 +54,7 @@ export function ArmyBadge({ army, player, variant, isTurn, leading, fallen }: Ar
     <div
       style={{ '--army': ARMY_COLORS[army] } as CSSProperties}
       data-turn={isTurn || undefined}
-      title={`${ARMY_LABELS[army]}${variant === 'ffa' ? `: ${player.points} points` : ''}`}
+      title={variant === 'ffa' ? t`${name}: ${plural(player.points, { one: '# point', other: '# points' })}` : name}
       className={cn(
         '@container relative flex size-full flex-col items-center justify-center rounded-[18%] border-2 border-(--army)/60 bg-[color-mix(in_oklab,var(--army)_22%,var(--card))] transition-shadow',
         'data-turn:border-(--army) data-turn:shadow-[0_0_0_3px_var(--army),0_0_22px_-2px_var(--army)]',
@@ -62,20 +69,20 @@ export function ArmyBadge({ army, player, variant, isTurn, leading, fallen }: Ar
       <span className={status ? 'size-[34%]' : 'size-[44%]'} aria-hidden>
         <FourPieceArt army={army} type="k" live={!out} />
       </span>
-      <span className="sr-only">{ARMY_LABELS[army]}</span>
+      <span className="sr-only">{name}</span>
       {variant === 'ffa' ? (
         <span className="font-display text-[26cqw] leading-none font-bold tabular-nums">{player.points}</span>
       ) : (
-        !status && <span className="font-display text-[16cqw] leading-tight font-semibold">{ARMY_LABELS[army]}</span>
+        !status && <span className="font-display text-[16cqw] leading-tight font-semibold">{name}</span>
       )}
       {status && (
         <span
           className={cn(
-            'mt-[4%] rounded-full px-[6%] font-display text-[13cqw] leading-snug font-semibold whitespace-nowrap',
+            'mt-[4%] max-w-[96%] truncate rounded-full px-[6%] font-display text-[13cqw] leading-snug font-semibold whitespace-nowrap',
             fallen ? 'bg-destructive text-white' : 'bg-background/80',
           )}
         >
-          {STATUS_TEXT[status]}
+          {t(STATUS_TEXT[status])}
         </span>
       )}
       <AnimatePresence>

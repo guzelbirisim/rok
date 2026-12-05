@@ -1,6 +1,6 @@
 import type { ChesscomMonth } from '@rok/shared';
-import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { UserError } from '../../i18n';
 
 export type FetchFn = (url: string, init?: RequestInit) => Promise<Response>;
 
@@ -86,7 +86,7 @@ export interface ChesscomClientOptions {
   timeoutMs?: number;
 }
 
-const BUSY_MESSAGE = 'chess.com is busy. Try again in a moment.';
+const busyError = () => new UserError('TOO_MANY_REQUESTS', /*i18n*/ 'chess.com is busy. Try again in a moment.');
 
 /**
  * chess.com Published-Data API. Requests run one at a time because chess.com rate-limits
@@ -161,8 +161,7 @@ export class ChesscomClient {
     }
     const run = this.enqueue(async () => {
       const parsed = schema.safeParse(await this.request(path));
-      if (!parsed.success)
-        throw new TRPCError({ code: 'BAD_GATEWAY', message: 'chess.com sent something we could not read. Try again later.' });
+      if (!parsed.success) throw new UserError('BAD_GATEWAY', /*i18n*/ 'chess.com sent something we could not read. Try again later.');
       this.store(path, parsed.data, ttl);
       return parsed.data as z.infer<S>;
     });
@@ -174,7 +173,7 @@ export class ChesscomClient {
   }
 
   private enqueue<T>(task: () => Promise<T>): Promise<T> {
-    if (this.pending >= this.maxPending) return Promise.reject(new TRPCError({ code: 'TOO_MANY_REQUESTS', message: BUSY_MESSAGE }));
+    if (this.pending >= this.maxPending) return Promise.reject(busyError());
     this.pending++;
     const run = this.queue.then(task, task).finally(() => this.pending--);
     this.queue = run.catch(() => undefined);
@@ -198,20 +197,19 @@ export class ChesscomClient {
       try {
         res = await this.fetchFn(BASE + path, { headers: { 'User-Agent': this.userAgent, Accept: 'application/json' }, signal });
       } catch {
-        throw signal.aborted
-          ? slowError()
-          : new TRPCError({ code: 'BAD_GATEWAY', message: "Couldn't reach chess.com. Try again in a moment." });
+        throw signal.aborted ? slowError() : new UserError('BAD_GATEWAY', /*i18n*/ "Couldn't reach chess.com. Try again in a moment.");
       }
-      if (res.status === 404 || res.status === 410)
-        throw new TRPCError({ code: 'NOT_FOUND', message: 'No chess.com player with that name' });
-      if (res.status === 429) throw new TRPCError({ code: 'TOO_MANY_REQUESTS', message: BUSY_MESSAGE });
+      if (res.status === 404 || res.status === 410) throw new UserError('NOT_FOUND', /*i18n*/ 'No chess.com player with that name');
+      if (res.status === 429) throw busyError();
       if (!res.ok)
-        throw new TRPCError({ code: 'BAD_GATEWAY', message: `chess.com answered with an error (${res.status}). Try again later.` });
+        throw new UserError('BAD_GATEWAY', /*i18n*/ 'chess.com answered with an error ({status}). Try again later.', {
+          status: res.status,
+        });
       try {
         return await res.json();
       } catch {
         if (signal.aborted) throw slowError();
-        throw new TRPCError({ code: 'BAD_GATEWAY', message: 'chess.com sent something we could not read. Try again later.' });
+        throw new UserError('BAD_GATEWAY', /*i18n*/ 'chess.com sent something we could not read. Try again later.');
       }
     });
   }
@@ -233,4 +231,4 @@ export class ChesscomClient {
 
 const key = (username: string) => encodeURIComponent(username.toLowerCase());
 
-const slowError = () => new TRPCError({ code: 'GATEWAY_TIMEOUT', message: 'chess.com is slow right now. Try again in a moment.' });
+const slowError = () => new UserError('GATEWAY_TIMEOUT', /*i18n*/ 'chess.com is slow right now. Try again in a moment.');

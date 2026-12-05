@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import { levelPassed } from '@rok/rules';
 import { type LibraryPuzzle, levelStars, skillItemId } from '@rok/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -24,6 +25,7 @@ const BOARD_RESERVE = 150;
  * (no rating change). Score = clean answers out of the level's graded answers; 70% passes.
  */
 export default function TrapsScreen({ level }: { level: number }) {
+  const { t } = useLingui();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [round, setRound] = useState(0);
@@ -44,10 +46,11 @@ export default function TrapsScreen({ level }: { level: number }) {
   );
 
   if (set.isPending || set.isFetching) return <Skeleton className="mt-2 h-80 rounded-3xl" />;
-  if (set.isError) return <LoadError error={set.error} notFoundTitle="Level not found" onRetry={() => void set.refetch()} />;
+  if (set.isError) return <LoadError error={set.error} notFoundTitle={t`Level not found`} onRetry={() => void set.refetch()} />;
   const { traps, puzzles, total } = set.data;
   const items = traps.length + puzzles.length;
-  const eyebrow = `Opening traps · level ${level} · ${Math.min(index + 1, items)} of ${items}`;
+  const current = Math.min(index + 1, items);
+  const eyebrow = t`Opening traps · level ${level} · ${current} of ${items}`;
 
   function advance(gained: number) {
     const nextScore = score + gained;
@@ -81,24 +84,25 @@ export default function TrapsScreen({ level }: { level: number }) {
   if (outcome)
     return (
       <LearnBoardLayout
-        eyebrow={`Opening traps · level ${level}`}
-        title="Opening traps"
-        prompt={<CoachBubble text="Traps work because people play fast in the opening. Now you know these, you won't fall for them." />}
+        eyebrow={t`Opening traps · level ${level}`}
+        title={t`Opening traps`}
+        prompt={<CoachBubble text={t`Traps work because people play fast in the opening. Now you know these, you won't fall for them.`} />}
         board={<LevelResult skill="traps" level={level} outcome={outcome} onRetry={retry} />}
       />
     );
 
   const trap = traps[index];
+  const trapTitle = trap?.title;
   if (trap)
     return (
       <LessonPlayer
         key={`${round}-${trap.id}`}
         lesson={trap}
         eyebrow={eyebrow}
-        summary={`Opening traps: ${trap.title}`}
+        summary={t`Opening traps: ${trapTitle}`}
         finish={(result) => (
           <Button size="lg" onClick={() => advance(result.solved)}>
-            Next <ArrowRight />
+            <Trans>Next</Trans> <ArrowRight />
           </Button>
         )}
       />
@@ -121,21 +125,23 @@ function TrapPuzzle({
   index: number;
   onNext: (gained: number) => void;
 }) {
+  const { t } = useLingui();
   const player = usePuzzlePlayer(puzzle, { reserve: BOARD_RESERVE });
+  const puzzlePrompt = player.prompt;
   const over = player.outcome !== null;
   const text =
     player.outcome === 'solved'
-      ? 'Solved! That is how opening mistakes get punished.'
+      ? t`Solved! That is how opening mistakes get punished.`
       : player.outcome === 'hint'
-        ? 'Solved with a hint. It counts once you find it alone.'
+        ? t`Solved with a hint. It counts once you find it alone.`
         : player.outcome === 'failed'
-          ? 'Not this time. Watch the solution, then carry on.'
-          : `${player.prompt} This position comes from a real game's opening.`;
+          ? t`Not this time. Watch the solution, then carry on.`
+          : t`${puzzlePrompt} This position comes from a real game's opening.`;
   return (
     <LearnBoardLayout
       eyebrow={eyebrow}
-      title="Opening puzzle"
-      summary="Opening traps: a puzzle"
+      title={t`Opening puzzle`}
+      summary={t`Opening traps: a puzzle`}
       prompt={
         <div className="flex min-h-0 flex-col gap-3">
           <StepBar steps={steps} current={index} />
@@ -146,16 +152,18 @@ function TrapPuzzle({
       panel={
         <>
           <p className="text-[13px] font-bold text-muted-foreground">
-            Library puzzles from Lichess games that went wrong early. They don't change your puzzle level. Spot the{' '}
-            <Term id="hanging-piece">loose piece</Term> or the mate.
+            <Trans>
+              Library puzzles from Lichess games that went wrong early. They don't change your puzzle level. Spot the{' '}
+              <Term id="hanging-piece">loose piece</Term> or the mate.
+            </Trans>
           </p>
           {over ? (
             <Button size="lg" onClick={() => onNext(player.outcome === 'solved' ? 1 : 0)}>
-              Next <ArrowRight />
+              <Trans>Next</Trans> <ArrowRight />
             </Button>
           ) : (
             <Button variant="secondary" onClick={player.hint} disabled={player.hinted || player.state !== 'solving'}>
-              <Lightbulb /> Hint
+              <Lightbulb /> <Trans>Hint</Trans>
             </Button>
           )}
         </>

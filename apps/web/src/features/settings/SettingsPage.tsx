@@ -307,7 +307,7 @@ function BoardLook() {
           aria-label={t`Board colors`}
         >
           {BOARD_THEME_IDS.map((id) => (
-            <ToggleGroupItem key={id} value={id} className={LOOK_ITEM} title={BOARD_THEMES[id].blurb}>
+            <ToggleGroupItem key={id} value={id} className={LOOK_ITEM} title={t(BOARD_THEMES[id].blurb)}>
               <ThemeSwatch id={id} />
               {/* Theme names are names, like Chessnut: they stay English, so they keep English capitals. */}
               <span lang="en" className="text-xs">

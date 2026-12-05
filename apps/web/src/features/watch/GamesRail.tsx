@@ -1,3 +1,5 @@
+import { plural } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { WatchGame } from '@rok/shared';
 import { LayoutGridIcon } from 'lucide-react';
 import { useElementSize } from '@/lib/useElementSize';
@@ -33,7 +35,9 @@ export function GamesRail(props: GamesRailProps) {
 }
 
 function Column({ games, meId, receivedAt, offset, title, selectedId, onSelect, onAll }: GamesRailProps) {
+  const { t } = useLingui();
   const [boxRef, box] = useElementSize<HTMLDivElement>();
+  const count = games.length;
   const fit = railFit(games.length, box.width, box.height, GAP);
   // Not all of them fit: with room for a few, the last place shows how many more there are.
   const shown = fit.shown < games.length && fit.shown >= 3 ? fit.shown - 1 : fit.shown;
@@ -45,7 +49,7 @@ function Column({ games, meId, receivedAt, offset, title, selectedId, onSelect, 
       <div className="flex items-center justify-between gap-2">
         <h2 className="arcade-label text-xs text-accent">{title}</h2>
         <Button size="sm" variant={countOnly ? 'secondary' : 'quiet'} onClick={onAll}>
-          <LayoutGridIcon /> {countOnly ? (games.length === 1 ? '1 other game' : `${games.length} other games`) : 'All games'}
+          <LayoutGridIcon /> {countOnly ? t`${plural(count, { one: '# other game', other: '# other games' })}` : <Trans>All games</Trans>}
         </Button>
       </div>
       <div ref={boxRef} className="min-h-0 flex-1">
@@ -70,7 +74,7 @@ function Column({ games, meId, receivedAt, offset, title, selectedId, onSelect, 
                 style={{ height: fit.size }}
                 className="arcade-edge grid cursor-pointer place-items-center rounded-lg bg-muted text-sm font-extrabold"
               >
-                +{hidden} more
+                <Trans>+{hidden} more</Trans>
               </button>
             )}
           </div>
@@ -81,6 +85,7 @@ function Column({ games, meId, receivedAt, offset, title, selectedId, onSelect, 
 }
 
 function Strip({ games, meId, receivedAt, offset, title, selectedId, onSelect, onAll }: GamesRailProps) {
+  const { t } = useLingui();
   const [rowRef, row] = useElementSize<HTMLDivElement>();
   let room = row.width - STRIP_BUTTON - GAP;
   const shown: WatchGame[] = [];
@@ -92,7 +97,7 @@ function Strip({ games, meId, receivedAt, offset, title, selectedId, onSelect, o
   }
   return (
     <section ref={rowRef} aria-label={title} className="flex h-[60px] shrink-0 items-center gap-2.5 overflow-hidden">
-      <Button variant="secondary" size="icon" aria-label="All games" className="shrink-0" onClick={onAll}>
+      <Button variant="secondary" size="icon" aria-label={t`All games`} className="shrink-0" onClick={onAll}>
         <LayoutGridIcon />
       </Button>
       {shown.map((g) => (

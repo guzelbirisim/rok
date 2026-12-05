@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import { DoorOpenIcon, RotateCcwIcon } from 'lucide-react';
 import { Button } from '@/ui/button';
 import { EmptyState } from '@/ui/kit/EmptyState';
@@ -9,22 +10,23 @@ import { useWebRoom } from './store';
  * the reason, a retry, and on the website a way out of the room.
  */
 export function RoomError({ className }: { className?: string }) {
+  const { t } = useLingui();
   const { ref, error, retry } = useRoom();
   const leave = useWebRoom((s) => s.leave);
   return (
     <EmptyState
       illustration="dizzyFace"
-      title="Couldn't join the room"
-      description={error ?? 'Something went wrong. Try again in a moment.'}
+      title={t`Couldn't join the room`}
+      description={error ?? t`Something went wrong. Try again in a moment.`}
       className={className}
       action={
         <div className="flex flex-wrap justify-center gap-x-2 gap-y-3">
           <Button onClick={retry}>
-            <RotateCcwIcon /> Try again
+            <RotateCcwIcon /> <Trans>Try again</Trans>
           </Button>
           {ref?.kind === 'web' && (
             <Button variant="secondary" onClick={leave}>
-              <DoorOpenIcon /> Leave room
+              <DoorOpenIcon /> <Trans>Leave room</Trans>
             </Button>
           )}
         </div>

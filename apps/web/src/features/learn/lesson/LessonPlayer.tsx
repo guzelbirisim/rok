@@ -1,3 +1,5 @@
+import { plural } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { collectMistakes, type LonePiece, pieceMoves } from '@rok/rules';
 import type { Lesson, LessonStep, Marks } from '@rok/shared';
 import { Chess } from 'chess.js';
@@ -28,6 +30,7 @@ import {
   playUci,
   resultStars,
   sideToMove,
+  termIn,
   uciToMove,
 } from './lessonLogic';
 
@@ -123,6 +126,7 @@ interface StepProps<K extends LessonStep['kind']> {
  * (traps, structures, good and bad pieces). Grading happens here; recording is the caller's job (`onFinish`).
  */
 export function LessonPlayer({ lesson, eyebrow, summary, grading = 'lesson', onFinish, finish }: LessonPlayerProps) {
+  const { t } = useLingui();
   const [run, setRun] = useState(0);
   const [index, setIndex] = useState(0);
   const [stepDone, setStepDone] = useState(false);
@@ -199,7 +203,7 @@ export function LessonPlayer({ lesson, eyebrow, summary, grading = 'lesson', onF
           {panel}
           {(stepDone || step?.kind === 'explain') && !result && (
             <Button size="lg" onClick={next} className="w-full">
-              {index + 1 < steps.length ? 'Next' : 'Finish'} <ArrowRight />
+              {index + 1 < steps.length ? <Trans>Next</Trans> : <Trans>Finish</Trans>} <ArrowRight />
             </Button>
           )}
         </>
@@ -209,14 +213,14 @@ export function LessonPlayer({ lesson, eyebrow, summary, grading = 'lesson', onF
 
   if (result)
     return frame({
-      text: result.stars > 0 ? 'Lesson complete. Well played!' : 'Not this time. Try the puzzles again.',
+      text: result.stars > 0 ? t`Lesson complete. Well played!` : t`Not this time. Try the puzzles again.`,
       board: <Board8 fen={lastFen} reserve={reserve} sounds={false} />,
       panel: finish ? finish(result, restart) : <DefaultFinish result={result} grading={grading} onRestart={restart} />,
     });
   if (!step) return null;
 
+  const key = `${run}-${index}`;
   const props = {
-    key: `${run}-${index}`,
     grading,
     reserve,
     frame,
@@ -230,28 +234,33 @@ export function LessonPlayer({ lesson, eyebrow, summary, grading = 'lesson', onF
   };
   switch (step.kind) {
     case 'explain':
-      return <ExplainStep {...props} step={step} />;
+      return <ExplainStep key={key} {...props} step={step} />;
     case 'move':
-      return <MoveStep {...props} step={step} />;
+      return <MoveStep key={key} {...props} step={step} />;
     case 'choose':
-      return <ChooseStep {...props} step={step} fallbackFen={lastFen} />;
+      return <ChooseStep key={key} {...props} step={step} fallbackFen={lastFen} />;
     case 'collect':
-      return <CollectStep {...props} step={step} />;
+      return <CollectStep key={key} {...props} step={step} />;
   }
 }
 
 function DefaultFinish({ result, grading, onRestart }: { result: LessonResult; grading: Grading; onRestart: () => void }) {
+  const { solved, graded } = result;
   return (
     <Panel className="flex flex-col items-center gap-2 p-4 text-center">
-      <span className="arcade-label text-xs text-muted-foreground">{grading === 'checkpoint' ? 'Puzzles solved' : 'Stars'}</span>
+      <span className="arcade-label text-xs text-muted-foreground">
+        {grading === 'checkpoint' ? <Trans>Puzzles solved</Trans> : <Trans>Stars</Trans>}
+      </span>
       <Stars value={result.stars} size="lg" animate />
       {grading === 'checkpoint' && (
         <span className="text-sm font-bold">
-          {result.solved} of {result.graded}
+          <Trans>
+            {solved} of {graded}
+          </Trans>
         </span>
       )}
       <Button variant="secondary" size="sm" onClick={onRestart}>
-        <RotateCcw /> Play again
+        <RotateCcw /> <Trans>Play again</Trans>
       </Button>
     </Panel>
   );
@@ -259,12 +268,16 @@ function DefaultFinish({ result, grading, onRestart }: { result: LessonResult; g
 
 /** Definitions for the chess words in the current text. Phones and PiP show the words without popovers. */
 function StepTerms({ text }: { text: string }) {
-  const lower = text.toLowerCase();
-  const found = LESSON_TERMS.filter((id) => new RegExp(`\\b${GLOSSARY[id].title.toLowerCase()}`).test(lower));
+  const { i18n } = useLingui();
+  const lower = text.toLocaleLowerCase(i18n.locale);
+  // \b only knows ASCII letters, so a Turkish word starting with ş or ç never matched: look for a non-letter instead.
+  const found = LESSON_TERMS.filter((id) => termIn(lower, i18n._(GLOSSARY[id].title).toLocaleLowerCase(i18n.locale)));
   if (found.length === 0) return null;
   return (
     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground max-lg:hidden">
-      <span className="arcade-label">Words:</span>
+      <span className="arcade-label">
+        <Trans>Words:</Trans>
+      </span>
       {found.map((id) => (
         <Term key={id} id={id} />
       ))}
@@ -303,6 +316,7 @@ function ExplainStep({ step, frame, reserve }: StepProps<'explain'>) {
 }
 
 function MoveStep({ step, grading, frame, onMistake, onDone, reserve }: StepProps<'move'>) {
+  const { t } = useLingui();
   const start = useMemo(() => playerStart(step), [step]);
   const side = sideToMove(start.fen);
   // With a setup move the board first shows the position before it, then plays it (animated) as the last move.
@@ -340,10 +354,10 @@ function MoveStep({ step, grading, frame, onMistake, onDone, reserve }: StepProp
       if (grading === 'checkpoint') {
         const answer = step.line[ply];
         const san = answer ? new Chess(fen).move(uciToMove(answer)).san : '';
-        finish(false, { tone: 'bad', text: `Not this one. The answer was [[${san}]].` });
+        finish(false, { tone: 'bad', text: t`Not this one. The answer was [[${san}]].` });
         return false;
       }
-      setFeedback({ tone: 'bad', text: verdict.why ?? 'Not quite. Try again.' });
+      setFeedback({ tone: 'bad', text: verdict.why ?? t`Not quite. Try again.` });
       return false;
     }
     setFen(verdict.fen);
@@ -355,7 +369,7 @@ function MoveStep({ step, grading, frame, onMistake, onDone, reserve }: StepProp
       return true;
     }
     setState('reply');
-    setFeedback({ tone: 'good', text: 'Good move!' });
+    setFeedback({ tone: 'good', text: t`Good move!` });
     timer.current = setTimeout(() => {
       const next = playUci(verdict.fen, reply);
       if (!next) return finish(true, { tone: 'good', text: step.done });
@@ -395,13 +409,14 @@ function MoveStep({ step, grading, frame, onMistake, onDone, reserve }: StepProp
     panel:
       state === 'done' ? null : (
         <Button variant="secondary" onClick={hint} disabled={hinted} className="w-full">
-          <Lightbulb /> {hinted ? 'Hint shown' : 'Hint'}
+          <Lightbulb /> {hinted ? <Trans>Hint shown</Trans> : <Trans>Hint</Trans>}
         </Button>
       ),
   });
 }
 
 function ChooseStep({ step, frame, onMistake, onDone, fallbackFen, reserve }: StepProps<'choose'> & { fallbackFen: string }) {
+  const { t } = useLingui();
   const [wrong, setWrong] = useState<number[]>([]);
   const [picked, setPicked] = useState<number | null>(null);
   const solved = picked !== null && !!step.options[picked]?.correct;
@@ -432,7 +447,7 @@ function ChooseStep({ step, frame, onMistake, onDone, fallbackFen, reserve }: St
       />
     ),
     panel: (
-      <fieldset className="m-0 flex min-w-0 flex-col gap-2.5 border-0 p-0 lg:gap-3" aria-label="Answers">
+      <fieldset className="m-0 flex min-w-0 flex-col gap-2.5 border-0 p-0 lg:gap-3" aria-label={t`Answers`}>
         {step.options.map((o, i) => {
           const isWrong = wrong.includes(i);
           const isRight = solved && picked === i;
@@ -460,6 +475,7 @@ function ChooseStep({ step, frame, onMistake, onDone, fallbackFen, reserve }: St
 }
 
 function CollectStep({ step, frame, onMistake, onDone, reserve }: StepProps<'collect'>) {
+  const { t } = useLingui();
   const [at, setAt] = useState(step.from);
   const [got, setGot] = useState<string[]>([]);
   const [jumps, setJumps] = useState(0);
@@ -492,17 +508,25 @@ function CollectStep({ step, frame, onMistake, onDone, reserve }: StepProps<'col
 
   const styles = useMemo(() => {
     const out: Record<string, CSSProperties> = {};
-    for (const sq of reach) out[sq] = { background: 'radial-gradient(circle closest-side, rgb(30 20 60 / 0.45) 28%, transparent 31%)' };
+    // backgroundImage, not the background shorthand: Board8 sets the square's backgroundColor, and React warns when the two mix.
+    for (const sq of reach)
+      out[sq] = { backgroundImage: 'radial-gradient(circle closest-side, rgb(30 20 60 / 0.45) 28%, transparent 31%)' };
     return out;
   }, [reach]);
 
-  const left = step.targets.filter((t) => !got.includes(t));
+  const left = step.targets.filter((sq) => !got.includes(sq));
+  const par = step.par;
+  const collected = got.length;
+  const targets = step.targets.length;
   return frame({
     text: step.text,
     feedback: done
       ? jumps <= step.par
-        ? { tone: 'good', text: `All stars in ${jumps} moves. Perfect!` }
-        : { tone: 'info', text: `All stars in ${jumps} moves. ${step.par} is perfect: try Start over next time.` }
+        ? { tone: 'good', text: t`${plural(jumps, { one: 'All stars in # move. Perfect!', other: 'All stars in # moves. Perfect!' })}` }
+        : {
+            tone: 'info',
+            text: t`${plural(jumps, { one: 'All stars in # move.', other: 'All stars in # moves.' })} ${par} is perfect: try Start over next time.`,
+          }
       : null,
     board: (
       <Board8
@@ -519,20 +543,28 @@ function CollectStep({ step, frame, onMistake, onDone, reserve }: StepProps<'col
     panel: (
       <>
         <Panel className="flex flex-row items-center justify-center gap-3 p-2 lg:flex-col lg:gap-1 lg:p-3">
-          <span className="arcade-label text-xs text-muted-foreground">Stars</span>
+          <span className="arcade-label text-xs text-muted-foreground">
+            <Trans>Stars</Trans>
+          </span>
           <Stars value={got.length} max={step.targets.length} size="lg" />
           <span className="text-xs font-bold text-muted-foreground">
-            {got.length} of {step.targets.length} collected
+            <Trans>
+              {collected} of {targets} collected
+            </Trans>
           </span>
         </Panel>
         <Panel className="flex flex-col items-center gap-0.5 p-3 max-lg:hidden">
-          <span className="arcade-label text-xs text-muted-foreground">Moves</span>
+          <span className="arcade-label text-xs text-muted-foreground">
+            <Trans>Moves</Trans>
+          </span>
           <span className="arcade-title text-4xl">{jumps}</span>
-          <span className="text-xs font-bold text-muted-foreground">{step.par} is perfect</span>
+          <span className="text-xs font-bold text-muted-foreground">
+            <Trans>{par} is perfect</Trans>
+          </span>
         </Panel>
         {!done && (
           <Button variant="secondary" onClick={startOver} className="w-full">
-            <RotateCcw /> Start over
+            <RotateCcw /> <Trans>Start over</Trans>
           </Button>
         )}
       </>

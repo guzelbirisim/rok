@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import {
   type Explanation,
   explainMove,
@@ -51,6 +52,7 @@ function plays(p: PlayerInfo, userId: string | undefined): boolean {
 }
 
 export function useReview(game: GameRecord): ReviewModel {
+  const { i18n } = useLingui();
   const userId = useSession((s) => s.user?.id);
   const steps = useMemo(() => replayMoves(game.initialFen, game.moves).steps, [game]);
   const fens = useMemo(() => [game.initialFen, ...steps.map((s) => s.fen)], [game, steps]);
@@ -73,7 +75,8 @@ export function useReview(game: GameRecord): ReviewModel {
 
   const isPlayer = plays(game.white, userId) || plays(game.black, userId);
   const mySide: Side = plays(game.black, userId) && !plays(game.white, userId) ? 'black' : 'white';
-  const names = useMemo(() => ({ white: playerVisual(game.white).name, black: playerVisual(game.black).name }), [game]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the names follow the page language
+  const names = useMemo(() => ({ white: playerVisual(game.white).name, black: playerVisual(game.black).name }), [game, i18n.locale]);
 
   const label = useCallback(
     (index: number) => moveLabel(index, firstMover, firstMoveNumber, steps[index]?.san ?? ''),
@@ -95,10 +98,10 @@ export function useReview(game: GameRecord): ReviewModel {
         after: after.eval,
       });
       const mine = isPlayer && review.color === mySide;
-      const copy = explanationCopy(explanation, { san: steps[index]!.san, mine, moverName: names[review.color] });
+      const copy = explanationCopy(i18n, explanation, { san: steps[index]!.san, mine, moverName: names[review.color] });
       return { explanation, copy };
     },
-    [analysis.evals, reviews, fens, game.moves, isPlayer, mySide, steps, names],
+    [i18n, analysis.evals, reviews, fens, game.moves, isPlayer, mySide, steps, names],
   );
 
   const sanAt = useCallback((ply: number, uci: string) => new Chess(fens[ply]).move(uciToMove(uci)).san, [fens]);

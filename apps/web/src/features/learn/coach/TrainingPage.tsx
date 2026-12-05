@@ -1,3 +1,6 @@
+import type { I18n } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { aiLevel, type DangerItem, levelSearch, type MoveInput, moveToUci, pickMove, replayMoves, START_FEN, sideOf } from '@rok/rules';
 import { useMutation } from '@tanstack/react-query';
 import { Check, Eye, EyeOff, Flag, Lightbulb, RotateCcw, X } from 'lucide-react';
@@ -5,6 +8,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Board8 } from '@/boards/Board8';
 import { type ComputerGame, gamePgn, newGame, outcomeOf, resigned, withMove } from '@/features/computer/game';
 import { isAbortError } from '@/lib/engine/engine';
+import { levelName } from '@/lib/engine/levels';
 import { useEngine } from '@/lib/engine/useEngine';
 import { localStore } from '@/lib/storage';
 import { errorMessage, useTRPC } from '@/lib/trpc';
@@ -14,6 +18,7 @@ import { Button } from '@/ui/button';
 import { InfoHint } from '@/ui/kit/InfoHint';
 import { LearnBoardLayout } from '../layout/LearnBoardLayout';
 import { RichText } from '../layout/RichText';
+import { dangerText } from './dangerText';
 import { dangerMarks, useDangerCheck, useIdea } from './useDangerCheck';
 
 const GAME_KEY = 'chessdc.learn.training';
@@ -38,6 +43,7 @@ const startGame = (level: number) => newGame({ level, color: 'white', hints: tru
  * move. Saved like a computer game; a game started from the weekly plan ticks the plan's training step.
  */
 export function TrainingPage({ level: wanted, fromPlan }: { level?: number; fromPlan: boolean }) {
+  const { t, i18n } = useLingui();
   const { engine, status } = useEngine();
   const [game, setGame] = useState<ComputerGame>(() => {
     const saved = loadTraining();
@@ -57,6 +63,7 @@ export function TrainingPage({ level: wanted, fromPlan }: { level?: number; from
   }, [game.moves]);
   const myTurn = !game.end && sideOf(chess.turn()) === game.color;
   const bot = aiLevel(game.level);
+  const botName = i18n._(levelName(game.level));
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the move timer restarts with every new position
   useEffect(() => {
@@ -114,39 +121,42 @@ export function TrainingPage({ level: wanted, fromPlan }: { level?: number; from
 
   const last = game.moves[game.moves.length - 1];
   const outcome = outcomeOf(game);
+  const saveError = save.error ?? '';
 
   const intro = (
     <div className="flex flex-col gap-3">
       <p className="hidden text-[15px] font-bold leading-snug text-muted-foreground lg:block">
-        The coach runs the same three checks strong players do, until it becomes a habit. Turn it off any time.
+        <Trans>The coach runs the same three checks strong players do, until it becomes a habit. Turn it off any time.</Trans>
       </p>
       <div className="flex flex-wrap gap-x-2 gap-y-3">
         <Button variant="secondary" size="sm" onClick={toggleCoach}>
-          {coachHidden ? <Eye /> : <EyeOff />} {coachHidden ? 'Show the coach' : 'Hide the coach'}
+          {coachHidden ? <Eye /> : <EyeOff />} {coachHidden ? <Trans>Show the coach</Trans> : <Trans>Hide the coach</Trans>}
         </Button>
         {!game.end && game.moves.length > 0 && (
           <Button variant="quiet" size="sm" onClick={() => setGame((g) => resigned(g))}>
-            <Flag /> Resign
+            <Flag /> <Trans>Resign</Trans>
           </Button>
         )}
       </div>
       {game.end && (
         <div className="arcade-panel flex flex-col gap-2 p-3">
-          <span className="arcade-label text-base">{outcome === 'win' ? 'You won!' : outcome === 'loss' ? 'The bot won' : 'A draw'}</span>
+          <span className="arcade-label text-base">
+            {outcome === 'win' ? <Trans>You won!</Trans> : outcome === 'loss' ? <Trans>The bot won</Trans> : <Trans>A draw</Trans>}
+          </span>
           {save.error ? (
             <span className="flex flex-wrap items-center gap-2 text-xs font-bold text-pink">
-              Couldn't save the game. {save.error}
+              <Trans>Couldn't save the game. {saveError}</Trans>
               <Button variant="secondary" size="sm" onClick={save.retry}>
-                Try again
+                <Trans>Try again</Trans>
               </Button>
             </span>
           ) : (
             <span className="text-xs font-bold text-muted-foreground">
-              {save.saved ? 'Saved to your games. The coach will look at it for your weak spots.' : 'Saving...'}
+              {save.saved ? <Trans>Saved to your games. The coach will look at it for your weak spots.</Trans> : <Trans>Saving…</Trans>}
             </span>
           )}
           <Button variant="accent" onClick={() => setGame(startGame(game.level))}>
-            <RotateCcw /> New game
+            <RotateCcw /> <Trans>New game</Trans>
           </Button>
         </div>
       )}
@@ -156,12 +166,14 @@ export function TrainingPage({ level: wanted, fromPlan }: { level?: number; from
 
   return (
     <LearnBoardLayout
-      eyebrow="Training mode"
-      title="Before you move, look for danger"
-      summary={`Training game vs ${bot.name} bot`}
+      eyebrow={t`Training mode`}
+      title={t`Before you move, look for danger`}
+      summary={t`Training game vs ${botName} bot`}
       prompt={
         <div className="flex flex-col gap-3">
-          <span className="text-sm font-bold text-muted-foreground">vs {bot.name} bot</span>
+          <span className="text-sm font-bold text-muted-foreground">
+            <Trans>vs {botName} bot</Trans>
+          </span>
           {coachOn && danger.report && <DangerStrip report={danger.report} />}
           {intro}
         </div>
@@ -180,33 +192,45 @@ export function TrainingPage({ level: wanted, fromPlan }: { level?: number; from
       }
       panel={
         coachHidden ? (
-          <div className="arcade-panel p-4 text-sm font-bold text-muted-foreground">The coach is resting. Show it again any time.</div>
+          <div className="arcade-panel p-4 text-sm font-bold text-muted-foreground">
+            <Trans>The coach is resting. Show it again any time.</Trans>
+          </div>
         ) : (
           <div className="arcade-panel flex flex-col gap-3 p-4">
             <span className="flex items-center gap-1">
-              <span className="arcade-label text-sm text-accent">Danger check</span>
-              <InfoHint title="Danger check">
-                Before every move, ask three questions: can anyone give check, can anything be taken, and what does the other side want to
-                do next? Strong players do this every move.
+              <span className="arcade-label text-sm text-accent">
+                <Trans>Danger check</Trans>
+              </span>
+              <InfoHint title={msg`Danger check`}>
+                <Trans>
+                  Before every move, ask three questions: can anyone give check, can anything be taken, and what does the other side want to
+                  do next? Strong players do this every move.
+                </Trans>
               </InfoHint>
             </span>
             {!myTurn && !game.end ? (
-              <p className="text-sm font-bold text-muted-foreground">The bot is thinking. The check runs on your turn.</p>
+              <p className="text-sm font-bold text-muted-foreground">
+                <Trans>The bot is thinking. The check runs on your turn.</Trans>
+              </p>
             ) : game.end ? (
-              <p className="text-sm font-bold text-muted-foreground">Game over. Start a new one to keep practicing.</p>
+              <p className="text-sm font-bold text-muted-foreground">
+                <Trans>Game over. Start a new one to keep practicing.</Trans>
+              </p>
             ) : (
               <>
-                <DangerRow title="Checks" item={danger.report?.checks ?? null} />
-                <DangerRow title="Captures" item={danger.report?.captures ?? null} />
-                <DangerRow title="Threats" item={danger.report?.threats ?? null} />
+                <DangerRow title={t`Checks`} item={danger.report?.checks ?? null} />
+                <DangerRow title={t`Captures`} item={danger.report?.captures ?? null} />
+                <DangerRow title={t`Threats`} item={danger.report?.threats ?? null} />
                 <div className="rounded-[14px] border-3 border-ink bg-background/40 p-3 text-sm font-bold">
                   {idea ? (
-                    <RichText text={`Idea: [[${idea.san}]]${idea.reason ? `. ${idea.reason}` : ' is a good move here.'}`} />
+                    <RichText text={ideaText(i18n, idea.san, idea.reason)} />
                   ) : (
                     <div className="flex flex-col gap-2">
-                      <span>Stuck? The coach has an idea for your move.</span>
+                      <span>
+                        <Trans>Stuck? The coach has an idea for your move.</Trans>
+                      </span>
                       <Button variant="secondary" size="sm" onClick={() => void ask()} disabled={ideaBusy || status !== 'ready'}>
-                        <Lightbulb /> {ideaBusy ? 'Thinking...' : 'Show the idea'}
+                        <Lightbulb /> {ideaBusy ? <Trans>Thinking…</Trans> : <Trans>Show the idea</Trans>}
                       </Button>
                     </div>
                   )}
@@ -218,6 +242,11 @@ export function TrainingPage({ level: wanted, fromPlan }: { level?: number; from
       }
     />
   );
+}
+
+/** "Idea: [[Nf3]]. It forks…" with the pattern that explains it, or a plain "is a good move here". */
+function ideaText(i18n: I18n, san: string, reason: string | null): string {
+  return reason ? i18n._(msg`Idea: [[${san}]]. ${reason}`) : i18n._(msg`Idea: [[${san}]] is a good move here.`);
 }
 
 function StatusIcon({ ok }: { ok: boolean | null }) {
@@ -234,12 +263,15 @@ function StatusIcon({ ok }: { ok: boolean | null }) {
 }
 
 function DangerRow({ title, item }: { title: string; item: DangerItem | null }) {
+  const { i18n } = useLingui();
   return (
     <div className="flex items-start gap-3 border-t-2 border-ink/60 pt-3 first-of-type:border-t-0 first-of-type:pt-0">
       <StatusIcon ok={item?.ok ?? null} />
       <span className="flex flex-col">
         <span className="arcade-label text-sm">{title}</span>
-        <span className="text-[13px] font-bold leading-snug text-muted-foreground">{item?.text ?? 'Looking for threats...'}</span>
+        <span className="text-[13px] font-bold leading-snug text-muted-foreground">
+          {item ? dangerText(i18n, item.say) : <Trans>Looking for threats…</Trans>}
+        </span>
       </span>
     </div>
   );
@@ -247,10 +279,11 @@ function DangerRow({ title, item }: { title: string; item: DangerItem | null }) 
 
 /** Phones: the three verdicts in one line above the board; the sentences are in the panel below. */
 function DangerStrip({ report }: { report: { checks: DangerItem; captures: DangerItem; threats: DangerItem | null } }) {
+  const { t } = useLingui();
   const rows: [string, DangerItem | null][] = [
-    ['Checks', report.checks],
-    ['Captures', report.captures],
-    ['Threats', report.threats],
+    [t`Checks`, report.checks],
+    [t`Captures`, report.captures],
+    [t`Threats`, report.threats],
   ];
   return (
     <div className="flex flex-wrap gap-2 lg:hidden">

@@ -1,25 +1,32 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import { CircleUserRound, Dices, GraduationCap, type LucideIcon, Swords, Target } from 'lucide-react';
 import type { NavHome } from '@/stores/navHome';
 
 export interface NavItem {
   href: string;
-  label: string;
+  label: MessageDescriptor;
   icon: LucideIcon;
   /** Other sections that light this item up ('You' covers games, settings and profiles). */
   also?: readonly string[];
   /** A small label on the item, e.g. 'Beta', with a flask. */
-  chip?: string;
+  chip?: MessageDescriptor;
   /** Live games of modes whose home is this tab light it up. */
   home?: NavHome;
 }
 
 /** Main destinations, shared by the top bar and the bottom tab bar. */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { href: '/daily', label: 'Quest', icon: Target },
-  { href: '/play', label: 'Play', icon: Swords, also: ['/computer', '/tournaments'], home: 'play' },
-  { href: '/chaos', label: 'Chaos', icon: Dices, chip: 'Beta', home: 'chaos' },
-  { href: '/learn', label: 'Learn', icon: GraduationCap },
-  { href: '/profile', label: 'You', icon: CircleUserRound, also: ['/games', '/settings', '/u', '/leaderboard'] },
+  { href: '/daily', label: msg`Quest`, icon: Target },
+  { href: '/play', label: msg`Play`, icon: Swords, also: ['/computer', '/tournaments'], home: 'play' },
+  { href: '/chaos', label: msg`Chaos`, icon: Dices, chip: msg`Beta`, home: 'chaos' },
+  { href: '/learn', label: msg`Learn`, icon: GraduationCap },
+  {
+    href: '/profile',
+    label: msg({ message: 'You', context: 'nav tab for your profile' }),
+    icon: CircleUserRound,
+    also: ['/games', '/settings', '/u', '/leaderboard'],
+  },
 ];
 
 const inSection = (section: string, pathname: string) => pathname === section || pathname.startsWith(`${section}/`);

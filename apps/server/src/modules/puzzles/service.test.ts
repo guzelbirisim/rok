@@ -194,14 +194,14 @@ describe('placement check', () => {
 });
 
 describe('placement threshold on the server', () => {
-  it('keeps Advanced locked at 4 of 6 and opens it at 5', async () => {
+  it('counts 4 of 6 as not passed and 5 as passed, which moves the recommendation to Advanced', async () => {
     const t = await createTestContext();
     const bo = t.signIn('2', 'bo');
     const four = await bo.api.learn.placement({ solved: 4 });
     expect(four.passed).toBe(false);
-    expect(four.overview.advanced).toMatchObject({ open: false, placementPassed: false });
-    expect((await bo.api.learn.overview()).advanced.open).toBe(false);
-    expect((await bo.api.learn.placement({ solved: 5 })).overview.advanced).toMatchObject({ open: true, placementPassed: true });
+    expect(four.overview).toMatchObject({ home: 'school', advanced: { placementPassed: false } });
+    expect((await bo.api.learn.overview()).advanced.placementPassed).toBe(false);
+    expect((await bo.api.learn.placement({ solved: 5 })).overview).toMatchObject({ home: 'advanced', advanced: { placementPassed: true } });
     t.close();
   });
 });

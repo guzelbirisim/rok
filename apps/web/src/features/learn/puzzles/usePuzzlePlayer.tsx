@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { type MoveInput, moveToUci, replayMoves } from '@rok/rules';
 import type { LibraryPuzzle, PuzzleOutcome } from '@rok/shared';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
@@ -43,6 +44,7 @@ export function usePuzzlePlayer(
   puzzle: LibraryPuzzle | null,
   options: { onDone?: (outcome: PuzzleOutcome) => void; reserve?: number } = {},
 ): PuzzlePlayer {
+  const { i18n } = useLingui();
   const [play, setPlay] = useState<Play>(() => fresh(puzzle));
   // A new puzzle starts over (state reset during render, so no frame shows the old position).
   const current = play.id === (puzzle?.id ?? null) ? play : fresh(puzzle);
@@ -128,7 +130,7 @@ export function usePuzzlePlayer(
         reserve={options.reserve}
       />
     ),
-    prompt: puzzle ? puzzlePrompt(puzzle) : '',
+    prompt: puzzle ? i18n._(puzzlePrompt(puzzle)) : '',
     state,
     hint: () => puzzle && update(puzzle.id, (p) => ({ ...p, hinted: true })),
     hinted: current.hinted,

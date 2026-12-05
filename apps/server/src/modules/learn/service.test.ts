@@ -1,4 +1,4 @@
-import { SCHOOL, schoolItemId, skillItemId } from '@rok/shared';
+import { type LearnOverview, SCHOOL, schoolItemId, skillItemId } from '@rok/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTestContext, type TestContext, type TestUser } from '../../testing';
 
@@ -73,29 +73,27 @@ describe('learn progress', () => {
     await expect(alice.api.learn.placement({ solved: 7 })).rejects.toMatchObject({ code: 'BAD_REQUEST' });
   });
 
-  it('rejects lessons that are still locked', async () => {
-    await expect(pass('school/pieces/bishop')).rejects.toMatchObject({ code: 'FORBIDDEN' });
-    await expect(pass('school/forks/knight-fork')).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  it('records any lesson, checkpoint or skill level, in any order', async () => {
+    let o = await pass('school/forks/knight-fork');
+    expect(o.school.units.find((u) => u.id === 'forks')?.lessons.find((l) => l.id === 'knight-fork')?.state).toBe('done');
+    o = await pass('school/pins/checkpoint');
+    expect(o.school.units.find((u) => u.id === 'pins')?.done).toBe(1);
+    o = await alice.api.learn.record({ item: skillItemId('visualize', 3), outcome: 'pass', score: 9, total: 10 });
+    expect(o.advanced.skills.find((s) => s.id === 'visualize')).toMatchObject({ levels: 1, passedLevels: [3], next: 1 });
+    // Still the school first: no placement check, school unfinished.
+    expect(o.home).toBe('school');
   });
 
-  it('opens Advanced training with the placement check and grades skill levels at 70%', async () => {
+  it('makes the placement check an optional skip ahead, and grades skill levels at 70%', async () => {
     const item = skillItemId('visualize', 1);
-    await expect(alice.api.learn.record({ item, outcome: 'pass', score: 10, total: 10 })).rejects.toMatchObject({ code: 'FORBIDDEN' });
-
     expect((await alice.api.learn.placement({ solved: 4 })).passed).toBe(false);
     const placed = await alice.api.learn.placement({ solved: 5 });
     expect(placed.passed).toBe(true);
-    expect(placed.overview.home).toBe('advanced');
+    expect(placed.overview).toMatchObject({ home: 'advanced', next: { kind: 'skill' }, advanced: { placementPassed: true } });
 
     // Score and total come together, and the score can't exceed the total.
     await expect(alice.api.learn.record({ item, outcome: 'pass', score: 7 })).rejects.toMatchObject({ code: 'BAD_REQUEST' });
     await expect(alice.api.learn.record({ item, outcome: 'pass', score: 11, total: 10 })).rejects.toMatchObject({ code: 'BAD_REQUEST' });
-    // Level 3 before level 2 is locked.
-    await expect(alice.api.learn.record({ item: skillItemId('visualize', 3), outcome: 'pass', score: 9, total: 10 })).rejects.toMatchObject(
-      {
-        code: 'FORBIDDEN',
-      },
-    );
 
     let o = await alice.api.learn.record({ item, outcome: 'pass', score: 6, total: 10 });
     expect(o.advanced.skills.find((s) => s.id === 'visualize')?.levels).toBe(0);
@@ -104,6 +102,26 @@ describe('learn progress', () => {
     o = await alice.api.learn.record({ item: skillItemId('visualize', 2), outcome: 'pass', score: 8, total: 10 });
     expect(o.advanced.skills.find((s) => s.id === 'visualize')?.levels).toBe(2);
     expect(o.advanced.trainingLevel).toBe(1);
+  });
+
+  it('never lowers stars or passed levels after a worse or failed run', async () => {
+    const stars = (o: LearnOverview, unit: string, lesson: string) =>
+      o.school.units.find((u) => u.id === unit)?.lessons.find((l) => l.id === lesson)?.stars;
+    await pass('school/forks/checkpoint', 3);
+    await pass('school/pieces/rook', 2);
+    let o = await alice.api.learn.record({ item: 'school/forks/checkpoint', outcome: 'fail', stars: 0 });
+    expect(stars(o, 'forks', 'checkpoint')).toBe(3);
+    o = await pass('school/pieces/rook', 1);
+    expect(stars(o, 'pieces', 'rook')).toBe(2);
+
+    const level = skillItemId('counting', 2);
+    await alice.api.learn.record({ item: level, outcome: 'pass', score: 9, total: 10 });
+    o = await alice.api.learn.record({ item: level, outcome: 'fail', score: 2, total: 10 });
+    expect(o.advanced.skills.find((s) => s.id === 'counting')).toMatchObject({ levels: 1, passedLevels: [2] });
+
+    await alice.api.learn.record({ item: 'drill/rook-mate', outcome: 'pass', stars: 3 });
+    await alice.api.learn.record({ item: 'drill/rook-mate', outcome: 'fail', stars: 0 });
+    expect(t.services.learn.bestStars(alice.user.id, 'drill')).toEqual({ 'drill/rook-mate': 3 });
   });
 
   it('keeps players apart', async () => {
@@ -147,8 +165,8 @@ describe('learn profile', () => {
     expect(t.services.learn.profile(id)).toMatchObject({ puzzleLevel: 640, puzzleStreak: 2, practiceStreak: 3 });
     const o = await alice.api.learn.overview();
     expect(o.practice).toMatchObject({ puzzleLevel: 640, puzzleStreak: 2, practiceStreak: 3 });
-    // A profile row without placement keeps Advanced locked.
-    expect(o.advanced.open).toBe(false);
+    // Without the placement check or a finished school, Learn opens on the school.
+    expect(o.home).toBe('school');
   });
 
   it('finds passes since a time, for that exact item', async () => {

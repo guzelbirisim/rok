@@ -1,3 +1,5 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { type GuessPly, type GuessResult, guessHit, type MasterGame, scoreGuess } from '@rok/shared';
 import { ArrowRight } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -23,7 +25,7 @@ interface Guess {
   uci: string;
   san: string;
   result: GuessResult;
-  caption: string;
+  caption: MessageDescriptor;
 }
 
 /** Screen 12: a master game from one side; guess each move, then see what was played. */
@@ -37,10 +39,11 @@ export default function GuessScreen({ level }: { level: number }) {
 }
 
 function GuessRun({ game, plies, level, ex }: { game: MasterGame; plies: GuessPly[]; level: number; ex: ExerciseLevel<'guess'> }) {
+  const { t, i18n } = useLingui();
   const [index, setIndex] = useState(0);
   const [guesses, setGuesses] = useState<Guess[]>([]);
   // The board fits again after the guess, when the prompt and panel change.
-  const reserve = useBoardReserve(`${index}:${guesses.length > index}`);
+  const reserve = useBoardReserve(`${index}:${guesses.length > index}:${!!ex.outcome}`);
   // After a guess the played move shows first, then the opponent's reply.
   const [replied, setReplied] = useState(false);
   const ply = plies[index];
@@ -84,17 +87,38 @@ function GuessRun({ game, plies, level, ex }: { game: MasterGame; plies: GuessPl
     return true;
   }
 
-  const who = game.hero ?? (game.side === 'white' ? 'White' : 'Black');
-  const head = `${who} played [[${moveNo}.${game.side === 'black' ? '..' : ''}${playedSan}]]${guess?.result.label === 'exact' ? '!' : '.'}`;
-  const prompt = shown ? `${head} ${note ?? ''}` : `Move ${moveNo}. What would ${who} play? Make your move on the board.`;
+  const white = game.side === 'white';
+  const hero = game.hero;
+  const move = `${moveNo}.${game.side === 'black' ? '..' : ''}${playedSan}`;
+  const exact = guess?.result.label === 'exact';
+  const head = hero
+    ? exact
+      ? t`${hero} played [[${move}]]!`
+      : t`${hero} played [[${move}]].`
+    : white
+      ? exact
+        ? t`White played [[${move}]]!`
+        : t`White played [[${move}]].`
+      : exact
+        ? t`Black played [[${move}]]!`
+        : t`Black played [[${move}]].`;
+  const ask = hero
+    ? t`Move ${moveNo}. What would ${hero} play? Make your move on the board.`
+    : white
+      ? t`Move ${moveNo}. What would White play? Make your move on the board.`
+      : t`Move ${moveNo}. What would Black play? Make your move on the board.`;
+  const prompt = shown ? `${head} ${note ?? ''}` : ask;
   const played = shown ? { from: ply.played.slice(0, 2), to: ply.played.slice(2, 4) } : null;
   const guessed = guess && guess.result.label !== 'exact' ? { from: guess.uci.slice(0, 2), to: guess.uci.slice(2, 4) } : null;
+  const possible = guesses.length * 5;
+  const number = index + 1;
+  const count = plies.length;
 
   return (
     <LearnBoardLayout
-      eyebrow={`Level ${level}`}
-      title="Guess the move"
-      summary="Guess the move"
+      eyebrow={t`Level ${level}`}
+      title={t`Guess the move`}
+      summary={t`Guess the move`}
       prompt={
         <div className="flex min-h-0 flex-col gap-3">
           <p className="text-sm font-bold text-muted-foreground">
@@ -134,23 +158,37 @@ function GuessRun({ game, plies, level, ex }: { game: MasterGame; plies: GuessPl
           ) : (
             // Phones get one row, so the board and Next keep their room.
             <Panel className="flex flex-col items-center p-3 text-center max-lg:flex-row max-lg:gap-3 max-lg:py-2 max-lg:text-left">
-              <span className="arcade-label text-xs text-muted-foreground">Your score</span>
+              <span className="arcade-label text-xs text-muted-foreground">
+                <Trans>Your score</Trans>
+              </span>
               <span className="arcade-title text-5xl text-primary max-lg:text-3xl">{points}</span>
               <span className="text-xs font-bold text-muted-foreground">
-                {guesses.length > 0 && `of ${guesses.length * 5} so far · `}move {index + 1} of {plies.length}
+                {guesses.length > 0 ? (
+                  <Trans>
+                    of {possible} so far · move {number} of {count}
+                  </Trans>
+                ) : (
+                  <Trans>
+                    move {number} of {count}
+                  </Trans>
+                )}
               </span>
             </Panel>
           )}
           {guesses.length > 0 && (
-            <Panel className="flex min-h-0 flex-col gap-1 p-3">
-              <span className="arcade-label text-xs text-accent max-lg:hidden">Your guesses</span>
+            // Phones drop the list under the result: the result panel needs the room, and the board would shrink to a stamp.
+            <Panel className={cn('flex min-h-0 flex-col gap-1 p-3', ex.outcome && 'max-lg:hidden')}>
+              <span className="arcade-label text-xs text-accent max-lg:hidden">
+                <Trans>Your guesses</Trans>
+              </span>
               {/* Phones show the latest guess only (no heading): the list grows every move and would push the page past the window. */}
               <ol className="flex flex-col divide-y-2 divide-ink/40 overflow-y-auto max-lg:[&>li:nth-child(n+2)]:hidden">
                 {[...guesses].reverse().map((g) => (
                   <li key={g.ply} className="grid grid-cols-[2rem_3.5rem_1fr_2rem] items-center gap-1 py-1.5 text-xs">
                     <span className="font-extrabold text-muted-foreground">{Math.floor(g.ply / 2) + 1}.</span>
-                    <span className="arcade-label text-sm">{g.san}</span>
-                    <span className="font-bold text-muted-foreground">{g.caption}</span>
+                    {/* normal-case: notation stays as written (Bxe5, not BXE5). */}
+                    <span className="arcade-label text-sm normal-case">{g.san}</span>
+                    <span className="font-bold text-muted-foreground">{i18n._(g.caption)}</span>
                     <span className={cn('text-right font-extrabold', g.result.points > 0 ? 'text-primary' : 'text-muted-foreground')}>
                       +{g.result.points}
                     </span>
@@ -162,7 +200,7 @@ function GuessRun({ game, plies, level, ex }: { game: MasterGame; plies: GuessPl
           {shown && !last && (
             <ActionRow>
               <Button size="lg" onClick={() => setIndex(index + 1)} className="w-full">
-                Next move <ArrowRight />
+                <Trans>Next move</Trans> <ArrowRight />
               </Button>
             </ActionRow>
           )}

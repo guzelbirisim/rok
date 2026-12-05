@@ -177,12 +177,3 @@ export function formatEval(ev: Eval): string {
   if (Math.abs(pawns) < 0.05) return '0.0';
   return `${pawns > 0 ? '+' : ''}${pawns.toFixed(1)}`;
 }
-
-/** "Better was Nf3, about +1.2" / "Better was Qh7+, White mates in 2". */
-export function betterMoveText(san: string, ev: Eval): string {
-  if (ev.type === 'mate') {
-    const side = ev.winner === 'white' ? 'White' : 'Black';
-    return `Better was ${san}, ${side} mates in ${ev.moves}`;
-  }
-  return `Better was ${san}, about ${formatEval(ev)}`;
-}

@@ -19,6 +19,14 @@ const fork: LibraryPuzzle = {
   rating: 700,
   themes: ['fork'],
 };
+// Library puzzle 17t2T, a mate in two whose last move has a twin: Rxf8# and Qxf8# both mate.
+const twinMate: LibraryPuzzle = {
+  id: '17t2T',
+  fen: '2b3k1/p4r1p/1p4pQ/3pR3/3B2q1/2P1K3/P5PP/8 b - - 0 38',
+  moves: ['g4g2', 'e5e8', 'f7f8', 'e8f8'],
+  rating: 773,
+  themes: ['fork', 'mateIn2'],
+};
 
 class FakePicker implements PuzzlePicker {
   calls: { themes: readonly string[]; band: { min: number; max: number }; n: number }[] = [];
@@ -49,6 +57,10 @@ describe('puzzleStep', () => {
     expect(step).not.toHaveProperty('accept');
   });
 
+  it('drops a longer mate that ends with a choice of mates, since only the line move would count', () => {
+    expect(puzzleStep(twinMate)).toBeNull();
+  });
+
   it('drops puzzles that do not replay', () => {
     expect(puzzleStep({ ...fork, moves: ['a7a6', 'd5d6'] })).toBeNull();
     expect(puzzleStep({ ...fork, moves: ['a7a6'] })).toBeNull();
@@ -59,7 +71,7 @@ describe('SchoolService', () => {
   it('builds a checkpoint of 6 puzzles from the unit themes, rated 400 to 900', async () => {
     const picker = new FakePicker(Array.from({ length: 6 }, (_, i) => ({ ...fork, id: `p${i}` })));
     const lesson = await new SchoolService({ puzzles: picker }).lesson('forks', 'checkpoint');
-    expect(picker.calls).toEqual([{ themes: ['fork'], band: { min: 400, max: 900 }, n: 6 }]);
+    expect(picker.calls).toEqual([{ themes: ['fork'], band: { min: 400, max: 900 }, n: 12 }]);
     expect(lesson).toMatchObject({ id: 'forks/checkpoint', unit: 'forks', title: 'Checkpoint' });
     expect(lesson.steps).toHaveLength(6);
   });
@@ -73,6 +85,29 @@ describe('SchoolService', () => {
   it('refuses a checkpoint when the library is short', async () => {
     const service = new SchoolService({ puzzles: new FakePicker([fork]) });
     await expect(service.lesson('forks', 'checkpoint')).rejects.toMatchObject({ code: 'PRECONDITION_FAILED' });
+  });
+
+  it('fills a checkpoint past puzzles it cannot grade', async () => {
+    const pool = [twinMate, ...Array.from({ length: 6 }, (_, i) => ({ ...fork, id: `p${i}` }))];
+    const lesson = await new SchoolService({ puzzles: new FakePicker(pool) }).lesson('forks', 'checkpoint');
+    expect(lesson.steps).toHaveLength(6);
+    expect(lesson.steps.every((s) => s.kind === 'move' && s.fen === fork.fen)).toBe(true);
+  });
+
+  it('serves lessons in the player language, translated once per language', async () => {
+    const service = new SchoolService({ puzzles: new FakePicker([]) });
+    const tr = await service.lesson('pieces', 'rook', 'tr');
+    expect(tr.title).toBe('Kale');
+    expect(tr.steps[0]?.kind === 'explain' && tr.steps[0].text).toMatch(/^\*Kale\*/);
+    expect((await service.lesson('pieces', 'rook', 'en')).title).toBe('The rook');
+    expect(await service.lesson('pieces', 'rook', 'tr')).toBe(tr);
+  });
+
+  it('builds checkpoints in the player language', async () => {
+    const picker = new FakePicker(Array.from({ length: 6 }, (_, i) => ({ ...fork, id: `p${i}` })));
+    const lesson = await new SchoolService({ puzzles: picker }).lesson('forks', 'checkpoint', 'tr');
+    expect(lesson).toMatchObject({ title: 'Kontrol noktası', summary: 'Çatallar: kontrol noktası' });
+    expect(lesson.steps[0]).toMatchObject({ hint: 'Önce tüm şah çekmelere, almalara ve tehditlere bak.' });
   });
 
   it('rejects unknown lessons', async () => {

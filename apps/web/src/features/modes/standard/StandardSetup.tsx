@@ -1,3 +1,6 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import type { StandardConfig } from '@rok/shared';
 import { ShuffleIcon } from 'lucide-react';
 import { defaultPieces } from 'react-chessboard';
@@ -7,10 +10,10 @@ import { SETUP_CHOICE, SetupRow } from '../shared/SetupRow';
 import { TimeControlPicker } from '../shared/TimeControlPicker';
 import type { SetupFormProps } from '../types';
 
-const COLORS: { value: StandardConfig['color']; label: string; caption: string }[] = [
-  { value: 'white', label: 'White', caption: 'You move first' },
-  { value: 'random', label: 'Random', caption: 'Flip a coin' },
-  { value: 'black', label: 'Black', caption: 'You move second' },
+const COLORS: { value: StandardConfig['color']; label: MessageDescriptor; caption: MessageDescriptor }[] = [
+  { value: 'white', label: msg`White`, caption: msg`You move first` },
+  { value: 'random', label: msg`Random`, caption: msg`Flip a coin` },
+  { value: 'black', label: msg`Black`, caption: msg`You move second` },
 ];
 
 function ColorArt({ color }: { color: StandardConfig['color'] }) {
@@ -22,13 +25,14 @@ function ColorArt({ color }: { color: StandardConfig['color'] }) {
 
 /** Clock presets and which side you play. */
 export function StandardSetup({ value, onChange }: SetupFormProps<'standard'>) {
+  const { t } = useLingui();
   return (
     <div className="flex flex-col gap-3">
       <TimeControlPicker value={value.timeControl} onChange={(timeControl) => onChange({ ...value, timeControl })} />
-      <SetupRow label="Your color">
+      <SetupRow label={t`Your color`}>
         <ToggleGroup
           type="single"
-          aria-label="Your color"
+          aria-label={t`Your color`}
           value={value.color}
           onValueChange={(color) => {
             const picked = COLORS.find((c) => c.value === color);
@@ -37,9 +41,9 @@ export function StandardSetup({ value, onChange }: SetupFormProps<'standard'>) {
           className="grid grid-cols-3 gap-x-2 gap-y-3 sm:flex"
         >
           {COLORS.map((c) => (
-            <ToggleGroupItem key={c.value} value={c.value} title={c.caption} className={cn(SETUP_CHOICE, 'gap-1.5 px-2.5')}>
+            <ToggleGroupItem key={c.value} value={c.value} title={t(c.caption)} className={cn(SETUP_CHOICE, 'gap-1.5 px-2.5')}>
               <ColorArt color={c.value} />
-              {c.label}
+              {t(c.label)}
             </ToggleGroupItem>
           ))}
         </ToggleGroup>

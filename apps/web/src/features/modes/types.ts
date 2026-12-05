@@ -7,6 +7,7 @@ import type { MoveListProps } from '@/boards/MoveList';
 import type { HelpStep } from '@/ui/kit/HelpSheet';
 import type { PieceColor } from '@/ui/kit/PlayerChip';
 import type { Tint } from '@/ui/kit/tints';
+import type { ModeReasons } from '../session/outcome';
 
 /** The mode's settings form, shown in the lobby's setup picker. Controlled: render `value`, report changes. */
 export interface SetupFormProps<M extends ModeId> {
@@ -89,31 +90,32 @@ export type HowToStep = Omit<HelpStep, 'icon'>;
 /** A mode's "How to play" sheet: shown from the lobby and the game header, and once automatically. */
 export interface ModeHowTo {
   /** One or two sentences: what the mode is and how you win. */
-  intro: string;
+  intro: MessageDescriptor;
   /** 3 to 6 steps: the goal, a turn, the special rule, how it ends. */
   steps: HowToStep[];
   /** Strategy basics for beginners, one short sentence each. */
-  tips?: string[];
+  tips?: MessageDescriptor[];
 }
 
 /**
  * What the app knows about a mode without loading its boards: tiles, pickers, toasts, seats.
- * Lives in `modes/<mode>/index.ts`; keep it free of component imports.
+ * Lives in `modes/<mode>/index.ts`; keep it free of component imports. Every word players read is a
+ * `msg` descriptor (or a function returning one), rendered with `t(…)` from `useLingui()`.
  */
 export interface ModeInfo<M extends ModeId> {
   id: M;
-  label: string;
+  label: MessageDescriptor;
   /** A few words for tiles and pickers. */
-  blurb: string;
+  blurb: MessageDescriptor;
   illustration: IllustrationName;
   tint: Tint;
   /** Who plays, for badges: '1v1', '2v2', '4 players', 'Teams'. */
-  seatsLabel: string;
+  seatsLabel: MessageDescriptor;
   /** 'challenge': two seats, started by a challenge. 'table': a waiting table people sit at. */
   start: 'challenge' | 'table';
   defaultConfig: ModeConfigs[M];
-  /** Short settings summary for lists, e.g. '5+3' or 'No clock'. */
-  describeConfig: (config: ModeConfigs[M]) => string;
+  /** Short settings summary for lists, e.g. '5+3' or 'No clock'. Called while rendering. */
+  describeConfig: (config: ModeConfigs[M]) => MessageDescriptor;
   /** "How to play" for beginners. */
   howTo: ModeHowTo;
   /** Fewest seated players before a table can start (mirror the server's minOccupied). Default: every seat. */
@@ -130,7 +132,7 @@ export interface ModeInfo<M extends ModeId> {
   /** Accent for a team's seat cards. Default: a palette by team order. */
   teamTint?: (team: string) => Tint;
   /** Display name of a team ('white' → 'White' by default). */
-  teamLabel?: (team: string) => string;
+  teamLabel?: (team: string) => MessageDescriptor;
   /**
    * Seats within a team are interchangeable (a simul's guests): the waiting room shows one
    * card per team with its members and a "Join <team>" button that takes the team's first free seat.
@@ -138,8 +140,11 @@ export interface ModeInfo<M extends ModeId> {
   groupSeatsByTeam?: boolean;
   /** The lobby that offers this mode: '/play' (default) or the Chaos tab ('/chaos'), which has its own setup. */
   home?: 'play' | 'chaos';
-  /** Result reasons this mode adds, as the words after "White wins": `{ explosion: 'by blowing up the king' }`. */
-  reasons?: Readonly<Record<string, string>>;
+  /**
+   * Result reasons this mode adds, as the words after "White wins": ``{ explosion: msg`by blowing up the king` }``.
+   * A function builds the words from the result's `values` (Simul's score).
+   */
+  reasons?: ModeReasons;
   /** Whether the result panel offers Rematch for this finished session. Default: always. */
   canRematch?: (session: SessionViewOf<M>) => boolean;
   /** False when the mode's stored games can't be replayed or reviewed on a board: the result panel hides those links. */
@@ -155,7 +160,7 @@ export interface ModeInfo<M extends ModeId> {
    */
   reviews?: true;
   /** Words for the status chip instead of "Your move"/"Live" while the game is on, e.g. during a draft; null for the default. */
-  statusText?: (session: SessionViewOf<M>, game: ModeViews[M]) => string | null;
+  statusText?: (session: SessionViewOf<M>, game: ModeViews[M]) => MessageDescriptor | null;
   /** One line under a waiting table's status (who plays alone in a 2v1), as a `msg` descriptor; null for none. */
   tableNote?: (session: SessionViewOf<M>) => MessageDescriptor | null;
 }

@@ -41,7 +41,7 @@ export interface FourLoggedStep extends fp.FourStep {
  */
 export type FourPlayerState = fp.FourGame & { steps?: FourLoggedStep[]; pausedMs?: number };
 
-const LABELS: Record<FourArmy, string> = { red: 'Red', blue: 'Blue', yellow: 'Yellow', green: 'Green' };
+const LABELS: Record<FourArmy, string> = { red: /*i18n*/ 'Red', blue: /*i18n*/ 'Blue', yellow: /*i18n*/ 'Yellow', green: /*i18n*/ 'Green' };
 const TEAM_NAMES = { 'red-yellow': 'Red + Yellow', 'blue-green': 'Blue + Green' } as const;
 /** Latest events sent to viewers: enough for the scoreboard feed. */
 const EVENTS_IN_VIEW = 20;
@@ -76,10 +76,10 @@ function step(
 }
 
 function move(state: FourPlayerState, army: FourArmy, uci: string, ply: number, ctx: ModeContext): Applied<FourPlayerState> {
-  if (ply !== state.ply) throw new CommandRejected('stale', 'The board changed before your move arrived');
-  if (state.turn !== army) throw new CommandRejected('not_your_turn', "It's not your turn");
+  if (ply !== state.ply) throw new CommandRejected('stale', /*i18n*/ 'The board changed before your move arrived');
+  if (state.turn !== army) throw new CommandRejected('not_your_turn', /*i18n*/ "It's not your turn");
   const legal = fp.findMove(state, uci);
-  if (!legal) throw new CommandRejected('illegal', "That move isn't allowed");
+  if (!legal) throw new CommandRejected('illegal', /*i18n*/ "That move isn't allowed");
   return { state: step(state, army, { type: 'move', uci }, ctx, (random) => fp.play(state, legal, random)), turnEndedFor: [army] };
 }
 
@@ -207,16 +207,16 @@ export const fourPlayerMode: Mode<FourPlayerConfig, FourPlayerState, FourPlayerC
 
   apply(state, actor, command, ctx) {
     const army = armyOf(actor);
-    if (!army) throw new CommandRejected('not_your_turn', "You're not playing in this game");
-    if (state.outcome) throw new CommandRejected('conflict', 'The game is already over');
+    if (!army) throw new CommandRejected('not_your_turn', /*i18n*/ "You're not playing in this game");
+    if (state.outcome) throw new CommandRejected('conflict', /*i18n*/ 'The game is already over');
     switch (command.type) {
       case 'move':
         return move(state, army, command.uci, command.ply, ctx);
       case 'resign':
-        if (state.players[army].status !== 'active') throw new CommandRejected('conflict', "You're already out of this game");
+        if (state.players[army].status !== 'active') throw new CommandRejected('conflict', /*i18n*/ "You're already out of this game");
         return { state: leave(state, army, 'resigned', ctx) };
       case 'claim':
-        if (!fp.canClaim(state, army)) throw new CommandRejected('conflict', 'You can claim the win once nobody can catch you');
+        if (!fp.canClaim(state, army)) throw new CommandRejected('conflict', /*i18n*/ 'You can claim the win once nobody can catch you');
         return { state: step(state, army, { type: 'claim' }, ctx, (random) => fp.claim(state, army, random)) };
     }
   },

@@ -18,13 +18,12 @@ import { availableParallelism } from 'node:os';
 import { parseArgs } from 'node:util';
 import { gunzipSync } from 'node:zlib';
 import { type EngineScore, SEE_VALUES, see } from '@rok/rules';
-import type { CountingItem, MasterGame, ThreatItem, ThreatOption } from '@rok/shared';
+import type { MasterGame } from '@rok/shared';
 import { Chess, type Color, type Move, type PieceSymbol, type Square } from 'chess.js';
 import { EnginePool } from '../../src/engine/pool';
 import { COUNTING_FILE, GAMES_FILE, THREATS_FILE } from '../../src/modules/exercises/content/files';
+import type { CountingSource, ThreatSource } from '../../src/modules/exercises/text';
 
-const NAMES: Record<PieceSymbol, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
-const SIDE: Record<Color, string> = { w: 'White', b: 'Black' };
 const THREAT_CP = 200;
 const QUIET_CP = 50;
 const MATE_CP = 100_000;
@@ -47,7 +46,7 @@ export function exchangePieces(fen: string, square: Square, color: Color): Squar
 }
 
 /** A capture worth asking about, before the engine check decides the answer. */
-export interface CountingCandidate extends Omit<CountingItem, 'id' | 'safe' | 'options' | 'explain' | 'level'> {
+export interface CountingCandidate extends Omit<CountingSource, 'id' | 'safe' | 'verdict' | 'pinned' | 'level'> {
   see: number;
   /** 1 equal pieces, 2 different values, 3 batteries and x-rays, 4 a pinned piece. */
   kind: 1 | 2 | 3 | 4;
@@ -80,56 +79,6 @@ export function countingCandidate(fen: string, move: Move): CountingCandidate | 
   const values = new Set([...attackers, ...defenders].map((sq) => SEE_VALUES[board.get(sq)?.type as PieceSymbol]));
   const kind = pinned ? 4 : directCount < attackers.length + defenders.length ? 3 : values.size === 1 ? 1 : 2;
   return { fen, uci: move.from + move.to, san: move.san, attackers, defenders, see: see(fen, move.from + move.to), kind, pinned };
-}
-
-function list(board: Chess, squares: readonly string[]): string {
-  const counts = new Map<string, number>();
-  for (const sq of squares) {
-    const name = NAMES[board.get(sq as Square)?.type as PieceSymbol];
-    counts.set(name, (counts.get(name) ?? 0) + 1);
-  }
-  const words = ['', 'a', 'two', 'three', 'four', 'five'];
-  const parts = [...counts].map(([name, n]) =>
-    n === 1 ? `${name === 'queen' || name === 'king' ? 'the' : 'a'} ${name}` : `${words[n] ?? n} ${name}s`,
-  );
-  return parts.length === 1 ? (parts[0] as string) : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`;
-}
-
-/** Answer options and our explanation for a checked counting position. */
-export function describeCounting(c: CountingCandidate, safe: boolean): Pick<CountingItem, 'options' | 'explain'> {
-  const board = new Chess(c.fen);
-  const to = c.uci.slice(2, 4) as Square;
-  const mover = board.get(c.uci.slice(0, 2) as Square);
-  const victim = board.get(to);
-  const side = SIDE[mover?.color ?? 'w'];
-  const other = SIDE[mover?.color === 'w' ? 'b' : 'w'];
-  const victimName = NAMES[victim?.type ?? 'p'];
-  const moverName = NAMES[mover?.type ?? 'p'];
-  const yes = safe && c.see === 0 && !c.pinned ? "Yes, it's an even trade" : `Yes, wins the ${victimName}`;
-  const no = `No, loses the ${moverName}`;
-  const counts = `${side} has ${c.attackers.length} attackers on ${to} (${list(board, c.attackers)}). ${other} has ${c.defenders.length} ${c.defenders.length === 1 ? 'defender' : 'defenders'} (${list(board, c.defenders)}).`;
-  let verdict: string;
-  if (c.pinned)
-    verdict = `Counting alone is wrong here: the ${NAMES[board.get(c.pinned)?.type as PieceSymbol]} on ${c.pinned} is pinned to its king, so it can't take back. ${safe ? `${c.san} is safe.` : `${c.san} still loses material.`}`;
-  else if (c.see > 0) verdict = `So ${c.san} wins material: when the trades on ${to} are done, ${side} is ahead.`;
-  else if (c.see === 0) verdict = `So ${c.san} is an even trade: both sides give up the same.`;
-  else verdict = `So ${c.san} loses material: the ${moverName} is worth more than what ${side} gets back.`;
-  return {
-    options: [
-      { text: yes, correct: safe },
-      { text: no, correct: !safe },
-    ],
-    explain: `${counts} ${verdict}`,
-  };
-}
-
-/** "Qxb7, taking the pawn" and similar, from the move itself. */
-export function caption(move: Move): string {
-  if (move.san.endsWith('#')) return `${move.san}, mate`;
-  const bits: string[] = [];
-  if (move.captured) bits.push(`taking the ${NAMES[move.captured]}`);
-  if (move.san.endsWith('+')) bits.push('check');
-  return bits.length ? `${move.san}, ${bits.join(' and ')}` : move.san;
 }
 
 /** The same position with the other side to move; null when that would be illegal (a side in check). */
@@ -207,8 +156,9 @@ function shuffled<T>(items: readonly T[], seed: number): T[] {
   return out;
 }
 
-async function buildCounting(engine: EnginePool, all: Position[], depth: number, perLevel: number): Promise<CountingItem[]> {
-  const byKind = new Map<number, CountingItem[]>();
+/** The words around these facts are written per language by src/modules/exercises/text.ts. */
+async function buildCounting(engine: EnginePool, all: Position[], depth: number, perLevel: number): Promise<CountingSource[]> {
+  const byKind = new Map<number, CountingSource[]>();
   const candidates = shuffled(all, 1).flatMap((p) => {
     const board = new Chess(p.fen);
     return board
@@ -240,8 +190,9 @@ async function buildCounting(engine: EnginePool, all: Position[], depth: number,
       }
       const items = byKind.get(c.kind) ?? [];
       if (items.length >= want(c.kind)) continue;
-      const { see: _, kind: __, pinned: ___, game: ____, ...base } = c;
-      items.push({ ...base, id: `n-${c.game}-${c.uci}-${items.length}`, safe, ...describeCounting(c, safe), level: c.kind });
+      const { see: _, kind: __, pinned, game: ____, ...base } = c;
+      const verdict = pinned ? 'pinned' : c.see > 0 ? 'wins' : c.see === 0 ? 'even' : 'loses';
+      items.push({ ...base, id: `n-${c.game}-${c.uci}-${items.length}`, safe, verdict, pinned, level: c.kind });
       byKind.set(c.kind, items);
       perGame.set(`${c.game}:${c.kind}`, (perGame.get(`${c.game}:${c.kind}`) ?? 0) + 1);
       console.log(`counting ${[1, 2, 3, 4].map((k) => byKind.get(k)?.length ?? 0).join('/')}`);
@@ -250,15 +201,15 @@ async function buildCounting(engine: EnginePool, all: Position[], depth: number,
   }
   await Promise.all(Array.from({ length: 6 }, lane));
   // Level 5 mixes the extra equal and unequal trades with a few of the others.
-  const out: CountingItem[] = [];
+  const out: CountingSource[] = [];
   for (const items of byKind.values()) out.push(...items.map((item, i) => (i >= perLevel ? { ...item, level: 5 } : item)));
   for (const kind of [3, 4])
     for (const item of (byKind.get(kind) ?? []).slice(0, Math.ceil(perLevel / 4))) out.push({ ...item, id: `${item.id}-m`, level: 5 });
   return out.sort((a, b) => a.level - b.level || a.id.localeCompare(b.id));
 }
 
-async function buildThreats(engine: EnginePool, all: Position[], depth: number, perLevel: number): Promise<ThreatItem[]> {
-  const found: (ThreatItem & { hard: number })[] = [];
+async function buildThreats(engine: EnginePool, all: Position[], depth: number, perLevel: number): Promise<ThreatSource[]> {
+  const found: (ThreatSource & { hard: number })[] = [];
   const target = perLevel * 5;
   const perGame = new Map<string, number>();
   const pool = shuffled(
@@ -288,21 +239,9 @@ async function buildThreats(engine: EnginePool, all: Position[], depth: number, 
       if (threats.length === 0 || quiet.length === 0 || threats.length + quiet.length < 4) continue;
       // Positions already lost for the player make poor lessons.
       if (base >= THREAT_CP * 2) continue;
-      const options: ThreatOption[] = [
-        ...threats.map((s) => ({
-          san: s.move.san,
-          uci: s.uci,
-          caption: caption(s.move),
-          threat: true,
-          why: s.mate ? `${s.move.san} leads to mate if you ignore it.` : `${s.move.san} wins material next move if you ignore it.`,
-        })),
-        ...quiet.slice(0, 4 - threats.length).map((s) => ({
-          san: s.move.san,
-          uci: s.uci,
-          caption: caption(s.move),
-          threat: false,
-          why: `${s.move.san} is a fine idea for ${SIDE[board.turn()]}, but it isn't a threat yet: nothing gets won next move.`,
-        })),
+      const options: ThreatSource['options'] = [
+        ...threats.map((s) => ({ san: s.move.san, uci: s.uci, threat: true, mate: s.mate })),
+        ...quiet.slice(0, 4 - threats.length).map((s) => ({ san: s.move.san, uci: s.uci, threat: false, mate: false })),
       ];
       const hard = threats.reduce((n, s) => n + (s.move.captured || s.move.san.includes('+') ? 1 : 2), 0) + threats.length;
       found.push({

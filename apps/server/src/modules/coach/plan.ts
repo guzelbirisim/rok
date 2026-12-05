@@ -73,11 +73,11 @@ function itemFor(id: WeakSpotId, ctx: PlanContext): PlanItem | null {
     case 'pins':
       return nextLesson(overview, 'pins') ?? puzzles('pin');
     case 'endgames': {
+      // Past the School, the rook endings skill; before that, the first endgame drill.
       const skill = overview.advanced.skills.find((s) => s.id === 'rook-endings');
-      if (skill?.state === 'open' && skill.levels < 5)
-        return { kind: 'skill', skill: skill.id, level: skill.levels + 1, title: SKILLS.find((s) => s.id === skill.id)!.title };
-      if (overview.practice.tools.find((t) => t.id === 'drills')?.open) return { kind: 'drill', drill: 'queen-mate', title: 'Queen mate' };
-      return puzzles('endgame');
+      if (overview.home === 'advanced' && skill?.next)
+        return { kind: 'skill', skill: skill.id, level: skill.next, title: SKILLS.find((s) => s.id === skill.id)!.title };
+      return { kind: 'drill', drill: 'queen-mate', title: /*i18n*/ 'Queen mate' };
     }
     case 'openings':
       return courseItem(ctx);

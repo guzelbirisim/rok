@@ -1,3 +1,5 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import type { SeatView } from '@rok/shared';
 
 /** Seats grouped by team, teams in the order they first appear. */
@@ -11,15 +13,18 @@ export function seatTeams(seats: readonly SeatView[]): { team: string; seats: Se
   return [...groups].map(([team, list]) => ({ team, seats: list }));
 }
 
-/** 'white' → 'White', 'team-a' → 'Team a'. */
-export function defaultTeamLabel(team: string): string {
+/** 'white' → 'White', 'team-a' → 'Team a' (other ids stay as they are, capitalized). */
+export function defaultTeamLabel(team: string): MessageDescriptor {
+  if (team === 'white') return msg`White`;
+  if (team === 'black') return msg`Black`;
   const words = team.replaceAll(/[-_]+/g, ' ');
-  return words.charAt(0).toUpperCase() + words.slice(1);
+  const text = words.charAt(0).toUpperCase() + words.slice(1);
+  return { id: text, message: text };
 }
 
 /** The line over a waiting table's title: "kai opened a table · 3+0", or "Your table · 3+0" for the host. */
-export function tableHeadline(hostName: string | null, describe: string): string {
-  return `${hostName ? `${hostName} opened a table` : 'Your table'} · ${describe}`;
+export function tableHeadline(hostName: string | null, describe: string): MessageDescriptor {
+  return hostName ? msg`${hostName} opened a table · ${describe}` : msg`Your table · ${describe}`;
 }
 
 /** What a team's seats are, for the team panel: "Board 1 White, Board 2 Black". */

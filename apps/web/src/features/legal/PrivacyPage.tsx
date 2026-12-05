@@ -1,187 +1,290 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import { Email, LegalPage, LegalSection } from './LegalPage';
 
 export function PrivacyPage() {
+  const { t } = useLingui();
   return (
     <LegalPage
-      title="Privacy Policy"
-      intro="Rok keeps only what it needs to run your games, quests and lessons. No ads, no selling, and nothing that follows you as a person."
+      title={t`Privacy Policy`}
+      intro={t`Rok keeps only what it needs to run your games, quests and lessons. No ads, no selling, and nothing that follows you as a person.`}
     >
-      <LegalSection title="Who we are">
+      <LegalSection title={t`Who we are`}>
         <p>
-          Rok is a free hobby chess app for Discord and the web. It is run by its developer as a hobby, not by a company. Questions? Email{' '}
-          <Email />.
+          <Trans>
+            Rok is a free hobby chess app for Discord and the web. It is run by its developer as a hobby, not by a company. Questions? Email{' '}
+            <Email />.
+          </Trans>
         </p>
       </LegalSection>
 
-      <LegalSection title="What we collect and why">
+      <LegalSection title={t`What we collect and why`}>
         <ul>
           <li>
-            <strong>Your Discord account.</strong> When you sign in with Discord we get your Discord user id, username, display name and
-            avatar. On the website we ask Discord for the <code>identify</code> permission only. Inside Discord the Activity also asks for{' '}
-            <code>rpc.activities.write</code>, which lets Rok show what you're playing in your Discord status. We never see your email or
-            password.
+            <Trans>
+              <strong>Your Discord account.</strong> When you sign in with Discord we get your Discord user id, username, display name and
+              avatar. On the website we ask Discord for the <code>identify</code> permission only. Inside Discord the Activity also asks for{' '}
+              <code>rpc.activities.write</code>, which lets Rok show what you're playing in your Discord status. We never see your email or
+              password.
+            </Trans>
           </li>
           <li>
-            <strong>Where you open Rok in Discord.</strong> The Discord server and channel ids, so friends in the same channel share a room,
-            and for server leaderboards, server tournaments and the Daily quest posts.
+            <Trans>
+              <strong>Where you open Rok in Discord.</strong> The Discord server and channel ids, so friends in the same channel share a
+              room, and for server leaderboards, server tournaments and the Daily quest posts.
+            </Trans>
           </li>
           <li>
-            <strong>Your games.</strong> Players, moves, move times, results and the server a game was played in. Anyone with a game's link
-            can view it, and your profile page shows your name, avatar and games.
+            <Trans>
+              <strong>Your games.</strong> Players, moves, move times, results and the server a game was played in. Anyone with a game's
+              link can view it, and your profile page shows your name, avatar and games.
+            </Trans>
           </li>
           <li>
-            <strong>Daily quest.</strong> Your attempts, moves, stars and streaks.
+            <Trans>
+              <strong>Daily quest.</strong> Your attempts, moves, stars and streaks.
+            </Trans>
           </li>
           <li>
-            <strong>Learn.</strong> Your lesson, puzzle and drill progress, your opening repertoire and review schedule, and training plans.
+            <Trans>
+              <strong>Learn.</strong> Your lesson, puzzle and drill progress, your opening repertoire and review schedule, and training
+              plans.
+            </Trans>
           </li>
           <li>
-            <strong>Tournaments</strong> you host or join, with pairings and results.
+            <Trans>
+              <strong>Tournaments</strong> you host or join, with pairings and results.
+            </Trans>
           </li>
           <li>
-            <strong>chess.com, if you link it.</strong> The chess.com username you enter, plus public data we then fetch from chess.com's
-            public API: your public profile stats and public game archives, and any games you import.
+            <Trans>
+              <strong>chess.com, if you link it.</strong> The chess.com username you enter, plus public data we then fetch from chess.com's
+              public API: your public profile stats and public game archives, and any games you import.
+            </Trans>
           </li>
           <li>
-            <strong>Access records.</strong> For security and to fix problems, the web server in front of Rok keeps a record of each
-            request: your IP address, the time, the address asked for and your browser details. These records are deleted automatically
-            after 72 hours at most.
+            <Trans>
+              <strong>Access records.</strong> For security and to fix problems, the web server in front of Rok keeps a record of each
+              request: your IP address, the time, the address asked for and your browser details. These records are deleted automatically
+              after 72 hours at most.
+            </Trans>
           </li>
           <li>
-            <strong>App logs.</strong> Rok's own server logs which address was asked for, and errors, without your IP address. The central
-            log copy is deleted after 72 hours, and the server's own log files are overwritten as they fill up.
+            <Trans>
+              <strong>App logs.</strong> Rok's own server logs which address was asked for, and errors, without your IP address. The central
+              log copy is deleted after 72 hours, and the server's own log files are overwritten as they fill up.
+            </Trans>
           </li>
         </ul>
       </LegalSection>
 
-      <LegalSection title="Usage data">
+      <LegalSection title={t`Usage data`}>
         <p>
-          To fix bugs and see what people enjoy, the app sends our own server small anonymous notes about how it's used. They go to the same
-          address as the app itself. No outside analytics service sees them, and no cookies are used.
-        </p>
-        <p>Every note says:</p>
-        <ul>
-          <li>what happened and when;</li>
-          <li>
-            a random id for this visit, so notes from one visit can be read together. It lives only in memory, is new every time you open
-            Rok, and is never linked to your account;
-          </li>
-          <li>the app version, and whether it runs in Discord or on the website;</li>
-          <li>Discord desktop or mobile inside Discord, or your browser family (like Chrome or Firefox) on the website;</li>
-          <li>the layout (full view, picture-in-picture or grid) and the window size, rounded to 40 pixels;</li>
-          <li>your language (just "en", not your region) and whether you asked your device for reduced motion;</li>
-          <li>whether Rok opened normally, from a shared link, or from a Play now! button.</li>
-        </ul>
-        <p>And what the note is about:</p>
-        <ul>
-          <li>which screens you open (like "a lesson page", never which game or person), and how long the app was open or hidden;</li>
-          <li>
-            how fast it loads and responds, connection drops, and errors (the kind of error, its message with numbers, ids and links
-            removed, and the code location);
-          </li>
-          <li>
-            modes and game settings you pick, challenges, tables, rematches and gifts of time, and how games end: the mode, the reason, your
-            result, and the rough length;
-          </li>
-          <li>Daily quest starts and results (stars and a rough move count);</li>
-          <li>lessons, puzzles, drills and opening courses you play, with stars or a rough score;</li>
-          <li>which help buttons and words you open, tips you close, and settings you change.</li>
-        </ul>
-        <p>
-          These notes never contain your Discord id, name or avatar, server, channel or message ids, your chess.com username, your IP
-          address, or anything you type. Numbers like game length are rounded into ranges.
+          <Trans>
+            To fix bugs and see what people enjoy, the app sends our own server small anonymous notes about how it's used. They go to the
+            same address as the app itself. No outside analytics service sees them, and no cookies are used.
+          </Trans>
         </p>
         <p>
-          When the notes are stored, they are kept for up to 90 days. Totals worked out from them (like how many games were played per mode)
-          are just numbers and may be kept longer.
-        </p>
-        <p>
-          Don't want to share? Turn off <strong>Share anonymous usage data</strong> in Settings and this device stops sending them. We may
-          still count things from the data we already keep to run Rok, like games per mode or active servers per day. Those leave our
-          database only as totals.
-        </p>
-      </LegalSection>
-
-      <LegalSection title="What stays in your browser">
-        <p>
-          Some things are saved only on your device, in your browser's local storage, under keys that start with <code>chessdc.</code>:
+          <Trans>Every note says:</Trans>
         </p>
         <ul>
           <li>
-            <code>chessdc.token</code>: your sign-in token. It expires after 30 days, and signing out removes it.
+            <Trans>what happened and when;</Trans>
           </li>
           <li>
-            <code>chessdc.settings</code>: board, pieces, sounds, tips and usage data settings. We don't keep settings on our server.
+            <Trans>
+              a random id for this visit, so notes from one visit can be read together. It lives only in memory, is new every time you open
+              Rok, and is never linked to your account;
+            </Trans>
           </li>
           <li>
-            Games against the computer and coach training in progress (<code>chessdc.computer.*</code>, <code>chessdc.learn.*</code>),
-            cached game reviews (<code>chessdc.review.*</code>) and small choices like <code>chessdc.simul.autoJump</code>.
+            <Trans>the app version, and whether it runs in Discord or on the website;</Trans>
+          </li>
+          <li>
+            <Trans>Discord desktop or mobile inside Discord, or your browser family (like Chrome or Firefox) on the website;</Trans>
+          </li>
+          <li>
+            <Trans>the layout (full view, picture-in-picture or grid) and the window size, rounded to 40 pixels;</Trans>
+          </li>
+          <li>
+            <Trans>your language (just "en", not your region) and whether you asked your device for reduced motion;</Trans>
+          </li>
+          <li>
+            <Trans>whether Rok opened normally, from a shared link, or from a Play now! button.</Trans>
           </li>
         </ul>
         <p>
-          We use two short-lived cookies, only while you sign in on the website. Both are HttpOnly and sent only to our sign-in addresses:{' '}
-          <code>rok_oauth</code> (10 minutes, stops someone else finishing your sign-in) and <code>rok_handoff</code> (1 minute, passes your
-          sign-in back to the page safely). We don't use a session cookie, and inside Discord no cookies are set.
+          <Trans>And what the note is about:</Trans>
         </p>
-      </LegalSection>
-
-      <LegalSection title="What Rok posts in Discord">
-        <p>
-          When someone opens Rok in a Discord chat, Rok may reply there with the Daily quest card, which it updates for about 15 minutes,
-          and once a day with yesterday's summary. These show players' display names and may mention players. When you share a recap or a
-          game, you pick the chats in Discord's own share window; Rok uploads the picture to Discord for you and doesn't keep your Discord
-          sign-in.
-        </p>
-      </LegalSection>
-
-      <LegalSection title="What we don't do">
-        <ul>
-          <li>No ads.</li>
-          <li>We don't sell your personal data or share it with anyone for their own use.</li>
-          <li>No outside analytics or tracking scripts. Our own anonymous usage data is described above.</li>
-          <li>The chess engine (Stockfish) runs in your browser or on our own server.</li>
-        </ul>
-      </LegalSection>
-
-      <LegalSection title="Other services">
         <ul>
           <li>
-            <strong>Discord</strong>: sign-in, the Activity, avatars, the messages Rok sends as replies when someone opens it, and pictures
-            you choose to share. Discord's own privacy policy covers what Discord does.
+            <Trans>
+              which screens you open (like "a lesson page", never which game or person), and how long the app was open or hidden;
+            </Trans>
           </li>
           <li>
-            <strong>chess.com</strong>: only if you link an account. We read its public API with the username you gave.
+            <Trans>
+              how fast it loads and responds, connection drops, and errors (the kind of error, its message with numbers, ids and links
+              removed, and the code location);
+            </Trans>
           </li>
           <li>
-            <strong>Endgame tablebase</strong>: this is off right now. If we turn it on, our server will look up board positions for some
-            endgame lessons in a public tablebase (Lichess). Only the position is sent, nothing about you.
+            <Trans>
+              modes and game settings you pick, challenges, tables, rematches and gifts of time, and how games end: the mode, the reason,
+              your result, and the rough length;
+            </Trans>
           </li>
           <li>
-            <strong>Backup storage</strong>: an encrypted copy of our database is kept with a cloud storage provider in the EU (Backblaze
-            B2). They store it but can't read it.
+            <Trans>Daily quest starts and results (stars and a rough move count);</Trans>
           </li>
-          <li>Puzzle and opening data come from public datasets. They contain no personal data.</li>
+          <li>
+            <Trans>lessons, puzzles, drills and opening courses you play, with stars or a rough score;</Trans>
+          </li>
+          <li>
+            <Trans>which help buttons and words you open, tips you close, and settings you change.</Trans>
+          </li>
+        </ul>
+        <p>
+          <Trans>
+            These notes never contain your Discord id, name or avatar, server, channel or message ids, your chess.com username, your IP
+            address, or anything you type. Numbers like game length are rounded into ranges.
+          </Trans>
+        </p>
+        <p>
+          <Trans>
+            When the notes are stored, they are kept for up to 90 days. Totals worked out from them (like how many games were played per
+            mode) are just numbers and may be kept longer.
+          </Trans>
+        </p>
+        <p>
+          <Trans>
+            Don't want to share? Turn off <strong>Share anonymous usage data</strong> in Settings and this device stops sending them. We may
+            still count things from the data we already keep to run Rok, like games per mode or active servers per day. Those leave our
+            database only as totals.
+          </Trans>
+        </p>
+      </LegalSection>
+
+      <LegalSection title={t`What stays in your browser`}>
+        <p>
+          <Trans>
+            Some things are saved only on your device, in your browser's local storage, under keys that start with <code>chessdc.</code>:
+          </Trans>
+        </p>
+        <ul>
+          <li>
+            <Trans>
+              <code>chessdc.token</code>: your sign-in token. It expires after 30 days, and signing out removes it.
+            </Trans>
+          </li>
+          <li>
+            <Trans>
+              <code>chessdc.settings</code>: board, pieces, sounds, tips and usage data settings. We don't keep settings on our server.
+            </Trans>
+          </li>
+          <li>
+            <Trans>
+              Games against the computer and coach training in progress (<code>chessdc.computer.*</code>, <code>chessdc.learn.*</code>),
+              cached game reviews (<code>chessdc.review.*</code>) and small choices like <code>chessdc.simul.autoJump</code>.
+            </Trans>
+          </li>
+        </ul>
+        <p>
+          <Trans>
+            We use two short-lived cookies, only while you sign in on the website. Both are HttpOnly and sent only to our sign-in addresses:{' '}
+            <code>rok_oauth</code> (10 minutes, stops someone else finishing your sign-in) and <code>rok_handoff</code> (1 minute, passes
+            your sign-in back to the page safely). We don't use a session cookie, and inside Discord no cookies are set.
+          </Trans>
+        </p>
+      </LegalSection>
+
+      <LegalSection title={t`What Rok posts in Discord`}>
+        <p>
+          <Trans>
+            When someone opens Rok in a Discord chat, Rok may reply there with the Daily quest card, which it updates for about 15 minutes,
+            and once a day with yesterday's summary. These show players' display names and may mention players. When you share a recap or a
+            game, you pick the chats in Discord's own share window; Rok uploads the picture to Discord for you and doesn't keep your Discord
+            sign-in.
+          </Trans>
+        </p>
+      </LegalSection>
+
+      <LegalSection title={t`What we don't do`}>
+        <ul>
+          <li>
+            <Trans>No ads.</Trans>
+          </li>
+          <li>
+            <Trans>We don't sell your personal data or share it with anyone for their own use.</Trans>
+          </li>
+          <li>
+            <Trans>No outside analytics or tracking scripts. Our own anonymous usage data is described above.</Trans>
+          </li>
+          <li>
+            <Trans>The chess engine (Stockfish) runs in your browser or on our own server.</Trans>
+          </li>
         </ul>
       </LegalSection>
 
-      <LegalSection title="Where and how long">
-        <p>Your data is stored on our own servers. We keep it while you use Rok.</p>
+      <LegalSection title={t`Other services`}>
+        <ul>
+          <li>
+            <Trans>
+              <strong>Discord</strong>: sign-in, the Activity, avatars, the messages Rok sends as replies when someone opens it, and
+              pictures you choose to share. Discord's own privacy policy covers what Discord does.
+            </Trans>
+          </li>
+          <li>
+            <Trans>
+              <strong>chess.com</strong>: only if you link an account. We read its public API with the username you gave.
+            </Trans>
+          </li>
+          <li>
+            <Trans>
+              <strong>Endgame tablebase</strong>: this is off right now. If we turn it on, our server will look up board positions for some
+              endgame lessons in a public tablebase (Lichess). Only the position is sent, nothing about you.
+            </Trans>
+          </li>
+          <li>
+            <Trans>
+              <strong>Backup storage</strong>: an encrypted copy of our database is kept with a cloud storage provider in the EU (Backblaze
+              B2). They store it but can't read it.
+            </Trans>
+          </li>
+          <li>
+            <Trans>Puzzle and opening data come from public datasets. They contain no personal data.</Trans>
+          </li>
+        </ul>
+      </LegalSection>
+
+      <LegalSection title={t`Where and how long`}>
         <p>
-          We make an encrypted backup every day. The copy on our server is kept for 7 days, and the copy in backup storage for up to about
-          32 days. Backups can't be changed one record at a time, so they are deleted as a whole when they expire.
+          <Trans>Your data is stored on our own servers. We keep it while you use Rok.</Trans>
         </p>
         <p>
-          Want a copy of your data, or want it deleted? Email <Email /> with your Discord username. We'll delete it from Rok within 30 days,
-          and it then drops out of the backups within about 32 more days.
+          <Trans>
+            We make an encrypted backup every day. The copy on our server is kept for 7 days, and the copy in backup storage for up to about
+            32 days. Backups can't be changed one record at a time, so they are deleted as a whole when they expire.
+          </Trans>
+        </p>
+        <p>
+          <Trans>
+            Want a copy of your data, or want it deleted? Email <Email /> with your Discord username. We'll delete it from Rok within 30
+            days, and it then drops out of the backups within about 32 more days.
+          </Trans>
         </p>
       </LegalSection>
 
-      <LegalSection title="Age">
-        <p>You must be old enough to use Discord: at least 13, or older where your local law requires it.</p>
+      <LegalSection title={t`Age`}>
+        <p>
+          <Trans>You must be old enough to use Discord: at least 13, or older where your local law requires it.</Trans>
+        </p>
       </LegalSection>
 
-      <LegalSection title="Changes">
-        <p>If this policy changes, we'll update this page and the date at the top.</p>
+      <LegalSection title={t`Changes`}>
+        <p>
+          <Trans>If this policy changes, we'll update this page and the date at the top.</Trans>
+        </p>
       </LegalSection>
     </LegalPage>
   );

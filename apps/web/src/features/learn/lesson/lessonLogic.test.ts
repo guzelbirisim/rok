@@ -1,6 +1,6 @@
 import type { LessonStep } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
-import { collectFen, judgeMove, playerStart, playUci, resultStars, sideToMove } from './lessonLogic';
+import { collectFen, judgeMove, playerStart, playUci, resultStars, sideToMove, termIn } from './lessonLogic';
 
 const fork: Extract<LessonStep, { kind: 'move' }> = {
   kind: 'move',
@@ -82,4 +82,14 @@ describe('playerStart', () => {
 it('reads the side to move', () => {
   expect(sideToMove('8/8/8/8/8/8/8/8 b - - 0 1')).toBe('black');
   expect(sideToMove(fork.fen)).toBe('white');
+});
+
+it('finds chess words, Turkish ones too', () => {
+  expect(termIn('a royal fork wins the rook', 'fork')).toBe(true);
+  expect(termIn('two forks at once', 'fork')).toBe(true);
+  expect(termIn('a pitchfork', 'fork')).toBe(false);
+  // `\b` never matched before ş: the definitions for "şah" and "şah mat" didn't show in Turkish.
+  expect(termIn('bu bir şah mat', 'şah mat')).toBe(true);
+  expect(termIn('kale ile şah çek', 'şah')).toBe(true);
+  expect(termIn('padişah', 'şah')).toBe(false);
 });

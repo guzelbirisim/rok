@@ -5,6 +5,7 @@ import type { FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../../app';
 import { FakeEngine } from '../../engine/testing';
+import { i18nFor } from '../../i18n';
 import { type DiscordApi, DiscordApiError } from '../../platform/discord';
 import { FakeTime } from '../../sessions/testing';
 import { createTestContext, type TestContext, type TestUser } from '../../testing';
@@ -13,6 +14,8 @@ import { recapSvg } from './recap';
 import { EVAL_BUCKETS } from './schedule';
 import { dailyCards, dailyChannelCards, dailySummaries } from './schema';
 import { DailyService } from './service';
+
+const en = i18nFor('en');
 
 const DAY = 86_400_000;
 /** Monday 7 December 2026, noon UTC: daily #7. */
@@ -97,7 +100,7 @@ let tokens = 0;
  * null), as Discord sends it: a signed APPLICATION_COMMAND for the Entry Point command. Resolves with
  * Discord's answer once the launch's follow-ups are done; `token` is the launch's interaction token.
  */
-async function launch(player: TestUser, guildId: string | null, channelId: string, token = `tok-${++tokens}`) {
+async function launch(player: TestUser, guildId: string | null, channelId: string, token = `tok-${++tokens}`, guildLocale?: string) {
   const user = { id: player.user.id, username: player.user.name, global_name: player.user.name };
   const body = {
     type: 2,
@@ -105,6 +108,7 @@ async function launch(player: TestUser, guildId: string | null, channelId: strin
     data: { type: 4, name: 'launch' },
     channel_id: channelId,
     ...(guildId ? { guild_id: guildId, member: { user } } : { user }),
+    ...(guildLocale ? { guild_locale: guildLocale } : {}),
   };
   const res = await send(body);
   // The follow-ups start once the answer is sent.
@@ -288,6 +292,24 @@ describe("who's playing card", () => {
     expect(calls.filter((c) => c.method === 'POST')).toHaveLength(1);
   });
 
+  it('writes the card in the language of the server, also after a restart', async () => {
+    const alice = t.signIn('111', 'alice');
+    await launch(alice, 'g1', 'c1', 'tok-a', 'tr');
+    await settle();
+    expect(calls[0]?.payload).toMatchObject({
+      content: "**alice** Rok'u açtı. Bugünün Günlük görevi seni bekliyor!",
+      components: [{ components: [{ label: 'Şimdi oyna!' }] }],
+    });
+    await inChannel('g1', 'c1', alice);
+
+    t.services.daily.cards.stop();
+    await boot();
+    await alice.api.daily.start();
+    time.advance(CARD_EDIT_GAP_MS);
+    await settle();
+    expect(calls.at(-1)).toMatchObject({ method: 'PATCH', payload: { content: '**alice** Günlük görevi oynuyor' } });
+  });
+
   it('lets the next launch post a new card once the card was deleted, and never fails a move over Discord', async () => {
     const alice = t.signIn('111', 'alice');
     await launch(alice, 'g1', 'c1', 'tok-a');
@@ -336,7 +358,7 @@ describe("who's playing card", () => {
     expect(calls.slice(2)).toMatchObject([
       { method: 'PATCH', path: '/webhooks/100/tok-gdm/messages/m2', payload: { content: '**bob** played the Daily quest' } },
     ]);
-    expect(t.services.daily.boards.recapData(7, 'gdm1', 'This chat')).toMatchObject({ scopeLabel: 'This chat', rows: [{ name: 'bob' }] });
+    expect(t.services.daily.boards.recapData(7, 'gdm1', 'chat')).toMatchObject({ scope: 'chat', rows: [{ name: 'bob' }] });
   });
 
   it('does nothing for unsigned launches or players outside Discord', async () => {
@@ -350,11 +372,13 @@ describe("who's playing card", () => {
 
   it('names the player who opened Rok before those who played', () => {
     const player = (id: string, status: 'won' | 'playing') => ({ user: { id, name: `n${id}`, avatarUrl: '' }, status, stars: 3 as const });
-    expect(cardContent('9', 'Zed_', [player('1', 'won'), player('2', 'won')])).toBe(
+    expect(cardContent(en, '9', 'Zed_', [player('1', 'won'), player('2', 'won')])).toBe(
       '**Zed\\_** opened Rok. **n1** and 1 other played the Daily quest',
     );
-    expect(cardContent('2', 'Bob', [player('1', 'won'), player('2', 'playing')])).toBe('**n2** and 1 other are playing the Daily quest');
-    expect(cardContent('9', '', [])).toBe("Today's Daily quest is waiting!");
+    expect(cardContent(en, '2', 'Bob', [player('1', 'won'), player('2', 'playing')])).toBe(
+      '**n2** and 1 other are playing the Daily quest',
+    );
+    expect(cardContent(en, '9', '', [])).toBe("Today's Daily quest is waiting!");
   });
 });
 
@@ -470,7 +494,7 @@ describe('next-day summary', () => {
       status,
       stars,
     });
-    const { content, mentions } = summaryContent(1, [
+    const { content, mentions } = summaryContent(en, 1, [
       player('1', 'won', 3),
       player('2', 'won', 2),
       player('3', 'won', 2),
@@ -479,10 +503,10 @@ describe('next-day summary', () => {
     ]);
     expect(content).toBe("Here are yesterday's results:\n⭐⭐⭐ <@1>\n⭐⭐ <@2> <@3>\n⭐ <@4>\nMissed: <@5>");
     expect(mentions).toEqual(['1', '2', '3', '4', '5']);
-    expect(summaryContent(3, [player('1', 'won', 3)], 'chat').content).toMatch(/^Your chat is on a 3 day streak!/);
+    expect(summaryContent(en, 3, [player('1', 'won', 3)], 'chat').content).toMatch(/^Your chat is on a 3 day streak!/);
 
     const crowd = Array.from({ length: 150 }, (_, i) => player(String(10_000_000_000_000_000n + BigInt(i)), 'won', 3));
-    const big = summaryContent(0, crowd);
+    const big = summaryContent(en, 0, crowd);
     expect(big.content.length).toBeLessThanOrEqual(2000);
     expect(big.mentions.length).toBeLessThanOrEqual(100);
     expect(big.content).toMatch(/\nand \d+ more$/);
@@ -504,7 +528,7 @@ describe('recap image', () => {
       { rank: null, name: 'bob', status: 'playing', stars: 0, playerMoves: 1, quality: null },
     ]);
     expect(data.more).toBe(0);
-    const svg = recapSvg(data);
+    const svg = recapSvg(data, en);
     expect(svg).toContain('>playing<');
     expect(svg).not.toContain('h2h3');
   });

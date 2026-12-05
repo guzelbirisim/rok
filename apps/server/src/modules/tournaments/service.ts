@@ -1,17 +1,19 @@
-import type {
-  CreateTournamentInput,
-  PairingResult,
-  PairingView,
-  PublicUser,
-  SessionResult,
-  StandingRow,
-  TournamentSummary,
-  TournamentView,
-  TournamentYou,
+import {
+  type CreateTournamentInput,
+  DEFAULT_LOCALE,
+  type Locale,
+  type PairingResult,
+  type PairingView,
+  type PublicUser,
+  type SessionResult,
+  type StandingRow,
+  type TournamentSummary,
+  type TournamentView,
+  type TournamentYou,
 } from '@rok/shared';
-import { TRPCError } from '@trpc/server';
 import { and, desc, eq, gt, inArray, isNull, ne, sql } from 'drizzle-orm';
 import type { Db } from '../../db/client';
+import { i18nFor, UserError } from '../../i18n';
 import type { EventBus } from '../../platform/events';
 import { newId } from '../../platform/ids';
 import { communityOf, type Room, type RoomService } from '../../platform/rooms';
@@ -51,8 +53,8 @@ export interface TournamentServiceDeps {
   random: () => number;
 }
 
-const notFound = () => new TRPCError({ code: 'NOT_FOUND', message: 'Tournament not found' });
-const notIn = () => new TRPCError({ code: 'BAD_REQUEST', message: "You're not in this tournament" });
+const notFound = () => new UserError('NOT_FOUND', /*i18n*/ 'Tournament not found');
+const notIn = () => new UserError('BAD_REQUEST', /*i18n*/ "You're not in this tournament");
 
 /** Where a tournament is listed and who may join; see the `communityId` column. */
 function communityOfTournament(t: Pick<TournamentRow, 'communityId' | 'guildId' | 'roomId'>): string {
@@ -143,7 +145,8 @@ export class TournamentService {
 
   // ---------- commands ----------
 
-  create(host: PublicUser, room: Room, input: CreateTournamentInput): string {
+  /** `locale` is the host's: it names the tournament when they leave the name empty. */
+  create(host: PublicUser, room: Room, input: CreateTournamentInput, locale: Locale = DEFAULT_LOCALE): string {
     const now = this.time.now();
     const id = newId();
     let players: PublicUser[];
@@ -151,7 +154,7 @@ export class TournamentService {
       const members = new Map(this.rooms.members(room.id).map((u) => [u.id, u]));
       players = input.playerIds.map((userId) => {
         const user = members.get(userId);
-        if (!user) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Everyone you pick has to be in the room' });
+        if (!user) throw new UserError('BAD_REQUEST', /*i18n*/ 'Everyone you pick has to be in the room');
         return user;
       });
     } else {
@@ -159,7 +162,9 @@ export class TournamentService {
       players = [host];
     }
     const arena = input.format === 'arena';
-    const name = input.name ?? `${host.name}'s ${arena ? 'Arena' : 'Round Robin'}`;
+    const i18n = i18nFor(locale);
+    const name =
+      input.name ?? (arena ? i18n._("{name}'s Arena", { name: host.name }) : i18n._("{name}'s Round Robin", { name: host.name }));
     const row: TournamentRow = {
       id,
       format: input.format,
@@ -197,11 +202,11 @@ export class TournamentService {
    */
   join(user: PublicUser, id: string): void {
     const { t, players } = this.loadOrThrow(id);
-    if (t.format !== 'arena') throw new TRPCError({ code: 'BAD_REQUEST', message: 'The host picks who plays in a round robin' });
-    if (t.status === 'finishing' || t.status === 'finished') throw new TRPCError({ code: 'CONFLICT', message: 'This arena is over' });
+    if (t.format !== 'arena') throw new UserError('BAD_REQUEST', /*i18n*/ 'The host picks who plays in a round robin');
+    if (t.status === 'finishing' || t.status === 'finished') throw new UserError('CONFLICT', /*i18n*/ 'This arena is over');
     const community = communityOfTournament(t);
     if (!this.rooms.roomsOfUser(user.id).some((room) => communityOf(room) === community))
-      throw new TRPCError({ code: 'FORBIDDEN', message: 'Join the room first' });
+      throw new UserError('FORBIDDEN', /*i18n*/ 'Join the room first');
     const existing = players.find((p) => p.userId === user.id);
     if (existing) {
       this.updatePlayer(id, user.id, { user, withdrawn: false, paused: false });
@@ -225,10 +230,10 @@ export class TournamentService {
     const { t, players, pairings } = this.loadOrThrow(id);
     const me = players.find((p) => p.userId === user.id);
     if (!me) throw notIn();
-    if (t.status === 'finished') throw new TRPCError({ code: 'CONFLICT', message: 'This tournament is over' });
+    if (t.status === 'finished') throw new UserError('CONFLICT', /*i18n*/ 'This tournament is over');
     if (me.withdrawn) return;
     if (t.format === 'roundRobin' && t.status === 'waiting') {
-      if (players.length - 1 < 3) throw new TRPCError({ code: 'CONFLICT', message: 'A round robin needs at least 3 players' });
+      if (players.length - 1 < 3) throw new UserError('CONFLICT', /*i18n*/ 'A round robin needs at least 3 players');
       this.db
         .delete(tournamentPlayers)
         .where(and(eq(tournamentPlayers.tournamentId, id), eq(tournamentPlayers.userId, user.id)))
@@ -248,11 +253,11 @@ export class TournamentService {
   /** Arena only: a paused player gets no new pairings. */
   pause(user: PublicUser, id: string, paused: boolean): void {
     const { t, players } = this.loadOrThrow(id);
-    if (t.format !== 'arena') throw new TRPCError({ code: 'BAD_REQUEST', message: 'Only arenas can be paused' });
+    if (t.format !== 'arena') throw new UserError('BAD_REQUEST', /*i18n*/ 'Only arenas can be paused');
     const me = players.find((p) => p.userId === user.id);
     if (!me) throw notIn();
-    if (me.withdrawn) throw new TRPCError({ code: 'CONFLICT', message: 'Join again first' });
-    if (t.status === 'finished') throw new TRPCError({ code: 'CONFLICT', message: 'This tournament is over' });
+    if (me.withdrawn) throw new UserError('CONFLICT', /*i18n*/ 'Join again first');
+    if (t.status === 'finished') throw new UserError('CONFLICT', /*i18n*/ 'This tournament is over');
     if (me.paused === paused) return;
     this.updatePlayer(id, user.id, { paused });
     this.changed(t);
@@ -262,12 +267,11 @@ export class TournamentService {
   /** Host only. */
   start(user: PublicUser, id: string): void {
     const { t, players } = this.loadOrThrow(id);
-    if (t.host.id !== user.id) throw new TRPCError({ code: 'FORBIDDEN', message: 'Only the host can start it' });
-    if (t.status !== 'waiting') throw new TRPCError({ code: 'CONFLICT', message: 'It already started' });
+    if (t.host.id !== user.id) throw new UserError('FORBIDDEN', /*i18n*/ 'Only the host can start it');
+    if (t.status !== 'waiting') throw new UserError('CONFLICT', /*i18n*/ 'It already started');
     const now = this.time.now();
     if (t.format === 'arena') {
-      if (players.filter((p) => !p.withdrawn).length < 2)
-        throw new TRPCError({ code: 'CONFLICT', message: 'Waiting for at least 2 players' });
+      if (players.filter((p) => !p.withdrawn).length < 2) throw new UserError('CONFLICT', /*i18n*/ 'Waiting for at least 2 players');
       this.beginArena(t, now);
       this.advance(id);
       return;
@@ -279,9 +283,9 @@ export class TournamentService {
   /** Round robin host: end the round now; unfinished games are settled as described on the class. */
   forceNextRound(user: PublicUser, id: string): void {
     const { t, pairings } = this.loadOrThrow(id);
-    if (t.format !== 'roundRobin') throw new TRPCError({ code: 'BAD_REQUEST', message: 'Only round robins have rounds' });
-    if (t.host.id !== user.id) throw new TRPCError({ code: 'FORBIDDEN', message: 'Only the host can do that' });
-    if (t.status !== 'running') throw new TRPCError({ code: 'CONFLICT', message: "The tournament isn't running" });
+    if (t.format !== 'roundRobin') throw new UserError('BAD_REQUEST', /*i18n*/ 'Only round robins have rounds');
+    if (t.host.id !== user.id) throw new UserError('FORBIDDEN', /*i18n*/ 'Only the host can do that');
+    if (t.status !== 'running') throw new UserError('CONFLICT', /*i18n*/ "The tournament isn't running");
     for (const p of pairings) if (p.round === t.round && isOpen(p)) this.forceResolve(p);
     this.afterResult(id);
   }

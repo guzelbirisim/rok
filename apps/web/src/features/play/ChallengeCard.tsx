@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { ChallengeView } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { CheckIcon, SwordsIcon, UsersIcon, XIcon } from 'lucide-react';
@@ -12,6 +13,7 @@ import { tintStyle } from '@/ui/kit/tints';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { describeSetup, modeInfo } from '../modes/registry';
 import { useOpenSession } from '../session/openSession';
+import { ExpiryRing } from './ExpiryRing';
 
 /** Accept a challenge and jump into the game. Shared by the lobby and the global toasts. */
 export function useAcceptChallenge(onDone?: () => void) {
@@ -44,6 +46,7 @@ export function useDeclineChallenge(onDone?: () => void) {
 
 /** One challenge: who, which mode and settings, and the buttons that fit `direction`. */
 export function ChallengeCard({ challenge, direction }: { challenge: ChallengeView; direction: 'incoming' | 'outgoing' }) {
+  const { t } = useLingui();
   const trpc = useTRPC();
   const ui = modeInfo(challenge.setup.mode);
   const accept = useAcceptChallenge();
@@ -73,20 +76,21 @@ export function ChallengeCard({ challenge, direction }: { challenge: ChallengeVi
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="arcade-label truncate text-base">
-          {direction === 'incoming' ? challenge.from.name : (challenge.to?.name ?? 'Anyone')}
+          {direction === 'incoming' ? challenge.from.name : (challenge.to?.name ?? t`Anyone`)}
         </span>
         <span className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
           <Illustration name={ui.illustration} className="size-5 drop-shadow-none" />
-          {ui.label} · <span className="text-(--tint)">{describeSetup(challenge.setup)}</span>
+          {t(ui.label)} · <span className="text-(--tint)">{t(describeSetup(challenge.setup))}</span>
         </span>
       </div>
+      <ExpiryRing challenge={challenge} />
       {direction === 'incoming' ? (
         <div className="flex gap-2">
           {challenge.to && (
             <Button
               size="icon-sm"
               variant="secondary"
-              aria-label="Decline"
+              aria-label={t`Decline`}
               disabled={decline.isPending}
               onClick={() => decline.mutate({ id: challenge.id })}
             >
@@ -94,14 +98,14 @@ export function ChallengeCard({ challenge, direction }: { challenge: ChallengeVi
             </Button>
           )}
           <Button size="sm" disabled={accept.isPending} onClick={() => accept.mutate({ id: challenge.id })}>
-            {challenge.to ? <CheckIcon /> : <SwordsIcon />} Play
+            {challenge.to ? <CheckIcon /> : <SwordsIcon />} <Trans>Play</Trans>
           </Button>
         </div>
       ) : (
         <Button
           size="icon-sm"
           variant="secondary"
-          aria-label="Cancel challenge"
+          aria-label={t`Cancel challenge`}
           disabled={cancel.isPending}
           onClick={() => cancel.mutate({ id: challenge.id })}
         >

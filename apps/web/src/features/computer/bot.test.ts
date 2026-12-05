@@ -1,5 +1,6 @@
 import type { GameSummary, PlayerInfo } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
+import { inEnglish } from '@/lib/i18n/testing';
 import { botAcceptsDraw, botLine, botRecords, recordLine, whosBetter } from './bot';
 
 const me: PlayerInfo = { kind: 'user', user: { id: 'u1', name: 'Ada', avatarUrl: '' } };
@@ -24,19 +25,21 @@ describe('botRecords', () => {
 
 describe('recordLine', () => {
   it('reads naturally for none, one and many wins', () => {
-    expect(recordLine(undefined)).toBe('Not beaten yet.');
-    expect(recordLine({ wins: 1, bestMoves: 52, stars: 1 })).toBe('You beat it once, in 52 moves.');
-    expect(recordLine({ wins: 3, bestMoves: 23, stars: 3 })).toBe('You beat it 3 times. Best: 23 moves.');
+    expect(inEnglish(recordLine(undefined))).toBe('Not beaten yet.');
+    expect(inEnglish(recordLine({ wins: 1, bestMoves: 52, stars: 1 }))).toBe('You beat it once, in 52 moves.');
+    expect(inEnglish(recordLine({ wins: 3, bestMoves: 23, stars: 3 }))).toBe('You beat it 3 times. Best: 23 moves.');
   });
 });
 
 describe('whosBetter', () => {
   it('fills from the player side and names who is better', () => {
-    expect(whosBetter(0)).toEqual({ pct: 50, caption: 'About even' });
-    expect(whosBetter(80).caption).toBe('About even, a little better for you');
-    expect(whosBetter(-200).caption).toBe('Better for the bot');
+    expect(whosBetter(0).pct).toBe(50);
+    expect(inEnglish(whosBetter(0).caption)).toBe('About even');
+    expect(inEnglish(whosBetter(80).caption)).toBe('About even, a little better for you');
+    expect(inEnglish(whosBetter(-200).caption)).toBe('Better for the bot');
     expect(whosBetter(-200).pct).toBeLessThan(50);
-    expect(whosBetter(99_995)).toEqual({ pct: 100, caption: 'You can force checkmate!' });
+    expect(whosBetter(99_995).pct).toBe(100);
+    expect(inEnglish(whosBetter(99_995).caption)).toBe('You can force checkmate!');
     expect(whosBetter(null).pct).toBe(50);
   });
 });
@@ -59,16 +62,16 @@ describe('botLine', () => {
   });
 
   it('greets, reacts to its own moves and to yours', () => {
-    expect(botLine({ steps: [], color: 'white', outcome: null })).toBe('You go first. Good luck!');
-    expect(botLine({ steps: [step('e4', 'white')], color: 'black', outcome: null })).toBe('Your move.');
-    expect(botLine({ steps: [step('Bxf7+', 'white', { captured: true, check: true })], color: 'black', outcome: null })).toBe(
+    expect(inEnglish(botLine({ steps: [], color: 'white', outcome: null }))).toBe('You go first. Good luck!');
+    expect(inEnglish(botLine({ steps: [step('e4', 'white')], color: 'black', outcome: null }))).toBe('Your move.');
+    expect(inEnglish(botLine({ steps: [step('Bxf7+', 'white', { captured: true, check: true })], color: 'black', outcome: null }))).toBe(
       'Check! Your move.',
     );
-    expect(botLine({ steps: [step('Nxe5', 'black', { captured: true })], color: 'white', outcome: null, captured: 'n' })).toBe(
+    expect(inEnglish(botLine({ steps: [step('Nxe5', 'black', { captured: true })], color: 'white', outcome: null, captured: 'n' }))).toBe(
       'Took your knight. Your move.',
     );
-    expect(botLine({ steps: [step('O-O', 'black')], color: 'white', outcome: null })).toBe('Tucking my king away. Your move.');
-    expect(botLine({ steps: [step('e4', 'white')], color: 'white', outcome: null })).toBe('Hmm, let me think...');
-    expect(botLine({ steps: [step('e4', 'white')], color: 'white', outcome: 'win' })).toBe('Well played. You got me!');
+    expect(inEnglish(botLine({ steps: [step('O-O', 'black')], color: 'white', outcome: null }))).toBe('Tucking my king away. Your move.');
+    expect(inEnglish(botLine({ steps: [step('e4', 'white')], color: 'white', outcome: null }))).toBe('Hmm, let me think...');
+    expect(inEnglish(botLine({ steps: [step('e4', 'white')], color: 'white', outcome: 'win' }))).toBe('Well played. You got me!');
   });
 });

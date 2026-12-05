@@ -1,5 +1,8 @@
+import type { I18n } from '@lingui/core';
+import { DEFAULT_LOCALE, type Locale, matchLocale } from '@rok/shared';
 import { and, desc, eq, gt, isNotNull, isNull, lte } from 'drizzle-orm';
 import type { Db } from '../../db/client';
+import { i18nFor } from '../../i18n';
 import { type AppMessage, type DiscordApi, DiscordApiError } from '../../platform/discord';
 import { metrics } from '../../platform/metrics';
 import { communityOf, type RoomService } from '../../platform/rooms';
@@ -38,6 +41,8 @@ interface Card {
   leadUserId: string;
   /** The launcher's Discord name, for the card made before they played (empty after a restart). */
   leadName: string;
+  /** Language of the card's text: the launch's channel language. */
+  locale: Locale;
   busy: boolean;
   /** A change arrived while a write was running. */
   dirty: boolean;
@@ -57,24 +62,34 @@ export interface DailyCardsDeps {
 const plain = (name: string) => name.replace(/[\\*_~`|>[\]]/g, (c) => `\\${c}`);
 
 /** "**Alice** and 2 others are playing the Daily quest", Wordle style. */
-export function cardLine(lead: string, players: readonly DailyDayPlayer[]): string {
+export function cardLine(i18n: I18n, lead: string, players: readonly DailyDayPlayer[]): string {
   const others = Math.max(0, players.length - 1);
   const anyPlaying = players.some((p) => p.status === 'playing');
-  const verb = anyPlaying ? (others > 0 ? 'are playing' : 'is playing') : 'played';
-  const and = others > 0 ? ` and ${others} ${others === 1 ? 'other' : 'others'}` : '';
-  return `**${plain(lead)}**${and} ${verb} the Daily quest`;
+  const name = `**${plain(lead)}**`;
+  if (others === 0) {
+    return anyPlaying ? i18n._('{name} is playing the Daily quest', { name }) : i18n._('{name} played the Daily quest', { name });
+  }
+  return anyPlaying
+    ? i18n._(
+        '{others, plural, one {{name} and # other are playing the Daily quest} other {{name} and # others are playing the Daily quest}}',
+        { name, others },
+      )
+    : i18n._('{others, plural, one {{name} and # other played the Daily quest} other {{name} and # others played the Daily quest}}', {
+        name,
+        others,
+      });
 }
 
 /**
  * The card's text. Once the lead plays they head the line; someone who only opened Rok so far is
  * named before the day's players, or before an invitation when nobody played yet.
  */
-export function cardContent(leadUserId: string, leadName: string, players: readonly DailyDayPlayer[]): string {
+export function cardContent(i18n: I18n, leadUserId: string, leadName: string, players: readonly DailyDayPlayer[]): string {
   const lead = players.find((p) => p.user.id === leadUserId);
-  if (lead) return cardLine(lead.user.name, players);
-  const opened = leadName ? `**${plain(leadName)}** opened Rok. ` : '';
+  if (lead) return cardLine(i18n, lead.user.name, players);
   const first = players[0];
-  return first ? `${opened}${cardLine(first.user.name, players)}` : `${opened}Today's Daily quest is waiting!`;
+  const line = first ? cardLine(i18n, first.user.name, players) : i18n._("Today's Daily quest is waiting!");
+  return leadName ? `${i18n._('{name} opened Rok.', { name: `**${plain(leadName)}**` })} ${line}` : line;
 }
 
 /**
@@ -82,19 +97,24 @@ export function cardContent(leadUserId: string, leadName: string, players: reado
  * first. Returns the message text and the Discord ids it may ping.
  */
 export function summaryContent(
+  i18n: I18n,
   streakDays: number,
   players: readonly DailyDayPlayer[],
   place: Place = 'server',
 ): { content: string; mentions: string[] } {
   const opener =
-    streakDays >= 2 ? `Your ${place} is on a ${streakDays} day streak! 🔥 Here are yesterday's results:` : "Here are yesterday's results:";
+    streakDays < 2
+      ? i18n._("Here are yesterday's results:")
+      : place === 'server'
+        ? i18n._("Your server is on a {days} day streak! 🔥 Here are yesterday's results:", { days: streakDays })
+        : i18n._("Your chat is on a {days} day streak! 🔥 Here are yesterday's results:", { days: streakDays });
   const groups: [string, (p: DailyDayPlayer) => boolean][] = [
     ['⭐⭐⭐', (p) => p.status === 'won' && p.stars === 3],
     ['⭐⭐', (p) => p.status === 'won' && p.stars === 2],
     ['⭐', (p) => p.status === 'won' && p.stars === 1],
-    ['Cleared:', (p) => p.status === 'won' && p.stars === 0],
-    ['Missed:', (p) => p.status === 'failed'],
-    ['Still playing:', (p) => p.status === 'playing'],
+    [i18n._('Cleared:'), (p) => p.status === 'won' && p.stars === 0],
+    [i18n._('Missed:'), (p) => p.status === 'failed'],
+    [i18n._('Still playing:'), (p) => p.status === 'playing'],
   ];
   const mentions: string[] = [];
   const lines = [opener];
@@ -119,7 +139,7 @@ export function summaryContent(
       length += 1 + line.length;
     }
   }
-  if (left > 0) lines.push(`and ${left} more`);
+  if (left > 0) lines.push(i18n._('and {left} more', { left }));
   return { content: lines.join('\n'), mentions };
 }
 
@@ -271,6 +291,7 @@ export class DailyCards {
         expiresAt: row.expiresAt,
         leadUserId: row.leadUserId,
         leadName: '',
+        locale: matchLocale(row.locale) ?? DEFAULT_LOCALE,
         busy: false,
         dirty: false,
         timer: null,
@@ -281,22 +302,22 @@ export class DailyCards {
     return card.day === day ? card : null;
   }
 
-  private async cardMessage(card: Pick<Card, 'communityId' | 'place' | 'day' | 'leadUserId' | 'leadName'>): Promise<AppMessage> {
+  private async cardMessage(card: Pick<Card, 'communityId' | 'place' | 'day' | 'leadUserId' | 'leadName' | 'locale'>): Promise<AppMessage> {
     const players = this.boards.dayPlayers(card.day, card.communityId);
     return {
-      content: cardContent(card.leadUserId, card.leadName, players),
-      components: [playNowRow('/daily')],
-      image: { png: await this.recap(card.day, card.communityId, card.place), filename: 'recap.png' },
+      content: cardContent(i18nFor(card.locale), card.leadUserId, card.leadName, players),
+      components: [playNowRow('/daily', card.locale)],
+      image: { png: await this.recap(card.day, card.communityId, card.place, card.locale), filename: 'recap.png' },
     };
   }
 
   /** The recap image of a community's day, as the card and the summary show it. */
-  private recap(day: number, communityId: string, place: Place): Promise<Buffer> {
-    return recapPng(this.boards.recapData(day, communityId, place === 'server' ? 'This server' : 'This chat'));
+  private recap(day: number, communityId: string, place: Place, locale: Locale): Promise<Buffer> {
+    return recapPng(this.boards.recapData(day, communityId, place), locale);
   }
 
   private async postCard(launch: Launch, communityId: string, place: Place, day: number, launchedAt: number): Promise<void> {
-    const draft = { communityId, place, day, leadUserId: launch.userId, leadName: launch.name };
+    const draft = { communityId, place, day, leadUserId: launch.userId, leadName: launch.name, locale: launch.channelLocale };
     const message = await this.cardMessage(draft);
     let messageId: string | null;
     try {
@@ -334,6 +355,7 @@ export class DailyCards {
           token: card.token,
           expiresAt: card.expiresAt,
           leadUserId: card.leadUserId,
+          locale: card.locale,
           createdAt: now,
           updatedAt: now,
         })
@@ -359,12 +381,13 @@ export class DailyCards {
     const where = and(eq(dailySummaries.communityId, communityId), eq(dailySummaries.day, day));
     let messageId: string | null;
     try {
-      const { content, mentions } = summaryContent(this.boards.serverStreak(communityId).days, players, place);
-      const png = await this.recap(day, communityId, place);
+      const locale = launch.channelLocale;
+      const { content, mentions } = summaryContent(i18nFor(locale), this.boards.serverStreak(communityId).days, players, place);
+      const png = await this.recap(day, communityId, place, locale);
       messageId = await this.discord.followUp(launch.token, {
         content,
         pings: mentions,
-        components: [playNowRow('/daily')],
+        components: [playNowRow('/daily', locale)],
         image: { png, filename: 'recap.png' },
       });
     } catch (err) {

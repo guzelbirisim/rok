@@ -1,3 +1,4 @@
+import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { Side } from '@rok/rules';
 import type { BughouseBoardId, BughouseSeat, GameRecord } from '@rok/shared';
@@ -19,6 +20,7 @@ import { EmptyState } from '@/ui/kit/EmptyState';
 import { Panel } from '@/ui/kit/Panel';
 import { PlayerCard } from '@/ui/kit/PlayerChip';
 import type { ReplayViewProps } from '../types';
+import { bughouseTeamLabel } from './index';
 import { type BughouseFrame, bughouseFrames } from './replayFrames';
 
 /** Wide enough for the other board and the moves beside the big one. */
@@ -26,7 +28,6 @@ const WIDE = '(min-width: 1024px)';
 
 const other = (side: Side): Side => (side === 'white' ? 'black' : 'white');
 const otherBoard = (id: BughouseBoardId): BughouseBoardId => (id === 'a' ? 'b' : 'a');
-const teamLabel = (team: string) => (team === 'team1' ? 'Team lime' : 'Team pink');
 
 /** Who sat in a seat, from the stored game's seat list. */
 function seatPlayer(game: GameRecord, seat: string) {
@@ -69,8 +70,8 @@ export function BughouseReplay({ game, replay }: ReplayViewProps<'bughouse'>) {
     return (
       <EmptyState
         illustration="ghost"
-        title={t`No replay for this game`}
-        description={t`It was played before Bughouse replays were kept.`}
+        title={msg`No replay for this game`}
+        description={msg`It was played before Bughouse replays were kept.`}
       />
     );
   }
@@ -80,8 +81,8 @@ export function BughouseReplay({ game, replay }: ReplayViewProps<'bughouse'>) {
   // Partners sit on opposite colors, so the other board turns around.
   const orientationOf = (id: BughouseBoardId): Side => (id === 'a' ? homeColor : other(homeColor));
   const winners = game.meta?.winners ?? [];
-  const winner = winners[0] ? teamLabel(winners[0]) : null;
-  const title = winner ? t`${winner} won` : t`Draw`;
+  const winner = winners[0] ? t(bughouseTeamLabel(winners[0])) : null;
+  const title = winner ? t`${winner} won` : t({ message: 'Draw', context: 'game result' });
 
   const boardOf = (id: BughouseBoardId, small?: boolean) => (
     <Board8

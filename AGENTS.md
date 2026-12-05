@@ -23,7 +23,7 @@ Rok is playful chess for a group of friends: one web app that runs as a **Discor
 | `npx biome check --write <paths>` | format and fix your files |
 | `npm run build` | production build of the website |
 | `npm run db:generate -w @rok/server` | new SQL migration after a `schema.ts` change |
-| `npm run i18n:extract` | update the translation catalogs (`.po`) after adding or changing text |
+| `npm run i18n:extract -- <area>` | update one area's translation catalogs (`.po`) after adding or changing text; no area updates all |
 | `npm run i18n:check` | fails when a catalog is out of date or a language misses a translation |
 
 Before you call a change done: `npm run check` and `npm test` pass, and UI changes are checked in a browser (see Verifying UI).
@@ -101,28 +101,33 @@ Before you call a change done: `npm run check` and `npm test` pass, and UI chang
 - The router plugin regenerates `src/routeTree.gen.ts` while `npm run dev` runs. Commit that file and never edit it by hand.
 
 ### Translate text
-English is the default and the source language: you write English in the code, and Lingui turns it into catalogs that translators fill (`apps/web/src/locales/<lang>.po` for the website, `apps/server/src/i18n/locales/<lang>.po` for the server). English needs no catalog, and anything not translated yet shows in English.
+English is the default and the source language: you write English in the code, and Lingui turns it into catalogs that translators fill. English needs no catalog, and anything not translated yet shows in English.
+
+Each area has its own catalog, so people working on different areas never edit the same file: `apps/web/src/locales/<area>/<lang>.po` (`play`, `teams`, `chaos`, `solo`, `learn`, `learndata` for `packages/shared/src/learn`, and `shell` for everything no area claims: app, ui, boards, lib, routes) and `apps/server/src/i18n/locales/<area>/<lang>.po` (`messages` for errors, seat labels and Discord posts; `content` for Learn). `lingui.config.ts` maps folders to areas.
 
 Website (macros from `@lingui/react/macro` and `@lingui/core/macro`):
 - JSX text: `<Trans>Sign out</Trans>`. Values and tags go inside one message: `<Trans>Hi {name}, tap <b>Play</b></Trans>` (put values in plain variables first, so translators see `{name}`, not `{0}`).
 - Attributes, toasts and other strings in a component: `const { t } = useLingui();` then ``aria-label={t`Pieces`}``, ``toast(t`Copied!`)``.
 - Plurals and choices: ``t`${plural(count, { one: '# game', other: '# games' })}` `` (`plural`, `select` from `@lingui/core/macro`) or `<Plural value={count} one="# game" other="# games" />`. Never `count === 1 ? … : …`, never glue sentences from pieces (word order differs between languages).
-- Text defined outside components (labels, `ModeInfo`, `howTo`, glossary, lesson steps): ``msg`Classic` `` gives a `MessageDescriptor`; render it with `t(descriptor)` from `useLingui()`. Never call `t` at module level: it would run once, in English.
-- Outside React (stores, toasts from helpers): ``i18n._(msg`…`)`` with `i18n` from `@lingui/core`, at the moment the text is shown.
+- Text defined outside components (labels, `ModeInfo`, `howTo`, glossary, lesson steps): ``msg`Classic` `` gives a `MessageDescriptor`; render it with `t(descriptor)` from `useLingui()`. Never call `t` at module level: it would run once, in English. `ModeInfo` text fields, `HelpContent` (HowToPlayButton, HelpSheet) and `GLOSSARY` are descriptors.
+- Outside React (stores, toasts from helpers, helpers called while rendering): ``i18n._(msg`…`)`` with `i18n` from `@lingui/core`, at the moment the text is shown. Lists of names: `new Intl.ListFormat(i18n.locale).format(names)`.
+- Kit text props (`InfoHint` title and label, `EmptyState`, `ConfirmButton`, `Celebration`) take a `msg` descriptor or text you already translated (`Text`/`Label` in `@/lib/i18n/text`). Prefer the descriptor for InfoHint titles: telemetry ids come from its English.
+- Tests: `inEnglish(descriptor)` and `await i18nIn('tr')` from `@/lib/i18n/testing`.
 - A short word with two meanings: `msg({ message: 'Draw', context: 'game result' })`.
 - Numbers and dates: `i18n.number(n)`, `i18n.date(d, { dateStyle: 'medium' })` (from `useLingui()`), or `{n, number}` inside a message. Clocks, chess notation (e4, Nf3), user names and ids stay as they are.
 - Words that stay English (Chessnut, board theme names) get `lang="en"` when a style uppercases them, so Turkish rules don't turn the i into İ.
 
 Server (`apps/server/src/i18n`):
 - Errors players read: `throw new UserError('NOT_FOUND', /*i18n*/ 'That game is gone.')`, with values as a third argument (`'{name} left'`, `{ name }`). The tRPC error formatter sends it in the caller's language (`Accept-Language` over HTTP, `locale` in the socket's connectionParams); `error.message` stays English for logs and tests.
-- Other text (Discord cards, recap images, lesson content): `const i18n = i18nFor(locale); i18n._('Your move, {name}!', { name })`. Name the variable `i18n` and pass literal text: that's what extraction looks for. The English text is the message id.
+- Other text (Discord cards, recap images, lesson content, seat labels): `const i18n = i18nFor(locale); i18n._('Your move, {name}!', { name })`. Name the variable `i18n` and pass literal text: that's what extraction looks for. Text kept for later (seat labels in a mode): `/*i18n*/ 'Board {n}'`. The English text is the message id.
+- Discord posts: `channelLocale(interaction)` from `i18n/discord.ts` (the server's `guild_locale`, else the launcher's) for what the channel sees, `userLocale(interaction)` for ephemeral replies and DMs. A `Launch` carries `channelLocale`.
 
-Then run `npm run i18n:extract`, translate the new entries in every `<lang>.po` (any PO editor, or by hand), and `npm run i18n:check`. Changing English text makes it a new message, so it needs translating again.
+Then run `npm run i18n:extract -- <area>`, translate the new entries in that area's `<lang>.po` (any PO editor, or by hand; never edit `en.po`), and `npm run i18n:check`, which fails when a catalog is out of date or a translation is missing. Changing English text makes it a new message, so it needs translating again.
 
 ### Add a language
-1. Add its code to `LOCALES` in `packages/shared/src/i18n.ts`, its own name to `LOCALE_NAMES` in `apps/web/src/lib/i18n/locale.ts` and its importer to `loadCatalog` in `apps/web/src/lib/i18n/catalogs.ts` (TypeScript points at each).
+1. Add its code to `LOCALES` in `packages/shared/src/i18n.ts`, its own name to `LOCALE_NAMES` in `apps/web/src/lib/i18n/locale.ts` and `<code>: allAreas('<code>')` to `loadCatalog` in `apps/web/src/lib/i18n/catalogs.ts` (TypeScript points at each).
 2. Add it to `locales` in `lingui.config.ts` and run `npm run i18n:extract`.
-3. Translate both new `.po` files until `npm run i18n:check` passes. The Language setting lists it by itself.
+3. Translate every area's new `.po` file until `npm run i18n:check` passes. The Language setting lists it by itself.
 
 ## Testing
 

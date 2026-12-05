@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { Button } from '@/ui/button';
@@ -23,9 +24,10 @@ export function CustomSheet({
   format: 'duel' | 'ffa';
   onDone: () => void;
 }) {
+  const { t } = useLingui();
   const wide = useMediaQuery('(min-width: 640px)');
   const { configs, setConfig } = useSetup();
-  const title = format === 'duel' ? 'Custom duel' : 'Free-for-all rules';
+  const title = format === 'duel' ? t`Custom duel` : t`Free-for-all rules`;
   const body = (
     Title: typeof DialogTitle | typeof DrawerTitle,
     Description: typeof DialogDescription | typeof DrawerDescription,
@@ -33,18 +35,20 @@ export function CustomSheet({
     <>
       <div className="flex items-center gap-1.5 pr-10">
         <Title className="arcade-title text-2xl">{title}</Title>
-        <InfoHint title="Custom" side="bottom">
-          Mix any rules you like. Tap the "?" next to a row to see what it does.
+        <InfoHint title={t`Custom`} side="bottom">
+          <Trans>Mix any rules you like. Tap the "?" next to a row to see what it does.</Trans>
         </InfoHint>
       </div>
-      <Description className="sr-only">Pick the rules for your next game.</Description>
+      <Description className="sr-only">
+        <Trans>Pick the rules for your next game.</Trans>
+      </Description>
       {format === 'duel' ? (
         <ChaosSetup value={configFor(configs, 'chaos')} onChange={(config) => setConfig('chaos', config)} />
       ) : (
         <ChaosFfaSetup value={configFor(configs, 'chaosffa')} onChange={(config) => setConfig('chaosffa', config)} />
       )}
       <Button className="shrink-0 self-stretch sm:self-end" onClick={onDone}>
-        Done
+        <Trans>Done</Trans>
       </Button>
     </>
   );

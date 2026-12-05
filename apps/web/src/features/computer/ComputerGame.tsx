@@ -1,7 +1,11 @@
+import type { I18n, MessageDescriptor } from '@lingui/core';
+import { msg, plural } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import {
   aiLevel,
   detectMotifs,
   levelSearch,
+  type MotifHit,
   type MoveInput,
   moveToUci,
   pickMove,
@@ -40,6 +44,7 @@ import { usePremove } from '@/boards/usePremove';
 import { isDiscord } from '@/lib/discord';
 import { EngineCredit } from '@/lib/engine/EngineCredit';
 import { isAbortError } from '@/lib/engine/engine';
+import { levelName } from '@/lib/engine/levels';
 import { RobotAvatar } from '@/lib/engine/RobotAvatar';
 import { useEngine } from '@/lib/engine/useEngine';
 import { type Opening, useOpening } from '@/lib/openings/openings';
@@ -98,12 +103,12 @@ interface Props {
   onRematch: () => void;
 }
 
-const DRAW_REASONS: Record<string, string> = {
-  stalemate: 'Stalemate',
-  insufficient: 'Not enough pieces to mate',
-  threefold: 'Same position three times',
-  'fifty-move': '50 moves without a capture',
-  agreement: 'You agreed to a draw',
+const DRAW_REASONS: Record<string, MessageDescriptor> = {
+  stalemate: msg`Stalemate`,
+  insufficient: msg`Not enough pieces to mate`,
+  threefold: msg`Same position three times`,
+  'fifty-move': msg`50 moves without a capture`,
+  agreement: msg`You agreed to a draw`,
 };
 
 interface Hint {
@@ -111,10 +116,18 @@ interface Hint {
   uci: string;
   san: string;
   /** Why the move is good, when a pattern is recognised. */
-  reason: string | null;
+  motif: MotifHit | null;
+}
+
+/** The hint as a sentence: why the move is good when a pattern is recognised, otherwise just the move. */
+function hintLine(i18n: I18n, hint: Hint): string {
+  if (hint.motif) return motifText(i18n, hint.motif);
+  const san = hint.san;
+  return i18n._(msg`Try ${san}.`);
 }
 
 function useComputerGame({ game, setGame }: Pick<Props, 'game' | 'setGame'>) {
+  const { t } = useLingui();
   const { engine, status, error, retry } = useEngine();
   const level = aiLevel(game.level);
   const { steps, chess } = useMemo(() => replayMoves(START_FEN, game.moves), [game.moves]);
@@ -220,7 +233,7 @@ function useComputerGame({ game, setGame }: Pick<Props, 'game' | 'setGame'>) {
       if (!res.bestmove) return;
       const san = new Chess(fen).move(uciToMove(res.bestmove)).san;
       const motif = detectMotifs(fen, res.bestmove)[0];
-      setHint({ fen, uci: res.bestmove, san, reason: motif ? motifText(motif) : null });
+      setHint({ fen, uci: res.bestmove, san, motif: motif ?? null });
       setGame((g) => g && { ...g, hintsUsed: g.hintsUsed + 1 });
     } catch (err) {
       if (!isAbortError(err)) setSearchError(errorMessage(err));
@@ -253,7 +266,8 @@ function useComputerGame({ game, setGame }: Pick<Props, 'game' | 'setGame'>) {
       stopHint();
       setGame((g) => (g && !g.end ? agreedDraw(g) : g));
     } else {
-      toast(`${level.name} wants to play on.`);
+      const name = t(levelName(game.level));
+      toast(t`${name} wants to play on.`);
     }
   }
 
@@ -264,7 +278,6 @@ function useComputerGame({ game, setGame }: Pick<Props, 'game' | 'setGame'>) {
 
   const activeHint = hint && hint.fen === fen && myTurn ? hint : null;
   return {
-    level,
     steps,
     fen,
     myTurn,
@@ -333,6 +346,7 @@ function useSaveFinished(game: ComputerGame, setGame: Props['setGame'], user: Pu
 }
 
 export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
+  const { t, i18n } = useLingui();
   const user = useSession((s) => s.user);
   const signIn = useSession((s) => s.signIn);
   const compact = useIsCompact();
@@ -368,6 +382,8 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
     const captured = last?.captured && prev ? (new Chess(prev).get(last.to as never)?.type ?? 'p') : null;
     return botLine({ steps: g.steps, color: game.color, outcome, captured });
   }, [fens, last, g.steps, game.color, outcome]);
+  const speechText = t(speech);
+  const hintText = g.activeHint && hintLine(i18n, g.activeHint);
 
   const arrows: Arrow[] = g.activeHint
     ? [{ startSquare: g.activeHint.uci.slice(0, 2), endSquare: g.activeHint.uci.slice(2, 4), color: HINT_COLOR }]
@@ -396,22 +412,22 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
           <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
             <RobotAvatar level={game.level} size="sm" thinking={g.thinking} />
             <span className="font-display text-lg leading-tight">
-              {pausing
-                ? null
-                : outcome === 'win'
-                  ? 'You won!'
-                  : outcome === 'loss'
-                    ? 'Bot won'
-                    : outcome === 'draw'
-                      ? 'Draw'
-                      : g.myTurn
-                        ? 'Your move'
-                        : 'Thinking...'}
+              {pausing ? null : outcome === 'win' ? (
+                <Trans>You won!</Trans>
+              ) : outcome === 'loss' ? (
+                <Trans>Bot won</Trans>
+              ) : outcome === 'draw' ? (
+                <Trans context="game result">Draw</Trans>
+              ) : g.myTurn ? (
+                <Trans>Your move</Trans>
+              ) : (
+                <Trans>Thinking...</Trans>
+              )}
             </span>
             {g.clocks && <Clock ms={g.clocks[game.color]} running={!game.end && toMove === game.color} size="sm" />}
-            <span className="truncate text-sm text-muted-foreground">{g.level.name}</span>
+            <span className="truncate text-sm text-muted-foreground">{t(levelName(game.level))}</span>
             {(myTray.lead > 0 || botTray.lead > 0) && (
-              <span className="arcade-label text-xs">{myTray.lead > 0 ? `You +${myTray.lead}` : `Bot +${botTray.lead}`}</span>
+              <span className="arcade-label text-xs">{myTray.lead > 0 ? t`You +${myTray.lead}` : t`Bot +${botTray.lead}`}</span>
             )}
           </div>
         </div>
@@ -421,13 +437,13 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
 
   const clockFor = (side: keyof ClockTimes) =>
     g.clocks ? <Clock ms={g.clocks[side]} running={!game.end && toMove === side} size="sm" /> : undefined;
-  const me = user ?? { name: 'You', avatarUrl: '' };
+  const me = user ?? { name: t`You`, avatarUrl: '' };
   const myCard = (
     <PlayerCard
       user={me}
       color={game.color}
       active={g.myTurn}
-      subtitle={g.myTurn ? 'Your move' : undefined}
+      subtitle={g.myTurn ? t`Your move` : undefined}
       clock={clockFor(game.color)}
       className="py-1.5"
     />
@@ -466,7 +482,7 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
     <EngineStatus loading={g.engineStatus === 'loading'} problem={g.engineProblem} onRetry={g.retryEngine} />
   );
   const hintPanel = game.hints && !game.end && (
-    <HintPanel hint={g.activeHint} busy={g.hintBusy} used={game.hintsUsed} takebacks={game.takebacksUsed} />
+    <HintPanel hint={hintText} busy={g.hintBusy} used={game.hintsUsed} takebacks={game.takebacksUsed} />
   );
   const moves = (
     <Panel className={cn('flex flex-col gap-1 p-1.5', wide && 'min-h-0 flex-1')}>
@@ -476,7 +492,7 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
   );
   const changeLevel = !game.end && (
     <Button variant="quiet" size="sm" className="shrink-0 self-start" onClick={onSetup}>
-      <Settings2 /> Change bot
+      <Settings2 /> <Trans>Change bot</Trans>
     </Button>
   );
 
@@ -484,7 +500,7 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
     <BotRow
       game={game}
       thinking={g.thinking}
-      speech={speech}
+      speech={speechText}
       clock={clockFor(botColor)}
       botColor={botColor}
       compactSpeech={compactSpeech}
@@ -519,20 +535,22 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
                 {g.activeHint && (
                   <p className="w-full rounded-[12px] bg-muted px-3 py-1.5 text-sm font-bold">
                     <Lightbulb className="mr-1 inline size-4 text-accent" />
-                    {g.activeHint.reason ?? `Try ${g.activeHint.san}.`}
+                    {hintText}
                   </p>
                 )}
                 <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-3">
                   {controls}
                   <Drawer>
                     <DrawerTrigger asChild>
-                      <Button size="sm" variant="secondary" aria-label="Moves and more">
-                        <MoreHorizontal /> More
+                      <Button size="sm" variant="secondary" aria-label={t`Moves and more`}>
+                        <MoreHorizontal /> <Trans>More</Trans>
                       </Button>
                     </DrawerTrigger>
                     <DrawerContent>
                       <DrawerHeader>
-                        <DrawerTitle>Moves and more</DrawerTitle>
+                        <DrawerTitle>
+                          <Trans>Moves and more</Trans>
+                        </DrawerTitle>
                       </DrawerHeader>
                       <div className="flex flex-col gap-3 px-4 pb-6">
                         {hintPanel}
@@ -548,7 +566,7 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
             both && (
               <>
                 {botRow(false)}
-                <SpeechBubble text={speech} />
+                <SpeechBubble text={speechText} />
                 <WhosBetter cp={g.evalCp} />
                 {myCardBeside && myCard}
               </>
@@ -595,7 +613,8 @@ function BotRow({
   /** Phones: the bot's line goes under its name instead of in a bubble. */
   compactSpeech?: boolean;
 }) {
-  const level = aiLevel(game.level);
+  const { t } = useLingui();
+  const level = game.level;
   return (
     <div
       data-active={thinking || undefined}
@@ -603,9 +622,17 @@ function BotRow({
     >
       <RobotAvatar level={game.level} size={compactSpeech ? 'sm' : 'md'} thinking={thinking} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="arcade-label truncate text-base">{level.name}</span>
+        <span className="arcade-label truncate text-base">{t(levelName(level))}</span>
         <span className="truncate text-xs font-bold text-muted-foreground">
-          {thinking ? <ThinkingDots /> : compactSpeech ? speech : `${botColor === 'white' ? 'White' : 'Black'} · level ${level.level}`}
+          {thinking ? (
+            <ThinkingDots />
+          ) : compactSpeech ? (
+            speech
+          ) : botColor === 'white' ? (
+            <Trans>White · level {level}</Trans>
+          ) : (
+            <Trans>Black · level {level}</Trans>
+          )}
         </span>
       </div>
       {clock}
@@ -626,38 +653,48 @@ function SpeechBubble({ text }: { text: string }) {
 }
 
 function WhosBetter({ cp }: { cp: number | null }) {
+  const { t } = useLingui();
   const { pct, caption } = whosBetter(cp);
   return (
     <Panel className="flex flex-col gap-2 px-4 py-3">
       <span className="flex items-center gap-1.5">
-        <span className="arcade-label text-xs text-muted-foreground">Who's better</span>
-        <InfoHint title="Who's better">
-          The computer's quick <Term id="eval">evaluation</Term> of the position. More green means better for you. It's a guess, not a
-          promise!
+        <span className="arcade-label text-xs text-muted-foreground">
+          <Trans>Who's better</Trans>
+        </span>
+        <InfoHint title={t`Who's better`}>
+          <Trans>
+            The computer's quick <Term id="eval">evaluation</Term> of the position. More green means better for you. It's a guess, not a
+            promise!
+          </Trans>
         </InfoHint>
       </span>
-      <Meter value={pct} label="Who's better: more is better for you" />
-      <span className="text-xs font-bold text-muted-foreground">{caption}</span>
+      <Meter value={pct} label={t`Who's better: more is better for you`} />
+      <span className="text-xs font-bold text-muted-foreground">{t(caption)}</span>
     </Panel>
   );
 }
 
-function HintPanel({ hint, busy, used, takebacks }: { hint: Hint | null; busy: boolean; used: number; takebacks: number }) {
+function HintPanel({ hint, busy, used, takebacks }: { hint: string | null; busy: boolean; used: number; takebacks: number }) {
+  const { t } = useLingui();
+  const hints = t`${plural(used, { one: '# hint used this game', other: '# hints used this game' })}`;
+  const undos = t`${plural(takebacks, { one: '# takeback', other: '# takebacks' })}`;
   return (
     <Panel className="flex flex-col gap-1.5 px-4 py-3">
       <span className="arcade-label flex items-center gap-1.5 text-xs text-accent">
-        <Lightbulb className="size-4" /> Hint
+        <Lightbulb className="size-4" /> <Trans>Hint</Trans>
       </span>
       {hint ? (
         <motion.p initial={{ scale: 0.96, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="font-bold">
-          {hint.reason ?? `Try ${hint.san}.`}
+          {hint}
         </motion.p>
       ) : (
-        <p className="font-bold text-muted-foreground">{busy ? 'Looking for a good move...' : 'Stuck? Tap Hint for an arrow.'}</p>
+        <p className="font-bold text-muted-foreground">
+          {busy ? <Trans>Looking for a good move...</Trans> : <Trans>Stuck? Tap Hint for an arrow.</Trans>}
+        </p>
       )}
       <span className="text-xs font-bold text-muted-foreground">
-        {used === 1 ? '1 hint' : `${used} hints`} used this game
-        {takebacks > 0 && ` · ${takebacks === 1 ? '1 takeback' : `${takebacks} takebacks`}`}
+        {hints}
+        {takebacks > 0 && ` · ${undos}`}
       </span>
     </Panel>
   );
@@ -686,39 +723,40 @@ function ControlButtons({
   onResign: () => void;
   wide: boolean;
 }) {
+  const { t } = useLingui();
   const size = wide ? 'md' : 'sm';
   return (
     <div className={cn(wide ? 'grid grid-cols-2 gap-x-2.5 gap-y-3' : 'contents')}>
       {game.hints && (
-        <Tip label="Show the best move">
+        <Tip label={t`Show the best move`}>
           <Button size={size} variant="accent" onClick={onHint} disabled={!canHint}>
-            <Lightbulb /> {hintBusy ? 'Hmm...' : 'Hint'}
+            <Lightbulb /> {hintBusy ? <Trans>Hmm...</Trans> : <Trans>Hint</Trans>}
           </Button>
         </Tip>
       )}
       {game.takebacks && (
-        <Tip label="Undo your last move">
+        <Tip label={t`Undo your last move`}>
           <Button size={size} variant="secondary" onClick={onTakeback} disabled={!canTakeback}>
-            <Undo2 /> Take back
+            <Undo2 /> <Trans>Take back</Trans>
           </Button>
         </Tip>
       )}
-      <Tip label="Offer a draw">
+      <Tip label={t`Offer a draw`}>
         <Button size={size} variant="secondary" onClick={onDraw} disabled={!canDraw}>
-          <Equal /> Draw
+          <Equal /> <Trans context="offer a draw">Draw</Trans>
         </Button>
       </Tip>
       <ConfirmButton
         size={size}
         variant="secondary"
         className="text-warning"
-        title="Resign?"
-        description="The bot wins this one."
+        title={t`Resign?`}
+        description={t`The bot wins this one.`}
         illustration="raisedHand"
-        confirmLabel="Resign"
+        confirmLabel={t`Resign`}
         onConfirm={onResign}
       >
-        <FlagIcon /> Resign
+        <FlagIcon /> <Trans>Resign</Trans>
       </ConfirmButton>
     </div>
   );
@@ -727,7 +765,7 @@ function ControlButtons({
 function ThinkingDots() {
   return (
     <span className="inline-flex items-center gap-1">
-      Thinking
+      <Trans>Thinking</Trans>
       {[0, 1, 2].map((i) => (
         <motion.span
           key={i}
@@ -760,14 +798,16 @@ function EngineStatus({ loading, problem, onRetry }: { loading: boolean; problem
           <Illustration name="dizzyFace" className="size-9" />
           <span className="min-w-0 flex-1 text-sm font-semibold">{problem}</span>
           <Button size="sm" variant="secondary" onClick={onRetry}>
-            <RotateCcw /> Retry
+            <RotateCcw /> <Trans>Retry</Trans>
           </Button>
         </>
       ) : (
         loading && (
           <>
             <Illustration name="hourglass" className="size-9" float />
-            <span className="font-bold">Waking the bot...</span>
+            <span className="font-bold">
+              <Trans>Waking the bot...</Trans>
+            </span>
           </>
         )
       )}
@@ -794,24 +834,28 @@ function ResultCard({
   onRematch: () => void;
   onSetup: () => void;
 }) {
+  const { t } = useLingui();
   const outcome = outcomeOf(game);
   const reduced = useReducedMotion();
   const end = game.end!;
-  const title = outcome === 'win' ? 'You won!' : outcome === 'draw' ? "It's a draw" : 'The bot won';
+  const title = outcome === 'win' ? t`You won!` : outcome === 'draw' ? t`It's a draw` : t`The bot won`;
+  const drawReason = DRAW_REASONS[end.termination];
   const reason =
     end.termination === 'resign'
-      ? 'You resigned. Next time!'
+      ? t`You resigned. Next time!`
       : end.termination === 'timeout'
         ? outcome === 'win'
-          ? 'The bot ran out of time.'
+          ? t`The bot ran out of time.`
           : outcome === 'draw'
-            ? 'Out of time, but nobody had enough pieces left to mate.'
-            : 'You ran out of time.'
+            ? t`Out of time, but nobody had enough pieces left to mate.`
+            : t`You ran out of time.`
         : end.termination === 'checkmate'
           ? outcome === 'win'
-            ? 'Checkmate!'
-            : 'Checkmate. Shake it off!'
-          : (DRAW_REASONS[end.termination] ?? '');
+            ? t`Checkmate!`
+            : t`Checkmate. Shake it off!`
+          : drawReason
+            ? t(drawReason)
+            : '';
   return (
     <motion.div
       initial={reduced ? false : { scale: 0.92, opacity: 0 }}
@@ -828,35 +872,39 @@ function ResultCard({
           <div className="grid w-full grid-cols-2 gap-2">
             <Button asChild variant="accent" size="sm">
               <Link to="/games/$id/review" params={{ id: game.savedId }}>
-                <Sparkles /> Review
+                <Sparkles /> <Trans>Review</Trans>
               </Link>
             </Button>
             <Button variant="secondary" size="sm" asChild>
               <Link to="/games/$id" params={{ id: game.savedId }}>
-                <PlayCircle /> Replay
+                <PlayCircle /> <Trans>Replay</Trans>
               </Link>
             </Button>
           </div>
         ) : saving ? (
-          <span className="text-sm text-muted-foreground">Saving your game...</span>
+          <span className="text-sm text-muted-foreground">
+            <Trans>Saving your game...</Trans>
+          </span>
         ) : saveError ? (
           <div className="flex items-center gap-2 rounded-2xl bg-destructive/15 py-1 pr-1 pl-3 text-left">
-            <span className="min-w-0 flex-1 text-sm">Couldn't save: {saveError}</span>
+            <span className="min-w-0 flex-1 text-sm">
+              <Trans>Couldn't save: {saveError}</Trans>
+            </span>
             <Button size="sm" variant="secondary" onClick={onRetrySave}>
-              <RotateCcw /> Try again
+              <RotateCcw /> <Trans>Try again</Trans>
             </Button>
           </div>
         ) : signedOut && game.moves.length > 0 && !isDiscord ? (
           <Button variant="discord" size="sm" onClick={onSignIn}>
-            <LogIn /> Sign in to save it
+            <LogIn /> <Trans>Sign in to save it</Trans>
           </Button>
         ) : null}
         <div className="grid w-full grid-cols-2 gap-2">
           <Button size="sm" onClick={onRematch}>
-            <RotateCcw /> Again
+            <RotateCcw /> <Trans>Again</Trans>
           </Button>
           <Button variant="secondary" size="sm" onClick={onSetup}>
-            <Settings2 /> New bot
+            <Settings2 /> <Trans>New bot</Trans>
           </Button>
         </div>
       </Panel>

@@ -45,8 +45,6 @@ export interface DailyAttemptView {
   endedAt: number | null;
   /** Stored game (replay and review) once finished. */
   gameId: string | null;
-  /** e.g. "Rok daily quest #4 ⭐⭐⭐ Cleared in 23 moves · 4:12 🔥3"; null while playing. */
-  shareText: string | null;
   /** questStars of the attempt: 0 while playing or for a miss. */
   stars: QuestStars;
   /**
@@ -74,12 +72,6 @@ export interface DailyToday {
   fen: string;
   color: Color;
   level: number;
-  /** AI level name, e.g. "Casual". */
-  levelName: string;
-  /** Rough strength, e.g. "about 800". */
-  levelStrength: string;
-  /** e.g. "Up a rook" or "Up a knight and 2 pawns". */
-  materialEdge: string;
   rules: DailyRules;
   /** Your attempt at today's challenge; null when signed out or not started. */
   myAttempt: DailyAttemptView | null;

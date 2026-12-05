@@ -1,4 +1,4 @@
-import type { ModeSetup, RoomSnapshot } from '@rok/shared';
+import { CHALLENGE_TTL_MS, type ModeSetup, type RoomSnapshot } from '@rok/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { modes } from '../../modes';
 import { createLiveTestContext, type LiveTestContext, ROOM, tick, trioMode } from '../../sessions/testing';
@@ -104,5 +104,101 @@ describe('challenges', () => {
     expect(t.services.rooms.isOnline('2')).toBe(true);
     const [carol] = await inRoom('3');
     await expect(carol!.p.api.lobby.accept({ id: again.id })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+});
+
+describe('challenge expiry and games in progress', () => {
+  const lobbyOf = () => t.services.lobby.section('w:room1');
+
+  it('expires a challenge after CHALLENGE_TTL_MS, for every client and for a late accept', async () => {
+    const [alice, bob] = await inRoom('1', '2');
+    const c = await alice!.p.api.lobby.challenge({ room: ROOM, to: '2', setup });
+    expect(c.expiresAt).toBe(c.createdAt + CHALLENGE_TTL_MS);
+    t.time.advance(CHALLENGE_TTL_MS - 1);
+    expect(lobbyOf().challenges).toHaveLength(1);
+    t.time.advance(1);
+    await sectionWhere(bob!.snapshots, (l) => l.challenges.length === 0);
+    await expect(bob!.p.api.lobby.accept({ id: c.id })).rejects.toMatchObject({ code: 'NOT_FOUND', message: 'This challenge expired.' });
+    // Much later the id is simply unknown.
+    t.time.advance(CHALLENGE_TTL_MS);
+    await expect(bob!.p.api.lobby.accept({ id: c.id })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    expect(t.services.sessions.playingNow('2')).toBe(false);
+  });
+
+  it('refuses a cancelled challenge', async () => {
+    const [alice, bob] = await inRoom('1', '2');
+    const c = await alice!.p.api.lobby.challenge({ room: ROOM, to: null, setup });
+    await alice!.p.api.lobby.cancel({ id: c.id });
+    await expect(bob!.p.api.lobby.accept({ id: c.id })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+      message: 'That challenge is no longer open.',
+    });
+  });
+
+  it('withdraws a challenger’s challenges once they start a game, and that game is never touched', async () => {
+    const [alice, bob, carol] = await inRoom('1', '2', '3');
+    const mine = await alice!.p.api.lobby.challenge({ room: ROOM, to: null, setup });
+    const toBob = await alice!.p.api.lobby.challenge({ room: ROOM, to: '2', setup });
+    const fromCarol = await carol!.p.api.lobby.challenge({ room: ROOM, to: '1', setup });
+    const { sessionId } = await alice!.p.api.lobby.accept({ id: fromCarol.id });
+
+    await sectionWhere(bob!.snapshots, (l) => l.challenges.length === 0);
+    await expect(bob!.p.api.lobby.accept({ id: mine.id })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(bob!.p.api.lobby.accept({ id: toBob.id })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(alice!.p.api.lobby.challenge({ room: ROOM, to: null, setup })).rejects.toMatchObject({
+      code: 'CONFLICT',
+      message: 'Finish your game first.',
+    });
+    expect(t.services.sessions.view(sessionId, null).status).toBe('active');
+  });
+
+  it('refuses an accept or a direct challenge while the other one is playing', async () => {
+    const [alice, bob, carol, dan] = await inRoom('1', '2', '3', '4');
+    const open = await alice!.p.api.lobby.challenge({ room: ROOM, to: null, setup });
+    const bobVsCarol = await carol!.p.api.lobby.challenge({ room: ROOM, to: '2', setup });
+    const { sessionId } = await bob!.p.api.lobby.accept({ id: bobVsCarol.id });
+
+    await expect(bob!.p.api.lobby.accept({ id: open.id })).rejects.toMatchObject({ code: 'CONFLICT', message: 'Finish your game first.' });
+    await expect(dan!.p.api.lobby.challenge({ room: ROOM, to: '2', setup })).rejects.toMatchObject({
+      code: 'CONFLICT',
+      message: 'p2 is in a game right now.',
+    });
+    expect(t.services.sessions.view(sessionId, null).status).toBe('active');
+    expect(lobbyOf().challenges.map((c) => c.id)).toEqual([open.id]);
+
+    // Once that game is over, Bob is free again.
+    await bob!.p.api.sessions.command({ id: sessionId, rev: 1, command: { type: 'resign' } });
+    await expect(bob!.p.api.lobby.accept({ id: open.id })).resolves.toMatchObject({ sessionId: expect.any(String) });
+  });
+
+  it('refuses a challenge whose challenger left the room but is still online elsewhere', async () => {
+    const [alice, bob] = await inRoom('1', '2');
+    const c = await alice!.p.api.lobby.challenge({ room: ROOM, to: null, setup });
+    await alice!.p.join({ kind: 'web', code: 'other' });
+    await alice!.leave();
+    await expect(bob!.p.api.lobby.accept({ id: c.id })).rejects.toMatchObject({
+      code: 'CONFLICT',
+      message: "p1 isn't in the room right now.",
+    });
+  });
+});
+
+describe('tables and games in progress', () => {
+  const table: ModeSetup = { mode: 'standard', config: { timeControl: null, color: 'white' } };
+
+  it('stands a player up from their table when they start a game, and keeps players in a game away from tables', async () => {
+    const [alice, bob, carol] = await inRoom('1', '2', '3');
+    await alice!.p.api.sessions.create({ room: ROOM, setup: table });
+    const c = await bob!.p.api.lobby.challenge({ room: ROOM, to: '1', setup });
+    await alice!.p.api.lobby.accept({ id: c.id });
+
+    // Alice was the only one at the table, so it closed.
+    expect(t.services.sessions.summaries('w:room1').filter((s) => s.status === 'waiting')).toEqual([]);
+    await expect(alice!.p.api.sessions.create({ room: ROOM, setup: table })).rejects.toMatchObject({ code: 'CONFLICT' });
+    const { id: carolTable } = await carol!.p.api.sessions.create({ room: ROOM, setup: table });
+    await expect(bob!.p.api.sessions.sit({ id: carolTable, seatId: 'black' })).rejects.toMatchObject({
+      code: 'CONFLICT',
+      message: 'Finish your game first.',
+    });
   });
 });

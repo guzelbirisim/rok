@@ -1,12 +1,20 @@
+import { i18n } from '@lingui/core';
 import { CHAOS_NO_DRAFT_VARIANTS, type ChaosConfig, chaosConfigSchema, chaosQueueSetupSchema } from '@rok/shared';
-import { describe, expect, it } from 'vitest';
-import { CHAOS_PICKS, DUEL_PRESETS, duelConfigFor, heroLabel, isDuelPick, queueSetupFor, sameQueueSetup } from './presets';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { cachedCompiler, compileSource } from '@/lib/i18n/compile';
+import { CHAOS_PICKS, DUEL_PRESETS, duelConfigFor, isDuelPick, queueSetupFor, sameQueueSetup } from './presets';
 
 const custom: ChaosConfig = {
   mutators: { variant: 'koth', guests: true, fog: true, draft: false },
   timeControl: { initialMs: 180_000, incrementMs: 2_000 },
   color: 'white',
 };
+
+// sameQueueSetup compares labels rendered with the app's i18n.
+beforeAll(() => {
+  i18n.setMessagesCompiler(cachedCompiler(compileSource));
+  i18n.loadAndActivate({ locale: 'en', messages: {} });
+});
 
 describe('chaos lobby presets', () => {
   it('sends a valid duel for every duel tile', () => {
@@ -35,12 +43,5 @@ describe('chaos lobby presets', () => {
     expect(queueSetupFor(custom, true).mutators).toEqual(custom.mutators);
     expect(sameQueueSetup(queueSetupFor(custom), { mutators: 'roll', timeControl: { incrementMs: 2_000, initialMs: 180_000 } })).toBe(true);
     expect(sameQueueSetup(queueSetupFor(custom), queueSetupFor(custom, true))).toBe(false);
-  });
-
-  it('names the big button after the pick', () => {
-    expect(heroLabel('surprise', false)).toBe('Play Chaos');
-    expect(heroLabel('crazyhouse', false)).toBe('Play Crazyhouse');
-    expect(heroLabel('stays', true)).toBe('Leave the line');
-    expect(heroLabel('ffa', false)).toBe('Open table');
   });
 });

@@ -173,9 +173,8 @@ describe('plan helpers', () => {
     ];
     const items = composePlan({ spots, overview, mainOpening: null, bestBotBeaten: 3 }, (t) => t === 'fork');
     expect(items[0]).toEqual({ kind: 'puzzles', theme: 'fork', count: 10, own: true });
-    // Second weakest is forks, which a fresh player can't open yet (the unit is locked), so puzzles; that repeats
-    // item 1, so the next area (back rank) is used: its lesson is locked too, so back-rank puzzles.
-    expect(items[1]).toEqual({ kind: 'puzzles', theme: 'backRankMate', count: 10, own: false });
+    // Second weakest is forks. Every unit is open, so its recommended lesson comes next.
+    expect(items[1]).toEqual({ kind: 'lesson', unit: 'forks', lesson: 'double-attack', title: 'Double attack' });
     expect(items[2]).toEqual({ kind: 'training', level: 4 });
     const noBot = composePlan({ spots, overview, mainOpening: null, bestBotBeaten: null }, () => false);
     expect(noBot[2]).toEqual({ kind: 'training', level: 2 });

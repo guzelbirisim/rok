@@ -30,8 +30,8 @@ import {
 export interface ChaosDuelState extends ChaosCore, DrawState {}
 
 const SEATS: SeatSpec[] = [
-  { id: 'white', team: 'white', role: 'player', label: 'White', clock: 'white' },
-  { id: 'black', team: 'black', role: 'player', label: 'Black', clock: 'black' },
+  { id: 'white', team: 'white', role: 'player', label: /*i18n*/ 'White', clock: 'white' },
+  { id: 'black', team: 'black', role: 'player', label: /*i18n*/ 'Black', clock: 'black' },
 ];
 
 function colorOf(actor: Actor | null): Color | null {
@@ -85,8 +85,8 @@ export const chaosMode: Mode<ChaosConfig, ChaosDuelState, ChaosCommand, ChaosDue
 
   apply(state, actor, command, ctx) {
     const color = colorOf(actor);
-    if (!color) throw new CommandRejected('not_your_turn', "You're not playing in this game");
-    if (coreResult(state)) throw new CommandRejected('conflict', 'This game is over');
+    if (!color) throw new CommandRejected('not_your_turn', /*i18n*/ "You're not playing in this game");
+    if (coreResult(state)) throw new CommandRejected('conflict', /*i18n*/ 'This game is over');
     switch (command.type) {
       case 'move': {
         const next = playMove(state, color, command.id, command.ply, ctx.now);
@@ -96,11 +96,11 @@ export const chaosMode: Mode<ChaosConfig, ChaosDuelState, ChaosCommand, ChaosDue
       case 'resign':
         return { state: lose(state, color, 'resigned') };
       case 'abort':
-        if (plies(state) >= CLOCK_START_PLY) throw new CommandRejected('conflict', 'Too late to abort. You can resign instead.');
+        if (plies(state) >= CLOCK_START_PLY) throw new CommandRejected('conflict', /*i18n*/ 'Too late to abort. You can resign instead.');
         return { state: { ...state, end: ABORTED, drawOffer: null } };
       case 'draw': {
-        if (!state.game) throw new CommandRejected('conflict', 'Finish the draft first');
-        const next = drawAfter(state, color, command, 'You already offered a draw');
+        if (!state.game) throw new CommandRejected('conflict', /*i18n*/ 'Finish the draft first');
+        const next = drawAfter(state, color, command, /*i18n*/ 'You already offered a draw');
         return { state: next === 'agreed' ? withGame(state, chaos.drawGame(state.game)) : { ...state, ...next } };
       }
       case 'buy':

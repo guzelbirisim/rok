@@ -1,3 +1,5 @@
+import { i18n } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import { type MoveInput, uciToMove } from '@rok/rules';
 import type { EndgameGoal, EndgameReplyView, EndgameSide } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
@@ -86,7 +88,7 @@ export function useEndgameGame({
         setDefense(answer.defense);
         const verdict = judgeVerdict(goal, answer.result, promoted);
         if (verdict && (verdict.won || !answer.move)) return finish(verdict);
-        if (!answer.move) return finish({ won: goal === 'hold', text: 'No moves left.' });
+        if (!answer.move) return finish({ won: goal === 'hold', text: msg`No moves left.` });
         const board = new Chess(position);
         const move = board.move(uciToMove(answer.move));
         setFen(board.fen());
@@ -99,7 +101,8 @@ export function useEndgameGame({
         if (autoHint) void fetchHint(board.fen()).catch(() => undefined);
       } catch (err) {
         if (!live.current) return;
-        setError(err instanceof Error ? err.message : 'The bot could not answer.');
+        // The global i18n, read when the error shows: keeps the callback (and the start effect) stable across language changes.
+        setError(err instanceof Error ? err.message : i18n._(msg`The bot could not answer.`));
         setStatus('play');
       }
     },
@@ -141,7 +144,7 @@ export function useEndgameGame({
     if (status !== 'play' || hint) return;
     counts.current.hints += 1;
     setHints(counts.current.hints);
-    void fetchHint(fen).catch(() => setError('No hint right now. Try again.'));
+    void fetchHint(fen).catch(() => setError(i18n._(msg`No hint right now. Try again.`)));
   }
 
   return { fen, lastMove, moves, status, end, defense, hint, hints, error, onMove, askHint };

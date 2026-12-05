@@ -1,6 +1,14 @@
+import { i18n } from '@lingui/core';
 import type { SimulBoardView } from '@rok/shared';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { cachedCompiler, compileSource } from '@/lib/i18n/compile';
 import { boardBadge, boardOutcomeFor, firstBoard, hostPremoveStep, nextWaitingBoard } from './simulNav';
+
+// boardBadge renders with the app's i18n, as it does while the page renders.
+beforeAll(() => {
+  i18n.setMessagesCompiler(cachedCompiler(compileSource));
+  i18n.loadAndActivate({ locale: 'en', messages: {} });
+});
 
 type Bits = Pick<SimulBoardView, 'seat' | 'outcome' | 'turn' | 'hostColor'>;
 const on = (seat: string, turn: 'white' | 'black', hostColor: 'white' | 'black' = 'white'): Bits => ({

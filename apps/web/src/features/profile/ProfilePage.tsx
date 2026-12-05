@@ -1,3 +1,5 @@
+import { plural } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { DailyHistory, DailyHistoryDay, ProfileSummary, WinLossRecord } from '@rok/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
@@ -29,6 +31,7 @@ const WEEKS = 6;
 
 /** A player's profile. Your own one ("You") adds your quests, links to history, the leaderboard and settings, and a chess.com lookup. */
 export function ProfilePage({ userId }: { userId: string }) {
+  const { t } = useLingui();
   const trpc = useTRPC();
   const isMe = useSession((s) => s.user?.id === userId);
   const summary = useQuery(trpc.profile.summary.queryOptions({ userId }));
@@ -41,7 +44,8 @@ export function ProfilePage({ userId }: { userId: string }) {
         <Skeleton className="h-72 rounded-[18px]" />
       </div>
     );
-  if (summary.isError) return <LoadError error={summary.error} notFoundTitle="Player not found" onRetry={() => void summary.refetch()} />;
+  if (summary.isError)
+    return <LoadError error={summary.error} notFoundTitle={t`Player not found`} onRetry={() => void summary.refetch()} />;
 
   const s = summary.data;
   return (
@@ -67,16 +71,18 @@ export function ProfilePage({ userId }: { userId: string }) {
           <Panel className="flex items-center gap-3 p-4">
             <Link2 className="size-6 shrink-0 text-accent" aria-hidden />
             <span className="min-w-0 flex-1 text-sm font-semibold text-muted-foreground">
-              Link your chess.com account to show your rating here and import your games.
+              <Trans>Link your chess.com account to show your rating here and import your games.</Trans>
             </span>
             <Button asChild size="sm" variant="accent">
-              <Link to="/settings">Link</Link>
+              <Link to="/settings">
+                <Trans>Link</Trans>
+              </Link>
             </Button>
           </Panel>
         ) : (
           <Panel className="flex items-center gap-3 p-4 text-sm font-semibold text-muted-foreground">
             <Illustration name="sleeping" className="size-10" />
-            No chess.com account linked.
+            <Trans>No chess.com account linked.</Trans>
           </Panel>
         )}
       </section>
@@ -86,36 +92,41 @@ export function ProfilePage({ userId }: { userId: string }) {
 }
 
 function Header({ summary, isMe, history }: { summary: ProfileSummary; isMe: boolean; history: DailyHistory | null }) {
+  const { t, i18n } = useLingui();
   const { user, activity } = summary;
-  const subtitle =
-    isMe && history
-      ? `${history.stats.quests} ${history.stats.quests === 1 ? 'quest' : 'quests'} · ${history.stats.stars} stars · best streak x${history.stats.bestStreak}`
-      : activity.lastPlayedAt
-        ? `Last game ${formatGameDate(activity.lastPlayedAt, Date.now()).toLowerCase()}`
-        : 'No games yet';
+  let subtitle: string;
+  if (isMe && history) {
+    const quests = t`${plural(history.stats.quests, { one: '# quest', other: '# quests' })}`;
+    const stars = t`${plural(history.stats.stars, { one: '# star', other: '# stars' })}`;
+    const best = history.stats.bestStreak;
+    subtitle = t`${quests} · ${stars} · best streak x${best}`;
+  } else if (activity.lastPlayedAt) {
+    const when = formatGameDate(i18n, activity.lastPlayedAt, Date.now());
+    subtitle = t`Last game: ${when}`;
+  } else subtitle = t`No games yet`;
   return (
     <header className="flex flex-wrap items-center gap-x-4 gap-y-3">
       <UserAvatar user={user} size="xl" />
       <div className="flex min-w-0 flex-1 basis-48 flex-col">
-        <h1 className="arcade-title truncate text-3xl sm:text-4xl">{isMe ? 'You' : user.name}</h1>
+        <h1 className="arcade-title truncate text-3xl sm:text-4xl">{isMe ? t`You` : user.name}</h1>
         <span className="text-sm font-bold text-muted-foreground">
           {isMe && <span className="text-foreground">{user.name} · </span>}
           {subtitle}
         </span>
       </div>
       {isMe && (
-        <nav aria-label="More about you" className="flex flex-wrap gap-x-2 gap-y-3">
+        <nav aria-label={t`More about you`} className="flex flex-wrap gap-x-2 gap-y-3">
           <Button asChild variant="secondary" size="sm">
             <Link to="/games">
-              <History /> Your games
+              <History /> <Trans>Your games</Trans>
             </Link>
           </Button>
           <Button asChild variant="secondary" size="sm">
             <Link to="/leaderboard">
-              <Trophy /> Leaderboard
+              <Trophy /> <Trans>Leaderboard</Trans>
             </Link>
           </Button>
-          <Button asChild variant="secondary" size="icon-sm" aria-label="Settings">
+          <Button asChild variant="secondary" size="icon-sm" aria-label={t`Settings`}>
             <Link to="/settings">
               <Settings />
             </Link>
@@ -137,6 +148,7 @@ function Quests({
   error: unknown;
   onRetry: () => void;
 }) {
+  const { t } = useLingui();
   if (loading)
     return (
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,23rem)]">
@@ -148,9 +160,11 @@ function Quests({
     return (
       <Panel className="flex items-center gap-3 p-4">
         <Illustration name="dizzyFace" className="size-10" />
-        <span className="min-w-0 flex-1 text-sm font-semibold">Couldn't load your quests. {errorMessage(error)}</span>
+        <span className="min-w-0 flex-1 text-sm font-semibold">
+          <Trans>Couldn't load your quests.</Trans> {errorMessage(error)}
+        </span>
         <Button size="sm" variant="secondary" onClick={onRetry}>
-          Try again
+          <Trans>Try again</Trans>
         </Button>
       </Panel>
     );
@@ -172,14 +186,16 @@ function Quests({
               </span>
             </span>
             <span className="arcade-label flex items-center gap-1 text-xs text-muted-foreground">
-              Day streak
-              <InfoHint title="Day streak">Days in a row you cleared the Daily quest. A day you miss or lose starts it again.</InfoHint>
+              <Trans>Day streak</Trans>
+              <InfoHint title={t`Day streak`}>
+                <Trans>Days in a row you cleared the Daily quest. A day you miss or lose starts it again.</Trans>
+              </InfoHint>
             </span>
           </div>
           <QuestCalendar weeks={weeks} />
         </Panel>
         <p className="text-xs font-bold text-muted-foreground">
-          Each square is a day: the number is your stars, ✕ is a quest you didn't clear, empty is missed.
+          <Trans>Each square is a day: the number is your stars, ✕ is a quest you didn't clear, empty is missed.</Trans>
         </p>
       </div>
       <PastQuests days={history.days} />
@@ -195,13 +211,14 @@ const STAR_CELLS: Record<number, string> = {
 };
 
 function QuestCalendar({ weeks }: { weeks: GridCell[][] }) {
+  const { t, i18n } = useLingui();
   return (
-    <ol aria-label="Your last six weeks of quests" className="flex gap-1.5 sm:gap-2">
+    <ol aria-label={t`Your last six weeks of quests`} className="flex gap-1.5 sm:gap-2">
       {weeks.map((week) => (
         <li key={week[0]!.date}>
           <ol className="flex flex-col gap-1.5 sm:gap-2">
             {week.map((cell) => (
-              <li key={cell.date} aria-label={questCellLabel(cell)}>
+              <li key={cell.date} aria-label={questCellLabel(i18n, cell)}>
                 <CalendarCell cell={cell} />
               </li>
             ))}
@@ -229,21 +246,28 @@ function CalendarCell({ cell }: { cell: GridCell }) {
 }
 
 function PastQuests({ days }: { days: DailyHistoryDay[] }) {
+  const { i18n } = useLingui();
   const past = days.filter((d) => d.state !== 'today').slice(0, 8);
   return (
     <Panel className="flex flex-col p-4">
       <div className="flex items-center justify-between pb-2">
-        <h2 className="arcade-label text-sm text-accent">Past quests</h2>
+        <h2 className="arcade-label text-sm text-accent">
+          <Trans>Past quests</Trans>
+        </h2>
         <Link to="/leaderboard" className="arcade-label text-xs text-accent hover:underline">
-          More stats
+          <Trans>More stats</Trans>
         </Link>
       </div>
       {past.length === 0 ? (
         <div className="flex flex-col items-center gap-2 py-6 text-center">
           <Illustration name="calendar" className="size-14" float />
-          <span className="text-sm font-semibold text-muted-foreground">Your quests show up here.</span>
+          <span className="text-sm font-semibold text-muted-foreground">
+            <Trans>Your quests show up here.</Trans>
+          </span>
           <Button asChild size="sm">
-            <Link to="/daily">Play today's quest</Link>
+            <Link to="/daily">
+              <Trans>Play today's quest</Trans>
+            </Link>
           </Button>
         </div>
       ) : (
@@ -251,7 +275,7 @@ function PastQuests({ days }: { days: DailyHistoryDay[] }) {
           {past.map((d) => (
             <li key={d.number} className="flex min-h-12 items-center gap-3 border-ink border-t-2 py-2">
               <span className="w-14 shrink-0 font-display text-lg">#{d.number}</span>
-              <span className="min-w-0 flex-1 truncate text-sm font-bold text-muted-foreground">{questDayText(d)}</span>
+              <span className="min-w-0 flex-1 truncate text-sm font-bold text-muted-foreground">{questDayText(i18n, d)}</span>
               <QuestDayAction day={d} />
             </li>
           ))}
@@ -262,10 +286,13 @@ function PastQuests({ days }: { days: DailyHistoryDay[] }) {
 }
 
 function QuestDayAction({ day }: { day: DailyHistoryDay }) {
+  const { t } = useLingui();
   if (day.state === 'playing')
     return (
       <Button asChild size="sm">
-        <Link to="/daily">Continue</Link>
+        <Link to="/daily">
+          <Trans>Continue</Trans>
+        </Link>
       </Button>
     );
   // A missed quest has no game; a lost one can be practiced in its review.
@@ -273,14 +300,15 @@ function QuestDayAction({ day }: { day: DailyHistoryDay }) {
     return (
       <Button asChild size="sm" variant="secondary">
         <Link to="/games/$id/review" params={{ id: day.gameId }}>
-          Practice
+          <Trans>Practice</Trans>
         </Link>
       </Button>
     );
   if (day.state === 'missed') return null;
   const stars = <Stars value={day.stars ?? 0} size="sm" />;
+  const number = day.number;
   return day.gameId ? (
-    <Link to="/games/$id" params={{ id: day.gameId }} aria-label={`Replay quest ${day.number}`} className="rounded-md hover:opacity-80">
+    <Link to="/games/$id" params={{ id: day.gameId }} aria-label={t`Replay quest ${number}`} className="rounded-md hover:opacity-80">
       {stars}
     </Link>
   ) : (
@@ -289,31 +317,41 @@ function QuestDayAction({ day }: { day: DailyHistoryDay }) {
 }
 
 function Records({ summary }: { summary: ProfileSummary }) {
+  const { t } = useLingui();
   const { vsPeople, vsComputer, activity } = summary;
   return (
     <section className="flex flex-col gap-3">
       <h2 className="flex items-center gap-2">
-        <span className="arcade-label text-sm text-accent">Record</span>
-        <InfoHint title="Record">
-          <p>Finished games played here on Rok. Games that stopped early don't count.</p>
-          <p className="mt-2">The % is the score: a win counts 1, a draw counts half.</p>
-          <p className="mt-2">The pills below count every game you played or saved, this week, this month and ever.</p>
+        <span className="arcade-label text-sm text-accent">
+          <Trans>Record</Trans>
+        </span>
+        <InfoHint title={t`Record`}>
+          <p>
+            <Trans>Finished games played here on Rok. Games that stopped early don't count.</Trans>
+          </p>
+          <p className="mt-2">
+            <Trans>The % is the score: a win counts 1, a draw counts half.</Trans>
+          </p>
+          <p className="mt-2">
+            <Trans>The pills below count every game you played or saved, this week, this month and ever.</Trans>
+          </p>
         </InfoHint>
       </h2>
       <div className="grid gap-3 sm:grid-cols-2">
-        <RecordCard title="vs friends" illustration="people" record={vsPeople} />
-        <RecordCard title="vs bots" illustration="robot" record={vsComputer} />
+        <RecordCard title={t`vs friends`} illustration="people" record={vsPeople} />
+        <RecordCard title={t`vs bots`} illustration="robot" record={vsComputer} />
       </div>
       <div className="flex flex-wrap gap-2">
-        <StatPill illustration="fire" value={activity.last7Days} label="this week" tint="orange" />
-        <StatPill illustration="calendar" value={activity.last30Days} label="this month" tint="sky" />
-        <StatPill illustration="books" value={activity.total} label="all time" tint="grape" />
+        <StatPill illustration="fire" value={activity.last7Days} label={t`this week`} tint="orange" />
+        <StatPill illustration="calendar" value={activity.last30Days} label={t`this month`} tint="sky" />
+        <StatPill illustration="books" value={activity.total} label={t`all time`} tint="grape" />
       </div>
     </section>
   );
 }
 
 function RecordCard({ title, illustration, record }: { title: string; illustration: IllustrationName; record: WinLossRecord }) {
+  const { t } = useLingui();
   const rate = winRate({ win: record.wins, loss: record.losses, draw: record.draws });
   return (
     <Panel className="flex flex-col gap-3 p-4">
@@ -321,9 +359,7 @@ function RecordCard({ title, illustration, record }: { title: string; illustrati
         <Illustration name={illustration} className="size-11" />
         <div className="flex flex-1 flex-col">
           <span className="arcade-label text-sm">{title}</span>
-          <span className="text-sm text-muted-foreground">
-            {record.games} {record.games === 1 ? 'game' : 'games'}
-          </span>
+          <span className="text-sm text-muted-foreground">{t`${plural(record.games, { one: '# game', other: '# games' })}`}</span>
         </div>
         {rate !== null && (
           <span className="font-display text-2xl text-primary tabular-nums">
@@ -333,15 +369,16 @@ function RecordCard({ title, illustration, record }: { title: string; illustrati
         )}
       </div>
       <div className="flex flex-wrap gap-2">
-        <StatPill illustration="trophy" value={record.wins} label="wins" tint="green" />
-        <StatPill icon={<X strokeWidth={3} />} value={record.losses} label="losses" tint="coral" />
-        <StatPill icon={<Handshake />} value={record.draws} label="draws" tint="sky" />
+        <StatPill illustration="trophy" value={record.wins} label={t`wins`} tint="green" />
+        <StatPill icon={<X strokeWidth={3} />} value={record.losses} label={t`losses`} tint="coral" />
+        <StatPill icon={<Handshake />} value={record.draws} label={t`draws`} tint="sky" />
       </div>
     </Panel>
   );
 }
 
 function PlayerLookup() {
+  const { t } = useLingui();
   const [query, setQuery] = useState('');
   const [username, setUsername] = useState<string | null>(null);
   const valid = USERNAME.test(query.trim());
@@ -353,18 +390,20 @@ function PlayerLookup() {
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="arcade-label text-sm text-accent">Look up a chess.com player</h2>
+      <h2 className="arcade-label text-sm text-accent">
+        <Trans>Look up a chess.com player</Trans>
+      </h2>
       <form onSubmit={submit} className="flex gap-2">
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Any chess.com username"
-          aria-label="chess.com username to look up"
+          placeholder={t`Any chess.com username`}
+          aria-label={t`chess.com username to look up`}
           autoComplete="off"
           spellCheck={false}
           className="flex-1"
         />
-        <Button type="submit" size="icon" aria-label="Look up" disabled={!valid}>
+        <Button type="submit" size="icon" aria-label={t`Look up`} disabled={!valid}>
           <Search />
         </Button>
       </form>

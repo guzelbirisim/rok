@@ -1,20 +1,23 @@
+import type { I18n, MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import type { PairingResult, PairingView, TournamentFormat, TournamentStatus } from '@rok/shared';
 import type { IllustrationName } from '@/assets/illustrations';
 import { parseRoomCode } from '../play/search';
 
-export const FORMAT_LABEL: Record<TournamentFormat, string> = { arena: 'Arena', roundRobin: 'Round robin' };
+export const FORMAT_LABEL: Record<TournamentFormat, MessageDescriptor> = { arena: msg`Arena`, roundRobin: msg`Round robin` };
 export const FORMAT_ART: Record<TournamentFormat, IllustrationName> = { arena: 'fire', roundRobin: 'crossedSwords' };
 
-export const STATUS_LABEL: Record<TournamentStatus, string> = {
-  waiting: 'Starting soon',
-  running: 'Live',
-  finishing: 'Last games',
-  finished: 'Finished',
+export const STATUS_LABEL: Record<TournamentStatus, MessageDescriptor> = {
+  waiting: msg`Starting soon`,
+  running: msg`Live`,
+  finishing: msg`Last games`,
+  finished: msg`Finished`,
 };
 
 /** "1 pt", "2½ pts". */
-export function pointsLabel(points: number): string {
-  return `${formatPoints(points)} ${points === 1 ? 'pt' : 'pts'}`;
+export function pointsLabel(points: number): MessageDescriptor {
+  const score = formatPoints(points);
+  return points === 1 ? msg`${score} pt` : msg`${score} pts`;
 }
 
 /**
@@ -55,14 +58,16 @@ export function formatCountdown(ms: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
 }
 
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
 /** When a tournament starts, in local time: "In 4:05" within the hour, "18:00" later today, "Sun 18:00" after that. */
-export function startTimeLabel(startsAt: number, now: number): string {
-  if (startsAt - now <= 3_600_000) return `In ${formatCountdown(startsAt - now)}`;
+export function startTimeLabel(startsAt: number, now: number, i18n: I18n): string {
+  if (startsAt - now <= 3_600_000) {
+    const countdown = formatCountdown(startsAt - now);
+    return i18n._(msg`In ${countdown}`);
+  }
   const d = new Date(startsAt);
   const time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  return d.toDateString() === new Date(now).toDateString() ? time : `${DAYS[d.getDay()]} ${time}`;
+  if (d.toDateString() === new Date(now).toDateString()) return time;
+  return `${i18n.date(d, { weekday: 'short' })} ${time}`;
 }
 
 export interface CrossCell {

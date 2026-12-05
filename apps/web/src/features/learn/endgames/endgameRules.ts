@@ -1,23 +1,25 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import { DRILL_MOVE_LIMIT, type EndgameGoal, type EndgameResult, HOLD_MOVES } from '@rok/shared';
 import type { Chess } from 'chess.js';
 
 /** How a run ended, with the coach's line about it. */
 export interface EndgameEnd {
   won: boolean;
-  text: string;
+  text: MessageDescriptor;
 }
 
 /** After the player's move, before the bot answers: mates, stalemates and draws decide at once. */
 export function judgePlayerMove(goal: EndgameGoal, board: Chess): EndgameEnd | null {
-  if (board.isCheckmate()) return { won: true, text: 'Checkmate! Nicely done.' };
+  if (board.isCheckmate()) return { won: true, text: msg`Checkmate! Nicely done.` };
   if (board.isStalemate())
     return goal === 'hold'
-      ? { won: true, text: 'Stalemate: no moves and no check. That is a draw, and you held it.' }
-      : { won: false, text: "Stalemate! The king has no move and isn't in check, so it's a draw. Leave it a square next time." };
+      ? { won: true, text: msg`Stalemate: no moves and no check. That is a draw, and you held it.` }
+      : { won: false, text: msg`Stalemate! The king has no move and isn't in check, so it's a draw. Leave it a square next time.` };
   if (board.isInsufficientMaterial())
     return goal === 'hold'
-      ? { won: true, text: 'The pawn is gone. Nothing left to win with: a draw.' }
-      : { won: false, text: 'Your last piece is gone, so the game is a draw.' };
+      ? { won: true, text: msg`The pawn is gone. Nothing left to win with: a draw.` }
+      : { won: false, text: msg`Your last piece is gone, so the game is a draw.` };
   return null;
 }
 
@@ -28,18 +30,18 @@ export function judgePlayerMove(goal: EndgameGoal, board: Chess): EndgameEnd | n
 export function judgeVerdict(goal: EndgameGoal, result: EndgameResult | null, promoted: boolean): EndgameEnd | null {
   if (result === null) return null;
   if (goal === 'hold')
-    return result === 'win' ? { won: false, text: 'That lets White win. Watch the bot finish it, then try again.' } : null;
+    return result === 'win' ? { won: false, text: msg`That lets White win. Watch the bot finish it, then try again.` } : null;
   if (result !== 'loss')
-    return { won: false, text: promoted ? 'The new queen falls or stalemates: a draw.' : 'That lets Black escape: the win is gone.' };
-  if (promoted && goal === 'promote') return { won: true, text: 'A new queen, and it is safe. That is the win.' };
+    return { won: false, text: promoted ? msg`The new queen falls or stalemates: a draw.` : msg`That lets Black escape: the win is gone.` };
+  if (promoted && goal === 'promote') return { won: true, text: msg`A new queen, and it is safe. That is the win.` };
   return null;
 }
 
 /** After the bot's move: its mate or stalemate, the move limit, and the hold goal's finish line. */
 export function judgeBotMove(goal: EndgameGoal, board: Chess, playerMoves: number): EndgameEnd | null {
-  if (board.isCheckmate()) return { won: false, text: 'Checkmate. The bot found it.' };
+  if (board.isCheckmate()) return { won: false, text: msg`Checkmate. The bot found it.` };
   if (board.isStalemate() || board.isInsufficientMaterial())
-    return goal === 'hold' ? { won: true, text: 'A draw. You held it!' } : { won: false, text: 'That ended in a draw.' };
+    return goal === 'hold' ? { won: true, text: msg`A draw. You held it!` } : { won: false, text: msg`That ended in a draw.` };
   if (
     goal === 'hold' &&
     !board
@@ -47,9 +49,11 @@ export function judgeBotMove(goal: EndgameGoal, board: Chess, playerMoves: numbe
       .flat()
       .some((p) => p?.type === 'p')
   )
-    return { won: true, text: 'The pawn is gone. You held the draw!' };
-  if (goal === 'hold' && playerMoves >= HOLD_MOVES) return { won: true, text: `${HOLD_MOVES} moves and still a draw. You held it!` };
+    return { won: true, text: msg`The pawn is gone. You held the draw!` };
+  const hold = HOLD_MOVES;
+  const limit = DRILL_MOVE_LIMIT;
+  if (goal === 'hold' && playerMoves >= HOLD_MOVES) return { won: true, text: msg`${hold} moves and still a draw. You held it!` };
   if (goal !== 'hold' && playerMoves >= DRILL_MOVE_LIMIT)
-    return { won: false, text: `${DRILL_MOVE_LIMIT} moves without a capture or a pawn move: a draw by the 50-move rule.` };
+    return { won: false, text: msg`${limit} moves without a capture or a pawn move: a draw by the 50-move rule.` };
   return null;
 }

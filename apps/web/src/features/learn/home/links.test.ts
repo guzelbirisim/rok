@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { inEnglish } from '@/lib/i18n/testing';
 import { targetHref, upNextText } from './links';
 
 const knightFork = {
@@ -21,7 +22,7 @@ describe('learn links', () => {
   });
 
   it('writes the Up next line as on the canvas', () => {
-    expect(upNextText(knightFork)).toBe('One knight, two targets. 4 short steps, about 5 minutes.');
-    expect(upNextText({ ...knightFork, steps: 1, minutes: 1 })).toBe('One knight, two targets. 1 short step, about 1 minute.');
+    expect(inEnglish(upNextText(knightFork))).toBe('One knight, two targets. 4 short steps, about 5 minutes.');
+    expect(inEnglish(upNextText({ ...knightFork, steps: 1, minutes: 1 }))).toBe('One knight, two targets. 1 short step, about 1 minute.');
   });
 });

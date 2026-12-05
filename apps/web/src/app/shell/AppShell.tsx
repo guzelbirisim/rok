@@ -1,3 +1,5 @@
+import { msg } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useMatches } from '@tanstack/react-router';
 import { RotateCcw } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -44,7 +46,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <TopBar />
       </div>
       <main className={cn('mx-auto w-full max-w-5xl flex-1 px-4 pt-2 pb-(--shell-bottom)', !tabs && 'max-w-[80rem] md:px-7')}>
-        {allowed ? children : <SignInCard title="Sign in to play" className="mt-4" />}
+        {allowed ? children : <SignInCard title={msg`Sign in to play`} className="mt-4" />}
       </main>
       {tabs && <BottomTabs />}
     </div>
@@ -57,11 +59,11 @@ function SessionError() {
     <div className="grid min-h-dvh place-items-center">
       <EmptyState
         illustration="dizzyFace"
-        title="Couldn't connect"
-        description={error ?? 'Something went wrong while signing in.'}
+        title={msg`Couldn't connect`}
+        description={error ?? msg`Something went wrong while signing in.`}
         action={
           <Button onClick={retry}>
-            <RotateCcw /> Try again
+            <RotateCcw /> <Trans>Try again</Trans>
           </Button>
         }
       />

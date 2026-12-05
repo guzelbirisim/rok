@@ -7,5 +7,5 @@ export const schoolRouter = router({
   /** One lesson's steps, or a freshly picked checkpoint. Results go through `learn.record`. */
   lesson: authedProcedure
     .input(z.object({ unit: z.enum(UNIT_IDS), lesson: z.string().min(1).max(40) }))
-    .query(({ ctx, input }) => ctx.services.school.lesson(input.unit, input.lesson)),
+    .query(({ ctx, input }) => ctx.services.school.lesson(input.unit, input.lesson, ctx.locale)),
 });

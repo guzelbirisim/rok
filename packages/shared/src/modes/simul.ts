@@ -114,9 +114,6 @@ export function formatPoints(points: number): string {
   return whole === 0 ? '½' : `${whole}½`;
 }
 
-/** "Host 3½ – 1½". */
-export const simulScoreLine = (score: SimulScore): string => `Host ${formatPoints(score.host)} – ${formatPoints(score.friends)}`;
-
 declare module '../sessions' {
   interface ModeConfigs {
     simul: SimulConfig;

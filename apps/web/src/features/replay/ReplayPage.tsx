@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { Side } from '@rok/rules';
 import type { GameRecord } from '@rok/shared';
 import { useQuery } from '@tanstack/react-query';
@@ -24,10 +25,11 @@ import { useReplayCursor } from './useReplayCursor';
 const WIDE = '(min-width: 1024px)';
 /** Replay of a stored game: board, moves, players, result and share actions. Public. */
 export function ReplayPage({ id }: { id: string }) {
+  const { t } = useLingui();
   const trpc = useTRPC();
   const game = useQuery(trpc.games.get.queryOptions({ id }));
   if (game.isPending) return <ReplaySkeleton />;
-  if (game.isError) return <LoadError error={game.error} notFoundTitle="Game not found" onRetry={() => void game.refetch()} />;
+  if (game.isError) return <LoadError error={game.error} notFoundTitle={t`Game not found`} onRetry={() => void game.refetch()} />;
   const ModeReplay = modeReplayView(game.data.mode);
   if (ModeReplay)
     return (

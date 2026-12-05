@@ -1,7 +1,7 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import type { Env } from '../env';
+import { UserError } from '../i18n';
 import { discordRoute, metrics } from './metrics';
 
 const API = 'https://discord.com/api/v10';
@@ -183,9 +183,9 @@ export async function shareMomentUrl(discord: DiscordApi, accessToken: string, p
   } catch (err) {
     // 401: the token from this launch's sign-in no longer works.
     if (err instanceof DiscordApiError && err.status === 401) {
-      throw new TRPCError({ code: 'PRECONDITION_FAILED', message: 'Discord sign-in ran out. Reopen Rok and try again.', cause: err });
+      throw new UserError('PRECONDITION_FAILED', /*i18n*/ 'Discord sign-in ran out. Reopen Rok and try again.', undefined, { cause: err });
     }
-    throw new TRPCError({ code: 'BAD_GATEWAY', message: "Discord didn't take the picture. Try again in a moment.", cause: err });
+    throw new UserError('BAD_GATEWAY', /*i18n*/ "Discord didn't take the picture. Try again in a moment.", undefined, { cause: err });
   }
 }
 

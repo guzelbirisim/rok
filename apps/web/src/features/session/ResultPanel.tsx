@@ -1,3 +1,6 @@
+import type { I18n, MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { SessionView } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { DoorOpenIcon, FilmIcon, RotateCcwIcon, SearchIcon, TrophyIcon } from 'lucide-react';
@@ -20,27 +23,30 @@ import { Term } from '@/ui/kit/InfoHint';
 import { Panel } from '@/ui/kit/Panel';
 import { modeInfo, withModeUi } from '../modes/registry';
 import { FinalPauseContext } from './finalPause';
-import { outcomeFor, reasonText, type ViewerOutcome } from './outcome';
+import { type ModeReasons, outcomeFor, reasonText, type ViewerOutcome } from './outcome';
 import { useSeatContext } from './Seat';
 
-const HEADLINES: Record<ViewerOutcome, { title: string; illustration: IllustrationName }> = {
-  win: { title: 'You won!', illustration: 'trophy' },
-  loss: { title: 'So close!', illustration: 'dizzyFace' },
-  draw: { title: "It's a draw", illustration: 'handshake' },
-  aborted: { title: 'Game aborted', illustration: 'ghost' },
-  watched: { title: 'Game over', illustration: 'crown' },
+const HEADLINES: Record<ViewerOutcome, { title: MessageDescriptor; illustration: IllustrationName }> = {
+  win: { title: msg`You won!`, illustration: 'trophy' },
+  loss: { title: msg`So close!`, illustration: 'dizzyFace' },
+  draw: { title: msg`It's a draw`, illustration: 'handshake' },
+  aborted: { title: msg`Game aborted`, illustration: 'ghost' },
+  watched: { title: msg`Game over`, illustration: 'crown' },
 };
 
 /** Winner names for spectators, from the winning teams' seats. */
-function winnerNames(session: SessionView): string {
+function winnerNames(session: SessionView, i18n: I18n): string {
   const names = session.seats.filter((s) => session.result?.winners.includes(s.team) && s.user).map((s) => s.user!.name);
-  return [...new Set(names)].join(' & ');
+  return new Intl.ListFormat(i18n.locale).format([...new Set(names)]);
 }
 
-function headline(session: SessionView, outcome: ViewerOutcome): string {
-  if (outcome === 'watched' && session.result?.kind === 'win') return `${winnerNames(session)} won`;
-  if (outcome === 'watched' && session.result?.kind === 'draw') return "It's a draw";
-  return HEADLINES[outcome].title;
+function headline(session: SessionView, outcome: ViewerOutcome, i18n: I18n): string {
+  if (outcome === 'watched' && session.result?.kind === 'win') {
+    const names = winnerNames(session, i18n);
+    return i18n._(msg`${names} won`);
+  }
+  if (outcome === 'watched' && session.result?.kind === 'draw') return i18n._(HEADLINES.draw.title);
+  return i18n._(HEADLINES[outcome].title);
 }
 
 type ActionSize = 'sm' | 'md';
@@ -55,7 +61,7 @@ function RematchButton({ session, size }: { session: SessionView; size: ActionSi
   if (left.length > 0) {
     return (
       <Button variant="secondary" size={size} disabled>
-        <DoorOpenIcon /> {left.includes(me.id) ? 'You left' : 'They left'}
+        <DoorOpenIcon /> {left.includes(me.id) ? <Trans>You left</Trans> : <Trans>They left</Trans>}
       </Button>
     );
   }
@@ -64,7 +70,7 @@ function RematchButton({ session, size }: { session: SessionView; size: ActionSi
   if (asked) {
     return (
       <Button variant="secondary" size={size} disabled>
-        <RotateCcwIcon className="animate-spin [animation-duration:2s]" /> Waiting…
+        <RotateCcwIcon className="animate-spin [animation-duration:2s]" /> <Trans>Waiting…</Trans>
       </Button>
     );
   }
@@ -79,7 +85,7 @@ function RematchButton({ session, size }: { session: SessionView; size: ActionSi
         rematch.mutate({ id: session.id });
       }}
     >
-      <RotateCcwIcon /> {theyAsked ? 'Rematch? Yes!' : 'Rematch'}
+      <RotateCcwIcon /> {theyAsked ? <Trans>Rematch? Yes!</Trans> : <Trans>Rematch</Trans>}
     </Button>
   );
 }
@@ -94,7 +100,7 @@ function ResultActions({ session, onLeave, size = 'md' }: { session: SessionView
       {session.tournamentId && (
         <Button asChild variant="accent" size={size}>
           <HrefLink href={`/tournaments/${session.tournamentId}`}>
-            <TrophyIcon /> Back to tournament
+            <TrophyIcon /> <Trans>Back to tournament</Trans>
           </HrefLink>
         </Button>
       )}
@@ -102,21 +108,21 @@ function ResultActions({ session, onLeave, size = 'md' }: { session: SessionView
         <>
           <Button asChild variant="secondary" size={size}>
             <HrefLink href={`/games/${gameId}`}>
-              <FilmIcon /> Replay
+              <FilmIcon /> <Trans>Replay</Trans>
             </HrefLink>
           </Button>
           {/* The engine review reads plain chess: modes with their own replay screen have none, unless their records stay chess. */}
           {(!ui.ReplayView || ui.reviews) && (
             <Button asChild variant="secondary" size={size}>
               <HrefLink href={`/games/${gameId}/review`}>
-                <SearchIcon /> Review
+                <SearchIcon /> <Trans>Review</Trans>
               </HrefLink>
             </Button>
           )}
         </>
       )}
       <Button variant="quiet" size={size} onClick={onLeave}>
-        <DoorOpenIcon /> Lobby
+        <DoorOpenIcon /> <Trans>Lobby</Trans>
       </Button>
     </div>
   );
@@ -134,6 +140,7 @@ export interface ResultPanelProps {
  * position stays in view. When it just happened it pops in with confetti or a wobbly sad face.
  */
 export function ResultPanel({ session, justEnded, onLeave }: ResultPanelProps) {
+  const { i18n } = useLingui();
   const outcome = outcomeFor(session);
   const reduced = useReducedMotion();
   const moment = justEnded && !reduced;
@@ -161,12 +168,13 @@ export function ResultPanel({ session, justEnded, onLeave }: ResultPanelProps) {
           </motion.span>
           <span className="flex min-w-0 flex-col">
             <span className={cn('arcade-title truncate text-xl leading-tight', justEnded && 'animate-title-slam')}>
-              {headline(session, outcome)}
+              {headline(session, outcome, i18n)}
             </span>
             <span className="text-sm font-semibold text-muted-foreground">
               <ReasonLine
                 reason={session.result.kind === 'aborted' ? 'aborted' : session.result.reason}
                 modeReasons={modeInfo(session.mode).reasons}
+                values={session.result.values}
               />
             </span>
           </span>
@@ -184,39 +192,48 @@ const CHIP_TINT = { win: 'primary', loss: 'danger', draw: 'star', aborted: undef
  * position has had its moment.
  */
 export function CompactResult() {
+  const { i18n } = useLingui();
   const { session } = useSeatContext();
   const pausing = useContext(FinalPauseContext);
   const outcome = outcomeFor(session);
   if (!outcome || pausing) return null;
   return (
     <Chip role="status" tint={CHIP_TINT[outcome]} className="max-w-full self-center shadow-[0_3px_0_var(--ink)]">
-      <span className="truncate">{headline(session, outcome)}</span>
+      <span className="truncate">{headline(session, outcome, i18n)}</span>
     </Chip>
   );
 }
 
-/** Which words of a reason line are chess terms a beginner can tap: [glossary id, the words to underline]. */
-const REASON_TERMS: Partial<Record<string, [TermId, string]>> = {
-  checkmate: ['checkmate', 'checkmate'],
-  resign: ['resign', 'resignation'],
-  timeout: ['flag', 'time'],
-  agreement: ['draw', 'agreement'],
-  stalemate: ['stalemate', 'stalemate'],
-  insufficient: ['material', 'insufficient material'],
-  aborted: ['abort', 'before it really started'],
+/**
+ * Which words of a reason line are chess terms a beginner can tap: [glossary id, the words to underline].
+ * Each language's words must appear as written in that language's reason line, or the line shows plain.
+ */
+const REASON_TERMS: Partial<Record<string, [TermId, MessageDescriptor]>> = {
+  checkmate: ['checkmate', msg({ message: 'checkmate', comment: 'Underlined inside "by checkmate"; must match that translation' })],
+  resign: ['resign', msg({ message: 'resignation', comment: 'Underlined inside "by resignation"; must match that translation' })],
+  timeout: ['flag', msg({ message: 'time', comment: 'Underlined inside "on time"; must match that translation' })],
+  agreement: ['draw', msg({ message: 'agreement', comment: 'Underlined inside "by agreement"; must match that translation' })],
+  stalemate: ['stalemate', msg({ message: 'stalemate', comment: 'Underlined inside "by stalemate"; must match that translation' })],
+  insufficient: [
+    'material',
+    msg({ message: 'insufficient material', comment: 'Underlined inside "by insufficient material"; must match that translation' }),
+  ],
+  aborted: ['abort', msg({ message: 'before it really started', comment: 'Underlined: the whole "before it really started"' })],
 };
 
 /** "by checkmate" with the chess word explained on tap. */
-function ReasonLine({ reason, modeReasons }: { reason: string; modeReasons?: Readonly<Record<string, string>> }) {
-  const text = reasonText(reason, modeReasons);
+function ReasonLine({ reason, modeReasons, values }: { reason: string; modeReasons?: ModeReasons; values?: Record<string, number> }) {
+  const { i18n } = useLingui();
+  const text = i18n._(reasonText(reason, modeReasons, values));
   const term = REASON_TERMS[reason];
-  const at = term ? text.indexOf(term[1]) : -1;
+  const words = term ? i18n._(term[1]) : '';
+  const at = term ? text.indexOf(words) : -1;
   if (!term || at < 0) return text;
   return (
     <>
       {text.slice(0, at)}
-      <Term id={term[0]}>{term[1]}</Term>
-      {text.slice(at + term[1].length)}
+      <Term id={term[0]}>{words}</Term>
+      {text.slice(at + words.length)}
     </>
   );
 }

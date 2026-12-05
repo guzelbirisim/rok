@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
@@ -11,10 +12,11 @@ interface PlayerLike {
 }
 
 function ColorDot({ color }: { color: PieceColor }) {
+  const { t } = useLingui();
   return (
     <span
       role="img"
-      aria-label={`plays ${color}`}
+      aria-label={color === 'white' ? t`plays White` : t`plays Black`}
       className={cn('inline-block size-3 shrink-0 rounded-full ring-2', color === 'white' ? 'bg-white ring-ink' : 'bg-ink ring-white/60')}
     />
   );

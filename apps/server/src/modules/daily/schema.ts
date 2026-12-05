@@ -94,6 +94,8 @@ export const dailyCards = sqliteTable(
     expiresAt: integer('expires_at').notNull(),
     /** Who is named first on the card. */
     leadUserId: text('lead_user_id').notNull(),
+    /** Language of the card's text (the launch's channel language); null on cards from before languages. */
+    locale: text('locale'),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
   },

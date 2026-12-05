@@ -125,7 +125,8 @@ describe('chaos duel replays', () => {
     await playOut(alice, bob, id, 30);
     const { replay } = storedReplay(id);
     expect(replay.start.config).toMatchObject({ fog: true, draft: true });
-    expect(replay.start.placements?.white).toEqual(placement);
+    // Alice's own placement, with her spare points spent on new pieces after it.
+    expect(replay.start.placements?.white?.slice(0, placement.length)).toEqual(placement);
     expect(replay.start.placements?.black?.filter((p) => p.kind === 'q')).toHaveLength(2);
     expect(chaos.viewFor(rebuild(replay), null).board).toBe(finalBoard(id));
   });

@@ -70,12 +70,18 @@ const otherTeam = (team: BughouseTeam): BughouseTeam => (team === 'team1' ? 'tea
 export const teamOf = (seat: BughouseSeat): BughouseTeam => (seat === 'a-white' || seat === 'b-black' ? 'team1' : 'team2');
 
 const isSeat = (id: string): id is BughouseSeat => (BUGHOUSE_SEATS as readonly string[]).includes(id);
+const SEAT_LABELS: Record<BughouseSeat, string> = {
+  'a-white': /*i18n*/ 'Board 1 White',
+  'a-black': /*i18n*/ 'Board 1 Black',
+  'b-white': /*i18n*/ 'Board 2 White',
+  'b-black': /*i18n*/ 'Board 2 Black',
+};
 
 const SEATS: SeatSpec[] = BUGHOUSE_SEATS.map((id) => ({
   id,
   team: teamOf(id),
   role: 'player',
-  label: `${boardOfSeat(id) === 'a' ? 'Board 1' : 'Board 2'} ${colorOfSeat(id) === 'white' ? 'White' : 'Black'}`,
+  label: SEAT_LABELS[id],
   clock: id,
 }));
 
@@ -93,16 +99,19 @@ function play(state: BughouseState, actor: Actor, id: BughouseBoardId, notation:
   const seat = seatOf(id, turnOf(board));
   if (!actor.seatIds.includes(seat)) {
     const onBoard = actor.seatIds.some((s) => isSeat(s) && boardOfSeat(s) === id);
-    throw new CommandRejected('not_your_turn', onBoard ? "It's not your turn" : "You're not playing on that board");
+    throw new CommandRejected('not_your_turn', onBoard ? /*i18n*/ "It's not your turn" : /*i18n*/ "You're not playing on that board");
   }
-  if (ply !== board.moves.length) throw new CommandRejected('stale', 'The position changed before your move arrived');
+  if (ply !== board.moves.length) throw new CommandRejected('stale', /*i18n*/ 'The position changed before your move arrived');
   const move = parseMove(notation);
   const pos = parsePosition(board.fen);
   const partnerId: BughouseBoardId = id === 'a' ? 'b' : 'a';
   const partnerPos = parsePosition(state.boards[partnerId].fen);
   const san = move && playMove(pos, partnerPos, move);
   if (!san) {
-    throw new CommandRejected('illegal', notation.includes('@') ? "You can't drop that piece there" : "That move isn't allowed");
+    throw new CommandRejected(
+      'illegal',
+      notation.includes('@') ? /*i18n*/ "You can't drop that piece there" : /*i18n*/ "That move isn't allowed",
+    );
   }
   const pockets = { [id]: pocketString(pos), [partnerId]: pocketString(partnerPos) } as Record<BughouseBoardId, string>;
   const logged: ReplayMove<BughouseReplayMove> = {
@@ -199,8 +208,8 @@ export const bughouseMode: Mode<BughouseConfig, BughouseState, BughouseCommand, 
 
   apply(state, actor, command, ctx) {
     const seat = mySeats(actor)[0];
-    if (!seat) throw new CommandRejected('not_your_turn', "You're not playing in this game");
-    if (state.outcome) throw new CommandRejected('conflict', 'The game is over');
+    if (!seat) throw new CommandRejected('not_your_turn', /*i18n*/ "You're not playing in this game");
+    if (state.outcome) throw new CommandRejected('conflict', /*i18n*/ 'The game is over');
     switch (command.type) {
       case 'move':
         return play(state, actor, command.board, command.move, command.ply, ctx.now);

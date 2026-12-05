@@ -10,17 +10,19 @@ import {
   type DailyRules,
   type DailyStatus,
   type DailyToday,
+  DEFAULT_LOCALE,
   type GameResult,
+  type Locale,
   type PlayerInfo,
   type PublicUser,
   questStars,
   type Termination,
 } from '@rok/shared';
-import { TRPCError } from '@trpc/server';
 import type { Chess } from 'chess.js';
 import { and, desc, eq } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import { type ChessEngine, EngineBusyError } from '../../engine/engine';
+import { UserError } from '../../i18n';
 import { type DiscordApi, shareMomentUrl } from '../../platform/discord';
 import type { RoomService } from '../../platform/rooms';
 import { systemTime, type TimeSource } from '../../sessions/time';
@@ -28,12 +30,11 @@ import type { GamesService } from '../games/service';
 import type { UsersService } from '../users/service';
 import { DailyBoards } from './boards';
 import { DailyCards } from './cards';
-import { materialEdgeText } from './material';
 import { DailyQualityTagger, decodeQuality } from './quality';
 import { recapKey, recapPng, signRecap, verifyRecap } from './recap';
 import { type DailyChallenge, type DailyPosition, DailySchedule, dayNumberAt, dayStartMs, loadDailySeed, utcDate } from './schedule';
 import { dailyAttempts } from './schema';
-import { botHealthOf, isLostFor, scoreCp, shareText, streakOf } from './scoring';
+import { botHealthOf, isLostFor, scoreCp, streakOf } from './scoring';
 
 /** Depth of the computer's honest look at its own position for the resignation rule, whatever its level. */
 const RESIGN_CHECK_DEPTH = 10;
@@ -173,12 +174,9 @@ export class DailyService {
       fen: challenge.position.fen,
       color: challenge.position.color,
       level: level.level,
-      levelName: level.name,
-      levelStrength: level.strength,
-      materialEdge: materialEdgeText(challenge.position.fen, challenge.position.color),
       rules: DAILY_RULES,
-      myAttempt: todays ? this.view(todays, streak) : null,
-      unfinished: unfinished ? this.view(unfinished, streak) : null,
+      myAttempt: todays ? this.view(todays) : null,
+      unfinished: unfinished ? this.view(unfinished) : null,
       streak,
       nextInMs: dayStartMs(day + 1) - now,
       questsPlayed: mine.length,
@@ -193,9 +191,9 @@ export class DailyService {
       const day = dayNumberAt(now);
       this.boards.noteGuilds(user.id, now);
       const playing = this.playingAttempt(user.id);
-      if (playing && playing.day === day) return this.viewWithStreak(playing);
-      if (playing) throw new TRPCError({ code: 'CONFLICT', message: `Finish quest #${playing.day} first` });
-      if (this.attempt(user.id, day)) throw new TRPCError({ code: 'CONFLICT', message: 'You already played today. Come back tomorrow!' });
+      if (playing && playing.day === day) return this.view(playing);
+      if (playing) throw new UserError('CONFLICT', /*i18n*/ 'Finish quest #{number} first', { number: playing.day });
+      if (this.attempt(user.id, day)) throw new UserError('CONFLICT', /*i18n*/ 'You already played today. Come back tomorrow!');
       const challenge = this.challengeOf(day);
       const row: AttemptRow = {
         userId: user.id,
@@ -221,7 +219,7 @@ export class DailyService {
       };
       this.db.insert(dailyAttempts).values(row).run();
       this.cards.touch(user.id, day);
-      return this.viewWithStreak(row);
+      return this.view(row);
     });
   }
 
@@ -230,13 +228,13 @@ export class DailyService {
     return this.serialized(user.id, async () => {
       const attempt = this.requirePlaying(user.id, number);
       const moves = splitMoves(attempt.moves);
-      if (ply !== moves.length) throw new TRPCError({ code: 'CONFLICT', message: 'The board changed. Refresh and try again.' });
+      if (ply !== moves.length) throw new UserError('CONFLICT', /*i18n*/ 'The board changed. Refresh and try again.');
       const { chess } = replayMoves(attempt.initialFen, moves);
       let played: string;
       try {
         played = moveToUci(chess.move(uciToMove(uci)));
       } catch {
-        throw new TRPCError({ code: 'BAD_REQUEST', message: "That move isn't allowed" });
+        throw new UserError('BAD_REQUEST', /*i18n*/ "That move isn't allowed");
       }
       const thinkMs = Math.max(0, this.now() - attempt.turnStartedAt);
       const playerMoves = attempt.playerMoves + 1;
@@ -244,7 +242,7 @@ export class DailyService {
       const added = [{ uci: played, ms: thinkMs }, ...(turn.reply ? [turn.reply] : [])];
       const row = this.save(user, attempt, { ...turn, added, playerMoves, timeMs: attempt.timeMs + thinkMs });
       const streak = this.streak(user.id);
-      return { ...this.view(row, streak), reply: turn.reply?.uci ?? null, streak };
+      return { ...this.view(row), reply: turn.reply?.uci ?? null, streak };
     });
   }
 
@@ -259,7 +257,7 @@ export class DailyService {
         playerMoves: attempt.playerMoves,
         timeMs: attempt.timeMs,
       };
-      return this.viewWithStreak(this.save(user, attempt, change));
+      return this.view(this.save(user, attempt, change));
     });
   }
 
@@ -267,35 +265,40 @@ export class DailyService {
    * A signed URL of the recap image of day `number` for the viewer's server ('guild') or everyone.
    * Only for viewers who may see that day's results, so a link never reveals more than its signer saw.
    */
-  recapUrl(viewer: PublicUser, number: number, scope: 'guild' | 'global'): { url: string } {
+  recapUrl(viewer: PublicUser, number: number, scope: 'guild' | 'global', locale: Locale = DEFAULT_LOCALE): { url: string } {
     const guildId = this.boards.scopeGuild(viewer, scope);
     this.requireRevealed(viewer, number);
     const g = guildId ?? 'global';
-    const query = new URLSearchParams({ g, sig: signRecap(this.recapKey, number, g) });
+    // The language isn't signed: it only changes the words, never what the picture reveals.
+    const query = new URLSearchParams({ lang: locale, g, sig: signRecap(this.recapKey, number, g) });
     return { url: `/api/daily/${number}/recap.png?${query}` };
   }
 
   /** The recap PNG for a signed URL; null when the signature doesn't match. */
-  async recapImage(number: number, g: string, sig: string): Promise<Buffer | null> {
+  async recapImage(number: number, g: string, sig: string, locale: Locale = DEFAULT_LOCALE): Promise<Buffer | null> {
     if (!verifyRecap(this.recapKey, number, g, sig)) return null;
-    return recapPng(this.boards.recapData(number, g === 'global' ? null : g));
+    return recapPng(this.boards.recapData(number, g === 'global' ? null : g), locale);
   }
 
   /**
    * The recap of day `number` (same scope as `recapUrl`) uploaded for Discord's share dialog, where
    * the player picks the chats to post it in. Returns its Discord CDN URL.
    */
-  async recapMoment(viewer: PublicUser, { number, scope, accessToken }: DailyRecapMomentInput): Promise<{ mediaUrl: string }> {
+  async recapMoment(
+    viewer: PublicUser,
+    { number, scope, accessToken }: DailyRecapMomentInput,
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<{ mediaUrl: string }> {
     const guildId = this.boards.scopeGuild(viewer, scope);
     this.requireRevealed(viewer, number);
     this.takeRecapSlot(viewer.id);
-    const png = await recapPng(this.boards.recapData(number, guildId));
+    const png = await recapPng(this.boards.recapData(number, guildId), locale);
     return { mediaUrl: await shareMomentUrl(this.discord, accessToken, png, `rok-quest-${number}.png`) };
   }
 
   private requireRevealed(viewer: PublicUser, number: number): void {
     if (number > dayNumberAt(this.now()) || !this.boards.revealedTo(viewer.id, number)) {
-      throw new TRPCError({ code: 'FORBIDDEN', message: 'Finish the quest first to see how everyone did.' });
+      throw new UserError('FORBIDDEN', /*i18n*/ 'Finish the quest first to see how everyone did.');
     }
   }
 
@@ -303,7 +306,7 @@ export class DailyService {
     const now = this.now();
     for (const [id, at] of this.lastRecapAt) if (now - at >= RECAP_COOLDOWN_MS) this.lastRecapAt.delete(id);
     if (this.lastRecapAt.has(userId)) {
-      throw new TRPCError({ code: 'TOO_MANY_REQUESTS', message: 'You just shared a recap. Try again in a few seconds.' });
+      throw new UserError('TOO_MANY_REQUESTS', /*i18n*/ 'You just shared a recap. Try again in a few seconds.');
     }
     this.lastRecapAt.set(userId, now);
   }
@@ -337,7 +340,7 @@ export class DailyService {
     const uci = await this.think(() =>
       this.engine.chooseMove(attempt.initialFen, attempt.level, { moves, owner: `daily:${attempt.userId}` }),
     );
-    if (!uci) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: "The computer couldn't find a move. Try again." });
+    if (!uci) throw new UserError('INTERNAL_SERVER_ERROR', /*i18n*/ "The computer couldn't find a move. Try again.");
     chess.move(uciToMove(uci));
     const reply = { uci, ms: this.now() - started };
     const after = positionOutcome(chess);
@@ -351,8 +354,9 @@ export class DailyService {
     try {
       return await call();
     } catch (err) {
-      if (err instanceof EngineBusyError) throw new TRPCError({ code: 'TOO_MANY_REQUESTS', message: err.message, cause: err });
-      throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'The computer got stuck. Try that move again.', cause: err });
+      if (err instanceof EngineBusyError)
+        throw new UserError('TOO_MANY_REQUESTS', /*i18n*/ 'The computer is busy right now. Try again in a moment.');
+      throw new UserError('INTERNAL_SERVER_ERROR', /*i18n*/ 'The computer got stuck. Try that move again.', undefined, { cause: err });
     }
   }
 
@@ -416,8 +420,8 @@ export class DailyService {
   /** The attempt the client is acting on; it must still be in progress (an old tab gets CONFLICT). */
   private requirePlaying(userId: string, number: number): AttemptRow {
     const attempt = this.attempt(userId, number);
-    if (!attempt) throw new TRPCError({ code: 'PRECONDITION_FAILED', message: `Start quest #${number} first` });
-    if (attempt.status !== 'playing') throw new TRPCError({ code: 'CONFLICT', message: `Quest #${number} is already over` });
+    if (!attempt) throw new UserError('PRECONDITION_FAILED', /*i18n*/ 'Start quest #{number} first', { number });
+    if (attempt.status !== 'playing') throw new UserError('CONFLICT', /*i18n*/ 'Quest #{number} is already over', { number });
     return attempt;
   }
 
@@ -451,13 +455,8 @@ export class DailyService {
     return streakOf(days, dayNumberAt(this.now()));
   }
 
-  private viewWithStreak(row: AttemptRow): DailyAttemptView {
-    return this.view(row, this.streak(row.userId));
-  }
-
-  private view(row: AttemptRow, streak: number): DailyAttemptView {
+  private view(row: AttemptRow): DailyAttemptView {
     const moves = splitMoves(row.moves);
-    const ended = row.status !== 'playing' && row.ending;
     return {
       number: row.day,
       date: utcDate(dayStartMs(row.day)),
@@ -475,9 +474,6 @@ export class DailyService {
       startedAt: row.startedAt,
       endedAt: row.endedAt,
       gameId: row.gameId,
-      shareText: ended
-        ? shareText({ number: row.day, status: row.status, ending: ended, playerMoves: row.playerMoves, timeMs: row.timeMs }, streak)
-        : null,
       stars: questStars(row.status, row.playerMoves),
       quality: decodeQuality(row.quality),
       // A won game leaves the bot with nothing; before its first look, the seed's eval (player's side) stands in.

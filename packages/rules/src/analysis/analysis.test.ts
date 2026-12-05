@@ -1,16 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  betterMoveText,
-  classify,
-  formatEval,
-  isSacrifice,
-  moveAccuracy,
-  type PositionEval,
-  reviewMoves,
-  summarize,
-  toWhiteEval,
-  winPercent,
-} from '.';
+import { classify, formatEval, isSacrifice, moveAccuracy, type PositionEval, reviewMoves, summarize, toWhiteEval, winPercent } from '.';
 
 const cp = (value: number): PositionEval['eval'] => ({ type: 'cp', value });
 
@@ -159,10 +148,5 @@ describe('eval text', () => {
     expect(formatEval(cp(3))).toBe('0.0');
     expect(formatEval({ type: 'mate', moves: 3, winner: 'black' })).toBe('-M3');
     expect(formatEval({ type: 'mate', moves: 0, winner: 'white' })).toBe('#');
-  });
-
-  it('explains the better move', () => {
-    expect(betterMoveText('Nf3', cp(120))).toBe('Better was Nf3, about +1.2');
-    expect(betterMoveText('Qh7+', { type: 'mate', moves: 2, winner: 'white' })).toBe('Better was Qh7+, White mates in 2');
   });
 });

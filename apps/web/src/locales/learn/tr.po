@@ -1,0 +1,2207 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-05 21:36+0300\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: tr\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+msgid "[[{hintSan}]] brings your king closer."
+msgstr "[[{hintSan}]] şahını yaklaştırır."
+
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+msgid "[[{hintSan}]] shrinks it to the orange line."
+msgstr "[[{hintSan}]] onu turuncu çizgiye kadar küçültür."
+
+#: apps/web/src/features/learn/openings/trainer.ts
+msgid "[[{san}]] is a popular choice here too. That leads to the *{name}*. This course plays [[{courseSan}]]. Try it."
+msgstr "[[{san}]] de burada sevilen bir hamle. Seni *{name}* açılışına götürür. Bu kurs [[{courseSan}]] oynuyor. Onu dene."
+
+#: apps/web/src/features/learn/openings/trainer.ts
+msgid "[[{san}]] is a popular choice here too. This course plays [[{courseSan}]]. Try it."
+msgstr "[[{san}]] de burada sevilen bir hamle. Bu kurs [[{courseSan}]] oynuyor. Onu dene."
+
+#: apps/web/src/features/learn/openings/trainer.ts
+msgid "[[{san}]] is playable, Stockfish says. It's just not this course's move. Try [[{courseSan}]]."
+msgstr "Stockfish'e göre [[{san}]] oynanabilir. Sadece bu kursun hamlesi değil. [[{courseSan}]] dene."
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+msgid "[[{san}]] isn't a common move here. Stockfish is taking a look…"
+msgstr "[[{san}]] burada pek oynanmıyor. Stockfish bir bakıyor…"
+
+#: apps/web/src/features/learn/coach/PlanPage.tsx
+msgid "{analyzed} of {min} games analyzed"
+msgstr "{min} oyundan {analyzed} tanesi incelendi"
+
+#: apps/web/src/features/learn/lesson/LessonPlayer.tsx
+msgid "{collected} of {targets} collected"
+msgstr "{targets} yıldızdan {collected} toplandı"
+
+#: apps/web/src/features/learn/coach/planView.ts
+msgid "{count, plural, one {# puzzle} other {# puzzles}}"
+msgstr "{count, plural, one {# bulmaca} other {# bulmaca}}"
+
+#: apps/web/src/features/learn/coach/planView.ts
+msgid "{count, plural, one {# puzzle} other {# puzzles}} · from your own games"
+msgstr "{count, plural, one {# bulmaca} other {# bulmaca}} · kendi oyunlarından"
+
+#: apps/web/src/features/learn/openings/trainer.ts
+msgid "{days, plural, one {It comes back tomorrow.} other {It comes back in # days.}}"
+msgstr "{days, plural, one {Yarın tekrar gelir.} other {# gün sonra tekrar gelir.}}"
+
+#: apps/web/src/features/learn/home/UnitNode.tsx
+msgid "{done} of {total}"
+msgstr "{done}/{total}"
+
+#: apps/web/src/features/learn/home/UnitNode.tsx
+msgid "{done} of {total} · keep going"
+msgstr "{done}/{total} · devam et"
+
+#: apps/web/src/features/learn/home/UnitSheet.tsx
+msgid "{done} of {total} lessons done. Start anywhere, and replay any lesson to earn more stars."
+msgstr "{total} dersten {done} tanesi bitti. İstediğin yerden başla, daha çok yıldız için dersleri tekrar oyna."
+
+#: apps/web/src/features/learn/openings/OpeningsPage.tsx
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "{due, plural, one {# position to review today} other {# positions to review today}}"
+msgstr "{due, plural, one {Bugün tekrar edilecek # pozisyon} other {Bugün tekrar edilecek # pozisyon}}"
+
+#: apps/web/src/features/learn/openings/RepertoireSkill.tsx
+msgid "{due, plural, one {Review # position} other {Review # positions}}"
+msgstr "{due, plural, one {# pozisyon tekrarla} other {# pozisyon tekrarla}}"
+
+#: apps/web/src/features/learn/openings/repertoireView.ts
+msgid "{due} due"
+msgstr "{due} sırada"
+
+#: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
+msgid "{found} of {total} found"
+msgstr "{total} tehditten {found} bulundu"
+
+#: apps/web/src/features/learn/exercises/GuessScreen.tsx
+msgid "{hero} played [[{move}]]!"
+msgstr "{hero} [[{move}]] oynadı!"
+
+#: apps/web/src/features/learn/exercises/GuessScreen.tsx
+msgid "{hero} played [[{move}]]."
+msgstr "{hero} [[{move}]] oynadı."
+
+#: apps/web/src/features/learn/endgames/endgameRules.ts
+msgid "{hold} moves and still a draw. You held it!"
+msgstr "{hold} hamle oldu, hâlâ beraberlik. Tuttun!"
+
+#: apps/web/src/features/learn/lesson/LessonPlayer.tsx
+msgid "{jumps, plural, one {All stars in # move. Perfect!} other {All stars in # moves. Perfect!}}"
+msgstr "{jumps, plural, one {Tüm yıldızlar # hamlede. Mükemmel!} other {Tüm yıldızlar # hamlede. Mükemmel!}}"
+
+#: apps/web/src/features/learn/lesson/LessonPlayer.tsx
+msgid "{jumps, plural, one {All stars in # move.} other {All stars in # moves.}} {par} is perfect: try Start over next time."
+msgstr "{jumps, plural, one {Tüm yıldızlar # hamlede.} other {Tüm yıldızlar # hamlede.}} Mükemmeli {par}: bir dahaki sefere Baştan başla'yı dene."
+
+#: apps/web/src/features/learn/openings/RepertoireSkill.tsx
+msgid "{learned} of {need}"
+msgstr "{learned}/{need}"
+
+#: apps/web/src/features/learn/openings/RepertoireSkill.tsx
+msgid "{learned} of {need} positions learned"
+msgstr "{learned}/{need} pozisyon öğrenildi"
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+#: apps/web/src/features/learn/openings/OpeningsPage.tsx
+msgid "{learned} of {total} moves learned"
+msgstr "{learned}/{total} hamle öğrenildi"
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "{learnedCards, plural, one {# position learned} other {# positions learned}}"
+msgstr "{learnedCards, plural, one {# pozisyon öğrenildi} other {# pozisyon öğrenildi}}"
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "{learnedCards} of {nextLevelAt} positions learned for level {nextLevel}"
+msgstr "Seviye {nextLevel} için {nextLevelAt} pozisyondan {learnedCards} tanesi öğrenildi"
+
+#: apps/web/src/features/learn/coach/PlanPage.tsx
+msgid "{left, plural, one {Play # more game and the coach will show what to practice, with a plan for the week.} other {Play # more games and the coach will show what to practice, with a plan for the week.}}"
+msgstr "{left, plural, one {# oyun daha oyna, koç neye çalışman gerektiğini haftalık bir planla göstersin.} other {# oyun daha oyna, koç neye çalışman gerektiğini haftalık bir planla göstersin.}}"
+
+#: apps/web/src/features/learn/home/SkillPage.tsx
+msgid "{levels} of 5 levels passed"
+msgstr "5 seviyeden {levels} tanesi geçildi"
+
+#: apps/web/src/features/learn/endgames/endgameRules.ts
+msgid "{limit} moves without a capture or a pawn move: a draw by the 50-move rule."
+msgstr "Taş alınmadan ve piyon oynanmadan {limit} hamle: 50 hamle kuralıyla beraberlik."
+
+#: apps/web/src/features/learn/openings/OpeningsPage.tsx
+msgid "{lines, plural, one {# line} other {# lines}}"
+msgstr "{lines, plural, one {# varyant} other {# varyant}}"
+
+#: apps/web/src/features/learn/exercises/PlayBothSides.tsx
+msgid "{mine} of {moves} moves"
+msgstr "{moves} hamleden {mine}"
+
+#: apps/web/src/features/learn/exercises/PlayBothSides.tsx
+msgid "{mine} of {moves} moves · checking the position…"
+msgstr "{moves} hamleden {mine} · pozisyona bakılıyor…"
+
+#: apps/web/src/features/learn/coach/PlanPage.tsx
+msgid "{minutes, plural, one {about # minute} other {about # minutes}}"
+msgstr "{minutes, plural, one {yaklaşık # dakika} other {yaklaşık # dakika}}"
+
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+msgid "{moves, plural, one {# move} other {# moves}}"
+msgstr "{moves, plural, one {# hamle} other {# hamle}}"
+
+#: apps/web/src/features/learn/openings/AddFromGame.tsx
+msgid "{name} · as Black"
+msgstr "{name} · siyahla"
+
+#: apps/web/src/features/learn/openings/AddFromGame.tsx
+msgid "{name} · as White"
+msgstr "{name} · beyazla"
+
+#: apps/web/src/features/learn/lesson/LessonPlayer.tsx
+msgid "{par} is perfect"
+msgstr "Mükemmeli {par}"
+
+#: apps/web/src/features/learn/coach/dangerText.ts
+msgid "{piece} on {square}"
+msgstr "{square} karesindeki {piece}"
+
+#: apps/web/src/features/learn/coach/dangerText.ts
+msgid "{piece} on {square} can be taken: {san} wins it."
+msgstr "{square} karesindeki {piece} alınabilir: {san} onu kazanır."
+
+#: apps/web/src/features/learn/coach/dangerText.ts
+msgid "{pieces} can be taken."
+msgstr "{pieces} alınabilir."
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "{positions, plural, one {# position} other {# positions}}"
+msgstr "{positions, plural, one {# pozisyon} other {# pozisyon}}"
+
+#: apps/web/src/features/learn/openings/AddFromGame.tsx
+msgid "{positions, plural, one {Add # position} other {Add # positions}}"
+msgstr "{positions, plural, one {# pozisyon ekle} other {# pozisyon ekle}}"
+
+#: apps/web/src/features/learn/coach/planView.ts
+msgid "{progress} of {count} done"
+msgstr "{count} bulmacadan {progress} bitti"
+
+#: apps/web/src/features/learn/openings/TrapsScreen.tsx
+msgid "{puzzlePrompt} This position comes from a real game's opening."
+msgstr "{puzzlePrompt} Bu pozisyon gerçek bir oyunun açılışından."
+
+#: apps/web/src/features/learn/exercises/StructuresScreen.tsx
+msgid "{questions} questions, then you play it from both sides against the bot."
+msgstr "{questions} soru, sonra bu pozisyonu bota karşı iki taraftan da oynarsın."
+
+#: apps/web/src/features/learn/openings/ReviewPage.tsx
+msgid "{right} of {total} right"
+msgstr "{total} sorudan {right} doğru"
+
+#: apps/web/src/features/learn/openings/ReviewPage.tsx
+msgid "{right} right"
+msgstr "{right} doğru"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+#: apps/web/src/features/learn/exercises/LevelResult.tsx
+msgid "{score} of {total}"
+msgstr "{score}/{total}"
+
+#: apps/web/src/features/learn/openings/ReviewPage.tsx
+msgid "{shownIndex} of {total}"
+msgstr "{shownIndex}/{total}"
+
+#: apps/web/src/features/learn/lesson/LessonPlayer.tsx
+msgid "{solved} of {graded}"
+msgstr "{solved}/{graded}"
+
+#: apps/web/src/features/learn/exercises/StructuresScreen.tsx
+msgid "{solved} of {graded} right"
+msgstr "{graded} sorudan {solved} doğru"
+
+#: apps/web/src/features/learn/lesson/SchoolLesson.tsx
+msgid "{solved} of {graded} solved"
+msgstr "{graded} bulmacadan {solved} çözüldü"
+
+#: apps/web/src/features/learn/puzzles/placement.ts
+msgid "{solved} of {total} solved. You can skip ahead: Advanced training is now your next step."
+msgstr "{total} bulmacadan {solved} çözüldü. İleri atlayabilirsin: sıradaki adımın artık İleri seviye antrenman."
+
+#: apps/web/src/features/learn/puzzles/placement.ts
+msgid "{solved} of {total} solved. You need {need} to skip ahead. The chess school will get you there, and you can try again any time."
+msgstr "{total} bulmacadan {solved} çözüldü. İleri atlamak için {need} gerekiyor. Satranç okulu seni oraya götürür, istediğin zaman yeniden deneyebilirsin."
+
+#: apps/web/src/features/learn/puzzles/PlacementPage.tsx
+msgid "{solved} solved so far"
+msgstr "Şimdiye kadar {solved} çözüldü"
+
+#: apps/web/src/features/learn/home/SchoolPage.tsx
+msgid "{stars} of {maxStars}"
+msgstr "{stars}/{maxStars}"
+
+#: apps/web/src/features/learn/home/LearnHome.tsx
+#: apps/web/src/features/learn/home/SchoolPage.tsx
+msgid "{stars} of {maxStars} stars"
+msgstr "{maxStars} yıldızdan {stars}"
+
+#: apps/web/src/features/learn/coach/PlanPage.tsx
+msgid "{streak, plural, one {Practice streak: # week.} other {Practice streak: # weeks.}}"
+msgstr "{streak, plural, one {Çalışma serisi: # hafta.} other {Çalışma serisi: # hafta.}}"
+
+#: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
+msgid "{streak} in a row"
+msgstr "Üst üste {streak}"
+
+#: apps/web/src/features/learn/home/links.ts
+msgid "{summary} {steps, plural, one {# short step} other {# short steps}}, {minutes, plural, one {about # minute} other {about # minutes}}."
+msgstr "{summary} {steps, plural, one {# kısa adım} other {# kısa adım}}, {minutes, plural, one {yaklaşık # dakika} other {yaklaşık # dakika}}."
+
+#: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
+msgid "{tapped}. Right!"
+msgstr "{tapped}. Doğru!"
+
+#: apps/web/src/features/learn/coach/planView.ts
+msgid "{theme} puzzles"
+msgstr "{theme} bulmacaları"
+
+#: apps/web/src/features/learn/coach/PlanPage.tsx
+msgid "{title} score"
+msgstr "{title} puanı"
+
+#: apps/web/src/features/learn/home/AdvancedPage.tsx
+msgid "{title}, {levels} of 5 levels passed"
+msgstr "{title}, 5 seviyeden {levels} tanesi geçildi"
+
+#: apps/web/src/features/learn/coach/planView.ts
+msgid "{title}, level {level}"
+msgstr "{title}, seviye {level}"
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+msgid "{title}, move {moveNo} of {moveCount}"
+msgstr "{title}, hamle {moveNo}/{moveCount}"
+
+#: apps/web/src/features/learn/home/UnitNode.tsx
+msgid "{title}, open lessons"
+msgstr "{title}, dersleri aç"
+
+#: apps/web/src/features/learn/home/UnitNode.tsx
+msgid "{title}, start here"
+msgstr "{title}, buradan başla"
+
+#: apps/web/src/features/learn/lesson/SchoolLesson.tsx
+msgid "{unitTitle} · checkpoint"
+msgstr "{unitTitle} · kontrol noktası"
+
+#: apps/web/src/features/learn/lesson/SchoolLesson.tsx
+msgid "{unitTitle} · lesson {lessonNumber}"
+msgstr "{unitTitle} · ders {lessonNumber}"
+
+#: apps/web/src/features/learn/openings/ReviewPage.tsx
+msgid "*{title}*. Black to move. What do you play?"
+msgstr "*{title}*. Hamle siyahta. Ne oynarsın?"
+
+#: apps/web/src/features/learn/openings/ReviewPage.tsx
+msgid "*{title}*. White to move. What do you play?"
+msgstr "*{title}*. Hamle beyazda. Ne oynarsın?"
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "A draw"
+msgstr "Beraberlik"
+
+#: apps/web/src/features/learn/endgames/endgameRules.ts
+msgid "A draw. You held it!"
+msgstr "Beraberlik. Tuttun!"
+
+#: apps/web/src/features/learn/exercises/CountingScreen.tsx
+msgid "A mix of everything."
+msgstr "Hepsinden biraz."
+
+#: apps/web/src/features/learn/endgames/endgameRules.ts
+msgid "A new queen, and it is safe. That is the win."
+msgstr "Yeni bir vezir, üstelik güvende. İşte kazanç bu."
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "A position counts as learned once you got it right in a review. Levels need 5, 15, 30, 50 and 80 learned positions. Levels show in Advanced training."
+msgstr "Bir pozisyonu tekrarda doğru bildiğinde öğrenilmiş sayılır. Seviyeler için 5, 15, 30, 50 ve 80 öğrenilmiş pozisyon gerekir. Seviyeler İleri seviye antrenmanda görünür."
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "A repertoire is the openings you choose to play. Add a course or a line from one of your games, then review a few positions a day."
+msgstr "Repertuvar, oynamayı seçtiğin açılışlardır. Bir kurs ya da oyunlarından bir varyant ekle, sonra her gün birkaç pozisyonu tekrar et."
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "Add <0>{suggested}</0> to my repertoire"
+msgstr "<0>{suggested}</0> hamlesini repertuvarıma ekle"
+
+#: apps/web/src/features/learn/openings/RepertoireSkill.tsx
+msgid "Add a course"
+msgstr "Kurs ekle"
+
+#: apps/web/src/features/learn/openings/OpeningsPage.tsx
+msgid "Add a course or a line from your games, then review a few positions a day."
+msgstr "Bir kurs ya da oyunlarından bir varyant ekle, sonra her gün birkaç pozisyonu tekrar et."
+
+#: apps/web/src/features/learn/openings/AddFromGame.tsx
+msgid "Add a line from a game"
+msgstr "Oyundan varyant ekle"
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "Add a line from one of your games"
+msgstr "Oyunlarından birinden varyant ekle"
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "Add from a game"
+msgstr "Oyundan ekle"
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+msgid "Add to my repertoire"
+msgstr "Repertuvarıma ekle"
+
+#: apps/web/src/features/learn/home/LearnHome.tsx
+msgid "Advanced"
+msgstr "İleri seviye"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Advanced · level {level} · {number} of {total}"
+msgstr "İleri seviye · seviye {level} · {number}/{total}"
+
+#: apps/web/src/features/learn/home/AdvancedPage.tsx
+#: apps/web/src/features/learn/home/SkillPage.tsx
+#: apps/web/src/features/learn/openings/RepertoireSkill.tsx
+msgid "Advanced training"
+msgstr "İleri seviye antrenman"
+
+#: apps/web/src/features/learn/coach/planView.ts
+msgid "Advanced training · {minutes, plural, one {# minute} other {# minutes}}"
+msgstr "İleri seviye antrenman · {minutes, plural, one {# dakika} other {# dakika}}"
+
+#: apps/web/src/features/learn/home/AdvancedPage.tsx
+msgid "After the chess school"
+msgstr "Satranç okulundan sonra"
+
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Again"
+msgstr "Tekrar"
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "All caught up today"
+msgstr "Bugünlük hepsi tamam"
+
+#: apps/web/src/features/learn/openings/ReviewPage.tsx
+msgid "All done"
+msgstr "Hepsi bitti"
+
+#: apps/web/src/features/learn/coach/PlanPage.tsx
+msgid "All done. See you Monday!"
+msgstr "Hepsi bitti. Pazartesi görüşürüz!"
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+msgid "All openings"
+msgstr "Tüm açılışlar"
+
+#: apps/web/src/features/learn/exercises/Options.tsx
+#: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
+#: apps/web/src/features/learn/lesson/LessonPlayer.tsx
+msgid "Answers"
+msgstr "Cevaplar"
+
+#: apps/web/src/features/learn/openings/OpeningsPage.tsx
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "As Black"
+msgstr "Siyahla"
+
+#: apps/web/src/features/learn/openings/OpeningsPage.tsx
+msgid "As White"
+msgstr "Beyazla"
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "As White: <0>{first}</0>"
+msgstr "Beyazla: <0>{first}</0>"
+
+#: apps/web/src/features/learn/exercises/CountingScreen.tsx
+msgid "Attack"
+msgstr "Saldıran"
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+msgid "Back to learning"
+msgstr "Öğrenmeye dön"
+
+#: apps/web/src/features/learn/lesson/SchoolLesson.tsx
+msgid "Back to the map"
+msgstr "Haritaya dön"
+
+#: apps/web/src/features/learn/exercises/CountingScreen.tsx
+msgid "Batteries: pieces lined up behind each other."
+msgstr "Bataryalar: arka arkaya dizilmiş taşlar."
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "Before every move, ask three questions: can anyone give check, can anything be taken, and what does the other side want to do next? Strong players do this every move."
+msgstr "Her hamleden önce üç soru sor: biri şah çekebilir mi, bir taş alınabilir mi, rakip sırada ne yapmak istiyor? Güçlü oyuncular bunu her hamlede yapar."
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "Before you move, look for danger"
+msgstr "Oynamadan önce tehlikeye bak"
+
+#: apps/web/src/features/learn/exercises/CountingScreen.tsx
+msgid "Before you take, count who attacks the square and who defends it. The board is locked: work it out first."
+msgstr "Almadan önce kareye kimin saldırdığını ve kimin koruduğunu say. Tahta kilitli: önce kafanda çöz."
+
+#: apps/web/src/features/learn/openings/AddFromGame.tsx
+msgid "Black"
+msgstr "Siyah"
+
+#: apps/web/src/features/learn/exercises/GuessScreen.tsx
+msgid "Black played [[{move}]]!"
+msgstr "Siyah [[{move}]] oynadı!"
+
+#: apps/web/src/features/learn/exercises/GuessScreen.tsx
+msgid "Black played [[{move}]]."
+msgstr "Siyah [[{move}]] oynadı."
+
+#: apps/web/src/features/learn/openings/ReviewPage.tsx
+msgid "Black to move"
+msgstr "Hamle siyahta"
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "Black to move · what do you play?"
+msgstr "Hamle siyahta · ne oynarsın?"
+
+#: apps/web/src/features/learn/puzzles/puzzle.ts
+msgid "Black to move. Find the mate."
+msgstr "Sıra siyahta. Matı bul."
+
+#: apps/web/src/features/learn/puzzles/puzzle.ts
+msgid "Black to move. Mate in 1."
+msgstr "Sıra siyahta. 1 hamlede mat."
+
+#: apps/web/src/features/learn/puzzles/puzzle.ts
+msgid "Black to move. Mate in 2."
+msgstr "Sıra siyahta. 2 hamlede mat."
+
+#: apps/web/src/features/learn/puzzles/puzzle.ts
+msgid "Black to move. Win something."
+msgstr "Sıra siyahta. Bir şey kazan."
+
+#: apps/web/src/features/learn/exercises/StructuresScreen.tsx
+msgid "Black wants"
+msgstr "Siyahın istekleri"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Black wins"
+msgstr "Siyah kazanır"
+
+#: apps/web/src/features/learn/exercises/PlayBothSides.tsx
+msgid "Bot level {bot} · playing as Black"
+msgstr "Bot seviyesi {bot} · siyahla oynuyorsun"
+
+#: apps/web/src/features/learn/exercises/PlayBothSides.tsx
+msgid "Bot level {bot} · playing as White"
+msgstr "Bot seviyesi {bot} · beyazla oynuyorsun"
+
+#: apps/web/src/features/learn/home/links.ts
+msgid "Calculation"
+msgstr "Hesaplama"
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "Captures"
+msgstr "Almalar"
+
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+msgid "Careful: if the king has no moves and isn't in check, it's a stalemate and a draw."
+msgstr "Dikkat: şahın hamlesi yoksa ve şahta değilse bu pat olur, oyun berabere biter."
+
+#: apps/web/src/features/learn/openings/ReviewPage.tsx
+msgid "Check for more"
+msgstr "Yenilerine bak"
+
+#: apps/web/src/features/learn/home/links.ts
+msgid "Checkmate a lone king against perfect defense, in as few moves as you can."
+msgstr "Kusursuz savunmaya karşı yalnız şaha olabildiğince az hamlede mat et."
+
+#: apps/web/src/features/learn/endgames/endgameRules.ts
+msgid "Checkmate! Nicely done."
+msgstr "Şah mat! Harika iş."
+
+#: apps/web/src/features/learn/endgames/endgameRules.ts
+msgid "Checkmate. The bot found it."
+msgstr "Şah mat. Bot buldu."
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "Checks"
+msgstr "Şahlar"
+
+#: apps/web/src/features/learn/home/LearnHome.tsx
+#: apps/web/src/features/learn/home/SchoolPage.tsx
+#: apps/web/src/features/learn/lesson/SchoolLesson.tsx
+msgid "Chess school"
+msgstr "Satranç okulu"
+
+#: apps/web/src/features/learn/coach/planView.ts
+msgid "Chess school · {minutes, plural, one {# minute} other {# minutes}}"
+msgstr "Satranç okulu · {minutes, plural, one {# dakika} other {# dakika}}"
+
+#: apps/web/src/features/learn/exercises/logic.ts
+msgid "Close: {hero} played {played}"
+msgstr "Yakın: {hero} {played} oynadı"
+
+#: apps/web/src/features/learn/exercises/logic.ts
+msgid "Close: the game went {played}"
+msgstr "Yakın: oyunda {played} oynandı"
+
+#: apps/web/src/features/learn/home/AdvancedPage.tsx
+msgid "coming later"
+msgstr "yakında"
+
+#: apps/web/src/features/learn/home/SkillPage.tsx
+msgid "Coming later"
+msgstr "Yakında"
+
+#: apps/web/src/features/learn/lesson/SchoolLesson.tsx
+msgid "Could not save your stars."
+msgstr "Yıldızların kaydedilemedi."
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "Couldn't save the game. {saveError}"
+msgstr "Oyun kaydedilemedi. {saveError}"
+
+#: apps/web/src/features/learn/puzzles/PlacementPage.tsx
+msgid "Couldn't save the result. {saveError}"
+msgstr "Sonuç kaydedilemedi. {saveError}"
+
+#: apps/web/src/features/learn/exercises/CountingScreen.tsx
+msgid "Count the captures"
+msgstr "Almaları say"
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+msgid "Course not found"
+msgstr "Kurs bulunamadı"
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "Danger check"
+msgstr "Tehlike kontrolü"
+
+#: apps/web/src/features/learn/coach/dangerText.ts
+msgid "Deal with the check first."
+msgstr "Önce şahtan kurtul."
+
+#: apps/web/src/features/learn/exercises/CountingScreen.tsx
+msgid "Defend"
+msgstr "Koruyan"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Defend as Black"
+msgstr "Siyahla savun"
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "Dismiss"
+msgstr "Kapat"
+
+#: apps/web/src/features/learn/coach/PlanPage.tsx
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+msgid "Done"
+msgstr "Bitti"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgctxt "game result"
+msgid "Draw"
+msgstr "Beraberlik"
+
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+msgid "Drill not found"
+msgstr "Alıştırma bulunamadı"
+
+#: apps/web/src/features/learn/coach/planView.ts
+msgid "Drill: {title}"
+msgstr "Alıştırma: {title}"
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "Due today"
+msgstr "Bugün sırada"
+
+#: apps/web/src/features/learn/home/AdvancedPage.tsx
+msgid "Each bar is a level, from easier to harder: tap a skill to play the next one, or tap any bar. Skills with a lock are coming later."
+msgstr "Her çubuk bir seviye, kolaydan zora: sıradakini oynamak için bir beceriye dokun ya da istediğin çubuğa dokun. Kilitli beceriler yakında geliyor."
+
+#: apps/web/src/features/learn/home/links.ts
+msgid "Endgame drill"
+msgstr "Oyun sonu alıştırması"
+
+#: apps/web/src/features/learn/coach/planView.ts
+msgid "Endgame drill · {minutes, plural, one {# minute} other {# minutes}}"
+msgstr "Oyun sonu alıştırması · {minutes, plural, one {# dakika} other {# dakika}}"
+
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+msgid "Endgame drill · {number} of {drills}"
+msgstr "Oyun sonu alıştırması · {number}/{drills}"
+
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+msgid "Endgame drills"
+msgstr "Oyun sonu alıştırmaları"
+
+#: apps/web/src/features/learn/home/links.ts
+msgid "Endgame theory"
+msgstr "Oyun sonu teorisi"
+
+#: apps/web/src/features/learn/exercises/CountingScreen.tsx
+msgid "Every attacker and defender is worth the same."
+msgstr "Her saldıran ve koruyan taş aynı değerde."
+
+#: apps/web/src/features/learn/openings/ReviewPage.tsx
+msgid "Every position in your repertoire is up to date. Come back tomorrow."
+msgstr "Repertuvarındaki her pozisyon güncel. Yarın yine gel."
+
+#: apps/web/src/features/learn/home/AdvancedPage.tsx
+msgid "Every skill and level is open. New to chess? The chess school is the best place to start."
+msgstr "Her beceri ve her seviye açık. Satranca yeni mi başladın? En iyi başlangıç yeri satranç okulu."
+
+#: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
+msgid "Every threat found, with {misses, plural, one {# miss} other {# misses}}."
+msgstr "Tüm tehditler bulundu, {misses, plural, one {# yanlışla} other {# yanlışla}}."
+
+#: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
+msgid "Every threat found!"
+msgstr "Tüm tehditler bulundu!"
+
+#: apps/web/src/features/learn/exercises/logic.ts
+msgid "Exactly what {hero} played"
+msgstr "{hero} de tam bunu oynadı"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Exercise not found"
+msgstr "Alıştırma bulunamadı"
+
+#: apps/web/src/features/learn/home/SkillPage.tsx
+msgid "Exercises are on the way"
+msgstr "Alıştırmalar yolda"
+
+#: apps/web/src/features/learn/home/links.ts
+msgid "Find the winning move. Your level goes up as you solve them."
+msgstr "Kazandıran hamleyi bul. Çözdükçe seviyen yükselir."
+
+#: apps/web/src/features/learn/lesson/LessonPlayer.tsx
+msgid "Finish"
+msgstr "Bitir"
+
+#: apps/web/src/features/learn/coach/PlanPage.tsx
+msgid "Finish the plan for a <0>practice streak</0>, separate from your quest streak."
+msgstr "Planı bitir, görev serinden ayrı bir <0>çalışma serisi</0> kazan."
+
+#: apps/web/src/features/learn/coach/PlanPage.tsx
+msgid "Finish this week's plan to keep it."
+msgstr "Seriyi korumak için bu haftanın planını bitir."
+
+#: apps/web/src/features/learn/endgames/parts.tsx
+msgid "For these positions the result with best play is known exactly, and the bot always picks the toughest defense."
+msgstr "Bu pozisyonlarda en iyi oyunla sonucun ne olacağı kesin olarak biliniyor ve bot her zaman en zorlu savunmayı seçer."
+
+#: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
+msgid "From your games"
+msgstr "Oyunlarından"
+
+#: apps/web/src/features/learn/coach/PlanPage.tsx
+msgid "From your last 20 games"
+msgstr "Son 20 oyunundan"
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "Game over. Start a new one to keep practicing."
+msgstr "Oyun bitti. Çalışmaya devam etmek için yenisini başlat."
+
+#: apps/web/src/features/learn/puzzles/PlacementPage.tsx
+msgid "Go to Advanced training"
+msgstr "İleri seviye antrenmana git"
+
+#: apps/web/src/features/learn/puzzles/PlacementPage.tsx
+msgid "Go to school"
+msgstr "Okula git"
+
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+msgid "Goal · move {moves}"
+msgstr "Hedef · hamle {moves}"
+
+#: apps/web/src/features/learn/exercises/PiecesScreen.tsx
+msgid "Good and bad pieces · level {level}"
+msgstr "İyi ve kötü taşlar · seviye {level}"
+
+#: apps/web/src/features/learn/lesson/LessonPlayer.tsx
+msgid "Good move!"
+msgstr "İyi hamle!"
+
+#: apps/web/src/features/learn/exercises/GuessScreen.tsx
+msgid "Guess the move"
+msgstr "Hamleyi tahmin et"
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "Hide the coach"
+msgstr "Koçu gizle"
+
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+#: apps/web/src/features/learn/lesson/LessonPlayer.tsx
+#: apps/web/src/features/learn/openings/TrapsScreen.tsx
+#: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
+msgid "Hint"
+msgstr "İpucu"
+
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+msgid "Hint (costs a star)"
+msgstr "İpucu (bir yıldıza mal olur)"
+
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+#: apps/web/src/features/learn/lesson/LessonPlayer.tsx
+msgid "Hint shown"
+msgstr "İpucu gösterildi"
+
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+msgid "Hold the draw"
+msgstr "Beraberliği tut"
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "Idea: [[{san}]] is a good move here."
+msgstr "Fikir: burada [[{san}]] iyi bir hamle."
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "Idea: [[{san}]]. {reason}"
+msgstr "Fikir: [[{san}]]. {reason}"
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+#: apps/web/src/features/learn/openings/OpeningsPage.tsx
+msgid "In your repertoire"
+msgstr "Repertuvarında"
+
+#: apps/web/src/features/learn/exercises/CountingScreen.tsx
+msgid "Is {san} safe?"
+msgstr "{san} güvenli mi?"
+
+#: apps/web/src/features/learn/openings/trainer.ts
+msgid "It comes back later today."
+msgstr "Bugün biraz sonra tekrar gelir."
+
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+#: apps/web/src/features/learn/home/SkillPage.tsx
+#: apps/web/src/features/learn/lesson/SchoolLesson.tsx
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+msgid "It may have been a typo in the link."
+msgstr "Bağlantıda bir yazım hatası olabilir."
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "Its positions leave your reviews, unless another line uses them too."
+msgstr "Başka bir varyant da kullanmıyorsa pozisyonları tekrarlarından çıkar."
+
+#: apps/web/src/features/learn/exercises/logic.ts
+msgid "Just as good. {hero} played {played}"
+msgstr "Bu da aynı derecede iyi. {hero} {played} oynadı"
+
+#: apps/web/src/features/learn/exercises/logic.ts
+msgid "Just as good. The game went {played}"
+msgstr "Bu da aynı derecede iyi. Oyunda {played} oynandı"
+
+#: apps/web/src/features/learn/openings/AddFromGame.tsx
+msgid "Keep <0>{played}</0>"
+msgstr "<0>{played}</0> kalsın"
+
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+msgid "King and pawn"
+msgstr "Şah ve piyon"
+
+#: apps/web/src/features/learn/puzzles/PlacementPage.tsx
+msgid "Know the basics? Solve {pass} of {total} to skip ahead to Advanced training. No hints in this one."
+msgstr "Temelleri biliyor musun? İleri seviye antrenmana atlamak için {total} bulmacadan {pass} tanesini çöz. Burada ipucu yok."
+
+#: apps/web/src/features/learn/home/AdvancedPage.tsx
+msgid "Know the basics? Take a quick check"
+msgstr "Temelleri biliyor musun? Kısa bir teste gir"
+
+#: apps/web/src/features/learn/home/SchoolPage.tsx
+msgid "Know the basics? Take a quick check to skip ahead"
+msgstr "Temelleri biliyor musun? İleri atlamak için kısa bir teste gir"
+
+#: apps/web/src/features/learn/home/LearnHome.tsx
+msgid "Learn"
+msgstr "Öğren"
+
+#: apps/web/src/features/learn/home/SkillPage.tsx
+msgid "Learn · {column} · level {current}"
+msgstr "Öğren · {column} · seviye {current}"
+
+#: apps/web/src/features/learn/openings/RepertoireSkill.tsx
+msgid "Learn · Openings · level {level}"
+msgstr "Öğren · Açılışlar · seviye {level}"
+
+#: apps/web/src/features/learn/openings/OpeningsPage.tsx
+msgid "Learn · Practice"
+msgstr "Öğren · Çalış"
+
+#: apps/web/src/features/learn/home/links.ts
+msgid "Learn an opening move by move, then keep it fresh with reviews."
+msgstr "Bir açılışı hamle hamle öğren, sonra tekrarlarla taze tut."
+
+#: apps/web/src/features/learn/home/LearnHome.tsx
+msgid "Learn is not here"
+msgstr "Öğren bölümü burada değil"
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+#: apps/web/src/features/learn/openings/repertoireView.ts
+msgctxt "repertoire"
+msgid "Learned"
+msgstr "Öğrenildi"
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+#: apps/web/src/features/learn/openings/repertoireView.ts
+msgctxt "repertoire"
+msgid "Learning"
+msgstr "Öğreniliyor"
+
+#: apps/web/src/features/learn/home/LearnHome.tsx
+msgid "Learning: {next}"
+msgstr "Öğreniliyor: {next}"
+
+#: apps/web/src/features/learn/home/UnitSheet.tsx
+msgid "Lesson {n}:"
+msgstr "Ders {n}:"
+
+#: apps/web/src/features/learn/lesson/LessonPlayer.tsx
+msgid "Lesson complete. Well played!"
+msgstr "Ders bitti. İyi oynadın!"
+
+#: apps/web/src/features/learn/lesson/SchoolLesson.tsx
+msgid "Lesson not found"
+msgstr "Ders bulunamadı"
+
+#: apps/web/src/features/learn/coach/planView.ts
+msgid "Lesson: {title}"
+msgstr "Ders: {title}"
+
+#: apps/web/src/features/learn/exercises/GuessScreen.tsx
+#: apps/web/src/features/learn/exercises/LevelResult.tsx
+#: apps/web/src/features/learn/home/AdvancedPage.tsx
+#: apps/web/src/features/learn/openings/RepertoireSkill.tsx
+#: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
+msgid "Level {level}"
+msgstr "Seviye {level}"
+
+#: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
+msgid "Level {level} · {moves} moves"
+msgstr "Seviye {level} · {moves} hamle"
+
+#: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
+msgid "Level {level} · {moves} moves · no board peeking"
+msgstr "Seviye {level} · {moves} hamle · tahtaya bakmak yok"
+
+#: apps/web/src/features/learn/exercises/CountingScreen.tsx
+#: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
+msgid "Level {level} · {number} of {count}"
+msgstr "Seviye {level} · {number}/{count}"
+
+#: apps/web/src/features/learn/exercises/LevelResult.tsx
+msgid "Level {level} done. On to level {nextLevel}?"
+msgstr "Seviye {level} bitti. Seviye {nextLevel} ile devam edelim mi?"
+
+#: apps/web/src/features/learn/openings/RepertoireSkill.tsx
+msgid "Level {n}"
+msgstr "Seviye {n}"
+
+#: apps/web/src/features/learn/exercises/LevelResult.tsx
+msgid "Level 5 done. Great work!"
+msgstr "Seviye 5 bitti. Harika iş!"
+
+#: apps/web/src/features/learn/openings/TrapsScreen.tsx
+msgid "Level not found"
+msgstr "Seviye bulunamadı"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Level not passed yet"
+msgstr "Seviye henüz geçilmedi"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Level passed"
+msgstr "Seviye geçildi"
+
+#: apps/web/src/features/learn/home/AdvancedPage.tsx
+msgid "Levels"
+msgstr "Seviyeler"
+
+#: apps/web/src/features/learn/openings/TrapsScreen.tsx
+msgid "Library puzzles from Lichess games that went wrong early. They don't change your puzzle level. Spot the <0>loose piece</0> or the mate."
+msgstr "Erkenden ters giden Lichess oyunlarından kütüphane bulmacaları. Bulmaca seviyeni değiştirmezler. <0>Korumasız taşı</0> ya da matı bul."
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+msgid "Line done!"
+msgstr "Varyant bitti!"
+
+#: apps/web/src/features/learn/openings/OpeningsPage.tsx
+msgid "Loading…"
+msgstr "Yükleniyor…"
+
+#: apps/web/src/features/learn/home/PracticePage.tsx
+msgid "Locked"
+msgstr "Kilitli"
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "Looking for threats…"
+msgstr "Tehditlere bakılıyor…"
+
+#: apps/web/src/features/learn/exercises/logic.ts
+msgid "Matched"
+msgstr "Aynısı"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Missed on the first try. Retry to practice, then go on."
+msgstr "İlk denemede kaçtı. Pratik için tekrar dene, sonra devam et."
+
+#: apps/web/src/features/learn/exercises/GuessScreen.tsx
+msgid "Move {moveNo}. What would {hero} play? Make your move on the board."
+msgstr "Hamle {moveNo}. {hero} ne oynardı? Hamleni tahtada yap."
+
+#: apps/web/src/features/learn/exercises/GuessScreen.tsx
+msgid "Move {moveNo}. What would Black play? Make your move on the board."
+msgstr "Hamle {moveNo}. Siyah ne oynardı? Hamleni tahtada yap."
+
+#: apps/web/src/features/learn/exercises/GuessScreen.tsx
+msgid "Move {moveNo}. What would White play? Make your move on the board."
+msgstr "Hamle {moveNo}. Beyaz ne oynardı? Hamleni tahtada yap."
+
+#: apps/web/src/features/learn/exercises/GuessScreen.tsx
+msgid "move {number} of {count}"
+msgstr "hamle {number}/{count}"
+
+#: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
+#: apps/web/src/features/learn/lesson/LessonPlayer.tsx
+msgid "Moves"
+msgstr "Hamleler"
+
+#: apps/web/src/features/learn/exercises/PlayBothSides.tsx
+msgid "Moves played"
+msgstr "Oynanan hamleler"
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+msgid "Moves so far"
+msgstr "Şimdiye kadarki hamleler"
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "New game"
+msgstr "Yeni oyun"
+
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+#: apps/web/src/features/learn/exercises/CountingScreen.tsx
+#: apps/web/src/features/learn/lesson/LessonPlayer.tsx
+#: apps/web/src/features/learn/openings/ReviewPage.tsx
+#: apps/web/src/features/learn/openings/TrapsScreen.tsx
+msgid "Next"
+msgstr "Sonraki"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Next exercise"
+msgstr "Sonraki alıştırma"
+
+#: apps/web/src/features/learn/lesson/SchoolLesson.tsx
+msgid "Next lesson"
+msgstr "Sonraki ders"
+
+#: apps/web/src/features/learn/exercises/LevelResult.tsx
+msgid "Next level"
+msgstr "Sonraki seviye"
+
+#: apps/web/src/features/learn/exercises/GuessScreen.tsx
+msgid "Next move"
+msgstr "Sonraki hamle"
+
+#: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
+msgid "Next moves"
+msgstr "Sonraki hamleler"
+
+#: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
+msgid "Next position"
+msgstr "Sonraki pozisyon"
+
+#: apps/web/src/features/learn/puzzles/PlacementPage.tsx
+#: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
+msgid "Next puzzle"
+msgstr "Sonraki bulmaca"
+
+#: apps/web/src/features/learn/coach/dangerText.ts
+msgid "No big threats. Your move is free."
+msgstr "Büyük bir tehdit yok. Hamlen serbest."
+
+#: apps/web/src/features/learn/coach/dangerText.ts
+msgid "No checks for either side right now."
+msgstr "Şu an iki taraf için de şah yok."
+
+#: apps/web/src/features/learn/exercises/ExerciseGate.tsx
+msgid "No exercises yet"
+msgstr "Henüz alıştırma yok"
+
+#: apps/web/src/features/learn/openings/AddFromGame.tsx
+msgid "No games"
+msgstr "Oyun yok"
+
+#: apps/web/src/features/learn/endgames/useEndgameGame.ts
+msgid "No hint right now. Try again."
+msgstr "Şu an ipucu yok. Tekrar dene."
+
+#: apps/web/src/features/learn/endgames/useEndgameGame.ts
+msgid "No moves left."
+msgstr "Hamle kalmadı."
+
+#: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
+msgid "No puzzles"
+msgstr "Bulmaca yok"
+
+#: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
+msgid "Not {tapped}. It's on {answer}."
+msgstr "{tapped} değil. {answer} karesinde."
+
+#: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
+msgid "Not a threat."
+msgstr "Tehdit değil."
+
+#: apps/web/src/features/learn/exercises/CountingScreen.tsx
+msgid "Not quite: {answer}"
+msgstr "Tam değil: {answer}"
+
+#: apps/web/src/features/learn/exercises/logic.ts
+msgid "Not quite: {hero} played {played}"
+msgstr "Tam değil: {hero} {played} oynadı"
+
+#: apps/web/src/features/learn/exercises/logic.ts
+msgid "Not quite: the game went {played}"
+msgstr "Tam değil: oyunda {played} oynandı"
+
+#: apps/web/src/features/learn/lesson/LessonPlayer.tsx
+msgid "Not quite. Try again."
+msgstr "Tam değil. Tekrar dene."
+
+#: apps/web/src/features/learn/openings/ReviewPage.tsx
+msgid "Not this one"
+msgstr "Bu değil"
+
+#: apps/web/src/features/learn/lesson/LessonPlayer.tsx
+msgid "Not this one. The answer was [[{san}]]."
+msgstr "Bu değil. Cevap [[{san}]] idi."
+
+#: apps/web/src/features/learn/puzzles/PlacementPage.tsx
+msgid "Not this one. Watch the solution."
+msgstr "Bu değil. Çözümü izle."
+
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+msgid "Not this time"
+msgstr "Bu sefer olmadı"
+
+#: apps/web/src/features/learn/lesson/LessonPlayer.tsx
+msgid "Not this time. Try the puzzles again."
+msgstr "Bu sefer olmadı. Bulmacaları tekrar dene."
+
+#: apps/web/src/features/learn/openings/TrapsScreen.tsx
+msgid "Not this time. Watch the solution, then carry on."
+msgstr "Bu sefer olmadı. Çözümü izle, sonra devam et."
+
+#: apps/web/src/features/learn/puzzles/copy.ts
+msgid "Not this time. Watch the solution."
+msgstr "Bu sefer olmadı. Çözümü izle."
+
+#: apps/web/src/features/learn/puzzles/copy.ts
+msgid "Not this time. Watch the solution. Level {change}."
+msgstr "Bu sefer olmadı. Çözümü izle. Seviye {change}."
+
+#: apps/web/src/features/learn/puzzles/PlacementPage.tsx
+msgid "Not yet"
+msgstr "Henüz değil"
+
+#: apps/web/src/features/learn/coach/dangerText.ts
+msgid "Nothing of yours can be taken for free."
+msgstr "Taşlarından hiçbiri bedavaya alınamaz."
+
+#: apps/web/src/features/learn/openings/ReviewPage.tsx
+msgid "Nothing to review"
+msgstr "Tekrar edilecek bir şey yok"
+
+#: apps/web/src/features/learn/openings/ReviewPage.tsx
+msgid "Nothing to review today"
+msgstr "Bugün tekrar edilecek bir şey yok"
+
+#: apps/web/src/features/learn/exercises/PlayBothSides.tsx
+msgid "Now as Black"
+msgstr "Şimdi siyahla"
+
+#: apps/web/src/features/learn/exercises/StructuresScreen.tsx
+msgid "Now play the position against the bot, once as each color."
+msgstr "Şimdi bu pozisyonu bota karşı iki renkle de birer kez oyna."
+
+#: apps/web/src/features/learn/exercises/GuessScreen.tsx
+msgid "of {possible} so far · move {number} of {count}"
+msgstr "şimdiye kadar {possible} puan üzerinden · hamle {number}/{count}"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "One more bar filled."
+msgstr "Bir çubuk daha doldu."
+
+#: apps/web/src/features/learn/puzzles/PlacementPage.tsx
+msgid "One puzzle from each school unit after the first, plus a mate in 2."
+msgstr "İlki hariç her okul ünitesinden bir bulmaca, artı 2 hamlede mat."
+
+#: apps/web/src/features/learn/coach/planView.ts
+msgid "Open"
+msgstr "Aç"
+
+#: apps/web/src/features/learn/openings/OpeningsPage.tsx
+msgctxt "button"
+msgid "Open"
+msgstr "Aç"
+
+#: apps/web/src/features/learn/openings/RepertoireSkill.tsx
+msgid "Open your repertoire"
+msgstr "Repertuvarını aç"
+
+#: apps/web/src/features/learn/openings/TrapsScreen.tsx
+msgid "Opening puzzle"
+msgstr "Açılış bulmacası"
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+msgid "Opening trainer"
+msgstr "Açılış antrenörü"
+
+#: apps/web/src/features/learn/coach/planView.ts
+msgid "Opening trainer · {minutes, plural, one {# minute} other {# minutes}}"
+msgstr "Açılış antrenörü · {minutes, plural, one {# dakika} other {# dakika}}"
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+msgid "Opening trainer · quiz"
+msgstr "Açılış antrenörü · sınav"
+
+#: apps/web/src/features/learn/openings/TrapsScreen.tsx
+msgid "Opening traps"
+msgstr "Açılış tuzakları"
+
+#: apps/web/src/features/learn/openings/TrapsScreen.tsx
+msgid "Opening traps · level {level}"
+msgstr "Açılış tuzakları · seviye {level}"
+
+#: apps/web/src/features/learn/openings/TrapsScreen.tsx
+msgid "Opening traps · level {level} · {current} of {items}"
+msgstr "Açılış tuzakları · seviye {level} · {current}/{items}"
+
+#: apps/web/src/features/learn/openings/TrapsScreen.tsx
+msgid "Opening traps: {trapTitle}"
+msgstr "Açılış tuzakları: {trapTitle}"
+
+#: apps/web/src/features/learn/openings/TrapsScreen.tsx
+msgid "Opening traps: a puzzle"
+msgstr "Açılış tuzakları: bir bulmaca"
+
+#: apps/web/src/features/learn/coach/planView.ts
+msgid "Opening: {title}"
+msgstr "Açılış: {title}"
+
+#: apps/web/src/features/learn/home/links.ts
+#: apps/web/src/features/learn/openings/OpeningsPage.tsx
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "Openings"
+msgstr "Açılışlar"
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "Openings · Advanced"
+msgstr "Açılışlar · İleri seviye"
+
+#: apps/web/src/features/learn/openings/OpeningsPage.tsx
+msgid "Openings not found"
+msgstr "Açılışlar bulunamadı"
+
+#: apps/web/src/features/learn/openings/AddFromGame.tsx
+msgid "Other game"
+msgstr "Başka oyun"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Pass 4 of 5 on the first try to fill the bar."
+msgstr "Çubuğu doldurmak için 5 alıştırmadan 4'ünü ilk denemede geç."
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Passed. Play it again any time."
+msgstr "Geçtin. İstediğin zaman tekrar oyna."
+
+#: apps/web/src/features/learn/exercises/StructuresScreen.tsx
+msgid "Pawn structures · level {level}"
+msgstr "Piyon yapıları · seviye {level}"
+
+#: apps/web/src/features/learn/endgames/parts.tsx
+msgid "Perfect defense"
+msgstr "Kusursuz savunma"
+
+#: apps/web/src/features/learn/lesson/SchoolLesson.tsx
+msgid "Perfect!"
+msgstr "Mükemmel!"
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "Pick a course"
+msgstr "Kurs seç"
+
+#: apps/web/src/features/learn/openings/AddFromGame.tsx
+msgid "Pick a game. Rok keeps its opening moves and Stockfish checks yours."
+msgstr "Bir oyun seç. Rok açılış hamlelerini alır, Stockfish de seninkileri kontrol eder."
+
+#: apps/web/src/features/learn/exercises/CountingScreen.tsx
+msgid "Pieces worth different amounts."
+msgstr "Değerleri farklı taşlar."
+
+#: apps/web/src/features/learn/exercises/CountingScreen.tsx
+msgid "Pinned pieces: counting alone can be wrong."
+msgstr "Açmazdaki taşlar: sadece saymak yanıltabilir."
+
+#: apps/web/src/features/learn/puzzles/PlacementPage.tsx
+msgid "Placement check"
+msgstr "Seviye testi"
+
+#: apps/web/src/features/learn/puzzles/PlacementPage.tsx
+msgid "Placement check · puzzle {shown} of {total}"
+msgstr "Seviye testi · bulmaca {shown}/{total}"
+
+#: apps/web/src/features/learn/coach/planView.ts
+msgid "Play"
+msgstr "Oyna"
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+msgid "Play [[{stepSan}]] ({number})"
+msgstr "[[{stepSan}]] oyna ({number})"
+
+#: apps/web/src/features/learn/home/links.ts
+msgid "Play a bot while the coach checks for danger before every move."
+msgstr "Koç her hamleden önce tehlikeye bakarken bir bota karşı oyna."
+
+#: apps/web/src/features/learn/openings/AddFromGame.tsx
+msgid "Play a game first. Games against friends, bots and imports all count."
+msgstr "Önce bir oyun oyna. Arkadaşlarla, botlarla oynadıkların ve içe aktardıkların hepsi sayılır."
+
+#: apps/web/src/features/learn/coach/PlanPage.tsx
+msgid "Play a training game"
+msgstr "Antrenman oyunu oyna"
+
+#: apps/web/src/features/learn/exercises/LevelResult.tsx
+#: apps/web/src/features/learn/lesson/LessonPlayer.tsx
+#: apps/web/src/features/learn/lesson/SchoolLesson.tsx
+msgid "Play again"
+msgstr "Tekrar oyna"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Play as White"
+msgstr "Beyazla oyna"
+
+#: apps/web/src/features/learn/exercises/StructuresScreen.tsx
+msgid "Play both sides"
+msgstr "İki taraftan da oyna"
+
+#: apps/web/src/features/learn/exercises/PlayBothSides.tsx
+msgid "Play it from both sides"
+msgstr "İki taraftan da oyna"
+
+#: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
+msgid "Play it in your head"
+msgstr "Kafanda oyna"
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+msgid "Play the line again"
+msgstr "Varyantı yeniden oyna"
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+msgid "Popular here"
+msgstr "Burada sevilenler"
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "Positions you get right come back later. Ones you miss come back tomorrow."
+msgstr "Doğru bildiğin pozisyonlar daha sonra, kaçırdıkların yarın tekrar gelir."
+
+#: apps/web/src/features/learn/coach/PlanPage.tsx
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+#: apps/web/src/features/learn/home/LearnHome.tsx
+#: apps/web/src/features/learn/home/PracticePage.tsx
+#: apps/web/src/features/learn/openings/OpeningsPage.tsx
+msgid "Practice"
+msgstr "Çalış"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Practice only: the other side is graded."
+msgstr "Sadece pratik: puanlanan diğer taraf."
+
+#: apps/web/src/features/learn/coach/PlanPage.tsx
+msgid "Practice streak"
+msgstr "Çalışma serisi"
+
+#: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
+msgid "Progress from {from} to {to}"
+msgstr "{from} ile {to} arası ilerleme"
+
+#: apps/web/src/features/learn/home/PracticePage.tsx
+#: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
+msgid "Puzzle level"
+msgstr "Bulmaca seviyesi"
+
+#: apps/web/src/features/learn/home/PracticePage.tsx
+msgid "Puzzle level {level}"
+msgstr "Bulmaca seviyesi {level}"
+
+#: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
+msgid "puzzle streak"
+msgstr "bulmaca serisi"
+
+#: apps/web/src/features/learn/home/links.ts
+#: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
+msgid "Puzzles"
+msgstr "Bulmacalar"
+
+#: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
+msgid "Puzzles from your own games don't change your level."
+msgstr "Kendi oyunlarından gelen bulmacalar seviyeni değiştirmez."
+
+#: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
+msgid "Puzzles get harder as you solve them."
+msgstr "Çözdükçe bulmacalar zorlaşır."
+
+#: apps/web/src/features/learn/lesson/LessonPlayer.tsx
+msgid "Puzzles solved"
+msgstr "Çözülen bulmacalar"
+
+#: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
+msgid "Puzzles, level {level}"
+msgstr "Bulmacalar, seviye {level}"
+
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+msgid "Queen mate"
+msgstr "Vezirle mat"
+
+#: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
+msgid "Question 1 of 2"
+msgstr "Soru 1/2"
+
+#: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
+msgid "Question 1: {tapped}. Right!"
+msgstr "Soru 1: {tapped}. Doğru!"
+
+#: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
+msgid "Question 1: it was on {answer}."
+msgstr "Soru 1: {answer} karesindeydi."
+
+#: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
+msgid "Question 2 of 2"
+msgstr "Soru 2/2"
+
+#: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
+msgid "Question 2: it was {rightText}."
+msgstr "Soru 2: cevap {rightText} idi."
+
+#: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
+msgid "Question 2: Right!"
+msgstr "Soru 2: Doğru!"
+
+#: apps/web/src/features/learn/exercises/StructuresScreen.tsx
+msgid "Questions"
+msgstr "Sorular"
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+msgid "Quiz again"
+msgstr "Yeniden sına"
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+msgid "Quiz done! Moves you get right on two different days count as *learned*."
+msgstr "Sınav bitti! İki farklı günde doğru bildiğin hamleler *öğrenilmiş* sayılır."
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+msgid "Quiz me on it"
+msgstr "Beni sına"
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+msgid "Quiz: find {number}?"
+msgstr "Sınav: {number}? bul"
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "Remove"
+msgstr "Kaldır"
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "Remove {name}"
+msgstr "Kaldır: {name}"
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "Remove {name}?"
+msgstr "{name} kaldırılsın mı?"
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "Repertoire levels"
+msgstr "Repertuvar seviyeleri"
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+#: apps/web/src/features/learn/openings/RepertoireSkill.tsx
+msgid "Repertoire not found"
+msgstr "Repertuvar bulunamadı"
+
+#: apps/web/src/features/learn/openings/ReviewPage.tsx
+msgid "Repertoire review done"
+msgstr "Repertuvar tekrarı bitti"
+
+#: apps/web/src/features/learn/openings/ReviewPage.tsx
+msgid "Repertoire review, {position} of {total}"
+msgstr "Repertuvar tekrarı, {position}/{total}"
+
+#: apps/web/src/features/learn/lesson/SchoolLesson.tsx
+msgid "Replay any time to earn more stars."
+msgstr "Daha çok yıldız için istediğin zaman tekrar oyna."
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "Resign"
+msgstr "Pes et"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Result if both play perfectly"
+msgstr "İki taraf da kusursuz oynarsa sonuç"
+
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Retry"
+msgstr "Tekrar dene"
+
+#: apps/web/src/features/learn/openings/ReviewPage.tsx
+msgctxt "repertoire"
+msgid "Review"
+msgstr "Tekrar"
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "Review now"
+msgstr "Şimdi tekrar et"
+
+#: apps/web/src/features/learn/openings/ReviewPage.tsx
+msgid "Right!"
+msgstr "Doğru!"
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+msgid "Right! [[{san}]]."
+msgstr "Doğru! [[{san}]]."
+
+#: apps/web/src/features/learn/exercises/CountingScreen.tsx
+msgid "Right! {attack, plural, one {# attacks} other {# attack}}, {defend, plural, one {# defends} other {# defend}}."
+msgstr "Doğru! {attack, plural, one {# saldıran} other {# saldıran}}, {defend, plural, one {# koruyan} other {# koruyan}}."
+
+#: apps/web/src/features/learn/openings/ReviewPage.tsx
+msgid "Right! {comeBack}"
+msgstr "Doğru! {comeBack}"
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "Rok also notices when a game leaves your repertoire, and offers to add the move you should have played."
+msgstr "Rok bir oyunun repertuvarından çıktığını da fark eder ve oynaman gereken hamleyi eklemeyi önerir."
+
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+msgid "Rook mate"
+msgstr "Kaleyle mat"
+
+#: apps/web/src/features/learn/openings/ReviewPage.tsx
+msgid "Round done: *{right} of {total}* right. Right answers come back later, misses tomorrow."
+msgstr "Tur bitti: *{total} sorudan {right}* doğru. Doğrular daha sonra, kaçanlar yarın tekrar gelir."
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "Saved to your games. The coach will look at it for your weak spots."
+msgstr "Oyunlarına kaydedildi. Koç zayıf noktaların için ona bakacak."
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "Saving…"
+msgstr "Kaydediliyor…"
+
+#: apps/web/src/features/learn/home/LearnHome.tsx
+msgid "School"
+msgstr "Okul"
+
+#: apps/web/src/features/learn/home/SchoolPage.tsx
+msgid "School map"
+msgstr "Okul haritası"
+
+#: apps/web/src/features/learn/home/AdvancedPage.tsx
+msgid "Score 7 of 10 in a level to fill its bar. You can play the levels in any order."
+msgstr "Bir seviyenin çubuğunu doldurmak için 10'da 7 yap. Seviyeleri istediğin sırayla oynayabilirsin."
+
+#: apps/web/src/features/learn/coach/PlanPage.tsx
+msgid "Scores come from the reviews of your games and update after each one."
+msgstr "Puanlar oyun incelemelerinden gelir ve her oyundan sonra güncellenir."
+
+#: apps/web/src/features/learn/exercises/PlayBothSides.tsx
+msgid "See your result"
+msgstr "Sonucunu gör"
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "Show the coach"
+msgstr "Koçu göster"
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "Show the idea"
+msgstr "Fikri göster"
+
+#: apps/web/src/features/learn/home/SkillPage.tsx
+msgid "Skill not found"
+msgstr "Beceri bulunamadı"
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "Skill: Your repertoire · level {level}"
+msgstr "Beceri: Repertuvarın · seviye {level}"
+
+#: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
+msgid "Solve a puzzle and it goes up, miss one and it drops. Harder puzzles are worth more. Everyone starts at 600."
+msgstr "Bulmaca çözersen yükselir, kaçırırsan düşer. Zor bulmacalar daha değerli. Herkes 600'den başlar."
+
+#: apps/web/src/features/learn/lesson/SchoolLesson.tsx
+msgid "Solve at least 4 of 6 to pass. Try again!"
+msgstr "Geçmek için 6 bulmacadan en az 4'ünü çöz. Tekrar dene!"
+
+#: apps/web/src/features/learn/home/PracticePage.tsx
+msgid "Solve puzzles to raise it, miss them and it drops. Everyone starts at 600."
+msgstr "Bulmaca çözdükçe yükselir, kaçırdıkça düşer. Herkes 600'den başlar."
+
+#: apps/web/src/features/learn/puzzles/copy.ts
+msgid "Solved with a hint. Half points."
+msgstr "İpucuyla çözüldü. Yarım puan."
+
+#: apps/web/src/features/learn/puzzles/copy.ts
+msgid "Solved with a hint. Half points. Level {change}."
+msgstr "İpucuyla çözüldü. Yarım puan. Seviye {change}."
+
+#: apps/web/src/features/learn/openings/TrapsScreen.tsx
+msgid "Solved with a hint. It counts once you find it alone."
+msgstr "İpucuyla çözdün. Tek başına bulduğunda sayılır."
+
+#: apps/web/src/features/learn/puzzles/PlacementPage.tsx
+msgid "Solved!"
+msgstr "Çözüldü!"
+
+#: apps/web/src/features/learn/puzzles/copy.ts
+msgid "Solved! Nice one."
+msgstr "Çözüldü! Güzel."
+
+#: apps/web/src/features/learn/puzzles/copy.ts
+msgid "Solved! Nice one. Level {change}."
+msgstr "Çözüldü! Güzel. Seviye {change}."
+
+#: apps/web/src/features/learn/openings/TrapsScreen.tsx
+msgid "Solved! That is how opening mistakes get punished."
+msgstr "Çözdün! Açılış hataları böyle cezalandırılır."
+
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+msgid "squares left for the king"
+msgstr "şaha kalan kare"
+
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+msgid "squares left for the king, {hintBoxSize} after {hintSan}"
+msgstr "şaha kalan kare, {hintSan} sonrası {hintBoxSize}"
+
+#: apps/web/src/features/learn/endgames/endgameRules.ts
+msgid "Stalemate: no moves and no check. That is a draw, and you held it."
+msgstr "Pat: hamle yok, şah da yok. Bu beraberlik ve sen tuttun."
+
+#: apps/web/src/features/learn/endgames/endgameRules.ts
+msgid "Stalemate! The king has no move and isn't in check, so it's a draw. Leave it a square next time."
+msgstr "Pat! Şahın hamlesi yok ve şahta değil, yani beraberlik. Bir dahaki sefere ona bir kare bırak."
+
+#: apps/web/src/features/learn/lesson/LessonPlayer.tsx
+msgid "Stars"
+msgstr "Yıldızlar"
+
+#: apps/web/src/features/learn/coach/planView.ts
+msgid "Start"
+msgstr "Başla"
+
+#: apps/web/src/features/learn/home/UnitNode.tsx
+#: apps/web/src/features/learn/home/UnitSheet.tsx
+msgid "Start here"
+msgstr "Buradan başla"
+
+#: apps/web/src/features/learn/lesson/LessonPlayer.tsx
+msgid "Start over"
+msgstr "Baştan başla"
+
+#: apps/web/src/features/learn/layout/StepBar.tsx
+msgid "Steps"
+msgstr "Adımlar"
+
+#: apps/web/src/features/learn/openings/ReviewPage.tsx
+msgid "Stockfish agrees: [[{san}]] gives away about {percent}% of your winning chances."
+msgstr "Stockfish de aynı fikirde: [[{san}]] kazanma şansının yaklaşık %{percent} kadarını kaybettirir."
+
+#: apps/web/src/features/learn/openings/trainer.ts
+msgid "Stockfish doesn't like [[{san}]] here: it gives away about {percent}% of your winning chances. This course plays [[{courseSan}]]."
+msgstr "Stockfish burada [[{san}]] hamlesini sevmiyor: kazanma şansının yaklaşık %{percent} kadarını kaybettirir. Bu kurs [[{courseSan}]] oynuyor."
+
+#: apps/web/src/features/learn/openings/AddFromGame.tsx
+msgid "Stockfish is checking your moves…"
+msgstr "Stockfish hamlelerini kontrol ediyor…"
+
+#: apps/web/src/features/learn/openings/AddFromGame.tsx
+msgid "Stockfish is happy with all your moves."
+msgstr "Stockfish bütün hamlelerinden memnun."
+
+#: apps/web/src/features/learn/openings/AddFromGame.tsx
+msgid "Stockfish prefers {best} here. Your {played} gives away about {drop}% of your winning chances."
+msgstr "Stockfish burada {best} oynamayı tercih ediyor. Senin {played} hamlen kazanma şansının yaklaşık %{drop} kadarını kaybettirir."
+
+#: apps/web/src/features/learn/openings/ReviewPage.tsx
+msgid "Stockfish says [[{san}]] is playable, but it isn't your repertoire move."
+msgstr "Stockfish'e göre [[{san}]] oynanabilir, ama repertuvarındaki hamle bu değil."
+
+#: apps/web/src/features/learn/home/links.ts
+msgid "Strategy"
+msgstr "Strateji"
+
+#: apps/web/src/features/learn/endgames/parts.tsx
+msgid "Strong defense"
+msgstr "Güçlü savunma"
+
+#: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
+msgid "Strong players ask this every single move."
+msgstr "Güçlü oyuncular bunu her hamlede sorar."
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "Stuck? The coach has an idea for your move."
+msgstr "Takıldın mı? Koçun hamlen için bir fikri var."
+
+#: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
+msgid "Tap every threat"
+msgstr "Her tehdide dokun"
+
+#: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
+msgid "Tap the square on the board."
+msgstr "Tahtadaki kareye dokun."
+
+#: apps/web/src/features/learn/exercises/StructuresScreen.tsx
+msgid "Test yourself"
+msgstr "Kendini dene"
+
+#: apps/web/src/features/learn/endgames/endgameRules.ts
+msgid "That ended in a draw."
+msgstr "Bu beraberlikle bitti."
+
+#: apps/web/src/features/learn/endgames/endgameRules.ts
+msgid "That lets Black escape: the win is gone."
+msgstr "Bu siyahın kaçmasına izin veriyor: galibiyet gitti."
+
+#: apps/web/src/features/learn/endgames/endgameRules.ts
+msgid "That lets White win. Watch the bot finish it, then try again."
+msgstr "Bu beyazın kazanmasına izin veriyor. Botun bitirişini izle, sonra tekrar dene."
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+msgid "That’s the whole line. Now hide the hints and *quiz yourself* on it."
+msgstr "Varyantın tamamı bu. Şimdi ipuçlarını gizle ve *kendini sına*."
+
+#: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
+msgid "The board now shows the real position."
+msgstr "Tahta şimdi gerçek pozisyonu gösteriyor."
+
+#: apps/web/src/features/learn/endgames/useEndgameGame.ts
+msgid "The bot could not answer."
+msgstr "Bot cevap veremedi."
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "The bot is thinking. The check runs on your turn."
+msgstr "Bot düşünüyor. Kontrol senin sıranda yapılır."
+
+#: apps/web/src/features/learn/endgames/parts.tsx
+msgid "The bot plays the best defense in every position. Only correct technique wins."
+msgstr "Bot her pozisyonda en iyi savunmayı oynar. Sadece doğru teknik kazandırır."
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "The bot won"
+msgstr "Bot kazandı"
+
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+msgid "The box"
+msgstr "Kutu"
+
+#: apps/web/src/features/learn/coach/PlanPage.tsx
+msgid "The coach is looking at {pending} of your games right now. This page updates by itself."
+msgstr "Koç şu an {pending} oyununa bakıyor. Bu sayfa kendiliğinden güncellenir."
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "The coach is resting. Show it again any time."
+msgstr "Koç dinleniyor. İstediğin zaman tekrar göster."
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "The coach runs the same three checks strong players do, until it becomes a habit. Turn it off any time."
+msgstr "Koç, güçlü oyuncuların yaptığı üç kontrolü alışkanlık olana kadar senin için yapar. İstediğin zaman kapat."
+
+#: apps/web/src/features/learn/exercises/PlayBothSides.tsx
+msgid "The computer didn't start ({reason})."
+msgstr "Bilgisayar başlamadı ({reason})."
+
+#: apps/web/src/features/learn/endgames/parts.tsx
+msgid "The engine defends. Very strong, not quite perfect."
+msgstr "Motor savunuyor. Çok güçlü, ama tam kusursuz değil."
+
+#: apps/web/src/features/learn/endgames/endgameRules.ts
+msgid "The new queen falls or stalemates: a draw."
+msgstr "Yeni vezir ya alınıyor ya da pat oluyor: beraberlik."
+
+#: apps/web/src/features/learn/endgames/endgameRules.ts
+msgid "The pawn is gone. Nothing left to win with: a draw."
+msgstr "Piyon gitti. Kazanacak bir şey kalmadı: beraberlik."
+
+#: apps/web/src/features/learn/endgames/endgameRules.ts
+msgid "The pawn is gone. You held the draw!"
+msgstr "Piyon gitti. Beraberliği tuttun!"
+
+#: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
+msgid "The pieces are hidden. Follow the moves from the starting position, then answer the questions."
+msgstr "Taşlar gizli. Hamleleri başlangıç pozisyonundan takip et, sonra soruları cevapla."
+
+#: apps/web/src/features/learn/exercises/PlayBothSides.tsx
+msgid "The position slipped. Look again at what Black wants and try the plan next time."
+msgstr "Pozisyon kaydı. Siyahın ne istediğine tekrar bak ve bir dahaki sefere planı dene."
+
+#: apps/web/src/features/learn/exercises/PlayBothSides.tsx
+msgid "The position slipped. Look again at what White wants and try the plan next time."
+msgstr "Pozisyon kaydı. Beyazın ne istediğine tekrar bak ve bir dahaki sefere planı dene."
+
+#: apps/web/src/features/learn/puzzles/copy.ts
+msgid "The ringed piece is the one to move."
+msgstr "Oynaman gereken taş halkalı olan."
+
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+msgid "The squares the black king can still reach without crossing the rank or file of your queen. Shrink it every move."
+msgstr "Siyah şahın vezirinin yatayını ya da dikeyini geçmeden gidebildiği kareler. Her hamlede küçült."
+
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+msgid "The squares the black king can still reach without crossing the rank or file of your rook. Shrink it every move."
+msgstr "Siyah şahın kalenin yatayını ya da dikeyini geçmeden gidebildiği kareler. Her hamlede küçült."
+
+#: apps/web/src/features/learn/endgames/parts.tsx
+msgid "The tablebase is out of reach right now, so the chess engine defends. It is very strong but not perfect."
+msgstr "Oyun sonu tablolarına şu an ulaşılamıyor, o yüzden satranç motoru savunuyor. Çok güçlü ama kusursuz değil."
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+msgid "Their reply…"
+msgstr "Rakibin cevabı…"
+
+#: apps/web/src/features/learn/coach/dangerText.ts
+msgid "They could check with {theirs}."
+msgstr "Rakip {theirs} ile şah çekebilir."
+
+#: apps/web/src/features/learn/coach/dangerText.ts
+msgid "They threaten {san}, checkmate!"
+msgstr "Rakip {san} tehdidinde: şah mat!"
+
+#: apps/web/src/features/learn/coach/dangerText.ts
+msgid "They threaten {san}, forking {a} and {b}."
+msgstr "Rakip {san} tehdidinde: {a} ve {b} çatala düşer."
+
+#: apps/web/src/features/learn/coach/dangerText.ts
+msgid "They threaten {san}, pinning {pinned} to {to}."
+msgstr "Rakip {san} tehdidinde: {pinned} açmaza düşer, arkasında {to} var."
+
+#: apps/web/src/features/learn/coach/dangerText.ts
+msgid "They threaten {san}, winning {piece} on {square}."
+msgstr "Rakip {san} tehdidinde: {square} karesindeki {piece} gider."
+
+#: apps/web/src/features/learn/coach/dangerText.ts
+msgid "They want to play {san}, which attacks {piece}."
+msgstr "Rakip {san} oynamak istiyor, {piece} saldırı altında kalır."
+
+#: apps/web/src/features/learn/coach/dangerText.ts
+msgid "They want to play {san}. Can you stop it?"
+msgstr "Rakip {san} oynamak istiyor. Engelleyebilir misin?"
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "Thinking…"
+msgstr "Düşünüyor…"
+
+#: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
+msgid "This one is rated {rating}. Puzzles get harder as you solve them."
+msgstr "Bunun puanı {rating}. Çözdükçe bulmacalar zorlaşır."
+
+#: apps/web/src/features/learn/home/SkillPage.tsx
+msgid "This skill is planned but not built yet."
+msgstr "Bu beceri planlandı ama henüz hazır değil."
+
+#: apps/web/src/features/learn/home/SkillPage.tsx
+msgid "This skill is still being written. Check back soon."
+msgstr "Bu beceri hâlâ yazılıyor. Yakında tekrar bak."
+
+#: apps/web/src/features/learn/coach/PlanPage.tsx
+msgid "This week's plan"
+msgstr "Bu haftanın planı"
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "Threats"
+msgstr "Tehditler"
+
+#: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
+msgid "Threats found"
+msgstr "Bulunan tehditler"
+
+#: apps/web/src/features/learn/coach/planView.ts
+#: apps/web/src/features/learn/home/links.ts
+msgid "Training game"
+msgstr "Antrenman oyunu"
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "Training game vs {botName} bot"
+msgstr "{botName} bota karşı antrenman oyunu"
+
+#: apps/web/src/features/learn/home/AdvancedPage.tsx
+msgid "Training level"
+msgstr "Antrenman seviyesi"
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "Training mode"
+msgstr "Antrenman modu"
+
+#: apps/web/src/features/learn/openings/TrapsScreen.tsx
+msgid "Traps work because people play fast in the opening. Now you know these, you won't fall for them."
+msgstr "Tuzaklar işe yarar çünkü insanlar açılışta hızlı oynar. Artık bunları biliyorsun, düşmezsin."
+
+#: apps/web/src/features/learn/endgames/DrillPage.tsx
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Try [[{hintSan}]]."
+msgstr "[[{hintSan}]] dene."
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+#: apps/web/src/features/learn/exercises/LevelResult.tsx
+#: apps/web/src/features/learn/exercises/PlayBothSides.tsx
+#: apps/web/src/features/learn/puzzles/PlacementPage.tsx
+msgid "Try again"
+msgstr "Tekrar dene"
+
+#: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
+msgid "Try another theme, or Mix for all of them."
+msgstr "Başka bir tema dene ya da hepsi için Karışık'ı seç."
+
+#: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
+msgid "Try Mix"
+msgstr "Karışık'ı dene"
+
+#: apps/web/src/features/learn/lesson/SchoolLesson.tsx
+msgid "Try saving again"
+msgstr "Tekrar kaydetmeyi dene"
+
+#: apps/web/src/features/learn/exercises/PlayBothSides.tsx
+msgid "unknown error"
+msgstr "bilinmeyen hata"
+
+#: apps/web/src/features/learn/openings/AddFromGame.tsx
+msgid "Unknown opening"
+msgstr "Bilinmeyen açılış"
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+msgid "Unnamed line"
+msgstr "Adsız varyant"
+
+#: apps/web/src/features/learn/home/SchoolPage.tsx
+msgid "Up next"
+msgstr "Sırada"
+
+#: apps/web/src/features/learn/openings/AddFromGame.tsx
+msgid "Use <0>{best}</0>"
+msgstr "<0>{best}</0> kullan"
+
+#: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
+msgid "Visualize the board"
+msgstr "Tahtayı gözünde canlandır"
+
+#: apps/web/src/features/learn/coach/planView.ts
+msgid "vs {bot} bot, coach on"
+msgstr "{bot} bota karşı, koç açık"
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "vs {botName} bot"
+msgstr "{botName} bota karşı"
+
+#: apps/web/src/features/learn/openings/AddFromGame.tsx
+msgid "vs {opponent}"
+msgstr "{opponent} karşısında"
+
+#: apps/web/src/features/learn/puzzles/copy.ts
+msgid "Watch their move first."
+msgstr "Önce rakibin hamlesini izle."
+
+#: apps/web/src/features/learn/coach/PlanPage.tsx
+msgid "Weak spots"
+msgstr "Zayıf noktalar"
+
+#: apps/web/src/features/learn/coach/PlanPage.tsx
+msgid "Weeks in a row (Monday to Sunday) in which you finished all three steps of the plan."
+msgstr "Planın üç adımını da bitirdiğin üst üste haftalar (pazartesiden pazara)."
+
+#: apps/web/src/features/learn/exercises/PlayBothSides.tsx
+msgid "Well held! The position stayed about as good as when you started."
+msgstr "İyi tuttun! Pozisyon başladığın kadar iyi kaldı."
+
+#: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
+msgid "What do they want?"
+msgstr "Rakip ne istiyor?"
+
+#: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
+msgid "What does Black want?"
+msgstr "Siyah ne istiyor?"
+
+#: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
+msgid "What does White want?"
+msgstr "Beyaz ne istiyor?"
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+msgid "What players rated 1800 and up on Lichess chose in this position. The course move is first."
+msgstr "Lichess'te 1800 ve üzeri puanlı oyuncuların bu pozisyonda seçtikleri. Kursun hamlesi en üstte."
+
+#: apps/web/src/features/learn/home/links.ts
+msgid "What your recent games say you should practice, and a plan for the week."
+msgstr "Son oyunlarına göre neye çalışman gerektiği ve haftalık bir plan."
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "What's that word?"
+msgstr "Bu kelime ne demek?"
+
+#: apps/web/src/features/learn/openings/AddFromGame.tsx
+msgid "White"
+msgstr "Beyaz"
+
+#: apps/web/src/features/learn/exercises/GuessScreen.tsx
+msgid "White played [[{move}]]!"
+msgstr "Beyaz [[{move}]] oynadı!"
+
+#: apps/web/src/features/learn/exercises/GuessScreen.tsx
+msgid "White played [[{move}]]."
+msgstr "Beyaz [[{move}]] oynadı."
+
+#: apps/web/src/features/learn/openings/ReviewPage.tsx
+msgid "White to move"
+msgstr "Hamle beyazda"
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "White to move · what do you play?"
+msgstr "Hamle beyazda · ne oynarsın?"
+
+#: apps/web/src/features/learn/puzzles/puzzle.ts
+msgid "White to move. Find the mate."
+msgstr "Sıra beyazda. Matı bul."
+
+#: apps/web/src/features/learn/puzzles/puzzle.ts
+msgid "White to move. Mate in 1."
+msgstr "Sıra beyazda. 1 hamlede mat."
+
+#: apps/web/src/features/learn/puzzles/puzzle.ts
+msgid "White to move. Mate in 2."
+msgstr "Sıra beyazda. 2 hamlede mat."
+
+#: apps/web/src/features/learn/puzzles/puzzle.ts
+msgid "White to move. Win something."
+msgstr "Sıra beyazda. Bir şey kazan."
+
+#: apps/web/src/features/learn/exercises/StructuresScreen.tsx
+msgid "White wants"
+msgstr "Beyazın istekleri"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "White wins"
+msgstr "Beyaz kazanır"
+
+#: apps/web/src/features/learn/exercises/Feedback.tsx
+msgid "Why?"
+msgstr "Neden?"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "With perfect play this side can't do better than a draw. See how long you last."
+msgstr "Kusursuz oyunla bu taraf beraberlikten iyisini yapamaz. Ne kadar dayanacağını gör."
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "With perfect play this side loses. See how long you last."
+msgstr "Kusursuz oyunla bu taraf kaybeder. Ne kadar dayanacağını gör."
+
+#: apps/web/src/features/learn/lesson/LessonPlayer.tsx
+msgid "Words:"
+msgstr "Kelimeler:"
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+msgid "Yes, [[{san}]]."
+msgstr "Evet, [[{san}]]."
+
+#: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
+msgid "Yes, that is a threat."
+msgstr "Evet, bu bir tehdit."
+
+#: apps/web/src/features/learn/exercises/PlayBothSides.tsx
+msgid "You are Black. Play {moves} moves with this plan: {plan}"
+msgstr "Siyahsın. Bu planla {moves} hamle oyna: {plan}"
+
+#: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
+msgid "You are Black. White just played {san}. Before you pick your move, find every threat."
+msgstr "Siyahsın. Beyaz az önce {san} oynadı. Hamleni seçmeden önce tüm tehditleri bul."
+
+#: apps/web/src/features/learn/coach/dangerText.ts
+msgid "You are in check, so that comes first."
+msgstr "Şahtasın, o yüzden önce o."
+
+#: apps/web/src/features/learn/coach/dangerText.ts
+msgid "You are in check! Move the king, block or capture."
+msgstr "Şahtasın! Şahı kaçır, araya taş koy ya da saldıranı al."
+
+#: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
+msgid "You are White. Black just played {san}. Before you pick your move, find every threat."
+msgstr "Beyazsın. Siyah az önce {san} oynadı. Hamleni seçmeden önce tüm tehditleri bul."
+
+#: apps/web/src/features/learn/exercises/PlayBothSides.tsx
+msgid "You are White. Play {moves} moves with this plan: {plan}"
+msgstr "Beyazsın. Bu planla {moves} hamle oyna: {plan}"
+
+#: apps/web/src/features/learn/coach/dangerText.ts
+msgid "You can check with {mine}."
+msgstr "{mine} ile şah çekebilirsin."
+
+#: apps/web/src/features/learn/coach/dangerText.ts
+msgid "You can check with {mine}. They could check with {theirs}."
+msgstr "{mine} ile şah çekebilirsin. Rakip {theirs} ile şah çekebilir."
+
+#: apps/web/src/features/learn/lesson/SchoolLesson.tsx
+msgid "You earned"
+msgstr "Kazandığın"
+
+#: apps/web/src/features/learn/puzzles/copy.ts
+msgid "You missed a back-rank mate like this against {opponent} on {day}. This puzzle is from that game."
+msgstr "{day} günü {opponent} ile oyununda buna benzer bir arka sıra matını kaçırdın. Bu bulmaca o oyundan."
+
+#: apps/web/src/features/learn/puzzles/copy.ts
+msgid "You missed a back-rank mate like this against {opponent} today. This puzzle is from that game."
+msgstr "Bugün {opponent} ile oyununda buna benzer bir arka sıra matını kaçırdın. Bu bulmaca o oyundan."
+
+#: apps/web/src/features/learn/puzzles/copy.ts
+msgid "You missed a fork like this against {opponent} on {day}. This puzzle is from that game."
+msgstr "{day} günü {opponent} ile oyununda buna benzer bir çatalı kaçırdın. Bu bulmaca o oyundan."
+
+#: apps/web/src/features/learn/puzzles/copy.ts
+msgid "You missed a fork like this against {opponent} today. This puzzle is from that game."
+msgstr "Bugün {opponent} ile oyununda buna benzer bir çatalı kaçırdın. Bu bulmaca o oyundan."
+
+#: apps/web/src/features/learn/puzzles/copy.ts
+msgid "You missed a pin like this against {opponent} on {day}. This puzzle is from that game."
+msgstr "{day} günü {opponent} ile oyununda buna benzer bir açmazı kaçırdın. Bu bulmaca o oyundan."
+
+#: apps/web/src/features/learn/puzzles/copy.ts
+msgid "You missed a pin like this against {opponent} today. This puzzle is from that game."
+msgstr "Bugün {opponent} ile oyununda buna benzer bir açmazı kaçırdın. Bu bulmaca o oyundan."
+
+#: apps/web/src/features/learn/puzzles/copy.ts
+msgid "You missed a winning move like this against {opponent} on {day}. This puzzle is from that game."
+msgstr "{day} günü {opponent} ile oyununda buna benzer kazandıran bir hamleyi kaçırdın. Bu bulmaca o oyundan."
+
+#: apps/web/src/features/learn/puzzles/copy.ts
+msgid "You missed a winning move like this against {opponent} today. This puzzle is from that game."
+msgstr "Bugün {opponent} ile oyununda buna benzer kazandıran bir hamleyi kaçırdın. Bu bulmaca o oyundan."
+
+#: apps/web/src/features/learn/exercises/LevelResult.tsx
+msgid "You need {need} of {total} to pass. Try a fresh set."
+msgstr "Geçmek için {total} sorudan {need} doğru gerekiyor. Yeni bir setle dene."
+
+#: apps/web/src/features/learn/puzzles/PlacementPage.tsx
+msgid "You passed!"
+msgstr "Geçtin!"
+
+#: apps/web/src/features/learn/coach/TrainingPage.tsx
+msgid "You won!"
+msgstr "Kazandın!"
+
+#: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
+msgid "You've done every puzzle near your level here"
+msgstr "Burada seviyene yakın tüm bulmacaları çözdün"
+
+#: apps/web/src/features/learn/openings/OpeningsPage.tsx
+msgid "Your <0>repertoire</0>"
+msgstr "<0>Repertuvarın</0>"
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+msgid "Your <0>repertoire</0> brings these positions back for short reviews."
+msgstr "<0>Repertuvarın</0> bu pozisyonları kısa tekrarlar için geri getirir."
+
+#: apps/web/src/features/learn/openings/RepertoireSkill.tsx
+msgid "Your <0>repertoire</0> is the openings you play. Each level asks for more positions you know by heart: answer a position right in a review and it counts as learned."
+msgstr "<0>Repertuvarın</0> oynadığın açılışlardır. Her seviye ezbere bildiğin daha fazla pozisyon ister: bir pozisyonu tekrarda doğru bilirsen öğrenilmiş sayılır."
+
+#: apps/web/src/features/learn/puzzles/PlacementPage.tsx
+msgid "Your answers"
+msgstr "Cevapların"
+
+#: apps/web/src/features/learn/coach/dangerText.ts
+msgctxt "danger check"
+msgid "your bishop"
+msgstr "filin"
+
+#: apps/web/src/features/learn/exercises/GuessScreen.tsx
+msgid "Your guesses"
+msgstr "Tahminlerin"
+
+#: apps/web/src/features/learn/coach/dangerText.ts
+msgctxt "danger check"
+msgid "your king"
+msgstr "şahın"
+
+#: apps/web/src/features/learn/coach/dangerText.ts
+msgctxt "danger check"
+msgid "your knight"
+msgstr "atın"
+
+#: apps/web/src/features/learn/endgames/endgameRules.ts
+msgid "Your last piece is gone, so the game is a draw."
+msgstr "Son taşın gitti, oyun berabere."
+
+#: apps/web/src/features/learn/puzzles/copy.ts
+msgid "Your move. Take your time."
+msgstr "Sıra sende. Acele etme."
+
+#: apps/web/src/features/learn/openings/CourseTrainer.tsx
+msgid "Your move. What does this course play here?"
+msgstr "Sıra sende. Bu kurs burada ne oynuyor?"
+
+#: apps/web/src/features/learn/openings/AddFromGame.tsx
+msgid "Your opening moves, up to where the game left the known lines."
+msgstr "Oyunun bilinen varyantlardan çıktığı yere kadarki açılış hamlelerin."
+
+#: apps/web/src/features/learn/coach/dangerText.ts
+msgctxt "danger check"
+msgid "your pawn"
+msgstr "piyonun"
+
+#: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
+msgid "Your puzzle level"
+msgstr "Bulmaca seviyen"
+
+#: apps/web/src/features/learn/coach/dangerText.ts
+msgctxt "danger check"
+msgid "your queen"
+msgstr "vezirin"
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+#: apps/web/src/features/learn/openings/RepertoireSkill.tsx
+#: apps/web/src/features/learn/openings/ReviewPage.tsx
+msgid "Your repertoire"
+msgstr "Repertuvarın"
+
+#: apps/web/src/features/learn/openings/ReviewPage.tsx
+msgid "Your repertoire · review"
+msgstr "Repertuvarın · tekrar"
+
+#: apps/web/src/features/learn/openings/RepertoirePage.tsx
+msgid "Your repertoire is empty"
+msgstr "Repertuvarın boş"
+
+#: apps/web/src/features/learn/openings/ReviewPage.tsx
+msgid "Your repertoire plays {expectedMoves}. {comeBack}"
+msgstr "Repertuvarın burada {expectedMoves} oynuyor. {comeBack}"
+
+#: apps/web/src/features/learn/coach/dangerText.ts
+msgctxt "danger check"
+msgid "your rook"
+msgstr "kalen"
+
+#: apps/web/src/features/learn/exercises/GuessScreen.tsx
+msgid "Your score"
+msgstr "Puanın"
+
+#: apps/web/src/features/learn/coach/PlanPage.tsx
+#: apps/web/src/features/learn/home/links.ts
+msgid "Your weak spots"
+msgstr "Zayıf noktaların"

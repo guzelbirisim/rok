@@ -1,5 +1,8 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { LearnOverview, LearnTarget, UnitProgressView } from '@rok/shared';
+import { ArrowRight } from 'lucide-react';
 import { type CSSProperties, useState } from 'react';
+import { HrefLink } from '@/ui/kit/HrefLink';
 import { Panel } from '@/ui/kit/Panel';
 import { ContinueButton, LearnHome } from './LearnHome';
 import { upNextText } from './links';
@@ -18,11 +21,12 @@ const SPOTS = [
 
 /** Chess School: the winding map on wide screens, a vertical path with a sticky Continue on phones. */
 export function SchoolPage() {
+  const { t } = useLingui();
   const [open, setOpen] = useState<UnitProgressView | null>(null);
   return (
     <LearnHome
       tab="school"
-      title="Chess school"
+      title={t`Chess school`}
       actions={(o) => (
         <>
           <StarTotal overview={o} />
@@ -32,6 +36,7 @@ export function SchoolPage() {
     >
       {(o) => (
         <>
+          <SkipAhead overview={o} />
           <SchoolMap overview={o} onOpen={setOpen} />
           <SchoolPath overview={o} onOpen={setOpen} />
           <UnitSheet unit={open} onClose={() => setOpen(null)} />
@@ -42,9 +47,10 @@ export function SchoolPage() {
 }
 
 function StarTotal({ overview }: { overview: LearnOverview }) {
+  const { t } = useLingui();
   const { stars, maxStars } = overview.school;
   return (
-    <Panel className="flex items-center gap-2 px-3.5 py-2" role="img" aria-label={`${stars} of ${maxStars} stars`}>
+    <Panel className="flex items-center gap-2 px-3.5 py-2" role="img" aria-label={t`${stars} of ${maxStars} stars`}>
       <svg viewBox="0 0 24 24" aria-hidden className="size-5">
         <path
           d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z"
@@ -55,24 +61,28 @@ function StarTotal({ overview }: { overview: LearnOverview }) {
         />
       </svg>
       <span className="arcade-label text-base">
-        {stars} of {maxStars}
+        <Trans>
+          {stars} of {maxStars}
+        </Trans>
       </span>
     </Panel>
   );
 }
 
 function SchoolMap({ overview, onOpen }: { overview: LearnOverview; onOpen: (u: UnitProgressView) => void }) {
+  const { t } = useLingui();
   const units = overview.school.units;
   const next = overview.next;
   return (
     <section
       className="relative h-[min(560px,calc(100dvh-var(--shell-top)-var(--shell-bottom)-6.5rem))] min-h-[300px] overflow-hidden rounded-3xl border-4 border-ink bg-card [--node:92px] max-md:hidden [@media(max-height:639px)]:[--node:68px]"
-      aria-label="School map"
+      aria-label={t`School map`}
     >
       <svg aria-hidden className="absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none">
         {SPOTS.slice(1).map((to, i) => {
           const from = SPOTS[i] as (typeof SPOTS)[number];
-          const done = units[i + 1]?.state !== 'locked';
+          // Lime once the unit it leaves from is finished: the path shows how far you got, not what you may open.
+          const done = units[i]?.state === 'done';
           return (
             <line
               // biome-ignore lint/suspicious/noArrayIndexKey: fixed path segments
@@ -113,11 +123,16 @@ function SchoolMap({ overview, onOpen }: { overview: LearnOverview; onOpen: (u: 
 }
 
 function UpNext({ target, className }: { target: Extract<LearnTarget, { kind: 'lesson' }>; className?: string }) {
+  const { i18n } = useLingui();
   return (
     <Panel className={`flex flex-col gap-1.5 p-3.5 ${className ?? ''}`}>
-      <span className="arcade-label text-xs text-accent">Up next</span>
+      <span className="arcade-label text-xs text-accent">
+        <Trans>Up next</Trans>
+      </span>
       <span className="arcade-label text-base">{target.title}</span>
-      <span className="text-[13px] font-bold text-muted-foreground [@media(max-height:639px)]:line-clamp-1">{upNextText(target)}</span>
+      <span className="text-[13px] font-bold text-muted-foreground [@media(max-height:639px)]:line-clamp-1">
+        {i18n._(upNextText(target))}
+      </span>
     </Panel>
   );
 }
@@ -139,5 +154,18 @@ function SchoolPath({ overview, onOpen }: { overview: LearnOverview; onOpen: (u:
         </div>
       )}
     </div>
+  );
+}
+
+/** The optional placement check, for players who already know the basics. Gone once passed or the school is finished. */
+function SkipAhead({ overview }: { overview: LearnOverview }) {
+  if (overview.advanced.placementPassed || overview.school.finished) return null;
+  return (
+    <HrefLink
+      href="/learn/placement"
+      className="flex items-center gap-1.5 self-start rounded-lg text-sm font-extrabold text-accent outline-none hover:underline focus-visible:ring-4 focus-visible:ring-ring/60"
+    >
+      <Trans>Know the basics? Take a quick check to skip ahead</Trans> <ArrowRight className="size-4" aria-hidden />
+    </HrefLink>
   );
 }

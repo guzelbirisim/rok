@@ -1,3 +1,4 @@
+import { Trans } from '@lingui/react/macro';
 import type { SessionView } from '@rok/shared';
 import { RefreshCwIcon, WifiIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -49,24 +50,24 @@ export function ReconnectingOverlay({ session, compact = false }: { session: Ses
       >
         {!compact && <WifiIcon className="size-12 animate-pulse text-warning" strokeWidth={2.5} aria-hidden />}
         <h2 id="reconnecting-title" className={cn('arcade-title', compact ? 'text-lg' : 'text-3xl sm:text-4xl')}>
-          Reconnecting…
+          <Trans>Reconnecting…</Trans>
         </h2>
         {!compact && (
           <p className="max-w-md font-semibold text-muted-foreground">
-            Your connection dropped. The game is safe on the server
             {mine && session.clocks?.[mine.clock]?.running ? (
-              <>
-                , but <span className="text-foreground">your clock is still running</span>.
-              </>
+              <Trans>
+                Your connection dropped. The game is safe on the server, but{' '}
+                <span className="text-foreground">your clock is still running</span>.
+              </Trans>
             ) : (
-              '.'
+              <Trans>Your connection dropped. The game is safe on the server.</Trans>
             )}
           </p>
         )}
         {mine && <YourClock seatId={mine.id} />}
         {!compact && (
           <Button variant="secondary" className="mt-1" onClick={() => location.reload()}>
-            <RefreshCwIcon /> Try now
+            <RefreshCwIcon /> <Trans>Try now</Trans>
           </Button>
         )}
       </Panel>
@@ -79,7 +80,9 @@ function YourClock({ seatId }: { seatId: string }) {
   if (!clock) return null;
   return (
     <span className="flex items-center gap-3">
-      <span className="arcade-label text-sm text-muted-foreground">Your clock</span>
+      <span className="arcade-label text-sm text-muted-foreground">
+        <Trans>Your clock</Trans>
+      </span>
       <Clock
         ms={clock.ms}
         running={clock.running}

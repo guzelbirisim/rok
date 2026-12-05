@@ -1,3 +1,5 @@
+import { i18n } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import type { PlayerInfo } from '@rok/shared';
 import { illustrations } from '@/assets/illustrations';
 
@@ -9,13 +11,15 @@ export interface PlayerVisual {
   detail: string | null;
 }
 
-/** Name, picture and a short detail for any kind of player. */
+/** Name, picture and a short detail for any kind of player, in the page language (call it while rendering). */
 export function playerVisual(p: PlayerInfo): PlayerVisual {
   switch (p.kind) {
     case 'user':
       return { name: p.user.name, avatarUrl: p.user.avatarUrl, detail: null };
-    case 'ai':
-      return { name: 'Computer', avatarUrl: illustrations.robot, detail: `Level ${p.level}` };
+    case 'ai': {
+      const level = p.level;
+      return { name: i18n._(msg`Computer`), avatarUrl: illustrations.robot, detail: i18n._(msg`Level ${level}`) };
+    }
     case 'team':
       return { name: p.name, avatarUrl: p.members[0]?.avatarUrl ?? illustrations.people, detail: p.members.map((m) => m.name).join(' + ') };
     case 'external':

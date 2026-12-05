@@ -321,11 +321,15 @@
   line-height: 1.1;
 }
 
-/* Bungee title with the hard ink drop shadow. */
+/*
+ * Bungee title with the hard ink drop shadow. Bungee only has capitals, so Bungee text is uppercased
+ * in CSS too: then the browser applies the page language's rules first (Turkish i becomes İ, not I).
+ */
 @utility arcade-title {
   font-family: var(--font-display);
   font-weight: 400;
   line-height: 0.95;
+  text-transform: uppercase;
   text-shadow: 3px 3px 0 var(--ink);
 }
 
@@ -334,6 +338,9 @@
  * there it falls back to Rubik 800 so labels stay readable and keep their width.
  */
 @layer utilities {
+  .font-display:not(:where(.text-xs, .text-sm, .text-base, .text-\[10px\], .text-\[11px\], .text-\[12px\], .text-\[13px\])) {
+    text-transform: uppercase;
+  }
   .font-display:is(.text-xs, .text-sm, .text-base, .text-\[10px\], .text-\[11px\], .text-\[12px\], .text-\[13px\]) {
     font-family: var(--font-sans);
     font-weight: 800;
@@ -374,6 +381,8 @@
   h3 {
     @apply font-display;
     font-weight: 400;
+    /* Bungee is caps-only: uppercase in CSS so the page language picks the capitals (see arcade-title). */
+    text-transform: uppercase;
   }
   /* Reduced motion has to win over every component's own animation classes. */
   @media (prefers-reduced-motion: reduce) {

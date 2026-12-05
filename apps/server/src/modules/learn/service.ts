@@ -1,8 +1,8 @@
 import { levelPassed } from '@rok/rules';
-import { type LearnOverview, type LearnRecordInput, PLACEMENT_PASS, parseLearnItem } from '@rok/shared';
-import { TRPCError } from '@trpc/server';
+import { DEFAULT_LOCALE, type LearnOverview, type LearnRecordInput, type Locale, PLACEMENT_PASS, parseLearnItem } from '@rok/shared';
 import { and, eq, gte } from 'drizzle-orm';
 import type { Db } from '../../db/client';
+import { UserError } from '../../i18n';
 import { buildOverview, type ProgressState } from './overview';
 import { learnAttempts, learnProfiles, learnProgress } from './schema';
 
@@ -42,27 +42,20 @@ export class LearnService {
     this.analyzedGames = deps.analyzedGames ?? (() => 0);
   }
 
-  overview(userId: string): LearnOverview {
-    return buildOverview(this.state(userId));
+  overview(userId: string, locale: Locale = DEFAULT_LOCALE): LearnOverview {
+    return buildOverview(this.state(userId), locale);
   }
 
-  record(userId: string, input: LearnRecordInput): LearnOverview {
+  record(userId: string, input: LearnRecordInput, locale: Locale = DEFAULT_LOCALE): LearnOverview {
     const item = parseLearnItem(input.item);
-    if (!item) throw new TRPCError({ code: 'BAD_REQUEST', message: 'That Learn item does not exist.' });
+    if (!item) throw new UserError('BAD_REQUEST', /*i18n*/ 'That Learn item does not exist.');
     const graded = item.kind === 'skill' ? input.score !== undefined : input.stars !== undefined;
-    if (!graded) throw new TRPCError({ code: 'BAD_REQUEST', message: item.kind === 'skill' ? 'Send a score.' : 'Send stars.' });
+    if (!graded)
+      throw item.kind === 'skill'
+        ? new UserError('BAD_REQUEST', /*i18n*/ 'Send a score.')
+        : new UserError('BAD_REQUEST', /*i18n*/ 'Send stars.');
     if (input.outcome === 'pass' && item.kind !== 'skill' && (input.stars ?? 0) < 1)
-      throw new TRPCError({ code: 'BAD_REQUEST', message: 'A pass earns at least one star.' });
-
-    const view = this.overview(userId);
-    if (item.kind === 'school') {
-      const lesson = view.school.units.find((u) => u.id === item.unit)?.lessons.find((l) => l.id === item.lesson);
-      if (lesson?.state === 'locked') throw new TRPCError({ code: 'FORBIDDEN', message: 'Finish the lessons before this one first.' });
-    } else if (item.kind === 'skill') {
-      const skill = view.advanced.skills.find((s) => s.id === item.skill);
-      if (skill?.state !== 'open' || item.level > skill.levels + 1)
-        throw new TRPCError({ code: 'FORBIDDEN', message: 'That level is still locked.' });
-    }
+      throw new UserError('BAD_REQUEST', /*i18n*/ 'A pass earns at least one star.');
 
     const now = this.now();
     const stars = input.outcome === 'pass' ? (input.stars ?? 0) : 0;
@@ -100,7 +93,7 @@ export class LearnService {
         .onConflictDoUpdate({ target: [learnProgress.userId, learnProgress.item], set: next })
         .run();
     });
-    return this.overview(userId);
+    return this.overview(userId, locale);
   }
 
   /**
@@ -118,7 +111,7 @@ export class LearnService {
   }
 
   /** The placement check (decision 5): 5 of 6 solved opens Advanced training for good. */
-  placement(userId: string, solved: number): { passed: boolean; overview: LearnOverview } {
+  placement(userId: string, solved: number, locale: Locale = DEFAULT_LOCALE): { passed: boolean; overview: LearnOverview } {
     const passed = solved >= PLACEMENT_PASS;
     if (passed) {
       const now = this.now();
@@ -128,7 +121,7 @@ export class LearnService {
         .onConflictDoUpdate({ target: learnProfiles.userId, set: { placementPassed: true, updatedAt: now } })
         .run();
     }
-    return { passed, overview: this.overview(userId) };
+    return { passed, overview: this.overview(userId, locale) };
   }
 
   /** Puzzle rating, streaks and the weekly plan week; defaults for a player without a row. */

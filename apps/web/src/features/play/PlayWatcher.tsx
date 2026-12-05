@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { ChallengeView, LobbySection } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { useRouterState } from '@tanstack/react-router';
@@ -16,6 +17,7 @@ import { describeSetup, modeInfo } from '../modes/registry';
 import { useRoom } from '../room/RoomProvider';
 import { useAutoOpenSession, useOpenSession } from '../session/openSession';
 import { gameToOpen } from './autoOpen';
+import { ExpiryRing } from './ExpiryRing';
 
 type Go = (sessionId: string) => void;
 
@@ -40,11 +42,16 @@ export function PlayWatcher() {
     const first = seen.current?.roomId !== snapshot.roomId;
     const before = first ? null : seen.current;
 
+    // Nobody gets pulled out of a game: while you play, challenges for you stay in the lobby.
+    const playing = lobby.live.some((g) => g.seats.some((s) => s.user?.id === me.id));
     for (const c of incomingFor(lobby, me.id)) {
-      if (before?.challenges.has(c.id) || first) continue;
+      if (before?.challenges.has(c.id) || first || playing) continue;
       if (c.to === null && where.current === '/play') continue;
+      const left = c.expiresAt - Date.now();
+      if (left <= 0) continue;
       playSound('notify');
-      toast.custom((t) => <ChallengeToast challenge={c} go={go} close={() => toast.dismiss(t)} />, { id: c.id, duration: 20_000 });
+      // The server drops it when it expires and the dismissal below closes the toast; the duration is a fallback.
+      toast.custom((t) => <ChallengeToast challenge={c} go={go} close={() => toast.dismiss(t)} />, { id: c.id, duration: left });
     }
     const open = new Set(lobby.challenges.map((c) => c.id));
     for (const id of before?.challenges ?? []) if (!open.has(id)) toast.dismiss(id);
@@ -69,7 +76,9 @@ function incomingFor(lobby: LobbySection, userId: string): ChallengeView[] {
 /** Rich toast: avatar, mode, settings, Accept/Decline. Rendered by the Toaster, outside the router, so it gets `go`. */
 function ChallengeToast({ challenge, go, close }: { challenge: ChallengeView; go: Go; close: () => void }) {
   const trpc = useTRPC();
+  const { t } = useLingui();
   const ui = modeInfo(challenge.setup.mode);
+  const game = `${t(ui.label)} ${t(describeSetup(challenge.setup))}`;
   const onError = (err: unknown) => toast.error(errorMessage(err));
   const accept = useMutation(
     trpc.lobby.accept.mutationOptions({
@@ -102,22 +111,23 @@ function ChallengeToast({ challenge, go, close }: { challenge: ChallengeView; go
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate font-display text-lg leading-tight font-semibold">{challenge.from.name}</span>
-        <span className="truncate text-sm font-semibold text-muted-foreground">
-          {challenge.to ? 'challenges you' : 'wants a game'} · {ui.label} {describeSetup(challenge.setup)}
+        <span className="line-clamp-2 text-sm leading-tight font-semibold text-muted-foreground">
+          {challenge.to ? t`challenges you · ${game}` : t`wants a game · ${game}`}
         </span>
       </div>
+      <ExpiryRing challenge={challenge} />
       <div className="flex gap-1.5">
         <Button
           size="icon-sm"
           variant="secondary"
-          aria-label={challenge.to ? 'Decline' : 'Dismiss'}
+          aria-label={challenge.to ? t`Decline` : t`Dismiss`}
           disabled={decline.isPending}
           onClick={() => (challenge.to ? decline.mutate({ id: challenge.id }) : close())}
         >
           <XIcon />
         </Button>
         <Button size="sm" disabled={accept.isPending} onClick={() => accept.mutate({ id: challenge.id })}>
-          {challenge.to ? <CheckIcon /> : <SwordsIcon />} Play
+          {challenge.to ? <CheckIcon /> : <SwordsIcon />} <Trans>Play</Trans>
         </Button>
       </div>
     </div>

@@ -1,3 +1,5 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import type { SessionView } from '@rok/shared';
 
 export type ViewerOutcome = 'win' | 'loss' | 'draw' | 'aborted' | 'watched';
@@ -18,22 +20,31 @@ export function outcomeFor(session: Pick<SessionView, 'seats' | 'yourSeats' | 'r
   return result.winners.some((w) => teams.has(w)) ? 'win' : 'loss';
 }
 
-const REASONS: Record<string, string> = {
-  checkmate: 'by checkmate',
-  resign: 'by resignation',
-  timeout: 'on time',
-  abandoned: 'by abandonment',
-  agreement: 'by agreement',
-  stalemate: 'by stalemate',
-  insufficient: 'by insufficient material',
-  threefold: 'by repetition',
-  'fifty-move': 'by the 50-move rule',
-  aborted: 'before it really started',
+const REASONS: Record<string, MessageDescriptor> = {
+  checkmate: msg`by checkmate`,
+  resign: msg`by resignation`,
+  timeout: msg`on time`,
+  abandoned: msg`by abandonment`,
+  agreement: msg`by agreement`,
+  stalemate: msg`by stalemate`,
+  insufficient: msg`by insufficient material`,
+  threefold: msg`by repetition`,
+  'fifty-move': msg`by the 50-move rule`,
+  aborted: msg`before it really started`,
 };
 
-/** "by checkmate", "on time": the mode's own words first (`ModeInfo.reasons`), then the shared ones, else the raw reason. */
-export function reasonText(reason: string, modeReasons?: Readonly<Record<string, string>>): string {
-  return modeReasons?.[reason] ?? REASONS[reason] ?? reason.replaceAll('-', ' ');
+/** A mode's result reasons: fixed words, or words built from the result's `values`. */
+export type ModeReasons = Readonly<Record<string, MessageDescriptor | ((values: Readonly<Record<string, number>>) => MessageDescriptor)>>;
+
+/**
+ * "by checkmate", "on time": the mode's own words first (`ModeInfo.reasons`), then the shared ones, else the raw
+ * reason (older stored results kept their English text there).
+ */
+export function reasonText(reason: string, modeReasons?: ModeReasons, values?: Readonly<Record<string, number>>): MessageDescriptor {
+  const own = modeReasons?.[reason];
+  if (typeof own === 'function') return own(values ?? {});
+  const raw = reason.replaceAll('-', ' ');
+  return own ?? REASONS[reason] ?? { id: raw, message: raw };
 }
 
 export type SessionBanner =

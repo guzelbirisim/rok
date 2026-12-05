@@ -93,3 +93,13 @@ export function collectFen(piece: LonePiece, at: string, blocked: readonly strin
   });
   return `${rows.join('/')} w - - 0 1`;
 }
+
+/**
+ * Whether lowercase `text` uses the lowercase chess word `term` (or a longer word starting with it, like
+ * "forks" for "fork"). A word starts after a non-letter: `\b` only knows ASCII, so Turkish words starting
+ * with ş or ç never matched.
+ */
+export function termIn(text: string, term: string): boolean {
+  const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<!\\p{L})${escaped}`, 'u').test(text);
+}

@@ -1,3 +1,5 @@
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { type LearnOverview, SKILL_COLUMNS, type SkillColumn, type SkillProgressView } from '@rok/shared';
 import { Brain, Lock, Scale, Sprout, Target } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
@@ -18,8 +20,14 @@ const COLUMN_LOOK: Record<SkillColumn, { color: string; icon: ReactNode }> = {
 
 /** Advanced training: four columns of skills with five level bars each (canvas screen 09). */
 export function AdvancedPage() {
+  const { t } = useLingui();
   return (
-    <LearnHome tab="advanced" title="Advanced training" eyebrow="After the chess school" actions={(o) => <TrainingLevel overview={o} />}>
+    <LearnHome
+      tab="advanced"
+      title={t`Advanced training`}
+      eyebrow={t`After the chess school`}
+      actions={(o) => <TrainingLevel overview={o} />}
+    >
       {(o) => <SkillTree overview={o} />}
     </LearnHome>
   );
@@ -29,7 +37,9 @@ function TrainingLevel({ overview }: { overview: LearnOverview }) {
   return (
     <Panel className="flex items-center gap-3 px-4 py-2">
       <span className="arcade-label text-xs text-muted-foreground">
-        <Term id="training-level">Training level</Term>
+        <Term id="training-level">
+          <Trans>Training level</Trans>
+        </Term>
       </span>
       <span className="arcade-title text-2xl text-primary">{overview.advanced.trainingLevel}</span>
     </Panel>
@@ -37,20 +47,18 @@ function TrainingLevel({ overview }: { overview: LearnOverview }) {
 }
 
 function SkillTree({ overview }: { overview: LearnOverview }) {
-  const { open, skills } = overview.advanced;
+  const { placementPassed, skills } = overview.advanced;
   return (
     <div className="flex flex-col gap-3">
-      {!open && (
-        <Panel className="flex flex-wrap items-center gap-3 p-3">
-          <Lock className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+      {!placementPassed && !overview.school.finished && (
+        <Panel className="flex flex-wrap items-center gap-x-3 gap-y-2 p-3">
           <p className="min-w-0 flex-1 basis-60 text-sm font-bold text-muted-foreground">
-            Advanced training opens when you finish the chess school, or pass a quick placement check (solve 5 of 6 puzzles).
+            <Trans>Every skill and level is open. New to chess? The chess school is the best place to start.</Trans>
           </p>
-          <Button asChild size="sm" variant="accent">
-            <HrefLink href="/learn/placement">Already know the basics? Take a 6-puzzle check</HrefLink>
-          </Button>
-          <Button asChild size="sm" variant="secondary">
-            <HrefLink href="/learn?tab=school">Go to school</HrefLink>
+          <Button asChild size="sm" variant="secondary" className="h-auto min-h-9 max-w-full whitespace-normal py-1.5">
+            <HrefLink href="/learn/placement">
+              <Trans>Know the basics? Take a quick check</Trans>
+            </HrefLink>
           </Button>
         </Panel>
       )}
@@ -60,15 +68,19 @@ function SkillTree({ overview }: { overview: LearnOverview }) {
         ))}
       </div>
       <p className="flex items-center gap-2 text-[13px] font-bold text-muted-foreground">
-        Each bar is a level. Levels unlock harder exercises, picked by how you did in your recent games. Skills with a lock are coming
-        later.
-        <InfoHint title="Levels">Score 7 of 10 in a level to fill its bar and open the next one.</InfoHint>
+        <Trans>
+          Each bar is a level, from easier to harder: tap a skill to play the next one, or tap any bar. Skills with a lock are coming later.
+        </Trans>
+        <InfoHint title={msg`Levels`}>
+          <Trans>Score 7 of 10 in a level to fill its bar. You can play the levels in any order.</Trans>
+        </InfoHint>
       </p>
     </div>
   );
 }
 
 function SkillColumnPanel({ column, skills }: { column: SkillColumn; skills: SkillProgressView[] }) {
+  const { i18n } = useLingui();
   const look = COLUMN_LOOK[column];
   return (
     <Panel className="flex flex-col gap-2 p-3 [@media(max-height:639px)]:p-2.5" style={{ '--col': look.color } as CSSProperties}>
@@ -76,7 +88,7 @@ function SkillColumnPanel({ column, skills }: { column: SkillColumn; skills: Ski
         <span className="grid size-10 shrink-0 place-items-center rounded-[12px] border-3 border-ink bg-(--col) text-ink [&_svg]:size-5 [@media(max-height:639px)]:size-8">
           {look.icon}
         </span>
-        <span className="arcade-title text-base leading-none xl:text-lg">{COLUMN_TITLES[column]}</span>
+        <span className="arcade-title text-base leading-none xl:text-lg">{i18n._(COLUMN_TITLES[column])}</span>
       </h2>
       {skills.map((skill) => (
         <SkillRow key={skill.id} skill={skill} />
@@ -86,55 +98,65 @@ function SkillColumnPanel({ column, skills }: { column: SkillColumn; skills: Ski
 }
 
 function SkillRow({ skill }: { skill: SkillProgressView }) {
-  const open = skill.state === 'open';
-  const body = (
-    <>
-      <span
-        className={cn(
-          'arcade-label grid size-6 shrink-0 place-items-center rounded-lg border-2 border-ink text-[11px]',
-          open ? 'bg-(--col) text-ink' : 'bg-surface-2 text-muted-foreground',
-        )}
-      >
-        {skill.state === 'later' ? <Lock className="size-3" aria-hidden /> : skill.index}
-      </span>
-      <span className="min-w-0 flex-1 text-[13px] leading-tight font-extrabold">
-        {skill.title}
-        {skill.state === 'later' && <span className="sr-only">, coming later</span>}
-      </span>
-      <LevelBars levels={skill.levels} />
-    </>
-  );
+  const { t } = useLingui();
+  const { title, levels } = skill;
   const look =
     'flex min-h-13 items-center gap-2 rounded-xl border-3 border-ink bg-background/60 p-2 [@media(max-height:639px)]:min-h-11 [@media(max-height:639px)]:py-1.5';
-  if (!open)
+  if (skill.state === 'later')
     return (
       <div className={cn(look, 'text-muted-foreground opacity-55')}>
-        {body}
-        {skill.state === 'locked' && <span className="sr-only">Locked</span>}
+        <span className="arcade-label grid size-6 shrink-0 place-items-center rounded-lg border-2 border-ink bg-surface-2 text-[11px]">
+          <Lock className="size-3" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1 text-[13px] leading-tight font-extrabold">
+          {title}
+          <span className="sr-only">
+            , <Trans>coming later</Trans>
+          </span>
+        </span>
       </div>
     );
+  const next = skill.next ?? 1;
   return (
-    <HrefLink
-      href={skillHref(skill.id)}
-      aria-label={`${skill.title}, level ${skill.levels} of 5`}
-      className={cn(look, 'outline-none transition-colors hover:bg-surface-2 focus-visible:ring-4 focus-visible:ring-ring/60')}
-    >
-      {body}
-    </HrefLink>
+    <div className={look}>
+      <HrefLink
+        href={skillHref(skill.id, next)}
+        aria-label={t`${title}, ${levels} of 5 levels passed`}
+        className="flex min-w-0 flex-1 items-center gap-2 rounded-lg outline-none hover:text-accent focus-visible:ring-4 focus-visible:ring-ring/60"
+      >
+        <span className="arcade-label grid size-6 shrink-0 place-items-center rounded-lg border-2 border-ink bg-(--col) text-[11px] text-ink">
+          {skill.index}
+        </span>
+        <span className="min-w-0 flex-1 text-[13px] leading-tight font-extrabold">{title}</span>
+      </HrefLink>
+      <LevelBars skill={skill.id} passed={skill.passedLevels} />
+    </div>
   );
 }
 
-/** Five chunky bars, filled ones in the column color. */
-export function LevelBars({ levels }: { levels: number }) {
+/**
+ * Five chunky bars, passed ones in the column color. With `skill` each bar is a link to its level, so any
+ * level can be started straight from the tree.
+ */
+export function LevelBars({ passed, skill }: { passed: readonly number[]; skill?: string }) {
+  const { t } = useLingui();
   return (
-    <span className="flex shrink-0 gap-[3px]" aria-hidden>
-      {Array.from({ length: 5 }, (_, i) => (
-        <span
-          // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length row
-          key={i}
-          className={cn('h-3.5 w-2.5 rounded-[3px] border-2 border-ink', i < levels ? 'bg-(--col)' : 'bg-surface-2')}
-        />
-      ))}
+    <span className="flex shrink-0 gap-[3px]" aria-hidden={skill ? undefined : true}>
+      {[1, 2, 3, 4, 5].map((level) => {
+        const bar = cn('block h-3.5 w-2.5 rounded-[3px] border-2 border-ink', passed.includes(level) ? 'bg-(--col)' : 'bg-surface-2');
+        if (!skill) return <span key={level} className={bar} />;
+        return (
+          <HrefLink
+            key={level}
+            href={skillHref(skill, level)}
+            aria-label={t`Level ${level}`}
+            // The bar is small; the padding gives it a finger-sized target.
+            className="-my-2 rounded-[4px] px-px py-2 outline-none hover:brightness-125 focus-visible:ring-2 focus-visible:ring-ring/60"
+          >
+            <span className={bar} />
+          </HrefLink>
+        );
+      })}
     </span>
   );
 }

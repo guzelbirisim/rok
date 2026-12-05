@@ -2,13 +2,24 @@ import type { GameRecord, PublicUser, SessionResult, TimeControl } from '@rok/sh
 import type { ZodType } from 'zod';
 import type { ChessEngine } from '../engine/engine';
 
+/** Text a player reads about why a table can't start yet, translated where it's shown. */
+export interface StartProblem {
+  text: string;
+  values?: Record<string, string | number>;
+}
+
 /** One seat a mode offers. Seats on the same team win or lose together. */
 export interface SeatSpec {
   id: string;
   team: string;
   /** Mode-defined, e.g. 'player', 'hand', 'brain'. */
   role: string;
+  /**
+   * English text players read, translated per viewer when the view is built: write it as a literal
+   * marked for extraction (an i18n comment in front, like UserError) with its values in `labelValues`.
+   */
   label: string;
+  labelValues?: Record<string, string | number>;
   /** Clock key this seat plays on; seats may share a clock. */
   clock: string;
 }
@@ -64,14 +75,19 @@ export interface Applied<S> {
 
 export type RejectReason = 'illegal' | 'not_your_turn' | 'stale' | 'conflict';
 
-/** Thrown by a mode to refuse a command. The message is shown to the player. */
+/**
+ * Thrown by a mode to refuse a command. The message is shown to the player, in their language: write
+ * it as a literal marked for extraction (an i18n comment in front, like UserError), with values in `values`.
+ */
 export class CommandRejected extends Error {
   readonly reason: RejectReason;
+  readonly values: Record<string, string | number> | undefined;
 
-  constructor(reason: RejectReason, message: string) {
+  constructor(reason: RejectReason, message: string, values?: Record<string, string | number>) {
     super(message);
     this.name = 'CommandRejected';
     this.reason = reason;
+    this.values = values;
   }
 }
 
@@ -108,8 +124,11 @@ export interface Mode<Config, State, Command, View> {
   fillSeats?(config: Config, seats: SeatAssignment[]): SeatAssignment[];
   /** Fewest occupied seats a table needs before the host can start. */
   minOccupied(config: Config): number;
-  /** Why these occupied seats can't start a game (e.g. a team with nobody on it), or null. Checked with minOccupied. */
-  startProblem?(config: Config, occupiedSeatIds: string[]): string | null;
+  /**
+   * Why these occupied seats can't start a game (e.g. a team with nobody on it), or null. Checked with minOccupied.
+   * `text` is English marked for extraction (an i18n comment in front, like UserError), with its `values`.
+   */
+  startProblem?(config: Config, occupiedSeatIds: string[]): StartProblem | null;
   /** Time control per clock key, or null for an untimed game. */
   clocks(config: Config): Record<string, TimeControl> | null;
   /**

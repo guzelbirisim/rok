@@ -17,7 +17,6 @@ import {
   simulCommandSchema,
   simulConfigSchema,
   simulScore,
-  simulScoreLine,
   type Termination,
   type TimeControl,
 } from '@rok/shared';
@@ -53,8 +52,15 @@ export interface SimulState {
 export const hostClockOf = (seat: string) => `h${seat.slice(1)}`;
 
 const SEATS: SeatSpec[] = [
-  { id: SIMUL_HOST_SEAT, team: SIMUL_HOST_TEAM, role: 'host', label: 'Host', clock: hostClockOf(SIMUL_BOARD_SEATS[0]!) },
-  ...SIMUL_BOARD_SEATS.map((seat, i) => ({ id: seat, team: SIMUL_FRIENDS_TEAM, role: 'friend', label: `Board ${i + 1}`, clock: seat })),
+  { id: SIMUL_HOST_SEAT, team: SIMUL_HOST_TEAM, role: 'host', label: /*i18n*/ 'Host', clock: hostClockOf(SIMUL_BOARD_SEATS[0]!) },
+  ...SIMUL_BOARD_SEATS.map((seat, i) => ({
+    id: seat,
+    team: SIMUL_FRIENDS_TEAM,
+    role: 'friend',
+    label: /*i18n*/ 'Board {n}',
+    labelValues: { n: i + 1 },
+    clock: seat,
+  })),
 ];
 
 const chess = createBoards<SimulBoard>();
@@ -84,8 +90,8 @@ const abortOr = (b: SimulBoard, otherwise: [GameResult | null, Termination]): [G
 
 function liveBoard(state: SimulState, seat: string): SimulBoard {
   const b = state.boards.find((x) => x.seat === seat);
-  if (!b) throw new CommandRejected('illegal', "That board isn't in this simul");
-  if (b.outcome) throw new CommandRejected('conflict', 'This board is over');
+  if (!b) throw new CommandRejected('illegal', /*i18n*/ "That board isn't in this simul");
+  if (b.outcome) throw new CommandRejected('conflict', /*i18n*/ 'This board is over');
   return b;
 }
 
@@ -93,7 +99,7 @@ function liveBoard(state: SimulState, seat: string): SimulBoard {
 function colorOn(actor: Actor, b: SimulBoard): Color {
   if (actor.seatIds.includes(SIMUL_HOST_SEAT)) return b.hostColor;
   if (actor.seatIds.includes(b.seat)) return otherSide(b.hostColor);
-  throw new CommandRejected('not_your_turn', "You're not playing on that board");
+  throw new CommandRejected('not_your_turn', /*i18n*/ "You're not playing on that board");
 }
 
 function playerInfo(seats: SeatAssignment[], seatId: string): PlayerInfo {
@@ -133,9 +139,9 @@ export const simulMode: Mode<SimulConfig, SimulState, SimulCommand, SimulView> =
   minOccupied: () => 1 + SIMUL_MIN_BOARDS,
 
   startProblem(_config, occupied) {
-    if (!occupied.includes(SIMUL_HOST_SEAT)) return 'Someone has to sit in the host seat';
+    if (!occupied.includes(SIMUL_HOST_SEAT)) return { text: /*i18n*/ 'Someone has to sit in the host seat' };
     if (occupied.filter((s) => s !== SIMUL_HOST_SEAT).length < SIMUL_MIN_BOARDS)
-      return `A simul needs at least ${SIMUL_MIN_BOARDS} friends`;
+      return { text: /*i18n*/ 'A simul needs at least {n} friends', values: { n: SIMUL_MIN_BOARDS } };
     return null;
   },
 
@@ -173,8 +179,8 @@ export const simulMode: Mode<SimulConfig, SimulState, SimulCommand, SimulView> =
     const color = colorOn(actor, b);
     switch (command.type) {
       case 'move': {
-        if (command.ply !== b.moves.length) throw new CommandRejected('stale', 'The position changed before your move arrived');
-        if (turnOf(b) !== color) throw new CommandRejected('not_your_turn', "It's not your turn on that board");
+        if (command.ply !== b.moves.length) throw new CommandRejected('stale', /*i18n*/ 'The position changed before your move arrived');
+        if (turnOf(b) !== color) throw new CommandRejected('not_your_turn', /*i18n*/ "It's not your turn on that board");
         const next = chess.play(b, command.uci, ctx.now, (_move, outcome) => ({
           drawOffer: drawAfterMove(b.drawOffer, color, outcome !== null),
         }));
@@ -183,10 +189,10 @@ export const simulMode: Mode<SimulConfig, SimulState, SimulCommand, SimulView> =
       case 'resign':
         return { state: replace(state, endBoard(b, winFor(otherSide(color)), 'resign')) };
       case 'abort':
-        if (b.moves.length >= CLOCK_START_PLY) throw new CommandRejected('conflict', 'Too late to abort. You can resign instead.');
+        if (b.moves.length >= CLOCK_START_PLY) throw new CommandRejected('conflict', /*i18n*/ 'Too late to abort. You can resign instead.');
         return { state: replace(state, endBoard(b, null, 'aborted')) };
       case 'draw': {
-        const next = drawAfter(b, color, command, 'You already offered a draw');
+        const next = drawAfter(b, color, command, /*i18n*/ 'You already offered a draw');
         return { state: replace(state, next === 'agreed' ? endBoard(b, '1/2-1/2', 'agreement') : chess.derive(b, next)) };
       }
     }
@@ -231,14 +237,14 @@ export const simulMode: Mode<SimulConfig, SimulState, SimulCommand, SimulView> =
     });
   },
 
-  /** Over once every board is: the team with more points wins; the reason is the score line. */
+  /** Over once every board is: the team with more points wins; the reason is the score, rendered by each viewer. */
   result(state): SessionResult | null {
     if (state.boards.some((b) => !b.outcome)) return null;
     if (state.boards.every((b) => b.outcome?.result === null)) return { kind: 'aborted', winners: [], reason: 'aborted' };
     const score = simulScore(state.boards);
-    const reason = simulScoreLine(score);
-    if (score.host === score.friends) return { kind: 'draw', winners: [], reason };
-    return { kind: 'win', winners: [score.host > score.friends ? SIMUL_HOST_TEAM : SIMUL_FRIENDS_TEAM], reason };
+    const values = { host: score.host, friends: score.friends };
+    if (score.host === score.friends) return { kind: 'draw', winners: [], reason: 'simul-score', values };
+    return { kind: 'win', winners: [score.host > score.friends ? SIMUL_HOST_TEAM : SIMUL_FRIENDS_TEAM], reason: 'simul-score', values };
   },
 
   view(state, viewer) {

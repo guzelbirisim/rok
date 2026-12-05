@@ -1,6 +1,6 @@
 import type { ActivityAuthResult } from '@rok/shared';
-import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { UserError } from '../../i18n';
 import { DiscordApiError } from '../../platform/discord';
 import { authedProcedure, publicProcedure, router } from '../../trpc/init';
 
@@ -17,7 +17,7 @@ export const authRouter = router({
         return { accessToken: access_token, token: await tokens.sign(user.id), user, ...(launchPath ? { launchPath } : {}) };
       } catch (err) {
         if (err instanceof DiscordApiError)
-          throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Discord sign-in failed, try again', cause: err });
+          throw new UserError('UNAUTHORIZED', /*i18n*/ 'Discord sign-in failed, try again', undefined, { cause: err });
         throw err;
       }
     }),

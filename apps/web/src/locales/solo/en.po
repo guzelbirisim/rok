@@ -1,0 +1,3521 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-05 21:36+0300\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#. placeholder {0}: outcome.tries
+#: apps/web/src/features/review/model.ts
+msgid "{0, plural, =1 {Fixed on the first try} =2 {Fixed on the second try} =3 {Fixed on the third try} other {Fixed on the last try}}"
+msgstr "{0, plural, =1 {Fixed on the first try} =2 {Fixed on the second try} =3 {Fixed on the third try} other {Fixed on the last try}}"
+
+#. placeholder {0}: playing.length
+#: apps/web/src/features/daily/quest.ts
+msgid "{0, plural, one {{names} is still playing} other {{names} are still playing}}"
+msgstr "{0, plural, one {{names} is still playing} other {{names} are still playing}}"
+
+#. placeholder {0}: missed.length
+#: apps/web/src/features/daily/quest.ts
+msgid "{0, plural, one {{names} missed} other {{names} missed}}"
+msgstr "{0, plural, one {{names} missed} other {{names} missed}}"
+
+#. placeholder {0}: cleared.length
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "{0, plural, one {# cleared it} other {# cleared it}}"
+msgstr "{0, plural, one {# cleared it} other {# cleared it}}"
+
+#. placeholder {0}: e.streak
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "{0, plural, one {# day streak} other {# day streak}}"
+msgstr "{0, plural, one {# day streak} other {# day streak}}"
+
+#. placeholder {0}: record.games
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "{0, plural, one {# game} other {# games}}"
+msgstr "{0, plural, one {# game} other {# games}}"
+
+#. placeholder {0}: attempt.playerMoves
+#. placeholder {0}: day.playerMoves
+#. placeholder {0}: e.result.playerMoves
+#: apps/web/src/features/daily/quest.ts
+#: apps/web/src/features/daily/QuestResult.tsx
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/profile/questGrid.ts
+msgid "{0, plural, one {# move} other {# moves}}"
+msgstr "{0, plural, one {# move} other {# moves}}"
+
+#. placeholder {0}: playing.length
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "{0, plural, one {# playing} other {# playing}}"
+msgstr "{0, plural, one {# playing} other {# playing}}"
+
+#. placeholder {0}: history.stats.quests
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "{0, plural, one {# quest} other {# quests}}"
+msgstr "{0, plural, one {# quest} other {# quests}}"
+
+#. placeholder {0}: e.stars
+#. placeholder {0}: history.stats.stars
+#. placeholder {0}: track.stars
+#: apps/web/src/features/daily/quest.ts
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "{0, plural, one {# star} other {# stars}}"
+msgstr "{0, plural, one {# star} other {# stars}}"
+
+#. placeholder {0}: -points
+#: apps/web/src/features/daily/material.ts
+msgid "{0, plural, one {Down # point} other {Down # points}}"
+msgstr "{0, plural, one {Down # point} other {Down # points}}"
+
+#. placeholder {0}: playing.length
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "{0, plural, one {is playing now} other {are playing now}}"
+msgstr "{0, plural, one {is playing now} other {are playing now}}"
+
+#. placeholder {0}: retries.length
+#: apps/web/src/features/review/ReportView.tsx
+msgid "{0, plural, one {Retry # mistake} other {Retry # mistakes}}"
+msgstr "{0, plural, one {Retry # mistake} other {Retry # mistakes}}"
+
+#. placeholder {0}: fullMoves(g.moveCount)
+#: apps/web/src/features/games/gameView.ts
+msgid "{0, plural, one {Won · # move} other {Won · # moves}}"
+msgstr "{0, plural, one {Won · # move} other {Won · # moves}}"
+
+#. placeholder {0}: tried.san
+#: apps/web/src/features/review/RetryView.tsx
+msgid "{0}: fixed"
+msgstr "{0}: fixed"
+
+#. placeholder {0}: tried.san
+#: apps/web/src/features/review/RetryView.tsx
+msgid "{0}: not it"
+msgstr "{0}: not it"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{band, select, winning {{name} was winning.} better {{name} was a bit better.} worse {{name} was a bit worse.} other {{name} was losing.}}"
+msgstr "{band, select, winning {{name} was winning.} better {{name} was a bit better.} worse {{name} was a bit worse.} other {{name} was losing.}}"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{band, select, winning {After this move {name} is winning.} better {After this move {name} is a bit better.} worse {After this move {name} is a bit worse.} other {After this move {name} is losing.}}"
+msgstr "{band, select, winning {After this move {name} is winning.} better {After this move {name} is a bit better.} worse {After this move {name} is a bit worse.} other {After this move {name} is losing.}}"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{band, select, winning {After this move you're winning.} better {After this move you're a bit better.} worse {After this move you're a bit worse.} other {After this move you're losing.}}"
+msgstr "{band, select, winning {After this move you're winning.} better {After this move you're a bit better.} worse {After this move you're a bit worse.} other {After this move you're losing.}}"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{band, select, winning {This gives away some of the edge, but {name} is winning.} better {This gives away some of the edge, but {name} is a bit better.} worse {This gives away some of the edge, but {name} is a bit worse.} other {This gives away some of the edge, but {name} is losing.}}"
+msgstr "{band, select, winning {This gives away some of the edge, but {name} is winning.} better {This gives away some of the edge, but {name} is a bit better.} worse {This gives away some of the edge, but {name} is a bit worse.} other {This gives away some of the edge, but {name} is losing.}}"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{band, select, winning {This gives away some of the edge, but you're winning.} better {This gives away some of the edge, but you're a bit better.} worse {This gives away some of the edge, but you're a bit worse.} other {This gives away some of the edge, but you're losing.}}"
+msgstr "{band, select, winning {This gives away some of the edge, but you're winning.} better {This gives away some of the edge, but you're a bit better.} worse {This gives away some of the edge, but you're a bit worse.} other {This gives away some of the edge, but you're losing.}}"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{band, select, winning {You were winning.} better {You were a bit better.} worse {You were a bit worse.} other {You were losing.}}"
+msgstr "{band, select, winning {You were winning.} better {You were a bit better.} worse {You were a bit worse.} other {You were losing.}}"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{best} was checkmate on the back rank."
+msgstr "{best} was checkmate on the back rank."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{best} was checkmate."
+msgstr "{best} was checkmate."
+
+#: apps/web/src/features/daily/quest.ts
+msgid "{count} more"
+msgstr "{count} more"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "{days} days ago"
+msgstr "{days} days ago"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "{ending}. Come back tomorrow!"
+msgstr "{ending}. Come back tomorrow!"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "{fixed} of {total} fixed"
+msgstr "{fixed} of {total} fixed"
+
+#: apps/web/src/features/daily/daily.ts
+msgid "{h}h {m}m"
+msgstr "{h}h {m}m"
+
+#: apps/web/src/features/daily/daily.ts
+msgid "{m}m {s}s"
+msgstr "{m}m {s}s"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "{minutes} min"
+msgstr "{minutes} min"
+
+#: apps/web/src/features/daily/daily.ts
+#: apps/web/src/features/daily/DailyPage.tsx
+msgid "{moves, plural, one {Cleared in # move} other {Cleared in # moves}}"
+msgstr "{moves, plural, one {Cleared in # move} other {Cleared in # moves}}"
+
+#: apps/web/src/features/daily/daily.ts
+msgid "{moves, plural, one {Drew in # move} other {Drew in # moves}}"
+msgstr "{moves, plural, one {Drew in # move} other {Drew in # moves}}"
+
+#: apps/web/src/features/daily/daily.ts
+msgid "{moves, plural, one {Gave up after # move} other {Gave up after # moves}}"
+msgstr "{moves, plural, one {Gave up after # move} other {Gave up after # moves}}"
+
+#: apps/web/src/features/daily/daily.ts
+msgid "{moves, plural, one {Lost in # move} other {Lost in # moves}}"
+msgstr "{moves, plural, one {Lost in # move} other {Lost in # moves}}"
+
+#: apps/web/src/features/daily/quest.ts
+msgid "{moves} left for {stars}"
+msgstr "{moves} left for {stars}"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "{n, plural, one {# blunder} other {# blunders}}"
+msgstr "{n, plural, one {# blunder} other {# blunders}}"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "{n, plural, one {# inaccuracy} other {# inaccuracies}}"
+msgstr "{n, plural, one {# inaccuracy} other {# inaccuracies}}"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "{n, plural, one {# mistake} other {# mistakes}}"
+msgstr "{n, plural, one {# mistake} other {# mistakes}}"
+
+#: apps/web/src/features/daily/material.ts
+msgid "{n, plural, one {a bishop} other {# bishops}}"
+msgstr "{n, plural, one {a bishop} other {# bishops}}"
+
+#: apps/web/src/features/daily/material.ts
+msgid "{n, plural, one {a knight} other {# knights}}"
+msgstr "{n, plural, one {a knight} other {# knights}}"
+
+#: apps/web/src/features/daily/material.ts
+msgid "{n, plural, one {a pawn} other {# pawns}}"
+msgstr "{n, plural, one {a pawn} other {# pawns}}"
+
+#: apps/web/src/features/daily/material.ts
+msgid "{n, plural, one {a queen} other {# queens}}"
+msgstr "{n, plural, one {a queen} other {# queens}}"
+
+#: apps/web/src/features/daily/material.ts
+msgid "{n, plural, one {a rook} other {# rooks}}"
+msgstr "{n, plural, one {a rook} other {# rooks}}"
+
+#: apps/web/src/features/daily/QuestBefore.tsx
+#: apps/web/src/features/daily/QuestParts.tsx
+#: apps/web/src/features/games/gameView.ts
+msgid "{name} bot"
+msgstr "{name} bot"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "{name} wants to play on."
+msgstr "{name} wants to play on."
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "{name} won"
+msgstr "{name} won"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "{name} won by abandonment"
+msgstr "{name} won by abandonment"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "{name} won by checkmate"
+msgstr "{name} won by checkmate"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "{name} won by resignation"
+msgstr "{name} won by resignation"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "{name} won on time"
+msgstr "{name} won on time"
+
+#: apps/web/src/features/daily/quest.ts
+msgid "{names} already cleared today's quest"
+msgstr "{names} already cleared today's quest"
+
+#: apps/web/src/features/daily/material.ts
+msgid "{points, plural, one {Up # point} other {Up # points}}"
+msgstr "{points, plural, one {Up # point} other {Up # points}}"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "{quests} · {stars} · best streak x{best}"
+msgstr "{quests} · {stars} · best streak x{best}"
+
+#: apps/web/src/features/daily/daily.ts
+msgid "{s}s"
+msgstr "{s}s"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} allowed a fork"
+msgstr "{san} allowed a fork"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} allowed a pin"
+msgstr "{san} allowed a pin"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} allowed checkmate"
+msgstr "{san} allowed checkmate"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} attacks {pieces} at once."
+msgstr "{san} attacks {pieces} at once."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} gave away some edge"
+msgstr "{san} gave away some edge"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "{san} is a blunder"
+msgstr "{san} is a blunder"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "{san} is a book move"
+msgstr "{san} is a book move"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "{san} is a good move"
+msgstr "{san} is a good move"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "{san} is a great find"
+msgstr "{san} is a great find"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "{san} is a mistake"
+msgstr "{san} is a mistake"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "{san} is an inaccuracy"
+msgstr "{san} is an inaccuracy"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "{san} is brilliant!"
+msgstr "{san} is brilliant!"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} is checkmate on the back rank."
+msgstr "{san} is checkmate on the back rank."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} is checkmate."
+msgstr "{san} is checkmate."
+
+#: apps/web/src/features/review/labels.tsx
+msgid "{san} is excellent"
+msgstr "{san} is excellent"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "{san} is the best move"
+msgstr "{san} is the best move"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "{san} is the best move. Well done!"
+msgstr "{san} is the best move. Well done!"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "{san} is what you played in the game. Look for something better."
+msgstr "{san} is what you played in the game. Look for something better."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} isn't quite it."
+msgstr "{san} isn't quite it."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} left {piece} hanging"
+msgstr "{san} left {piece} hanging"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} let the game slip"
+msgstr "{san} let the game slip"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} missed a back-rank mate"
+msgstr "{san} missed a back-rank mate"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} missed a fork"
+msgstr "{san} missed a fork"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} missed a pin"
+msgstr "{san} missed a pin"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} missed checkmate"
+msgstr "{san} missed checkmate"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} missed winning {piece}"
+msgstr "{san} missed winning {piece}"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} opened the back rank"
+msgstr "{san} opened the back rank"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} pins {piece} {behind}."
+msgstr "{san} pins {piece} {behind}."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} was checkmate on the back rank."
+msgstr "{san} was checkmate on the back rank."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} was checkmate."
+msgstr "{san} was checkmate."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} wins {piece} on {square}."
+msgstr "{san} wins {piece} on {square}."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} wins material."
+msgstr "{san} wins material."
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "{san} works too. Nice find!"
+msgstr "{san} works too. Nice find!"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} would attack {pieces} at once."
+msgstr "{san} would attack {pieces} at once."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} would pin {piece} {behind}."
+msgstr "{san} would pin {piece} {behind}."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} would win {piece} on {square}."
+msgstr "{san} would win {piece} on {square}."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} would win material."
+msgstr "{san} would win material."
+
+#: apps/web/src/features/review/Timeline.tsx
+msgid "{san}: not checked yet"
+msgstr "{san}: not checked yet"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "{seconds}s"
+msgstr "{seconds}s"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "{takebacks, plural, one {# takeback} other {# takebacks}}"
+msgstr "{takebacks, plural, one {# takeback} other {# takebacks}}"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "{used, plural, one {# hint used this game} other {# hints used this game}}"
+msgstr "{used, plural, one {# hint used this game} other {# hints used this game}}"
+
+#: apps/web/src/features/games/gameView.ts
+#: apps/web/src/features/replay/gameText.ts
+msgid "{white} vs {black}"
+msgstr "{white} vs {black}"
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "<0>{win}W</0> <1>{loss}L</1> <2>{draw}D</2>"
+msgstr "<0>{win}W</0> <1>{loss}L</1> <2>{draw}D</2>"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Access records.</0> For security and to fix problems, the web server in front of Rok keeps a record of each request: your IP address, the time, the address asked for and your browser details. These records are deleted automatically after 72 hours at most."
+msgstr "<0>Access records.</0> For security and to fix problems, the web server in front of Rok keeps a record of each request: your IP address, the time, the address asked for and your browser details. These records are deleted automatically after 72 hours at most."
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "<0>Analyze</0> imports it and opens the review, where the computer shows the best moves and your mistakes."
+msgstr "<0>Analyze</0> imports it and opens the review, where the computer shows the best moves and your mistakes."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>App logs.</0> Rok's own server logs which address was asked for, and errors, without your IP address. The central log copy is deleted after 72 hours, and the server's own log files are overwritten as they fill up."
+msgstr "<0>App logs.</0> Rok's own server logs which address was asked for, and errors, without your IP address. The central log copy is deleted after 72 hours, and the server's own log files are overwritten as they fill up."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Backup storage</0>: an encrypted copy of our database is kept with a cloud storage provider in the EU (Backblaze B2). They store it but can't read it."
+msgstr "<0>Backup storage</0>: an encrypted copy of our database is kept with a cloud storage provider in the EU (Backblaze B2). They store it but can't read it."
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "<0>Blitz</0>: 3 to 10 minutes each"
+msgstr "<0>Blitz</0>: 3 to 10 minutes each"
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "<0>Bullet</0>: under 3 minutes each"
+msgstr "<0>Bullet</0>: under 3 minutes each"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>chess.com, if you link it.</0> The chess.com username you enter, plus public data we then fetch from chess.com's public API: your public profile stats and public game archives, and any games you import."
+msgstr "<0>chess.com, if you link it.</0> The chess.com username you enter, plus public data we then fetch from chess.com's public API: your public profile stats and public game archives, and any games you import."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>chess.com</0>: only if you link an account. We read its public API with the username you gave."
+msgstr "<0>chess.com</0>: only if you link an account. We read its public API with the username you gave."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>chessdc.settings</0>: board, pieces, sounds, tips and usage data settings. We don't keep settings on our server."
+msgstr "<0>chessdc.settings</0>: board, pieces, sounds, tips and usage data settings. We don't keep settings on our server."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>chessdc.token</0>: your sign-in token. It expires after 30 days, and signing out removes it."
+msgstr "<0>chessdc.token</0>: your sign-in token. It expires after 30 days, and signing out removes it."
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "<0>Copy link</0>: anyone with the link can watch this game."
+msgstr "<0>Copy link</0>: anyone with the link can watch this game."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Daily quest.</0> Your attempts, moves, stars and streaks."
+msgstr "<0>Daily quest.</0> Your attempts, moves, stars and streaks."
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "<0>Daily</0>: a day or more for every move"
+msgstr "<0>Daily</0>: a day or more for every move"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Discord</0>: sign-in, the Activity, avatars, the messages Rok sends as replies when someone opens it, and pictures you choose to share. Discord's own privacy policy covers what Discord does."
+msgstr "<0>Discord</0>: sign-in, the Activity, avatars, the messages Rok sends as replies when someone opens it, and pictures you choose to share. Discord's own privacy policy covers what Discord does."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Endgame tablebase</0>: this is off right now. If we turn it on, our server will look up board positions for some endgame lessons in a public tablebase (Lichess). Only the position is sent, nothing about you."
+msgstr "<0>Endgame tablebase</0>: this is off right now. If we turn it on, our server will look up board positions for some endgame lessons in a public tablebase (Lichess). Only the position is sent, nothing about you."
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "<0>Import</0> copies a game into your games here, so you can replay and share it."
+msgstr "<0>Import</0> copies a game into your games here, so you can replay and share it."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Learn.</0> Your lesson, puzzle and drill progress, your opening repertoire and review schedule, and training plans."
+msgstr "<0>Learn.</0> Your lesson, puzzle and drill progress, your opening repertoire and review schedule, and training plans."
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "<0>PGN</0> is the usual way to write down a chess game. Paste or open it in apps like chess.com or lichess to study it there."
+msgstr "<0>PGN</0> is the usual way to write down a chess game. Paste or open it in apps like chess.com or lichess to study it there."
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "<0>Picture</0> posts a picture of the board to the Discord chats you pick."
+msgstr "<0>Picture</0> posts a picture of the board to the Discord chats you pick."
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "<0>Rapid</0>: 10 minutes or more"
+msgstr "<0>Rapid</0>: 10 minutes or more"
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "<0>Share</0> sends the game to a Discord chat."
+msgstr "<0>Share</0> sends the game to a Discord chat."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Tournaments</0> you host or join, with pairings and results."
+msgstr "<0>Tournaments</0> you host or join, with pairings and results."
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "<0>vs </0>{name} <1>({rating})</1>"
+msgstr "<0>vs </0>{name} <1>({rating})</1>"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Where you open Rok in Discord.</0> The Discord server and channel ids, so friends in the same channel share a room, and for server leaderboards, server tournaments and the Daily quest posts."
+msgstr "<0>Where you open Rok in Discord.</0> The Discord server and channel ids, so friends in the same channel share a room, and for server leaderboards, server tournaments and the Daily quest posts."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Your Discord account.</0> When you sign in with Discord we get your Discord user id, username, display name and avatar. On the website we ask Discord for the <1>identify</1> permission only. Inside Discord the Activity also asks for <2>rpc.activities.write</2>, which lets Rok show what you're playing in your Discord status. We never see your email or password."
+msgstr "<0>Your Discord account.</0> When you sign in with Discord we get your Discord user id, username, display name and avatar. On the website we ask Discord for the <1>identify</1> permission only. Inside Discord the Activity also asks for <2>rpc.activities.write</2>, which lets Rok show what you're playing in your Discord status. We never see your email or password."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Your games.</0> Players, moves, move times, results and the server a game was played in. Anyone with a game's link can view it, and your profile page shows your name, avatar and games."
+msgstr "<0>Your games.</0> Players, moves, move times, results and the server a game was played in. Anyone with a game's link can view it, and your profile page shows your name, avatar and games."
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "10+0 gives each side 10 minutes for the whole game. 5+3 gives 5 minutes, plus 3 seconds back after every move (the <0>increment</0>). Run out and you lose on time. None means no rush."
+msgstr "10+0 gives each side 10 minutes for the whole game. 5+3 gives 5 minutes, plus 3 seconds back after every move (the <0>increment</0>). Run out and you lose on time. None means no rush."
+
+#: apps/web/src/features/games/gameView.ts
+msgid "4 Player Chess"
+msgstr "4 Player Chess"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "50 moves without a capture"
+msgstr "50 moves without a capture"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "A big slip that can lose the game, like leaving a piece to be taken."
+msgstr "A big slip that can lose the game, like leaving a piece to be taken."
+
+#: apps/web/src/features/daily/QuestWelcome.tsx
+msgid "A chess quest every day"
+msgstr "A chess quest every day"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "A daring sacrifice that works!"
+msgstr "A daring sacrifice that works!"
+
+#: apps/web/src/features/replay/replay.ts
+msgctxt "ended by"
+msgid "a draw"
+msgstr "a draw"
+
+#: apps/web/src/features/games/OutcomeBadge.tsx
+msgid "A draw: nobody won"
+msgstr "A draw: nobody won"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "A draw. Fair enough!"
+msgstr "A draw. Fair enough!"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "A fine move, though a slightly better one was there."
+msgstr "A fine move, though a slightly better one was there."
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "A free hobby service"
+msgstr "A free hobby service"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "A new queen for me! Your move."
+msgstr "A new queen for me! Your move."
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "A number for how well someone plays. Winning makes it go up, losing makes it go down."
+msgstr "A number for how well someone plays. Winning makes it go up, losing makes it go down."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "a piece"
+msgstr "a piece"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "a random id for this visit, so notes from one visit can be read together. It lives only in memory, is new every time you open Rok, and is never linked to your account;"
+msgstr "a random id for this visit, so notes from one visit can be read together. It lives only in memory, is new every time you open Rok, and is never linked to your account;"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "A small slip. A better move was there."
+msgstr "A small slip. A better move was there."
+
+#: apps/web/src/features/review/labels.tsx
+msgid "A solid move."
+msgstr "A solid move."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "A strong club player. Few free gifts here."
+msgstr "A strong club player. Few free gifts here."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "A stronger move keeps more of your edge."
+msgstr "A stronger move keeps more of your edge."
+
+#: apps/web/src/features/review/labels.tsx
+msgid "A well-known opening move that players have used for years."
+msgstr "A well-known opening move that players have used for years."
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "Aborted"
+msgstr "Aborted"
+
+#: apps/web/src/features/replay/replay.ts
+msgctxt "ended by"
+msgid "aborting"
+msgstr "aborting"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "About even"
+msgstr "About even"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "About even, a little better for the bot"
+msgstr "About even, a little better for the bot"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "About even, a little better for you"
+msgstr "About even, a little better for you"
+
+#: apps/web/src/features/review/parts.tsx
+#: apps/web/src/features/review/ReportView.tsx
+msgid "Accuracy"
+msgstr "Accuracy"
+
+#: apps/web/src/features/review/parts.tsx
+msgid "Accuracy {rounded}"
+msgstr "Accuracy {rounded}"
+
+#: apps/web/src/features/review/parts.tsx
+msgid "Accuracy not ready yet"
+msgstr "Accuracy not ready yet"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "Accuracy of {myName} in each third of the game, from A (very close to the computer) down to F."
+msgstr "Accuracy of {myName} in each third of the game, from A (very close to the computer) down to F."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "After {san}, {motif}"
+msgstr "After {san}, {motif}"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "After {san}, the other side can force checkmate."
+msgstr "After {san}, the other side can force checkmate."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "After that, {motif}"
+msgstr "After that, {motif}"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "After that, the other side could force checkmate."
+msgstr "After that, the other side could force checkmate."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "After this move it's about even."
+msgstr "After this move it's about even."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "After this, {motif}"
+msgstr "After this, {motif}"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Again"
+msgstr "Again"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Age"
+msgstr "Age"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "All"
+msgstr "All"
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "All moves"
+msgstr "All moves"
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "All moves and the graph"
+msgstr "All moves and the graph"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "all time"
+msgstr "all time"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "All time"
+msgstr "All time"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "Almost as good as the best."
+msgstr "Almost as good as the best."
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "Analyze"
+msgstr "Analyze"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "And what the note is about:"
+msgstr "And what the note is about:"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Anonymous usage data"
+msgstr "Anonymous usage data"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Any chess.com username"
+msgstr "Any chess.com username"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "Anything you put into Rok, like your name, a tournament name or a game you share, must be yours to post. We can remove anything that breaks these rules."
+msgstr "Anything you put into Rok, like your name, a tournament name or a game you share, must be yours to post. We can remove anything that breaks these rules."
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "As far as the law allows, we're not liable for any loss or damage from using Rok, or from not being able to use it."
+msgstr "As far as the law allows, we're not liable for any loss or damage from using Rok, or from not being able to use it."
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Auto"
+msgstr "Auto"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Auto uses your Discord or browser language."
+msgstr "Auto uses your Discord or browser language."
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Back"
+msgstr "Back"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Back one move (←)"
+msgstr "Back one move (←)"
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "Back to the game"
+msgstr "Back to the game"
+
+#: apps/web/src/features/review/RetryView.tsx
+#: apps/web/src/features/review/StepView.tsx
+msgid "Back to the report"
+msgstr "Back to the report"
+
+#: apps/web/src/features/daily/QuestFirstInServer.tsx
+msgid "Be the first in this server"
+msgstr "Be the first in this server"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Be the first to clear today's quest!"
+msgstr "Be the first to clear today's quest!"
+
+#: apps/web/src/features/review/labels.tsx
+msgctxt "move badge"
+msgid "Best"
+msgstr "Best"
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "Best {best} · "
+msgstr "Best {best} · "
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "Best is their highest ever. W, L and D are wins, losses and draws; the % counts a draw as half a win. Puzzle rush is the most puzzles solved in one timed run."
+msgstr "Best is their highest ever. W, L and D are wins, losses and draws; the % counts a draw as half a win. Puzzle rush is the most puzzles solved in one timed run."
+
+#: apps/web/src/features/review/parts.tsx
+msgid "best move"
+msgstr "best move"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "best x{data}"
+msgstr "best x{data}"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Better for the bot"
+msgstr "Better for the bot"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Better for you"
+msgstr "Better for you"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "Better was {best}."
+msgstr "Better was {best}."
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Black"
+msgstr "Black"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Black · level {level}"
+msgstr "Black · level {level}"
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "Black to move"
+msgstr "Black to move"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Black to move."
+msgstr "Black to move."
+
+#: apps/web/src/features/profile/chesscomView.ts
+msgid "Blitz"
+msgstr "Blitz"
+
+#: apps/web/src/features/review/labels.tsx
+msgctxt "move badge"
+msgid "Blunder"
+msgstr "Blunder"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Board"
+msgstr "Board"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Board colors"
+msgstr "Board colors"
+
+#: apps/web/src/features/review/labels.tsx
+msgctxt "move badge"
+msgid "Book"
+msgstr "Book"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Bot"
+msgstr "Bot"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Bot · {name}"
+msgstr "Bot · {name}"
+
+#. placeholder {0}: botTray.lead
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Bot +{0}"
+msgstr "Bot +{0}"
+
+#: apps/web/src/features/review/parts.tsx
+msgid "Bot game"
+msgstr "Bot game"
+
+#: apps/web/src/features/profile/questGrid.ts
+msgid "Bot gave up"
+msgstr "Bot gave up"
+
+#: apps/web/src/features/daily/DailyGame.tsx
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "Bot health"
+msgstr "Bot health"
+
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "Bot is thinking..."
+msgstr "Bot is thinking..."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Bot won"
+msgstr "Bot won"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Bots"
+msgstr "Bots"
+
+#: apps/web/src/features/review/labels.tsx
+msgctxt "move badge"
+msgid "Brilliant"
+msgstr "Brilliant"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Bughouse"
+msgstr "Bughouse"
+
+#: apps/web/src/features/profile/chesscomView.ts
+msgid "Bullet"
+msgstr "Bullet"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Change bot"
+msgstr "Change bot"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Changes"
+msgstr "Changes"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "Changes and contact"
+msgstr "Changes and contact"
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "Check the spelling and try again."
+msgstr "Check the spelling and try again."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Check! Your move."
+msgstr "Check! Your move."
+
+#: apps/web/src/features/review/parts.tsx
+msgid "Checking move {move} of {moves}"
+msgstr "Checking move {move} of {moves}"
+
+#: apps/web/src/features/review/parts.tsx
+msgid "Checking the game"
+msgstr "Checking the game"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Checking the position..."
+msgstr "Checking the position..."
+
+#: apps/web/src/features/review/parts.tsx
+msgid "Checking your game"
+msgstr "Checking your game"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Checking your move..."
+msgstr "Checking your move..."
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Checking…"
+msgstr "Checking…"
+
+#: apps/web/src/features/replay/replay.ts
+msgctxt "ended by"
+msgid "checkmate"
+msgstr "checkmate"
+
+#: apps/web/src/features/profile/questGrid.ts
+msgctxt "quest ending"
+msgid "Checkmate"
+msgstr "Checkmate"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+#: apps/web/src/features/daily/daily.ts
+msgid "Checkmate!"
+msgstr "Checkmate!"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Checkmate. Shake it off!"
+msgstr "Checkmate. Shake it off!"
+
+#: apps/web/src/features/profile/questGrid.ts
+msgid "Checkmated"
+msgstr "Checkmated"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Chess.com account"
+msgstr "Chess.com account"
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "chess.com games"
+msgstr "chess.com games"
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "chess.com keeps one for each speed:"
+msgstr "chess.com keeps one for each speed:"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "chess.com username"
+msgstr "chess.com username"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "chess.com username to look up"
+msgstr "chess.com username to look up"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Chessnut"
+msgstr "Chessnut"
+
+#: apps/web/src/features/games/gameView.ts
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Classic"
+msgstr "Classic"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Classic {time}"
+msgstr "Classic {time}"
+
+#: apps/web/src/features/daily/QuestParts.tsx
+msgctxt "quest cleared"
+msgid "Clear"
+msgstr "Clear"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Clear a Daily quest to get on the board."
+msgstr "Clear a Daily quest to get on the board."
+
+#: apps/web/src/features/daily/QuestWelcome.tsx
+msgid "Clear the quest every day. Your friends see your result once they play."
+msgstr "Clear the quest every day. Your friends see your result once they play."
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Cleared"
+msgstr "Cleared"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Clock"
+msgstr "Clock"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Code copied!"
+msgstr "Code copied!"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Come back and check"
+msgstr "Come back and check"
+
+#: apps/web/src/features/games/players.ts
+msgid "Computer"
+msgstr "Computer"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "Computer (level {level})"
+msgstr "Computer (level {level})"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Continue"
+msgstr "Continue"
+
+#: apps/web/src/features/daily/ShareButton.tsx
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Copied"
+msgstr "Copied"
+
+#: apps/web/src/features/daily/ShareButton.tsx
+msgid "Copied! Paste it anywhere."
+msgstr "Copied! Paste it anywhere."
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Copy"
+msgstr "Copy"
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "Copy a link anyone can open to watch this game"
+msgstr "Copy a link anyone can open to watch this game"
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "Copy link"
+msgstr "Copy link"
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "Copy PGN"
+msgstr "Copy PGN"
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "Copy the moves as text other chess apps can read"
+msgstr "Copy the moves as text other chess apps can read"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Copy your code"
+msgstr "Copy your code"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Couldn't copy. Select the code and copy it by hand."
+msgstr "Couldn't copy. Select the code and copy it by hand."
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "Couldn't copy. Your browser blocked it."
+msgstr "Couldn't copy. Your browser blocked it."
+
+#: apps/web/src/features/room/RoomError.tsx
+msgid "Couldn't join the room"
+msgstr "Couldn't join the room"
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "Couldn't load games"
+msgstr "Couldn't load games"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Couldn't load the board"
+msgstr "Couldn't load the board"
+
+#: apps/web/src/features/daily/DailyPage.tsx
+msgid "Couldn't load the quest"
+msgstr "Couldn't load the quest"
+
+#: apps/web/src/features/games/LoadError.tsx
+msgid "Couldn't load this"
+msgstr "Couldn't load this"
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "Couldn't load this month"
+msgstr "Couldn't load this month"
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Couldn't load your games"
+msgstr "Couldn't load your games"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Couldn't load your quests."
+msgstr "Couldn't load your quests."
+
+#: apps/web/src/features/review/ReviewPage.tsx
+msgid "Couldn't open this game"
+msgstr "Couldn't open this game"
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "Couldn't reach chess.com"
+msgstr "Couldn't reach chess.com"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Couldn't save: {saveError}"
+msgstr "Couldn't save: {saveError}"
+
+#: apps/web/src/features/daily/ShareButton.tsx
+msgid "Couldn't share that. Try again?"
+msgstr "Couldn't share that. Try again?"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "Credits"
+msgstr "Credits"
+
+#: apps/web/src/features/profile/chesscomView.ts
+msgctxt "chess.com time class"
+msgid "Daily"
+msgstr "Daily"
+
+#: apps/web/src/features/daily/QuestBefore.tsx
+msgid "Daily quest #{number}"
+msgstr "Daily quest #{number}"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Daily quest starts and results (stars and a rough move count);"
+msgstr "Daily quest starts and results (stars and a rough move count);"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Day streak"
+msgstr "Day streak"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Days in a row on which at least one person in this server cleared the Daily quest."
+msgstr "Days in a row on which at least one person in this server cleared the Daily quest."
+
+#: apps/web/src/features/daily/QuestFirstInServer.tsx
+msgid "Days in a row on which someone in this server cleared the quest."
+msgstr "Days in a row on which someone in this server cleared the quest."
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Days in a row you cleared the Daily quest. A day you miss or lose starts it again."
+msgstr "Days in a row you cleared the Daily quest. A day you miss or lose starts it again."
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "depth {depth}"
+msgstr "depth {depth}"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Discord desktop or mobile inside Discord, or your browser family (like Chrome or Firefox) on the website;"
+msgstr "Discord desktop or mobile inside Discord, or your browser family (like Chrome or Firefox) on the website;"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "Don't abuse bugs or try to break Rok. If you find a bug, tell us."
+msgstr "Don't abuse bugs or try to break Rok. If you find a bug, tell us."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Don't want to share? Turn off <0>Share anonymous usage data</0> in Settings and this device stops sending them. We may still count things from the data we already keep to run Rok, like games per mode or active servers per day. Those leave our database only as totals."
+msgstr "Don't want to share? Turn off <0>Share anonymous usage data</0> in Settings and this device stops sending them. We may still count things from the data we already keep to run Rok, like games per mode or active servers per day. Those leave our database only as totals."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+#: apps/web/src/features/games/gameView.ts
+#: apps/web/src/features/games/OutcomeBadge.tsx
+#: apps/web/src/features/profile/questGrid.ts
+#: apps/web/src/features/replay/gameText.ts
+msgctxt "game result"
+msgid "Draw"
+msgstr "Draw"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgctxt "offer a draw"
+msgid "Draw"
+msgstr "Draw"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "Draw by agreement"
+msgstr "Draw by agreement"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "Draw by insufficient material"
+msgstr "Draw by insufficient material"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "Draw by repetition"
+msgstr "Draw by repetition"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "Draw by stalemate"
+msgstr "Draw by stalemate"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "Draw by the 50-move rule"
+msgstr "Draw by the 50-move rule"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "Draw on time"
+msgstr "Draw on time"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Drawing..."
+msgstr "Drawing..."
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "draws"
+msgstr "draws"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Each square is a day: the number is your stars, ✕ is a quest you didn't clear, empty is missed."
+msgstr "Each square is a day: the number is your stars, ✕ is a quest you didn't clear, empty is missed."
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+#: apps/web/src/features/review/parts.tsx
+msgid "End"
+msgstr "End"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Ended by {term}"
+msgstr "Ended by {term}"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgctxt "game phase"
+msgid "Ending"
+msgstr "Ending"
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "Engine's top lines"
+msgstr "Engine's top lines"
+
+#: apps/web/src/features/review/EvalBar.tsx
+msgid "Evaluation {value}"
+msgstr "Evaluation {value}"
+
+#: apps/web/src/features/review/EvalBar.tsx
+msgid "Evaluation pending"
+msgstr "Evaluation pending"
+
+#: apps/web/src/features/daily/material.ts
+msgid "Even material"
+msgstr "Even material"
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Every game you finish lands here. Replay it move by move, or open the review to see your mistakes and try them again."
+msgstr "Every game you finish lands here. Replay it move by move, or open the review to see your mistakes and try them again."
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Every game you played, saved or imported"
+msgstr "Every game you played, saved or imported"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Every note says:"
+msgstr "Every note says:"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Every star since the first quest."
+msgstr "Every star since the first quest."
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Everyone"
+msgstr "Everyone"
+
+#: apps/web/src/features/daily/QuestWelcome.tsx
+msgid "Everyone here gets the same position. A new one drops at midnight UTC."
+msgstr "Everyone here gets the same position. A new one drops at midnight UTC."
+
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "Everyone here plays the same quest today. You see who cleared it now, and their moves once you finish yours."
+msgstr "Everyone here plays the same quest today. You see who cleared it now, and their moves once you finish yours."
+
+#: apps/web/src/features/review/labels.tsx
+msgid "Exactly the move the computer would play."
+msgstr "Exactly the move the computer would play."
+
+#: apps/web/src/features/review/labels.tsx
+msgctxt "move badge"
+msgid "Excellent"
+msgstr "Excellent"
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "Explore"
+msgstr "Explore"
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "Explore from here"
+msgstr "Explore from here"
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "Exploring"
+msgstr "Exploring"
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "Exploring · not part of the game"
+msgstr "Exploring · not part of the game"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Find a better move"
+msgstr "Find a better move"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "Find a better move in each"
+msgstr "Find a better move in each"
+
+#: apps/web/src/features/daily/DailyPage.tsx
+msgid "Finish it"
+msgstr "Finish it"
+
+#: apps/web/src/features/daily/DailyPage.tsx
+msgid "Finish it first. It still counts for its day!"
+msgstr "Finish it first. It still counts for its day!"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Finish today's quest to see everyone's moves and stars."
+msgstr "Finish today's quest to see everyone's moves and stars."
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Finished games land here, ready to replay and review."
+msgstr "Finished games land here, ready to replay and review."
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Finished games played here on Rok. Games that stopped early don't count."
+msgstr "Finished games played here on Rok. Games that stopped early don't count."
+
+#: apps/web/src/features/review/parts.tsx
+msgid "First move"
+msgstr "First move"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+#: apps/web/src/features/review/parts.tsx
+msgid "Flip board"
+msgstr "Flip board"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Flip board (F)"
+msgstr "Flip board (F)"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Friends"
+msgstr "Friends"
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "from move {fromMove}"
+msgstr "from move {fromMove}"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Full strength. Good luck!"
+msgstr "Full strength. Good luck!"
+
+#: apps/web/src/features/replay/ReplayPage.tsx
+msgid "Game not found"
+msgstr "Game not found"
+
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "Game over"
+msgstr "Game over"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "Game report"
+msgstr "Game report"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Games against people, here on Rok"
+msgstr "Games against people, here on Rok"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Games against the bots"
+msgstr "Games against the bots"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Games against the computer and coach training in progress (<0>chessdc.computer.*</0>, <1>chessdc.learn.*</1>), cached game reviews (<2>chessdc.review.*</2>) and small choices like <3>chessdc.simul.autoJump</3>."
+msgstr "Games against the computer and coach training in progress (<0>chessdc.computer.*</0>, <1>chessdc.learn.*</1>), cached game reviews (<2>chessdc.review.*</2>) and small choices like <3>chessdc.simul.autoJump</3>."
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Games you brought in from chess.com"
+msgstr "Games you brought in from chess.com"
+
+#: apps/web/src/features/profile/questGrid.ts
+msgid "Gave up"
+msgstr "Gave up"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Getting better. Spots simple forks and pins."
+msgstr "Getting better. Spots simple forks and pins."
+
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "Give up"
+msgstr "Give up"
+
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "Give up today's quest?"
+msgstr "Give up today's quest?"
+
+#: apps/web/src/features/games/LoadError.tsx
+msgid "Go home"
+msgstr "Go home"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Go to the end (End)"
+msgstr "Go to the end (End)"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Go to the start (Home)"
+msgstr "Go to the start (Home)"
+
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "Goals"
+msgstr "Goals"
+
+#: apps/web/src/features/review/labels.tsx
+msgctxt "move badge"
+msgid "Good"
+msgstr "Good"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Good game! Want another?"
+msgstr "Good game! Want another?"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "Grades"
+msgstr "Grades"
+
+#: apps/web/src/features/review/labels.tsx
+msgctxt "move badge"
+msgid "Great"
+msgstr "Great"
+
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "Great move!"
+msgstr "Great move!"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Hand and brain"
+msgstr "Hand and brain"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Help"
+msgstr "Help"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Helps us fix bugs and make Rok faster"
+msgstr "Helps us fix bugs and make Rok faster"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Here is the move."
+msgstr "Here is the move."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Hint"
+msgstr "Hint"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Hint: which piece?"
+msgstr "Hint: which piece?"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Hints off"
+msgstr "Hints off"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Hints on"
+msgstr "Hints on"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Hints show an arrow for the move the computer likes best, with a short reason. Takebacks undo your last move and the bot's reply, so you can try something else. The game counts how many you used."
+msgstr "Hints show an arrow for the move the computer likes best, with a short reason. Takebacks undo your last move and the bot's reply, so you can try something else. The game counts how many you used."
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "History"
+msgstr "History"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Hmm, let me think..."
+msgstr "Hmm, let me think..."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Hmm..."
+msgstr "Hmm..."
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "How a try is checked"
+msgstr "How a try is checked"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "How close the moves were to the computer's best, from 0 to 100. Around 90 is excellent, 70 is a solid game. It uses Lichess's formula, averaged per player, at depth {depth}."
+msgstr "How close the moves were to the computer's best, from 0 to 100. Around 90 is excellent, 70 is a solid game. It uses Lichess's formula, averaged per player, at depth {depth}."
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "How everyone did today, as a picture."
+msgstr "How everyone did today, as a picture."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "how fast it loads and responds, connection drops, and errors (the kind of error, its message with numbers, ids and links removed, and the code location);"
+msgstr "how fast it loads and responds, connection drops, and errors (the kind of error, its message with numbers, ids and links removed, and the code location);"
+
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "How likely the bot is to win, by its own count. Good moves drain it. When it hits the bottom two turns in a row, the bot gives up."
+msgstr "How likely the bot is to win, by its own count. Good moves drain it. When it hits the bottom two turns in a row, the bot gives up."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "I'll go first."
+msgstr "I'll go first."
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "I've saved it"
+msgstr "I've saved it"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "If these terms change, we'll update this page and the date at the top. Using Rok after that means you accept the new terms. See also our <0>Privacy Policy</0>. Questions? Email <1/>."
+msgstr "If these terms change, we'll update this page and the date at the top. Using Rok after that means you accept the new terms. See also our <0>Privacy Policy</0>. Questions? Email <1/>."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "If this policy changes, we'll update this page and the date at the top."
+msgstr "If this policy changes, we'll update this page and the date at the top."
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "Import"
+msgstr "Import"
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "Import and Analyze"
+msgstr "Import and Analyze"
+
+#: apps/web/src/features/games/gameView.ts
+#: apps/web/src/features/review/parts.tsx
+msgid "Imported"
+msgstr "Imported"
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "Imported! Find it in your games."
+msgstr "Imported! Find it in your games."
+
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "In play"
+msgstr "In play"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "In the game you played {san} here."
+msgstr "In the game you played {san} here."
+
+#: apps/web/src/features/review/labels.tsx
+msgctxt "move badge"
+msgid "Inaccuracy"
+msgstr "Inaccuracy"
+
+#: apps/web/src/features/room/InviteButton.tsx
+msgid "Invite"
+msgstr "Invite"
+
+#: apps/web/src/features/room/InviteButton.tsx
+msgid "Invite link copied!"
+msgstr "Invite link copied!"
+
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "It counts as your one try for the day."
+msgstr "It counts as your one try for the day."
+
+#: apps/web/src/features/daily/daily.ts
+msgid "It ended in a draw"
+msgstr "It ended in a draw"
+
+#: apps/web/src/features/games/LoadError.tsx
+msgid "It may have been a typo in the link."
+msgstr "It may have been a typo in the link."
+
+#: apps/web/src/features/review/parts.tsx
+msgid "It shows who is winning, called the <0>eval</0>. +2.5 means White is ahead by about two and a half pawns, -1.0 means Black is ahead by one pawn, and M3 means a checkmate in 3 moves."
+msgstr "It shows who is winning, called the <0>eval</0>. +2.5 means White is ahead by about two and a half pawns, -1.0 means Black is ahead by one pawn, and M3 means a checkmate in 3 moves."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "It was about even."
+msgstr "It was about even."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "It's a draw"
+msgstr "It's a draw"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Just learned how the pieces move. Leaves things hanging a lot."
+msgstr "Just learned how the pieces move. Leaves things hanging a lot."
+
+#: apps/web/src/features/daily/QuestWelcome.tsx
+msgid "Keep the streak alive"
+msgstr "Keep the streak alive"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "Key moments"
+msgstr "Key moments"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Keys: ← and → step, Home and End jump, Space plays, + and - change the speed, F flips the board."
+msgstr "Keys: ← and → step, Home and End jump, Space plays, + and - change the speed, F flips the board."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Knows the basics and sometimes forgets to defend."
+msgstr "Knows the basics and sometimes forgets to defend."
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Language"
+msgstr "Language"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Last game: {when}"
+msgstr "Last game: {when}"
+
+#: apps/web/src/features/review/parts.tsx
+msgid "Last move"
+msgstr "Last move"
+
+#: apps/web/src/features/legal/LegalPage.tsx
+msgid "Last updated {updated}"
+msgstr "Last updated {updated}"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Leaderboard"
+msgstr "Leaderboard"
+
+#: apps/web/src/features/room/RoomError.tsx
+msgid "Leave room"
+msgstr "Leave room"
+
+#: apps/web/src/features/legal/LegalPage.tsx
+msgid "Legal"
+msgstr "Legal"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "lessons, puzzles, drills and opening courses you play, with stars or a rough score;"
+msgstr "lessons, puzzles, drills and opening courses you play, with stars or a rough score;"
+
+#: apps/web/src/features/daily/QuestWelcome.tsx
+msgid "Let's go"
+msgstr "Let's go"
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "Let's look at this game!"
+msgstr "Let's look at this game!"
+
+#: apps/web/src/features/games/players.ts
+msgid "Level {level}"
+msgstr "Level {level}"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Level {level} · {strength}"
+msgstr "Level {level} · {strength}"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "Liability"
+msgstr "Liability"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Link"
+msgstr "Link"
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "Link copied!"
+msgstr "Link copied!"
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Link your chess.com account in Settings, then bring your games in from your profile."
+msgstr "Link your chess.com account in Settings, then bring your games in from your profile."
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Link your chess.com account to show your rating here and import your games."
+msgstr "Link your chess.com account to show your rating here and import your games."
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Linked as {linkedName}. Your rating and games show on your profile."
+msgstr "Linked as {linkedName}. Your rating and games show on your profile."
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Linked to {name}!"
+msgstr "Linked to {name}!"
+
+#: apps/web/src/features/review/parts.tsx
+msgid "Live game"
+msgstr "Live game"
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Load more"
+msgstr "Load more"
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Loading…"
+msgstr "Loading…"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Look up"
+msgstr "Look up"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Look up a chess.com player"
+msgstr "Look up a chess.com player"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Looking for a good move..."
+msgstr "Looking for a good move..."
+
+#: apps/web/src/features/games/OutcomeBadge.tsx
+msgid "Loss"
+msgstr "Loss"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "losses"
+msgstr "losses"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Lost"
+msgstr "Lost"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Lost on time"
+msgstr "Lost on time"
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "Make a move on the board"
+msgstr "Make a move on the board"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Make it yours"
+msgstr "Make it yours"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "material"
+msgstr "material"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgctxt "game phase"
+msgid "Middle"
+msgstr "Middle"
+
+#: apps/web/src/features/daily/QuestParts.tsx
+#: apps/web/src/features/profile/questGrid.ts
+msgid "Missed"
+msgstr "Missed"
+
+#: apps/web/src/features/review/labels.tsx
+msgctxt "move badge"
+msgid "Mistake"
+msgstr "Mistake"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "modes and game settings you pick, challenges, tables, rematches and gifts of time, and how games end: the mode, the reason, your result, and the rough length;"
+msgstr "modes and game settings you pick, challenges, tables, rematches and gifts of time, and how games end: the mode, the reason, your result, and the rough length;"
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "Month"
+msgstr "Month"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "More"
+msgstr "More"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "More about you"
+msgstr "More about you"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "More stats"
+msgstr "More stats"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Move"
+msgstr "Move"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Move {move}"
+msgstr "Move {move}"
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "Move {moveAt} of {moves}"
+msgstr "Move {moveAt} of {moves}"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Move {shown} of {total}"
+msgstr "Move {shown} of {total}"
+
+#: apps/web/src/features/review/parts.tsx
+msgid "Move badges"
+msgstr "Move badges"
+
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "Moves"
+msgstr "Moves"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Moves and more"
+msgstr "Moves and more"
+
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "Moves left"
+msgstr "Moves left"
+
+#: apps/web/src/features/review/Timeline.tsx
+msgid "Moves of {label}"
+msgstr "Moves of {label}"
+
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "Moves used"
+msgstr "Moves used"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Moves, captures, and the victory jingle"
+msgstr "Moves, captures, and the victory jingle"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Much better for the bot"
+msgstr "Much better for the bot"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Much better for you"
+msgstr "Much better for you"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "Nearly as strong as the best move."
+msgstr "Nearly as strong as the best move."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "New bot"
+msgstr "New bot"
+
+#: apps/web/src/features/daily/QuestFirstInServer.tsx
+msgid "New here"
+msgstr "New here"
+
+#: apps/web/src/features/daily/NextIn.tsx
+msgid "New one in <0>{countdown}</0>"
+msgstr "New one in <0>{countdown}</0>"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+#: apps/web/src/features/replay/ReplayKit.tsx
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Next"
+msgstr "Next"
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "Next mistake"
+msgstr "Next mistake"
+
+#: apps/web/src/features/review/parts.tsx
+msgid "Next move"
+msgstr "Next move"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Next move (→)"
+msgstr "Next move (→)"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Next position"
+msgstr "Next position"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "No ads."
+msgstr "No ads."
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "No bot games yet"
+msgstr "No bot games yet"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "No chess.com account linked."
+msgstr "No chess.com account linked."
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "No engines or outside help in games against other people. Against the computer, in the Daily quest's bot game and in Learn, use whatever helps you learn."
+msgstr "No engines or outside help in games against other people. Against the computer, in the Daily quest's bot game and in Learn, use whatever helps you learn."
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "No games on chess.com yet"
+msgstr "No games on chess.com yet"
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "No games this month"
+msgstr "No games this month"
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "No games with friends yet"
+msgstr "No games with friends yet"
+
+#: apps/web/src/features/games/GamesPage.tsx
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "No games yet"
+msgstr "No games yet"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "No harassment, hate or spam toward other players."
+msgstr "No harassment, hate or spam toward other players."
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "No mistakes at all. Clean game!"
+msgstr "No mistakes at all. Clean game!"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "No mistakes or blunders in this game. Nice!"
+msgstr "No mistakes or blunders in this game. Nice!"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "No outside analytics or tracking scripts. Our own anonymous usage data is described above."
+msgstr "No outside analytics or tracking scripts. Our own anonymous usage data is described above."
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "No player called {username}"
+msgstr "No player called {username}"
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "No quests yet"
+msgstr "No quests yet"
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "No rated games yet."
+msgstr "No rated games yet."
+
+#: apps/web/src/features/games/gameView.ts
+#: apps/web/src/features/games/OutcomeBadge.tsx
+msgid "No result"
+msgstr "No result"
+
+#: apps/web/src/features/daily/quest.ts
+msgid "No stars left. Win anyway!"
+msgstr "No stars left. Win anyway!"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "No stars yet"
+msgstr "No stars yet"
+
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "Nobody else yet. Be the first!"
+msgstr "Nobody else yet. Be the first!"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Nobody finished yet"
+msgstr "Nobody finished yet"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Nobody has cleared it yet."
+msgstr "Nobody has cleared it yet."
+
+#: apps/web/src/features/leaderboard/board.ts
+msgid "Nobody here has a streak going yet. Clear today's quest to start one!"
+msgstr "Nobody here has a streak going yet. Clear today's quest to start one!"
+
+#: apps/web/src/features/daily/QuestFirstInServer.tsx
+msgid "Nobody here has played a Rok quest yet. Clear today's to start the server streak and take the top spot."
+msgstr "Nobody here has played a Rok quest yet. Clear today's to start the server streak and take the top spot."
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "None"
+msgstr "None"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "not beaten"
+msgstr "not beaten"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Not beaten yet."
+msgstr "Not beaten yet."
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Not cleared"
+msgstr "Not cleared"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Not enough pieces to mate"
+msgstr "Not enough pieces to mate"
+
+#: apps/web/src/features/profile/questGrid.ts
+msgid "Not played yet"
+msgstr "Not played yet"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Not signed in"
+msgstr "Not signed in"
+
+#: apps/web/src/features/daily/DailyPage.tsx
+#: apps/web/src/features/profile/questGrid.ts
+msgid "Not this time"
+msgstr "Not this time"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Not today"
+msgstr "Not today"
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Nothing imported yet"
+msgstr "Nothing imported yet"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Nothing to retry"
+msgstr "Nothing to retry"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Offer a draw"
+msgstr "Offer a draw"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "On big screens, the other games in your room show up small next to your board. Tap one to watch it big. Your game keeps going."
+msgstr "On big screens, the other games in your room show up small next to your board. Tap one to watch it big. Your game keeps going."
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "One position a day for the whole server. Beat the bot for stars."
+msgstr "One position a day for the whole server. Beat the bot for stars."
+
+#: apps/web/src/features/daily/QuestWelcome.tsx
+msgid "One quest, the whole server"
+msgstr "One quest, the whole server"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "One square per move you made: green is good, yellow with a dot is an inaccuracy, orange with a ? is a mistake, red with an ✕ is a blunder. Grey squares are still being checked."
+msgstr "One square per move you made: green is good, yellow with a dot is an inaccuracy, orange with a ? is a mistake, red with an ✕ is a blunder. Grey squares are still being checked."
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "Open"
+msgstr "Open"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Open chess.com settings"
+msgstr "Open chess.com settings"
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Open settings"
+msgstr "Open settings"
+
+#: apps/web/src/features/review/ReviewPage.tsx
+msgid "Open the game"
+msgstr "Open the game"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgctxt "game phase"
+msgid "Opening"
+msgstr "Opening"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Other games"
+msgstr "Other games"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Other services"
+msgstr "Other services"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "Ouch, this one hurt."
+msgstr "Ouch, this one hurt."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Ouch. Let me think."
+msgstr "Ouch. Let me think."
+
+#: apps/web/src/features/daily/daily.ts
+#: apps/web/src/features/daily/QuestResult.tsx
+#: apps/web/src/features/games/gameView.ts
+#: apps/web/src/features/profile/questGrid.ts
+msgid "Out of moves"
+msgstr "Out of moves"
+
+#: apps/web/src/features/daily/daily.ts
+msgid "Out of moves ({max})"
+msgstr "Out of moves ({max})"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Out of time, but nobody had enough pieces left to mate."
+msgstr "Out of time, but nobody had enough pieces left to mate."
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Past quests"
+msgstr "Past quests"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Paste it in Location on chess.com, then save"
+msgstr "Paste it in Location on chess.com, then save"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Pause"
+msgstr "Pause"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Pause (Space)"
+msgstr "Pause (Space)"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Period"
+msgstr "Period"
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "PGN copied!"
+msgstr "PGN copied!"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Pick a bot"
+msgstr "Pick a bot"
+
+#: apps/web/src/features/computer/ComputerPage.tsx
+msgid "Pick a bot in the full view"
+msgstr "Pick a bot in the full view"
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "Pick a month to see the games played then."
+msgstr "Pick a month to see the games played then."
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "Picture"
+msgstr "Picture"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Piece animations"
+msgstr "Piece animations"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Pieces"
+msgstr "Pieces"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Pieces slide instead of jumping"
+msgstr "Pieces slide instead of jumping"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Play"
+msgstr "Play"
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "Play {firstMove}"
+msgstr "Play {firstMove}"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Play {name}"
+msgstr "Play {name}"
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Play a friend"
+msgstr "Play a friend"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Play as"
+msgstr "Play as"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "Play fair and be kind"
+msgstr "Play fair and be kind"
+
+#: apps/web/src/features/daily/DailyPage.tsx
+#: apps/web/src/features/review/StepView.tsx
+msgid "Play it"
+msgstr "Play it"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Play speed (+ and -)"
+msgstr "Play speed (+ and -)"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Play speed {speed}x, tap for {next}x"
+msgstr "Play speed {speed}x, tap for {next}x"
+
+#: apps/web/src/features/computer/ComputerPage.tsx
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Play the computer"
+msgstr "Play the computer"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Play the game (Space)"
+msgstr "Play the game (Space)"
+
+#: apps/web/src/features/games/GamesPage.tsx
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Play today's quest"
+msgstr "Play today's quest"
+
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "played {lastBotMove}"
+msgstr "played {lastBotMove}"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Player not found"
+msgstr "Player not found"
+
+#: apps/web/src/features/profile/questGrid.ts
+msgid "Playing now"
+msgstr "Playing now"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Plays for fun. Takes free pieces, misses tricks."
+msgstr "Plays for fun. Takes free pieces, misses tricks."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Plays solid moves and punishes loose pieces."
+msgstr "Plays solid moves and punishes loose pieces."
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "Position in the game"
+msgstr "Position in the game"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Positions in this round"
+msgstr "Positions in this round"
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "Post a picture of the board to a Discord chat"
+msgstr "Post a picture of the board to a Discord chat"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Practice"
+msgstr "Practice"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Premoves"
+msgstr "Premoves"
+
+#: apps/web/src/features/review/parts.tsx
+msgid "Previous move"
+msgstr "Previous move"
+
+#: apps/web/src/features/legal/LegalPage.tsx
+msgid "Privacy"
+msgstr "Privacy"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Privacy Policy"
+msgstr "Privacy Policy"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Prove it's you, {name}"
+msgstr "Prove it's you, {name}"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Puzzle and opening data come from public datasets. They contain no personal data."
+msgstr "Puzzle and opening data come from public datasets. They contain no personal data."
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "puzzle rush"
+msgstr "puzzle rush"
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "puzzles"
+msgstr "puzzles"
+
+#: apps/web/src/features/games/gameView.ts
+#: apps/web/src/features/review/parts.tsx
+msgid "Quest"
+msgstr "Quest"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Quest {number} results"
+msgstr "Quest {number} results"
+
+#. placeholder {0}: day.stars ?? 0
+#: apps/web/src/features/profile/questGrid.ts
+msgid "Quest {number}: {0, plural, one {# star} other {# stars}}"
+msgstr "Quest {number}: {0, plural, one {# star} other {# stars}}"
+
+#: apps/web/src/features/profile/questGrid.ts
+msgid "Quest {number}: {text}"
+msgstr "Quest {number}: {text}"
+
+#: apps/web/src/features/daily/DailyGame.tsx
+#: apps/web/src/features/daily/DailyPage.tsx
+msgid "Quest #{number}"
+msgstr "Quest #{number}"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Quest #{number} cleared"
+msgstr "Quest #{number} cleared"
+
+#: apps/web/src/features/daily/DailyPage.tsx
+msgid "Quest #{number} is still going"
+msgstr "Quest #{number} is still going"
+
+#: apps/web/src/features/daily/DailyPage.tsx
+msgid "Quest #{number} is waiting"
+msgstr "Quest #{number} is waiting"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Quest #{number} over"
+msgstr "Quest #{number} over"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Quest #{number} recap"
+msgstr "Quest #{number} recap"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Quests"
+msgstr "Quests"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Queue a move while the other side thinks"
+msgstr "Queue a move while the other side thinks"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Random"
+msgstr "Random"
+
+#: apps/web/src/features/profile/chesscomView.ts
+msgid "Rapid"
+msgstr "Rapid"
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "Ratings"
+msgstr "Ratings"
+
+#: apps/web/src/features/legal/LegalPage.tsx
+msgid "Read it at rok.guzelbirisim.com{path}"
+msgstr "Read it at rok.guzelbirisim.com{path}"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Recap"
+msgstr "Recap"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Record"
+msgstr "Record"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+#: apps/web/src/features/daily/QuestResult.tsx
+#: apps/web/src/features/games/GamesPage.tsx
+#: apps/web/src/features/profile/ChesscomGames.tsx
+#: apps/web/src/features/review/ReportView.tsx
+msgid "Replay"
+msgstr "Replay"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Replay quest {number}"
+msgstr "Replay quest {number}"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Reset tips"
+msgstr "Reset tips"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Resign"
+msgstr "Resign"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Resign?"
+msgstr "Resign?"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Resigned"
+msgstr "Resigned"
+
+#: apps/web/src/features/replay/replay.ts
+msgctxt "ended by"
+msgid "resigning"
+msgstr "resigning"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "result"
+msgstr "result"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+#: apps/web/src/features/review/ExploreView.tsx
+#: apps/web/src/features/review/parts.tsx
+#: apps/web/src/features/review/StepView.tsx
+msgid "Retry"
+msgstr "Retry"
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "Retry this move"
+msgstr "Retry this move"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Retry your mistakes"
+msgstr "Retry your mistakes"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Retry your mistakes · {at} of {count}"
+msgstr "Retry your mistakes · {at} of {count}"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+#: apps/web/src/features/daily/QuestResult.tsx
+#: apps/web/src/features/games/GamesPage.tsx
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Review"
+msgstr "Review"
+
+#: apps/web/src/features/daily/daily.ts
+msgid "Rok daily quest #{number}"
+msgstr "Rok daily quest #{number}"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "Rok is a free chess app for Discord and the web, run by one developer as a hobby. It's provided as is, without any warranty. Things may break, change or stop at any time, and we may change or shut down Rok whenever we need to."
+msgstr "Rok is a free chess app for Discord and the web, run by one developer as a hobby. It's provided as is, without any warranty. Things may break, change or stop at any time, and we may change or shut down Rok whenever we need to."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Rok is a free hobby chess app for Discord and the web. It is run by its developer as a hobby, not by a company. Questions? Email <0/>."
+msgstr "Rok is a free hobby chess app for Discord and the web. It is run by its developer as a hobby, not by a company. Questions? Email <0/>."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Rok keeps only what it needs to run your games, quests and lessons. No ads, no selling, and nothing that follows you as a person."
+msgstr "Rok keeps only what it needs to run your games, quests and lessons. No ads, no selling, and nothing that follows you as a person."
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "Rok uses other people's great work: the Stockfish engine (GPL-3.0, credited where it runs), Lichess puzzle and opening data (CC0), plus open-licensed fonts, pieces and illustrations. Each belongs to its authors under its own license."
+msgstr "Rok uses other people's great work: the Stockfish engine (GPL-3.0, credited where it runs), Lichess puzzle and opening data (CC0), plus open-licensed fonts, pieces and illustrations. Each belongs to its authors under its own license."
+
+#: apps/web/src/features/replay/replay.ts
+msgctxt "ended by"
+msgid "running out of time"
+msgstr "running out of time"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Same position three times"
+msgstr "Same position three times"
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "Save the moves as a .pgn file"
+msgstr "Save the moves as a .pgn file"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Saving your game..."
+msgstr "Saving your game..."
+
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "Scores unlock when you clear it"
+msgstr "Scores unlock when you clear it"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "See every move and the graph"
+msgstr "See every move and the graph"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "See results"
+msgstr "See results"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "See the best moves and where it turned"
+msgstr "See the best moves and where it turned"
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "Send this game to a Discord chat"
+msgstr "Send this game to a Discord chat"
+
+#: apps/web/src/features/daily/QuestFirstInServer.tsx
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Server streak"
+msgstr "Server streak"
+
+#: apps/web/src/features/daily/QuestFirstInServer.tsx
+msgid "Server streak: 0 days. Yours could be day 1."
+msgstr "Server streak: 0 days. Yours could be day 1."
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Settings"
+msgstr "Settings"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Settings are saved on this device."
+msgstr "Settings are saved on this device."
+
+#: apps/web/src/features/daily/ShareButton.tsx
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "Share"
+msgstr "Share"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Share anonymous usage data"
+msgstr "Share anonymous usage data"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Share recap"
+msgstr "Share recap"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Share this picture to any Discord chat."
+msgstr "Share this picture to any Discord chat."
+
+#: apps/web/src/features/daily/ShareButton.tsx
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "Shared!"
+msgstr "Shared!"
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "Sharing"
+msgstr "Sharing"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Show everyone"
+msgstr "Show everyone"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Show guides the first time you try a mode. The ? buttons always stay."
+msgstr "Show guides the first time you try a mode. The ? buttons always stay."
+
+#: apps/web/src/features/review/ReportView.tsx
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Show me"
+msgstr "Show me"
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "Show more"
+msgstr "Show more"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Show other games while I play"
+msgstr "Show other games while I play"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Show the best move"
+msgstr "Show the best move"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Show your rating and recent games on your profile"
+msgstr "Show your rating and recent games on your profile"
+
+#: apps/web/src/features/review/model.ts
+msgid "Shown"
+msgstr "Shown"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Sign in"
+msgstr "Sign in"
+
+#: apps/web/src/features/daily/QuestBefore.tsx
+msgid "Sign in to play"
+msgstr "Sign in to play"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Sign in to save it"
+msgstr "Sign in to save it"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Sign out"
+msgstr "Sign out"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Signed in through Discord"
+msgstr "Signed in through Discord"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Signed in with Discord"
+msgstr "Signed in with Discord"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Skip this one"
+msgstr "Skip this one"
+
+#: apps/web/src/features/review/model.ts
+msgid "Skipped"
+msgstr "Skipped"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Small boards of the room's other games beside yours"
+msgstr "Small boards of the room's other games beside yours"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Some things are saved only on your device, in your browser's local storage, under keys that start with <0>chessdc.</0>:"
+msgstr "Some things are saved only on your device, in your browser's local storage, under keys that start with <0>chessdc.</0>:"
+
+#: apps/web/src/features/leaderboard/board.ts
+msgid "Someone here cleared the quest on {since}."
+msgstr "Someone here cleared the quest on {since}."
+
+#: apps/web/src/features/leaderboard/board.ts
+msgid "Someone here cleared today's quest. Clear tomorrow's to keep it going!"
+msgstr "Someone here cleared today's quest. Clear tomorrow's to keep it going!"
+
+#: apps/web/src/features/leaderboard/board.ts
+msgid "Someone here has cleared the quest every day since {since}."
+msgstr "Someone here has cleared the quest every day since {since}."
+
+#: apps/web/src/features/room/RoomError.tsx
+msgid "Something went wrong. Try again in a moment."
+msgstr "Something went wrong. Try again in a moment."
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Sounds"
+msgstr "Sounds"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "Spotted the punishment."
+msgstr "Spotted the punishment."
+
+#: apps/web/src/features/replay/replay.ts
+msgctxt "ended by"
+msgid "stalemate"
+msgstr "stalemate"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Stalemate"
+msgstr "Stalemate"
+
+#: apps/web/src/features/daily/DailyGame.tsx
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "Stars"
+msgstr "Stars"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "stars · streak"
+msgstr "stars · streak"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Stars from the Daily quest: 3 for a win in 25 moves or fewer, 2 in 40, 1 in 60. The streak is days in a row you cleared it."
+msgstr "Stars from the Daily quest: 3 for a win in 25 moves or fewer, 2 in 40, 1 in 60. The streak is days in a row you cleared it."
+
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "Stars on track"
+msgstr "Stars on track"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Stars show your best win against each bot: win in fewer moves for more stars."
+msgstr "Stars show your best win against each bot: win in fewer moves for more stars."
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+#: apps/web/src/features/review/parts.tsx
+#: apps/web/src/features/review/StepView.tsx
+msgid "Start"
+msgstr "Start"
+
+#: apps/web/src/features/daily/QuestBefore.tsx
+msgid "Start quest"
+msgstr "Start quest"
+
+#: apps/web/src/features/daily/QuestBefore.tsx
+msgid "Start quest {number}"
+msgstr "Start quest {number}"
+
+#: apps/web/src/features/daily/QuestFirstInServer.tsx
+msgid "Start quest #{number}"
+msgstr "Start quest #{number}"
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "Starting the computer..."
+msgstr "Starting the computer..."
+
+#: apps/web/src/features/daily/QuestBefore.tsx
+msgid "Starting..."
+msgstr "Starting..."
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "Step through"
+msgstr "Step through"
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "Step through it, or tap a tile or the graph."
+msgstr "Step through it, or tap a tile or the graph."
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "Still checking this one..."
+msgstr "Still checking this one..."
+
+#: apps/web/src/features/review/labels.tsx
+msgid "Straight from opening theory."
+msgstr "Straight from opening theory."
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Streak {streakText}"
+msgstr "Streak {streakText}"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Stuck? Tap Hint for an arrow."
+msgstr "Stuck? Tap Hint for an arrow."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Take back"
+msgstr "Take back"
+
+#: apps/web/src/features/legal/LegalPage.tsx
+msgid "Terms"
+msgstr "Terms"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "Terms of Service"
+msgstr "Terms of Service"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "The % is the score: a win counts 1, a draw counts half."
+msgstr "The % is the score: a win counts 1, a draw counts half."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "the app version, and whether it runs in Discord or on the website;"
+msgstr "the app version, and whether it runs in Discord or on the website;"
+
+#: apps/web/src/features/review/parts.tsx
+msgid "The bar next to the board"
+msgstr "The bar next to the board"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "The best answer right after the other player slipped up."
+msgstr "The best answer right after the other player slipped up."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "The best move was checkmate on the back rank."
+msgstr "The best move was checkmate on the back rank."
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "The better line"
+msgstr "The better line"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "The big slips and the best finds. Tap one to see it on the board."
+msgstr "The big slips and the best finds. Tap one to see it on the board."
+
+#: apps/web/src/features/review/explainText.ts
+msgctxt "object of a move"
+msgid "the bishop"
+msgstr "the bishop"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "The bot can force checkmate"
+msgstr "The bot can force checkmate"
+
+#: apps/web/src/features/daily/daily.ts
+msgid "The bot found a mate"
+msgstr "The bot found a mate"
+
+#: apps/web/src/features/daily/daily.ts
+msgid "The bot gave up!"
+msgstr "The bot gave up!"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "The bot ran out of time."
+msgstr "The bot ran out of time."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "The bot wins this one."
+msgstr "The bot wins this one."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "The bot won"
+msgstr "The bot won"
+
+#: apps/web/src/features/review/parts.tsx
+msgid "The check stopped: {error}"
+msgstr "The check stopped: {error}"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "The chess engine (Stockfish) runs in your browser or on our own server."
+msgstr "The chess engine (Stockfish) runs in your browser or on our own server."
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "The computer couldn't check that move. Try again."
+msgstr "The computer couldn't check that move. Try again."
+
+#: apps/web/src/features/review/parts.tsx
+msgid "The computer gives every move a badge, from Brilliant down to Blunder."
+msgstr "The computer gives every move a badge, from Brilliant down to Blunder."
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "The computer is checking your game first."
+msgstr "The computer is checking your game first."
+
+#: apps/web/src/features/review/parts.tsx
+msgid "The computer looks at every position of the game once. It runs on your device, and the result is saved, so next time it opens at once."
+msgstr "The computer looks at every position of the game once. It runs on your device, and the result is saved, so next time it opens at once."
+
+#: apps/web/src/features/review/ReviewPage.tsx
+msgid "The computer only knows normal chess. Open the game to replay it."
+msgstr "The computer only knows normal chess. Open the game to replay it."
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "The computer stopped: {error}"
+msgstr "The computer stopped: {error}"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "The computer's best move passes at once. Any other move passes when the computer finds it about as good. You get three tries."
+msgstr "The computer's best move passes at once. Any other move passes when the computer finds it about as good. You get three tries."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "The computer's quick <0>evaluation</0> of the position. More green means better for you. It's a guess, not a promise!"
+msgstr "The computer's quick <0>evaluation</0> of the position. More green means better for you. It's a guess, not a promise!"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "The computer's top pick."
+msgstr "The computer's top pick."
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "The game is over in this position."
+msgstr "The game is over in this position."
+
+#: apps/web/src/features/games/OutcomeBadge.tsx
+msgid "The game stopped before anyone won"
+msgstr "The game stopped before anyone won"
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "The graph"
+msgstr "The graph"
+
+#: apps/web/src/features/review/explainText.ts
+msgctxt "object of a move"
+msgid "the king"
+msgstr "the king"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "The king is stuck on its back rank, so {reply} is checkmate."
+msgstr "The king is stuck on its back rank, so {reply} is checkmate."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "The king is stuck on its back rank, so the reply is checkmate."
+msgstr "The king is stuck on its back rank, so the reply is checkmate."
+
+#: apps/web/src/features/review/explainText.ts
+msgctxt "object of a move"
+msgid "the knight"
+msgstr "the knight"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "the layout (full view, picture-in-picture or grid) and the window size, rounded to 40 pixels;"
+msgstr "the layout (full view, picture-in-picture or grid) and the window size, rounded to 40 pixels;"
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "The move played in the game"
+msgstr "The move played in the game"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "The move was {bestSan}."
+msgstr "The move was {bestSan}."
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "The number under each bot is a rough rating, like the ones chess sites use. Most beginners are around 400 to 800. Start low and move up when you win."
+msgstr "The number under each bot is a rough rating, like the ones chess sites use. Most beginners are around 400 to 800. Start low and move up when you win."
+
+#: apps/web/src/features/review/explainText.ts
+msgctxt "object of a move"
+msgid "the pawn"
+msgstr "the pawn"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "The pills below count every game you played or saved, this week, this month and ever."
+msgstr "The pills below count every game you played or saved, this week, this month and ever."
+
+#: apps/web/src/features/review/explainText.ts
+msgctxt "object of a move"
+msgid "the queen"
+msgstr "the queen"
+
+#: apps/web/src/features/review/explainText.ts
+msgctxt "object of a move"
+msgid "the rook"
+msgstr "the rook"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "The short version: Rok is free, play fair, be kind, and know that it's a hobby project."
+msgstr "The short version: Rok is free, play fair, be kind, and know that it's a hobby project."
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "The turning point · move {turningMove}"
+msgstr "The turning point · move {turningMove}"
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "The two best moves the computer finds here, with what it expects next. The number shows who is ahead, like the bar next to the board. Tap a line to play its first move."
+msgstr "The two best moves the computer finds here, with what it expects next. The number shows who is ahead, like the bar next to the board. Tap a line to play its first move."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "There was a checkmate here."
+msgstr "There was a checkmate here."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "There was a checkmate on the back rank here."
+msgstr "There was a checkmate on the back rank here."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "There was a fork here."
+msgstr "There was a fork here."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "There was a piece to win here."
+msgstr "There was a piece to win here."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "There was a pin here."
+msgstr "There was a pin here."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "There was checkmate in {mateIn}, starting with {best}."
+msgstr "There was checkmate in {mateIn}, starting with {best}."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "There was checkmate in {mateIn}."
+msgstr "There was checkmate in {mateIn}."
+
+#: apps/web/src/features/review/labels.tsx
+msgid "There was something better."
+msgstr "There was something better."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "These notes never contain your Discord id, name or avatar, server, channel or message ids, your chess.com username, your IP address, or anything you type. Numbers like game length are rounded into ranges."
+msgstr "These notes never contain your Discord id, name or avatar, server, channel or message ids, your chess.com username, your IP address, or anything you type. Numbers like game length are rounded into ranges."
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Things like which screens open, which modes get played, how games end, load times and errors. No names, no Discord ids, nothing you type, and nothing that ties it to you. Turn it off and this device sends none of it."
+msgstr "Things like which screens open, which modes get played, how games end, load times and errors. No names, no Discord ids, nothing you type, and nothing that ties it to you. Turn it off and this device sends none of it."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Thinking"
+msgstr "Thinking"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+#: apps/web/src/features/daily/DailyGame.tsx
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "Thinking..."
+msgstr "Thinking..."
+
+#: apps/web/src/features/review/ReviewPage.tsx
+msgid "This game can't be reviewed"
+msgstr "This game can't be reviewed"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "This gave away a good part of your advantage."
+msgstr "This gave away a good part of your advantage."
+
+#: apps/web/src/features/review/labels.tsx
+msgid "This gave away some of your edge."
+msgstr "This gave away some of your edge."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "This gives away some of the edge."
+msgstr "This gives away some of the edge."
+
+#: apps/web/src/features/legal/LegalPage.tsx
+msgid "This is a translation to help you read it. If it differs from the English version, the English version applies."
+msgstr "This is a translation to help you read it. If it differs from the English version, the English version applies."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "This lets the other side force checkmate in {mateIn}, starting with {reply}."
+msgstr "This lets the other side force checkmate in {mateIn}, starting with {reply}."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "This lets the other side force checkmate in {mateIn}."
+msgstr "This lets the other side force checkmate in {mateIn}."
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "this month"
+msgstr "this month"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "This server"
+msgstr "This server"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "This server's podium"
+msgstr "This server's podium"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "This walks into checkmate: {reply} ends the game."
+msgstr "This walks into checkmate: {reply} ends the game."
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "this week"
+msgstr "this week"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "This week"
+msgstr "This week"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Three quick steps. You can remove the code after."
+msgstr "Three quick steps. You can remove the code after."
+
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "Time"
+msgstr "Time"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Tips for beginners"
+msgstr "Tips for beginners"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Tips reset. You will see them again."
+msgstr "Tips reset. You will see them again."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "To fix bugs and see what people enjoy, the app sends our own server small anonymous notes about how it's used. They go to the same address as the app itself. No outside analytics service sees them, and no cookies are used."
+msgstr "To fix bugs and see what people enjoy, the app sends our own server small anonymous notes about how it's used. They go to the same address as the app itself. No outside analytics service sees them, and no cookies are used."
+
+#: apps/web/src/features/review/explainText.ts
+msgctxt "pinned to"
+msgid "to the bishop"
+msgstr "to the bishop"
+
+#: apps/web/src/features/review/explainText.ts
+msgctxt "pinned to"
+msgid "to the king"
+msgstr "to the king"
+
+#: apps/web/src/features/review/explainText.ts
+msgctxt "pinned to"
+msgid "to the knight"
+msgstr "to the knight"
+
+#: apps/web/src/features/review/explainText.ts
+msgctxt "pinned to"
+msgid "to the pawn"
+msgstr "to the pawn"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "to the piece behind it"
+msgstr "to the piece behind it"
+
+#: apps/web/src/features/review/explainText.ts
+msgctxt "pinned to"
+msgid "to the queen"
+msgstr "to the queen"
+
+#: apps/web/src/features/review/explainText.ts
+msgctxt "pinned to"
+msgid "to the rook"
+msgstr "to the rook"
+
+#: apps/web/src/features/games/gameView.ts
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Today"
+msgstr "Today"
+
+#: apps/web/src/features/daily/QuestFirstInServer.tsx
+msgid "Today in this server"
+msgstr "Today in this server"
+
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "Today's party"
+msgstr "Today's party"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Today's podium"
+msgstr "Today's podium"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Today's quest. Everyone's moves stay hidden until you finish it."
+msgstr "Today's quest. Everyone's moves stay hidden until you finish it."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Took that one. Your move."
+msgstr "Took that one. Your move."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Took your bishop. Your move."
+msgstr "Took your bishop. Your move."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Took your knight. Your move."
+msgstr "Took your knight. Your move."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Took your pawn. Your move."
+msgstr "Took your pawn. Your move."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Took your queen. Your move."
+msgstr "Took your queen. Your move."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Took your rook. Your move."
+msgstr "Took your rook. Your move."
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "Top lines"
+msgstr "Top lines"
+
+#: apps/web/src/features/daily/DailyPage.tsx
+msgid "Topple the {name} bot. {edge}."
+msgstr "Topple the {name} bot. {edge}."
+
+#: apps/web/src/features/daily/QuestBefore.tsx
+msgid "Topple the bot"
+msgstr "Topple the bot"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Tournament strength. Calculates deep lines."
+msgstr "Tournament strength. Calculates deep lines."
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Tries"
+msgstr "Tries"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Try {san}."
+msgstr "Try {san}."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+#: apps/web/src/features/daily/DailyPage.tsx
+#: apps/web/src/features/games/GamesPage.tsx
+#: apps/web/src/features/games/LoadError.tsx
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/profile/ProfilePage.tsx
+#: apps/web/src/features/room/RoomError.tsx
+msgid "Try again"
+msgstr "Try again"
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "Try any move on the board, for either side. The computer shows its two <0>top lines</0> from here, and the arrows show their first moves."
+msgstr "Try any move on the board, for either side. The computer shows its two <0>top lines</0> from here, and the arrows show their first moves."
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Try left"
+msgstr "Try left"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Try move {missedMove} again"
+msgstr "Try move {missedMove} again"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Try the missed ones again"
+msgstr "Try the missed ones again"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Tucking my king away. Your move."
+msgstr "Tucking my king away. Your move."
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Type your chess.com username. Next you'll prove it's yours with a short code."
+msgstr "Type your chess.com username. Next you'll prove it's yours with a short code."
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Undo off"
+msgstr "Undo off"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Undo on"
+msgstr "Undo on"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Undo your last move"
+msgstr "Undo your last move"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Unlink"
+msgstr "Unlink"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Unlink chess.com?"
+msgstr "Unlink chess.com?"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Unlinked"
+msgstr "Unlinked"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "Untimed"
+msgstr "Untimed"
+
+#: apps/web/src/features/daily/material.ts
+msgid "Up {extra}"
+msgstr "Up {extra}"
+
+#: apps/web/src/features/daily/material.ts
+msgid "Up {extra} for {missing}"
+msgstr "Up {extra} for {missing}"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Usage data"
+msgstr "Usage data"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Use another account"
+msgstr "Use another account"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Use the buttons, drag the bar, or tap any move in the list to jump there. The speed button sets how fast Play goes."
+msgstr "Use the buttons, drag the bar, or tap any move in the list to jump there. The speed button sets how fast Play goes."
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Victory!"
+msgstr "Victory!"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Vote chess"
+msgstr "Vote chess"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "VS"
+msgstr "VS"
+
+#: apps/web/src/features/games/gameView.ts
+#: apps/web/src/features/review/ReportView.tsx
+msgid "vs {opponent}"
+msgstr "vs {opponent}"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "vs bots"
+msgstr "vs bots"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "vs friends"
+msgstr "vs friends"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Waking the bot..."
+msgstr "Waking the bot..."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Want a copy of your data, or want it deleted? Email <0/> with your Discord username. We'll delete it from Rok within 30 days, and it then drops out of the backups within about 32 more days."
+msgstr "Want a copy of your data, or want it deleted? Email <0/> with your Discord username. We'll delete it from Rok within 30 days, and it then drops out of the backups within about 32 more days."
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Watching a replay"
+msgstr "Watching a replay"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "We don't sell your personal data or share it with anyone for their own use."
+msgstr "We don't sell your personal data or share it with anyone for their own use."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "We make an encrypted backup every day. The copy on our server is kept for 7 days, and the copy in backup storage for up to about 32 days. Backups can't be changed one record at a time, so they are deleted as a whole when they expire."
+msgstr "We make an encrypted backup every day. The copy on our server is kept for 7 days, and the copy in backup storage for up to about 32 days. Backups can't be changed one record at a time, so they are deleted as a whole when they expire."
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "We may remove anyone's access if they abuse Rok or other players."
+msgstr "We may remove anyone's access if they abuse Rok or other players."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "We use two short-lived cookies, only while you sign in on the website. Both are HttpOnly and sent only to our sign-in addresses: <0>rok_oauth</0> (10 minutes, stops someone else finishing your sign-in) and <1>rok_handoff</1> (1 minute, passes your sign-in back to the page safely). We don't use a session cookie, and inside Discord no cookies are set."
+msgstr "We use two short-lived cookies, only while you sign in on the website. Both are HttpOnly and sent only to our sign-in addresses: <0>rok_oauth</0> (10 minutes, stops someone else finishing your sign-in) and <1>rok_handoff</1> (1 minute, passes your sign-in back to the page safely). We don't use a session cookie, and inside Discord no cookies are set."
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Weekly stars reset every Monday at midnight UTC."
+msgstr "Weekly stars reset every Monday at midnight UTC."
+
+#: apps/web/src/features/daily/QuestWelcome.tsx
+msgid "Welcome to Rok"
+msgstr "Welcome to Rok"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Well played. You got me!"
+msgstr "Well played. You got me!"
+
+#: apps/web/src/features/review/parts.tsx
+msgid "What do the badges mean?"
+msgstr "What do the badges mean?"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "what happened and when;"
+msgstr "what happened and when;"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "What Rok posts in Discord"
+msgstr "What Rok posts in Discord"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "What stays in your browser"
+msgstr "What stays in your browser"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "What we collect and why"
+msgstr "What we collect and why"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "What we don't do"
+msgstr "What we don't do"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "What you post"
+msgstr "What you post"
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "What's a rating?"
+msgstr "What's a rating?"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "When someone opens Rok in a Discord chat, Rok may reply there with the Daily quest card, which it updates for about 15 minutes, and once a day with yesterday's summary. These show players' display names and may mention players. When you share a recap or a game, you pick the chats in Discord's own share window; Rok uploads the picture to Discord for you and doesn't keep your Discord sign-in."
+msgstr "When someone opens Rok in a Discord chat, Rok may reply there with the Daily quest card, which it updates for about 15 minutes, and once a day with yesterday's summary. These show players' display names and may mention players. When you share a recap or a game, you pick the chats in Discord's own share window; Rok uploads the picture to Discord for you and doesn't keep your Discord sign-in."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "When the notes are stored, they are kept for up to 90 days. Totals worked out from them (like how many games were played per mode) are just numbers and may be kept longer."
+msgstr "When the notes are stored, they are kept for up to 90 days. Totals worked out from them (like how many games were played per mode) are just numbers and may be kept longer."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Where and how long"
+msgstr "Where and how long"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "whether Rok opened normally, from a shared link, or from a Play now! button."
+msgstr "whether Rok opened normally, from a shared link, or from a Play now! button."
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Which bot?"
+msgstr "Which bot?"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "which help buttons and words you open, tips you close, and settings you change."
+msgstr "which help buttons and words you open, tips you close, and settings you change."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "which screens you open (like \"a lesson page\", never which game or person), and how long the app was open or hidden;"
+msgstr "which screens you open (like \"a lesson page\", never which game or person), and how long the app was open or hidden;"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "While it's your opponent's turn, pick a piece and a square anyway. The move is played the instant your turn comes, if it's still allowed. Tap the piece again, tap elsewhere or press Escape to cancel it."
+msgstr "While it's your opponent's turn, pick a piece and a square anyway. The move is played the instant your turn comes, if it's still allowed. Tap the piece again, tap elsewhere or press Escape to cancel it."
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "White"
+msgstr "White"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "White · level {level}"
+msgstr "White · level {level}"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "White moves first. Random flips a coin for you."
+msgstr "White moves first. Random flips a coin for you."
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "White to move"
+msgstr "White to move"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "White to move."
+msgstr "White to move."
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "White's chances over the whole game: higher is better for White, lower is better for Black. Dots mark the big moments. Tap anywhere on it to jump there."
+msgstr "White's chances over the whole game: higher is better for White, lower is better for Black. Dots mark the big moments. Tap anywhere on it to jump there."
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Who"
+msgstr "Who"
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "Who was winning"
+msgstr "Who was winning"
+
+#: apps/web/src/features/review/EvalGraph.tsx
+msgid "Who was winning, move by move. Tap to jump to a move."
+msgstr "Who was winning, move by move. Tap to jump to a move."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Who we are"
+msgstr "Who we are"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Who's better"
+msgstr "Who's better"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Who's better: more is better for you"
+msgstr "Who's better: more is better for you"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Whoa, check! Let me think."
+msgstr "Whoa, check! Let me think."
+
+#: apps/web/src/features/games/OutcomeBadge.tsx
+msgid "Win"
+msgstr "Win"
+
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "Win in {moves} or fewer"
+msgstr "Win in {moves} or fewer"
+
+#: apps/web/src/features/daily/QuestWelcome.tsx
+msgid "Win in 60 moves"
+msgstr "Win in 60 moves"
+
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "Win with fewer moves for more stars. Only your own moves count. Not winning by move {maxMoves} means no stars today."
+msgstr "Win with fewer moves for more stars. Only your own moves count. Not winning by move {maxMoves} means no stars today."
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "wins"
+msgstr "wins"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "with {mates} vs {opponent}"
+msgstr "with {mates} vs {opponent}"
+
+#: apps/web/src/features/games/gameView.ts
+#: apps/web/src/features/profile/questGrid.ts
+msgid "Won"
+msgstr "Won"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Yesterday"
+msgstr "Yesterday"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+#: apps/web/src/features/daily/QuestResult.tsx
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/profile/ProfilePage.tsx
+#: apps/web/src/features/review/ReportView.tsx
+#: apps/web/src/features/review/Timeline.tsx
+msgid "You"
+msgstr "You"
+
+#. placeholder {0}: myTray.lead
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "You +{0}"
+msgstr "You +{0}"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "You agreed to a draw"
+msgstr "You agreed to a draw"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "You beat it {wins} times. Best: {best, plural, one {# move} other {# moves}}."
+msgstr "You beat it {wins} times. Best: {best, plural, one {# move} other {# moves}}."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "You beat it once, in {best, plural, one {# move} other {# moves}}."
+msgstr "You beat it once, in {best, plural, one {# move} other {# moves}}."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "You can force checkmate!"
+msgstr "You can force checkmate!"
+
+#: apps/web/src/features/daily/daily.ts
+msgid "You gave up"
+msgstr "You gave up"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "You gave up a piece on purpose, and it was the right call."
+msgstr "You gave up a piece on purpose, and it was the right call."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "You go first. Good luck!"
+msgstr "You go first. Good luck!"
+
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "You have {maxMoves} moves to win. Only your moves count. The yellow lines show where a star is lost."
+msgstr "You have {maxMoves} moves to win. Only your moves count. The yellow lines show where a star is lost."
+
+#: apps/web/src/features/games/OutcomeBadge.tsx
+msgid "You lost this game"
+msgstr "You lost this game"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "You must be old enough to use Discord: at least 13, or older where your local law requires it."
+msgstr "You must be old enough to use Discord: at least 13, or older where your local law requires it."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "You ran out of time."
+msgstr "You ran out of time."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "You resigned. Next time!"
+msgstr "You resigned. Next time!"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "You sign in with your Discord account, so Discord's Terms of Service and Community Guidelines apply to you here too. Keep your account safe; what happens on it is your responsibility."
+msgstr "You sign in with your Discord account, so Discord's Terms of Service and Community Guidelines apply to you here too. Keep your account safe; what happens on it is your responsibility."
+
+#: apps/web/src/features/daily/QuestWelcome.tsx
+msgid "You start ahead of the bot. Win in 25 or fewer for three stars."
+msgstr "You start ahead of the bot. Win in 25 or fewer for three stars."
+
+#: apps/web/src/features/games/OutcomeBadge.tsx
+msgid "You won this game"
+msgstr "You won this game"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "You won!"
+msgstr "You won!"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "Your account"
+msgstr "Your account"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "Your accuracy in each third of the game, from A (very close to the computer) down to F."
+msgstr "Your accuracy in each third of the game, from A (very close to the computer) down to F."
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Your color"
+msgstr "Your color"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Your Daily quest tries"
+msgstr "Your Daily quest tries"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Your data is stored on our own servers. We keep it while you use Rok."
+msgstr "Your data is stored on our own servers. We keep it while you use Rok."
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Your first game is one tap away"
+msgstr "Your first game is one tap away"
+
+#: apps/web/src/features/games/GamesPage.tsx
+#: apps/web/src/features/profile/ProfilePage.tsx
+#: apps/web/src/features/review/ReportView.tsx
+#: apps/web/src/features/review/ReviewPage.tsx
+msgid "Your games"
+msgstr "Your games"
+
+#: apps/web/src/features/daily/QuestBefore.tsx
+msgid "Your head start: {edge}"
+msgstr "Your head start: {edge}"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "your language (just \"en\", not your region) and whether you asked your device for reduced motion;"
+msgstr "your language (just \"en\", not your region) and whether you asked your device for reduced motion;"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Your last six weeks of quests"
+msgstr "Your last six weeks of quests"
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "Your line"
+msgstr "Your line"
+
+#: apps/web/src/features/review/parts.tsx
+msgid "your move"
+msgstr "your move"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "Your move"
+msgstr "Your move"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Your move."
+msgstr "Your move."
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Your moves"
+msgstr "Your moves"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Your profile stops showing its rating and games. Games you imported stay."
+msgstr "Your profile stops showing its rating and games. Games you imported stay."
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Your quests show up here."
+msgstr "Your quests show up here."
+
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "Your time"
+msgstr "Your time"

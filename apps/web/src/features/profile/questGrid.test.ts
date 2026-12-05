@@ -1,6 +1,9 @@
 import type { DailyHistoryDay } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
+import { i18nIn } from '@/lib/i18n/testing';
 import { questCellLabel, questDayText, questWeeks } from './questGrid';
+
+const en = await i18nIn('en');
 
 const day = (number: number, date: string, over: Partial<DailyHistoryDay> = {}): DailyHistoryDay => ({
   number,
@@ -48,13 +51,13 @@ describe('questWeeks', () => {
 
 describe('questDayText', () => {
   it('describes each state', () => {
-    expect(questDayText(day(1, '2026-12-01'))).toBe('19 moves');
-    expect(questDayText(day(1, '2026-12-01', { state: 'failed', ending: 'move-limit', stars: 0 }))).toBe('Out of moves');
-    expect(questDayText(day(1, '2026-12-01', { state: 'missed' }))).toBe('Missed');
+    expect(questDayText(en, day(1, '2026-12-01'))).toBe('19 moves');
+    expect(questDayText(en, day(1, '2026-12-01', { state: 'failed', ending: 'move-limit', stars: 0 }))).toBe('Out of moves');
+    expect(questDayText(en, day(1, '2026-12-01', { state: 'missed' }))).toBe('Missed');
   });
 
   it('labels squares for screen readers', () => {
-    expect(questCellLabel({ date: '2026-12-01', day: day(7, '2026-12-01', { stars: 2 }) })).toBe('Quest 7: 2 stars');
-    expect(questCellLabel({ date: '2026-12-01', day: null })).toBe('2026-12-01');
+    expect(questCellLabel(en, { date: '2026-12-01', day: day(7, '2026-12-01', { stars: 2 }) })).toBe('Quest 7: 2 stars');
+    expect(questCellLabel(en, { date: '2026-12-01', day: null })).toBe('2026-12-01');
   });
 });

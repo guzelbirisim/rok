@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { WatchGame } from '@rok/shared';
 import { useNavigate } from '@tanstack/react-router';
 import { useMemo } from 'react';
@@ -17,6 +18,7 @@ const MAX_BESIDE = 4;
  * with "Show other games while I play" on). Tapping one opens Watch all focused on it.
  */
 export function OtherGames({ currentId }: { currentId: string }) {
+  const { t } = useLingui();
   const show = useSettings((s) => s.showOtherGames);
   const feed = useRoomBoards(show);
   const me = useUser();
@@ -37,7 +39,7 @@ export function OtherGames({ currentId }: { currentId: string }) {
   return (
     <GamesRail
       layout="column"
-      title="Other games"
+      title={t`Other games`}
       games={games.slice(0, MAX_BESIDE)}
       meId={me.id}
       receivedAt={feed.receivedAt}

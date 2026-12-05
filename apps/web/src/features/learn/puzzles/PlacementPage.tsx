@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import { PLACEMENT_PASS, PLACEMENT_PUZZLES, type PuzzleOutcome } from '@rok/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Check, RotateCcw, X } from 'lucide-react';
@@ -19,6 +20,7 @@ import { usePuzzlePlayer } from './usePuzzlePlayer';
  * browser. Five clean solves open Advanced training through `learn.placement`.
  */
 export function PlacementPage() {
+  const { t, i18n } = useLingui();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   // One draw per attempt: no refetch in the middle of a check.
@@ -32,7 +34,8 @@ export function PlacementPage() {
   });
 
   const puzzles = set.data ?? [];
-  const puzzle = puzzles[index] ?? null;
+  // While Try again draws a new set, the old one must not be playable at puzzle 1.
+  const puzzle = set.isFetching ? null : (puzzles[index] ?? null);
   const total = Math.min(PLACEMENT_PUZZLES, puzzles.length || PLACEMENT_PUZZLES);
   const player = usePuzzlePlayer(puzzle, {
     reserve: 150,
@@ -57,10 +60,10 @@ export function PlacementPage() {
     void set.refetch();
   }
 
-  if (set.isError) return <LoadError error={set.error} notFoundTitle="Placement check" onRetry={() => void set.refetch()} />;
+  if (set.isError) return <LoadError error={set.error} notFoundTitle={t`Placement check`} onRetry={() => void set.refetch()} />;
 
   const dots = (
-    <div className="flex gap-1.5" role="img" aria-label={`${solved} solved so far`}>
+    <div className="flex gap-1.5" role="img" aria-label={t`${solved} solved so far`}>
       {Array.from({ length: total }, (_, i) => {
         const o = outcomes[i];
         return (
@@ -79,31 +82,41 @@ export function PlacementPage() {
     </div>
   );
 
+  const saveError = submit.isError ? errorMessage(submit.error) : '';
   const result = done && (
     <div className="arcade-panel flex flex-col gap-3 p-4">
-      <span className="arcade-label text-base">{passed ? 'You passed!' : 'Not yet'}</span>
-      <p className="text-sm font-bold text-muted-foreground">{placementVerdict(solved, passed)}</p>
+      <span className="arcade-label text-base">{passed ? <Trans>You passed!</Trans> : <Trans>Not yet</Trans>}</span>
+      <p className="text-sm font-bold text-muted-foreground">{i18n._(placementVerdict(solved, passed))}</p>
       {submit.isError && (
         <p className="text-sm font-bold text-pink">
-          Couldn't save the result. {errorMessage(submit.error)}{' '}
+          <Trans>Couldn't save the result. {saveError}</Trans>{' '}
           <Button variant="secondary" size="sm" onClick={() => submit.mutate({ solved })}>
-            Try again
+            <Trans>Try again</Trans>
           </Button>
         </p>
       )}
       {passed ? (
-        <Button asChild variant="primary" disabled={!submit.isSuccess}>
-          <HrefLink href="/learn/advanced">
-            Open Advanced training <ArrowRight />
-          </HrefLink>
-        </Button>
+        // A link can't be disabled: until the pass is saved, Advanced training would still be locked behind it.
+        submit.isSuccess ? (
+          <Button asChild variant="primary">
+            <HrefLink href="/learn/advanced">
+              <Trans>Go to Advanced training</Trans> <ArrowRight />
+            </HrefLink>
+          </Button>
+        ) : (
+          <Button variant="primary" disabled>
+            <Trans>Go to Advanced training</Trans> <ArrowRight />
+          </Button>
+        )
       ) : (
         <div className="flex flex-wrap gap-x-2 gap-y-3">
           <Button asChild variant="primary">
-            <HrefLink href="/learn?tab=school">Go to school</HrefLink>
+            <HrefLink href="/learn?tab=school">
+              <Trans>Go to school</Trans>
+            </HrefLink>
           </Button>
           <Button variant="secondary" onClick={restart}>
-            <RotateCcw /> Try again
+            <RotateCcw /> <Trans>Try again</Trans>
           </Button>
         </div>
       )}
@@ -112,36 +125,50 @@ export function PlacementPage() {
 
   const next = !done && finishedThis && (
     <Button variant="accent" className="w-full" onClick={() => setIndex((i) => i + 1)}>
-      Next puzzle <ArrowRight />
+      <Trans>Next puzzle</Trans> <ArrowRight />
     </Button>
   );
 
+  const shown = Math.min(index + 1, total);
+  const pass = PLACEMENT_PASS;
   return (
     <LearnBoardLayout
-      eyebrow={`Placement check · puzzle ${Math.min(index + 1, total)} of ${total}`}
-      title={puzzle ? player.prompt : 'Placement check'}
-      summary="Placement check"
+      eyebrow={t`Placement check · puzzle ${shown} of ${total}`}
+      title={puzzle ? player.prompt : t`Placement check`}
+      summary={t`Placement check`}
       prompt={
         <div className="flex flex-col gap-3">
           <StepBar steps={total} current={outcomes.length} />
           <p aria-live="polite" className="text-[15px] font-bold text-muted-foreground">
-            {player.state === 'solved'
-              ? 'Solved!'
-              : player.state === 'failed'
-                ? 'Not this one. Watch the solution.'
-                : `Solve ${PLACEMENT_PASS} of ${total} to open Advanced training. No hints in this one.`}
+            {player.state === 'solved' ? (
+              <Trans>Solved!</Trans>
+            ) : player.state === 'failed' ? (
+              <Trans>Not this one. Watch the solution.</Trans>
+            ) : (
+              <Trans>
+                Know the basics? Solve {pass} of {total} to skip ahead to Advanced training. No hints in this one.
+              </Trans>
+            )}
           </p>
           <div className="lg:hidden">{result || next}</div>
         </div>
       }
-      board={set.isPending ? <Skeleton className="aspect-square w-full max-w-[min(100%,calc(100dvh-150px))] rounded-3xl" /> : player.board}
+      board={
+        set.isPending || set.isFetching ? (
+          <Skeleton className="aspect-square w-full max-w-[min(100%,calc(100dvh-150px))] rounded-3xl" />
+        ) : (
+          player.board
+        )
+      }
       panel={
         <>
           <div className="arcade-panel flex flex-col gap-2 p-4">
-            <span className="arcade-label text-sm text-muted-foreground">Your answers</span>
+            <span className="arcade-label text-sm text-muted-foreground">
+              <Trans>Your answers</Trans>
+            </span>
             {dots}
             <span className="text-xs font-bold text-muted-foreground">
-              One puzzle from each school unit after the first, plus a mate in 2.
+              <Trans>One puzzle from each school unit after the first, plus a mate in 2.</Trans>
             </span>
           </div>
           <div className="hidden lg:block">{result || next}</div>

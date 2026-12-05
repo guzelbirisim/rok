@@ -1,3 +1,5 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import { replayMoves, toPgn } from '@rok/rules';
 import { type GameRecord, playerName } from '@rok/shared';
 
@@ -117,23 +119,25 @@ export function replayKeyAction(key: string, current: number, last: number, ctx:
 /** Glossary term naming how a game ended, for a "How it ended" line; null when there's nothing to explain. */
 export function endingTerm(
   game: Pick<GameRecord, 'result' | 'termination'>,
-): { id: 'checkmate' | 'stalemate' | 'resign' | 'flag' | 'draw' | 'abort'; word: string } | null {
+): { id: 'checkmate' | 'stalemate' | 'resign' | 'flag' | 'draw' | 'abort'; word: MessageDescriptor } | null {
   switch (game.termination) {
     case 'checkmate':
-      return { id: 'checkmate', word: 'checkmate' };
+      return { id: 'checkmate', word: msg({ message: 'checkmate', context: 'ended by' }) };
     case 'stalemate':
-      return { id: 'stalemate', word: 'stalemate' };
+      return { id: 'stalemate', word: msg({ message: 'stalemate', context: 'ended by' }) };
     case 'resign':
-      return { id: 'resign', word: 'resigning' };
+      return { id: 'resign', word: msg({ message: 'resigning', context: 'ended by' }) };
     case 'timeout':
-      return game.result === '1/2-1/2' ? { id: 'draw', word: 'a draw' } : { id: 'flag', word: 'running out of time' };
+      return game.result === '1/2-1/2'
+        ? { id: 'draw', word: msg({ message: 'a draw', context: 'ended by' }) }
+        : { id: 'flag', word: msg({ message: 'running out of time', context: 'ended by' }) };
     case 'aborted':
-      return { id: 'abort', word: 'aborting' };
+      return { id: 'abort', word: msg({ message: 'aborting', context: 'ended by' }) };
     case 'agreement':
     case 'threefold':
     case 'fifty-move':
     case 'insufficient':
-      return { id: 'draw', word: 'a draw' };
+      return { id: 'draw', word: msg({ message: 'a draw', context: 'ended by' }) };
     default:
       return null;
   }

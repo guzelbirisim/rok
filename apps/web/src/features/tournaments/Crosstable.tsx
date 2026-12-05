@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { TournamentView } from '@rok/shared';
 import { Link } from '@tanstack/react-router';
 import { useMediaQuery } from '@/lib/useMediaQuery';
@@ -18,6 +19,7 @@ const SCORE_STYLE: Record<string, string> = {
  * A grid where it fits; on phones a list per player, so nothing hides off to the side.
  */
 export function Crosstable({ view }: { view: TournamentView }) {
+  const { t } = useLingui();
   const me = useUser();
   const grid = useMediaQuery('(min-width: 768px)');
   const rows = view.standings;
@@ -29,7 +31,7 @@ export function Crosstable({ view }: { view: TournamentView }) {
             <span className="flex items-center gap-2">
               <UserAvatar user={row.user} size="xs" />
               <span className={cn('min-w-0 flex-1 truncate font-extrabold', row.user.id === me.id && 'text-primary')}>
-                {row.user.id === me.id ? 'You' : row.user.name}
+                {row.user.id === me.id ? t`You` : row.user.name}
               </span>
               <span className="font-display text-lg tabular-nums">{formatPoints(row.points)}</span>
             </span>
@@ -38,10 +40,11 @@ export function Crosstable({ view }: { view: TournamentView }) {
                 .filter((col) => col.user.id !== row.user.id)
                 .map((col) => {
                   const cell = crossCell(view.pairings, row.user.id, col.user.id);
+                  const opponent = col.user.name;
                   const label = (
                     <>
-                      <span className="max-w-20 truncate">vs {col.user.id === me.id ? 'you' : col.user.name}</span>
-                      <span className="font-display">{cell.live ? 'live' : (cell.score ?? '·')}</span>
+                      <span className="max-w-20 truncate">{col.user.id === me.id ? t`vs you` : t`vs ${opponent}`}</span>
+                      <span className="font-display">{cell.live ? t`live` : (cell.score ?? '·')}</span>
                       {cell.forfeit && <sup className="text-[9px]">F</sup>}
                     </>
                   );
@@ -69,7 +72,9 @@ export function Crosstable({ view }: { view: TournamentView }) {
       <table className="border-separate border-spacing-1 text-center font-display font-semibold">
         <thead>
           <tr>
-            <th className="sr-only">Player</th>
+            <th className="sr-only">
+              <Trans>Player</Trans>
+            </th>
             {rows.map((r) => (
               <th key={r.user.id} className="w-9">
                 <Tip label={r.user.name}>
@@ -79,7 +84,9 @@ export function Crosstable({ view }: { view: TournamentView }) {
                 </Tip>
               </th>
             ))}
-            <th className="px-1 text-xs text-muted-foreground">Pts</th>
+            <th className="px-1 text-xs text-muted-foreground">
+              <Trans>Pts</Trans>
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -89,18 +96,20 @@ export function Crosstable({ view }: { view: TournamentView }) {
                 <span className="flex items-center gap-1.5">
                   <UserAvatar user={row.user} size="xs" />
                   <span className={cn('max-w-24 truncate text-sm', row.user.id === me.id && 'text-primary')}>
-                    {row.user.id === me.id ? 'You' : row.user.name}
+                    {row.user.id === me.id ? t`You` : row.user.name}
                   </span>
                 </span>
               </th>
               {rows.map((col) => {
                 if (col.user.id === row.user.id) return <td key={col.user.id} className="size-9 rounded-lg bg-surface-3/60" />;
                 const cell = crossCell(view.pairings, row.user.id, col.user.id);
+                const player = row.user.name;
+                const opponent = col.user.name;
                 const content = cell.live ? (
                   <Link
                     to="/s/$id"
                     params={{ id: cell.sessionId ?? '' }}
-                    aria-label={`Watch ${row.user.name} against ${col.user.name}`}
+                    aria-label={t`Watch ${player} against ${opponent}`}
                     className="grid size-full place-items-center"
                   >
                     <span className="size-2.5 animate-pulse rounded-full bg-candy-sky" />

@@ -1,10 +1,11 @@
+import { useLingui } from '@lingui/react/macro';
 import type { ArmyId, PieceKind, Pocket } from '@rok/rules/chaos';
-import { PIECES } from '@rok/rules/chaos';
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChaosPieceArt } from '@/boards/ChaosBoardPieces';
 import { followPointer } from '@/boards/followPointer';
 import { cn } from '@/lib/utils';
+import { PIECE_NAMES } from './labels';
 import { landedPocket, type PocketFlight } from './pocketFlights';
 
 const ORDER: readonly PieceKind[] = ['p', 'n', 'b', 'r', 'q', 'a', 'c', 'w', 'm', 'd'];
@@ -53,6 +54,7 @@ export function ChaosPocket({
   size = 'md',
   className,
 }: ChaosPocketProps) {
+  const { t } = useLingui();
   const [drag, setDrag] = useState<{ kind: PieceKind; x: number; y: number } | null>(null);
   const stopGesture = useRef<(() => void) | null>(null);
   useEffect(() => () => stopGesture.current?.(), []);
@@ -110,12 +112,13 @@ export function ChaosPocket({
   return (
     <div
       role="toolbar"
-      aria-label={drops ? 'Your pocket' : 'Pocket'}
+      aria-label={drops ? t`Your pocket` : t`Pocket`}
       data-pocket={owner}
       className={cn('flex flex-wrap items-center gap-x-2 gap-y-2.5 pt-2 pr-2', size === 'lg' && 'gap-x-2.5', className)}
     >
       {kinds.map((kind) => {
         const count = shown[kind] ?? 0;
+        const name = t(PIECE_NAMES[kind]);
         const usable = count > 0 && !!drops?.get(kind)?.length;
         const selected = picked === kind;
         const pop = count > 0 && popped.current.get(kind) === count;
@@ -126,7 +129,7 @@ export function ChaosPocket({
             disabled={!usable}
             data-pocket-slot={`${owner}-${kind}`}
             aria-pressed={usable ? selected : undefined}
-            aria-label={`${count} ${PIECES[kind].name}${count === 1 ? '' : 's'}`}
+            aria-label={t`${name}: ${count}`}
             onPointerDown={usable ? (e) => press(kind, e) : undefined}
             onClick={usable ? (e) => e.detail === 0 && onPick?.(selected ? null : kind) : undefined}
             className={cn(

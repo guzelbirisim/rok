@@ -120,8 +120,15 @@ describe('chaos duel', () => {
     expect(game(id).phase).toBe('draft');
     await send(alice, id, { type: 'ready', ready: true });
     expect(game(id, alice)).toMatchObject({ phase: 'play', draft: null });
-    // A ready army keeps exactly what it bought: three queens and the king.
-    expect(piecesOf(game(id, alice).board!.board, 'white')).toBe(4);
+    // Ready spends what's left: Alice's 12 spare points were topped up around her three queens, and
+    // Bob, who tapped Ready without buying, plays the standard army instead of a lone king.
+    const white: Record<string, number> = {};
+    for (const c of chaos.decodeBoard(chaos.BOARD_8, game(id, alice).board!.board)) {
+      if (c && c !== 'fog' && c.army === 'white' && c.kind !== 'k') white[c.kind] = (white[c.kind] ?? 0) + 1;
+    }
+    expect(white).toEqual(chaos.autoComplete({ q: 3 }));
+    expect(chaos.purchaseCost(chaos.autoComplete({ q: 3 }))).toBe(chaos.DRAFT_BUDGET);
+    expect(piecesOf(game(id, alice).board!.board, 'black')).toBe(16);
   });
 
   it('never shows the fog to a player, an anonymous viewer or the room feed while playing', async () => {

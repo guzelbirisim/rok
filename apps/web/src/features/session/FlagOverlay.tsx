@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
 import { HourglassIcon, PlayIcon, TrophyIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -31,6 +32,7 @@ function useFlagCountdown(): number | null {
  * the picture-in-picture form: a "Paused" chip and small labelled buttons.
  */
 export function FlagOverlay({ compact = false }: { compact?: boolean }) {
+  const { t, i18n } = useLingui();
   const { session } = useSeatContext();
   const seconds = useFlagCountdown();
   const trpc = useTRPC();
@@ -46,15 +48,15 @@ export function FlagOverlay({ compact = false }: { compact?: boolean }) {
     return (
       <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-2 bg-ink/60 p-1">
         <Chip tint="warning">
-          <HourglassIcon className="size-3.5" aria-hidden /> Paused {seconds}s
+          <HourglassIcon className="size-3.5" aria-hidden /> <Trans>Paused {seconds}s</Trans>
         </Chip>
         {role === 'decide' && (
           <div className="flex gap-1.5">
             <Button size="sm" className="px-2" disabled={decide.isPending} onClick={() => answer(true)}>
-              <PlayIcon aria-hidden /> Keep
+              <PlayIcon aria-hidden /> <Trans>Keep</Trans>
             </Button>
             <Button size="sm" variant="secondary" className="px-2" disabled={decide.isPending} onClick={() => answer(false)}>
-              <TrophyIcon aria-hidden /> Win
+              <TrophyIcon aria-hidden /> <Trans>Win</Trans>
             </Button>
           </div>
         )}
@@ -62,7 +64,7 @@ export function FlagOverlay({ compact = false }: { compact?: boolean }) {
     );
   }
 
-  const { title, text } = flagCopy(session, role);
+  const { title, text } = flagCopy(session, role, i18n);
   return (
     // Square like the board: width queries fit the panel to the board, down to the ~180px boards of short phones.
     <div className="@container absolute inset-0 z-30 flex items-center justify-center bg-ink/55 p-[4%]">
@@ -73,7 +75,7 @@ export function FlagOverlay({ compact = false }: { compact?: boolean }) {
       >
         <span className="flex items-center gap-2">
           <Illustration name="hourglass" className="hidden size-9 @min-[18rem]:block" />
-          <Chip tint="warning" role="timer" aria-label={`${seconds} seconds left`}>
+          <Chip tint="warning" role="timer" aria-label={t`${seconds} seconds left`}>
             {seconds}s
           </Chip>
         </span>
@@ -89,8 +91,13 @@ export function FlagOverlay({ compact = false }: { compact?: boolean }) {
               disabled={decide.isPending}
               onClick={() => answer(true)}
             >
-              <PlayIcon aria-hidden /> <span className="@max-[15rem]:hidden">Keep playing</span>
-              <span className="hidden @max-[15rem]:inline">Play on</span>
+              <PlayIcon aria-hidden />{' '}
+              <span className="@max-[15rem]:hidden">
+                <Trans>Keep playing</Trans>
+              </span>
+              <span className="hidden @max-[15rem]:inline">
+                <Trans>Play on</Trans>
+              </span>
             </Button>
             <Button
               variant="secondary"
@@ -98,7 +105,7 @@ export function FlagOverlay({ compact = false }: { compact?: boolean }) {
               disabled={decide.isPending}
               onClick={() => answer(false)}
             >
-              <TrophyIcon aria-hidden /> Take the win
+              <TrophyIcon aria-hidden /> <Trans>Take the win</Trans>
             </Button>
           </div>
         )}

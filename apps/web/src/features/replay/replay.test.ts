@@ -1,6 +1,7 @@
 import { START_FEN } from '@rok/rules';
 import type { GameRecord } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
+import { inEnglish } from '@/lib/i18n/testing';
 import { buildReplay, endingTerm, gamePgn, pgnFileName, replayKeyAction, stepForKey, stepSpeed } from './replay';
 
 const game: GameRecord = {
@@ -109,9 +110,12 @@ describe('replayKeyAction', () => {
 
 describe('endingTerm', () => {
   it('names the glossary term for how a game ended', () => {
-    expect(endingTerm({ result: '1-0', termination: 'checkmate' })).toEqual({ id: 'checkmate', word: 'checkmate' });
-    expect(endingTerm({ result: '0-1', termination: 'timeout' })).toEqual({ id: 'flag', word: 'running out of time' });
-    expect(endingTerm({ result: '1/2-1/2', termination: 'timeout' })).toEqual({ id: 'draw', word: 'a draw' });
+    expect(endingTerm({ result: '1-0', termination: 'checkmate' })?.id).toBe('checkmate');
+    expect(inEnglish(endingTerm({ result: '1-0', termination: 'checkmate' })!.word)).toBe('checkmate');
+    expect(endingTerm({ result: '0-1', termination: 'timeout' })?.id).toBe('flag');
+    expect(inEnglish(endingTerm({ result: '0-1', termination: 'timeout' })!.word)).toBe('running out of time');
+    expect(endingTerm({ result: '1/2-1/2', termination: 'timeout' })?.id).toBe('draw');
+    expect(inEnglish(endingTerm({ result: '1/2-1/2', termination: 'timeout' })!.word)).toBe('a draw');
     expect(endingTerm({ result: '1/2-1/2', termination: 'threefold' })?.id).toBe('draw');
     expect(endingTerm({ result: null, termination: 'aborted' })?.id).toBe('abort');
     expect(endingTerm({ result: '1-0', termination: 'unknown' })).toBeNull();

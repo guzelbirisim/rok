@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { ChesscomGameSummary, ChesscomMonth } from '@rok/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
@@ -23,6 +24,7 @@ const PAGE = 12;
 
 /** Browse a chess.com player's games month by month; signed-in users can import and analyze them. */
 export function ChesscomGames({ username }: { username: string }) {
+  const { t, i18n } = useLingui();
   const trpc = useTRPC();
   const archives = useQuery(trpc.chesscom.archives.queryOptions({ username }));
   const [picked, setPicked] = useState<ChesscomMonth | null>(null);
@@ -32,31 +34,39 @@ export function ChesscomGames({ username }: { username: string }) {
   return (
     <section className="flex flex-col gap-3">
       <SectionHeader
-        title="chess.com games"
+        title={t`chess.com games`}
         illustration="books"
         action={
-          <InfoHint title="Import and Analyze">
+          <InfoHint title={t`Import and Analyze`}>
             <p>
-              <b>Import</b> copies a game into your games here, so you can replay and share it.
+              <Trans>
+                <b>Import</b> copies a game into your games here, so you can replay and share it.
+              </Trans>
             </p>
             <p className="mt-2">
-              <b>Analyze</b> imports it and opens the review, where the computer shows the best moves and your mistakes.
+              <Trans>
+                <b>Analyze</b> imports it and opens the review, where the computer shows the best moves and your mistakes.
+              </Trans>
             </p>
-            <p className="mt-2">Pick a month to see the games played then.</p>
+            <p className="mt-2">
+              <Trans>Pick a month to see the games played then.</Trans>
+            </p>
           </InfoHint>
         }
       />
       {archives.isPending ? (
         <Skeleton className="h-48 rounded-3xl" />
       ) : archives.isError ? (
-        <EmptyState illustration="dizzyFace" title="Couldn't load games" description={errorMessage(archives.error)} />
+        <EmptyState illustration="dizzyFace" title={t`Couldn't load games`} description={errorMessage(archives.error)} />
       ) : !month ? (
-        <EmptyState illustration="sleeping" title="No games on chess.com yet" />
+        <EmptyState illustration="sleeping" title={t`No games on chess.com yet`} />
       ) : (
         <>
           {/* A dropdown, not a sideways-scrolling row: years of months don't fit, and hidden scrolling goes unnoticed. */}
           <label className="flex items-center gap-2 self-start">
-            <span className="arcade-label text-xs text-muted-foreground">Month</span>
+            <span className="arcade-label text-xs text-muted-foreground">
+              <Trans>Month</Trans>
+            </span>
             <select
               value={`${month.year}-${month.month}`}
               onChange={(e) => setPicked(months.find((m) => `${m.year}-${m.month}` === e.target.value) ?? null)}
@@ -64,7 +74,7 @@ export function ChesscomGames({ username }: { username: string }) {
             >
               {months.map((m) => (
                 <option key={`${m.year}-${m.month}`} value={`${m.year}-${m.month}`}>
-                  {monthLabel(m)}
+                  {monthLabel(i18n, m)}
                 </option>
               ))}
             </select>
@@ -77,6 +87,7 @@ export function ChesscomGames({ username }: { username: string }) {
 }
 
 function MonthGames({ username, month }: { username: string; month: ChesscomMonth }) {
+  const { t } = useLingui();
   const trpc = useTRPC();
   const games = useQuery(trpc.chesscom.games.queryOptions({ username, ...month }));
   const [shown, setShown] = useState(PAGE);
@@ -89,8 +100,8 @@ function MonthGames({ username, month }: { username: string; month: ChesscomMont
       </div>
     );
   if (games.isError)
-    return <EmptyState illustration="dizzyFace" title="Couldn't load this month" description={errorMessage(games.error)} />;
-  if (games.data.games.length === 0) return <EmptyState illustration="sleeping" title="No games this month" />;
+    return <EmptyState illustration="dizzyFace" title={t`Couldn't load this month`} description={errorMessage(games.error)} />;
+  if (games.data.games.length === 0) return <EmptyState illustration="sleeping" title={t`No games this month`} />;
   const now = Date.now();
   return (
     <div className="flex flex-col gap-2">
@@ -103,7 +114,7 @@ function MonthGames({ username, month }: { username: string; month: ChesscomMont
       </ul>
       {shown < games.data.games.length && (
         <Button variant="secondary" size="sm" className="self-center" onClick={() => setShown((n) => n + PAGE)}>
-          <ChevronDown /> Show more
+          <ChevronDown /> <Trans>Show more</Trans>
         </Button>
       )}
     </div>
@@ -121,20 +132,25 @@ function ChesscomGameRow({
   month: ChesscomMonth;
   now: number;
 }) {
+  const { t, i18n } = useLingui();
   const opponent = chesscomOpponent(game, username);
   const tc = timeClassMeta(game.timeClass);
+  const name = opponent.username;
+  const rating = opponent.rating;
   return (
     <Card className="flex-row items-center gap-3 rounded-2xl p-2.5">
-      <Tip label={tc.label}>
+      <Tip label={t(tc.label)}>
         <IconBadge icon={<tc.icon />} tint={tc.tint} size="sm" />
       </Tip>
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate font-display font-semibold">
-          <span className="text-muted-foreground">vs </span>
-          {opponent.username} <span className="text-sm text-muted-foreground tabular-nums">({opponent.rating})</span>
+          <Trans>
+            <span className="text-muted-foreground">vs </span>
+            {name} <span className="text-sm text-muted-foreground tabular-nums">({rating})</span>
+          </Trans>
         </span>
         <span className="truncate text-xs font-semibold text-muted-foreground">
-          {formatGameDate(game.endedAt, now)}
+          {formatGameDate(i18n, game.endedAt, now)}
           {game.opening && <> · {game.opening}</>}
         </span>
       </div>
@@ -145,6 +161,7 @@ function ChesscomGameRow({
 }
 
 function GameActions({ game, username, month }: { game: ChesscomGameSummary; username: string; month: ChesscomMonth }) {
+  const { t } = useLingui();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -162,15 +179,15 @@ function GameActions({ game, username, month }: { game: ChesscomGameSummary; use
   if (game.importedId)
     return (
       <div className="flex shrink-0 gap-1.5">
-        <Tip label="Replay">
-          <Button asChild size="icon-sm" variant="secondary" aria-label="Replay">
+        <Tip label={t`Replay`}>
+          <Button asChild size="icon-sm" variant="secondary" aria-label={t`Replay`}>
             <Link to="/games/$id" params={{ id: game.importedId }}>
               <Eye />
             </Link>
           </Button>
         </Tip>
-        <Tip label="Analyze">
-          <Button asChild size="icon-sm" variant="accent" aria-label="Analyze">
+        <Tip label={t`Analyze`}>
+          <Button asChild size="icon-sm" variant="accent" aria-label={t`Analyze`}>
             <HrefLink href={`/games/${encodeURIComponent(game.importedId)}/review`}>
               <Microscope />
             </HrefLink>
@@ -183,22 +200,22 @@ function GameActions({ game, username, month }: { game: ChesscomGameSummary; use
   const input = { username, url: game.url, ...month };
   return (
     <div className="flex shrink-0 gap-1.5">
-      <Tip label="Import">
+      <Tip label={t`Import`}>
         <Button
           size="icon-sm"
           variant="secondary"
-          aria-label="Import"
+          aria-label={t`Import`}
           disabled={importGame.isPending}
-          onClick={() => importGame.mutate(input, { onSuccess: () => toast.success('Imported! Find it in your games.') })}
+          onClick={() => importGame.mutate(input, { onSuccess: () => toast.success(t`Imported! Find it in your games.`) })}
         >
           <Download />
         </Button>
       </Tip>
-      <Tip label="Analyze">
+      <Tip label={t`Analyze`}>
         <Button
           size="icon-sm"
           variant="accent"
-          aria-label="Analyze"
+          aria-label={t`Analyze`}
           disabled={importGame.isPending}
           onClick={() =>
             importGame.mutate(input, { onSuccess: ({ id }) => void navigate({ href: `/games/${encodeURIComponent(id)}/review` }) })

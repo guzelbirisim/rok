@@ -1,3 +1,5 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg, plural } from '@lingui/core/macro';
 import type { ModeId, SessionSummary } from '@rok/shared';
 
 export type MemberStatus = { kind: 'free' } | { kind: 'playing'; mode: ModeId } | { kind: 'table'; mode: ModeId };
@@ -13,8 +15,8 @@ export function memberStatus(userId: string, live: readonly SessionSummary[], ta
 }
 
 /** Free seats at a table, for "kai · 1 seat left". */
-export function seatsLeftText(table: Pick<SessionSummary, 'seats'>): string {
+export function seatsLeftText(table: Pick<SessionSummary, 'seats'>): MessageDescriptor {
   const free = table.seats.filter((s) => !s.user).length;
-  if (free === 0) return 'full';
-  return `${free} ${free === 1 ? 'seat' : 'seats'} left`;
+  if (free === 0) return msg`full`;
+  return msg`${plural(free, { one: '# seat left', other: '# seats left' })}`;
 }

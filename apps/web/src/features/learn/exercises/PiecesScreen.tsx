@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { LessonStep, PiecesLevel } from '@rok/shared';
 import { useMemo } from 'react';
 import { LessonPlayer } from '../lesson/LessonPlayer';
@@ -16,6 +17,7 @@ export default function PiecesScreen({ level }: { level: number }) {
 }
 
 function PiecesRun({ pieces, level, ex }: { pieces: PiecesLevel; level: number; ex: ExerciseLevel<'good-bad-pieces'> }) {
+  const { t } = useLingui();
   // The level's idea first, on the first position's board.
   const lesson = useMemo(() => {
     const first = pieces.steps.find((s): s is Extract<LessonStep, { fen: string }> => 'fen' in s && !!s.fen);
@@ -25,7 +27,7 @@ function PiecesRun({ pieces, level, ex }: { pieces: PiecesLevel; level: number; 
   return (
     <LessonPlayer
       lesson={lesson}
-      eyebrow={`Good and bad pieces · level ${level}`}
+      eyebrow={t`Good and bad pieces · level ${level}`}
       onFinish={(r) => ex.finish(r.solved, r.graded, `pieces-${level}`)}
       finish={() => (ex.outcome ? <LevelResult skill="good-bad-pieces" level={level} outcome={ex.outcome} onRetry={ex.retry} /> : null)}
     />

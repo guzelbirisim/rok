@@ -1,3 +1,5 @@
+import { plural } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import {
   type ArmyId,
   autoPlace,
@@ -26,6 +28,7 @@ import { Meter } from '@/ui/kit/Meter';
 import { Panel } from '@/ui/kit/Panel';
 import { SWITCH_COPY } from './copy';
 import { arrange, buy, canBuy, type Draft, fillUp, pointsLeft, sell, swap } from './draftLogic';
+import { ARMY_NAMES, PIECE_NAMES } from './labels';
 import { useCountdown } from './useCountdown';
 
 type DraftCommand = { type: 'buy'; purchase: Purchase } | { type: 'place'; placement: Placed[] | null } | { type: 'ready'; ready: boolean };
@@ -39,15 +42,6 @@ export interface DraftSlots {
   /** Auto place, fill up and ready. */
   actions: ReactNode;
 }
-
-const ARMY_NAMES: Record<ArmyId, string> = {
-  white: 'White',
-  black: 'Black',
-  red: 'Red',
-  blue: 'Blue',
-  yellow: 'Yellow',
-  green: 'Green',
-};
 
 /** Squares of an army's first two ranks. */
 const zoneOf = (army: ArmyId): number[] =>
@@ -63,6 +57,7 @@ export function useDraftScreen(
   send: (command: DraftCommand) => Promise<boolean>,
   bottom: ArmyId,
 ): DraftSlots {
+  const { t } = useLingui();
   const draft = game.draft!;
   const you = game.you;
   const mine = you ? draft.armies.find((a) => a.army === you) : undefined;
@@ -127,41 +122,47 @@ export function useDraftScreen(
   );
 
   const left = pointsLeft(local.purchase);
+  const secondsLeft = seconds ?? 0;
   const status = (
     <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-      <Chip tint={seconds !== null && seconds <= 10 ? 'danger' : 'star'} role="timer" aria-label={`${seconds ?? 0} seconds left`}>
-        {seconds ?? 0}s
+      <Chip tint={seconds !== null && seconds <= 10 ? 'danger' : 'star'} role="timer" aria-label={t`${secondsLeft} seconds left`}>
+        {secondsLeft}s
       </Chip>
       {you ? (
         <span className="flex min-w-32 flex-1 items-center gap-2">
-          <Meter value={left} max={DRAFT_BUDGET} tint="mint" label="Points left" size="sm" className="flex-1" />
+          <Meter value={left} max={DRAFT_BUDGET} tint="mint" label={t`Points left`} size="sm" className="flex-1" />
           <span className="arcade-label shrink-0 text-sm tabular-nums">
             {left}
             <span className="text-muted-foreground">/{DRAFT_BUDGET}</span>
           </span>
-          <InfoHint title={SWITCH_COPY.draft.name} label="How the draft works">
-            {SWITCH_COPY.draft.text} When the time runs out, empty points are spent for you and your army is set up automatically.
-            {shuffled && ' Chess960 shuffles your back row, so you only buy.'}
+          <InfoHint title={SWITCH_COPY.draft.name} label={t`How the draft works`}>
+            {t(SWITCH_COPY.draft.text)} <Trans>Points you don't spend are spent for you when you tap Ready or the time runs out.</Trans>
+            {shuffled && <> {t`Chess960 shuffles your back row, so you only buy.`}</>}
           </InfoHint>
         </span>
       ) : (
-        <span className="arcade-label text-sm text-muted-foreground">Armies are being drafted</span>
+        <span className="arcade-label text-sm text-muted-foreground">
+          <Trans>Armies are being drafted</Trans>
+        </span>
       )}
       <span className="flex flex-wrap gap-1.5">
         {draft.armies
           .filter((a) => a.army !== you)
-          .map((a) => (
-            <Chip key={a.army} tint={a.ready ? 'primary' : undefined}>
-              {a.ready && <CheckIcon aria-hidden />}
-              {ARMY_NAMES[a.army]} {a.ready ? 'ready' : 'choosing'}
-            </Chip>
-          ))}
+          .map((a) => {
+            const army = t(ARMY_NAMES[a.army]);
+            return (
+              <Chip key={a.army} tint={a.ready ? 'primary' : undefined}>
+                {a.ready && <CheckIcon aria-hidden />}
+                {a.ready ? t`${army} ready` : t`${army} choosing`}
+              </Chip>
+            );
+          })}
       </span>
     </div>
   );
 
   const pool = you && (
-    <ul aria-label="Pieces for sale" className="grid grid-cols-5 gap-x-2 gap-y-3">
+    <ul aria-label={t`Pieces for sale`} className="grid grid-cols-5 gap-x-2 gap-y-3">
       {draft.pool.map((kind) => (
         <PoolItem
           key={kind}
@@ -180,7 +181,7 @@ export function useDraftScreen(
     <div className="flex w-full flex-wrap items-stretch gap-x-2 gap-y-3">
       {!shuffled && (
         <Button variant="secondary" className="h-12 min-w-25 flex-1 px-2 text-xs" onClick={() => change(arrange(local))}>
-          <WandSparklesIcon /> Auto place
+          <WandSparklesIcon /> <Trans>Auto place</Trans>
         </Button>
       )}
       <Button
@@ -189,14 +190,18 @@ export function useDraftScreen(
         disabled={left === 0}
         onClick={() => change(fillUp(local, guests))}
       >
-        <SparklesIcon /> Fill up
+        <SparklesIcon /> <Trans>Fill up</Trans>
       </Button>
       <Button
         variant={mine?.ready ? 'secondary' : 'primary'}
         className="h-12 min-w-25 flex-[1.4] px-2"
-        onClick={() => void send({ type: 'ready', ready: !mine?.ready })}
+        onClick={() => {
+          // Ready spends what's left (the server does too), so the board shows the army that will play.
+          if (!mine?.ready) change(fillUp(local, guests));
+          void send({ type: 'ready', ready: !mine?.ready });
+        }}
       >
-        <CheckIcon /> {mine?.ready ? 'Not yet' : 'Ready'}
+        <CheckIcon /> {mine?.ready ? t`Not yet` : t`Ready`}
       </Button>
     </div>
   );
@@ -219,13 +224,19 @@ function PoolItem({
   onBuy: () => void;
   onSell: () => void;
 }) {
-  const piece = PIECES[kind];
+  const { t } = useLingui();
+  const name = t(PIECE_NAMES[kind]);
+  const points = PIECES[kind].value;
   return (
     <li className="relative">
       <button
         type="button"
         disabled={!canBuy}
-        aria-label={`Buy one ${piece.name} for ${piece.value} points${count > 0 ? `, you have ${count}` : ''}`}
+        aria-label={
+          count > 0
+            ? t`Buy one ${name} for ${points} points, you have ${count}`
+            : t`Buy one ${name} for ${plural(points, { one: '# point', other: '# points' })}`
+        }
         onClick={onBuy}
         className={cn(
           'flex w-full flex-col items-center rounded-[12px] border-2 border-ink bg-card px-0.5 pt-0.5 pb-1 shadow-[0_3px_0_var(--ink)] outline-none transition-transform focus-visible:ring-4 focus-visible:ring-ring/60 enabled:hover:-translate-y-0.5 enabled:active:translate-y-0.5 disabled:opacity-45',
@@ -235,7 +246,7 @@ function PoolItem({
         <span className="block size-8 [@media(min-height:700px)]:size-12">
           <ChaosPieceArt kind={kind} owner={owner} px={32} />
         </span>
-        <span className="text-[11px] leading-none font-extrabold tabular-nums">{piece.value}</span>
+        <span className="text-[11px] leading-none font-extrabold tabular-nums">{points}</span>
       </button>
       {count > 0 && (
         <>
@@ -244,7 +255,7 @@ function PoolItem({
           </span>
           <button
             type="button"
-            aria-label={`Sell one ${piece.name}`}
+            aria-label={t`Sell one ${name}`}
             onClick={onSell}
             className="absolute -bottom-1.5 -left-1.5 grid size-5 place-items-center rounded-full border-2 border-ink bg-destructive text-white outline-none focus-visible:ring-4 focus-visible:ring-ring/60"
           >
@@ -261,10 +272,12 @@ export function DraftPoolPanel({ pool, actions }: Pick<DraftSlots, 'pool' | 'act
   if (!pool) return null;
   return (
     <Panel className="flex flex-col gap-3 p-3.5">
-      <span className="arcade-label text-sm text-accent">Buy your army</span>
+      <span className="arcade-label text-sm text-accent">
+        <Trans>Buy your army</Trans>
+      </span>
       {pool}
       <span className="text-xs font-semibold text-muted-foreground">
-        Tap a piece to buy it, the red minus to sell. Drag pieces on your rows to move them.
+        <Trans>Tap a piece to buy it, the red minus to sell. Drag pieces on your rows to move them.</Trans>
       </span>
       {actions}
     </Panel>

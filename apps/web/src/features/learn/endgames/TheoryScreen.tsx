@@ -1,3 +1,6 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { levelPassed } from '@rok/rules';
 import { ENDGAME_EXERCISES, type EndgameExerciseView, type EndgameSide, type EndgameSkillId, SKILLS, skillItemId } from '@rok/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -27,6 +30,7 @@ import { type EndgameGame, useEndgameGame } from './useEndgameGame';
  * with the graded side; the other side is there to practice. The level is recorded after the fifth.
  */
 export function TheoryScreen({ skill, level }: { skill: EndgameSkillId; level: number }) {
+  const { t, i18n } = useLingui();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [index, setIndex] = useState(0);
@@ -36,7 +40,8 @@ export function TheoryScreen({ skill, level }: { skill: EndgameSkillId; level: n
   const record = useMutation(
     trpc.learn.record.mutationOptions({ onSuccess: (data) => queryClient.setQueryData(trpc.learn.overview.queryKey(), data) }),
   );
-  const title = SKILLS.find((s) => s.id === skill)?.title ?? skill;
+  const entry = SKILLS.find((s) => s.id === skill);
+  const title = entry ? i18n._(entry.title) : skill;
 
   function graded(passed: boolean) {
     if (results.length > index) return;
@@ -56,7 +61,7 @@ export function TheoryScreen({ skill, level }: { skill: EndgameSkillId; level: n
   }
 
   if (exercise.isError)
-    return <LoadError error={exercise.error} notFoundTitle="Exercise not found" onRetry={() => void exercise.refetch()} />;
+    return <LoadError error={exercise.error} notFoundTitle={t`Exercise not found`} onRetry={() => void exercise.refetch()} />;
   if (!exercise.data) return <Skeleton className="mt-2 h-80 rounded-3xl" />;
   const done = results.length === ENDGAME_EXERCISES;
   return (
@@ -99,6 +104,7 @@ function TheoryExercise({
   onNext: (() => void) | null;
   summary: ReactNode;
 }) {
+  const { i18n } = useLingui();
   const [side, setSide] = useState<EndgameSide>(ex.player);
   const [run, setRun] = useState(0);
   const restart = (s: EndgameSide) => {
@@ -125,7 +131,9 @@ function TheoryExercise({
             {ruleTerm && (
               <>
                 {' '}
-                <Term id={ruleTerm}>What's that word?</Term>
+                <Term id={ruleTerm}>
+                  <Trans>What's that word?</Trans>
+                </Term>
               </>
             )}
           </p>
@@ -135,9 +143,11 @@ function TheoryExercise({
         <>
           <DefenseCard defense={game.defense ?? (ex.skill === 'rook-endings' ? null : 'perfect')} />
           <Panel className="flex flex-col gap-1 p-3">
-            <span className="arcade-label text-xs text-muted-foreground">Result if both play perfectly</span>
+            <span className="arcade-label text-xs text-muted-foreground">
+              <Trans>Result if both play perfectly</Trans>
+            </span>
             <span className={cn('arcade-title text-2xl leading-none', ex.result === 'Draw' ? 'text-accent' : 'text-primary')}>
-              {ex.result}
+              {i18n._(RESULTS[ex.result])}
             </span>
             {ex.next && <span className="text-xs font-bold text-muted-foreground">{ex.next}</span>}
           </Panel>
@@ -148,7 +158,7 @@ function TheoryExercise({
               onClick={() => restart('white')}
               className="h-auto min-h-9 whitespace-normal px-2 leading-tight"
             >
-              Play as White
+              <Trans>Play as White</Trans>
             </Button>
             <Button
               size="sm"
@@ -156,36 +166,44 @@ function TheoryExercise({
               onClick={() => restart('black')}
               className="h-auto min-h-9 whitespace-normal px-2 leading-tight"
             >
-              Defend as Black
+              <Trans>Defend as Black</Trans>
             </Button>
           </div>
-          {side !== ex.player && <p className="text-xs font-bold text-muted-foreground">Practice only: the other side is graded.</p>}
+          {side !== ex.player && (
+            <p className="text-xs font-bold text-muted-foreground">
+              <Trans>Practice only: the other side is graded.</Trans>
+            </p>
+          )}
           {game.status === 'play' && (
             <Button variant="secondary" size="sm" onClick={game.askHint} disabled={!!game.hint}>
-              <Lightbulb /> {game.hint ? 'Hint shown' : 'Hint'}
+              <Lightbulb /> {game.hint ? <Trans>Hint shown</Trans> : <Trans>Hint</Trans>}
             </Button>
           )}
           {game.status === 'over' &&
             (summary ?? (
               <div className="grid grid-cols-2 gap-2">
                 <Button variant="secondary" onClick={() => restart(side)}>
-                  <RotateCcw /> Retry
+                  <RotateCcw /> <Trans>Retry</Trans>
                 </Button>
                 {onNext && (
                   <Button onClick={onNext}>
-                    Next <ArrowRight />
+                    <Trans>Next</Trans> <ArrowRight />
                   </Button>
                 )}
               </div>
             ))}
           {passed !== undefined && game.status !== 'over' && (
             <p className={cn('text-xs font-bold', passed ? 'text-primary' : 'text-pink')}>
-              {passed ? 'Passed. Play it again any time.' : 'Missed on the first try. Retry to practice, then go on.'}
+              {passed ? (
+                <Trans>Passed. Play it again any time.</Trans>
+              ) : (
+                <Trans>Missed on the first try. Retry to practice, then go on.</Trans>
+              )}
             </p>
           )}
           {passed !== undefined && game.status !== 'over' && onNext && (
             <Button size="sm" onClick={onNext}>
-              Next exercise <ArrowRight />
+              <Trans>Next exercise</Trans> <ArrowRight />
             </Button>
           )}
         </>
@@ -209,6 +227,7 @@ function ExerciseRun({
   prompt: (coach: ReactNode) => ReactNode;
   panel: (game: EndgameGame) => ReactNode;
 }) {
+  const { t } = useLingui();
   const wins = (side === 'white') === (ex.result === 'White wins');
   const goal = side === 'white' ? 'promote' : 'hold';
   const game = useEndgameGame({ start: ex.fen, player: side, goal, onEnd: (end) => onEnd(end.won) });
@@ -217,21 +236,29 @@ function ExerciseRun({
   const first = game.moves === 0 && game.status === 'play' && side === ex.player;
   const arrow = hint && game.hint ? game.hint : first && ex.arrow ? `${ex.arrow.from}${ex.arrow.to}` : null;
 
+  const hintSan = hint?.san ?? '';
+  const level = ex.level;
+  const number = ex.index + 1;
+  const total = ENDGAME_EXERCISES;
   const coach = game.end ? (
     <EndLine end={game.end} />
   ) : hint ? (
     <p className="mt-2 border-t-2 border-ink/40 pt-2">
-      <RichText text={`Try [[${hint.san}]].`} />
+      <RichText text={t`Try [[${hintSan}]].`} />
     </p>
   ) : !wins && game.moves === 0 ? (
     <p className="mt-2 border-t-2 border-ink/40 pt-2 text-muted-foreground">
-      With perfect play this side can't do better than {ex.result.toLowerCase()}. See how long you last.
+      {ex.result === 'Draw' ? (
+        <Trans>With perfect play this side can't do better than a draw. See how long you last.</Trans>
+      ) : (
+        <Trans>With perfect play this side loses. See how long you last.</Trans>
+      )}
     </p>
   ) : null;
 
   return (
     <LearnBoardLayout
-      eyebrow={`Advanced · level ${ex.level} · ${ex.index + 1} of ${ENDGAME_EXERCISES}`}
+      eyebrow={t`Advanced · level ${level} · ${number} of ${total}`}
       title={title}
       summary={title}
       prompt={prompt(coach)}
@@ -259,23 +286,28 @@ function ExerciseRun({
 
 function LevelSummary({ score, nextHref, onAgain }: { score: number; nextHref: string; onAgain: () => void }) {
   const passed = levelPassed(score, ENDGAME_EXERCISES);
+  const total = ENDGAME_EXERCISES;
   return (
     <Panel glow={passed ? 'primary' : undefined} className="flex flex-col gap-2 p-3 text-center">
-      <span className="arcade-label text-xs text-muted-foreground">Level {passed ? 'passed' : 'not passed yet'}</span>
+      <span className="arcade-label text-xs text-muted-foreground">
+        {passed ? <Trans>Level passed</Trans> : <Trans>Level not passed yet</Trans>}
+      </span>
       <span className="arcade-title text-3xl leading-none">
-        {score} of {ENDGAME_EXERCISES}
+        <Trans>
+          {score} of {total}
+        </Trans>
       </span>
       <span className="text-xs font-bold text-muted-foreground">
-        {passed ? 'One more bar filled.' : 'Pass 4 of 5 on the first try to fill the bar.'}
+        {passed ? <Trans>One more bar filled.</Trans> : <Trans>Pass 4 of 5 on the first try to fill the bar.</Trans>}
       </span>
       <div className="grid grid-cols-2 gap-2">
         <Button variant="secondary" onClick={onAgain}>
-          <RotateCcw /> Again
+          <RotateCcw /> <Trans>Again</Trans>
         </Button>
         {passed && (
           <Button asChild>
             <HrefLink href={nextHref}>
-              Next <ArrowRight />
+              <Trans>Next</Trans> <ArrowRight />
             </HrefLink>
           </Button>
         )}
@@ -283,3 +315,10 @@ function LevelSummary({ score, nextHref, onAgain }: { score: number; nextHref: s
     </Panel>
   );
 }
+
+/** The theoretical result, for display only: the code compares the English values. */
+const RESULTS: Record<EndgameExerciseView['result'], MessageDescriptor> = {
+  'White wins': msg`White wins`,
+  'Black wins': msg`Black wins`,
+  Draw: msg({ message: 'Draw', context: 'game result' }),
+};

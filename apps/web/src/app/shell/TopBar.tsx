@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
 import { LogIn, WifiOff } from 'lucide-react';
 import { lazy, Suspense } from 'react';
@@ -20,11 +21,12 @@ const LazyShellStreak = lazy(() => import('./ShellStreak').then((m) => ({ defaul
  * profile chip with the streak. Under 640px of height it shrinks to 56px: logo only, icon tabs.
  */
 export function TopBar() {
+  const { t } = useLingui();
   return (
     <header className="sticky top-0 z-20 flex h-(--shell-top) shrink-0 items-center gap-3 bg-[color-mix(in_oklab,var(--background)_88%,transparent)] px-4 backdrop-blur-md md:gap-4.5 md:px-7 md:pt-3.5 [@media(max-height:639px)]:pt-0">
       <Link
         to={HOME_PATH}
-        aria-label="Rok, today's quest"
+        aria-label={t`Rok, today's quest`}
         className="flex items-center gap-2.5 rounded-2xl outline-none focus-visible:ring-4 focus-visible:ring-ring/60"
       >
         <RokLogo className="h-9 w-8 md:h-11 md:w-10 [@media(max-height:639px)]:h-9 [@media(max-height:639px)]:w-8" />
@@ -45,8 +47,9 @@ export function TopBar() {
 /** Only shown when the room connection is down; a live connection needs no badge. */
 function ConnectionProblem() {
   const { status, error } = useRoom();
+  const { t } = useLingui();
   if (status !== 'error') return null;
-  const label = error ?? "Can't reach the room";
+  const label = error ?? t`Can't reach the room`;
   return (
     <span
       title={label}
@@ -64,7 +67,7 @@ function ProfileChip() {
   if (status === 'signedOut')
     return (
       <Button variant="discord" size="sm" onClick={() => signIn()}>
-        <LogIn /> Sign in
+        <LogIn /> <Trans>Sign in</Trans>
       </Button>
     );
   if (!user) return null;

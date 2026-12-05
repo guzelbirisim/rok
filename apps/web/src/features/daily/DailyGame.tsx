@@ -1,4 +1,5 @@
-import { aiLevel, type MoveInput, moveToUci, replayMoves } from '@rok/rules';
+import { Trans, useLingui } from '@lingui/react/macro';
+import { type MoveInput, moveToUci, replayMoves } from '@rok/rules';
 import { DAILY_MAX_MOVES, type DailyAttemptView, type DailyLeaderboard, type DailyMoveResult, starsOnTrack } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { TRPCClientError } from '@trpc/client';
@@ -10,6 +11,7 @@ import { useGameScreen } from '@/app/shell/chrome';
 import { Board8 } from '@/boards/Board8';
 import { GameFrame } from '@/boards/GameFrame';
 import { usePremove } from '@/boards/usePremove';
+import { levelStrength } from '@/lib/engine/levels';
 import { RobotAvatar } from '@/lib/engine/RobotAvatar';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { useMediaQuery } from '@/lib/useMediaQuery';
@@ -25,7 +27,7 @@ import { StreakChip } from '@/ui/kit/StreakChip';
 import { BoardEndMarks, ShowResultButton } from '../session/FinalMarks';
 import { FinalPauseContext, useFinalPause } from '../session/finalPause';
 import { isBoardReason } from '../session/finalPosition';
-import { attemptOutcome, formatDuration } from './daily';
+import { attemptOutcome, formatDuration, questTime } from './daily';
 import { BotCard, MoveBudget, PanelLabel, PartyChips, PartyPanel } from './QuestParts';
 import { GREAT_MOVE_DROP, partyRows, starsOnTrackText } from './quest';
 import { useNow } from './useNow';
@@ -44,6 +46,8 @@ interface Pending {
   fen: string;
   from: string;
   to: string;
+  /** When the move was made: the timer stops there while the bot answers. */
+  at: number;
 }
 
 interface Props {
@@ -64,6 +68,7 @@ function lastMoveOf(moves: readonly string[]): { from: string; to: string } | nu
 
 /** Canvas 03, 28 and 25: playing the quest. Your move goes to the server, which answers with the bot's reply. */
 export function DailyGame({ attempt: initial, board, streak, onFinished, onSync }: Props) {
+  const { t, i18n } = useLingui();
   const trpc = useTRPC();
   const me = useSession((s) => s.user);
   const compact = useIsCompact();
@@ -93,12 +98,11 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
 
   const steps = useMemo(() => replayMoves(attempt.initialFen, attempt.moves).steps, [attempt]);
   const thinking = pending !== null;
-  const level = aiLevel(attempt.level);
   const playing = attempt.status === 'playing';
-  const timeMs = attempt.timeMs + (thinking || !playing ? 0 : Math.max(0, now - turnStarted));
+  const timeMs = questTime({ timeMs: attempt.timeMs, playing, turnStarted, now, movedAt: pending?.at ?? null });
   const track = starsOnTrack(attempt.playerMoves);
   const lastBotMove = attempt.moves.length >= 2 && attempt.moves.length % 2 === 0 ? steps.at(-1)?.san : undefined;
-  const botLine = thinking ? 'Thinking...' : lastBotMove ? `played ${lastBotMove}` : level.strength;
+  const botLine = thinking ? t`Thinking...` : lastBotMove ? t`played ${lastBotMove}` : t(levelStrength(attempt.level));
   const rows = board ? partyRows(board, me?.id ?? null) : [];
 
   // A quest decided on the board (mate, stalemate) keeps its final position up for a moment before the result.
@@ -123,8 +127,8 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
     if (thinking || attempt.status !== 'playing') return false;
     const chess = new Chess(attempt.fen);
     chess.move(m);
-    setPending({ fen: chess.fen(), from: m.from, to: m.to });
     const sentAt = Date.now();
+    setPending({ fen: chess.fen(), from: m.from, to: m.to, at: sentAt });
     move.mutate(
       { number: attempt.number, uci: moveToUci(m), ply: attempt.moves.length },
       {
@@ -181,7 +185,7 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
           role="status"
           className="absolute -top-3 right-2 z-10 rotate-6 animate-title-slam rounded-[12px] border-3 border-ink bg-accent px-3 py-1 font-display text-lg text-ink shadow-[0_4px_0_var(--ink)]"
         >
-          Great move!
+          <Trans>Great move!</Trans>
         </span>
       )}
     </div>
@@ -193,43 +197,48 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
     <ConfirmButton
       variant="quiet"
       className="w-full"
-      title="Give up today's quest?"
-      description="It counts as your one try for the day."
+      title={t`Give up today's quest?`}
+      description={t`It counts as your one try for the day.`}
       illustration="raisedHand"
-      confirmLabel="Give up"
+      confirmLabel={t`Give up`}
       onConfirm={onResign}
       disabled={thinking || resign.isPending}
     >
-      <Flag /> Give up
+      <Flag /> <Trans>Give up</Trans>
     </ConfirmButton>
   );
 
   if (compact) {
+    const number = attempt.number;
+    const time = formatDuration(timeMs);
     return (
       <div className="flex h-full items-center gap-3 p-2">
         <div className="h-full shrink-0">{board8}</div>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="arcade-label truncate text-sm text-accent">Quest #{attempt.number}</span>
+            <span className="arcade-label truncate text-sm text-accent">
+              <Trans>Quest #{number}</Trans>
+            </span>
             <StreakChip count={streak} className="h-7 border-2" />
           </div>
           <MovesCount used={attempt.playerMoves} />
           <MoveBudget used={attempt.playerMoves} className="h-3.5" />
           <Stars value={track.stars} size="sm" />
           <span className="truncate text-xs font-bold text-muted-foreground">
-            {!playing ? 'Game over' : thinking ? 'Bot is thinking...' : 'Your move'} · {formatDuration(timeMs)}
+            {!playing ? <Trans>Game over</Trans> : thinking ? <Trans>Bot is thinking...</Trans> : <Trans>Your move</Trans>} · {time}
           </span>
         </div>
       </div>
     );
   }
 
+  const maxMoves = DAILY_MAX_MOVES;
   const movesPanel = (
     <Panel className="flex flex-col gap-2 p-4">
       <PanelLabel className="text-muted-foreground">
-        Moves
-        <InfoHint title="Moves left">
-          You have {DAILY_MAX_MOVES} moves to win. Only your moves count. The yellow lines show where a star is lost.
+        <Trans>Moves</Trans>
+        <InfoHint title={t`Moves left`}>
+          <Trans>You have {maxMoves} moves to win. Only your moves count. The yellow lines show where a star is lost.</Trans>
         </InfoHint>
       </PanelLabel>
       <MovesCount used={attempt.playerMoves} big />
@@ -238,15 +247,19 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
   );
   const starsPanel = (
     <Panel className="flex flex-col gap-2 p-4">
-      <PanelLabel className="text-muted-foreground">Stars on track</PanelLabel>
+      <PanelLabel className="text-muted-foreground">
+        <Trans>Stars on track</Trans>
+      </PanelLabel>
       <Stars value={track.stars} size="md" />
-      <span className="text-xs font-bold text-muted-foreground">{starsOnTrackText(track)}</span>
+      <span className="text-xs font-bold text-muted-foreground">{starsOnTrackText(i18n, track)}</span>
     </Panel>
   );
-  const botCard = <BotCard level={attempt.level} levelName={level.name} line={botLine} health={attempt.botHealth} thinking={thinking} />;
+  const botCard = <BotCard level={attempt.level} line={botLine} health={attempt.botHealth} thinking={thinking} />;
   const timePanel = (
     <Panel className="flex flex-col gap-1 p-4">
-      <PanelLabel className="text-muted-foreground">Your time</PanelLabel>
+      <PanelLabel className="text-muted-foreground">
+        <Trans>Your time</Trans>
+      </PanelLabel>
       <span className="font-display text-3xl tabular-nums">{formatDuration(timeMs)}</span>
     </Panel>
   );
@@ -288,7 +301,7 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
               <MoveBudget used={attempt.playerMoves} />
               <div className="flex items-center gap-2">
                 <Stars value={track.stars} size="sm" />
-                <span className="truncate text-xs font-bold text-muted-foreground">{starsOnTrackText(track)}</span>
+                <span className="truncate text-xs font-bold text-muted-foreground">{starsOnTrackText(i18n, track)}</span>
               </div>
             </Panel>
             {giveUp}
@@ -304,19 +317,19 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
       top={
         <div className="flex flex-col gap-2">
           <div className="grid grid-cols-3 gap-2">
-            <Stat label="Moves">
+            <Stat label={t`Moves`}>
               <MovesCount used={attempt.playerMoves} />
             </Stat>
-            <Stat label="Stars">
+            <Stat label={t`Stars`}>
               <Stars value={track.stars} size="sm" />
             </Stat>
-            <Stat label="Time">
+            <Stat label={t`Time`}>
               <span className="font-display text-xl tabular-nums">{formatDuration(timeMs)}</span>
             </Stat>
           </div>
           <div className="flex items-center gap-2">
             <RobotAvatar level={attempt.level} size="sm" thinking={thinking} className="size-8" />
-            <Meter value={attempt.botHealth} tint="pink" label="Bot health" size="sm" />
+            <Meter value={attempt.botHealth} tint="pink" label={t`Bot health`} size="sm" />
             <span className="max-w-24 shrink-0 truncate text-xs font-bold text-muted-foreground">{botLine}</span>
           </div>
         </div>

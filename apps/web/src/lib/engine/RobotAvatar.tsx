@@ -1,6 +1,7 @@
-import { aiLevel } from '@rok/rules';
+import { useLingui } from '@lingui/react/macro';
 import type { CSSProperties } from 'react';
 import { cn } from '@/lib/utils';
+import { levelName } from './levels';
 
 /** One Arcade color per computer level, from the canvas bot faces: calm cyan for level 1 up to hot red for level 8. */
 export const LEVEL_COLORS: readonly string[] = ['#9ff0ff', '#b8ff3c', '#3ce0ff', '#ffe14d', '#ff7a1a', '#ff4fd8', '#a98bff', '#ff3b6b'];
@@ -32,13 +33,15 @@ export function RobotAvatar({
   fill?: string;
   className?: string;
 }) {
+  const { t } = useLingui();
   const angry = level >= 7;
+  const name = t(levelName(level));
   const eye = angry ? '#ff3b6b' : '#b8ff3c';
   return (
     <svg
       viewBox="0 0 64 64"
       role="img"
-      aria-label={`Computer level ${level}, ${aiLevel(level).name}`}
+      aria-label={t`Computer level ${level}, ${name}`}
       className={cn('shrink-0', SIZES[size], thinking && 'animate-wiggle', className)}
     >
       <rect x="10" y="16" width="44" height="36" rx="10" fill={fill ?? levelColor(level)} stroke="#0b0520" strokeWidth="4" />

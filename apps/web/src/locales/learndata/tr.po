@@ -1,0 +1,540 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-05 21:38+0300\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: tr\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Checkpoint"
+msgstr "Kontrol noktası"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Six puzzles on what this unit taught. Solve four to pass."
+msgstr "Bu ünitede öğrendiklerinle ilgili altı bulmaca. Geçmek için dördünü çöz."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "How pieces move"
+msgstr "Taşlar nasıl gider"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The rook"
+msgstr "Kale"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The rook moves in straight lines."
+msgstr "Kale düz çizgilerde gider."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The bishop"
+msgstr "Fil"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The bishop slides on diagonals."
+msgstr "Fil çaprazlarda kayar."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The knight"
+msgstr "At"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The knight jumps in an L."
+msgstr "At L şeklinde zıplar."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The queen"
+msgstr "Vezir"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The queen moves like a rook and a bishop."
+msgstr "Vezir hem kale hem fil gibi gider."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The king"
+msgstr "Şah"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The king takes one step at a time."
+msgstr "Şah her seferinde bir adım atar."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Pawns"
+msgstr "Piyonlar"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Pawns march forward and promote."
+msgstr "Piyonlar ileri yürür ve terfi eder."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Captures and check"
+msgstr "Taş alma ve şah"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Taking pieces"
+msgstr "Taş almak"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Land on an enemy piece to capture it."
+msgstr "Rakip taşı almak için onun karesine git."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Piece values"
+msgstr "Taş değerleri"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Pawn 1, knight 3, bishop 3, rook 5, queen 9."
+msgstr "Piyon 1, at 3, fil 3, kale 5, vezir 9."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Check"
+msgstr "Şah"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Three ways out: move, block or capture."
+msgstr "Üç çıkış yolu var: kaç, araya taş koy ya da al."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Don't hang your pieces"
+msgstr "Taşlarını savunmasız bırakma"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Attacked and not defended means lost."
+msgstr "Saldırı altında ve korumasızsa gitti demektir."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Castling and en passant"
+msgstr "Rok ve geçerken alma"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Two special moves every player needs."
+msgstr "Her oyuncunun bilmesi gereken iki özel hamle."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Checkmate patterns"
+msgstr "Şah mat kalıpları"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Checkmate or stalemate?"
+msgstr "Şah mat mı, pat mı?"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Tell a win from a draw."
+msgstr "Galibiyeti beraberlikten ayır."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+#: packages/shared/src/learn/puzzles.ts
+msgid "Back-rank mate"
+msgstr "Arka sıra matı"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "A king stuck behind its own pawns."
+msgstr "Kendi piyonlarının arkasında sıkışmış bir şah."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Queen and king mate"
+msgstr "Vezir ve şahla mat"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Push the king to the edge together."
+msgstr "Şahın ve vezirinle birlikte rakip şahı kenara sür."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The rook ladder"
+msgstr "Kale merdiveni"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Two rooks walk the king off the board."
+msgstr "İki kale şahı adım adım tahtanın kenarına sürer."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+#: packages/shared/src/learn/puzzles.ts
+msgid "Smothered mate"
+msgstr "Boğmaca mat"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "A knight mates a king boxed in by its own pieces."
+msgstr "At, kendi taşları arasında sıkışmış şahı mat eder."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+#: packages/shared/src/learn/coach.ts
+#: packages/shared/src/learn/puzzles.ts
+msgid "Forks"
+msgstr "Çatallar"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Double attack"
+msgstr "Çifte saldırı"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "One move, two threats."
+msgstr "Tek hamle, iki tehdit."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Pawn forks"
+msgstr "Piyon çatalları"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The smallest piece makes the cheapest fork."
+msgstr "En küçük taş, en ucuz çatalı yapar."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Queen forks"
+msgstr "Vezir çatalları"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The queen hits in eight directions."
+msgstr "Vezir sekiz yöne vurur."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The knight fork"
+msgstr "At çatalı"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "One knight, two targets."
+msgstr "Tek at, iki hedef."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The royal fork"
+msgstr "Kraliyet çatalı"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Fork the king and the queen."
+msgstr "Şaha ve vezire çatal at."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Pins and skewers"
+msgstr "Açmazlar ve şişler"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "What a pin is"
+msgstr "Açmaz nedir"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "A piece that cannot move without losing something behind it."
+msgstr "Kıpırdarsa arkasındaki bir şeyi kaybettiren taş."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Pile up on a pin"
+msgstr "Açmaza yüklen"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Attack a pinned piece again and again."
+msgstr "Açmazdaki taşa tekrar tekrar saldır."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Get out of a pin"
+msgstr "Açmazdan kurtul"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Break the pin before it costs you."
+msgstr "Açmaz sana pahalıya patlamadan onu boz."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Skewers"
+msgstr "Şişler"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "A pin in reverse: the big piece is in front."
+msgstr "Ters açmaz: büyük taş önde."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Discovered attacks"
+msgstr "Açarak saldırılar"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Move one piece to unleash another."
+msgstr "Bir taşı oynat, diğerini serbest bırak."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Opening basics"
+msgstr "Açılışın temelleri"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Control the center"
+msgstr "Merkezi kontrol et"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Pawns and pieces aim at the middle."
+msgstr "Piyonlar ve taşlar ortayı hedefler."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Develop your pieces"
+msgstr "Taşlarını geliştir"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Knights and bishops out first."
+msgstr "Önce atlar ve filler çıkar."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Castle early"
+msgstr "Erken rok yap"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Tuck the king away and connect the rooks."
+msgstr "Şahını güvene al ve kaleleri birleştir."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Don't rush the queen"
+msgstr "Vezirle acele etme"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Why bringing the queen out early backfires."
+msgstr "Veziri erken çıkarmak neden ters teper."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Your first opening"
+msgstr "İlk açılışın"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The Italian Game, move by move."
+msgstr "Hamle hamle İtalyan Oyunu."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Visualize the board"
+msgstr "Tahtayı gözünde canlandır"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Count the captures"
+msgstr "Alışverişleri say"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Guess the move"
+msgstr "Hamleyi tahmin et"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Calculate 3 moves deep"
+msgstr "3 hamle ilerisini hesapla"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Pawn structures"
+msgstr "Piyon yapıları"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Good and bad pieces"
+msgstr "İyi ve kötü taşlar"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "What do they want?"
+msgstr "Rakip ne istiyor?"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Making a plan"
+msgstr "Plan yapmak"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Key squares"
+msgstr "Kilit kareler"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Opposition"
+msgstr "Opozisyon"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Rook endings"
+msgstr "Kale oyun sonları"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Bishop vs knight"
+msgstr "Fil mi at mı"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Your repertoire"
+msgstr "Repertuvarın"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Opening traps"
+msgstr "Açılış tuzakları"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Typical middlegames"
+msgstr "Tipik oyun ortaları"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Gambits"
+msgstr "Gambitler"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/coach.ts
+msgid "Back-rank mates"
+msgstr "Arka sıra matları"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/coach.ts
+#: packages/shared/src/learn/puzzles.ts
+msgid "Endgames"
+msgstr "Oyun sonları"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/coach.ts
+#: packages/shared/src/learn/puzzles.ts
+msgid "Pins"
+msgstr "Açmazlar"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/coach.ts
+msgid "Openings"
+msgstr "Açılışlar"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/coach.ts
+msgid "Using your clock"
+msgstr "Saatini kullanmak"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/puzzles.ts
+msgid "Mate in 1"
+msgstr "1 hamlede mat"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/puzzles.ts
+msgid "Mate in 2"
+msgstr "2 hamlede mat"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/puzzles.ts
+msgid "Hanging pieces"
+msgstr "Savunmasız taşlar"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/puzzles.ts
+msgid "Mix"
+msgstr "Karışık"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/puzzles.ts
+msgid "Fork"
+msgstr "Çatal"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/puzzles.ts
+msgid "Pin"
+msgstr "Açmaz"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/puzzles.ts
+msgid "Skewer"
+msgstr "Şiş"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/puzzles.ts
+msgid "Discovered attack"
+msgstr "Açarak saldırı"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/puzzles.ts
+msgid "Hanging piece"
+msgstr "Savunmasız taş"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/puzzles.ts
+msgid "Endgame"
+msgstr "Oyun sonu"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/puzzles.ts
+msgid "Opening"
+msgstr "Açılış"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/puzzles.ts
+msgid "Trapped piece"
+msgstr "Kapana kısılmış taş"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/puzzles.ts
+msgid "Mixed"
+msgstr "Karışık"

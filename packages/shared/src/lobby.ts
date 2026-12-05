@@ -4,6 +4,9 @@ import type { PublicUser } from './users';
 /** Most open challenges one person can have at a time. */
 export const MAX_OPEN_CHALLENGES = 3;
 
+/** How long a challenge stays open before it expires. */
+export const CHALLENGE_TTL_MS = 2 * 60_000;
+
 export interface ChallengeView {
   id: string;
   from: PublicUser;
@@ -11,6 +14,8 @@ export interface ChallengeView {
   to: PublicUser | null;
   setup: ModeSetup;
   createdAt: number;
+  /** Server time when it expires (createdAt + CHALLENGE_TTL_MS). */
+  expiresAt: number;
 }
 
 /** The room's 'lobby' section: what people can join or watch. */

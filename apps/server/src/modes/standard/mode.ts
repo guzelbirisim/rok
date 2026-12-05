@@ -35,8 +35,8 @@ export { CLOCK_START_PLY };
 export interface StandardState extends BoardGame, DrawState, UndoState {}
 
 const SEATS: SeatSpec[] = [
-  { id: 'white', team: 'white', role: 'player', label: 'White', clock: 'white' },
-  { id: 'black', team: 'black', role: 'player', label: 'Black', clock: 'black' },
+  { id: 'white', team: 'white', role: 'player', label: /*i18n*/ 'White', clock: 'white' },
+  { id: 'black', team: 'black', role: 'player', label: /*i18n*/ 'Black', clock: 'black' },
 ];
 
 const board = createBoards<StandardState>();
@@ -51,8 +51,8 @@ const end = (state: StandardState, result: Parameters<typeof board.end>[1], term
   board.end(state, result, termination, { drawOffer: null, undoOffer: null });
 
 function play(state: StandardState, color: Color, uci: string, ply: number, now: number): Applied<StandardState> {
-  if (ply !== state.moves.length) throw new CommandRejected('stale', 'The position changed before your move arrived');
-  if (turnOf(state) !== color) throw new CommandRejected('not_your_turn', "It's not your turn");
+  if (ply !== state.moves.length) throw new CommandRejected('stale', /*i18n*/ 'The position changed before your move arrived');
+  if (turnOf(state) !== color) throw new CommandRejected('not_your_turn', /*i18n*/ "It's not your turn");
   const next = board.play(state, uci, now, (_move, outcome) => ({
     drawOffer: drawAfterMove(state.drawOffer, color, outcome !== null),
     ...UNDO_CLEARED,
@@ -104,17 +104,18 @@ export const standardMode: Mode<StandardConfig, StandardState, StandardCommand, 
 
   apply(state, actor, command, ctx) {
     const color = colorOf(actor);
-    if (!color) throw new CommandRejected('not_your_turn', "You're not playing in this game");
+    if (!color) throw new CommandRejected('not_your_turn', /*i18n*/ "You're not playing in this game");
     switch (command.type) {
       case 'move':
         return play(state, color, command.uci, command.ply, ctx.now);
       case 'resign':
         return { state: end(state, winFor(otherSide(color)), 'resign') };
       case 'abort':
-        if (state.moves.length >= CLOCK_START_PLY) throw new CommandRejected('conflict', 'Too late to abort. You can resign instead.');
+        if (state.moves.length >= CLOCK_START_PLY)
+          throw new CommandRejected('conflict', /*i18n*/ 'Too late to abort. You can resign instead.');
         return { state: end(state, null, 'aborted') };
       case 'draw': {
-        const next = drawAfter(state, color, command, 'You already offered a draw');
+        const next = drawAfter(state, color, command, /*i18n*/ 'You already offered a draw');
         return { state: next === 'agreed' ? end(state, '1/2-1/2', 'agreement') : board.derive(state, next) };
       }
       case 'undo': {

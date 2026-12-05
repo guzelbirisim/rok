@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { MoveReview, Side } from '@rok/rules';
 import { cn } from '@/lib/utils';
 import { CLASSIFICATION } from './labels';
@@ -21,6 +22,7 @@ export function Timeline({
   onSelect: (ply: number) => void;
   className?: string;
 }) {
+  const { t } = useLingui();
   const { reviews, steps, firstMover, names, isPlayer, mySide } = model;
   const offset = firstMover === 'black' ? 1 : 0;
   const columns = Math.max(1, Math.ceil((steps.length + offset) / 2));
@@ -33,7 +35,7 @@ export function Timeline({
         order.map((side) => (
           <Row
             key={`${start}-${side}`}
-            label={isPlayer && side === mySide ? 'You' : names[side]}
+            label={isPlayer && side === mySide ? t`You` : names[side]}
             first={side === firstMover ? 0 : 1}
             start={start}
             width={Math.min(BAND, columns)}
@@ -73,6 +75,7 @@ function Row({
   ply: number;
   onSelect: (ply: number) => void;
 }) {
+  const { t } = useLingui();
   const tiles: number[] = [];
   for (let i = first; i < sans.length; i += 2) {
     const column = Math.floor((i + offset) / 2);
@@ -81,17 +84,22 @@ function Row({
   return (
     <>
       <span className="arcade-label max-w-20 truncate text-[11px] text-muted-foreground">{label}</span>
-      <ol className="grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${width}, minmax(0, 1.5rem))` }} aria-label={`${label}'s moves`}>
+      <ol
+        className="grid gap-[3px]"
+        style={{ gridTemplateColumns: `repeat(${width}, minmax(0, 1.5rem))` }}
+        aria-label={t`Moves of ${label}`}
+      >
         {tiles.map((i) => {
           const review = reviews[i] ?? null;
           const style = review ? CLASSIFICATION[review.classification] : null;
           const current = ply === i + 1;
+          const san = sans[i];
           return (
             <li key={i} style={{ gridColumn: Math.floor((i + offset) / 2) - start + 1 }}>
               <button
                 type="button"
                 onClick={() => onSelect(i + 1)}
-                aria-label={`${sans[i]}: ${style?.label ?? 'not checked yet'}`}
+                aria-label={style ? `${sans[i]}: ${t(style.label)}` : t`${san}: not checked yet`}
                 aria-current={current ? 'step' : undefined}
                 className={cn(
                   'grid h-5 w-full place-items-center overflow-hidden rounded-[5px] border-2 border-ink text-[10px] leading-none font-black text-ink outline-none focus-visible:ring-2 focus-visible:ring-ring',

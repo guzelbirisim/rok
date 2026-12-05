@@ -90,7 +90,7 @@ export function createBoards<S extends BoardGame>() {
       try {
         move = board.chess.move(uciToMove(uci));
       } catch {
-        throw new CommandRejected('illegal', "That move isn't allowed");
+        throw new CommandRejected('illegal', /*i18n*/ "That move isn't allowed");
       }
       board.ply += 1;
       const outcome = positionOutcome(board.chess);
@@ -191,8 +191,8 @@ export function drawAfter(state: DrawState, color: Color, command: DrawCommand, 
     if (theirs) return 'agreed';
     return { drawOffer: { by: color, id: state.drawOffers + 1 }, drawOffers: state.drawOffers + 1 };
   }
-  if (!theirs) throw new CommandRejected('conflict', 'There is no draw offer to answer');
-  if (command.offerId !== offer.id) throw new CommandRejected('stale', 'That draw offer has changed');
+  if (!theirs) throw new CommandRejected('conflict', /*i18n*/ 'There is no draw offer to answer');
+  if (command.offerId !== offer.id) throw new CommandRejected('stale', /*i18n*/ 'That draw offer has changed');
   return command.action === 'accept' ? 'agreed' : { drawOffer: null, drawOffers: state.drawOffers };
 }
 
@@ -250,22 +250,23 @@ export function canAskUndo(state: BoardGame & UndoState, color: Color): boolean 
  */
 export function undoAfter(state: BoardGame & UndoState, color: Color, command: UndoCommand): Partial<UndoState> | { accepted: number } {
   const offer = state.undoOffer;
-  if (!state.takebacks) throw new CommandRejected('conflict', 'Takebacks are off in tournament games');
-  if (state.outcome) throw new CommandRejected('conflict', 'This game is over');
+  if (!state.takebacks) throw new CommandRejected('conflict', /*i18n*/ 'Takebacks are off in tournament games');
+  if (state.outcome) throw new CommandRejected('conflict', /*i18n*/ 'This game is over');
   switch (command.action) {
     case 'offer':
-      if (offer?.by === color) throw new CommandRejected('conflict', 'You already asked to undo');
-      if (offer) throw new CommandRejected('conflict', 'Your opponent is asking to undo. Answer them first.');
-      if (state.undoDeclined === color) throw new CommandRejected('conflict', 'They said no. You can ask again after the next move.');
-      if (undoPlies(state, color) === 0) throw new CommandRejected('conflict', 'Make a move first');
+      if (offer?.by === color) throw new CommandRejected('conflict', /*i18n*/ 'You already asked to undo');
+      if (offer) throw new CommandRejected('conflict', /*i18n*/ 'Your opponent is asking to undo. Answer them first.');
+      if (state.undoDeclined === color)
+        throw new CommandRejected('conflict', /*i18n*/ 'They said no. You can ask again after the next move.');
+      if (undoPlies(state, color) === 0) throw new CommandRejected('conflict', /*i18n*/ 'Make a move first');
       return { undoOffer: { by: color, id: state.undoOffers + 1 }, undoOffers: state.undoOffers + 1 };
     case 'cancel':
-      if (offer?.by !== color) throw new CommandRejected('conflict', 'There is no undo request to cancel');
+      if (offer?.by !== color) throw new CommandRejected('conflict', /*i18n*/ 'There is no undo request to cancel');
       return { undoOffer: null };
     case 'accept':
     case 'decline':
-      if (!offer || offer.by === color) throw new CommandRejected('conflict', 'There is no undo request to answer');
-      if (command.offerId !== offer.id) throw new CommandRejected('stale', 'That undo request has changed');
+      if (!offer || offer.by === color) throw new CommandRejected('conflict', /*i18n*/ 'There is no undo request to answer');
+      if (command.offerId !== offer.id) throw new CommandRejected('stale', /*i18n*/ 'That undo request has changed');
       return command.action === 'accept' ? { accepted: undoPlies(state, offer.by) } : { undoOffer: null, undoDeclined: offer.by };
   }
 }

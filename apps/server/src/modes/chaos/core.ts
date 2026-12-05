@@ -122,14 +122,22 @@ function addToPlacement(placement: readonly chaos.Placed[], bought: chaos.Purcha
   return result;
 }
 
-/** The army an army ends its draft with: unready ones are topped up, and anyone unplaced is auto-placed. */
+/** An army with its unspent points spent the way the timer would, new pieces placed on free squares (unplaced stays unplaced). */
+function completeArmy(entry: DraftArmy): DraftArmy {
+  const purchase = chaos.autoComplete(entry.purchase);
+  const placement =
+    entry.placement &&
+    (chaos.validatePlacement(purchase, entry.placement) === null
+      ? entry.placement
+      : addToPlacement(entry.placement, entry.purchase, purchase));
+  return { ...entry, purchase, placement };
+}
+
+/** The army an army ends its draft with: topped up, and auto-placed if never placed. */
 function finalArmy(core: ChaosCore, army: Army, index: number): chaos.Placed[] {
-  const entry = core.draft?.armies[army] ?? { purchase: {}, placement: null, ready: false };
-  const purchase = entry.ready ? entry.purchase : chaos.autoComplete(entry.purchase);
+  const { purchase, placement } = completeArmy(core.draft?.armies[army] ?? { purchase: {}, placement: null, ready: false });
   if (core.config.chess960 !== null) return chaos.shufflePlacement(purchase, chaos.seededRandom(core.seed + index + 1));
-  if (!entry.placement) return chaos.autoPlace(purchase);
-  if (chaos.validatePlacement(purchase, entry.placement) === null) return entry.placement;
-  return addToPlacement(entry.placement, entry.purchase, purchase);
+  return placement ?? chaos.autoPlace(purchase);
 }
 
 /** Ends the draft (everyone ready or time up) and starts the game with every army as drafted. */
@@ -142,9 +150,9 @@ export function finishDraft<S extends ChaosCore>(core: S, now: number): S {
 /** Buy, place or ready for `army`; the game starts once every army is ready. */
 export function applyDraft<S extends ChaosCore>(core: S, army: Army, command: DraftCommand, now: number): S {
   const draft = core.draft;
-  if (!draft) throw new CommandRejected('conflict', 'The draft is over');
+  if (!draft) throw new CommandRejected('conflict', /*i18n*/ 'The draft is over');
   const mine = draft.armies[army];
-  if (!mine) throw new CommandRejected('not_your_turn', "You're not drafting in this game");
+  if (!mine) throw new CommandRejected('not_your_turn', /*i18n*/ "You're not drafting in this game");
   let next: DraftArmy;
   switch (command.type) {
     case 'buy': {
@@ -156,14 +164,15 @@ export function applyDraft<S extends ChaosCore>(core: S, army: Army, command: Dr
       break;
     }
     case 'place': {
-      if (core.config.chess960 !== null) throw new CommandRejected('conflict', 'Chess960 shuffles your pieces for you');
+      if (core.config.chess960 !== null) throw new CommandRejected('conflict', /*i18n*/ 'Chess960 shuffles your pieces for you');
       const problem = command.placement && chaos.validatePlacement(mine.purchase, command.placement);
       if (problem) throw new CommandRejected('illegal', problem);
       next = { ...mine, placement: command.placement, ready: false };
       break;
     }
     case 'ready':
-      next = { ...mine, ready: command.ready };
+      // Readying with points left spends them, so tapping Ready on an empty army doesn't start with a lone king.
+      next = command.ready ? { ...completeArmy(mine), ready: true } : { ...mine, ready: false };
       break;
   }
   const armies = { ...draft.armies, [army]: next };
@@ -174,11 +183,11 @@ export function applyDraft<S extends ChaosCore>(core: S, army: Army, command: Dr
 /** Plays the engine move `id` for `army`. */
 export function playMove<S extends ChaosCore>(core: S, army: Army, id: string, ply: number, now: number): S {
   const game = core.game;
-  if (!game) throw new CommandRejected('conflict', 'Finish the draft first');
-  if (ply !== game.history.length) throw new CommandRejected('stale', 'The position changed before your move arrived');
-  if (game.position.turn !== army) throw new CommandRejected('not_your_turn', "It's not your turn");
+  if (!game) throw new CommandRejected('conflict', /*i18n*/ 'Finish the draft first');
+  if (ply !== game.history.length) throw new CommandRejected('stale', /*i18n*/ 'The position changed before your move arrived');
+  if (game.position.turn !== army) throw new CommandRejected('not_your_turn', /*i18n*/ "It's not your turn");
   const move = chaos.findMove(game, id);
-  if (!move) throw new CommandRejected('illegal', "That move isn't allowed");
+  if (!move) throw new CommandRejected('illegal', /*i18n*/ "That move isn't allowed");
   return played(core, chaos.play(game, move), false, now);
 }
 

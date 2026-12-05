@@ -1,3 +1,5 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import type { GuessResult, ThreatOption } from '@rok/shared';
 import { Chess } from 'chess.js';
 
@@ -26,18 +28,18 @@ export function sanOf(fen: string, uci: string): string {
   }
 }
 
-const GUESS_LABELS: Record<GuessResult['label'], string> = {
-  exact: 'Matched',
-  'just-as-good': 'Just as good',
-  close: 'Close',
-  miss: 'Not quite',
-};
-
 /** "Exactly what Morphy played", "Close: Morphy played Qxf3", "Not quite: the game went Qxf3". */
-export function guessCaption(result: GuessResult, played: string, hero: string | null, hasNote: boolean): string {
-  if (result.label === 'exact') return hero && hasNote ? `Exactly what ${hero} played` : GUESS_LABELS.exact;
-  if (result.label === 'just-as-good') return `${GUESS_LABELS[result.label]}. ${hero ?? 'The game'} played ${played}`;
-  return `${GUESS_LABELS[result.label]}: ${hero ? `${hero} played` : 'the game went'} ${played}`;
+export function guessCaption(result: GuessResult, played: string, hero: string | null, hasNote: boolean): MessageDescriptor {
+  switch (result.label) {
+    case 'exact':
+      return hero && hasNote ? msg`Exactly what ${hero} played` : msg`Matched`;
+    case 'just-as-good':
+      return hero ? msg`Just as good. ${hero} played ${played}` : msg`Just as good. The game went ${played}`;
+    case 'close':
+      return hero ? msg`Close: ${hero} played ${played}` : msg`Close: the game went ${played}`;
+    case 'miss':
+      return hero ? msg`Not quite: ${hero} played ${played}` : msg`Not quite: the game went ${played}`;
+  }
 }
 
 /** Threat finder: done once every threat is found; right only if no distractor was picked along the way. */
@@ -85,4 +87,20 @@ export function growReserve(
   if (overflow < 1 || (tried !== null && overflow >= tried)) return reserve;
   const target = board === undefined ? reserve + overflow : viewport - board + overflow;
   return Math.max(reserve, Math.min(Math.ceil(target), viewport - minBoard));
+}
+
+/** A phone reserve measured for one screen, with or without the phone tab bar on the page. */
+export interface ReserveFit {
+  screen: unknown;
+  chromeHidden: boolean;
+  reserve: number;
+}
+
+/**
+ * The reserve to use now: the stored one while the screen and the shell chrome are those it was measured
+ * with, else `initial`. Game screens hide the phone tab bar in an effect that runs after the first
+ * measurement, so a reserve measured with the bar showing left the board far too small once it went away.
+ */
+export function storedReserve(fit: ReserveFit, screen: unknown, chromeHidden: boolean, initial: number): number {
+  return fit.screen === screen && fit.chromeHidden === chromeHidden ? fit.reserve : initial;
 }

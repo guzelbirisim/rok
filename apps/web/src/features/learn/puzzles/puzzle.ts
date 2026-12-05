@@ -1,3 +1,5 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import { replayMoves, type Side, uciToMove } from '@rok/rules';
 import type { LibraryPuzzle } from '@rok/shared';
 import { Chess } from 'chess.js';
@@ -7,18 +9,29 @@ export function solverSide(puzzle: Pick<LibraryPuzzle, 'fen'>): Side {
   return puzzle.fen.split(' ')[1] === 'w' ? 'black' : 'white';
 }
 
-const GOALS: Record<string, string> = {
-  mateIn1: 'Mate in 1.',
-  mateIn2: 'Mate in 2.',
-  backRankMate: 'Find the mate.',
-  smotheredMate: 'Find the mate.',
+type Goal = 'mate1' | 'mate2' | 'mate' | 'win';
+
+const GOALS: Record<string, Goal> = {
+  mateIn1: 'mate1',
+  mateIn2: 'mate2',
+  backRankMate: 'mate',
+  smotheredMate: 'mate',
 };
 
 /** "White to move. Win something." (canvas 03), or the mate goal for mate puzzles. */
-export function puzzlePrompt(puzzle: Pick<LibraryPuzzle, 'fen' | 'themes'>): string {
-  const side = solverSide(puzzle) === 'white' ? 'White' : 'Black';
-  const goal = puzzle.themes.map((t) => GOALS[t]).find(Boolean) ?? 'Win something.';
-  return `${side} to move. ${goal}`;
+export function puzzlePrompt(puzzle: Pick<LibraryPuzzle, 'fen' | 'themes'>): MessageDescriptor {
+  const white = solverSide(puzzle) === 'white';
+  const goal = puzzle.themes.map((t) => GOALS[t]).find(Boolean) ?? 'win';
+  switch (goal) {
+    case 'mate1':
+      return white ? msg`White to move. Mate in 1.` : msg`Black to move. Mate in 1.`;
+    case 'mate2':
+      return white ? msg`White to move. Mate in 2.` : msg`Black to move. Mate in 2.`;
+    case 'mate':
+      return white ? msg`White to move. Find the mate.` : msg`Black to move. Find the mate.`;
+    case 'win':
+      return white ? msg`White to move. Win something.` : msg`Black to move. Win something.`;
+  }
 }
 
 export type AnswerVerdict = 'right' | 'wrong' | 'solved';

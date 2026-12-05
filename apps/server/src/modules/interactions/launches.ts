@@ -1,3 +1,5 @@
+import type { Locale } from '@rok/shared';
+import { i18nFor } from '../../i18n';
 /** How long a Play now! press waits for the Activity to sign in. */
 export const LAUNCH_INTENT_TTL_MS = 120_000;
 
@@ -23,8 +25,9 @@ export function parsePlayCustomId(customId: string): { path: string | null } | n
 }
 
 /** The action row with one Play now! button under Rok's messages; pressing it launches the Activity at `path`. */
-export function playNowRow(path: string): object {
-  return { type: 1, components: [{ type: 2, style: 1, label: 'Play now!', custom_id: playCustomId(path) }] };
+export function playNowRow(path: string, locale: Locale): object {
+  const i18n = i18nFor(locale);
+  return { type: 1, components: [{ type: 2, style: 1, label: i18n._('Play now!'), custom_id: playCustomId(path) }] };
 }
 
 /**
@@ -39,6 +42,8 @@ export interface Launch {
   /** Null in DMs and group DMs. */
   guildId: string | null;
   channelId: string;
+  /** Language for what the launch posts in the channel (`channelLocale` from i18n/discord.ts). */
+  channelLocale: Locale;
 }
 
 /**

@@ -1,3 +1,6 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { LearnOverview } from '@rok/shared';
 import { Play } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -14,10 +17,10 @@ import { useLearnOverview } from './useLearnOverview';
 
 export type LearnTab = 'school' | 'advanced' | 'practice';
 
-const TABS: { id: LearnTab; label: string; href: string }[] = [
-  { id: 'school', label: 'School', href: '/learn?tab=school' },
-  { id: 'advanced', label: 'Advanced', href: '/learn/advanced' },
-  { id: 'practice', label: 'Practice', href: '/learn/practice' },
+const TABS: { id: LearnTab; label: MessageDescriptor; href: string }[] = [
+  { id: 'school', label: msg`School`, href: '/learn?tab=school' },
+  { id: 'advanced', label: msg`Advanced`, href: '/learn/advanced' },
+  { id: 'practice', label: msg`Practice`, href: '/learn/practice' },
 ];
 
 /** Loads the overview and frames a Learn tab: the LEARN eyebrow with the three tabs, the title and actions. */
@@ -29,12 +32,14 @@ export function LearnHome({
   children,
 }: {
   tab: LearnTab;
+  /** Already translated. */
   title: string;
-  /** Extra eyebrow text after "Learn", e.g. "After the chess school". */
+  /** Extra eyebrow text after "Learn", e.g. "After the chess school" (already translated). */
   eyebrow?: string;
   actions?: (overview: LearnOverview) => ReactNode;
   children: (overview: LearnOverview) => ReactNode;
 }) {
+  const { t } = useLingui();
   const overview = useLearnOverview();
   useLearnSummary(overview.data?.next?.title ?? null);
   const compact = useIsCompact();
@@ -47,7 +52,8 @@ export function LearnHome({
         <div className="flex min-w-0 flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="arcade-label text-sm text-accent">
-              Learn{eyebrow ? <span className="max-sm:hidden"> · {eyebrow}</span> : null}
+              <Trans>Learn</Trans>
+              {eyebrow ? <span className="max-sm:hidden"> · {eyebrow}</span> : null}
             </span>
             <LearnTabs active={tab} />
           </div>
@@ -58,7 +64,7 @@ export function LearnHome({
       {overview.isPending ? (
         <Skeleton className="h-[min(560px,calc(100dvh-var(--shell-top)-var(--shell-bottom)-7rem))] min-h-64 rounded-3xl" />
       ) : overview.isError ? (
-        <LoadError error={overview.error} notFoundTitle="Learn is not here" onRetry={() => void overview.refetch()} />
+        <LoadError error={overview.error} notFoundTitle={t`Learn is not here`} onRetry={() => void overview.refetch()} />
       ) : (
         children(overview.data)
       )}
@@ -68,17 +74,24 @@ export function LearnHome({
 
 /** Picture-in-picture: what you're learning and your school stars, nothing to tap. */
 function CompactLearn({ overview }: { overview: LearnOverview | undefined }) {
+  const next = overview?.next?.title;
+  const stars = overview?.school.stars ?? 0;
+  const maxStars = overview?.school.maxStars ?? 0;
   return (
     <div className="flex h-dvh items-center gap-4 overflow-hidden p-4">
       <RokLogo className="h-18 w-16 shrink-0" />
       <div className="flex min-w-0 flex-col gap-2">
-        <span className="arcade-label text-sm text-accent">Learn</span>
+        <span className="arcade-label text-sm text-accent">
+          <Trans>Learn</Trans>
+        </span>
         <span className="arcade-title line-clamp-2 text-lg leading-tight">
-          {overview?.next ? `Learning: ${overview.next.title}` : 'Chess school'}
+          {next ? <Trans>Learning: {next}</Trans> : <Trans>Chess school</Trans>}
         </span>
         {overview && (
           <span className="arcade-label text-xs text-muted-foreground">
-            {overview.school.stars} of {overview.school.maxStars} stars
+            <Trans>
+              {stars} of {maxStars} stars
+            </Trans>
           </span>
         )}
       </div>
@@ -87,19 +100,20 @@ function CompactLearn({ overview }: { overview: LearnOverview | undefined }) {
 }
 
 function LearnTabs({ active }: { active: LearnTab }) {
+  const { t, i18n } = useLingui();
   return (
-    <nav aria-label="Learn" className="flex gap-1">
-      {TABS.map((t) => (
+    <nav aria-label={t`Learn`} className="flex gap-1">
+      {TABS.map((tab) => (
         <HrefLink
-          key={t.id}
-          href={t.href}
-          aria-current={t.id === active ? 'page' : undefined}
+          key={tab.id}
+          href={tab.href}
+          aria-current={tab.id === active ? 'page' : undefined}
           className={cn(
             'arcade-label rounded-md px-2 py-1 text-[11px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-4 focus-visible:ring-ring/60',
             'aria-[current=page]:bg-ink aria-[current=page]:text-foreground',
           )}
         >
-          {t.label}
+          {i18n._(tab.label)}
         </HrefLink>
       ))}
     </nav>

@@ -1,5 +1,7 @@
-import { aiLevel } from '@rok/rules';
+import type { I18n } from '@lingui/core';
+import { msg, plural } from '@lingui/core/macro';
 import { type PlanItemView, PUZZLE_THEME_NAMES } from '@rok/shared';
+import { levelName } from '@/lib/engine/levels';
 import { lessonHref, skillHref } from '../home/links';
 
 /** Bar color by score, as on canvas 05: pink under 40, orange under 55, yellow under 70, lime above. */
@@ -14,57 +16,72 @@ export interface ItemLook {
   title: string;
   sub: string;
   href: string;
-  cta: 'Start' | 'Open' | 'Play';
+  cta: string;
 }
 
-const minutes = (n: number) => `${n} ${n === 1 ? 'minute' : 'minutes'}`;
-
-/** Title, subtitle, link and button word for one plan item. */
-export function itemLook(item: PlanItemView): ItemLook {
+/** Title, subtitle, link and button word for one plan item, in `i18n`'s language. Item titles come translated. */
+export function itemLook(item: PlanItemView, i18n: I18n): ItemLook {
+  const open = i18n._(msg`Open`);
+  const minutes = 'minutes' in item ? item.minutes : 0;
   switch (item.kind) {
     case 'puzzles': {
-      const left = item.progress > 0 && !item.done ? ` · ${item.progress} of ${item.count} done` : '';
+      const theme = i18n._(PUZZLE_THEME_NAMES[item.theme]);
+      const { count, progress } = item;
+      const puzzles = item.own
+        ? i18n._(msg`${plural(count, { one: '# puzzle', other: '# puzzles' })} · from your own games`)
+        : i18n._(msg`${plural(count, { one: '# puzzle', other: '# puzzles' })}`);
+      const left = progress > 0 && !item.done ? ` · ${i18n._(msg`${progress} of ${count} done`)}` : '';
       return {
-        title: `${PUZZLE_THEME_NAMES[item.theme]} puzzles`,
-        sub: `${item.count} puzzles${item.own ? ' · from your own games' : ''}${left}`,
+        title: i18n._(msg`${theme} puzzles`),
+        sub: `${puzzles}${left}`,
         href: `/learn/puzzles?theme=${item.theme}`,
-        cta: 'Start',
+        cta: i18n._(msg`Start`),
       };
     }
-    case 'lesson':
+    case 'lesson': {
+      const { title } = item;
       return {
-        title: `Lesson: ${item.title}`,
-        sub: `Chess school · ${minutes(item.minutes)}`,
+        title: i18n._(msg`Lesson: ${title}`),
+        sub: i18n._(msg`Chess school · ${plural(minutes, { one: '# minute', other: '# minutes' })}`),
         href: lessonHref(item.unit, item.lesson),
-        cta: 'Open',
+        cta: open,
       };
-    case 'skill':
+    }
+    case 'skill': {
+      const { title, level } = item;
       return {
-        title: `${item.title}, level ${item.level}`,
-        sub: `Advanced training · ${minutes(item.minutes)}`,
+        title: i18n._(msg`${title}, level ${level}`),
+        sub: i18n._(msg`Advanced training · ${plural(minutes, { one: '# minute', other: '# minutes' })}`),
         href: skillHref(item.skill, item.level),
-        cta: 'Open',
+        cta: open,
       };
-    case 'drill':
+    }
+    case 'drill': {
+      const { title } = item;
       return {
-        title: `Drill: ${item.title}`,
-        sub: `Endgame drill · ${minutes(item.minutes)}`,
+        title: i18n._(msg`Drill: ${title}`),
+        sub: i18n._(msg`Endgame drill · ${plural(minutes, { one: '# minute', other: '# minutes' })}`),
         href: `/learn/drills/${item.drill}`,
-        cta: 'Open',
+        cta: open,
       };
-    case 'course':
+    }
+    case 'course': {
+      const { title } = item;
       return {
-        title: `Opening: ${item.title}`,
-        sub: `Opening trainer · ${minutes(item.minutes)}`,
+        title: i18n._(msg`Opening: ${title}`),
+        sub: i18n._(msg`Opening trainer · ${plural(minutes, { one: '# minute', other: '# minutes' })}`),
         href: `/learn/openings/${item.course}`,
-        cta: 'Open',
+        cta: open,
       };
-    case 'training':
+    }
+    case 'training': {
+      const bot = i18n._(levelName(item.level));
       return {
-        title: 'Training game',
-        sub: `vs ${aiLevel(item.level).name} bot, coach on`,
+        title: i18n._(msg`Training game`),
+        sub: i18n._(msg`vs ${bot} bot, coach on`),
         href: `/learn/training?level=${item.level}&plan=true`,
-        cta: 'Play',
+        cta: i18n._(msg`Play`),
       };
+    }
   }
 }

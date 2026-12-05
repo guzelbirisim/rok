@@ -23,30 +23,30 @@ export type PuzzleTheme = (typeof PUZZLE_THEMES)[number];
 
 /** The theme chips on the puzzle screen, in canvas order. */
 export const PUZZLE_CHIPS: readonly { theme: PuzzleTheme; label: string }[] = [
-  { theme: 'fork', label: 'Forks' },
-  { theme: 'pin', label: 'Pins' },
-  { theme: 'mateIn1', label: 'Mate in 1' },
-  { theme: 'mateIn2', label: 'Mate in 2' },
-  { theme: 'hangingPiece', label: 'Hanging pieces' },
-  { theme: 'endgame', label: 'Endgames' },
-  { theme: 'mix', label: 'Mix' },
+  { theme: 'fork', label: /*i18n*/ 'Forks' },
+  { theme: 'pin', label: /*i18n*/ 'Pins' },
+  { theme: 'mateIn1', label: /*i18n*/ 'Mate in 1' },
+  { theme: 'mateIn2', label: /*i18n*/ 'Mate in 2' },
+  { theme: 'hangingPiece', label: /*i18n*/ 'Hanging pieces' },
+  { theme: 'endgame', label: /*i18n*/ 'Endgames' },
+  { theme: 'mix', label: /*i18n*/ 'Mix' },
 ];
 
 /** Short names for every theme, for plan items and captions. */
 export const PUZZLE_THEME_NAMES: Record<PuzzleTheme, string> = {
-  fork: 'Fork',
-  pin: 'Pin',
-  skewer: 'Skewer',
-  discoveredAttack: 'Discovered attack',
-  hangingPiece: 'Hanging piece',
-  mateIn1: 'Mate in 1',
-  mateIn2: 'Mate in 2',
-  backRankMate: 'Back-rank mate',
-  smotheredMate: 'Smothered mate',
-  endgame: 'Endgame',
-  opening: 'Opening',
-  trappedPiece: 'Trapped piece',
-  mix: 'Mixed',
+  fork: /*i18n*/ 'Fork',
+  pin: /*i18n*/ 'Pin',
+  skewer: /*i18n*/ 'Skewer',
+  discoveredAttack: /*i18n*/ 'Discovered attack',
+  hangingPiece: /*i18n*/ 'Hanging piece',
+  mateIn1: /*i18n*/ 'Mate in 1',
+  mateIn2: /*i18n*/ 'Mate in 2',
+  backRankMate: /*i18n*/ 'Back-rank mate',
+  smotheredMate: /*i18n*/ 'Smothered mate',
+  endgame: /*i18n*/ 'Endgame',
+  opening: /*i18n*/ 'Opening',
+  trappedPiece: /*i18n*/ 'Trapped piece',
+  mix: /*i18n*/ 'Mixed',
 };
 
 /** A puzzle from the library (Lichess puzzle DB, CC0). `moves` are UCI; the first is the opponent's setup move. */

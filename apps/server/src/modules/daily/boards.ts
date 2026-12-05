@@ -13,9 +13,9 @@ import {
   type QuestStars,
   questStars,
 } from '@rok/shared';
-import { TRPCError } from '@trpc/server';
 import { and, asc, count, desc, eq, gt, gte, inArray, lt, lte, ne, or, type SQL, sql } from 'drizzle-orm';
 import type { Db } from '../../db/client';
+import { UserError } from '../../i18n';
 import type { RoomService } from '../../platform/rooms';
 import type { UsersService } from '../users/service';
 import { decodeQuality } from './quality';
@@ -89,7 +89,7 @@ export class DailyBoards {
   scopeGuild(viewer: PublicUser, scope: 'guild' | 'global'): string | null {
     if (scope === 'global') return null;
     const guildId = this.guildOf(viewer.id);
-    if (!guildId) throw new TRPCError({ code: 'PRECONDITION_FAILED', message: 'Open Rok in a Discord server to see its board' });
+    if (!guildId) throw new UserError('PRECONDITION_FAILED', /*i18n*/ 'Open Rok in a Discord server to see its board');
     return guildId;
   }
 
@@ -324,7 +324,7 @@ export class DailyBoards {
    * finished players best first, then those still playing with a tile per move so far. Only for
    * viewers it is revealed to.
    */
-  recapData(number: number, guildId: string | null, label = guildId ? 'This server' : 'Everyone'): RecapData {
+  recapData(number: number, guildId: string | null, scope: RecapData['scope'] = guildId ? 'server' : 'everyone'): RecapData {
     const { entries } = this.dayEntries(number, guildId, true, RECAP_ROWS);
     const finished: RecapData['rows'] = entries.map((e) => ({
       rank: e.rank,
@@ -356,7 +356,7 @@ export class DailyBoards {
       .all();
     return {
       number,
-      scopeLabel: label,
+      scope,
       rows,
       serverStreak: guildId ? this.serverStreak(guildId) : null,
       more: Math.max(0, (total?.n ?? 0) - rows.length),

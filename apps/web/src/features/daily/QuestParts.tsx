@@ -1,8 +1,12 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { DAILY_MAX_MOVES, type DailyLeaderboard, QUEST_STAR_MOVES } from '@rok/shared';
 import { useQuery } from '@tanstack/react-query';
 import { TRPCClientError } from '@trpc/client';
 import type { ReactNode } from 'react';
 import { discordRoom } from '@/lib/discord';
+import { levelName } from '@/lib/engine/levels';
 import { RobotAvatar } from '@/lib/engine/RobotAvatar';
 import { useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
@@ -46,36 +50,43 @@ export function PanelLabel({ children, className }: { children: ReactNode; class
   return <h2 className={cn('arcade-label flex items-center gap-1.5 text-sm text-accent', className)}>{children}</h2>;
 }
 
-const STATE_CHIP: Record<PartyState, { label: string; tint?: 'primary' | 'warning' }> = {
-  clear: { label: 'Clear', tint: 'primary' },
-  missed: { label: 'Missed', tint: 'warning' },
-  playing: { label: 'In play' },
+const STATE_CHIP: Record<PartyState, { label: MessageDescriptor; tint?: 'primary' | 'warning' }> = {
+  clear: { label: msg({ message: 'Clear', context: 'quest cleared' }), tint: 'primary' },
+  missed: { label: msg`Missed`, tint: 'warning' },
+  playing: { label: msg`In play` },
 };
 
 /** "Today's party": who cleared it, who missed it and who is still playing. Results stay hidden until you finish. */
 export function PartyPanel({ rows, revealed, className }: { rows: PartyRow[]; revealed: boolean; className?: string }) {
+  const { t } = useLingui();
   return (
     <Panel className={cn('flex flex-col gap-3 p-4', className)}>
       <PanelLabel>
-        Today's party
-        <InfoHint title="Today's party">
-          Everyone here plays the same quest today. You see who cleared it now, and their moves once you finish yours.
+        <Trans>Today's party</Trans>
+        <InfoHint title={t`Today's party`}>
+          <Trans>Everyone here plays the same quest today. You see who cleared it now, and their moves once you finish yours.</Trans>
         </InfoHint>
       </PanelLabel>
       {rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Nobody else yet. Be the first!</p>
+        <p className="text-sm text-muted-foreground">
+          <Trans>Nobody else yet. Be the first!</Trans>
+        </p>
       ) : (
         <ul className="flex flex-col gap-2.5">
           {rows.slice(0, 6).map(({ user, state }) => (
             <li key={user.id} className="flex min-w-0 items-center gap-3">
               <UserAvatar user={user} size="sm" />
               <span className="min-w-0 flex-1 truncate font-bold">{user.name}</span>
-              <Chip tint={STATE_CHIP[state].tint}>{STATE_CHIP[state].label}</Chip>
+              <Chip tint={STATE_CHIP[state].tint}>{t(STATE_CHIP[state].label)}</Chip>
             </li>
           ))}
         </ul>
       )}
-      {!revealed && rows.length > 0 && <p className="text-xs font-bold text-muted-foreground">Scores unlock when you clear it</p>}
+      {!revealed && rows.length > 0 && (
+        <p className="text-xs font-bold text-muted-foreground">
+          <Trans>Scores unlock when you clear it</Trans>
+        </p>
+      )}
     </Panel>
   );
 }
@@ -93,9 +104,9 @@ export function PartyChips({ rows, className }: { rows: PartyRow[]; className?: 
         ))}
       </span>
       <span className="truncate">
-        {cleared.length > 0 && `${cleared.length} cleared it`}
+        {cleared.length > 0 && <Plural value={cleared.length} one="# cleared it" other="# cleared it" />}
         {cleared.length > 0 && playing.length > 0 && ' · '}
-        {playing.length > 0 && `${playing.length} playing`}
+        {playing.length > 0 && <Plural value={playing.length} one="# playing" other="# playing" />}
       </span>
     </div>
   );
@@ -104,7 +115,6 @@ export function PartyChips({ rows, className }: { rows: PartyRow[]; className?: 
 /** The bot: face, name, a line under it and its health bar. */
 export function BotCard({
   level,
-  levelName,
   line,
   health,
   caption,
@@ -112,26 +122,32 @@ export function BotCard({
   className,
 }: {
   level: number;
-  levelName: string;
   line: string;
   health: number;
   caption?: string;
   thinking?: boolean;
   className?: string;
 }) {
+  const { t } = useLingui();
+  const name = t(levelName(level));
   return (
     <Panel className={cn('flex flex-col gap-3 p-4', className)}>
       <div className="flex min-w-0 items-center gap-3">
         <RobotAvatar level={level} size="sm" thinking={thinking} />
         <div className="flex min-w-0 flex-col">
-          <span className="arcade-label truncate text-base text-foreground">{levelName} bot</span>
+          <span className="arcade-label truncate text-base text-foreground">
+            <Trans>{name} bot</Trans>
+          </span>
           <span className="truncate text-xs font-bold text-muted-foreground">{line}</span>
         </div>
       </div>
       <div className="flex items-center gap-2">
-        <Meter value={health} tint="pink" label="Bot health" />
-        <InfoHint title="Bot health">
-          How likely the bot is to win, by its own count. Good moves drain it. When it hits the bottom two turns in a row, the bot gives up.
+        <Meter value={health} tint="pink" label={t`Bot health`} />
+        <InfoHint title={t`Bot health`}>
+          <Trans>
+            How likely the bot is to win, by its own count. Good moves drain it. When it hits the bottom two turns in a row, the bot gives
+            up.
+          </Trans>
         </InfoHint>
       </div>
       {caption && <span className="text-xs font-bold text-muted-foreground">{caption}</span>}
@@ -141,13 +157,17 @@ export function BotCard({
 
 /** The three star goals. */
 export function GoalsPanel({ className }: { className?: string }) {
+  const { t } = useLingui();
   const [three, two, one] = QUEST_STAR_MOVES;
+  const maxMoves = DAILY_MAX_MOVES;
   return (
     <Panel className={cn('flex flex-col gap-2.5 p-4', className)}>
       <PanelLabel>
-        Goals
-        <InfoHint title="Stars">
-          Win with fewer moves for more stars. Only your own moves count. Not winning by move {DAILY_MAX_MOVES} means no stars today.
+        <Trans>Goals</Trans>
+        <InfoHint title={t`Stars`}>
+          <Trans>
+            Win with fewer moves for more stars. Only your own moves count. Not winning by move {maxMoves} means no stars today.
+          </Trans>
         </InfoHint>
       </PanelLabel>
       {[
@@ -157,7 +177,7 @@ export function GoalsPanel({ className }: { className?: string }) {
       ].map(([stars, moves]) => (
         <div key={stars} className="flex items-center gap-3 text-sm font-bold">
           <Stars value={stars!} size="sm" />
-          Win in {moves} or fewer
+          <Trans>Win in {moves} or fewer</Trans>
         </div>
       ))}
     </Panel>
@@ -169,12 +189,13 @@ export function GoalsPanel({ className }: { className?: string }) {
  * star is lost (after moves 25 and 40).
  */
 export function MoveBudget({ used, className }: { used: number; className?: string }) {
+  const { t } = useLingui();
   const ticks = budgetTicks(used, DAILY_MAX_MOVES, QUEST_STAR_MOVES.slice(0, 2));
   return (
     // biome-ignore lint/a11y/useSemanticElements: a native <meter> can't draw the tick bar
     <span
       role="meter"
-      aria-label="Moves used"
+      aria-label={t`Moves used`}
       aria-valuemin={0}
       aria-valuemax={DAILY_MAX_MOVES}
       aria-valuenow={used}

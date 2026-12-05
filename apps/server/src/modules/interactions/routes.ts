@@ -1,6 +1,8 @@
 import { createPublicKey, type KeyObject, verify } from 'node:crypto';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
+import { i18nFor } from '../../i18n';
+import { channelLocale, userLocale } from '../../i18n/discord';
 import { metrics } from '../../platform/metrics';
 import type { Services } from '../../services';
 import { type Launch, parsePlayCustomId } from './launches';
@@ -39,6 +41,9 @@ const interactionSchema = z.object({
   data: z.object({ custom_id: z.string().optional(), type: z.number().int().optional() }).optional(),
   member: z.object({ user: discordUser }).optional(),
   user: discordUser.optional(),
+  // The user's Discord language and the server's preferred one (see i18n/discord.ts).
+  locale: z.string().optional(),
+  guild_locale: z.string().optional(),
 });
 type Interaction = z.infer<typeof interactionSchema>;
 
@@ -53,6 +58,7 @@ function launchOf(interaction: Interaction): Launch | null {
     name: user.global_name ?? user.username ?? 'Someone',
     guildId: interaction.guild_id ?? null,
     channelId,
+    channelLocale: channelLocale(interaction),
   };
 }
 
@@ -108,7 +114,8 @@ export function registerInteractionRoutes(app: FastifyInstance, { env, launches,
         if (userId && play.path) launches.remember(userId, play.path);
         return launch();
       }
-      return { type: RESPONSE.MESSAGE, data: { content: 'Press Play now! to open Rok.', flags: EPHEMERAL } };
+      const i18n = i18nFor(userLocale(interaction));
+      return { type: RESPONSE.MESSAGE, data: { content: i18n._('Press Play now! to open Rok.'), flags: EPHEMERAL } };
     });
   });
 }

@@ -10,9 +10,9 @@ import type {
   ChesscomPendingLink,
   ChesscomPlayer,
 } from '@rok/shared';
-import { TRPCError } from '@trpc/server';
 import { and, eq, or } from 'drizzle-orm';
 import type { Db } from '../../db/client';
+import { UserError } from '../../i18n';
 import type { GamesService, NewGameRecord } from '../games/service';
 import { ChesscomClient, type FetchFn } from './client';
 import { displayName, isImportable, toGameSummary, toImportedGame, toPlayer } from './mapping';
@@ -75,21 +75,22 @@ export class ChesscomService {
 
   async linkVerify(userId: string): Promise<ChesscomLink> {
     const p = this.pending.get(userId);
-    if (!p) throw new TRPCError({ code: 'PRECONDITION_FAILED', message: 'Start linking first to get a code.' });
+    if (!p) throw new UserError('PRECONDITION_FAILED', /*i18n*/ 'Start linking first to get a code.');
     if (p.expiresAt <= this.now()) {
       this.pending.delete(userId);
-      throw new TRPCError({ code: 'PRECONDITION_FAILED', message: 'Your code expired. Start again to get a new one.' });
+      throw new UserError('PRECONDITION_FAILED', /*i18n*/ 'Your code expired. Start again to get a new one.');
     }
     const profile = await this.client.profile(p.username, { fresh: true });
     if (!profile.location?.toUpperCase().includes(p.code.toUpperCase())) {
-      throw new TRPCError({
-        code: 'CONFLICT',
-        message: `We couldn't find ${p.code} in the Location of ${p.username} on chess.com yet. Save your chess.com profile, wait a minute and try again.`,
-      });
+      throw new UserError(
+        'CONFLICT',
+        /*i18n*/ "We couldn't find {code} in the Location of {username} on chess.com yet. Save your chess.com profile, wait a minute and try again.",
+        { code: p.code, username: p.username },
+      );
     }
     // chess.com answered after a wait: unlink or a new linkStart may have replaced this challenge meanwhile.
     if (this.pending.get(userId) !== p || p.expiresAt <= this.now()) {
-      throw new TRPCError({ code: 'PRECONDITION_FAILED', message: 'Your code changed while we checked. Try again with the latest code.' });
+      throw new UserError('PRECONDITION_FAILED', /*i18n*/ 'Your code changed while we checked. Try again with the latest code.');
     }
     this.pending.delete(userId);
     return this.saveLink(userId, displayName(profile));
@@ -125,13 +126,13 @@ export class ChesscomService {
     if (before) return { id: before, existing: true };
 
     const raw = (await this.client.monthGames(input.username, input.year, input.month)).find((g) => g.url === input.url);
-    if (!raw) throw new TRPCError({ code: 'NOT_FOUND', message: "That game isn't in this player's games for that month" });
-    if (!isImportable(raw)) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Only standard chess games can be imported' });
+    if (!raw) throw new UserError('NOT_FOUND', /*i18n*/ "That game isn't in this player's games for that month");
+    if (!isImportable(raw)) throw new UserError('BAD_REQUEST', /*i18n*/ 'Only standard chess games can be imported');
     let record: NewGameRecord;
     try {
       record = toImportedGame(raw, userId);
     } catch {
-      throw new TRPCError({ code: 'UNPROCESSABLE_CONTENT', message: "Couldn't read the moves of this game" });
+      throw new UserError('UNPROCESSABLE_CONTENT', /*i18n*/ "Couldn't read the moves of this game");
     }
     // A parallel import may have finished while chess.com answered; from here on everything is synchronous.
     const raced = this.importedId(userId, input.url);
@@ -184,7 +185,7 @@ export class ChesscomService {
   private assertPastMonth({ year, month }: { year: number; month: number }): void {
     const d = new Date(this.now());
     if (year * 12 + month > d.getUTCFullYear() * 12 + d.getUTCMonth() + 1) {
-      throw new TRPCError({ code: 'BAD_REQUEST', message: "That month hasn't happened yet" });
+      throw new UserError('BAD_REQUEST', /*i18n*/ "That month hasn't happened yet");
     }
   }
 }

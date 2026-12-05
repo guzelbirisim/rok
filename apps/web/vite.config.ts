@@ -4,7 +4,7 @@ import { lingui } from '@lingui/vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 
 /**
  * The app version telemetry reports: `ROK_VERSION` when the build sets it (images are built without
@@ -21,6 +21,27 @@ function appVersion(): string {
   }
 }
 
+const DND_CONTEXT = 'jsx(DndContext, { autoScroll';
+
+/**
+ * react-chessboard bundles dnd-kit and doesn't pass its `accessibility` prop, so screen readers would hear
+ * dnd-kit's English drag instructions. This hands its DndContext the translated texts from `lib/i18n/dnd.ts`,
+ * and fails the build if a react-chessboard update moves the code it patches.
+ */
+function chessboardDndA11y(): Plugin {
+  return {
+    name: 'rok:chessboard-dnd-a11y',
+    transform(code, id) {
+      if (!/[\\/]react-chessboard[\\/]dist[\\/]index\.esm\.js(\?|$)/.test(id)) return;
+      if (!code.includes(DND_CONTEXT)) this.error('react-chessboard changed: update chessboardDndA11y in vite.config.ts');
+      return `import { dndAccessibility as __rokDndA11y } from '@/lib/i18n/dnd';\n${code.replace(
+        DND_CONTEXT,
+        'jsx(DndContext, { accessibility: __rokDndA11y(), autoScroll',
+      )}`;
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   // Ports come from the repo-root .env shared with the server, so two checkouts can run side by side.
   const env = loadEnv(mode, '../..', '');
@@ -33,9 +54,21 @@ export default defineConfig(({ mode }) => {
       lingui({ macroTransform: { macro: { descriptorFields: 'message' } } }),
       react(),
       tailwindcss(),
+      chessboardDndA11y(),
     ],
     define: { __APP_VERSION__: JSON.stringify(appVersion()) },
-    resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+    resolve: {
+      alias: [
+        { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
+        // React 19 has the hook the shim polyfills (about 0.7 kB of first-load JS saved).
+        {
+          find: /^use-sync-external-store\/shim(\/index\.js)?$/,
+          replacement: fileURLToPath(new URL('./src/lib/useSyncExternalStoreShim.ts', import.meta.url)),
+        },
+      ],
+    },
+    // Served as source in development too, so chessboardDndA11y can patch it (pre-bundled deps skip plugins).
+    optimizeDeps: { exclude: ['react-chessboard'] },
     // VITE_* variables come from the same .env.
     envDir: '../..',
     server: {

@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { VisualizeItem } from '@rok/shared';
 import { ArrowRight, EyeOff } from 'lucide-react';
 import { useState } from 'react';
@@ -28,6 +29,7 @@ export default function VisualizeScreen({ level }: { level: number }) {
 }
 
 function VisualizeRun({ items, level, ex }: { items: VisualizeItem[]; level: number; ex: ExerciseLevel<'visualize'> }) {
+  const { t } = useLingui();
   const [index, setIndex] = useState(0);
   const [tapped, setTapped] = useState<string | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
@@ -40,6 +42,7 @@ function VisualizeRun({ items, level, ex }: { items: VisualizeItem[]; level: num
   const [tap, choose] = item.questions;
   const answered = tapped !== null && picked !== null;
   const last = index + 1 >= items.length;
+  const moves = item.moves.length;
 
   function onTap(square: string) {
     if (tapped !== null || tap.kind !== 'tap') return;
@@ -63,6 +66,7 @@ function VisualizeRun({ items, level, ex }: { items: VisualizeItem[]; level: num
   }
 
   const tapRight = tap.kind === 'tap' && tapped === tap.answer;
+  const answer = tap.kind === 'tap' ? tap.answer : '';
   const states: OptionState[] =
     choose.kind === 'choose'
       ? choose.options.map((o, i) =>
@@ -81,32 +85,39 @@ function VisualizeRun({ items, level, ex }: { items: VisualizeItem[]; level: num
       : [];
   const question2 = choose.kind === 'choose' && (
     <>
-      <span className="arcade-label text-xs text-accent">Question 2 of 2</span>
+      <span className="arcade-label text-xs text-accent">
+        <Trans>Question 2 of 2</Trans>
+      </span>
       <h2 className="arcade-title text-lg leading-tight">{choose.text}</h2>
       <Options options={choose.options.map((o) => o.text)} states={states} onPick={onPick} />
     </>
   );
+  const rightText = choose.kind === 'choose' ? (choose.options.find((o) => o.correct)?.text ?? '') : '';
 
   return (
     <LearnBoardLayout
-      eyebrow={`Level ${level} · ${item.moves.length} moves`}
-      title="Play it in your head"
-      summary="Visualize the board"
+      eyebrow={t`Level ${level} · ${moves} moves`}
+      title={t`Play it in your head`}
+      summary={t`Visualize the board`}
       prompt={
         <div className="flex min-h-0 flex-col gap-3">
           <StepBar steps={items.length} current={ex.outcome ? items.length : index} />
           <p className="text-sm font-bold text-muted-foreground max-lg:hidden">
-            The pieces are hidden. Follow the moves from the starting position, then answer the questions.
+            <Trans>The pieces are hidden. Follow the moves from the starting position, then answer the questions.</Trans>
           </p>
-          <Panel className="flex flex-wrap gap-2 p-3" aria-label="Moves">
+          <Panel className="flex flex-wrap gap-2 p-3" aria-label={t`Moves`}>
             {moveChips(item.moves).map((chip) => (
-              <span key={chip} className="arcade-label rounded-[10px] border-2 border-ink bg-surface-2 px-2.5 py-1.5 text-sm">
+              // normal-case: arcade-label uppercases, and notation must stay as written (Nf6, not NF6).
+              <span key={chip} className="arcade-label rounded-[10px] border-2 border-ink bg-surface-2 px-2.5 py-1.5 text-sm normal-case">
                 {chip}
               </span>
             ))}
           </Panel>
           <p className="flex items-center gap-2 text-xs font-bold text-muted-foreground max-lg:hidden">
-            <EyeOff className="size-4 text-accent" aria-hidden /> Level {level} · {item.moves.length} moves · no board peeking
+            <EyeOff className="size-4 text-accent" aria-hidden />{' '}
+            <Trans>
+              Level {level} · {moves} moves · no board peeking
+            </Trans>
           </p>
         </div>
       }
@@ -127,13 +138,23 @@ function VisualizeRun({ items, level, ex }: { items: VisualizeItem[]; level: num
           <>
             {/* Phones show one question at a time so the board can stay big. */}
             <Panel glow={tapped === null ? 'sky' : undefined} className={cn('flex flex-col gap-1 p-3', tapped !== null && 'max-lg:hidden')}>
-              <span className="arcade-label text-xs text-accent">Question 1 of 2</span>
+              <span className="arcade-label text-xs text-accent">
+                <Trans>Question 1 of 2</Trans>
+              </span>
               <h2 className="arcade-title text-lg leading-tight">{tap.text}</h2>
               {tapped === null ? (
-                <p className="text-xs font-bold text-muted-foreground">Tap the square on the board.</p>
+                <p className="text-xs font-bold text-muted-foreground">
+                  <Trans>Tap the square on the board.</Trans>
+                </p>
               ) : (
                 <p className={tapRight ? 'text-sm font-extrabold text-primary' : 'text-sm font-extrabold text-pink'}>
-                  {tapRight ? `${tapped}. Right!` : `Not ${tapped}. It's on ${tap.kind === 'tap' ? tap.answer : ''}.`}
+                  {tapRight ? (
+                    <Trans>{tapped}. Right!</Trans>
+                  ) : (
+                    <Trans>
+                      Not {tapped}. It's on {answer}.
+                    </Trans>
+                  )}
                 </p>
               )}
             </Panel>
@@ -144,7 +165,7 @@ function VisualizeRun({ items, level, ex }: { items: VisualizeItem[]; level: num
               >
                 {tap.kind === 'tap' && (
                   <p className={cn('text-xs font-extrabold lg:hidden', tapRight ? 'text-primary' : 'text-pink')}>
-                    Question 1: {tapRight ? `${tapped}. Right!` : `it was on ${tap.answer}.`}
+                    {tapRight ? <Trans>Question 1: {tapped}. Right!</Trans> : <Trans>Question 1: it was on {answer}.</Trans>}
                   </p>
                 )}
                 {picked === null ? (
@@ -152,11 +173,14 @@ function VisualizeRun({ items, level, ex }: { items: VisualizeItem[]; level: num
                 ) : (
                   // Phones fold the answered question away: the short line says how it went, and Next needs the room.
                   <PhoneFeedback
-                    label="Answers"
+                    label={<Trans>Answers</Trans>}
                     short={
                       <span className={choose.options[picked]?.correct ? 'text-primary' : 'text-pink'}>
-                        Question 2:{' '}
-                        {choose.options[picked]?.correct ? 'Right!' : `it was ${choose.options.find((o) => o.correct)?.text ?? ''}.`}
+                        {choose.options[picked]?.correct ? (
+                          <Trans>Question 2: Right!</Trans>
+                        ) : (
+                          <Trans>Question 2: it was {rightText}.</Trans>
+                        )}
                       </span>
                     }
                   >
@@ -168,11 +192,15 @@ function VisualizeRun({ items, level, ex }: { items: VisualizeItem[]; level: num
             {answered && !last && (
               <ActionRow>
                 <Button size="lg" onClick={next} className="w-full">
-                  Next moves <ArrowRight />
+                  <Trans>Next moves</Trans> <ArrowRight />
                 </Button>
               </ActionRow>
             )}
-            {answered && <p className="text-xs font-bold text-muted-foreground">The board now shows the real position.</p>}
+            {answered && (
+              <p className="text-xs font-bold text-muted-foreground">
+                <Trans>The board now shows the real position.</Trans>
+              </p>
+            )}
           </>
         )
       }

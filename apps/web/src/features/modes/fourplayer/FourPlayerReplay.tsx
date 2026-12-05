@@ -75,7 +75,8 @@ function Replay({ game, replay, frames }: { game: GameRecord; replay: ReplayOf<'
       return name ? t(name) : w;
     }),
   );
-  const title = game.result === '1/2-1/2' ? t`Draw` : winners.length > 0 ? t`${names} won` : undefined;
+  const title =
+    game.result === '1/2-1/2' ? t({ message: 'Draw', context: 'game result' }) : winners.length > 0 ? t`${names} won` : undefined;
 
   const board = (
     <FourPlayerBoard
@@ -232,8 +233,8 @@ function StepText({ frame }: { frame: FourFrame }) {
           className="rounded-full px-1.5 text-xs text-zinc-900"
           style={{ background: ARMY_COLORS[e.army] }}
         >
-          {/* Points can go to another army, e.g. the last one standing after a claim. */}
-          {e.army === step.army ? eventText(e) : `${t(ARMY_NAMES[e.army])} ${eventText(e)}`}
+          {/* Points can go to another army, e.g. the last one standing after a claim, so each chip names its army. */}
+          {t(eventText(e, t(ARMY_NAMES[e.army])))}
         </span>
       ))}
     </span>

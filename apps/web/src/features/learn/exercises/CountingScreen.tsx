@@ -1,3 +1,6 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg, plural } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { CountingItem } from '@rok/shared';
 import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
@@ -18,13 +21,13 @@ import { type ExerciseLevel, useExerciseLevel } from './useExerciseLevel';
 
 const LIME = 'rgb(184 255 60 / 0.85)';
 const PINK = 'rgb(255 95 150 / 0.85)';
-const LEVEL_NOTES = [
-  '',
-  'Every attacker and defender is worth the same.',
-  'Pieces worth different amounts.',
-  'Batteries: pieces lined up behind each other.',
-  'Pinned pieces: counting alone can be wrong.',
-  'A mix of everything.',
+const LEVEL_NOTES: (MessageDescriptor | null)[] = [
+  null,
+  msg`Every attacker and defender is worth the same.`,
+  msg`Pieces worth different amounts.`,
+  msg`Batteries: pieces lined up behind each other.`,
+  msg`Pinned pieces: counting alone can be wrong.`,
+  msg`A mix of everything.`,
 ];
 
 /** Screen 11: count who attacks and who defends the square, then say whether the capture is safe. */
@@ -38,6 +41,7 @@ export default function CountingScreen({ level }: { level: number }) {
 }
 
 function CountingRun({ items, level, ex }: { items: CountingItem[]; level: number; ex: ExerciseLevel<'counting'> }) {
+  const { t, i18n } = useLingui();
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   // The board fits again after the answer: the answered screen is shorter on phones, so it can grow back.
@@ -69,23 +73,28 @@ function CountingRun({ items, level, ex }: { items: CountingItem[]; level: numbe
         ];
   const right = picked !== null && !!item.options[picked]?.correct;
   const answer = item.options.find((o) => o.correct)?.text ?? '';
-  const defend = item.defenders.length === 1 ? 'defends' : 'defend';
+  const attack = item.attackers.length;
+  const defend = item.defenders.length;
   const short = right
-    ? `Right! ${item.attackers.length} attack, ${item.defenders.length} ${defend}.`
-    : `Not quite: ${answer.charAt(0).toLowerCase()}${answer.slice(1)}.`;
+    ? t`Right! ${plural(attack, { one: '# attacks', other: '# attack' })}, ${plural(defend, { one: '# defends', other: '# defend' })}.`
+    : t`Not quite: ${answer}`;
+  const note = LEVEL_NOTES[level];
+  const number = index + 1;
+  const count = items.length;
+  const san = item.san;
 
   return (
     <LearnBoardLayout
-      eyebrow={`Level ${level} · ${index + 1} of ${items.length}`}
-      title="Count the captures"
+      eyebrow={t`Level ${level} · ${number} of ${count}`}
+      title={t`Count the captures`}
       prompt={
         <div className="flex min-h-0 flex-col gap-3">
           <StepBar steps={items.length} current={ex.outcome ? items.length : index} />
           <p className="text-sm font-bold text-muted-foreground max-lg:hidden">
-            Before you take, count who attacks the square and who defends it. The board is locked: work it out first.
+            <Trans>Before you take, count who attacks the square and who defends it. The board is locked: work it out first.</Trans>
           </p>
           {picked === null ? (
-            <CoachBubble text={LEVEL_NOTES[level]} />
+            <CoachBubble text={note ? i18n._(note) : ''} />
           ) : (
             <CoachBubble>
               <PhoneFeedback short={short}>
@@ -105,18 +114,25 @@ function CountingRun({ items, level, ex }: { items: CountingItem[]; level: numbe
               // Phones skip the tiles: the counts are in the short answer line and the arrows on the board.
               <div className="grid grid-cols-2 gap-2 max-lg:hidden">
                 <Panel className="flex flex-col items-center p-2">
-                  <span className="arcade-label text-xs text-primary">Attack</span>
-                  <span className="arcade-title text-4xl text-primary">{item.attackers.length}</span>
+                  <span className="arcade-label text-xs text-primary">
+                    <Trans>Attack</Trans>
+                  </span>
+                  <span className="arcade-title text-4xl text-primary">{attack}</span>
                 </Panel>
                 <Panel className="flex flex-col items-center p-2">
-                  <span className="arcade-label text-xs text-pink">Defend</span>
-                  <span className="arcade-title text-4xl text-pink">{item.defenders.length}</span>
+                  <span className="arcade-label text-xs text-pink">
+                    <Trans>Defend</Trans>
+                  </span>
+                  <span className="arcade-title text-4xl text-pink">{defend}</span>
                 </Panel>
               </div>
             )}
             {/* Phones fold the answered question away: the short line says how it went, and Next needs the room. */}
             <Panel className={cn('flex flex-col gap-2 p-3', picked !== null && 'max-lg:hidden')}>
-              <h2 className="arcade-label text-sm">Is {item.san} safe?</h2>
+              {/* normal-case: headings uppercase by default, and the capture is chess notation (Bxc5). */}
+              <h2 className="text-sm font-extrabold normal-case">
+                <Trans>Is {san} safe?</Trans>
+              </h2>
               <Options options={item.options.map((o) => o.text)} states={states} onPick={pick} />
             </Panel>
             {picked !== null && !last && (
@@ -129,7 +145,7 @@ function CountingRun({ items, level, ex }: { items: CountingItem[]; level: numbe
                   }}
                   className="w-full"
                 >
-                  Next <ArrowRight />
+                  <Trans>Next</Trans> <ArrowRight />
                 </Button>
               </ActionRow>
             )}

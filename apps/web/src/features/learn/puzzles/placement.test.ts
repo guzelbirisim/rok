@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { inEnglish } from '@/lib/i18n/testing';
 import { placementScore, placementVerdict } from './placement';
 
 describe('placement grading', () => {
@@ -20,7 +21,7 @@ describe('placement grading', () => {
   });
 
   it('says what to do next', () => {
-    expect(placementVerdict(6, true)).toBe('6 of 6 solved. Advanced training is open!');
-    expect(placementVerdict(3, false)).toContain('You need 5. The chess school will get you there');
+    expect(inEnglish(placementVerdict(6, true))).toBe('6 of 6 solved. You can skip ahead: Advanced training is now your next step.');
+    expect(inEnglish(placementVerdict(3, false))).toContain('You need 5 to skip ahead. The chess school will get you there');
   });
 });

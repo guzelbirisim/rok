@@ -14,8 +14,8 @@ describe('flipTurn', () => {
 describe('danger checks', () => {
   it('finds nothing at the start', () => {
     const { checks, captures } = dangerChecks(START);
-    expect(checks).toMatchObject({ ok: true, text: 'No checks for either side right now.' });
-    expect(captures).toMatchObject({ ok: true, text: 'Nothing of yours can be taken for free.' });
+    expect(checks).toMatchObject({ ok: true, say: { kind: 'no-checks' } });
+    expect(captures).toMatchObject({ ok: true, say: { kind: 'nothing-hangs' } });
   });
 
   it('warns about the opponent’s checks and lists your own', () => {
@@ -28,15 +28,15 @@ describe('danger checks', () => {
     const pinned = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/5P2/PPPP2PP/RNBQKBNR w KQkq - 0 3';
     const checks = dangerChecks(pinned).checks;
     expect(checks.ok).toBe(false);
-    expect(checks.text).toContain('They could check with Qh4+');
+    expect(checks.say).toEqual({ kind: 'checks', mine: [], theirs: ['Qh4+'] });
   });
 
   it('says so when you are in check', () => {
     const fen = 'rnb1kbnr/pppp1ppp/8/4p3/5P1q/8/PPPPP1PP/RNBQKBNR w KQkq - 1 3';
     const { checks, captures } = dangerChecks(fen);
     expect(checks.ok).toBe(false);
-    expect(checks.text).toContain('You are in check');
-    expect(captures.text).toBe('Deal with the check first.');
+    expect(checks.say).toEqual({ kind: 'in-check' });
+    expect(captures.say).toEqual({ kind: 'check-first' });
   });
 
   it('finds an undefended piece the opponent can take', () => {
@@ -45,7 +45,7 @@ describe('danger checks', () => {
     expect(piecesAtRisk(fen)).toEqual([{ square: 'd5', piece: 'knight', move: 'd1d5', san: 'Rxd5', gain: 3 }]);
     expect(dangerChecks(fen).captures).toMatchObject({
       ok: false,
-      text: 'Your knight on d5 can be taken: Rxd5 wins it.',
+      say: { kind: 'can-be-taken', risks: [{ piece: 'knight', square: 'd5', san: 'Rxd5' }] },
       squares: ['d5'],
     });
   });
@@ -69,7 +69,9 @@ describe('threat check', () => {
   it('names a fork the opponent wants to play', () => {
     const item = threatCheck(fork, { cp: -50 }, { score: { cp: 350 }, best: 'd4c2' });
     expect(item.ok).toBe(false);
-    expect(item.text).toMatch(/^They threaten Nc2\+, forking your (king and rook|rook and king)\.$/);
+    expect(item.say).toMatchObject({ kind: 'threat', threat: { motif: 'fork', san: 'Nc2+' } });
+    if (item.say.kind === 'threat' && item.say.threat.motif === 'fork')
+      expect([item.say.threat.a, item.say.threat.b].sort()).toEqual(['king', 'rook']);
     expect(item.moves).toEqual(['d4c2']);
   });
 

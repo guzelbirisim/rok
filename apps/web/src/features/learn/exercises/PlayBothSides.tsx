@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import { aiLevel, type EngineScore, levelSearch, pickMove } from '@rok/rules';
 import { PLAY_BOT_LEVEL, PLAY_MAX_DROP_CP, PLAY_MOVES } from '@rok/shared';
 import { Chess } from 'chess.js';
@@ -74,6 +75,7 @@ function PlayGame({
   onFinished: (held: boolean) => void;
   onNext: () => void;
 }) {
+  const { t } = useLingui();
   const reserve = useBoardReserve();
   const { engine, status, error, retry } = useEngine();
   const [chess] = useState(() => new Chess(fen));
@@ -151,19 +153,27 @@ function PlayGame({
     return true;
   }
 
-  const color = side === 'white' ? 'White' : 'Black';
+  const white = side === 'white';
+  const reason = error ?? t`unknown error`;
+  const plan = wants[0] ?? '';
+  const moves = PLAY_MOVES;
   const text =
     status === 'error'
-      ? `The computer didn't start (${error ?? 'unknown error'}).`
+      ? t`The computer didn't start (${reason}).`
       : phase === 'done' && result
         ? result.held
-          ? `Well held! The position stayed about as good as when you started.`
-          : `The position slipped. Look again at what ${color} wants and try the plan next time.`
-        : `You are ${color}. Play ${PLAY_MOVES} moves with the plan: ${wants[0]?.toLowerCase() ?? ''}.`;
+          ? t`Well held! The position stayed about as good as when you started.`
+          : white
+            ? t`The position slipped. Look again at what White wants and try the plan next time.`
+            : t`The position slipped. Look again at what Black wants and try the plan next time.`
+        : white
+          ? t`You are White. Play ${moves} moves with this plan: ${plan}`
+          : t`You are Black. Play ${moves} moves with this plan: ${plan}`;
+  const bot = PLAY_BOT_LEVEL;
 
   return (
     <LearnBoardLayout
-      eyebrow="Play it from both sides"
+      eyebrow={t`Play it from both sides`}
       title={title}
       prompt={
         <div className="flex min-h-0 flex-col gap-3">
@@ -189,22 +199,30 @@ function PlayGame({
         <>
           <Panel className="flex flex-col gap-2 p-3">
             <span className="arcade-label flex items-center gap-2 text-xs text-muted-foreground">
-              <Bot className="size-4" aria-hidden /> Bot level {PLAY_BOT_LEVEL} · playing as {color}
+              <Bot className="size-4" aria-hidden />{' '}
+              {white ? <Trans>Bot level {bot} · playing as White</Trans> : <Trans>Bot level {bot} · playing as Black</Trans>}
             </span>
-            <Meter value={mine} max={PLAY_MOVES} label="Moves played" />
+            <Meter value={mine} max={PLAY_MOVES} label={t`Moves played`} />
             <span className="text-xs font-bold text-muted-foreground">
-              {mine} of {PLAY_MOVES} moves
-              {phase === 'eval-start' || phase === 'eval-end' ? ' · checking the position…' : ''}
+              {phase === 'eval-start' || phase === 'eval-end' ? (
+                <Trans>
+                  {mine} of {moves} moves · checking the position…
+                </Trans>
+              ) : (
+                <Trans>
+                  {mine} of {moves} moves
+                </Trans>
+              )}
             </span>
           </Panel>
           {status === 'error' && (
             <Button variant="secondary" onClick={retry} className="w-full">
-              Try again
+              <Trans>Try again</Trans>
             </Button>
           )}
           {phase === 'done' && (
             <Button size="lg" onClick={onNext} className="w-full">
-              {side === 'white' ? 'Now as Black' : 'See your result'} <ArrowRight />
+              {white ? <Trans>Now as Black</Trans> : <Trans>See your result</Trans>} <ArrowRight />
             </Button>
           )}
         </>

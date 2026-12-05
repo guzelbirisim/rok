@@ -1,9 +1,19 @@
-import type { PublicUser, RoomRef, SeatView, SessionResult, SessionStatus, SessionSummary, SessionView, TimeGiftView } from '@rok/shared';
-import { roomIdOf } from '@rok/shared';
-import { TRPCError } from '@trpc/server';
+import type {
+  Locale,
+  PublicUser,
+  RoomRef,
+  SeatView,
+  SessionResult,
+  SessionStatus,
+  SessionSummary,
+  SessionView,
+  TimeGiftView,
+} from '@rok/shared';
+import { DEFAULT_LOCALE, roomIdOf } from '@rok/shared';
 import { eq } from 'drizzle-orm';
 import type { Db } from '../db/client';
 import type { ChessEngine } from '../engine/engine';
+import { i18nFor, UserError } from '../i18n';
 import type { EventBus } from '../platform/events';
 import { newId } from '../platform/ids';
 import type { Room, RoomService } from '../platform/rooms';
@@ -21,6 +31,7 @@ import {
   type SeatAssignment,
   type SeatSpec,
   type SessionGameRecord,
+  type StartProblem,
   SYSTEM_ACTOR,
 } from './types';
 
@@ -40,6 +51,8 @@ declare module '../platform/events' {
   interface AppEvents {
     /** A session ended. Emitted once, after it is stored; `sessionId` is a stable key for idempotent consumers. */
     'session.finished': SessionFinishedEvent;
+    /** A game started with these players: their other open invitations (challenges, table seats) end. */
+    'session.started': { sessionId: string; roomId: string | null; userIds: string[] };
   }
 }
 
@@ -157,13 +170,13 @@ const REJECT_CODES: Record<RejectReason, 'BAD_REQUEST' | 'FORBIDDEN' | 'CONFLICT
   conflict: 'CONFLICT',
 };
 
-const notFound = () => new TRPCError({ code: 'NOT_FOUND', message: 'Game not found' });
-const gameOver = () => new TRPCError({ code: 'CONFLICT', message: 'This game is over' });
+const notFound = () => new UserError('NOT_FOUND', /*i18n*/ 'Game not found');
+const gameOver = () => new UserError('CONFLICT', /*i18n*/ 'This game is over');
 
 /** The room the user is in right now; tables and challenges only happen inside rooms. */
 export function memberRoom(rooms: RoomService, userId: string, ref: RoomRef): Room {
   const room = rooms.get(roomIdOf(ref));
-  if (!room || !rooms.isMember(room.id, userId)) throw new TRPCError({ code: 'FORBIDDEN', message: 'Join the room first' });
+  if (!room || !rooms.isMember(room.id, userId)) throw new UserError('FORBIDDEN', /*i18n*/ 'Join the room first');
   return room;
 }
 
@@ -240,9 +253,10 @@ export class SessionService {
   /** Validates a mode id and its settings. */
   parseSetup(modeId: string, rawConfig: unknown): { mode: AnyMode; config: unknown } {
     const mode = Object.hasOwn(this.modes, modeId) ? this.modes[modeId] : undefined;
-    if (!mode) throw new TRPCError({ code: 'BAD_REQUEST', message: "That game mode doesn't exist" });
+    if (!mode) throw new UserError('BAD_REQUEST', /*i18n*/ "That game mode doesn't exist");
     const parsed = mode.configSchema.safeParse(rawConfig);
-    if (!parsed.success) throw new TRPCError({ code: 'BAD_REQUEST', message: "Those game settings aren't valid", cause: parsed.error });
+    if (!parsed.success)
+      throw new UserError('BAD_REQUEST', /*i18n*/ "Those game settings aren't valid", undefined, { cause: parsed.error });
     return { mode, config: parsed.data };
   }
 
@@ -250,9 +264,10 @@ export class SessionService {
   createTable(host: PublicUser, room: Room, modeId: string, rawConfig: unknown, seatId?: string): string {
     const { mode, config } = this.parseSetup(modeId, rawConfig);
     this.assertNotAtTable(host.id);
+    this.assertNotPlaying(host.id);
     const specs = mode.seats(config);
     const hostSeat = seatId ?? specs[0]?.id;
-    if (!specs.some((s) => s.id === hostSeat)) throw new TRPCError({ code: 'BAD_REQUEST', message: "That seat doesn't exist" });
+    if (!specs.some((s) => s.id === hostSeat)) throw new UserError('BAD_REQUEST', /*i18n*/ "That seat doesn't exist");
     const now = this.time.now();
     const data: SessionData = {
       ...this.blank(modeId, config, room.id, room.guildId, { kind: 'table' }, now),
@@ -271,11 +286,14 @@ export class SessionService {
     const specs = mode.seats(config);
     const n = input.players.length;
     if (n < mode.minOccupied(config) || n > specs.length) {
-      throw new TRPCError({ code: 'BAD_REQUEST', message: `This game needs ${mode.minOccupied(config)} to ${specs.length} players` });
+      throw new UserError('BAD_REQUEST', /*i18n*/ 'This game needs {min} to {max} players', {
+        min: mode.minOccupied(config),
+        max: specs.length,
+      });
     }
     const placed = mode.placePlayers?.(config, n, this.context(this.time.now())) ?? specs.slice(0, n).map((s) => s.id);
     const problem = mode.startProblem?.(config, placed);
-    if (problem) throw new TRPCError({ code: 'BAD_REQUEST', message: problem });
+    if (problem) throw new UserError('BAD_REQUEST', problem.text, problem.values);
     const users = specs.map((s) => {
       const index = placed.indexOf(s.id);
       return index === -1 ? null : (input.players[index] ?? null);
@@ -288,13 +306,16 @@ export class SessionService {
   sit(user: PublicUser, id: string, seatId: string): void {
     const live = this.waiting(id);
     const d = live.data;
-    if (d.roomId && !this.rooms.isMember(d.roomId, user.id)) throw new TRPCError({ code: 'FORBIDDEN', message: 'Join the room first' });
+    if (d.roomId && !this.rooms.isMember(d.roomId, user.id)) throw new UserError('FORBIDDEN', /*i18n*/ 'Join the room first');
     const target = d.seats.find((s) => s.seatId === seatId);
-    if (!target) throw new TRPCError({ code: 'BAD_REQUEST', message: "That seat doesn't exist" });
+    if (!target) throw new UserError('BAD_REQUEST', /*i18n*/ "That seat doesn't exist");
     if (target.user?.id === user.id) return;
-    if (target.user) throw new TRPCError({ code: 'CONFLICT', message: 'That seat is taken' });
+    if (target.user) throw new UserError('CONFLICT', /*i18n*/ 'That seat is taken');
     const mine = d.seats.find((s) => s.user?.id === user.id);
-    if (!mine) this.assertNotAtTable(user.id);
+    if (!mine) {
+      this.assertNotAtTable(user.id);
+      this.assertNotPlaying(user.id);
+    }
     const hostId = d.hostId ?? user.id;
     const seats = d.seats.map((s) => {
       if (s.seatId === seatId) return { seatId: s.seatId, user, ready: user.id === hostId };
@@ -307,7 +328,7 @@ export class SessionService {
   stand(user: PublicUser, id: string): void {
     const live = this.waiting(id);
     if (!live.data.seats.some((s) => s.user?.id === user.id)) {
-      throw new TRPCError({ code: 'BAD_REQUEST', message: "You're not sitting at this table" });
+      throw new UserError('BAD_REQUEST', /*i18n*/ "You're not sitting at this table");
     }
     this.vacate(live, user.id);
   }
@@ -315,7 +336,7 @@ export class SessionService {
   setReady(user: PublicUser, id: string, ready: boolean): void {
     const live = this.waiting(id);
     if (!live.data.seats.some((s) => s.user?.id === user.id)) {
-      throw new TRPCError({ code: 'BAD_REQUEST', message: "You're not sitting at this table" });
+      throw new UserError('BAD_REQUEST', /*i18n*/ "You're not sitting at this table");
     }
     this.updateTable(live, { seats: live.data.seats.map((s) => (s.user?.id === user.id ? { ...s, ready } : s)) });
   }
@@ -324,10 +345,10 @@ export class SessionService {
   start(user: PublicUser, id: string): void {
     const live = this.waiting(id);
     const d = live.data;
-    if (d.hostId !== user.id) throw new TRPCError({ code: 'FORBIDDEN', message: 'Only the host can start the game' });
+    if (d.hostId !== user.id) throw new UserError('FORBIDDEN', /*i18n*/ 'Only the host can start the game');
     const problem = this.startProblem(live.mode, d);
-    if (problem) throw new TRPCError({ code: 'CONFLICT', message: problem });
-    if (d.seats.some((s) => s.user && !s.ready)) throw new TRPCError({ code: 'CONFLICT', message: 'Waiting for everyone to be ready' });
+    if (problem) throw new UserError('CONFLICT', problem.text, problem.values);
+    if (d.seats.some((s) => s.user && !s.ready)) throw new UserError('CONFLICT', /*i18n*/ 'Waiting for everyone to be ready');
     this.assertCanPlay(
       d.seats.flatMap((s) => (s.user ? [s.user] : [])),
       d.origin,
@@ -337,42 +358,41 @@ export class SessionService {
   }
 
   /** Why a table's seated players can't start: too few of them, or the mode's own roster rule. */
-  private startProblem(mode: AnyMode, data: SessionData): string | null {
+  private startProblem(mode: AnyMode, data: SessionData): StartProblem | null {
     const occupied = data.seats.filter((s) => s.user).map((s) => s.seatId);
-    if (occupied.length < mode.minOccupied(data.config)) return 'Waiting for more players';
+    if (occupied.length < mode.minOccupied(data.config)) return { text: /*i18n*/ 'Waiting for more players' };
     return mode.startProblem?.(data.config, occupied) ?? null;
   }
 
   // ---------- play ----------
 
   /** Validates and applies one command; returns the caller's fresh view. */
-  command(user: PublicUser, id: string, rev: number, rawCommand: unknown): SessionView {
+  command(user: PublicUser, id: string, rev: number, rawCommand: unknown, locale: Locale = DEFAULT_LOCALE): SessionView {
     const live = this.live.get(id);
     if (!live) throw this.load(id) ? gameOver() : notFound();
-    if (live.data.status === 'waiting') throw new TRPCError({ code: 'CONFLICT', message: "The game hasn't started yet" });
+    if (live.data.status === 'waiting') throw new UserError('CONFLICT', /*i18n*/ "The game hasn't started yet");
     const actor = this.actorOf(live.data, user.id);
-    if (actor.seatIds.length === 0) throw new TRPCError({ code: 'FORBIDDEN', message: "You're not playing in this game" });
+    if (actor.seatIds.length === 0) throw new UserError('FORBIDDEN', /*i18n*/ "You're not playing in this game");
     const now = this.time.now();
     // A flag or abandonment may be due before its timer fired.
     this.settle(live, now);
     if (this.live.get(id) !== live) throw gameOver();
-    if (live.data.flagPending)
-      throw new TRPCError({ code: 'CONFLICT', message: 'Time ran out, so the game is paused. Wait for the answer.' });
+    if (live.data.flagPending) throw new UserError('CONFLICT', /*i18n*/ 'Time ran out, so the game is paused. Wait for the answer.');
 
     const parsed = live.mode.commandSchema.safeParse(rawCommand);
-    if (!parsed.success) throw new TRPCError({ code: 'BAD_REQUEST', message: "That move isn't valid", cause: parsed.error });
+    if (!parsed.success) throw new UserError('BAD_REQUEST', /*i18n*/ "That move isn't valid", undefined, { cause: parsed.error });
     if (!live.mode.ignoresRev?.(parsed.data) && rev !== live.data.rev) {
-      throw new TRPCError({ code: 'CONFLICT', message: 'The game changed, try again' });
+      throw new UserError('CONFLICT', /*i18n*/ 'The game changed, try again');
     }
     let applied: Applied<unknown>;
     try {
       applied = live.mode.apply(live.data.state, actor, parsed.data, this.context(now, live));
     } catch (err) {
-      if (err instanceof CommandRejected) throw new TRPCError({ code: REJECT_CODES[err.reason], message: err.message, cause: err });
+      if (err instanceof CommandRejected) throw new UserError(REJECT_CODES[err.reason], err.message, err.values);
       throw err;
     }
     this.transition(live, applied, now);
-    return this.view(id, user);
+    return this.view(id, user, locale);
   }
 
   /**
@@ -407,17 +427,17 @@ export class SessionService {
 
   /** Asks for a rematch; when every player has asked, the new session starts. */
   rematch(user: PublicUser, id: string): { nextSessionId: string | null } {
-    if (this.live.has(id)) throw new TRPCError({ code: 'CONFLICT', message: 'Finish this game first' });
+    if (this.live.has(id)) throw new UserError('CONFLICT', /*i18n*/ 'Finish this game first');
     const data = this.load(id);
     if (!data) throw notFound();
     const players = this.playersOf(data);
-    if (!players.includes(user.id)) throw new TRPCError({ code: 'FORBIDDEN', message: "You didn't play in this game" });
-    if (data.origin.kind === 'tournament') throw new TRPCError({ code: 'BAD_REQUEST', message: "Tournament games don't have rematches" });
+    if (!players.includes(user.id)) throw new UserError('FORBIDDEN', /*i18n*/ "You didn't play in this game");
+    if (data.origin.kind === 'tournament') throw new UserError('BAD_REQUEST', /*i18n*/ "Tournament games don't have rematches");
     if (data.origin.kind === 'external' && data.origin.source === WINNER_STAYS_SOURCE) {
-      throw new TRPCError({ code: 'BAD_REQUEST', message: 'In Winner stays the line decides who plays next, so no rematch.' });
+      throw new UserError('BAD_REQUEST', /*i18n*/ 'In Winner stays the line decides who plays next, so no rematch.');
     }
     if (data.rematch.nextSessionId) return { nextSessionId: data.rematch.nextSessionId };
-    if (data.rematch.left.length > 0) throw new TRPCError({ code: 'CONFLICT', message: 'Someone left, so no rematch this time' });
+    if (data.rematch.left.length > 0) throw new UserError('CONFLICT', /*i18n*/ 'Someone left, so no rematch this time');
     const requestedBy = data.rematch.requestedBy.includes(user.id) ? data.rematch.requestedBy : [...data.rematch.requestedBy, user.id];
     const everyone = players.every((p) => requestedBy.includes(p));
     const nextSessionId = everyone ? this.startRematch(data) : null;
@@ -438,7 +458,7 @@ export class SessionService {
       if (!stored) throw notFound();
       return stored;
     }
-    if (live.data.status === 'waiting') throw new TRPCError({ code: 'CONFLICT', message: "The game hasn't started yet" });
+    if (live.data.status === 'waiting') throw new UserError('CONFLICT', /*i18n*/ "The game hasn't started yet");
     const now = this.time.now();
     this.settle(live, now);
     if (this.live.get(id) !== live) return this.load(id)?.result ?? result;
@@ -459,9 +479,9 @@ export class SessionService {
     this.settle(live, now);
     if (this.live.get(id) !== live) throw gameOver();
     const pending = live.data.flagPending;
-    if (!pending) throw new TRPCError({ code: 'CONFLICT', message: 'Nobody is out of time right now' });
+    if (!pending) throw new UserError('CONFLICT', /*i18n*/ 'Nobody is out of time right now');
     if (!this.teamsOf(live, user.id).some((team) => pending.winners.includes(team))) {
-      throw new TRPCError({ code: 'FORBIDDEN', message: 'Only the other side can decide this' });
+      throw new UserError('FORBIDDEN', /*i18n*/ 'Only the other side can decide this');
     }
     if (!keep) {
       this.transition(live, this.flagApplied(live, pending.clocks, this.context(now, live)), now);
@@ -481,12 +501,12 @@ export class SessionService {
     const now = this.time.now();
     this.settle(live, now);
     if (this.live.get(id) !== live) throw gameOver();
-    if (live.data.flagPending) throw new TRPCError({ code: 'CONFLICT', message: 'The game is paused right now' });
+    if (live.data.flagPending) throw new UserError('CONFLICT', /*i18n*/ 'The game is paused right now');
     const clock = this.giftClock(live, user.id);
-    if (!clock) throw new TRPCError({ code: 'BAD_REQUEST', message: "You can't give time right now" });
+    if (!clock) throw new UserError('BAD_REQUEST', /*i18n*/ "You can't give time right now");
     const last = live.giftAt.get(user.id);
     if (last !== undefined && now - last < GIFT_COOLDOWN_MS) {
-      throw new TRPCError({ code: 'TOO_MANY_REQUESTS', message: 'One gift every 3 seconds' });
+      throw new UserError('TOO_MANY_REQUESTS', /*i18n*/ 'One gift every 3 seconds');
     }
     live.giftAt.set(user.id, now);
     live.lastGift = { id: (live.lastGift?.id ?? 0) + 1, from: user, clock, at: now };
@@ -531,8 +551,8 @@ export class SessionService {
     };
   }
 
-  /** The session as `viewer` sees it (null: anonymous). */
-  view(id: string, viewer: PublicUser | null): SessionView {
+  /** The session as `viewer` sees it (null: anonymous), seat labels in `locale`. */
+  view(id: string, viewer: PublicUser | null, locale: Locale = DEFAULT_LOCALE): SessionView {
     const live = this.live.get(id);
     const data = live?.data ?? this.load(id);
     if (!data) throw notFound();
@@ -540,10 +560,18 @@ export class SessionService {
     const specs = live?.specs ?? mode.seats(data.config);
     const now = this.time.now();
     const actor = viewer ? this.actorOf(data, viewer.id) : null;
-    const seats: SeatView[] = specs.map((spec) => {
+    const i18n = i18nFor(locale);
+    const problem = data.status === 'waiting' ? this.startProblem(mode, data) : null;
+    const seats: SeatView[] = specs.map(({ labelValues, ...spec }) => {
       const seat = data.seats.find((s) => s.seatId === spec.id);
       const user = seat?.user ?? null;
-      return { ...spec, user, ready: seat?.ready ?? false, connected: user ? this.isWatching(id, user.id) : false };
+      return {
+        ...spec,
+        label: i18n._(spec.label, labelValues),
+        user,
+        ready: seat?.ready ?? false,
+        connected: user ? this.isWatching(id, user.id) : false,
+      };
     });
     const view = {
       id: data.id,
@@ -568,7 +596,7 @@ export class SessionService {
       gameIds: data.gameIds,
       previousSessionId: data.origin.kind === 'rematch' ? data.origin.previousId : null,
       tournamentId: data.origin.kind === 'tournament' ? data.origin.tournamentId : null,
-      startProblem: data.status === 'waiting' ? this.startProblem(mode, data) : null,
+      startProblem: problem ? i18n._(problem.text, problem.values) : null,
       seq: this.seqs.get(data.id) ?? this.lastSeq,
       createdAt: data.createdAt,
       startedAt: data.startedAt,
@@ -576,6 +604,15 @@ export class SessionService {
     };
     // The registry is keyed by mode id, so `config` and `game` match `mode`.
     return view as SessionView;
+  }
+
+  /** Whether the user has a seat they haven't left in a game being played right now. */
+  playingNow(userId: string): boolean {
+    for (const { data } of this.live.values()) {
+      if (data.status !== 'active') continue;
+      if (data.seats.some((s) => s.user?.id === userId && !data.abandoned.includes(s.seatId))) return true;
+    }
+    return false;
   }
 
   /** Mode and status of every live session, for metrics. */
@@ -597,7 +634,8 @@ export class SessionService {
         seats: specs.map((spec) => ({
           id: spec.id,
           team: spec.team,
-          label: spec.label,
+          // Room-wide, so English; the web shows seat labels from per-viewer views.
+          label: i18nFor(DEFAULT_LOCALE)._(spec.label, spec.labelValues),
           user: data.seats.find((s) => s.seatId === spec.id)?.user ?? null,
         })),
         challengeId: data.origin.kind === 'challenge' ? data.origin.challengeId : null,
@@ -689,6 +727,10 @@ export class SessionService {
     this.live.set(next.id, live);
     this.schedule(live);
     this.publish(next);
+    // Someone who just started playing can't also wait at a table: its start would pull them out of this game.
+    const userIds = seats.flatMap((s) => (s.user ? [s.user.id] : []));
+    for (const userId of userIds) this.standEverywhere(userId);
+    this.events.emit('session.started', { sessionId: next.id, roomId: next.roomId, userIds });
   }
 
   /** Applies a mode transition: clocks, revision, persistence, then either reschedule or finish. */
@@ -732,7 +774,7 @@ export class SessionService {
   private started(id: string): LiveSession {
     const live = this.live.get(id);
     if (!live) throw this.load(id) ? gameOver() : notFound();
-    if (live.data.status === 'waiting') throw new TRPCError({ code: 'CONFLICT', message: "The game hasn't started yet" });
+    if (live.data.status === 'waiting') throw new UserError('CONFLICT', /*i18n*/ "The game hasn't started yet");
     return live;
   }
 
@@ -799,9 +841,9 @@ export class SessionService {
         if (data.status === 'active' && data.seats.some((s) => s.user?.id === user.id)) playing++;
       }
       if (playing >= MAX_ACTIVE_SESSIONS) {
-        throw new TRPCError({
-          code: 'CONFLICT',
-          message: `${user.name} is already in ${MAX_ACTIVE_SESSIONS} games. Finish one first.`,
+        throw new UserError('CONFLICT', /*i18n*/ '{name} is already in {max} games. Finish one first.', {
+          name: user.name,
+          max: MAX_ACTIVE_SESSIONS,
         });
       }
     }
@@ -862,16 +904,20 @@ export class SessionService {
   private waiting(id: string): LiveSession {
     const live = this.live.get(id);
     if (!live) throw this.load(id) ? gameOver() : notFound();
-    if (live.data.status !== 'waiting') throw new TRPCError({ code: 'CONFLICT', message: 'The game already started' });
+    if (live.data.status !== 'waiting') throw new UserError('CONFLICT', /*i18n*/ 'The game already started');
     return live;
   }
 
   private assertNotAtTable(userId: string): void {
     for (const { data } of this.live.values()) {
       if (data.status === 'waiting' && data.seats.some((s) => s.user?.id === userId)) {
-        throw new TRPCError({ code: 'CONFLICT', message: "You're already at a table. Stand up there first." });
+        throw new UserError('CONFLICT', /*i18n*/ "You're already at a table. Stand up there first.");
       }
     }
+  }
+
+  private assertNotPlaying(userId: string): void {
+    if (this.playingNow(userId)) throw new UserError('CONFLICT', /*i18n*/ 'Finish your game first.');
   }
 
   /** Tables live in memory only, so a change is just swap and publish. */
@@ -1130,7 +1176,7 @@ export class SessionService {
 
   private modeOf(id: string): AnyMode {
     const mode = this.modes[id];
-    if (!mode) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'This game uses a mode that no longer exists' });
+    if (!mode) throw new UserError('INTERNAL_SERVER_ERROR', /*i18n*/ 'This game uses a mode that no longer exists');
     return mode;
   }
 

@@ -1,3 +1,4 @@
+import { Trans } from '@lingui/react/macro';
 import { bucket, COUNT_EDGES, SECONDS_EDGES } from '@rok/shared';
 import { useEffect, useRef, useState } from 'react';
 import { RobotAvatar } from '@/lib/engine/RobotAvatar';
@@ -28,8 +29,12 @@ export function ComputerPage() {
         <div className="flex h-full items-center gap-4 p-4">
           <RobotAvatar level={loadSettings().level} size="lg" className="size-16" />
           <div className="flex flex-col">
-            <span className="font-display text-2xl">Play the computer</span>
-            <span className="text-sm text-muted-foreground">Pick a bot in the full view</span>
+            <span className="font-display text-2xl">
+              <Trans>Play the computer</Trans>
+            </span>
+            <span className="text-sm text-muted-foreground">
+              <Trans>Pick a bot in the full view</Trans>
+            </span>
           </div>
         </div>
       );

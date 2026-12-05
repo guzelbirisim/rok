@@ -1,3 +1,5 @@
+import { i18n } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { Side } from '@rok/rules';
 import type { BughouseBoardId, BughouseBoardView, BughouseHint, BughouseLegal, BughouseView, SessionViewOf } from '@rok/shared';
@@ -9,6 +11,7 @@ import { Board8 } from '@/boards/Board8';
 import { DragGhost, DropLayer, PieceArt, Pocket } from '@/boards/Pocket';
 import { playSound } from '@/lib/sound';
 import { useElementSize } from '@/lib/useElementSize';
+import { useMediaQuery } from '@/lib/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { TipBanner } from '@/ui/kit/HelpSheet';
@@ -17,11 +20,12 @@ import { Panel } from '@/ui/kit/Panel';
 import { Tip } from '@/ui/tooltip';
 import { BoardEndMarks } from '../../session/FinalMarks';
 import { FlagOverlay } from '../../session/FlagOverlay';
+import { GiveTimeButton } from '../../session/GiveTimeButton';
 import { CompactResult } from '../../session/ResultPanel';
 import { PAUSED_LABEL, RESIGN_BUTTON } from '../shared/GameActions';
 import type { CompactViewProps, GameViewProps, SeatProps } from '../types';
 import { HintArt, HintChips, hintText } from './hints';
-import { bughouseInfo } from './index';
+import { bughouseTeamLabel } from './index';
 import { soloPlayer } from './solo';
 import { boardEndOutcome, otherBoardNote } from './teamEnding';
 import { type BoardPlay, useBoardPlay } from './useBoardPlay';
@@ -30,7 +34,7 @@ type Session = SessionViewOf<'bughouse'>;
 
 const other = (side: Side): Side => (side === 'white' ? 'black' : 'white');
 const otherBoard = (id: BughouseBoardId): BughouseBoardId => (id === 'a' ? 'b' : 'a');
-const teamLabel = bughouseInfo.teamLabel ?? String;
+const teamLabel = (team: string) => i18n._(bughouseTeamLabel(team));
 
 const PROMOTED: CSSProperties = { boxShadow: 'inset 0 0 0 3px rgb(255 225 77 / 0.85)' };
 // Same purple as Board8's premoves, so a queued drop reads like a queued move.
@@ -76,7 +80,7 @@ function usePartnerHint(game: BughouseView, partnerSeat: string | null, partnerN
     seenId.current = latest.id;
     setFresh(latest);
     playSound('notify');
-    toast(`${partnerName}: ${hintText(latest.hint)}`);
+    toast(`${partnerName}: ${i18n._(hintText(latest.hint))}`);
   }, [latest, partnerName]);
   const freshId = fresh?.id;
   useEffect(() => {
@@ -87,7 +91,7 @@ function usePartnerHint(game: BughouseView, partnerSeat: string | null, partnerN
   return fresh;
 }
 
-/** A player's name with their pocket beside it, above or below a board. */
+/** A pocket above or below a board, with the player's name in front where no seat card says it (wide screens). */
 function PocketRow({
   name,
   pocket,
@@ -95,7 +99,7 @@ function PocketRow({
   play,
   hint,
 }: {
-  name: string;
+  name?: string;
   pocket: BughouseBoardView['pockets']['white'];
   color: Side;
   play?: BoardPlay | null;
@@ -103,10 +107,23 @@ function PocketRow({
 }) {
   const usable = play && play.color === color;
   return (
-    <div className="flex h-11 min-w-0 items-center gap-3">
-      <span className="arcade-label w-14 shrink-0 truncate text-sm">{name}</span>
+    <div className={cn('flex min-w-0 items-center gap-3', name ? 'h-11' : 'h-10')}>
+      {name && <span className="arcade-label w-14 shrink-0 truncate text-sm">{name}</span>}
       <Pocket pocket={pocket} color={color} control={usable ? play.control : null} droppable={usable ? play.dropSquares : undefined} />
       {hint}
+    </div>
+  );
+}
+
+/**
+ * Phones: a seat as one slim line (name, clock, team bar) plus "+30 s" when it's the viewer's opponent,
+ * so the big board keeps the height a full seat card would take.
+ */
+function PlayerStrip({ session, seatId, Seat }: { session: Session; seatId: string; Seat: ComponentType<SeatProps> }) {
+  return (
+    <div className="flex min-w-0 items-center gap-1.5">
+      <Seat seatId={seatId} size="sm" bar className="min-w-0 flex-1" />
+      {session.giveTimeTo === seatId && <GiveTimeButton sessionId={session.id} className="h-8" />}
     </div>
   );
 }
@@ -309,6 +326,7 @@ export function BughouseGame({ session, game, send, Seat, wide, frame }: GameVie
   const soloMe = (you?.seats.length ?? 0) > 1;
   const playing = you !== null && session.status === 'active';
   const paused = session.flagPending !== null;
+  const short = useMediaQuery('(max-height: 640px)');
   const plays: Record<BughouseBoardId, BoardPlay> = {
     a: useBoardPlay(game.boards.a, colorOn(game, 'a'), game.legal.a, playing, send),
     b: useBoardPlay(game.boards.b, colorOn(game, 'b'), game.legal.b, playing, send),
@@ -361,7 +379,8 @@ export function BughouseGame({ session, game, send, Seat, wide, frame }: GameVie
   };
   const seatLine = (board: BughouseBoardView, color: Side) => {
     const seat = session.seats.find((s) => s.id === board.seats[color]);
-    return `${color === 'white' ? 'White' : 'Black'} · ${seat?.team === 'team1' ? 'team lime' : 'team pink'}`;
+    const team = teamLabel(seat?.team ?? 'team2');
+    return color === 'white' ? t`White · ${team}` : t`Black · ${team}`;
   };
   const smallLabel = soloMe ? t`Other board` : smallId === homeId ? t`Your board` : t`Partner`;
 
@@ -381,28 +400,26 @@ export function BughouseGame({ session, game, send, Seat, wide, frame }: GameVie
           <span className="grid size-7 place-items-center rounded-lg bg-white/60">
             <HintArt hint={partnerHint.hint} color={other(homeColor)} />
           </span>
-          {partnerName}: {hintText(partnerHint.hint)}
+          {partnerName}: {t(hintText(partnerHint.hint))}
         </motion.div>
       )}
     </AnimatePresence>
   );
 
   const twoVOneHint = solo && (
-    <InfoHint title={t`2v1`} label={t`What's 2v1?`}>
+    <InfoHint title={msg`2v1`} label={msg`What's 2v1?`}>
       <Trans>
         With three players, the one alone on a team plays both of its boards, each with its own clock. Pieces they capture on one board land
         in their own pocket on the other board.
       </Trans>
     </InfoHint>
   );
-  const chat = playing && !soloMe && (
-    <div className="flex min-w-0 flex-1 items-center gap-1.5">
-      <HintChips color={homeColor} disabled={hintCooldown || paused} onSend={sendHint} />
-      <InfoHint title="Partner chat" label="What do these buttons do?">
-        Quick messages your partner sees right away. Tap a piece to ask them to capture one for you.
-      </InfoHint>
-    </div>
+  const chatHint = (
+    <InfoHint title={msg`Partner chat`} label={msg`What do these buttons do?`}>
+      <Trans>Quick messages your partner sees right away. Tap a piece to ask them to capture one for you.</Trans>
+    </InfoHint>
   );
+  const chips = playing && !soloMe && <HintChips color={homeColor} disabled={hintCooldown || paused} onSend={sendHint} />;
   const soloLine = soloMe && playing && (
     <span className="flex min-w-0 flex-1 items-center gap-1.5 text-sm font-bold text-muted-foreground">
       <span className="min-w-0 truncate">
@@ -412,27 +429,29 @@ export function BughouseGame({ session, game, send, Seat, wide, frame }: GameVie
     </span>
   );
   const resign = playing && (
-    <Tip label={paused ? PAUSED_LABEL : 'Give up for your team'}>
+    <Tip label={paused ? t(PAUSED_LABEL) : t`Give up for your team`}>
       <ConfirmButton
         variant="secondary"
         size={wide ? 'md' : 'icon'}
-        className={wide ? RESIGN_BUTTON : 'text-warning'}
+        className={wide ? RESIGN_BUTTON : 'size-10 shrink-0 text-warning'}
         disabled={paused}
-        aria-label="Resign"
-        title="Resign for your team?"
-        description={soloMe ? t`Both of your boards lose this match.` : 'Both of you lose this match.'}
+        aria-label={t`Resign`}
+        title={msg`Resign for your team?`}
+        description={soloMe ? msg`Both of your boards lose this match.` : msg`Both of you lose this match.`}
         illustration="raisedHand"
-        confirmLabel="Resign"
+        confirmLabel={msg`Resign`}
         onConfirm={() => void send({ type: 'resign' })}
       >
-        <FlagIcon /> {wide && 'Resign'}
+        <FlagIcon /> {wide && <Trans>Resign</Trans>}
       </ConfirmButton>
     </Tip>
   );
   const pocketHint = bigPlay.color !== null && playing && (
-    <InfoHint title="Your pocket" label="What's the pocket?">
-      Pieces your partner captured for you. On your turn, tap one and then an empty square to drop it instead of moving. Pawns can't go on
-      the first or last row.{' '}
+    <InfoHint title={msg`Your pocket`} label={msg`What's the pocket?`}>
+      <Trans>
+        Pieces your partner captured for you. On your turn, tap one and then an empty square to drop it instead of moving. Pawns can't go on
+        the first or last row.
+      </Trans>{' '}
       <Trans>
         While your opponent thinks, you can premove: queue one move or drop. It plays the moment it's your turn, if it's still allowed. Tap
         anywhere else to cancel it.
@@ -446,9 +465,10 @@ export function BughouseGame({ session, game, send, Seat, wide, frame }: GameVie
       {!wide && bubble}
     </div>
   );
+  // Wide screens name the pocket's owner beside it (the seat cards sit in another column); phones have the strip right there.
   const topPocket = (
     <PocketRow
-      name={nameOf(big, other(bigOrientation))}
+      name={wide ? nameOf(big, other(bigOrientation)) : undefined}
       pocket={bigPockets[other(bigOrientation)]}
       color={other(bigOrientation)}
       play={bigPlay}
@@ -456,7 +476,7 @@ export function BughouseGame({ session, game, send, Seat, wide, frame }: GameVie
   );
   const bottomPocket = (
     <PocketRow
-      name={nameOf(big, bigOrientation)}
+      name={wide ? nameOf(big, bigOrientation) : undefined}
       pocket={bigPockets[bigOrientation]}
       color={bigOrientation}
       play={bigPlay}
@@ -478,12 +498,16 @@ export function BughouseGame({ session, game, send, Seat, wide, frame }: GameVie
         </TipBanner>
       )}
       {playing && hasPieces && (
-        <TipBanner id="bughouse-drops">New piece! Tap it in your pocket, then an empty square to drop it.</TipBanner>
+        <TipBanner id="bughouse-drops">
+          <Trans>New piece! Tap it in your pocket, then an empty square to drop it.</Trans>
+        </TipBanner>
       )}
     </>
   );
 
   if (wide) {
+    // Short windows (1260x555 with a tip open) get the smaller cards, so Resign never scrolls out of the column.
+    const seatSize = short ? 'md' : 'lg';
     return frame({
       board,
       top: topPocket,
@@ -509,17 +533,22 @@ export function BughouseGame({ session, game, send, Seat, wide, frame }: GameVie
         </SmallBoardPanel>
       ),
       side: (
-        <div className="flex flex-1 flex-col justify-center gap-4">
-          <Seat seatId={big.seats[other(bigOrientation)]} size="lg" subtitle={seatLine(big, other(bigOrientation))} />
-          <Seat seatId={big.seats[bigOrientation]} size="lg" subtitle={seatLine(big, bigOrientation)} />
-          {chat && (
-            <Panel className="flex flex-col gap-2.5 p-3.5">
-              <span className="arcade-label text-sm text-accent">Team chat</span>
-              {chat}
+        <div className={cn('flex flex-1 flex-col justify-center', short ? 'gap-3' : 'gap-4')}>
+          <Seat seatId={big.seats[other(bigOrientation)]} size={seatSize} subtitle={seatLine(big, other(bigOrientation))} />
+          <Seat seatId={big.seats[bigOrientation]} size={seatSize} subtitle={seatLine(big, bigOrientation)} />
+          {chips && (
+            <Panel className="flex flex-col gap-2 p-3">
+              <span className="flex items-center gap-1.5">
+                <span className="arcade-label min-w-0 flex-1 text-sm text-accent">
+                  <Trans>Team chat</Trans>
+                </span>
+                {chatHint}
+              </span>
+              {chips}
             </Panel>
           )}
           {solo && (
-            <Panel className="flex items-center gap-2 p-3.5 text-sm font-bold text-muted-foreground">
+            <Panel className="flex items-center gap-2 p-3 text-sm font-bold text-muted-foreground">
               <span className="min-w-0 flex-1">
                 {soloMe ? <Trans>You play both boards</Trans> : <Trans>{soloName} plays both boards</Trans>}
               </span>
@@ -532,14 +561,15 @@ export function BughouseGame({ session, game, send, Seat, wide, frame }: GameVie
     });
   }
 
+  // Phones: slim seat strips with the pockets next to the board, and one row of chat chips, so the big board stays readable at 360x640.
   return frame({
     board,
     top: (
       <div className="flex flex-col gap-2">
         {tip}
-        <div className="flex items-stretch gap-2">
-          <div className="flex min-w-0 flex-1 flex-col justify-between gap-1.5">
-            <Seat seatId={big.seats[other(bigOrientation)]} subtitle={seatLine(big, other(bigOrientation))} />
+        <div className="flex items-end gap-2">
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <PlayerStrip session={session} seatId={big.seats[other(bigOrientation)]} Seat={Seat} />
             {topPocket}
           </div>
           <MiniBoard
@@ -556,13 +586,20 @@ export function BughouseGame({ session, game, send, Seat, wide, frame }: GameVie
     ),
     bottom: (
       <div className="flex flex-col gap-1.5">
-        <Seat seatId={big.seats[bigOrientation]} subtitle={seatLine(big, bigOrientation)} />
         {bottomPocket}
+        <PlayerStrip session={session} seatId={big.seats[bigOrientation]} Seat={Seat} />
       </div>
     ),
     controls: playing && (
       <div className="flex w-full items-center justify-between gap-2">
-        {chat || soloLine}
+        {chips ? (
+          <div className="flex min-w-0 flex-1 items-center gap-1">
+            {chips}
+            {chatHint}
+          </div>
+        ) : (
+          soloLine
+        )}
         {resign}
       </div>
     ),

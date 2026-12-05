@@ -1,6 +1,6 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { Side } from '@rok/rules';
-import { type GameRecord, type PlayerInfo, resultText, timeControlText } from '@rok/shared';
+import type { GameRecord, PlayerInfo } from '@rok/shared';
 import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Microscope, Pause, Play, Repeat2, Timer } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { IllustrationName } from '@/assets/illustrations';
@@ -16,6 +16,7 @@ import { Panel } from '@/ui/kit/Panel';
 import { PlayerCard, PlayerChip } from '@/ui/kit/PlayerChip';
 import { Skeleton } from '@/ui/skeleton';
 import { Tip } from '@/ui/tooltip';
+import { resultLine, timeControlLabel } from './gameText';
 import { endingTerm, REPLAY_SPEEDS } from './replay';
 import type { ReplayCursor } from './useReplayCursor';
 
@@ -28,8 +29,13 @@ import type { ReplayCursor } from './useReplayCursor';
 export function endingLine(game: Pick<GameRecord, 'result' | 'termination'>): ReactNode {
   const ending = endingTerm(game);
   if (!ending) return undefined;
-  const word = <Term id={ending.id}>{ending.word}</Term>;
-  return <Trans>Ended by {word}</Trans>;
+  return <EndingLine id={ending.id} word={ending.word} />;
+}
+
+function EndingLine({ id, word }: NonNullable<ReturnType<typeof endingTerm>>) {
+  const { t } = useLingui();
+  const term = <Term id={id}>{t(word)}</Term>;
+  return <Trans>Ended by {term}</Trans>;
 }
 
 /**
@@ -221,7 +227,10 @@ export function ReplayPlayerRow({
         {badge}
       </div>
     );
-  return <PlayerCard user={visual} color={color} subtitle={subtitle ?? visual.detail} clock={badge} />;
+  // A team named after its players ("Dan & Cara") needs no "Dan + Cara" line under it.
+  const repeatsName = player.kind === 'team' && player.members.every((m) => player.name.includes(m.name));
+  const detail = subtitle ?? (repeatsName ? null : visual.detail);
+  return <PlayerCard user={visual} color={color} subtitle={detail} clock={badge} />;
 }
 
 function resultIllustration(game: GameRecord): IllustrationName {
@@ -252,20 +261,21 @@ export function ReplayResultCard({
   /** Extra chips after the time control. */
   children?: ReactNode;
 }) {
+  const { i18n } = useLingui();
   return (
     <Panel className="flex flex-col gap-3 p-4">
       <div className="flex items-center gap-3">
         <Illustration name={illustration ?? resultIllustration(game)} className="size-14 shrink-0" float />
         <div className="flex min-w-0 flex-col">
-          <h1 className="font-display text-xl leading-tight">{title ?? resultText(game)}</h1>
-          <span className="text-sm font-semibold text-muted-foreground">{formatGameDate(game.endedAt, Date.now())}</span>
+          <h1 className="font-display text-xl leading-tight">{title ?? resultLine(i18n, game)}</h1>
+          <span className="text-sm font-semibold text-muted-foreground">{formatGameDate(i18n, game.endedAt, Date.now())}</span>
           {ending && <span className="text-sm font-semibold text-muted-foreground">{ending}</span>}
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
-        <Chip tint={rowTint(game)}>{rowChip(game)}</Chip>
+        <Chip tint={rowTint(game)}>{rowChip(i18n, game)}</Chip>
         <Chip>
-          <Timer /> <Term id="time-control">{timeControlText(game.timeControl)}</Term>
+          <Timer /> <Term id="time-control">{timeControlLabel(i18n, game.timeControl)}</Term>
         </Chip>
         {children}
       </div>
@@ -300,12 +310,13 @@ export function CompactReplay({
   title?: ReactNode;
   controls: ReactNode;
 }) {
+  const { i18n } = useLingui();
   return (
     <div className="flex h-dvh items-center gap-3 p-2">
       {/* Height-sized, but always leaves ~2 control buttons of width for the side column. */}
       <div className="w-[min(calc(100dvh-16px),calc(100vw-136px))] shrink-0">{board}</div>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <span className="truncate font-display text-sm font-semibold">{title ?? resultText(game)}</span>
+        <span className="truncate font-display text-sm font-semibold">{title ?? resultLine(i18n, game)}</span>
         {controls}
       </div>
     </div>

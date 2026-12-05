@@ -43,7 +43,7 @@ export const sessionsRouter = router({
   /** A mode command. `rev` is the session revision the client saw. Returns the caller's new view. */
   command: authedProcedure
     .input(z.object({ id: sessionId, rev: z.number().int().min(0), command: modeCommandSchema }))
-    .mutation(({ ctx, input }): SessionView => ctx.services.sessions.command(ctx.user, input.id, input.rev, input.command)),
+    .mutation(({ ctx, input }): SessionView => ctx.services.sessions.command(ctx.user, input.id, input.rev, input.command, ctx.locale)),
 
   /** A clock ran out and the game is paused: the winning side keeps playing (`keep`) or takes the win. */
   decideFlag: authedProcedure.input(z.object({ id: sessionId, keep: z.boolean() })).mutation(({ ctx, input }) => {
@@ -63,7 +63,7 @@ export const sessionsRouter = router({
     ctx.services.sessions.leave(ctx.user, input.id);
   }),
 
-  get: publicProcedure.input(byId).query(({ ctx, input }): SessionView => ctx.services.sessions.view(input.id, ctx.user)),
+  get: publicProcedure.input(byId).query(({ ctx, input }): SessionView => ctx.services.sessions.view(input.id, ctx.user, ctx.locale)),
 
   /**
    * Follow a session. Full views on every change. Players count as connected while this is open;
@@ -76,8 +76,8 @@ export const sessionsRouter = router({
     const changes = events.changes(sessionTopic(input.id), signal);
     const disconnect = sessions.connect(input.id, ctx.user.id);
     try {
-      yield sessions.view(input.id, ctx.user);
-      for await (const _ of changes) yield sessions.view(input.id, ctx.user);
+      yield sessions.view(input.id, ctx.user, ctx.locale);
+      for await (const _ of changes) yield sessions.view(input.id, ctx.user, ctx.locale);
     } finally {
       changes.close();
       disconnect();

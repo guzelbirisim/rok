@@ -1,3 +1,5 @@
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { SessionSummary } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
@@ -20,9 +22,9 @@ export function TableList({ tables }: { tables: SessionSummary[] }) {
   return (
     <Panel className="flex flex-col gap-3 p-4">
       <h2 className="arcade-label flex items-center gap-1.5 text-sm text-accent">
-        Open tables
-        <InfoHint title="Tables" side="left">
-          Games waiting for players. Tap Join to take a free seat; the host starts once everyone is ready.
+        <Trans>Open tables</Trans>
+        <InfoHint title={msg`Tables`} side="left">
+          <Trans>Games waiting for players. Tap Join to take a free seat; the host starts once everyone is ready.</Trans>
         </InfoHint>
       </h2>
       {tables.map((t) => (
@@ -33,6 +35,7 @@ export function TableList({ tables }: { tables: SessionSummary[] }) {
 }
 
 function TableRow({ table }: { table: SessionSummary }) {
+  const { t } = useLingui();
   const trpc = useTRPC();
   const openSession = useOpenSession();
   const me = useUser();
@@ -54,17 +57,17 @@ function TableRow({ table }: { table: SessionSummary }) {
       {host && <UserAvatar user={host} size="md" />}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate font-bold">
-          {ui.label} <span className="text-(--tint)">{describeSetup(table)}</span>
+          {t(ui.label)} <span className="text-(--tint)">{t(describeSetup(table))}</span>
         </span>
         <span className="truncate text-xs font-bold text-muted-foreground">
-          {host ? `${host.id === me.id ? 'you' : host.name} · ` : ''}
-          {seatsLeftText(table)}
+          {host ? `${host.id === me.id ? t`you` : host.name} · ` : ''}
+          {t(seatsLeftText(table))}
         </span>
       </span>
       {seated ? (
         <Button asChild size="sm" variant="secondary">
           <Link to="/s/$id" params={{ id: table.id }}>
-            Open
+            <Trans>Open</Trans>
           </Link>
         </Button>
       ) : (
@@ -74,7 +77,7 @@ function TableRow({ table }: { table: SessionSummary }) {
           disabled={!free || sit.isPending}
           onClick={() => free && sit.mutate({ id: table.id, seatId: free.id })}
         >
-          {free ? 'Join' : 'Full'}
+          {free ? <Trans>Join</Trans> : <Trans>Full</Trans>}
         </Button>
       )}
     </motion.div>

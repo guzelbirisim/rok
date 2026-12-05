@@ -1,3 +1,5 @@
+import type { I18n, MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import type { ChesscomGameSummary, ChesscomMonth, ChesscomTimeClass } from '@rok/shared';
 import { CalendarDays, type LucideIcon, Rocket, Timer, Zap } from 'lucide-react';
 import type { Outcome } from '@/features/games/gameView';
@@ -6,11 +8,11 @@ import type { Tint } from '@/ui/kit/tints';
 /** Where chess.com members edit their Location field. */
 export const CHESSCOM_SETTINGS_URL = 'https://www.chess.com/settings';
 
-export const TIME_CLASSES: readonly { id: ChesscomTimeClass; label: string; icon: LucideIcon; tint: Tint }[] = [
-  { id: 'rapid', label: 'Rapid', icon: Timer, tint: 'green' },
-  { id: 'blitz', label: 'Blitz', icon: Zap, tint: 'yellow' },
-  { id: 'bullet', label: 'Bullet', icon: Rocket, tint: 'orange' },
-  { id: 'daily', label: 'Daily', icon: CalendarDays, tint: 'sky' },
+export const TIME_CLASSES: readonly { id: ChesscomTimeClass; label: MessageDescriptor; icon: LucideIcon; tint: Tint }[] = [
+  { id: 'rapid', label: msg`Rapid`, icon: Timer, tint: 'green' },
+  { id: 'blitz', label: msg`Blitz`, icon: Zap, tint: 'yellow' },
+  { id: 'bullet', label: msg`Bullet`, icon: Rocket, tint: 'orange' },
+  { id: 'daily', label: msg({ message: 'Daily', context: 'chess.com time class' }), icon: CalendarDays, tint: 'sky' },
 ];
 
 export function timeClassMeta(id: ChesscomTimeClass) {
@@ -24,8 +26,8 @@ export function winRate({ win, loss, draw }: { win: number; loss: number; draw: 
 }
 
 /** "Nov 2025" */
-export function monthLabel({ year, month }: ChesscomMonth): string {
-  return new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+export function monthLabel(i18n: I18n, { year, month }: ChesscomMonth): string {
+  return i18n.date(new Date(Date.UTC(year, month - 1, 1)), { month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
 
 /** How a chess.com game went for `username` (case-insensitive). */

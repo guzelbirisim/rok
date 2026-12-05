@@ -8,10 +8,39 @@ import { SEE_VALUES, see } from './see';
  * runs it and `threatCheck` turns the result into a verdict.
  */
 
+/**
+ * What a danger line says, as data: the website words it in the player's language.
+ * SANs are the opponent's or the player's moves; pieces and squares are the player's.
+ */
+export type DangerSay =
+  /** Checks line, in check: "You are in check! Move the king, block or capture." */
+  | { kind: 'in-check' }
+  | { kind: 'no-checks' }
+  /** Up to two checking moves for each side; at least one side has some. */
+  | { kind: 'checks'; mine: string[]; theirs: string[] }
+  /** Captures line, in check: "Deal with the check first." */
+  | { kind: 'check-first' }
+  | { kind: 'nothing-hangs' }
+  /** One to three of the player's pieces the opponent can win, biggest first. */
+  | { kind: 'can-be-taken'; risks: { piece: PieceName; square: string; san: string }[] }
+  /** Threats line, in check: "You are in check, so that comes first." */
+  | { kind: 'threat-in-check' }
+  | { kind: 'no-threats' }
+  | { kind: 'threat'; threat: ThreatSay };
+
+/** What the opponent's best move would do: mate, a fork, a pin, win a piece, attack one, or just a move. */
+export type ThreatSay =
+  | { motif: 'mate'; san: string }
+  | { motif: 'fork'; san: string; a: PieceName; b: PieceName }
+  | { motif: 'pin'; san: string; pinned: PieceName; to: PieceName }
+  | { motif: 'hanging'; san: string; piece: PieceName; square: string }
+  | { motif: 'attack'; san: string; piece: PieceName }
+  | { motif: 'move'; san: string };
+
 export interface DangerItem {
   ok: boolean;
-  /** One plain sentence for the panel. */
-  text: string;
+  /** What to tell the player, worded by the website. */
+  say: DangerSay;
   /** Moves to draw as arrows (UCI). */
   moves: string[];
   /** Squares to ring. */
@@ -51,9 +80,6 @@ function legalMoves(fen: string): Move[] {
   }
 }
 
-const list = (items: readonly string[]) =>
-  items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
-
 /** Checking moves for each side; the side not to move is asked as if it could move now. */
 export function checkingMoves(fen: string): { mine: Move[]; theirs: Move[] } {
   const mine = legalMoves(fen).filter((m) => m.san.endsWith('+') || m.san.endsWith('#'));
@@ -88,19 +114,15 @@ export function dangerChecks(fen: string): { checks: DangerItem; captures: Dange
   let checks: DangerItem;
   if (inCheck) {
     const king = kingSquare(chess, chess.turn());
-    checks = { ok: false, text: 'You are in check! Move the king, block or capture.', moves: [], squares: king ? [king] : [] };
+    checks = { ok: false, say: { kind: 'in-check' }, moves: [], squares: king ? [king] : [] };
   } else if (mine.length === 0 && theirs.length === 0) {
-    checks = { ok: true, text: 'No checks for either side right now.', moves: [], squares: [] };
+    checks = { ok: true, say: { kind: 'no-checks' }, moves: [], squares: [] };
   } else {
-    const sans = (ms: Move[]) => list(ms.slice(0, 2).map((m) => m.san));
-    const parts = [
-      mine.length > 0 ? `You can check with ${sans(mine)}.` : null,
-      theirs.length > 0 ? `They could check with ${sans(theirs)}.` : null,
-    ].filter((p): p is string => p !== null);
+    const sans = (ms: Move[]) => ms.slice(0, 2).map((m) => m.san);
     // Only their checks are a danger; your own are something to look at.
     checks = {
       ok: theirs.length === 0,
-      text: parts.join(' '),
+      say: { kind: 'checks', mine: sans(mine), theirs: sans(theirs) },
       moves: [...mine.slice(0, 2), ...theirs.slice(0, 2)].map((m) => `${m.from}${m.to}`),
       squares: [],
     };
@@ -111,16 +133,13 @@ export function dangerChecks(fen: string): { checks: DangerItem; captures: Dange
     risks.length === 0
       ? {
           ok: true,
-          text: inCheck ? 'Deal with the check first.' : 'Nothing of yours can be taken for free.',
+          say: { kind: inCheck ? 'check-first' : 'nothing-hangs' },
           moves: [],
           squares: [],
         }
       : {
           ok: false,
-          text:
-            risks.length === 1
-              ? `Your ${risks[0]!.piece} on ${risks[0]!.square} can be taken: ${risks[0]!.san} wins it.`
-              : `Your ${list(risks.slice(0, 3).map((r) => `${r.piece} on ${r.square}`))} can be taken.`,
+          say: { kind: 'can-be-taken', risks: risks.slice(0, 3).map((r) => ({ piece: r.piece, square: r.square, san: r.san })) },
           moves: risks.slice(0, 3).map((r) => r.move),
           squares: risks.slice(0, 3).map((r) => r.square),
         };
@@ -148,8 +167,8 @@ function biggestAttacked(chess: Chess, square: Square, victim: 'w' | 'b'): { squ
   return best;
 }
 
-/** What the opponent wants, in words: the motif of their best move, else what it attacks. */
-export function threatText(flippedFen: string, uci: string): { text: string; squares: string[] } {
+/** What the opponent wants: the motif of their best move, else what it attacks. */
+export function threatSay(flippedFen: string, uci: string): { say: ThreatSay; squares: string[] } {
   const hits = detectMotifs(flippedFen, uci);
   const hit: MotifHit | undefined = hits[0];
   const chess = load(flippedFen);
@@ -160,19 +179,22 @@ export function threatText(flippedFen: string, uci: string): { text: string; squ
     switch (hit.motif) {
       case 'mate':
       case 'back-rank':
-        return { text: `They threaten ${san}, checkmate!`, squares: hit.squares };
+        return { say: { motif: 'mate', san }, squares: hit.squares };
       case 'fork':
-        return { text: `They threaten ${san}, forking your ${a?.piece} and ${b?.piece}.`, squares: hit.squares };
+        if (a && b) return { say: { motif: 'fork', san, a: a.piece, b: b.piece }, squares: hit.squares };
+        break;
       case 'pin':
-        return { text: `They threaten ${san}, pinning your ${a?.piece} to your ${b?.piece}.`, squares: hit.squares };
+        if (a && b) return { say: { motif: 'pin', san, pinned: a.piece, to: b.piece }, squares: hit.squares };
+        break;
       case 'hanging':
-        return { text: `They threaten ${san}, winning your ${a?.piece} on ${a?.square}.`, squares: hit.squares };
+        if (a) return { say: { motif: 'hanging', san, piece: a.piece, square: a.square }, squares: hit.squares };
+        break;
     }
   }
   const victim = move.color === 'w' ? 'b' : 'w';
   const target = biggestAttacked(chess, move.to, victim);
-  if (target) return { text: `They want to play ${san}, which attacks your ${pieceName(target.type)}.`, squares: [move.to, target.square] };
-  return { text: `They want to play ${san}. Can you stop it?`, squares: [move.to] };
+  if (target) return { say: { motif: 'attack', san, piece: pieceName(target.type) }, squares: [move.to, target.square] };
+  return { say: { motif: 'move', san }, squares: [move.to] };
 }
 
 /** Engine score from the side to move's view, as in UCI: centipawns or moves to mate. */
@@ -187,12 +209,12 @@ const asCp = (s: ThreatScore) => ('cp' in s ? s.cp : s.mate > 0 ? MATE_CP - s.ma
  * the real position, or a forced mate.
  */
 export function threatCheck(fen: string, now: ThreatScore | null, again: { score: ThreatScore; best: string | null } | null): DangerItem {
-  if (load(fen).inCheck()) return { ok: false, text: 'You are in check, so that comes first.', moves: [], squares: [] };
-  if (!now || !again?.best) return { ok: true, text: 'No big threats. Your move is free.', moves: [], squares: [] };
+  if (load(fen).inCheck()) return { ok: false, say: { kind: 'threat-in-check' }, moves: [], squares: [] };
+  if (!now || !again?.best) return { ok: true, say: { kind: 'no-threats' }, moves: [], squares: [] };
   const mates = 'mate' in again.score && again.score.mate > 0;
   // `now` is the player's view; the opponent's view of the same position is its negation.
   const gain = asCp(again.score) + asCp(now);
-  if (!mates && gain < THREAT_CP) return { ok: true, text: 'No big threats. Your move is free.', moves: [], squares: [] };
-  const { text, squares } = threatText(flipTurn(fen), again.best);
-  return { ok: false, text, moves: [again.best], squares };
+  if (!mates && gain < THREAT_CP) return { ok: true, say: { kind: 'no-threats' }, moves: [], squares: [] };
+  const { say, squares } = threatSay(flipTurn(fen), again.best);
+  return { ok: false, say: { kind: 'threat', threat: say }, moves: [again.best], squares };
 }

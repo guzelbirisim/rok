@@ -1,3 +1,5 @@
+import { i18n } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import type { Color, MiniBoardState, MiniSide, SessionResult, WatchGame } from '@rok/shared';
 
 /** Name rows above and below a mini board, plus the gaps: what a cell needs besides the board itself. */
@@ -67,10 +69,10 @@ export function sideName(game: Pick<WatchGame, 'seats'>, side: MiniSide, meId: s
   const names = side.seats.flatMap((id) => {
     const seat = game.seats.find((s) => s.id === id);
     if (!seat?.user) return [];
-    return [seat.user.id === meId ? 'You' : seat.user.name];
+    return [seat.user.id === meId ? i18n._(msg`You`) : seat.user.name];
   });
   if (names.length > 0) return names.join(' + ');
-  return side.label ?? game.seats.find((s) => s.id === side.seats[0])?.label ?? 'Open seat';
+  return side.label ?? game.seats.find((s) => s.id === side.seats[0])?.label ?? i18n._(msg`Open seat`);
 }
 
 /** Your color on that board when you play on it, so it's drawn from your side; White otherwise. */
@@ -91,5 +93,5 @@ export function resultBadge(result: SessionResult | null): string | null {
   if (result.kind === 'draw') return '½-½';
   if (result.winners.length === 1 && result.winners[0] === 'white') return '1-0';
   if (result.winners.length === 1 && result.winners[0] === 'black') return '0-1';
-  return 'Over';
+  return i18n._(msg({ message: 'Over', context: 'game result' }));
 }

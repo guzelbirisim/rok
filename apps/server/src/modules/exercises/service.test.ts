@@ -1,6 +1,7 @@
-import type { CountingItem, MasterGame, ThreatItem } from '@rok/shared';
+import type { MasterGame } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
 import { type ExerciseContent, ExercisesService } from './service';
+import type { CountingSource, ThreatSource } from './text';
 
 const game = (id: string, level: number, guessPlies: number): MasterGame => ({
   id,
@@ -16,8 +17,28 @@ const game = (id: string, level: number, guessPlies: number): MasterGame => ({
   notes: {},
   guess: Array.from({ length: guessPlies }, (_, i) => ({ ply: 8 + i * 2, played: 'a2a3', win: 50, top: [] })),
 });
-const counting = (id: string, level: number) => ({ id, level }) as CountingItem;
-const threat = (id: string, level: number) => ({ id, level }) as ThreatItem;
+const counting = (id: string, level: number): CountingSource => ({
+  id,
+  level,
+  fen: 'r1b1k3/1p2q2r/p1n1p3/3pPp2/PN1P2p1/2BB1nPp/5P1P/1R1Q1R1K b q - 4 25',
+  uci: 'c6d4',
+  san: 'Ncxd4',
+  attackers: ['c6', 'f3'],
+  defenders: ['c3'],
+  safe: true,
+  verdict: 'wins',
+  pinned: null,
+});
+const threat = (id: string, level: number): ThreatSource => ({
+  id,
+  level,
+  fen: 'rn2kbnr/pp3ppp/2p1p3/q7/3P1Bb1/2N2N1P/PPP2PP1/R2QKB1R b KQkq - 0 7',
+  last: { san: 'h3', from: 'h2', to: 'h3' },
+  options: [
+    { san: 'Bd2', uci: 'f4d2', threat: false, mate: false },
+    { san: 'hxg4', uci: 'h3g4', threat: true, mate: false },
+  ],
+});
 
 function content(): ExerciseContent {
   return {

@@ -1,5 +1,6 @@
 import { CHAOS_DEFAULT_TIME, CHAOS_QUEUE_COUNTDOWN_MS, type ChaosQueueSetup, type ChaosQueueView, type PublicUser } from '@rok/shared';
 import { TRPCError } from '@trpc/server';
+import { UserError } from '../../i18n';
 import type { EventBus } from '../../platform/events';
 import type { Room, RoomService } from '../../platform/rooms';
 import { WINNER_STAYS_SOURCE } from '../../sessions/schema';
@@ -80,7 +81,7 @@ export class ChaosQueueService {
   /** Anyone in line may change the settings; they apply from the next duel. */
   configure(user: PublicUser, roomId: string, setup: ChaosQueueSetup): ChaosQueueView {
     const queue = this.queues.get(roomId);
-    if (!queue?.line.some((u) => u.id === user.id)) throw new TRPCError({ code: 'FORBIDDEN', message: 'Join the line first' });
+    if (!queue?.line.some((u) => u.id === user.id)) throw new UserError('FORBIDDEN', /*i18n*/ 'Join the line first');
     queue.setup = setup;
     this.rooms.changed(roomId);
     return this.view(roomId)!;

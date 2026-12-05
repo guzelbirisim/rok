@@ -1,6 +1,7 @@
 import type { ThreatOption } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
-import { growReserve, guessCaption, moveChips, playHeld, positionAt, threatProgress } from './logic';
+import { inEnglish } from '@/lib/i18n/testing';
+import { growReserve, guessCaption, moveChips, playHeld, positionAt, storedReserve, threatProgress } from './logic';
 
 const opt = (threat: boolean): ThreatOption => ({ san: 'x', uci: 'a1a2', caption: 'x', threat, why: '' });
 
@@ -16,10 +17,10 @@ describe('exercise logic', () => {
   });
 
   it('captions guesses as on screen 12', () => {
-    expect(guessCaption({ points: 5, label: 'exact' }, 'Qb3', 'Morphy', true)).toBe('Exactly what Morphy played');
-    expect(guessCaption({ points: 5, label: 'exact' }, 'Bc4', 'Morphy', false)).toBe('Matched');
-    expect(guessCaption({ points: 2, label: 'close' }, 'Qxf3', 'Morphy', false)).toBe('Close: Morphy played Qxf3');
-    expect(guessCaption({ points: 0, label: 'miss' }, 'Nf3', null, false)).toBe('Not quite: the game went Nf3');
+    expect(inEnglish(guessCaption({ points: 5, label: 'exact' }, 'Qb3', 'Morphy', true))).toBe('Exactly what Morphy played');
+    expect(inEnglish(guessCaption({ points: 5, label: 'exact' }, 'Bc4', 'Morphy', false))).toBe('Matched');
+    expect(inEnglish(guessCaption({ points: 2, label: 'close' }, 'Qxf3', 'Morphy', false))).toBe('Close: Morphy played Qxf3');
+    expect(inEnglish(guessCaption({ points: 0, label: 'miss' }, 'Nf3', null, false))).toBe('Not quite: the game went Nf3');
   });
 
   it('finishes the threat finder once every threat is found, clean only without distractors', () => {
@@ -32,6 +33,17 @@ describe('exercise logic', () => {
   it('holds a played structure within the allowed drop', () => {
     expect(playHeld(30, -20, 50)).toBe(true);
     expect(playHeld(30, -21, 50)).toBe(false);
+  });
+});
+
+describe('storedReserve', () => {
+  it('starts over once the phone tab bar hides', () => {
+    // Pawn structures at 390x780: the first fit counted the tab bar, which the screen hides right after,
+    // and the board stayed at 160px with a third of the window empty.
+    const fit = { screen: undefined, chromeHidden: false, reserve: 620 };
+    expect(storedReserve(fit, undefined, false, 150)).toBe(620);
+    expect(storedReserve(fit, undefined, true, 150)).toBe(150);
+    expect(storedReserve(fit, 'next question', false, 150)).toBe(150);
   });
 });
 
