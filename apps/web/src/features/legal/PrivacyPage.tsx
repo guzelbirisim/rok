@@ -43,9 +43,13 @@ export function PrivacyPage() {
             public API: your public profile stats and public game archives, and any games you import.
           </li>
           <li>
-            <strong>Technical logs.</strong> Our server logs requests (which address was asked for, and errors) to keep Rok running and fix
-            bugs. It doesn't log your IP address. The central log copy is deleted after 72 hours, and the server's own log files are
-            overwritten as they fill up.
+            <strong>Access records.</strong> For security and to fix problems, the web server in front of Rok keeps a record of each
+            request: your IP address, the time, the address asked for and your browser details. These records are deleted automatically
+            after 72 hours at most.
+          </li>
+          <li>
+            <strong>App logs.</strong> Rok's own server logs which address was asked for, and errors, without your IP address. The central
+            log copy is deleted after 72 hours, and the server's own log files are overwritten as they fill up.
           </li>
         </ul>
       </LegalSection>
