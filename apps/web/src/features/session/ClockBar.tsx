@@ -3,7 +3,7 @@ import { WifiOffIcon } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { Clock } from '@/ui/kit/Clock';
-import type { PieceColor } from '@/ui/kit/PlayerChip';
+import { type PieceColor, SideMark } from '@/ui/kit/PlayerChip';
 
 export interface ClockReading {
   ms: number;
@@ -51,13 +51,7 @@ export function ClockBar({
         className,
       )}
     >
-      {color && (
-        <span
-          role="img"
-          aria-label={color === 'white' ? t`plays White` : t`plays Black`}
-          className={cn('size-3 shrink-0 rounded-full ring-2', color === 'white' ? 'bg-white ring-ink' : 'bg-ink ring-white/60')}
-        />
-      )}
+      {color && <SideMark color={color} />}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="arcade-label truncate text-sm leading-tight">{name}</span>
         {subtitle && <span className="truncate text-[11px] leading-tight font-bold text-muted-foreground">{subtitle}</span>}

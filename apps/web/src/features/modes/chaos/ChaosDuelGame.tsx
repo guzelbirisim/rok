@@ -243,6 +243,7 @@ function DuelPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewPr
     const byBoard = clocks === 'board';
     return frame({
       board: boardView,
+      boardTurns: bottom === 'black' ? 2 : 0,
       top: byBoard ? (
         <div className="flex flex-col gap-2">
           <Seat seatId={top} size="bar" subtitle={subtitle(top)} />
@@ -282,6 +283,7 @@ function DuelPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewPr
   const seatSize = tight ? 'sm' : clocks === 'board' ? 'bar' : 'md';
   return frame({
     board: boardView,
+    boardTurns: bottom === 'black' ? 2 : 0,
     top: (
       <div className="flex flex-col gap-2">
         {/* The other side's pocket shares the rules row, so the board keeps its size on phones. */}

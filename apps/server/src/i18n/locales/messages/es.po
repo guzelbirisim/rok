@@ -192,6 +192,11 @@ msgid "This game uses a mode that no longer exists"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: apps/server/src/platform/deploy.ts
+msgid "A short update is coming. New games can start again in a few minutes."
+msgstr ""
+
+#. js-lingui-explicit-id
 #: apps/server/src/platform/discord.ts
 msgid "Discord sign-in ran out. Reopen Rok and try again."
 msgstr ""
@@ -304,6 +309,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: apps/server/src/modules/reactions/service.ts
 msgid "Open the game to send reactions"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/cosmetics/service.ts
+#: apps/server/src/modules/reactions/service.ts
+msgid "That one is still locked."
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -813,11 +824,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/service.ts
 msgid "Quest #{number} is already over"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/cosmetics/service.ts
-msgid "That one is still locked."
 msgstr ""
 
 #. js-lingui-explicit-id

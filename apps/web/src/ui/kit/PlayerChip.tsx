@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { ChessKingIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
@@ -11,14 +12,34 @@ interface PlayerLike {
   avatarUrl: string;
 }
 
-function ColorDot({ color }: { color: PieceColor }) {
+const MARK_SIZES = {
+  xs: 'size-3.5 rounded-[4px] border-[1.5px]',
+  sm: 'size-[18px] rounded-[6px] border-2',
+  md: 'size-[22px] rounded-[7px] border-2',
+} as const;
+
+/**
+ * Which side a player is on: a king in their piece color on a chip of that color, so White and Black
+ * read at a glance next to any name (clock bars, seat cards, replays, minis). Screen readers hear "plays White".
+ */
+export function SideMark({ color, size = 'md', className }: { color: PieceColor; size?: keyof typeof MARK_SIZES; className?: string }) {
   const { t } = useLingui();
+  const white = color === 'white';
+  const label = white ? t`plays White` : t`plays Black`;
   return (
     <span
       role="img"
-      aria-label={color === 'white' ? t`plays White` : t`plays Black`}
-      className={cn('inline-block size-3 shrink-0 rounded-full ring-2', color === 'white' ? 'bg-white ring-ink' : 'bg-ink ring-white/60')}
-    />
+      aria-label={label}
+      title={label}
+      className={cn(
+        'inline-grid shrink-0 place-items-center',
+        MARK_SIZES[size],
+        white ? 'border-ink bg-white text-ink' : 'border-white/70 bg-ink text-white',
+        className,
+      )}
+    >
+      <ChessKingIcon aria-hidden className="size-[82%]" strokeWidth={2.5} fill={white ? '#fff' : 'var(--ink)'} />
+    </span>
   );
 }
 
@@ -29,13 +50,15 @@ export interface PlayerChipProps {
   className?: string;
 }
 
-/** Small inline player: avatar, name, piece color. */
+/** Small inline player: avatar, piece color, name. */
 export function PlayerChip({ user, color, connection, className }: PlayerChipProps) {
   return (
-    <span className={cn('inline-flex min-w-0 items-center gap-2 rounded-[12px] border-3 border-ink bg-card py-0.5 pr-3 pl-0.5', className)}>
+    <span
+      className={cn('inline-flex min-w-0 items-center gap-1.5 rounded-[12px] border-3 border-ink bg-card py-0.5 pr-3 pl-0.5', className)}
+    >
       <UserAvatar user={user} size="xs" connection={connection} />
+      {color && <SideMark color={color} size="sm" />}
       <span className="truncate font-semibold">{user.name}</span>
-      {color && <ColorDot color={color} />}
     </span>
   );
 }
@@ -69,8 +92,8 @@ export function PlayerCard({ user, color, connection, clock, subtitle, active, c
       <UserAvatar user={user} size={compact ? 'xs' : 'md'} connection={connection} />
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="flex min-w-0 items-center gap-1.5">
+          {color && <SideMark color={color} size={compact ? 'xs' : 'md'} />}
           <span className={cn('truncate font-display leading-tight', compact ? 'text-sm' : 'text-lg')}>{user.name}</span>
-          {color && <ColorDot color={color} />}
         </span>
         {subtitle && !compact && <span className="truncate text-sm text-muted-foreground">{subtitle}</span>}
       </div>

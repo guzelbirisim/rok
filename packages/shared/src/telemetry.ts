@@ -6,7 +6,7 @@ import { DRILL_IDS, OPENING_COURSE_IDS, parseLearnItem } from './learn/catalog';
 import { ENDGAME_SKILL_IDS } from './learn/endgames';
 import { EXERCISE_SKILLS } from './learn/exercises';
 import { CHAOS_VARIANTS } from './modes/chaos';
-import { REACTION_EMOTES } from './reactions';
+import { REACTION_EMOTES, STICKER_IDS } from './reactions';
 import type { ModeId } from './sessions';
 
 /**
@@ -271,8 +271,8 @@ export const telemetryEventSchema = z.discriminatedUnion('name', [
   event('rematch', { action: z.enum(['offered', 'accepted', 'declined']), mode: mode.optional() }),
   event('watch_all', { action: z.enum(['opened', 'focused']) }),
   event('simul', { role: z.enum(['host', 'friend']), boards: z.number().int().min(1).max(16) }),
-  /** An emoji reaction sent in a game: which emote only, to count what people use. */
-  event('reaction', { emote: z.enum(REACTION_EMOTES) }),
+  /** A reaction sent in a game: which emote or sticker and whether it was dropped on a spot, to count what people use. */
+  event('reaction', { emote: z.enum(REACTION_EMOTES).optional(), sticker: z.enum(STICKER_IDS).optional(), placed: z.boolean().optional() }),
   event('chaos', {
     format: z.enum(['duel', 'ffa', 'queue']),
     variant: z.enum(CHAOS_VARIANTS),

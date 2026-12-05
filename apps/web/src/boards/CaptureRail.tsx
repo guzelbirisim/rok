@@ -41,7 +41,7 @@ const LEAD_MARGIN = { row: 'marginLeft', 'row-reverse': 'marginRight', column: '
  */
 export function CaptureRail({ tray, vertical, fromEnd, piece, length, className, style }: CaptureRailProps) {
   const { i18n } = useLingui();
-  const { id, color, counts, lead, pop } = tray;
+  const { id, color, counts, lead, pop, latest } = tray;
   const direction: Direction = vertical ? (fromEnd ? 'column-reverse' : 'column') : fromEnd ? 'row-reverse' : 'row';
   const kinds = TRAY_ORDER.filter((t) => counts[t] > 0);
   // The chip is about a piece long either way; a little more leaves room for two digits.
@@ -86,6 +86,7 @@ export function CaptureRail({ tray, vertical, fromEnd, piece, length, className,
               direction={direction}
               size={i === 0 ? piece + (k > 0 ? gap : 0) : step}
               landing={pop === type && i === counts[type] - 1}
+              newest={latest === type && i === counts[type] - 1}
             />
           ))}
         </div>
@@ -105,9 +106,11 @@ interface SlotProps {
   size: number;
   /** The piece flying in right now: its slot opens up during the flight and the piece pops as it lands. */
   landing: boolean;
+  /** The game's most recent capture: a soft glow and a slightly bigger piece until the next capture. */
+  newest: boolean;
 }
 
-function Slot({ type, index, color, piece, direction, size, landing }: SlotProps) {
+function Slot({ type, index, color, piece, direction, size, landing, newest }: SlotProps) {
   const ref = useRef<HTMLDivElement>(null);
   const vertical = direction.startsWith('column');
   const along = vertical ? 'height' : 'width';
@@ -126,7 +129,7 @@ function Slot({ type, index, color, piece, direction, size, landing }: SlotProps
   // The player's own piece set, as on the board: drawn 1.2x, rail pieces stay big enough for its lines.
   const art = <PieceArt role={type} color={color} className="size-full" />;
   return (
-    <div ref={ref} className="relative shrink-0" style={{ [along]: size, [vertical ? 'width' : 'height']: piece }}>
+    <div ref={ref} className={cn('relative shrink-0', newest && 'z-10')} style={{ [along]: size, [vertical ? 'width' : 'height']: piece }}>
       {/* The flight aims at this unrotated box; `data-tilt` lets the flying piece settle at the same angle. */}
       <span
         data-tray-icon
@@ -134,11 +137,19 @@ function Slot({ type, index, color, piece, direction, size, landing }: SlotProps
         className="absolute"
         style={{ [FAR_EDGE[direction]]: 0, [vertical ? 'left' : 'top']: 0, width: piece, height: piece }}
       >
+        {newest && (
+          <span
+            aria-hidden
+            className="absolute inset-0 animate-in rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--primary)_75%,transparent),transparent)] fade-in-0 duration-500 motion-safe:zoom-in-50"
+            // Lights up as the flying piece lands, not while it's still in the air.
+            style={landing ? { animationDelay: `${FLIGHT_MS}ms`, animationFillMode: 'backwards' } : undefined}
+          />
+        )}
         <span
-          className="block size-full"
+          className="block size-full motion-safe:transition-transform motion-safe:duration-300"
           style={{
             // The piece art leaves a margin around the glyph; 1.2x fills the slot without making the rail thicker.
-            transform: `rotate(${tilt}deg) translate${vertical ? 'X' : 'Y'}(${nudge}px) scale(1.2)`,
+            transform: `rotate(${tilt}deg) translate${vertical ? 'X' : 'Y'}(${nudge}px) scale(${newest ? 1.35 : 1.2})`,
             filter: color === 'black' ? `${RIM} ${SHADOW}` : SHADOW,
           }}
         >

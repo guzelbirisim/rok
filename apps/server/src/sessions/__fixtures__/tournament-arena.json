@@ -1,0 +1,160 @@
+{
+  "scenario": "tournament-arena",
+  "gameSessions": [
+    {
+      "id": "egCeV4bjhj",
+      "mode": "standard",
+      "status": "active",
+      "roomId": "w:room1",
+      "guildId": null,
+      "hostId": null,
+      "origin": {
+        "kind": "tournament",
+        "tournamentId": "nAp6FrWszG"
+      },
+      "config": {
+        "timeControl": {
+          "initialMs": 300000,
+          "incrementMs": 2000
+        },
+        "color": "white"
+      },
+      "seats": [
+        {
+          "seatId": "white",
+          "user": {
+            "id": "1",
+            "name": "ann",
+            "avatarUrl": "/api/users/1/avatar?v=0.png"
+          },
+          "ready": true
+        },
+        {
+          "seatId": "black",
+          "user": {
+            "id": "2",
+            "name": "bo",
+            "avatarUrl": "/api/users/2/avatar?v=0.png"
+          },
+          "ready": true
+        }
+      ],
+      "state": {
+        "initialFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "moves": ["a2a3", "b8c6", "a3a4"],
+        "sans": ["a3", "Nc6", "a4"],
+        "moveTimes": [3000, 3000, 3000],
+        "turnStartedAt": 1700000009000,
+        "drawOffer": null,
+        "drawOffers": 0,
+        "undoOffer": null,
+        "undoOffers": 0,
+        "undoDeclined": null,
+        "takebacks": false,
+        "outcome": null
+      },
+      "clocks": {
+        "controls": {
+          "white": {
+            "initialMs": 300000,
+            "incrementMs": 2000
+          },
+          "black": {
+            "initialMs": 300000,
+            "incrementMs": 2000
+          }
+        },
+        "remaining": {
+          "white": 299000,
+          "black": 296000
+        },
+        "running": {
+          "black": 1700000013000
+        }
+      },
+      "rev": 4,
+      "abandoned": [],
+      "result": null,
+      "rematch": {
+        "requestedBy": [],
+        "left": [],
+        "nextSessionId": null
+      },
+      "gameIds": [],
+      "flagPending": null,
+      "createdAt": 1700000000000,
+      "startedAt": 1700000000000,
+      "endedAt": null,
+      "updatedAt": 1700000013000
+    }
+  ],
+  "tournaments": [
+    {
+      "id": "nAp6FrWszG",
+      "format": "arena",
+      "name": "ann's Arena",
+      "roomId": "w:room1",
+      "guildId": null,
+      "communityId": "w:room1",
+      "host": {
+        "id": "1",
+        "name": "ann",
+        "avatarUrl": "/api/users/1/avatar?v=0.png"
+      },
+      "timeControl": {
+        "initialMs": 300000,
+        "incrementMs": 2000
+      },
+      "durationMinutes": 30,
+      "status": "running",
+      "startsAt": null,
+      "startedAt": 1700000000000,
+      "endsAt": 1700001800000,
+      "endedAt": null,
+      "round": 0,
+      "createdAt": 1700000000000
+    }
+  ],
+  "tournamentPlayers": [
+    {
+      "tournamentId": "nAp6FrWszG",
+      "userId": "1",
+      "user": {
+        "id": "1",
+        "name": "ann",
+        "avatarUrl": "/api/users/1/avatar?v=0.png"
+      },
+      "seed": 0,
+      "paused": false,
+      "withdrawn": false,
+      "joinedAt": 1700000000000
+    },
+    {
+      "tournamentId": "nAp6FrWszG",
+      "userId": "2",
+      "user": {
+        "id": "2",
+        "name": "bo",
+        "avatarUrl": "/api/users/2/avatar?v=0.png"
+      },
+      "seed": 1,
+      "paused": false,
+      "withdrawn": false,
+      "joinedAt": 1700000000000
+    }
+  ],
+  "tournamentPairings": [
+    {
+      "id": "EH6faiFrJT",
+      "tournamentId": "nAp6FrWszG",
+      "round": 0,
+      "whiteId": "1",
+      "blackId": "2",
+      "sessionId": "egCeV4bjhj",
+      "result": null,
+      "forfeit": false,
+      "startedAt": 1700000000000,
+      "endedAt": null
+    }
+  ]
+}

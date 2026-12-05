@@ -225,8 +225,9 @@ function useOffsetTop(): [(el: HTMLDivElement | null) => void, number] {
       measure();
     };
     watchAbove();
+    // Rows come and go further up too: the shell's note about a planned update sits above the whole screen.
     const rows = new MutationObserver(watchAbove);
-    if (element.parentElement) rows.observe(element.parentElement, { childList: true });
+    for (let parent = element.parentElement; parent; parent = parent.parentElement) rows.observe(parent, { childList: true });
     window.addEventListener('resize', measure);
     return () => {
       above.disconnect();

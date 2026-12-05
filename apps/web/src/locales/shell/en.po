@@ -115,6 +115,10 @@ msgstr "A pin in reverse: the valuable piece is in front, and when it moves you 
 msgid "A safe square in the enemy half that no enemy pawn can ever attack. Great for a knight."
 msgstr "A safe square in the enemy half that no enemy pawn can ever attack. Great for a knight."
 
+#: apps/web/src/app/shell/ServerStatus.tsx
+msgid "A short update is coming after your game."
+msgstr "A short update is coming after your game."
+
 #: apps/web/src/ui/kit/glossary.ts
 msgid "A special move: the king steps two squares toward a rook and the rook jumps over it. Only if neither has moved yet."
 msgstr "A special move: the king steps two squares toward a rook and the rook jumps over it. Only if neither has moved yet."
@@ -146,6 +150,14 @@ msgstr "Asking your opponent to undo your last move. If they say yes, you play t
 #: apps/web/src/ui/kit/UserAvatar.tsx
 msgid "away"
 msgstr "away"
+
+#: apps/web/src/app/shell/ServerStatus.tsx
+msgid "Back in a few seconds."
+msgstr "Back in a few seconds."
+
+#: apps/web/src/app/shell/ServerStatus.tsx
+msgid "Back in a few seconds. Your game is saved and the clocks are paused."
+msgstr "Back in a few seconds. Your game is saved and the clocks are paused."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Back rank"
@@ -351,6 +363,10 @@ msgstr "Grey stone"
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Hanging piece"
 msgstr "Hanging piece"
+
+#: apps/web/src/app/shell/ServerStatus.tsx
+msgid "Hide this note"
+msgstr "Hide this note"
 
 #: apps/web/src/ui/kit/HelpSheet.tsx
 msgid "How {name} works"
@@ -608,6 +624,14 @@ msgstr "Report it"
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Resign"
 msgstr "Resign"
+
+#: apps/web/src/app/shell/ServerStatus.tsx
+msgid "Rok is updating"
+msgstr "Rok is updating"
+
+#: apps/web/src/app/shell/ServerStatus.tsx
+msgid "Rok updates in a moment. New games start right after."
+msgstr "Rok updates in a moment. New games start right after."
 
 #: apps/web/src/app/shell/TopBar.tsx
 msgid "Rok, today's quest"

@@ -12,7 +12,8 @@ export default function UnlockCelebration({ id, open, onClose }: { id: Achieveme
   const { t } = useLingui();
   const navigate = useNavigate();
   const info = ACHIEVEMENTS[id];
-  const reward = rewardsOf(id)[0];
+  // Sticker packs have nothing to put on; a piece set or board that comes with them still gets its button.
+  const reward = rewardsOf(id).find((r): r is LookItem => r.kind !== 'stickers');
   return (
     <Celebration
       show={open}

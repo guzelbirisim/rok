@@ -221,6 +221,10 @@ msgstr ""
 msgid "{n, plural, one {a rook} other {# rooks}}"
 msgstr ""
 
+#: apps/web/src/features/profile/Achievements.tsx
+msgid "{name} are yours"
+msgstr ""
+
 #: apps/web/src/features/daily/QuestBefore.tsx
 #: apps/web/src/features/daily/QuestParts.tsx
 #: apps/web/src/features/games/gameView.ts
@@ -617,6 +621,10 @@ msgstr ""
 msgid "a random id for this visit, so notes from one visit can be read together. It lives only in memory, is new every time you open Rok, and is never linked to your account;"
 msgstr ""
 
+#: apps/web/src/features/settings/changelog.ts
+msgid "A small note tells you when an update is coming, so you can finish your game first."
+msgstr ""
+
 #: apps/web/src/features/review/labels.tsx
 msgid "A small slip. A better move was there."
 msgstr ""
@@ -656,6 +664,10 @@ msgstr ""
 
 #: apps/web/src/features/computer/bot.ts
 msgid "About even, a little better for you"
+msgstr ""
+
+#: apps/web/src/features/settings/AboutPanel.tsx
+msgid "About Rok"
 msgstr ""
 
 #: apps/web/src/features/review/parts.tsx
@@ -922,12 +934,20 @@ msgstr ""
 msgid "Bughouse"
 msgstr ""
 
+#: apps/web/src/features/settings/AboutPanel.tsx
+msgid "Built on"
+msgstr ""
+
 #: apps/web/src/features/profile/chesscomView.ts
 msgid "Bullet"
 msgstr ""
 
 #: apps/web/src/features/daily/DailyGame.tsx
 msgid "Careful!"
+msgstr ""
+
+#: apps/web/src/features/settings/changelog.ts
+msgid "Challenges expire after 2 minutes, so old ones don't pile up."
 msgstr ""
 
 #: apps/web/src/features/profile/achievementCatalog.ts
@@ -1059,12 +1079,24 @@ msgstr ""
 msgid "Clock position"
 msgstr ""
 
+#: apps/web/src/features/settings/changelog.ts
+msgid "Clocks sit next to the board. Move them in Settings."
+msgstr ""
+
+#: apps/web/src/features/settings/WhatsNewNote.tsx
+msgid "Close"
+msgstr ""
+
 #: apps/web/src/features/profile/ChesscomLink.tsx
 msgid "Code copied!"
 msgstr ""
 
 #: apps/web/src/features/profile/ChesscomLink.tsx
 msgid "Come back and check"
+msgstr ""
+
+#: apps/web/src/features/settings/AboutPanel.tsx
+msgid "Community server"
 msgstr ""
 
 #: apps/web/src/features/games/players.ts
@@ -1307,6 +1339,10 @@ msgstr ""
 
 #: apps/web/src/features/games/gameView.ts
 msgid "Every game you played, saved or imported"
+msgstr ""
+
+#: apps/web/src/features/settings/changelog.ts
+msgid "Every Learn lesson is open, with a Start here guide."
 msgstr ""
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
@@ -1827,6 +1863,10 @@ msgstr ""
 msgid "Lost on time"
 msgstr ""
 
+#: apps/web/src/features/settings/changelog.ts
+msgid "Lots of small fixes across Play, Chaos and Learn."
+msgstr ""
+
 #: apps/web/src/features/review/ExploreView.tsx
 msgid "Make a move on the board"
 msgstr ""
@@ -1940,6 +1980,10 @@ msgstr ""
 
 #: apps/web/src/features/daily/NextIn.tsx
 msgid "New one in <0>{countdown}</0>"
+msgstr ""
+
+#: apps/web/src/features/settings/changelog.ts
+msgid "New piece sets and boards to unlock with achievements."
 msgstr ""
 
 #: apps/web/src/features/profile/ChesscomLink.tsx
@@ -2371,6 +2415,7 @@ msgid "Previous move"
 msgstr ""
 
 #: apps/web/src/features/legal/LegalPage.tsx
+#: apps/web/src/features/settings/AboutPanel.tsx
 msgid "Privacy"
 msgstr ""
 
@@ -2556,6 +2601,14 @@ msgstr ""
 msgid "Rok keeps only what it needs to run your games, quests and lessons. No ads, no selling, and nothing that follows you as a person."
 msgstr ""
 
+#: apps/web/src/features/settings/changelog.ts
+msgid "Rok reconnects faster after a hiccup, with a Try now button."
+msgstr ""
+
+#: apps/web/src/features/settings/changelog.ts
+msgid "Rok speaks Turkish. Pick it in Settings, or let it follow Discord."
+msgstr ""
+
 #: apps/web/src/features/legal/TermsPage.tsx
 msgid "Rok uses other people's great work: the Stockfish engine (GPL-3.0, credited where it runs), Lichess puzzle and opening data (CC0), plus open-licensed fonts, pieces and illustrations. Each belongs to its authors under its own license."
 msgstr ""
@@ -2613,6 +2666,10 @@ msgstr ""
 msgid "See the best moves and where it turned"
 msgstr ""
 
+#: apps/web/src/features/settings/changelog.ts
+msgid "Send emoji reactions while you play or watch."
+msgstr ""
+
 #: apps/web/src/features/replay/ShareActions.tsx
 msgid "Send this game to a Discord chat"
 msgstr ""
@@ -2633,6 +2690,10 @@ msgstr ""
 
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Settings are saved on this device."
+msgstr ""
+
+#: apps/web/src/features/settings/changelog.ts
+msgid "Settings shows which version you're on and what's new."
 msgstr ""
 
 #: apps/web/src/features/daily/ShareButton.tsx
@@ -2868,6 +2929,7 @@ msgid "Team player"
 msgstr ""
 
 #: apps/web/src/features/legal/LegalPage.tsx
+#: apps/web/src/features/settings/AboutPanel.tsx
 msgid "Terms"
 msgstr ""
 
@@ -3365,6 +3427,10 @@ msgid "Unlocked"
 msgstr ""
 
 #: apps/web/src/features/profile/Achievements.tsx
+msgid "Unlocks {name}"
+msgstr ""
+
+#: apps/web/src/features/profile/Achievements.tsx
 msgid "Unlocks <0>{name}</0> pieces"
 msgstr ""
 
@@ -3388,6 +3454,10 @@ msgstr ""
 msgid "Up {extra} for {missing}"
 msgstr ""
 
+#: apps/web/src/features/settings/changelog.ts
+msgid "Updates no longer cost you a game. Clocks pause while Rok restarts, and you land right back in your game."
+msgstr ""
+
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Usage data"
 msgstr ""
@@ -3406,6 +3476,10 @@ msgstr ""
 
 #: apps/web/src/features/replay/ReplayKit.tsx
 msgid "Use the buttons, drag the bar, or tap any move in the list to jump there. The speed button sets how fast Play goes."
+msgstr ""
+
+#: apps/web/src/features/settings/AboutPanel.tsx
+msgid "Version"
 msgstr ""
 
 #: apps/web/src/features/daily/QuestResult.tsx
@@ -3503,6 +3577,11 @@ msgstr ""
 
 #: apps/web/src/features/profile/ChesscomPlayerCard.tsx
 msgid "What's a rating?"
+msgstr ""
+
+#: apps/web/src/features/settings/AboutPanel.tsx
+#: apps/web/src/features/settings/WhatsNewNote.tsx
+msgid "What's new"
 msgstr ""
 
 #: apps/web/src/features/legal/PrivacyPage.tsx

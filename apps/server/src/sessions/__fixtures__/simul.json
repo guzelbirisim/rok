@@ -1,0 +1,186 @@
+{
+  "scenario": "simul",
+  "gameSessions": [
+    {
+      "id": "mvd6qTubFP",
+      "mode": "simul",
+      "status": "active",
+      "roomId": "w:room1",
+      "guildId": null,
+      "hostId": "1",
+      "origin": {
+        "kind": "table"
+      },
+      "config": {
+        "timeControl": {
+          "initialMs": 300000,
+          "incrementMs": 2000
+        },
+        "colors": "white"
+      },
+      "seats": [
+        {
+          "seatId": "host",
+          "user": {
+            "id": "1",
+            "name": "p1",
+            "avatarUrl": "/api/users/1/avatar?v=0.png"
+          },
+          "ready": true
+        },
+        {
+          "seatId": "b1",
+          "user": {
+            "id": "2",
+            "name": "p2",
+            "avatarUrl": "/api/users/2/avatar?v=0.png"
+          },
+          "ready": true
+        },
+        {
+          "seatId": "b2",
+          "user": {
+            "id": "3",
+            "name": "p3",
+            "avatarUrl": "/api/users/3/avatar?v=0.png"
+          },
+          "ready": true
+        },
+        {
+          "seatId": "b3",
+          "user": null,
+          "ready": false
+        },
+        {
+          "seatId": "b4",
+          "user": null,
+          "ready": false
+        },
+        {
+          "seatId": "b5",
+          "user": null,
+          "ready": false
+        },
+        {
+          "seatId": "b6",
+          "user": null,
+          "ready": false
+        }
+      ],
+      "state": {
+        "boards": [
+          {
+            "seat": "b1",
+            "hostColor": "white",
+            "initialFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "moves": ["a2a3", "b8c6"],
+            "sans": ["a3", "Nc6"],
+            "moveTimes": [3000, 6000],
+            "turnStartedAt": 1700000009000,
+            "drawOffer": null,
+            "drawOffers": 0,
+            "outcome": null
+          },
+          {
+            "seat": "b2",
+            "hostColor": "white",
+            "initialFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "moves": ["a2a3"],
+            "sans": ["a3"],
+            "moveTimes": [6000],
+            "turnStartedAt": 1700000006000,
+            "drawOffer": null,
+            "drawOffers": 0,
+            "outcome": null
+          }
+        ]
+      },
+      "clocks": {
+        "controls": {
+          "h1": {
+            "initialMs": 600000,
+            "incrementMs": 2000
+          },
+          "b1": {
+            "initialMs": 300000,
+            "incrementMs": 2000
+          },
+          "h2": {
+            "initialMs": 600000,
+            "incrementMs": 2000
+          },
+          "b2": {
+            "initialMs": 300000,
+            "incrementMs": 2000
+          },
+          "h3": {
+            "initialMs": 600000,
+            "incrementMs": 2000
+          },
+          "b3": {
+            "initialMs": 300000,
+            "incrementMs": 2000
+          },
+          "h4": {
+            "initialMs": 600000,
+            "incrementMs": 2000
+          },
+          "b4": {
+            "initialMs": 300000,
+            "incrementMs": 2000
+          },
+          "h5": {
+            "initialMs": 600000,
+            "incrementMs": 2000
+          },
+          "b5": {
+            "initialMs": 300000,
+            "incrementMs": 2000
+          },
+          "h6": {
+            "initialMs": 600000,
+            "incrementMs": 2000
+          },
+          "b6": {
+            "initialMs": 300000,
+            "incrementMs": 2000
+          }
+        },
+        "remaining": {
+          "h1": 596000,
+          "b1": 300000,
+          "h2": 600000,
+          "b2": 300000,
+          "h3": 600000,
+          "b3": 300000,
+          "h4": 600000,
+          "b4": 300000,
+          "h5": 600000,
+          "b5": 300000,
+          "h6": 600000,
+          "b6": 300000
+        },
+        "running": {
+          "h1": 1700000013000
+        }
+      },
+      "rev": 8,
+      "abandoned": [],
+      "result": null,
+      "rematch": {
+        "requestedBy": [],
+        "left": [],
+        "nextSessionId": null
+      },
+      "gameIds": [],
+      "flagPending": null,
+      "createdAt": 1700000000000,
+      "startedAt": 1700000000000,
+      "endedAt": null,
+      "updatedAt": 1700000013000
+    }
+  ],
+  "tournaments": [],
+  "tournamentPlayers": [],
+  "tournamentPairings": []
+}

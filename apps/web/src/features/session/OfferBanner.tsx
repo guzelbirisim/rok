@@ -2,6 +2,7 @@ import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { HandshakeIcon, HourglassIcon, type LucideIcon, MessageCircleIcon, RotateCcwIcon, Undo2Icon, XIcon } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { playSound } from '@/lib/sound';
 import { cn } from '@/lib/utils';
@@ -97,24 +98,40 @@ export function useOfferAlerts(offers: ShownOffer[]): OfferAlerts {
 /** Over the board: the newest offer as a banner across its top edge, and the edge glow when one arrives. */
 export function OfferLayer({ alerts }: { alerts: OfferAlerts }) {
   const offer = alerts.shown.at(-1);
+  const reduced = useReducedMotion();
+  // With reduced motion the banner only fades; otherwise it also drops in from above and lifts away.
+  const hidden = reduced ? { opacity: 0 } : { opacity: 0, y: -14, scale: 0.97 };
   return (
     <>
-      {alerts.glow && (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -inset-1 z-20 rounded-2xl shadow-[0_0_0_4px_var(--star),0_0_32px_8px_color-mix(in_oklab,var(--star)_70%,transparent)] motion-safe:animate-in motion-safe:fade-in-0"
-        />
-      )}
-      {offer && (
-        // Across the board's top edge, half over the opponent's clock bar but short of its clock (which sits at the
-        // bar's right end): the far rank and the time stay in sight while it waits. A narrow board has no room
-        // beside the clock, so there it drops onto the board's top rows instead.
-        <div className="@container pointer-events-none absolute inset-x-2 top-0 z-30">
-          <div className="flex -translate-y-[60%] justify-start @max-[24rem]:translate-y-1 @max-[24rem]:justify-center">
-            <OfferCard key={offer.key} offer={offer} more={alerts.shown.length - 1} onDismiss={() => alerts.dismiss(offer.key)} />
-          </div>
+      {/* Always there, so it can fade out (glow over, offer answered or withdrawn) instead of vanishing. */}
+      <div
+        aria-hidden
+        className={cn(
+          'pointer-events-none absolute -inset-1 z-20 rounded-2xl shadow-[0_0_0_4px_var(--star),0_0_32px_8px_color-mix(in_oklab,var(--star)_70%,transparent)] transition-opacity ease-out',
+          alerts.glow && offer ? 'opacity-100 duration-200' : 'opacity-0 duration-700',
+        )}
+      />
+      {/* Across the board's top edge, half over the opponent's clock bar but short of its clock (which sits at the
+          bar's right end): the far rank and the time stay in sight while it waits. A narrow board has no room
+          beside the clock, so there it drops onto the board's top rows instead. */}
+      <div className="@container pointer-events-none absolute inset-x-2 top-0 z-30">
+        <div className="flex -translate-y-[60%] justify-start @max-[24rem]:translate-y-1 @max-[24rem]:justify-center">
+          <AnimatePresence mode="wait" initial={false}>
+            {offer && (
+              <motion.div
+                key={offer.key}
+                className="flex w-full justify-[inherit]"
+                initial={hidden}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ ...hidden, transition: { duration: 0.25, ease: 'easeIn' } }}
+                transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
+              >
+                <OfferCard offer={offer} more={alerts.shown.length - 1} onDismiss={() => alerts.dismiss(offer.key)} />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
-      )}
+      </div>
     </>
   );
 }
@@ -131,7 +148,7 @@ function OfferCard({ offer, more, onDismiss }: { offer: ShownOffer; more: number
   return (
     <div
       role="alert"
-      className="pointer-events-auto flex w-full max-w-md min-w-[min(18rem,calc(100vw-2rem))] flex-wrap items-center gap-2 rounded-[14px] border-3 border-ink bg-star py-1.5 pr-1.5 pl-2 text-ink shadow-[0_4px_0_var(--ink)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-6 motion-safe:duration-300 @min-[24rem]:max-w-[min(28rem,calc(100%-7rem))]"
+      className="pointer-events-auto flex w-full max-w-md min-w-[min(18rem,calc(100vw-2rem))] flex-wrap items-center gap-2 rounded-[14px] border-3 border-ink bg-star py-1.5 pr-1.5 pl-2 text-ink shadow-[0_4px_0_var(--ink)] @min-[24rem]:max-w-[min(28rem,calc(100%-7rem))]"
     >
       <span className="relative grid size-9 shrink-0 place-items-center rounded-full bg-ink text-star">
         <span aria-hidden className="absolute inset-0 rounded-full bg-ink/50 motion-safe:animate-ping" />

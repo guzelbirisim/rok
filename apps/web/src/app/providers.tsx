@@ -5,12 +5,14 @@ import type { ReactNode } from 'react';
 import { RoomProvider } from '@/features/room/RoomProvider';
 import { queryClient, TRPCProvider, trpcClient } from '@/lib/trpc';
 import { Toaster } from '@/ui/sonner';
+import { ServerWatcher } from './shell/ServerStatus';
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
     <I18nProvider i18n={i18n}>
       <QueryClientProvider client={queryClient}>
         <TRPCProvider trpcClient={trpcClient} queryClient={queryClient}>
+          <ServerWatcher />
           <RoomProvider>{children}</RoomProvider>
           <Toaster />
         </TRPCProvider>

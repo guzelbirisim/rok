@@ -1,0 +1,569 @@
+{
+  "scenario": "fourplayer",
+  "gameSessions": [
+    {
+      "id": "a7GjCdcPzB",
+      "mode": "fourplayer",
+      "status": "active",
+      "roomId": "w:room1",
+      "guildId": null,
+      "hostId": "1",
+      "origin": {
+        "kind": "table"
+      },
+      "config": {
+        "variant": "ffa",
+        "timeControl": {
+          "initialMs": 300000,
+          "incrementMs": 2000
+        }
+      },
+      "seats": [
+        {
+          "seatId": "red",
+          "user": {
+            "id": "1",
+            "name": "p1",
+            "avatarUrl": "/api/users/1/avatar?v=0.png"
+          },
+          "ready": true
+        },
+        {
+          "seatId": "blue",
+          "user": {
+            "id": "2",
+            "name": "p2",
+            "avatarUrl": "/api/users/2/avatar?v=0.png"
+          },
+          "ready": true
+        },
+        {
+          "seatId": "yellow",
+          "user": {
+            "id": "3",
+            "name": "p3",
+            "avatarUrl": "/api/users/3/avatar?v=0.png"
+          },
+          "ready": true
+        },
+        {
+          "seatId": "green",
+          "user": {
+            "id": "4",
+            "name": "p4",
+            "avatarUrl": "/api/users/4/avatar?v=0.png"
+          },
+          "ready": true
+        }
+      ],
+      "state": {
+        "variant": "ffa",
+        "board": [
+          null,
+          null,
+          null,
+          {
+            "army": "red",
+            "type": "r"
+          },
+          null,
+          {
+            "army": "red",
+            "type": "b"
+          },
+          {
+            "army": "red",
+            "type": "q"
+          },
+          {
+            "army": "red",
+            "type": "k"
+          },
+          {
+            "army": "red",
+            "type": "b"
+          },
+          {
+            "army": "red",
+            "type": "n"
+          },
+          {
+            "army": "red",
+            "type": "r"
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          {
+            "army": "red",
+            "type": "p"
+          },
+          {
+            "army": "red",
+            "type": "p"
+          },
+          {
+            "army": "red",
+            "type": "p"
+          },
+          {
+            "army": "red",
+            "type": "p"
+          },
+          {
+            "army": "red",
+            "type": "p"
+          },
+          {
+            "army": "red",
+            "type": "p"
+          },
+          {
+            "army": "red",
+            "type": "p"
+          },
+          {
+            "army": "red",
+            "type": "p"
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          {
+            "army": "red",
+            "type": "n"
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          {
+            "army": "blue",
+            "type": "r"
+          },
+          null,
+          {
+            "army": "blue",
+            "type": "p"
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          {
+            "army": "green",
+            "type": "p"
+          },
+          {
+            "army": "green",
+            "type": "r"
+          },
+          {
+            "army": "blue",
+            "type": "n"
+          },
+          {
+            "army": "blue",
+            "type": "p"
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          {
+            "army": "green",
+            "type": "p"
+          },
+          {
+            "army": "green",
+            "type": "n"
+          },
+          {
+            "army": "blue",
+            "type": "b"
+          },
+          {
+            "army": "blue",
+            "type": "p"
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          {
+            "army": "green",
+            "type": "p"
+          },
+          {
+            "army": "green",
+            "type": "b"
+          },
+          {
+            "army": "blue",
+            "type": "k"
+          },
+          {
+            "army": "blue",
+            "type": "p"
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          {
+            "army": "green",
+            "type": "p"
+          },
+          {
+            "army": "green",
+            "type": "q"
+          },
+          {
+            "army": "blue",
+            "type": "q"
+          },
+          {
+            "army": "blue",
+            "type": "p"
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          {
+            "army": "green",
+            "type": "p"
+          },
+          {
+            "army": "green",
+            "type": "k"
+          },
+          {
+            "army": "blue",
+            "type": "b"
+          },
+          {
+            "army": "blue",
+            "type": "p"
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          {
+            "army": "green",
+            "type": "p"
+          },
+          {
+            "army": "green",
+            "type": "b"
+          },
+          {
+            "army": "blue",
+            "type": "n"
+          },
+          {
+            "army": "blue",
+            "type": "p"
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          {
+            "army": "green",
+            "type": "p"
+          },
+          {
+            "army": "green",
+            "type": "n"
+          },
+          {
+            "army": "blue",
+            "type": "r"
+          },
+          {
+            "army": "blue",
+            "type": "p"
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          {
+            "army": "green",
+            "type": "p"
+          },
+          {
+            "army": "green",
+            "type": "r"
+          },
+          null,
+          null,
+          null,
+          {
+            "army": "yellow",
+            "type": "p"
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          {
+            "army": "yellow",
+            "type": "p"
+          },
+          {
+            "army": "yellow",
+            "type": "p"
+          },
+          {
+            "army": "yellow",
+            "type": "p"
+          },
+          {
+            "army": "yellow",
+            "type": "p"
+          },
+          {
+            "army": "yellow",
+            "type": "p"
+          },
+          {
+            "army": "yellow",
+            "type": "p"
+          },
+          {
+            "army": "yellow",
+            "type": "p"
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          {
+            "army": "yellow",
+            "type": "r"
+          },
+          {
+            "army": "yellow",
+            "type": "n"
+          },
+          {
+            "army": "yellow",
+            "type": "b"
+          },
+          {
+            "army": "yellow",
+            "type": "k"
+          },
+          {
+            "army": "yellow",
+            "type": "q"
+          },
+          {
+            "army": "yellow",
+            "type": "b"
+          },
+          {
+            "army": "yellow",
+            "type": "n"
+          },
+          {
+            "army": "yellow",
+            "type": "r"
+          },
+          null,
+          null,
+          null
+        ],
+        "turn": "green",
+        "players": {
+          "red": {
+            "status": "active",
+            "reason": null,
+            "points": 0
+          },
+          "blue": {
+            "status": "active",
+            "reason": null,
+            "points": 0
+          },
+          "yellow": {
+            "status": "active",
+            "reason": null,
+            "points": 0
+          },
+          "green": {
+            "status": "active",
+            "reason": null,
+            "points": 0
+          }
+        },
+        "castling": {
+          "red": [3, 10],
+          "blue": [42, 140],
+          "yellow": [185, 192],
+          "green": [55, 153]
+        },
+        "enPassant": {},
+        "ply": 3,
+        "quiet": 0,
+        "positions": [1590090914],
+        "lastMove": {
+          "army": "yellow",
+          "from": 171,
+          "to": 157
+        },
+        "events": [],
+        "outcome": null,
+        "steps": [
+          {
+            "army": "red",
+            "action": {
+              "type": "move",
+              "uci": "e1f3"
+            },
+            "rolls": [],
+            "at": 1700000003000
+          },
+          {
+            "army": "blue",
+            "action": {
+              "type": "move",
+              "uci": "b4c4"
+            },
+            "rolls": [],
+            "at": 1700000006000
+          },
+          {
+            "army": "yellow",
+            "action": {
+              "type": "move",
+              "uci": "d13d12"
+            },
+            "rolls": [],
+            "at": 1700000009000
+          }
+        ]
+      },
+      "clocks": {
+        "controls": {
+          "red": {
+            "initialMs": 300000,
+            "incrementMs": 2000
+          },
+          "blue": {
+            "initialMs": 300000,
+            "incrementMs": 2000
+          },
+          "yellow": {
+            "initialMs": 300000,
+            "incrementMs": 2000
+          },
+          "green": {
+            "initialMs": 300000,
+            "incrementMs": 2000
+          }
+        },
+        "remaining": {
+          "red": 299000,
+          "blue": 299000,
+          "yellow": 299000,
+          "green": 296000
+        },
+        "running": {
+          "green": 1700000013000
+        }
+      },
+      "rev": 10,
+      "abandoned": [],
+      "result": null,
+      "rematch": {
+        "requestedBy": [],
+        "left": [],
+        "nextSessionId": null
+      },
+      "gameIds": [],
+      "flagPending": null,
+      "createdAt": 1700000000000,
+      "startedAt": 1700000000000,
+      "endedAt": null,
+      "updatedAt": 1700000013000
+    }
+  ],
+  "tournaments": [],
+  "tournamentPlayers": [],
+  "tournamentPairings": []
+}

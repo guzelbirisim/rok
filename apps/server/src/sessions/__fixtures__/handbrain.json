@@ -1,0 +1,135 @@
+{
+  "scenario": "handbrain",
+  "gameSessions": [
+    {
+      "id": "ZN43NHHWQP",
+      "mode": "handbrain",
+      "status": "active",
+      "roomId": "w:room1",
+      "guildId": null,
+      "hostId": "1",
+      "origin": {
+        "kind": "table"
+      },
+      "config": {
+        "timeControl": {
+          "initialMs": 300000,
+          "incrementMs": 2000
+        }
+      },
+      "seats": [
+        {
+          "seatId": "white-brain",
+          "user": {
+            "id": "1",
+            "name": "p1",
+            "avatarUrl": "/api/users/1/avatar?v=0.png"
+          },
+          "ready": true
+        },
+        {
+          "seatId": "white-hand",
+          "user": {
+            "id": "2",
+            "name": "p2",
+            "avatarUrl": "/api/users/2/avatar?v=0.png"
+          },
+          "ready": true
+        },
+        {
+          "seatId": "black-brain",
+          "user": {
+            "id": "3",
+            "name": "p3",
+            "avatarUrl": "/api/users/3/avatar?v=0.png"
+          },
+          "ready": true
+        },
+        {
+          "seatId": "black-hand",
+          "user": {
+            "id": "4",
+            "name": "p4",
+            "avatarUrl": "/api/users/4/avatar?v=0.png"
+          },
+          "ready": true
+        }
+      ],
+      "state": {
+        "initialFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "moves": ["a2a3"],
+        "sans": ["a3"],
+        "pieces": ["p"],
+        "moveTimes": [6000],
+        "turnStartedAt": 1700000006000,
+        "pick": "p",
+        "prePick": null,
+        "log": [
+          {
+            "by": "white-brain",
+            "at": 1700000003000,
+            "move": {
+              "kind": "pick",
+              "piece": "p"
+            }
+          },
+          {
+            "by": "white-hand",
+            "at": 1700000006000,
+            "move": {
+              "kind": "move",
+              "uci": "a2a3",
+              "san": "a3",
+              "piece": "p"
+            }
+          },
+          {
+            "by": "black-brain",
+            "at": 1700000009000,
+            "move": {
+              "kind": "pick",
+              "piece": "p"
+            }
+          }
+        ],
+        "drawOffer": null,
+        "drawOffers": 0,
+        "outcome": null
+      },
+      "clocks": {
+        "controls": {
+          "white": {
+            "initialMs": 300000,
+            "incrementMs": 2000
+          },
+          "black": {
+            "initialMs": 300000,
+            "incrementMs": 2000
+          }
+        },
+        "remaining": {
+          "white": 300000,
+          "black": 300000
+        },
+        "running": {}
+      },
+      "rev": 10,
+      "abandoned": [],
+      "result": null,
+      "rematch": {
+        "requestedBy": [],
+        "left": [],
+        "nextSessionId": null
+      },
+      "gameIds": [],
+      "flagPending": null,
+      "createdAt": 1700000000000,
+      "startedAt": 1700000000000,
+      "endedAt": null,
+      "updatedAt": 1700000013000
+    }
+  ],
+  "tournaments": [],
+  "tournamentPlayers": [],
+  "tournamentPairings": []
+}

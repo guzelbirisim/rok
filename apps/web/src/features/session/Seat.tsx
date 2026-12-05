@@ -4,7 +4,7 @@ import { UserPlusIcon } from 'lucide-react';
 import { type CSSProperties, createContext, useContext } from 'react';
 import { cn } from '@/lib/utils';
 import { Clock } from '@/ui/kit/Clock';
-import { type PieceColor, PlayerCard } from '@/ui/kit/PlayerChip';
+import { type PieceColor, PlayerCard, SideMark } from '@/ui/kit/PlayerChip';
 import { TINTS, type Tint } from '@/ui/kit/tints';
 import type { SeatProps } from '../modes/types';
 import { ClockBar } from './ClockBar';
@@ -96,18 +96,15 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, noClock, class
       />
     ) : null;
   const name = title ?? (isYou ? t`You` : (seat.user?.name ?? seat.label));
+  const color = ctx.seatColor?.(seatId);
   const line =
-    subtitle ??
-    seatLine(
-      { color: ctx.seatColor?.(seatId), active: isActive, you: isYou, connected: !seat.user || seat.connected, label: seat.label },
-      i18n,
-    );
+    subtitle ?? seatLine({ color, active: isActive, you: isYou, connected: !seat.user || seat.connected, label: seat.label }, i18n);
 
   if (size === 'bar') {
     return (
       <ClockBar
         name={seat.user ? name : t`Open seat`}
-        color={ctx.seatColor?.(seatId)}
+        color={color}
         clock={clockReading ?? null}
         lowMs={LOW_MS}
         active={isActive}
@@ -134,8 +131,11 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, noClock, class
           className,
         )}
       >
-        <span className="arcade-label w-full truncate text-center text-[11px] leading-tight">
-          {seat.user ? name : t({ message: 'Open', context: 'empty seat' })}
+        <span className="flex w-full min-w-0 items-center justify-center gap-1">
+          {seat.user && color && <SideMark color={color} size="xs" />}
+          <span className="arcade-label min-w-0 truncate text-center text-[11px] leading-tight">
+            {seat.user ? name : t({ message: 'Open', context: 'empty seat' })}
+          </span>
         </span>
         {!noClock && (clock ?? <span className="font-display text-lg leading-none">-</span>)}
         <span className="h-2 w-8 rounded-full border-2 border-ink bg-(--tint)" aria-hidden />
@@ -177,6 +177,7 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, noClock, class
           className,
         )}
       >
+        {color && <SideMark color={color} size="xs" />}
         <span className="arcade-label min-w-[3.5ch] flex-1 truncate pl-0.5 text-xs">{name}</span>
         {clock}
       </div>
@@ -187,6 +188,7 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, noClock, class
     <div style={style} className={cn('relative min-w-0', size === 'lg' && '@container', className)}>
       <PlayerCard
         user={{ name, avatarUrl: seat.user.avatarUrl }}
+        color={color}
         connection={connection}
         active={isActive}
         clock={

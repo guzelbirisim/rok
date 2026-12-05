@@ -1,6 +1,15 @@
-import { REACTION_EMOTES } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
-import { pickSpot, type Spot } from './placement';
+import {
+  type BoardTurns,
+  fromScreen,
+  landingOf,
+  nearestSpot,
+  pickSpot,
+  placeOf,
+  type ReactionMotion,
+  type Spot,
+  toScreen,
+} from './placement';
 
 /** Deterministic randomness (mulberry32). */
 function seeded(seed: number): () => number {
@@ -13,12 +22,67 @@ function seeded(seed: number): () => number {
   };
 }
 
+const TURNS: BoardTurns[] = [0, 1, 2, 3];
+/** The middle of a square on an 8x8 board drawn from White's side ('e4': file 4, rank 3). */
+const square = (file: number, rank: number) => [(file + 0.5) / 8, 1 - (rank + 0.5) / 8] as const;
+const FALLBACK: Spot = { edge: 'left', along: 0.5 };
+
+describe('placement on the board', () => {
+  it('lands on the same square for White and Black', () => {
+    const e4 = square(4, 3);
+    // White taps e4 on their screen; Black's board is turned around, so e4 is at the mirrored spot there.
+    const sent = placeOf(e4, 0);
+    expect(sent).toEqual({ on: 'board', x: e4[0], y: e4[1] });
+    const onBlack = landingOf(sent, 2, FALLBACK);
+    expect(onBlack).toMatchObject({ on: 'board' });
+    if (onBlack.on !== 'board') return;
+    expect(onBlack.x).toBeCloseTo(1 - e4[0]);
+    expect(onBlack.y).toBeCloseTo(1 - e4[1]);
+
+    // And back: Black taps there, White sees e4.
+    const fromBlack = placeOf([onBlack.x, onBlack.y], 2);
+    expect(fromBlack.x).toBeCloseTo(e4[0]);
+    expect(fromBlack.y).toBeCloseTo(e4[1]);
+  });
+
+  it('turns a quarter for each army in 4 Player Chess and comes back whole', () => {
+    // Red's bottom left corner is the bottom right corner on Blue's screen (Blue sits at the bottom there).
+    expect(toScreen([0, 1], 1)).toEqual([1, 1]);
+    for (const turns of TURNS) {
+      const [x, y] = fromScreen(toScreen([0.13, 0.81], turns), turns);
+      expect(x).toBeCloseTo(0.13);
+      expect(y).toBeCloseTo(0.81);
+    }
+  });
+
+  it('drops outside the board onto the nearest point of the frame, turned the same way', () => {
+    // Dropped left of White's board, level with the 6th rank: Black sees it on the right, level with the same rank.
+    const sent = placeOf([-0.3, 0.3], 0);
+    expect(sent).toEqual({ on: 'frame', x: 0, y: 0.3 });
+    expect(landingOf(sent, 0, FALLBACK)).toEqual({ on: 'frame', spot: { edge: 'left', along: 0.3 } });
+    const onBlack = landingOf(sent, 2, FALLBACK);
+    expect(onBlack.on === 'frame' && onBlack.spot.edge).toBe('right');
+    expect(onBlack.on === 'frame' && onBlack.spot.along).toBeCloseTo(0.7);
+  });
+
+  it('keeps frame spots off the corners', () => {
+    expect(nearestSpot([0, 0])).toEqual({ edge: 'left', along: 0.08 });
+    expect(nearestSpot([0.99, 0.5])).toEqual({ edge: 'right', along: 0.5 });
+    expect(nearestSpot([0.5, 0.97])).toEqual({ edge: 'bottom', along: 0.5 });
+  });
+
+  it('uses the random frame spot without a place or without a known orientation', () => {
+    expect(landingOf(null, 0, FALLBACK)).toEqual({ on: 'frame', spot: FALLBACK });
+    expect(landingOf({ on: 'board', x: 0.5, y: 0.5 }, null, FALLBACK)).toEqual({ on: 'frame', spot: FALLBACK });
+  });
+});
+
 describe('pickSpot', () => {
   it('always lands on the board edge, away from the corners and never inside the board', () => {
     const random = seeded(7);
-    for (const emote of REACTION_EMOTES) {
+    for (const motion of ['throw', 'float', 'sticker'] satisfies ReactionMotion[]) {
       for (let i = 0; i < 200; i++) {
-        const spot = pickSpot(emote, [], random);
+        const spot = pickSpot(motion, [], random);
         expect(['top', 'right', 'bottom', 'left']).toContain(spot.edge);
         expect(spot.along).toBeGreaterThanOrEqual(0.15);
         expect(spot.along).toBeLessThanOrEqual(0.88);
@@ -28,7 +92,7 @@ describe('pickSpot', () => {
 
   it('keeps rising emotes on the side edges, where they have room to float up', () => {
     const random = seeded(3);
-    for (let i = 0; i < 200; i++) expect(['left', 'right']).toContain(pickSpot('clap', [], random).edge);
+    for (let i = 0; i < 200; i++) expect(['left', 'right']).toContain(pickSpot('float', [], random).edge);
   });
 
   it('moves away from reactions already showing', () => {
@@ -36,7 +100,7 @@ describe('pickSpot', () => {
     const random = seeded(11);
     let far = 0;
     for (let i = 0; i < 100; i++) {
-      const spot = pickSpot('heart', taken, random);
+      const spot = pickSpot('float', taken, random);
       if (spot.edge === 'right' || Math.abs(spot.along - 0.6) > 0.15) far += 1;
     }
     expect(far).toBeGreaterThan(90);

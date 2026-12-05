@@ -65,6 +65,7 @@ export class LobbyService {
 
   /** Challenge one room member (`to`) or anyone in the room (`to: null`) to a 1v1 game. */
   challenge(user: PublicUser, room: Room, to: string | null, input: ModeSetup): ChallengeView {
+    this.sessions.assertAcceptingGames();
     let target: PublicUser | null = null;
     if (to !== null) {
       if (to === user.id) throw new UserError('BAD_REQUEST', /*i18n*/ "You can't challenge yourself");

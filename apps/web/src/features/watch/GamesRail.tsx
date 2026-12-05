@@ -1,10 +1,11 @@
 import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { WatchGame } from '@rok/shared';
-import { LayoutGridIcon } from 'lucide-react';
+import { EyeOffIcon, LayoutGridIcon } from 'lucide-react';
 import { useElementSize } from '@/lib/useElementSize';
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
+import { Tip } from '@/ui/tooltip';
 import { GameMini } from './GameMini';
 import { railFit, unitsOf } from './watchGames';
 
@@ -21,6 +22,8 @@ export interface GamesRailProps {
   onSelect: (game: WatchGame) => void;
   /** Opens the full grid. */
   onAll: () => void;
+  /** Column only: a button that hides the rail (the game screen's "Show other games while I play"). */
+  onHide?: () => void;
 }
 
 const GAP = 10;
@@ -34,7 +37,7 @@ export function GamesRail(props: GamesRailProps) {
   return props.layout === 'strip' ? <Strip {...props} /> : <Column {...props} />;
 }
 
-function Column({ games, meId, receivedAt, offset, title, selectedId, onSelect, onAll }: GamesRailProps) {
+function Column({ games, meId, receivedAt, offset, title, selectedId, onSelect, onAll, onHide }: GamesRailProps) {
   const { t } = useLingui();
   const [boxRef, box] = useElementSize<HTMLDivElement>();
   const count = games.length;
@@ -46,11 +49,18 @@ function Column({ games, meId, receivedAt, offset, title, selectedId, onSelect, 
   const countOnly = fit.shown === 0 && games.length > 0;
   return (
     <section aria-label={title} className="flex min-h-0 flex-1 flex-col gap-2 pt-1">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="arcade-label text-xs text-accent">{title}</h2>
+      <div className="flex items-center gap-2">
+        <h2 className="arcade-label min-w-0 flex-1 truncate text-xs text-accent">{title}</h2>
         <Button size="sm" variant={countOnly ? 'secondary' : 'quiet'} onClick={onAll}>
           <LayoutGridIcon /> {countOnly ? t`${plural(count, { one: '# other game', other: '# other games' })}` : <Trans>All games</Trans>}
         </Button>
+        {onHide && (
+          <Tip label={t`Hide other games`}>
+            <Button size="icon-sm" variant="quiet" aria-label={t`Hide other games`} onClick={onHide}>
+              <EyeOffIcon />
+            </Button>
+          </Tip>
+        )}
       </div>
       <div ref={boxRef} className="min-h-0 flex-1">
         {fit.shown > 0 && (

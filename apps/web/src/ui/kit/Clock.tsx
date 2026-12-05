@@ -2,6 +2,7 @@ import { TimerIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
+import { useServerStatus } from '@/stores/serverStatus';
 import { clockLeft, formatClock } from './clock-format';
 
 export interface ClockProps {
@@ -27,26 +28,40 @@ const SIZES = {
   lg: 'h-14 min-w-32 px-4 text-4xl rounded-[12px]',
 };
 
-/** Counts down locally between updates from `ms` as of `since` (default: when `ms` arrived here). */
-function useCountdown(ms: number, running: boolean, since: number | undefined): number {
-  const [anchor, setAnchor] = useState(() => ({ ms, running, since, at: since ?? Date.now() }));
+/**
+ * Counts down locally between updates from `ms` as of `since` (default: when `ms` arrived here). While Rok restarts
+ * for an update (`frozen`) the server gives the downtime back, so the clock holds still and carries on from there.
+ */
+function useCountdown(ms: number, running: boolean, since: number | undefined, frozen: boolean): number {
+  const [anchor, setAnchor] = useState(() => ({ ms, running, since, frozen, left: ms, at: since ?? Date.now() }));
   const [now, setNow] = useState(() => Date.now());
   if (anchor.ms !== ms || anchor.running !== running || anchor.since !== since) {
     const at = Date.now();
-    setAnchor({ ms, running, since, at: since ?? at });
+    setAnchor({ ms, running, since, frozen, left: ms, at: since ?? at });
+    setNow(at);
+  } else if (anchor.frozen !== frozen) {
+    // Hold at the time shown now; on thawing, count on from the held time instead of the time that passed.
+    const at = Date.now();
+    setAnchor({ ...anchor, frozen, left: anchor.frozen ? anchor.left : clockLeft(anchor.left, running, anchor.at, at), at });
     setNow(at);
   }
+  const ticking = running && !frozen;
   useEffect(() => {
-    if (!running) return;
+    if (!ticking) return;
     const id = setInterval(() => setNow(Date.now()), 100);
     return () => clearInterval(id);
-  }, [running]);
-  return clockLeft(ms, running, anchor.at, now);
+  }, [ticking]);
+  return frozen ? anchor.left : clockLeft(anchor.left, running, anchor.at, now);
 }
 
 /** Chess clock: Bungee digits in an ink box, lime while running, red and pulsing when low. Shrinks to fit picture-in-picture. */
 export function Clock({ ms, running = false, since, lowMs = 20_000, size = 'md', className }: ClockProps) {
-  const left = useCountdown(ms, running, since);
+  const left = useCountdown(
+    ms,
+    running,
+    since,
+    useServerStatus((s) => s.updating),
+  );
   const low = left < lowMs;
   const compact = useIsCompact();
   return (

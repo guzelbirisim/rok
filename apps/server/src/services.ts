@@ -28,6 +28,7 @@ import { TelemetryService } from './modules/telemetry/service';
 import { openSink } from './modules/telemetry/sink';
 import { TournamentService } from './modules/tournaments/service';
 import { UsersService } from './modules/users/service';
+import { DeployState } from './platform/deploy';
 import { DiscordApi } from './platform/discord';
 import { EventBus } from './platform/events';
 import { metrics } from './platform/metrics';
@@ -47,6 +48,8 @@ export interface Services {
   tokens: SessionTokens;
   events: EventBus;
   rooms: RoomService;
+  /** Build version, drain for deploys, and the restart announcement. */
+  deploy: DeployState;
   users: UsersService;
   games: GamesService;
   chesscom: ChesscomService;
@@ -98,12 +101,13 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
   const { db } = database;
   const discord = overrides.discord ?? new DiscordApi(env);
   const events = new EventBus();
-  const rooms = new RoomService(discord, events, overrides.roomGraceMs);
+  const deploy = new DeployState({ events, time: systemTime, version: env.ROK_VERSION || 'dev' });
+  const rooms = new RoomService(discord, events, deploy, overrides.roomGraceMs);
   const users = new UsersService(db);
   const games = new GamesService(db);
   const chesscom = new ChesscomService(db, games, { contact: env.CHESSCOM_CONTACT });
   const engine = overrides.engine ?? new EnginePool();
-  const sessions = new SessionService({ db, events, rooms, games, modes, time: systemTime, random: Math.random, engine });
+  const sessions = new SessionService({ db, events, rooms, games, modes, time: systemTime, random: Math.random, engine, deploy });
   const lobby = new LobbyService({ rooms, events, sessions, time: systemTime });
   const tournaments = new TournamentService({ db, events, rooms, sessions, time: systemTime, random: Math.random });
   const roomBoards = new RoomBoardsService({ events, sessions, time: systemTime });
@@ -113,6 +117,7 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     rooms: () => rooms.size,
     sessions: () => sessions.liveSessions(),
     engine: () => (engine instanceof EnginePool ? engine.stats() : null),
+    draining: () => deploy.draining !== null,
   });
   const telemetry = new TelemetryService({ db, sink: openSink(env.TELEMETRY_STORE, SERVER_ROOT, systemTime), time: systemTime });
   const learn = new LearnService({ db, events, analyzedGames: (userId) => coach.analyzedGames(userId) });
@@ -146,12 +151,14 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     secret: env.SESSION_SECRET,
   });
   const achievements = new AchievementsService({ db, events, modes, time: systemTime, learn, daily, games, tournaments });
+  const cosmetics = new CosmeticsService({ db, time: systemTime, achievements });
   return {
     env,
     db,
     discord,
     tokens: new SessionTokens(env.SESSION_SECRET),
     events,
+    deploy,
     rooms,
     users,
     games,
@@ -175,10 +182,15 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     openings,
     endgames: new EndgamesService({ db, engine, tablebaseUrl: env.TABLEBASE_URL, publicUrl: env.PUBLIC_URL }),
     exercises: new ExercisesService(),
-    reactions: new ReactionService({ events, time: systemTime, seatOf: (id, user) => sessions.view(id, user).yourSeats[0] ?? null }),
+    reactions: new ReactionService({
+      events,
+      time: systemTime,
+      seatOf: (id, user) => sessions.view(id, user).yourSeats[0] ?? null,
+      ownsPack: (userId, pack) => cosmetics.owns(userId, pack),
+    }),
     telemetry,
     achievements,
-    cosmetics: new CosmeticsService({ db, time: systemTime, achievements }),
+    cosmetics,
     async close() {
       // Tournaments first, so nothing starts new games while sessions settle and checkpoint.
       tournaments.stop();
@@ -189,6 +201,7 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
       daily.cards.stop();
       plays.stop();
       achievements.stop();
+      deploy.stop();
       await Promise.all([engine.close(), telemetry.stop()]);
     },
   };

@@ -3,6 +3,7 @@ import { memo, type ReactNode, useState, useSyncExternalStore } from 'react';
 import { cn } from '@/lib/utils';
 import { useSettings } from '@/stores/settings';
 import { clockLeft, formatClock } from '@/ui/kit/clock-format';
+import { SideMark } from '@/ui/kit/PlayerChip';
 import { DARK_SQUARES_PATH, kingCell, type MiniColor, piecesOf, squareCell } from './miniBoardGeometry';
 import { BOARD_THEMES } from './themes';
 
@@ -114,12 +115,7 @@ function MiniRow({ player }: { player: MiniPlayer }) {
   return (
     <span className="flex min-w-0 items-center gap-1 text-xs leading-tight">
       <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', player.active ? 'bg-primary' : 'bg-transparent')} />
-      {player.color && (
-        <span
-          aria-hidden
-          className={cn('size-2.5 shrink-0 rounded-full ring-2', player.color === 'white' ? 'bg-white ring-ink' : 'bg-ink ring-white/60')}
-        />
-      )}
+      {player.color && <SideMark color={player.color} size="xs" className="size-3 rounded-[3px] border" />}
       <span className={cn('min-w-0 flex-1 truncate', player.active ? 'font-extrabold' : 'font-semibold text-muted-foreground')}>
         {player.name}
       </span>

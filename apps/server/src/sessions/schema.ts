@@ -58,8 +58,19 @@ export const gameSessions = sqliteTable(
     createdAt: integer('created_at').notNull(),
     startedAt: integer('started_at').notNull(),
     endedAt: integer('ended_at'),
-    /** Last time the row was written; downtime after it isn't charged to anyone's clock. */
+    /** Last time the row was written; downtime after it (or the last heartbeat, if later) isn't charged to anyone's clock. */
     updatedAt: integer('updated_at').notNull(),
   },
   (t) => [index('game_sessions_status').on(t.status), index('game_sessions_room').on(t.roomId, t.status)],
 );
+
+/**
+ * One row, rewritten every few seconds while the server runs: after a crash the downtime starts at
+ * the last beat, so the next start refunds exactly the time the server was gone.
+ */
+export const sessionHeartbeat = sqliteTable('session_heartbeat', {
+  id: integer('id').primaryKey(),
+  at: integer('at').notNull(),
+  /** Games frozen after a restart at that beat: nobody played them, so their time since their own row counts as downtime. */
+  frozen: text('frozen', { mode: 'json' }).$type<string[]>().notNull(),
+});

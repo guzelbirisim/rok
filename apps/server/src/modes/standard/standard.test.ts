@@ -223,7 +223,8 @@ describe('standard 1v1', () => {
     const resumed = current(id);
     expect(resumed).toMatchObject({
       status: 'active',
-      clocks: { white: { remainingMs: 50_000 }, black: { remainingMs: 60_000, running: true } },
+      // Frozen until both players are back.
+      clocks: { white: { remainingMs: 50_000 }, black: { remainingMs: 60_000, running: false } },
     });
 
     await alice.join();

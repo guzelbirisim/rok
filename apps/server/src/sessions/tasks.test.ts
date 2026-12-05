@@ -3,6 +3,7 @@ import type { PublicUser } from '@rok/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { modes } from '../modes';
+import { RECONNECT_GRACE_MS } from './service';
 import { createLiveTestContext, type LiveTestContext, tick } from './testing';
 import { CommandRejected, type Mode, type TaskContext } from './types';
 
@@ -175,6 +176,8 @@ describe('mode tasks', () => {
     const id = start([alice.user]);
     send(alice.user, id, { type: 'poke' });
     await t.restart(5_000);
+    // The task waits out the reconnect grace like everything else in the game.
+    t.time.advance(RECONNECT_GRACE_MS);
     expect(pending.map((p) => [p.n, p.signal.aborted])).toEqual([
       [1, true],
       [1, false],

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { RoomExperiments } from './experiments';
 import type { RoomRef } from './roomIds';
+import type { ServerInfo } from './server';
 import type { PublicUser } from './users';
 
 export { type RoomRef, roomIdOf } from './roomIds';
@@ -31,4 +32,6 @@ export interface RoomSnapshot {
   /** This room's experiment variants and surveys (`assignRoom`): the same for everyone in it. */
   experiments: RoomExperiments;
   sections: Partial<RoomSections>;
+  /** Version and drain state of the server; the same in every room. */
+  server: ServerInfo;
 }

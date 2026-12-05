@@ -21,6 +21,7 @@ import { HrefLink } from '@/ui/kit/HrefLink';
 import { Illustration } from '@/ui/kit/Illustration';
 import { Term } from '@/ui/kit/InfoHint';
 import { Panel } from '@/ui/kit/Panel';
+import { type PieceColor, SideMark } from '@/ui/kit/PlayerChip';
 import { SurveySlot } from '../experiments/SurveySlot';
 import { modeInfo, withModeUi } from '../modes/registry';
 import { FinalPauseContext } from './finalPause';
@@ -50,6 +51,14 @@ function headline(session: SessionView, outcome: ViewerOutcome, i18n: I18n): str
   return i18n._(HEADLINES[outcome].title);
 }
 
+/** The color the winners played, when they all played one (not Bughouse, where a team has both). */
+function winnerColor(session: SessionView, seatColor: (seatId: string) => PieceColor | undefined): PieceColor | undefined {
+  const { result } = session;
+  if (result?.kind !== 'win') return undefined;
+  const colors = new Set(session.seats.filter((s) => result.winners.includes(s.team)).map((s) => seatColor(s.id)));
+  return colors.size === 1 ? [...colors][0] : undefined;
+}
+
 type ActionSize = 'sm' | 'md';
 
 /** The rematch button in its current state: ask, waiting, accept, or gone. */
@@ -71,7 +80,7 @@ function RematchButton({ session, size }: { session: SessionView; size: ActionSi
   if (asked) {
     return (
       <Button variant="secondary" size={size} disabled>
-        <RotateCcwIcon className="animate-spin [animation-duration:2s]" /> <Trans>Waiting…</Trans>
+        <RotateCcwIcon className="animate-spin [animation-direction:reverse] [animation-duration:2s]" /> <Trans>Waiting…</Trans>
       </Button>
     );
   }
@@ -157,6 +166,7 @@ export interface ResultPanelProps {
  */
 export function ResultPanel({ session, justEnded, onLeave }: ResultPanelProps) {
   const { i18n } = useLingui();
+  const { seatColor } = useSeatContext();
   const outcome = outcomeFor(session);
   const reduced = useReducedMotion();
   const moment = justEnded && !reduced;
@@ -165,6 +175,7 @@ export function ResultPanel({ session, justEnded, onLeave }: ResultPanelProps) {
     if (justEnded && outcome === 'loss') playSound('lose');
   }, [justEnded, outcome]);
   if (!outcome || !session.result) return null;
+  const winColor = (outcome === 'win' || outcome === 'watched') && seatColor && winnerColor(session, seatColor);
 
   return (
     <motion.div
@@ -186,8 +197,11 @@ export function ResultPanel({ session, justEnded, onLeave }: ResultPanelProps) {
             <Illustration name={HEADLINES[outcome].illustration} className="size-10 [@media(max-height:700px)]:size-8" />
           </motion.span>
           <span className="flex min-w-0 flex-col [@media(max-height:700px)]:flex-row [@media(max-height:700px)]:flex-wrap [@media(max-height:700px)]:items-baseline [@media(max-height:700px)]:gap-x-2">
-            <span className={cn('arcade-title truncate text-xl leading-tight', justEnded && 'animate-title-slam')}>
-              {headline(session, outcome, i18n)}
+            <span className="flex min-w-0 items-center gap-2">
+              {winColor && <SideMark color={winColor} />}
+              <span className={cn('arcade-title truncate text-xl leading-tight', justEnded && 'animate-title-slam')}>
+                {headline(session, outcome, i18n)}
+              </span>
             </span>
             <span className="text-sm font-semibold text-muted-foreground">
               <ReasonLine

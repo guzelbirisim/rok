@@ -1,7 +1,7 @@
 import { captureTimeline, START_FEN, type TrayCounts } from '@rok/rules';
 import { describe, expect, it } from 'vitest';
 import { english, i18nIn } from '@/lib/i18n/testing';
-import { flightsFor, type LiveTrack, type Shown, trackMoves, trayLabel, traysAt } from './captureTrays';
+import { flightsFor, type LiveTrack, latestCapture, type Shown, trackMoves, trayLabel, traysAt } from './captureTrays';
 
 const ids = { white: 'w', black: 'b' };
 const counts = (c: Partial<TrayCounts>): TrayCounts => ({ p: 0, n: 0, b: 0, r: 0, q: 0, ...c });
@@ -21,18 +21,36 @@ describe('trayLabel', () => {
 
 describe('traysAt', () => {
   // 1. e4 d5 2. exd5: White is a pawn up.
-  const [, , , snapshot] = captureTimeline(START_FEN, ['e2e4', 'd7d5', 'e4d5']);
+  const timeline = captureTimeline(START_FEN, ['e2e4', 'd7d5', 'e4d5']);
+  const snapshot = timeline[3]!;
 
   it("fills each side's tray with the opponent's pieces and gives the lead to the side ahead", () => {
-    const trays = traysAt(snapshot!, ids, []);
-    expect(trays.white).toEqual({ id: 'w', color: 'black', counts: counts({ p: 1 }), lead: 1, pop: null });
-    expect(trays.black).toEqual({ id: 'b', color: 'white', counts: counts({}), lead: 0, pop: null });
+    const trays = traysAt(snapshot, ids, [], null);
+    expect(trays.white).toEqual({ id: 'w', color: 'black', counts: counts({ p: 1 }), lead: 1, pop: null, latest: null });
+    expect(trays.black).toEqual({ id: 'b', color: 'white', counts: counts({}), lead: 0, pop: null, latest: null });
   });
 
   it("pops the piece that just flew into the capturer's tray only", () => {
-    const trays = traysAt(snapshot!, ids, snapshot!.events);
+    const trays = traysAt(snapshot, ids, snapshot.events, null);
     expect(trays.white.pop).toBe('p');
     expect(trays.black.pop).toBeNull();
+  });
+
+  it("highlights the newest capture on the capturer's rail only", () => {
+    const trays = traysAt(snapshot, ids, [], latestCapture(timeline, 3));
+    expect(trays.white.latest).toBe('p');
+    expect(trays.black.latest).toBeNull();
+  });
+});
+
+describe('latestCapture', () => {
+  // 1. e4 d5 2. exd5 Qxd5 3. Nc3: the queen's capture stays the newest through the knight move.
+  const timeline = captureTimeline(START_FEN, ['e2e4', 'd7d5', 'e4d5', 'd8d5', 'b1c3']);
+
+  it('keeps the newest capture until the next one, at any shown move', () => {
+    expect(latestCapture(timeline, 2)).toBeNull();
+    expect(latestCapture(timeline, 3)).toMatchObject({ by: 'white', piece: 'p', square: 'd5' });
+    expect(latestCapture(timeline, 5)).toMatchObject({ by: 'black', piece: 'p', square: 'd5' });
   });
 });
 

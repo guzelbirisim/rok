@@ -398,7 +398,7 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
     const controls = pausing ? <ShowResultButton onClick={skip} /> : result || slots.controls;
     const board = (
       <div className="relative size-full">
-        <ReactionBoard>{slots.board}</ReactionBoard>
+        <ReactionBoard turns={slots.boardTurns}>{slots.board}</ReactionBoard>
         <OfferLayer alerts={alerts} />
       </div>
     );

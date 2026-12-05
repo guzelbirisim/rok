@@ -1,10 +1,11 @@
 import { z } from 'zod';
+import type { StickerPackId } from './cosmetics';
 
 /**
- * Emoji reactions in a live game: players and spectators throw quick emotes that everyone watching
- * that game sees for a moment. Ephemeral (never stored) and free of text. A reaction carries no
- * position: each screen picks its own random spot on the board's edge, so a reaction can never
- * point at a square or a piece.
+ * Reactions in a live game: players and spectators throw quick emotes and stickers that everyone watching
+ * that game sees for a moment. Ephemeral (never stored) and free of text. The sender can drop one on a spot
+ * of the board; the server hides a spectator's spot from the players (`placeFor`), so a spectator can never
+ * point at a square for them.
  */
 
 /** Every emote, in the order the picker shows them. */
@@ -12,30 +13,82 @@ export const REACTION_EMOTES = ['tomato', 'clap', 'laugh', 'wow', 'fire', 'heart
 export type ReactionEmote = (typeof REACTION_EMOTES)[number];
 
 /**
- * Per sender, across games: a burst of 3, then one every 1.5 s, and never more than 20 a minute.
- * The server allows `graceMs` of slack, because network jitter can bunch up reactions the sender's
- * own limiter spaced out correctly.
+ * Every sticker and its pack (a cosmetic, `cosmetics.ts`), in the order the picker shows them. Ids are sent and
+ * counted, so never rename one.
+ */
+export const STICKERS = {
+  gg: 'rokStickers',
+  wow: 'rokStickers',
+  laughing: 'rokStickers',
+  crying: 'rokStickers',
+  thinking: 'rokStickers',
+  oops: 'rokStickers',
+  brilliant: 'chessStickers',
+  blunder: 'chessStickers',
+  check: 'chessStickers',
+  mate: 'chessStickers',
+  party: 'partyStickers',
+  love: 'partyStickers',
+  angry: 'partyStickers',
+  sleepy: 'partyStickers',
+} as const satisfies Record<string, StickerPackId>;
+export type StickerId = keyof typeof STICKERS;
+export const STICKER_IDS = Object.keys(STICKERS) as [StickerId, ...StickerId[]];
+
+/**
+ * Per sender, across games: a burst of 3, then one every 1.5 s, and never more than 20 a minute. Stickers
+ * count like emotes. The server allows `graceMs` of slack, because network jitter can bunch up reactions the
+ * sender's own limiter spaced out correctly.
  */
 export const REACTION_LIMITS = { burst: 3, refillMs: 1500, perMinute: 20, graceMs: 300 } as const;
 const MINUTE_MS = 60_000;
 
-export const sendReactionSchema = z.strictObject({
+const unit = z.number().min(0).max(1);
+
+/**
+ * Where the sender dropped a reaction, in the board's own frame: from White's side on an 8x8 board (Red's in
+ * 4 Player Chess), x from the left edge and y from the top edge, 0 to 1. `on: 'board'` lands on that spot;
+ * `on: 'frame'` was dropped off the board and shows on the frame at the nearest point. Each screen turns it
+ * into its own orientation.
+ */
+export const reactionPlaceSchema = z.strictObject({ on: z.enum(['board', 'frame']), x: unit, y: unit });
+export type ReactionPlace = z.infer<typeof reactionPlaceSchema>;
+
+const sendBase = {
   sessionId: z.string().min(1).max(32),
-  emote: z.enum(REACTION_EMOTES),
-});
+  /** Left out: a quick throw, each screen picks a spot on the frame. */
+  place: reactionPlaceSchema.optional(),
+};
+
+export const sendReactionSchema = z.union([
+  z.strictObject({ ...sendBase, emote: z.enum(REACTION_EMOTES) }),
+  z.strictObject({ ...sendBase, sticker: z.enum(STICKER_IDS) }),
+]);
 export type SendReaction = z.infer<typeof sendReactionSchema>;
 
+/** What a reaction shows: an emote or a sticker. */
+export type ReactionArt = { emote: ReactionEmote; sticker?: undefined } | { sticker: StickerId; emote?: undefined };
+
 /** One reaction as a watcher receives it. */
-export interface ReactionView {
+export type ReactionView = ReactionArt & {
   /** Unique per reaction (React key). */
   id: string;
-  emote: ReactionEmote;
   /** The sender's display name, shown small beside the emote. */
   name: string;
   /** The sender's seat in this game; null for a spectator. */
   seatId: string | null;
   /** True on the sender's own screens. */
   mine: boolean;
+  /** Where it was dropped; null: anywhere on the frame (a quick throw, or a spectator's spot as a player sees it). */
+  place: ReactionPlace | null;
+};
+
+/**
+ * The spot one watcher gets. A spectator's spot reaches only the spectators (the sender included): players get
+ * none, so the reaction lands somewhere on the frame and can't point at a square for them.
+ */
+export function placeFor(place: ReactionPlace | null, fromSpectator: boolean, viewerPlays: boolean): ReactionPlace | null {
+  return fromSpectator && viewerPlays ? null : place;
 }
 
 /** A sender's rate limit: tokens left (fractional while refilling), when it was counted, and sends in the last minute. */

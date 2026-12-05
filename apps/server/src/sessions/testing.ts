@@ -8,6 +8,7 @@ import { LobbyService } from '../modules/lobby/service';
 import { ReactionService } from '../modules/reactions/service';
 import { RoomBoardsService } from '../modules/rooms/service';
 import { TournamentService } from '../modules/tournaments/service';
+import { DeployState } from '../platform/deploy';
 import { EventBus } from '../platform/events';
 import { RoomService } from '../platform/rooms';
 import type { Services } from '../services';
@@ -79,7 +80,8 @@ export async function createLiveTestContext(options: LiveTestOptions = {}) {
 
   const build = (): Services => {
     const events = new EventBus();
-    const rooms = new RoomService(base.discord, events, 0);
+    const deploy = new DeployState({ events, time, version: 'test' });
+    const rooms = new RoomService(base.discord, events, deploy, 0);
     const sessions = new SessionService({
       db: base.services.db,
       events,
@@ -89,17 +91,24 @@ export async function createLiveTestContext(options: LiveTestOptions = {}) {
       time,
       random: options.random ?? (() => 0),
       engine: base.services.engine,
+      deploy,
     });
     return {
       ...base.services,
       events,
+      deploy,
       rooms,
       sessions,
       lobby: new LobbyService({ rooms, events, sessions, time }),
       tournaments: new TournamentService({ db: base.services.db, events, rooms, sessions, time, random: options.random ?? (() => 0) }),
       roomBoards: new RoomBoardsService({ events, sessions, time }),
       chaosQueue: new ChaosQueueService({ rooms, events, sessions, time }),
-      reactions: new ReactionService({ events, time, seatOf: (id, user) => sessions.view(id, user).yourSeats[0] ?? null }),
+      reactions: new ReactionService({
+        events,
+        time,
+        seatOf: (id, user) => sessions.view(id, user).yourSeats[0] ?? null,
+        ownsPack: (userId, pack) => base.services.cosmetics.owns(userId, pack),
+      }),
     };
   };
 
@@ -110,6 +119,7 @@ export async function createLiveTestContext(options: LiveTestOptions = {}) {
   const shutdown = async () => {
     for (const close of [...open]) await close();
     services.sessions.stop();
+    services.deploy.stop();
     services.lobby.stop();
     services.tournaments.stop();
     services.roomBoards.stop();

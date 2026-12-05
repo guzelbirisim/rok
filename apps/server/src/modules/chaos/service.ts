@@ -148,8 +148,9 @@ export class ChaosQueueService {
       queue.notice = null;
     } catch (err) {
       // Usually one of them is in too many games: they wait at the back, and the next two get a go.
+      // A drain for an update is nobody's fault: the same two try again after the next countdown.
       queue.notice = err instanceof TRPCError ? err.message : "The duel couldn't start";
-      queue.line = [...queue.line.slice(2), ...players];
+      if (!(err instanceof TRPCError && err.code === 'SERVICE_UNAVAILABLE')) queue.line = [...queue.line.slice(2), ...players];
     }
     this.refresh(queue);
   }

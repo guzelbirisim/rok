@@ -1,6 +1,7 @@
 import { chaos } from '@rok/rules';
 import { CHAOS_FFA_MOVE_MS, type ChaosFfaConfig, type ChaosFfaView, type SessionView } from '@rok/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { RECONNECT_GRACE_MS } from '../../sessions/service';
 import { createLiveTestContext, type LiveTestContext, type Player } from '../../sessions/testing';
 
 let t: LiveTestContext;
@@ -160,6 +161,8 @@ describe('chaos free-for-all', () => {
     await moveFirst(players[0]!, id);
     t.time.advance(10_000);
     await t.restart(60_000);
+    // Nobody comes back: the game stays frozen for the reconnect grace, then goes on.
+    t.time.advance(RECONNECT_GRACE_MS);
     expect(game(id)).toMatchObject({ board: { turn: 'blue' }, deadlineAt: t.time.now() + CHAOS_FFA_MOVE_MS - 10_000 });
     t.time.advance(CHAOS_FFA_MOVE_MS - 10_000);
     expect(game(id).board?.turn).toBe('yellow');

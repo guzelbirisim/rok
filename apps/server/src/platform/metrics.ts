@@ -26,6 +26,7 @@ export interface MetricSources {
   rooms(): number;
   sessions(): readonly { mode: string; status: string }[];
   engine(): EngineStats | null;
+  draining(): boolean;
 }
 const sources: Partial<MetricSources> = {};
 
@@ -81,6 +82,14 @@ new Gauge({
   registers,
   collect() {
     this.set(sources.rooms?.() ?? 0);
+  },
+});
+new Gauge({
+  name: 'rok_draining',
+  help: '1 while the server is drained for a deploy (POST /drain): running games go on, new ones are refused',
+  registers,
+  collect() {
+    this.set(sources.draining?.() ? 1 : 0);
   },
 });
 
@@ -367,14 +376,36 @@ export function discordRoute(path: string): string {
   return segments.map((s) => (/\d/.test(s) || s.length > 24 ? ':id' : s)).join('/');
 }
 
+/** A POST route on the metrics port (`/drain`, see platform/deploy.ts): query and raw body in, status and JSON out. */
+export type PostHandler = (query: URLSearchParams, body: string) => { status: number; body: unknown };
+
+/** Bodies of these POSTs are tiny; anything bigger is refused. */
+const MAX_POST_BODY = 1024;
+
 /**
  * Serves /metrics on its own port, bound to every interface (inside the pod Prometheus scrapes it;
- * the Service exposes only the app port publicly). Starts the default process metrics too.
+ * the Service exposes only the app port publicly), plus `posts` (POST /drain for deploys). Only the
+ * platform reaches this port, so none needs auth. Starts the default process metrics too.
  */
-export async function startMetricsServer(port: number): Promise<Server> {
+export async function startMetricsServer(port: number, posts: Record<string, PostHandler> = {}): Promise<Server> {
   collectDefaultMetrics({ register: registry });
   const server = createServer((req, res) => {
-    if (req.method !== 'GET' || req.url?.split('?')[0] !== '/metrics') {
+    const url = new URL(req.url ?? '/', 'http://metrics');
+    const post = req.method === 'POST' && Object.hasOwn(posts, url.pathname) ? posts[url.pathname] : undefined;
+    if (post) {
+      let body = '';
+      req.setEncoding('utf8');
+      req.on('data', (chunk: string) => {
+        body += chunk;
+        if (body.length > MAX_POST_BODY) req.destroy();
+      });
+      req.on('end', () => {
+        const out = post(url.searchParams, body);
+        res.writeHead(out.status, { 'Content-Type': 'application/json' }).end(JSON.stringify(out.body));
+      });
+      return;
+    }
+    if (req.method !== 'GET' || url.pathname !== '/metrics') {
       res.writeHead(404).end();
       return;
     }

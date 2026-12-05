@@ -241,7 +241,7 @@ describe('cosmetics', () => {
   it('owns the free items, refuses a locked one, and equips it once its achievement unlocks', async () => {
     const alice = t.signIn('alice');
     const start = await alice.api.cosmetics.mine();
-    expect(start).toEqual({ owned: ['chessnut', 'classic', 'grape', 'neon', 'mint'], equipped: null });
+    expect(start).toEqual({ owned: ['chessnut', 'classic', 'grape', 'neon', 'mint', 'rokStickers'], equipped: null });
     await expect(alice.api.cosmetics.equip({ pieces: 'chessnut', board: 'sunset' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
     expect((await alice.api.cosmetics.mine()).equipped).toBeNull();
 

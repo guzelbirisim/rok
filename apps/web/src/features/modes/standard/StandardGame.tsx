@@ -86,6 +86,7 @@ export function StandardGame({ session, game, send, frame }: GameViewProps<'stan
   const captures = useCaptureTrays(game.initialFen, ucis, { shownPly: viewer.position ? viewer.moves.current : null });
 
   return frame({
+    boardTurns: game.you === 'black' ? 2 : 0,
     board: viewer.position ? (
       <Board8
         fen={viewer.position.fen}

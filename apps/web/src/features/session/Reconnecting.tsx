@@ -4,6 +4,7 @@ import { RefreshCwIcon, WifiIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { reconnectNow, useConnectionState } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
+import { useServerStatus } from '@/stores/serverStatus';
 import { Button } from '@/ui/button';
 import { Clock } from '@/ui/kit/Clock';
 import { Panel } from '@/ui/kit/Panel';
@@ -30,9 +31,11 @@ function useHeld(on: boolean, ms: number): boolean {
  * Over the game while the realtime socket is down and retrying: the game lives on the server, but the
  * player's clock keeps running, so say so and show it. The socket reconnects by itself; "Try now"
  * tries at once instead of waiting. It never reloads: while the server is down a reload would get no page at all.
+ * A restart for an update gets the shell's calm "Rok is updating" instead, since the clocks are paused then.
  */
 export function ReconnectingOverlay({ session, compact = false }: { session: SessionView; compact?: boolean }) {
-  const show = useHeld(useConnectionState() === 'reconnecting', SHOW_AFTER_MS);
+  const updating = useServerStatus((s) => s.updating);
+  const show = useHeld(useConnectionState() === 'reconnecting' && !updating, SHOW_AFTER_MS);
   if (!show) return null;
   const mine = session.status === 'active' ? session.seats.find((s) => session.yourSeats.includes(s.id)) : undefined;
   return (

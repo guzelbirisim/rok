@@ -1,10 +1,11 @@
 import { i18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import type { AppRouter } from '@rok/server/router';
-import { QueryClient } from '@tanstack/react-query';
+import { MutationCache, QueryClient } from '@tanstack/react-query';
 import { createTRPCClient, createWSClient, httpBatchLink, splitLink, TRPCClientError, wsLink } from '@trpc/client';
 import { createTRPCContext, createTRPCOptionsProxy } from '@trpc/tanstack-react-query';
 import { useSyncExternalStore } from 'react';
+import { showDrainBannerAgain } from '@/stores/serverStatus';
 import { activeLocale } from './i18n/current';
 import { createBackoff } from './retry';
 
@@ -82,6 +83,12 @@ export function setAuthToken(token: string | null): void {
 }
 
 export const queryClient = new QueryClient({
+  // Every screen toasts the server's own words when a new game can't start before an update; the banner comes back too.
+  mutationCache: new MutationCache({
+    onError: (error) => {
+      if (isDrainRefusal(error)) showDrainBannerAgain();
+    },
+  }),
   defaultOptions: {
     queries: {
       staleTime: 30_000,
@@ -130,6 +137,11 @@ export function reconnectNow(): void {
 /** True when Rok never answered (offline, the server down or restarting, a broken reply), as opposed to Rok saying no. */
 export function isUnreachable(error: unknown): boolean {
   return error instanceof TRPCClientError && !error.shape;
+}
+
+/** Rok turned down a new game (table, challenge, tournament start) because an update is about to happen. */
+export function isDrainRefusal(error: unknown): boolean {
+  return error instanceof TRPCClientError && error.data?.code === 'SERVICE_UNAVAILABLE';
 }
 
 /**

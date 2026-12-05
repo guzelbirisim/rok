@@ -1,7 +1,9 @@
 import path from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { buildApp } from './app';
 import { type Database, migrateDatabase, openDatabase } from './db/client';
 import { loadEnv, SERVER_ROOT } from './env';
+import { handleDrainRequest, UPDATING_FLUSH_MS } from './platform/deploy';
 import { closeErrorTracking, initErrorTracking } from './platform/errors';
 import { metrics, startMetricsServer } from './platform/metrics';
 import { createServices } from './services';
@@ -24,17 +26,43 @@ metrics.instrumentSqlite(database.sqlite);
 const services = createServices(env, database);
 const app = await buildApp(services);
 
-for (const signal of ['SIGINT', 'SIGTERM'] as const) {
-  process.once(signal, async () => {
-    // First, so failures of things shutting down aren't reported.
-    await closeErrorTracking();
-    await app.close();
-    database.sqlite.close();
-    process.exit(0);
-  });
+/** Kubernetes kills the pod 30 s after SIGTERM; leave well before, whatever hangs. */
+const SHUTDOWN_DEADLINE_MS = 20_000;
+
+let shuttingDown = false;
+
+/** The one graceful stop: SIGTERM in production, SIGINT locally, POST /shutdown in development. */
+async function shutdown(): Promise<void> {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  setTimeout(() => process.exit(1), SHUTDOWN_DEADLINE_MS).unref();
+  // Every open page shows "Rok is updating" instead of "Reconnecting"; the message needs a
+  // moment to leave before the sockets close. Error tracking closes meanwhile, first, so failures
+  // of things shutting down aren't reported.
+  services.deploy.markUpdating();
+  await Promise.all([closeErrorTracking(), sleep(UPDATING_FLUSH_MS)]);
+  // Closes the sockets, then the services: live games are checkpointed, so the next start resumes
+  // them without charging the downtime to anyone's clock.
+  await app.close();
+  database.sqlite.close();
+  process.exit(0);
 }
 
+for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, shutdown);
+
 await app.listen({ host: env.HOST, port: env.PORT });
-if (env.METRICS_PORT) await startMetricsServer(env.METRICS_PORT);
+if (env.METRICS_PORT) {
+  const activeGames = () => services.sessions.liveSessions().filter((s) => s.status === 'active').length;
+  await startMetricsServer(env.METRICS_PORT, {
+    '/drain': (query, body) => handleDrainRequest(services.deploy, activeGames, query, body),
+    // Windows can't deliver SIGTERM to a process, so development gets the same stop over HTTP.
+    ...(env.NODE_ENV === 'development' && {
+      '/shutdown': () => {
+        void shutdown();
+        return { status: 202, body: { stopping: true } };
+      },
+    }),
+  });
+}
 // Daily aggregates now and every night, with the raw event store's 90-day trim.
 services.telemetry.start();

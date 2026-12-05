@@ -12,8 +12,11 @@ import type { AchievementId } from './achievements';
  */
 export type CosmeticSource = { type: 'free' } | { type: 'achievement'; achievementId: AchievementId } | { type: 'paid'; sku: string };
 
-/** `effects`: capture effect packs (blasts sized by the piece taken, with their own sounds), played on your boards only. */
-export type CosmeticKind = 'pieces' | 'board' | 'effects';
+/**
+ * `effects`: capture effect packs (blasts sized by the piece taken, with their own sounds), played on your boards only.
+ * `stickers`: sticker packs for reactions in a game (`STICKERS` in `reactions.ts`); every owned pack shows in the picker.
+ */
+export type CosmeticKind = 'pieces' | 'board' | 'effects' | 'stickers';
 
 export interface Cosmetic {
   id: string;
@@ -24,7 +27,7 @@ export interface Cosmetic {
 const free = { type: 'free' } as const;
 const unlock = (achievementId: AchievementId) => ({ type: 'achievement', achievementId }) as const;
 
-/** The registry. Piece sets first, then boards, then effect packs; the picker shows them in this order. */
+/** The registry. Piece sets first, then boards, effect packs and sticker packs; the pickers show them in this order. */
 export const COSMETICS = [
   { id: 'chessnut', kind: 'pieces', source: free },
   { id: 'classic', kind: 'pieces', source: free },
@@ -46,6 +49,9 @@ export const COSMETICS = [
   { id: 'ocean', kind: 'board', source: unlock('quest-streak-3') },
   { id: 'sunset', kind: 'board', source: unlock('tournament-win') },
   { id: 'arcadeBlast', kind: 'effects', source: { type: 'paid', sku: 'effects-arcade-blast' } },
+  { id: 'rokStickers', kind: 'stickers', source: free },
+  { id: 'chessStickers', kind: 'stickers', source: unlock('first-win') },
+  { id: 'partyStickers', kind: 'stickers', source: unlock('chaos-survivor') },
 ] as const satisfies readonly Cosmetic[];
 
 /** One registry entry, with its literal id and kind. */
@@ -55,13 +61,17 @@ export type CosmeticId = Registry['id'];
 export type PieceSetId = Extract<Registry, { kind: 'pieces' }>['id'];
 export type BoardThemeCosmeticId = Extract<Registry, { kind: 'board' }>['id'];
 export type EffectsPackId = Extract<Registry, { kind: 'effects' }>['id'];
-/** A piece set or a board: the items an achievement can unlock and the look picker shows. */
+export type StickerPackId = Extract<Registry, { kind: 'stickers' }>['id'];
+/** A piece set or a board: the items the look picker shows. */
 export type LookItem = Extract<Registry, { kind: 'pieces' | 'board' }>;
+/** What an achievement can unlock: a piece set, a board or a sticker pack. */
+export type RewardItem = Extract<Registry, { kind: 'pieces' | 'board' | 'stickers' }>;
 
 export const COSMETIC_IDS = COSMETICS.map((c) => c.id) as CosmeticId[];
 export const PIECE_SET_IDS = COSMETICS.flatMap((c) => (c.kind === 'pieces' ? [c.id] : [])) as PieceSetId[];
 export const BOARD_COSMETIC_IDS = COSMETICS.flatMap((c) => (c.kind === 'board' ? [c.id] : [])) as BoardThemeCosmeticId[];
 export const EFFECTS_PACK_IDS = COSMETICS.flatMap((c) => (c.kind === 'effects' ? [c.id] : [])) as EffectsPackId[];
+export const STICKER_PACK_IDS = COSMETICS.flatMap((c) => (c.kind === 'stickers' ? [c.id] : [])) as StickerPackId[];
 
 export interface EquippedCosmetics {
   pieces: PieceSetId;
@@ -92,10 +102,10 @@ export function ownedCosmetics(unlocked: Iterable<AchievementId>): CosmeticId[] 
   return COSMETICS.filter((c) => ownsCosmetic(c, set)).map((c) => c.id);
 }
 
-/** The cosmetics an achievement unlocks (shown with its unlock): piece sets and boards; effect packs are sold, never earned. */
-export function rewardsOf(achievementId: AchievementId): LookItem[] {
+/** The cosmetics an achievement unlocks (shown with its unlock): piece sets, boards and sticker packs; effect packs are sold, never earned. */
+export function rewardsOf(achievementId: AchievementId): RewardItem[] {
   return COSMETICS.filter(
-    (c): c is LookItem => c.kind !== 'effects' && c.source.type === 'achievement' && c.source.achievementId === achievementId,
+    (c): c is RewardItem => c.kind !== 'effects' && c.source.type === 'achievement' && c.source.achievementId === achievementId,
   );
 }
 

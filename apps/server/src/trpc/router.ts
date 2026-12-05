@@ -10,6 +10,7 @@ import { lobbyRouter } from '../modules/lobby/router';
 import { profileRouter } from '../modules/profile/router';
 import { reactionsRouter } from '../modules/reactions/router';
 import { roomsRouter } from '../modules/rooms/router';
+import { serverRouter } from '../modules/server/router';
 import { shareRouter } from '../modules/share/router';
 import { tournamentsRouter } from '../modules/tournaments/router';
 import { sessionsRouter } from '../sessions/router';
@@ -32,6 +33,7 @@ export const appRouter = router({
   reactions: reactionsRouter,
   achievements: achievementsRouter,
   cosmetics: cosmeticsRouter,
+  server: serverRouter,
 });
 
 export type AppRouter = typeof appRouter;

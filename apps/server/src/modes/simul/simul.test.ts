@@ -208,7 +208,8 @@ describe('simul sessions', () => {
     await t.restart(60 * 60_000);
     expect(current(id)).toMatchObject({
       status: 'active',
-      clocks: { h1: { remainingMs: 110_000, running: true }, h2: { remainingMs: 120_000, running: false } },
+      // Frozen until everyone is back.
+      clocks: { h1: { remainingMs: 110_000, running: false }, h2: { remainingMs: 120_000, running: false } },
     });
     expect(game(current(id)).boards.map((b) => b.moves.length)).toEqual([2, 1]);
 

@@ -23,6 +23,10 @@ msgstr ""
 msgid "{count, plural, one {# other game} other {# other games}}"
 msgstr ""
 
+#: apps/web/src/features/watch/OtherGames.tsx
+msgid "{count, plural, one {Show # other game} other {Show # other games}}"
+msgstr ""
+
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "{countdown} left"
 msgstr ""
@@ -85,6 +89,10 @@ msgstr ""
 
 #: apps/web/src/features/tournaments/CreateTournament.tsx
 msgid "{myName}'s Round Robin"
+msgstr ""
+
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "{name} (locked)"
 msgstr ""
 
 #: apps/web/src/features/modes/standard/index.ts
@@ -353,6 +361,10 @@ msgstr ""
 msgid "Blitz"
 msgstr ""
 
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Blunder"
+msgstr ""
+
 #: apps/web/src/features/modes/simul/SimulGame.tsx
 msgid "Board {boardNumber}"
 msgstr ""
@@ -371,6 +383,10 @@ msgstr ""
 
 #: apps/web/src/features/session/finalPosition.ts
 msgid "Boom!"
+msgstr ""
+
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Brilliant move"
 msgstr ""
 
 #: apps/web/src/features/modes/shared/TimeControlPicker.tsx
@@ -407,6 +423,10 @@ msgstr ""
 
 #: apps/web/src/features/session/outcome.ts
 msgid "by the 50-move rule"
+msgstr ""
+
+#: apps/web/src/features/reactions/AimLayer.tsx
+msgid "Cancel"
 msgstr ""
 
 #: apps/web/src/features/play/ChallengeCard.tsx
@@ -461,6 +481,11 @@ msgstr ""
 msgid "Check, draws and time"
 msgstr ""
 
+#: apps/web/src/features/reactions/emotes.ts
+msgctxt "sticker"
+msgid "Check!"
+msgstr ""
+
 #. Underlined inside "by checkmate"; must match that translation
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "checkmate"
@@ -470,8 +495,17 @@ msgstr ""
 msgid "Checkmate"
 msgstr ""
 
+#: apps/web/src/features/reactions/emotes.ts
+msgctxt "sticker"
+msgid "Checkmate"
+msgstr ""
+
 #: apps/web/src/features/modes/standard/index.ts
 msgid "Checkmate wins"
+msgstr ""
+
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Chess stickers"
 msgstr ""
 
 #: apps/web/src/features/modes/shared/TimeControlPicker.tsx
@@ -527,6 +561,10 @@ msgstr ""
 msgid "Create round robin"
 msgstr ""
 
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Crying"
+msgstr ""
+
 #: apps/web/src/features/play/ChallengeCard.tsx
 #: apps/web/src/features/play/PlayWatcher.tsx
 msgid "Decline"
@@ -559,6 +597,10 @@ msgstr ""
 msgid "Draw?"
 msgstr ""
 
+#: apps/web/src/features/reactions/AimLayer.tsx
+msgid "Drop it here"
+msgstr ""
+
 #: apps/web/src/features/tournaments/CreateTournament.tsx
 msgid "Duration"
 msgstr ""
@@ -577,6 +619,10 @@ msgstr ""
 
 #: apps/web/src/features/tournaments/howTo.ts
 msgid "Each round, every player gets one game. With an odd number of players, one person sits out (a bye)."
+msgstr ""
+
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Emojis"
 msgstr ""
 
 #: apps/web/src/features/modes/simul/SimulSetup.tsx
@@ -751,6 +797,10 @@ msgstr ""
 msgid "Great move"
 msgstr ""
 
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Grr"
+msgstr ""
+
 #: apps/web/src/features/session/sessionHooks.ts
 msgid "Hanging out"
 msgstr ""
@@ -761,6 +811,10 @@ msgstr ""
 
 #: apps/web/src/features/session/OfferBanner.tsx
 msgid "Hide"
+msgstr ""
+
+#: apps/web/src/features/watch/GamesRail.tsx
+msgid "Hide other games"
 msgstr ""
 
 #: apps/web/src/features/session/finalPosition.ts
@@ -927,6 +981,10 @@ msgstr ""
 
 #: apps/web/src/features/modes/simul/SimulGame.tsx
 msgid "Jump to the next board after I move"
+msgstr ""
+
+#: apps/web/src/features/reactions/AimLayer.tsx
+msgid "Just throw"
 msgstr ""
 
 #: apps/web/src/features/play/Lobby.tsx
@@ -1229,6 +1287,10 @@ msgstr ""
 msgid "One position for the whole server"
 msgstr ""
 
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Oops"
+msgstr ""
+
 #: apps/web/src/features/play/TableList.tsx
 msgid "Open"
 msgstr ""
@@ -1275,6 +1337,10 @@ msgstr ""
 msgid "Opponent stepped away"
 msgstr ""
 
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Or drag one onto the board"
+msgstr ""
+
 #: apps/web/src/features/play/RoomGate.tsx
 msgid "or join one"
 msgstr ""
@@ -1305,6 +1371,14 @@ msgstr ""
 
 #: apps/web/src/features/session/OfferBanner.tsx
 msgid "Partner"
+msgstr ""
+
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Party stickers"
+msgstr ""
+
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Party time"
 msgstr ""
 
 #: apps/web/src/features/tournaments/TournamentPage.tsx
@@ -1343,6 +1417,10 @@ msgstr ""
 
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Pick a game below, then tap Challenge next to a friend or open it for anyone here."
+msgstr ""
+
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Pick a spot first"
 msgstr ""
 
 #: apps/web/src/features/tournaments/CreateTournament.tsx
@@ -1394,14 +1472,6 @@ msgstr ""
 
 #: apps/web/src/features/session/sessionHooks.ts
 msgid "Playing {modeLabel}"
-msgstr ""
-
-#: apps/web/src/features/session/ClockBar.tsx
-msgid "plays Black"
-msgstr ""
-
-#: apps/web/src/features/session/ClockBar.tsx
-msgid "plays White"
 msgstr ""
 
 #: apps/web/src/features/modes/simul/SimulGame.tsx
@@ -1504,6 +1574,10 @@ msgstr ""
 
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "Review"
+msgstr ""
+
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Rok stickers"
 msgstr ""
 
 #: apps/web/src/features/modes/standard/index.ts
@@ -1679,6 +1753,10 @@ msgstr ""
 msgid "Stay here, your game opens by itself."
 msgstr ""
 
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Stickers"
+msgstr ""
+
 #: apps/web/src/features/play/TableList.tsx
 msgid "Tables"
 msgstr ""
@@ -1726,6 +1804,10 @@ msgstr ""
 
 #: apps/web/src/features/session/WaitingRoom.tsx
 msgid "Tap Ready when you are."
+msgstr ""
+
+#: apps/web/src/features/reactions/AimLayer.tsx
+msgid "Tap where it goes"
 msgstr ""
 
 #: apps/web/src/features/tournaments/TournamentPage.tsx
@@ -1797,6 +1879,10 @@ msgstr ""
 msgid "They show up here as they start."
 msgstr ""
 
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Thinking"
+msgstr ""
+
 #: apps/web/src/features/session/finalPosition.ts
 msgid "Third check"
 msgstr ""
@@ -1854,6 +1940,10 @@ msgstr ""
 #: apps/web/src/features/session/SessionScreen.tsx
 #: apps/web/src/features/watch/WatchPage.tsx
 msgid "To the lobby"
+msgstr ""
+
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "To unlock: {how}"
 msgstr ""
 
 #: apps/web/src/features/play/Lobby.tsx
@@ -2184,6 +2274,10 @@ msgstr ""
 #: apps/web/src/features/session/seatLine.ts
 #: apps/web/src/features/session/SessionScreen.tsx
 msgid "Your move"
+msgstr ""
+
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Your move?"
 msgstr ""
 
 #: apps/web/src/features/session/offers.ts

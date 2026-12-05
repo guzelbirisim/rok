@@ -19,7 +19,7 @@ import { captureError } from '../../platform/errors';
 import type { EventBus } from '../../platform/events';
 import { newId } from '../../platform/ids';
 import { communityOf, type Room, type RoomService } from '../../platform/rooms';
-import { IDLE_REASON, type SessionService } from '../../sessions/service';
+import { IDLE_REASON, RECONNECT_GRACE_MS, type SessionService } from '../../sessions/service';
 import type { TimeSource } from '../../sessions/time';
 import { type ArenaCandidate, arenaStandings, history, pairArena } from './arena';
 import { roundCount, roundRobinSchedule, roundRobinStandings, type ScheduledGame } from './roundRobin';
@@ -129,6 +129,8 @@ export class TournamentService {
   /** Per community: the listed summaries, until when they hold, and the timer that ages them out. */
   private readonly summaryCache = new Map<string, { list: TournamentSummary[]; expiresAt: number; timer: unknown }>();
   private readonly unsubscribe: (() => void)[];
+  /** When this process started: games settled by who has them open wait for players to reconnect first. */
+  private readonly bootedAt: number;
 
   constructor(deps: TournamentServiceDeps) {
     this.db = deps.db;
@@ -137,6 +139,7 @@ export class TournamentService {
     this.sessions = deps.sessions;
     this.time = deps.time;
     this.random = deps.random;
+    this.bootedAt = deps.time.now();
     this.rooms.provideSection('tournaments', (room) => this.summaries(communityOf(room)));
     this.unsubscribe = [
       this.events.on('session.finished', (event) => {
@@ -149,6 +152,16 @@ export class TournamentService {
       }),
       this.events.on('user.presence', ({ userId, online }) => {
         if (online) for (const id of this.runningArenasOf(userId)) this.advance(id);
+      }),
+      // Arenas whose start time came during a drain start once it ends.
+      this.events.on('server.drain', ({ draining }) => {
+        if (draining) return;
+        const waiting = this.db
+          .select({ id: tournaments.id })
+          .from(tournaments)
+          .where(and(eq(tournaments.status, 'waiting'), eq(tournaments.format, 'arena')))
+          .all();
+        for (const { id } of waiting) this.advance(id);
       }),
     ];
     this.resume();
@@ -287,6 +300,7 @@ export class TournamentService {
     const { t, players } = this.loadOrThrow(id);
     if (t.host.id !== user.id) throw new UserError('FORBIDDEN', /*i18n*/ 'Only the host can start it');
     if (t.status !== 'waiting') throw new UserError('CONFLICT', /*i18n*/ 'It already started');
+    this.sessions.assertAcceptingGames();
     const now = this.time.now();
     if (t.format === 'arena') {
       if (players.filter((p) => !p.withdrawn).length < 2) throw new UserError('CONFLICT', /*i18n*/ 'Waiting for at least 2 players');
@@ -490,7 +504,9 @@ export class TournamentService {
     if (loaded?.t.format !== 'arena') return;
     const now = this.time.now();
     let { t } = loaded;
-    if (t.status === 'waiting' && t.startsAt !== null && now >= t.startsAt) t = this.beginArena(t, now);
+    // While the server drains for a deploy an arena doesn't start; the drain's end starts it.
+    const canBegin = this.sessions.acceptingGames();
+    if (t.status === 'waiting' && t.startsAt !== null && now >= t.startsAt && canBegin) t = this.beginArena(t, now);
     if (t.status === 'running' && t.endsAt !== null && now >= t.endsAt) {
       const done = !loaded.pairings.some(isOpen);
       const patch = done ? { status: 'finished' as const, endedAt: now } : { status: 'finishing' as const };
@@ -499,14 +515,16 @@ export class TournamentService {
       this.changed(t);
       t = { ...t, ...patch };
     }
-    if (t.status === 'finishing' && now >= finishDeadline(t)) {
+    // Right after a restart, wait for players to reconnect: the safety net judges who has their game open.
+    const settleAt = Math.max(finishDeadline(t), this.bootedAt + RECONNECT_GRACE_MS);
+    if (t.status === 'finishing' && now >= settleAt) {
       for (const p of loaded.pairings) if (isOpen(p)) this.forceResolve(p);
       this.afterResult(id);
       return;
     }
     let due: number | null = null;
-    if (t.status === 'waiting') due = t.startsAt;
-    if (t.status === 'finishing') due = finishDeadline(t);
+    if (t.status === 'waiting') due = canBegin || (t.startsAt ?? now) > now ? t.startsAt : null;
+    if (t.status === 'finishing') due = settleAt;
     if (t.status === 'running') {
       const cooldown = this.pairArena({ ...loaded, t }, now);
       due = Math.min(t.endsAt ?? Number.POSITIVE_INFINITY, cooldown ?? Number.POSITIVE_INFINITY);
