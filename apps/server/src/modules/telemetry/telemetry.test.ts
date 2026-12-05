@@ -3,7 +3,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { Writable } from 'node:stream';
-import type { TelemetryEnvelope } from '@rok/shared';
+import { type TelemetryEnvelope, type TelemetryEvent, telemetryEventSchema } from '@rok/shared';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { buildApp } from '../../app';
@@ -15,7 +15,7 @@ import { createTestContext, type TestContext } from '../../testing';
 import { computeDailyAggregates } from './aggregates';
 import { BatchLimiter, registerTelemetryRoutes } from './routes';
 import { TelemetryService } from './service';
-import { RETENTION_MS, SqliteSink } from './sink';
+import { RETENTION_MS, SqliteSink, StdoutSink, storedLines } from './sink';
 
 const DAY = 24 * 3600 * 1000;
 
@@ -237,6 +237,39 @@ describe('SqliteSink', () => {
     // Its own file and schema, never the main database.
     expect(database.sqlite.prepare("select name from sqlite_master where name = 'events'").get()).toBeUndefined();
     database.sqlite.close();
+    fs.rmSync(path.dirname(file), { recursive: true, force: true });
+  });
+});
+
+describe('StdoutSink', () => {
+  // Through the shared schema, as the service hands events to a sink.
+  const events: TelemetryEvent[] = [questEnd, tableOpened].map((e) => telemetryEventSchema.parse(e));
+
+  it('writes each event as its own telemetry line, stamped with the time the server got it', () => {
+    const time = new FakeTime();
+    const lines: string[] = [];
+    const sink = new StdoutSink((line) => lines.push(line), time);
+
+    sink.write(events);
+
+    expect(lines).toHaveLength(2);
+    for (const line of lines) expect(line.endsWith('\n') && !line.slice(0, -1).includes('\n')).toBe(true);
+    const parsed = lines.map((l) => JSON.parse(l));
+    expect(parsed[0]).toEqual({ stream: 'telemetry', ts: new Date(time.now()).toISOString(), ...questEnd });
+    expect(parsed[1]).toMatchObject({ stream: 'telemetry', name: 'table', action: 'opened' });
+  });
+
+  it('exports a SQLite store as the same lines, so a one-time move keeps the original times', async () => {
+    const file = tempFile();
+    const time = new FakeTime();
+    const stored = new SqliteSink(file, time);
+    stored.write(events);
+    await stored.close();
+
+    const live: string[] = [];
+    new StdoutSink((line) => live.push(line), time).write(events);
+
+    expect([...storedLines(file)]).toEqual(live);
     fs.rmSync(path.dirname(file), { recursive: true, force: true });
   });
 });

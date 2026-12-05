@@ -66,7 +66,7 @@ The server reads these environment variables at runtime:
 | `CHESSCOM_CONTACT` | optional, sent to chess.com's API |
 | `TABLEBASE_URL` | optional, e.g. `https://tablebase.lichess.org` for perfect rook ending defense; unset, the engine defends |
 | `METRICS_PORT` | optional; Prometheus metrics at `/metrics` on this port (all interfaces), never on the app port. Scrape it inside the cluster and keep it out of the ingress; unset, no metrics endpoint |
-| `TELEMETRY_STORE` | optional; where raw anonymous client events go for 90 days: `none` (default, metrics only) or `sqlite:/data/telemetry.db`, a separate SQLite file on the data volume, trimmed nightly |
+| `TELEMETRY_STORE` | optional; where raw anonymous client events go: `none` (default, metrics only), `stdout` (one JSON line per event with `"stream":"telemetry"` and a `ts`, for the log shipper to route to a 90-day stream) or `sqlite:/data/telemetry.db` (a separate SQLite file on the data volume, trimmed nightly to 90 days). `apps/server/scripts/telemetry-export.ts` turns a SQLite file into the stdout lines for a one-time move |
 
 The image already sets `NODE_ENV=production`, `HOST=0.0.0.0`, `PORT=3001` and `DATA_DIR=/data`. Put the variables above in an env file outside the repo (not your development `.env`: its `DATA_DIR`, `PORT` and `NODE_ENV` would override the image's), then run it with a volume for the database:
 
