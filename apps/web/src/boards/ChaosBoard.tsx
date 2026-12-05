@@ -89,6 +89,8 @@ const SECRET: CSSProperties = {
   backgroundImage: 'repeating-linear-gradient(135deg, rgb(255 255 255 / 0.06) 0 6px, transparent 6px 12px)',
 };
 const HILL_RING = 'inset 0 0 0 3px rgb(255 225 77 / 0.9)';
+/** Every square a pocket piece can drop on glows, so drops read at a glance. */
+const DROP_GLOW = 'rgb(190 255 60 / 0.38)';
 const CHAIN_TINT = 'rgb(255 79 216 / 0.45)';
 /** Pointer travel (px) before a press on a piece turns into a drag. */
 const DRAG_SLOP = 6;
@@ -363,6 +365,9 @@ export function ChaosBoard({
               >
                 <ChaosPieceArt kind={piece.kind} owner={piece.army} px={squarePx} />
               </motion.div>
+            )}
+            {drop && target && (
+              <span className="pointer-events-none absolute inset-0 motion-safe:animate-pulse" style={{ background: DROP_GLOW }} />
             )}
             {target && (
               <span

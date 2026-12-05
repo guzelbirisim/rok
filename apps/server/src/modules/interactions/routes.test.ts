@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../../app';
 import { createTestContext, type TestContext } from '../../testing';
-import { LAUNCH_INTENT_TTL_MS, LaunchIntents, parsePlayCustomId, playButton } from './launches';
+import { LAUNCH_INTENT_TTL_MS, LaunchIntents, parsePlayCustomId } from './launches';
 
 let t: TestContext;
 let app: FastifyInstance;
@@ -111,21 +111,5 @@ describe('launch intents', () => {
     expect(parsePlayCustomId('rok:play')).toEqual({ path: null });
     expect(parsePlayCustomId('rok:play:https://x.example')).toBeNull();
     expect(parsePlayCustomId('rok:play:/\\x.example')).toBeNull();
-  });
-
-  it('builds Play now! when interactions are on, else an https website link', () => {
-    expect(playButton({ interactions: true, publicUrl: 'http://localhost', path: '/daily', linkLabel: 'Play' })).toEqual({
-      type: 2,
-      style: 1,
-      label: 'Play now!',
-      custom_id: 'rok:play:/daily',
-    });
-    expect(playButton({ interactions: false, publicUrl: 'https://rok.example/', path: '/daily', linkLabel: 'Play' })).toEqual({
-      type: 2,
-      style: 5,
-      label: 'Play',
-      url: 'https://rok.example/daily',
-    });
-    expect(playButton({ interactions: false, publicUrl: 'http://localhost', path: '/daily', linkLabel: 'Play' })).toBeNull();
   });
 });

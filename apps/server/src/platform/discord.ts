@@ -1,6 +1,8 @@
 import { setTimeout as sleep } from 'node:timers/promises';
+import { TRPCError } from '@trpc/server';
+import { z } from 'zod';
 import type { Env } from '../env';
-import { metrics } from './metrics';
+import { discordRoute, metrics } from './metrics';
 
 const API = 'https://discord.com/api/v10';
 
@@ -57,7 +59,9 @@ export class DiscordApi {
       if (res.status === 404 || res.status === 204) return null;
       if (!res.ok) {
         const text = await res.text().catch(() => '');
-        throw new DiscordApiError(res.status, `Discord ${init.method ?? 'GET'} ${path} failed: ${res.status} ${text.slice(0, 300)}`);
+        // The route, not the path: webhook paths carry interaction tokens, which stay out of logs.
+        const route = discordRoute(path);
+        throw new DiscordApiError(res.status, `Discord ${init.method ?? 'GET'} ${route} failed: ${res.status} ${text.slice(0, 300)}`);
       }
       return (await res.json()) as T;
     }
@@ -94,6 +98,94 @@ export class DiscordApi {
       `/applications/${this.creds.DISCORD_CLIENT_ID}/activity-instances/${encodeURIComponent(instanceId)}`,
       { signal },
     );
+  }
+
+  /**
+   * Sends a follow-up message on an interaction (`POST /webhooks/{app}/{token}`). It needs only the
+   * interaction token, never the bot, so it works where Rok is user-installed or installed without a
+   * bot, and in DMs and group DMs. Returns the message id, or null when Discord no longer knows the
+   * interaction (404).
+   */
+  async followUp(token: string, message: AppMessage): Promise<string | null> {
+    const sent = await this.request<unknown>(this.webhookPath(token), { method: 'POST', body: appMessageForm(message) }, null);
+    return sentMessage.safeParse(sent).data?.id ?? null;
+  }
+
+  /**
+   * Edits a follow-up sent with the same interaction token (only that token may edit it, and only
+   * while it is valid: 15 minutes). False when the message is gone (404).
+   */
+  async editFollowUp(token: string, messageId: string, message: AppMessage): Promise<boolean> {
+    const path = `${this.webhookPath(token)}/messages/${encodeURIComponent(messageId)}`;
+    return (await this.request<unknown>(path, { method: 'PATCH', body: appMessageForm(message) }, null)) !== null;
+  }
+
+  /**
+   * Uploads a picture as a short-lived app attachment with the player's own access token (any scope
+   * will do) and returns its Discord CDN URL, the only kind `openShareMomentDialog` takes.
+   */
+  async uploadAttachment(accessToken: string, png: Buffer, filename: string): Promise<string> {
+    const form = new FormData();
+    form.set('file', new Blob([Uint8Array.from(png)], { type: 'image/png' }), filename);
+    const uploaded = attachmentSchema.safeParse(
+      await this.request<unknown>(
+        `/applications/${this.creds.DISCORD_CLIENT_ID}/attachment`,
+        { method: 'POST', body: form },
+        { bearer: accessToken },
+      ),
+    );
+    if (!uploaded.success) throw new DiscordApiError(502, 'Discord returned no attachment URL');
+    return uploaded.data.attachment.url;
+  }
+
+  private webhookPath(token: string): string {
+    return `/webhooks/${this.creds.DISCORD_CLIENT_ID}/${encodeURIComponent(token)}`;
+  }
+}
+
+/** A message the app sends through an interaction token: text, buttons and at most one PNG. */
+export interface AppMessage {
+  content: string;
+  /** Discord user ids the message may ping; nobody else (no roles, no @everyone) ever is. */
+  pings?: readonly string[];
+  components?: readonly object[];
+  image?: { png: Buffer; filename: string };
+}
+
+const sentMessage = z.object({ id: z.string() });
+const attachmentSchema = z.object({ attachment: z.object({ url: z.url() }) });
+
+/**
+ * The multipart body Discord takes for a message with a file. On edits the listed attachments are the
+ * ones kept, so a new picture replaces the old one.
+ */
+export function appMessageForm(message: AppMessage): FormData {
+  const { image } = message;
+  const payload = {
+    content: message.content,
+    allowed_mentions: { parse: [], users: message.pings ?? [] },
+    components: message.components ?? [],
+    attachments: image ? [{ id: 0, filename: image.filename }] : [],
+  };
+  const form = new FormData();
+  form.set('payload_json', JSON.stringify(payload));
+  if (image) form.set('files[0]', new Blob([Uint8Array.from(image.png)], { type: 'image/png' }), image.filename);
+  return form;
+}
+
+/**
+ * Uploads a picture the player is about to share (Discord's share dialog) with their own access token,
+ * turning Discord trouble into messages they can act on.
+ */
+export async function shareMomentUrl(discord: DiscordApi, accessToken: string, png: Buffer, filename: string): Promise<string> {
+  try {
+    return await discord.uploadAttachment(accessToken, png, filename);
+  } catch (err) {
+    // 401: the token from this launch's sign-in no longer works.
+    if (err instanceof DiscordApiError && err.status === 401) {
+      throw new TRPCError({ code: 'PRECONDITION_FAILED', message: 'Discord sign-in ran out. Reopen Rok and try again.', cause: err });
+    }
+    throw new TRPCError({ code: 'BAD_GATEWAY', message: "Discord didn't take the picture. Try again in a moment.", cause: err });
   }
 }
 

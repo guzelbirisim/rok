@@ -33,8 +33,7 @@ import { type Dispatch, type ReactNode, type SetStateAction, useEffect, useMemo,
 import { toast } from 'sonner';
 import { useGameScreen } from '@/app/shell/chrome';
 import { type Arrow, Board8 } from '@/boards/Board8';
-import { CapturedTray, TrayLine } from '@/boards/CapturedTray';
-import { type TrayView, useCaptureTrays } from '@/boards/captureTrays';
+import { railsFor, useCaptureTrays } from '@/boards/captureTrays';
 import { GameFrame } from '@/boards/GameFrame';
 import { MoveList } from '@/boards/MoveList';
 import { usePremove } from '@/boards/usePremove';
@@ -428,7 +427,7 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
       user={me}
       color={game.color}
       active={g.myTurn}
-      subtitle={<TrayLine tray={myTray}>{g.myTurn ? 'Your move' : undefined}</TrayLine>}
+      subtitle={g.myTurn ? 'Your move' : undefined}
       clock={clockFor(game.color)}
       className="py-1.5"
     />
@@ -488,7 +487,6 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
       speech={speech}
       clock={clockFor(botColor)}
       botColor={botColor}
-      tray={botTray}
       compactSpeech={compactSpeech}
     />
   );
@@ -501,20 +499,15 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
     </>
   );
   // Wide and untimed: no row under the board (it would shrink it). With panels on both sides your card
-  // sits under the bot's; otherwise the right column only has room for a slim line with your tray.
+  // sits under the bot's; otherwise your rail beside the board stands for you.
   const myCardBeside = wide && !g.clocks;
-  const myTrayLine = (
-    <div className="flex h-6 shrink-0 items-center gap-2 px-1">
-      <span className="arcade-label text-xs text-muted-foreground">You</span>
-      <CapturedTray tray={myTray} />
-    </div>
-  );
 
   return (
     <FinalPauseContext value={pausing}>
       <div className="flex flex-col gap-4">
         <GameFrame
           board={board}
+          rails={railsFor(captures.trays, game.color)}
           top={both ? undefined : botRow(true)}
           bottom={myCardBeside ? undefined : myCard}
           // Phones: everything stays on one screen. The hint reason sits over the buttons; the rest opens in a sheet.
@@ -564,7 +557,6 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
           side={
             wide && (
               <>
-                {!both && myCardBeside && myTrayLine}
                 {problem}
                 {result || hintPanel}
                 {controls}
@@ -593,7 +585,6 @@ function BotRow({
   speech,
   clock,
   botColor,
-  tray,
   compactSpeech = false,
 }: {
   game: ComputerGame;
@@ -601,8 +592,6 @@ function BotRow({
   speech: string;
   clock?: ReactNode;
   botColor: 'white' | 'black';
-  /** The pieces the bot has taken, beside its name so the line under it keeps the bot's words. */
-  tray: TrayView;
   /** Phones: the bot's line goes under its name instead of in a bubble. */
   compactSpeech?: boolean;
 }) {
@@ -614,10 +603,7 @@ function BotRow({
     >
       <RobotAvatar level={game.level} size={compactSpeech ? 'sm' : 'md'} thinking={thinking} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="flex min-w-0 items-center gap-2">
-          <span className="arcade-label truncate text-base">{level.name}</span>
-          <CapturedTray tray={tray} />
-        </span>
+        <span className="arcade-label truncate text-base">{level.name}</span>
         <span className="truncate text-xs font-bold text-muted-foreground">
           {thinking ? <ThinkingDots /> : compactSpeech ? speech : `${botColor === 'white' ? 'White' : 'Black'} · level ${level.level}`}
         </span>

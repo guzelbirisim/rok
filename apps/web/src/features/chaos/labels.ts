@@ -34,7 +34,7 @@ export const FFA_DEFAULT_MUTATORS = { variant: 'standard', guests: true, fog: fa
 
 /** "Atomic + Fog", "Standard": the same words as the server's label. */
 export function mutatorsLabel(mutators: ChaosMutators | 'roll'): string {
-  if (mutators === 'roll') return 'Roll the dice';
+  if (mutators === 'roll') return 'Surprise';
   const parts = [
     ...(mutators.variant === 'standard' ? [] : [VARIANT_NAMES[mutators.variant]]),
     ...(mutators.guests ? ['Guests'] : []),

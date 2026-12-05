@@ -32,7 +32,5 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
 
 await app.listen({ host: env.HOST, port: env.PORT });
 if (env.METRICS_PORT) await startMetricsServer(env.METRICS_PORT);
-// The next day's summaries in channels with a "who's playing" card: once now, then every minute.
-services.daily.cards.startSummaries();
 // Daily aggregates now and every night, with the raw event store's 90-day trim.
 services.telemetry.start();

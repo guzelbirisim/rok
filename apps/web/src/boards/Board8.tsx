@@ -121,7 +121,8 @@ export function Board8({
   const id = useId();
   const theme = BOARD_THEMES[useSettings((s) => s.boardTheme)];
   const animate = useSettings((s) => s.pieceAnimation);
-  const flying = useFlights(flights, id, usePieces());
+  // A soft clack as a taken piece lands on its rail.
+  const flying = useFlights(flights, id, usePieces(), sounds ? () => playSound('click', { rate: 0.8 }) : undefined);
   const pieces = flying.pieces;
   const [frameRef, frameBox] = useElementSize<HTMLDivElement>();
   // Without validation a board can show any position, including an empty one (pieces hidden) or a lone piece.

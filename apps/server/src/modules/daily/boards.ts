@@ -62,16 +62,22 @@ export class DailyBoards {
     this.size = deps.size;
   }
 
-  /** Remembers which Discord servers the user is playing from (verified rooms only). */
+  /**
+   * Remembers the Discord communities the user is playing from (verified rooms only): servers for the
+   * per-server boards, and DM or group DM channels for their "who's playing" cards.
+   */
   noteGuilds(userId: string, now: number): void {
-    const guildIds = new Set(this.rooms.roomsOfUser(userId).flatMap((r) => (r.guildId ? [r.guildId] : [])));
-    for (const guildId of guildIds) {
-      this.db
-        .insert(dailyGuildMembers)
-        .values({ guildId, userId, seenAt: now })
-        .onConflictDoUpdate({ target: [dailyGuildMembers.guildId, dailyGuildMembers.userId], set: { seenAt: now } })
-        .run();
-    }
+    const communities = new Set(this.rooms.roomsOfUser(userId).flatMap((r) => r.guildId ?? r.channelId ?? []));
+    for (const community of communities) this.noteMember(community, userId, now);
+  }
+
+  /** `userId` opened Rok in `communityId`: their quests show on its cards and summaries. */
+  noteMember(communityId: string, userId: string, now: number): void {
+    this.db
+      .insert(dailyGuildMembers)
+      .values({ guildId: communityId, userId, seenAt: now })
+      .onConflictDoUpdate({ target: [dailyGuildMembers.guildId, dailyGuildMembers.userId], set: { seenAt: now } })
+      .run();
   }
 
   /** The server of the user's current verified Discord room, if any. */
@@ -314,10 +320,11 @@ export class DailyBoards {
   }
 
   /**
-   * What the channel recap of `number` shows for a server (or everyone): finished players best
-   * first, then those still playing with a tile per move so far. Only for viewers it is revealed to.
+   * What the channel recap of `number` shows for a community (a server, a DM's channel) or everyone:
+   * finished players best first, then those still playing with a tile per move so far. Only for
+   * viewers it is revealed to.
    */
-  recapData(number: number, guildId: string | null): RecapData {
+  recapData(number: number, guildId: string | null, label = guildId ? 'This server' : 'Everyone'): RecapData {
     const { entries } = this.dayEntries(number, guildId, true, RECAP_ROWS);
     const finished: RecapData['rows'] = entries.map((e) => ({
       rank: e.rank,
@@ -349,7 +356,7 @@ export class DailyBoards {
       .all();
     return {
       number,
-      scopeLabel: guildId ? 'This server' : 'Everyone',
+      scopeLabel: label,
       rows,
       serverStreak: guildId ? this.serverStreak(guildId) : null,
       more: Math.max(0, (total?.n ?? 0) - rows.length),

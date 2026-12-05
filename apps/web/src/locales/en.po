@@ -1,0 +1,158 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-05 20:22+0300\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Anonymous usage data"
+msgstr "Anonymous usage data"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Auto"
+msgstr "Auto"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Auto uses your Discord or browser language."
+msgstr "Auto uses your Discord or browser language."
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Board"
+msgstr "Board"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Board colors"
+msgstr "Board colors"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Chessnut"
+msgstr "Chessnut"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Classic"
+msgstr "Classic"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Helps us fix bugs and make Rok faster"
+msgstr "Helps us fix bugs and make Rok faster"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Language"
+msgstr "Language"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Make it yours"
+msgstr "Make it yours"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Moves, captures, and the victory jingle"
+msgstr "Moves, captures, and the victory jingle"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Not signed in"
+msgstr "Not signed in"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "On big screens, the other games in your room show up small next to your board. Tap one to watch it big. Your game keeps going."
+msgstr "On big screens, the other games in your room show up small next to your board. Tap one to watch it big. Your game keeps going."
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Other games"
+msgstr "Other games"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Piece animations"
+msgstr "Piece animations"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Pieces"
+msgstr "Pieces"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Pieces slide instead of jumping"
+msgstr "Pieces slide instead of jumping"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Premoves"
+msgstr "Premoves"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Queue a move while the other side thinks"
+msgstr "Queue a move while the other side thinks"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Reset tips"
+msgstr "Reset tips"
+
+#: apps/web/src/app/shell/UserMenu.tsx
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Settings"
+msgstr "Settings"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Settings are saved on this device."
+msgstr "Settings are saved on this device."
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Share anonymous usage data"
+msgstr "Share anonymous usage data"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Show guides the first time you try a mode. The ? buttons always stay."
+msgstr "Show guides the first time you try a mode. The ? buttons always stay."
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Show other games while I play"
+msgstr "Show other games while I play"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Sign in"
+msgstr "Sign in"
+
+#: apps/web/src/app/shell/UserMenu.tsx
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Sign out"
+msgstr "Sign out"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Signed in through Discord"
+msgstr "Signed in through Discord"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Signed in with Discord"
+msgstr "Signed in with Discord"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Small boards of the room's other games beside yours"
+msgstr "Small boards of the room's other games beside yours"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Sounds"
+msgstr "Sounds"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Things like which screens open, which modes get played, how games end, load times and errors. No names, no Discord ids, nothing you type, and nothing that ties it to you. Turn it off and this device sends none of it."
+msgstr "Things like which screens open, which modes get played, how games end, load times and errors. No names, no Discord ids, nothing you type, and nothing that ties it to you. Turn it off and this device sends none of it."
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Tips for beginners"
+msgstr "Tips for beginners"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Tips reset. You will see them again."
+msgstr "Tips reset. You will see them again."
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "While it's your opponent's turn, pick a piece and a square anyway. The move is played the instant your turn comes, if it's still allowed. Tap the piece again, tap elsewhere or press Escape to cancel it."
+msgstr "While it's your opponent's turn, pick a piece and a square anyway. The move is played the instant your turn comes, if it's still allowed. Tap the piece again, tap elsewhere or press Escape to cancel it."
+
+#: apps/web/src/app/shell/UserMenu.tsx
+msgid "Your menu"
+msgstr "Your menu"
+
+#: apps/web/src/app/shell/UserMenu.tsx
+msgid "Your menu: settings and sign out"
+msgstr "Your menu: settings and sign out"

@@ -2,7 +2,7 @@ import {
   dailyHistoryInputSchema,
   dailyLeaderboardInputSchema,
   dailyMoveInputSchema,
-  dailyPostRecapInputSchema,
+  dailyRecapMomentInputSchema,
   dailyRecapUrlInputSchema,
   dailyResignInputSchema,
   dailyStarBoardInputSchema,
@@ -50,8 +50,11 @@ export const dailyRouter = router({
     .input(dailyRecapUrlInputSchema)
     .query(({ ctx, input }) => ctx.services.daily.recapUrl(ctx.user, input.number, input.scope)),
 
-  /** The bot posts a day's recap into the Discord channel of a room you are in. One post per 10 s. */
-  postRecap: authedProcedure.input(dailyPostRecapInputSchema).mutation(async ({ ctx, input }) => {
-    await ctx.services.daily.postRecap(ctx.user, input);
-  }),
+  /**
+   * A day's recap uploaded for Discord's share dialog (inside the Activity, with your Discord access
+   * token); you pick where it goes. Returns its Discord CDN URL. One per 10 s.
+   */
+  recapMoment: authedProcedure
+    .input(dailyRecapMomentInputSchema)
+    .mutation(({ ctx, input }) => ctx.services.daily.recapMoment(ctx.user, input)),
 });

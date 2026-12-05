@@ -11,6 +11,7 @@ import { errorMessage, useTRPC } from '@/lib/trpc';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
+import { useClaimNavHome } from '@/stores/navHome';
 import { Button } from '@/ui/button';
 import { Chip } from '@/ui/kit/Chip';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
@@ -158,6 +159,7 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
   const wide = useMediaQuery(WIDE_QUERY);
   const bits = modeBits(view);
   const { accept } = feed;
+  useClaimNavHome(bits.ui.home ?? 'play');
 
   const command = useMutation(trpc.sessions.command.mutationOptions());
   const leave = useMutation(trpc.sessions.leave.mutationOptions({ onError: (err) => toast.error(errorMessage(err)) }));
@@ -321,10 +323,10 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
 
   const result = view.result && !pausing && <ResultPanel session={view} justEnded={justEnded} onLeave={leaveAndGo} />;
 
-  const seatColumn = (seats: typeof topSeats, size: 'md' | 'lg', trays: FrameSlots['trays']) => (
+  const seatColumn = (seats: typeof topSeats, size: 'md' | 'lg') => (
     <div className={cn('flex flex-col', size === 'lg' ? 'gap-4' : 'gap-2')}>
       {seats.map((s) => (
-        <Seat key={s.id} seatId={s.id} size={size} tray={trays?.[s.id]} />
+        <Seat key={s.id} seatId={s.id} size={size} />
       ))}
     </div>
   );
@@ -338,6 +340,7 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
       return (
         <GameFrame
           board={slots.board}
+          rails={slots.rails}
           top={owns && slots.top}
           bottom={owns && slots.bottom}
           left={
@@ -348,8 +351,8 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
                 slots.left
               ) : (
                 <>
-                  {seatColumn(topSeats, 'lg', slots.trays)}
-                  {seatColumn(bottomSeats, 'lg', slots.trays)}
+                  {seatColumn(topSeats, 'lg')}
+                  {seatColumn(bottomSeats, 'lg')}
                 </>
               )}
               {rail ? rail('column') : <OtherGames currentId={view.id} />}
@@ -367,13 +370,14 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
     return (
       <GameFrame
         board={slots.board}
-        top={owns ? slots.top : topSeats.length > 0 && seatColumn(topSeats, 'md', slots.trays)}
+        rails={slots.rails}
+        top={owns ? slots.top : topSeats.length > 0 && seatColumn(topSeats, 'md')}
         bottom={
           owns ? (
             slots.bottom
           ) : (
             <div className="flex flex-col gap-2.5">
-              {seatColumn(bottomSeats, 'md', slots.trays)}
+              {seatColumn(bottomSeats, 'md')}
               {slots.moves && <MoveStrip {...slots.moves} />}
             </div>
           )

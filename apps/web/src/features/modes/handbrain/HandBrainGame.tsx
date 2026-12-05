@@ -12,7 +12,8 @@ import { BrainIcon, EqualIcon, FlagIcon, HandshakeIcon, XIcon } from 'lucide-rea
 import { AnimatePresence, motion } from 'motion/react';
 import { type ComponentType, type CSSProperties, type ReactNode, useState } from 'react';
 import { Board8 } from '@/boards/Board8';
-import { type TrayView, useCaptureTrays } from '@/boards/captureTrays';
+import { LeadChip } from '@/boards/CaptureRail';
+import { railsFor, useCaptureTrays } from '@/boards/captureTrays';
 import { usePieces } from '@/boards/pieces';
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
@@ -80,14 +81,12 @@ function TeamCard({
   color,
   Seat,
   size,
-  tray,
 }: {
   session: Session;
   game: HandBrainView;
   color: Color;
   Seat: ComponentType<SeatProps>;
   size: 'md' | 'lg';
-  tray: TrayView;
 }) {
   const role: HandBrainRole | null = game.you?.color === color ? game.you.role : null;
   const name = (seat: string) => {
@@ -100,7 +99,6 @@ function TeamCard({
       size={size}
       title={teamTitle(name('brain'), name('hand'))}
       subtitle={`${color === 'white' ? 'White' : 'Black'}${role ? ` · you're the ${role}` : ' team'}`}
-      tray={tray}
     />
   );
 }
@@ -330,9 +328,7 @@ export function HandBrainGame({ session, game, send, Seat, wide, frame }: GameVi
   const ucis = game.moves.map((m) => m.uci);
   if (shown) ucis.push(shown.uci);
   const captures = useCaptureTrays(game.initialFen, ucis);
-  const team = (color: Color, size: 'md' | 'lg') => (
-    <TeamCard session={session} game={game} color={color} Seat={Seat} size={size} tray={captures.trays[color]} />
-  );
+  const team = (color: Color, size: 'md' | 'lg') => <TeamCard session={session} game={game} color={color} Seat={Seat} size={size} />;
   const explain = (
     <span className="flex items-center gap-2.5">
       <BrainIcon className="size-5 shrink-0 text-pink" aria-hidden />
@@ -369,6 +365,7 @@ export function HandBrainGame({ session, game, send, Seat, wide, frame }: GameVi
         <CalledBanner session={session} game={game} />
       </div>
     ),
+    rails: railsFor(captures.trays, bottom),
     top: !wide && team(other(bottom), 'md'),
     bottom: !wide && (
       <div className="flex flex-col gap-2.5">
@@ -396,9 +393,12 @@ export function HandBrainCompact({ game, Seat }: CompactViewProps<'handbrain'>) 
     game.moves.map((m) => m.uci),
   );
   const seats = (color: Color) => (
-    <div className="flex flex-col gap-1">
-      <Seat seatId={`${color}-brain`} size="sm" tray={trays[color]} />
-      <Seat seatId={`${color}-hand`} size="sm" />
+    <div className="flex items-center gap-1">
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <Seat seatId={`${color}-brain`} size="sm" />
+        <Seat seatId={`${color}-hand`} size="sm" />
+      </div>
+      {trays[color].lead > 0 && <LeadChip lead={trays[color].lead} />}
     </div>
   );
   return (

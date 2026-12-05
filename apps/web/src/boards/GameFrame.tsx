@@ -1,8 +1,11 @@
 import { type CSSProperties, type ReactNode, useLayoutEffect, useState } from 'react';
 import { useElementSize } from '@/lib/useElementSize';
+import { useMediaQuery } from '@/lib/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
-import { boardSizeFor, heightLeft } from './frameLayout';
+import { CaptureRail, LeadChip } from './CaptureRail';
+import type { Rails, TrayView } from './captureTrays';
+import { boardSizeFor, fitBoardWithRails, heightLeft, RAIL_GAP, type RailFit } from './frameLayout';
 
 export interface GameFrameProps {
   /** The board. Render it at 100% of its box, e.g. `<Board8 reserve={0} className="w-full" … />`. */
@@ -17,6 +20,11 @@ export interface GameFrameProps {
   side?: ReactNode;
   /** A column on the board's left (players, a bot card). Same rules as `side`. */
   left?: ReactNode;
+  /**
+   * The captured pieces of both sides (`railsFor` in `captureTrays`), lying around the board: along its
+   * sides or above and below it, whichever keeps the board bigger. Picture-in-picture shows just the leads.
+   */
+  rails?: Rails;
   className?: string;
 }
 
@@ -24,6 +32,12 @@ export interface GameFrameProps {
 const ROW_GAP = 12;
 /** Narrowest player row next to a small board. */
 const ROW_MIN_WIDTH = 320;
+/**
+ * The columns beside the board. p-1 pb-2 leaves room for panel glows and ink edges. When a column holds
+ * more than fits (a tip banner on a short screen), it scrolls by itself instead of cutting rows off, and the
+ * left one centers only while it fits (`justify-center-safe`), so its top (the game's title) never goes out of reach.
+ */
+const COLUMN = 'flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto overscroll-contain p-1 pb-2 [scrollbar-width:thin]';
 
 /**
  * Game screen layout that sizes the board from the space actually left over. It fills the viewport
@@ -35,18 +49,23 @@ export function GameFrame(props: GameFrameProps) {
   return useIsCompact() ? <CompactFrame {...props} /> : <StackedFrame {...props} />;
 }
 
-function StackedFrame({ board, top, bottom, controls, side, left, className }: GameFrameProps) {
+function StackedFrame({ board, top, bottom, controls, side, left, rails, className }: GameFrameProps) {
   const [frameRef, offsetTop] = useOffsetTop();
   const [columnRef, column] = useElementSize<HTMLDivElement>();
   const [topRef, topBox] = useElementSize<HTMLDivElement>();
   const [bottomRef, bottomBox] = useElementSize<HTMLDivElement>();
   const [controlsRef, controlsBox] = useElementSize<HTMLDivElement>();
+  // Between two columns, side rails may reach into the gap (gap-4, lg:gap-7) but keep clear of the columns' content.
+  const lg = useMediaQuery('(min-width: 1024px)');
   const rows = [top && topBox.height, bottom && bottomBox.height, controls && controlsBox.height].filter(
     (h): h is number => typeof h === 'number',
   );
-  const size = column.width > 0 ? boardSizeFor(column.width, heightLeft(column.height, rows, ROW_GAP), false) : 0;
-  // Rows line up with the board, but never get too narrow for a name and a clock.
-  const rowStyle = { maxWidth: size > 0 ? Math.max(size, ROW_MIN_WIDTH) : undefined };
+  const height = heightLeft(column.height, rows, ROW_GAP);
+  const fit: RailFit | null = column.width > 0 && rails ? fitBoardWithRails(column.width, height, left && side ? (lg ? 20 : 10) : 0) : null;
+  const size = fit ? fit.size : column.width > 0 ? boardSizeFor(column.width, height, false) : 0;
+  // Rows line up with the board and its side rails, but never get too narrow for a name and a clock.
+  const across = fit?.axis === 'side' ? Math.min(column.width, size + 2 * (fit.thickness + RAIL_GAP)) : size;
+  const rowStyle = { maxWidth: size > 0 ? Math.max(across, ROW_MIN_WIDTH) : undefined };
 
   return (
     <div
@@ -60,19 +79,21 @@ function StackedFrame({ board, top, bottom, controls, side, left, className }: G
         className,
       )}
     >
-      {/* p-1 pb-2 leaves room for panel glows and ink edges, which overflow-hidden would clip. */}
-      {left && <aside className="flex min-h-0 min-w-0 flex-col justify-center gap-3 overflow-hidden p-1 pb-2">{left}</aside>}
+      {left && <aside className={cn(COLUMN, 'justify-center-safe')}>{left}</aside>}
       <div ref={columnRef} className="flex min-h-0 min-w-0 flex-col items-center justify-center gap-3">
         {top && (
           <div ref={topRef} className="w-full" style={rowStyle}>
             {top}
           </div>
         )}
-        {size > 0 && (
-          <div className="shrink-0" style={{ width: size, height: size }}>
-            {board}
-          </div>
-        )}
+        {size > 0 &&
+          (fit && rails ? (
+            <BoardTable board={board} rails={rails} fit={fit} />
+          ) : (
+            <div className="shrink-0" style={{ width: size, height: size }}>
+              {board}
+            </div>
+          ))}
         {bottom && (
           <div ref={bottomRef} className="w-full" style={rowStyle}>
             {bottom}
@@ -84,12 +105,48 @@ function StackedFrame({ board, top, bottom, controls, side, left, className }: G
           </div>
         )}
       </div>
-      {side && <aside className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden p-1 pb-2">{side}</aside>}
+      {side && <aside className={COLUMN}>{side}</aside>}
     </div>
   );
 }
 
-function CompactFrame({ board, top, bottom, controls, className }: GameFrameProps) {
+/**
+ * The board with each side's captured pieces lying beside it, like on a table. Each rail starts in its
+ * player's right-hand corner: the opponent's at the top left, the viewer's at the bottom right.
+ */
+function BoardTable({ board, rails, fit }: { board: ReactNode; rails: Rails; fit: RailFit }) {
+  const { size, piece, axis } = fit;
+  const rail = (tray: TrayView, near: boolean, style?: CSSProperties) => (
+    <CaptureRail
+      tray={tray}
+      vertical={axis === 'side'}
+      fromEnd={near}
+      piece={piece}
+      length={size}
+      className={axis === 'side' ? 'absolute' : undefined}
+      style={style}
+    />
+  );
+  if (axis === 'end') {
+    return (
+      <div className="flex shrink-0 flex-col" style={{ width: size, gap: RAIL_GAP }}>
+        {rail(rails.top, false)}
+        <div style={{ width: size, height: size }}>{board}</div>
+        {rail(rails.bottom, true)}
+      </div>
+    );
+  }
+  const out = `calc(100% + ${RAIL_GAP}px)`;
+  return (
+    <div className="relative shrink-0" style={{ width: size, height: size }}>
+      {board}
+      {rail(rails.top, false, { top: 0, right: out })}
+      {rail(rails.bottom, true, { bottom: 0, left: out })}
+    </div>
+  );
+}
+
+function CompactFrame({ board, top, bottom, controls, rails, className }: GameFrameProps) {
   const [frameRef, frame] = useElementSize<HTMLDivElement>();
   // p-1.5 on both sides plus the gap to the info column.
   const size = frame.width > 0 ? boardSizeFor(frame.width - 20, frame.height - 12, true) : 0;
@@ -101,10 +158,21 @@ function CompactFrame({ board, top, bottom, controls, className }: GameFrameProp
         </div>
       )}
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 overflow-hidden">
-        {top}
-        {bottom}
+        <WithLead tray={rails?.top}>{top}</WithLead>
+        <WithLead tray={rails?.bottom}>{bottom}</WithLead>
         {controls && <div className="flex flex-wrap gap-1.5">{controls}</div>}
       </div>
+    </div>
+  );
+}
+
+/** Picture-in-picture keeps only a side's lead: a small "+3" chip beside its row. */
+function WithLead({ tray, children }: { tray?: TrayView; children: ReactNode }) {
+  if (!tray || tray.lead === 0 || !children) return children;
+  return (
+    <div className="flex min-w-0 items-center gap-1">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">{children}</div>
+      <LeadChip lead={tray.lead} />
     </div>
   );
 }

@@ -142,6 +142,7 @@ export const TELEMETRY_SETTING_KEYS = [
   'beginnerTips',
   'resetTips',
   'telemetry',
+  'language',
 ] as const;
 export const TELEMETRY_VITALS = ['LCP', 'INP', 'CLS', 'FCP', 'TTFB'] as const;
 

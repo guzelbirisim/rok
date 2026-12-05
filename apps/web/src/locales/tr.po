@@ -1,0 +1,158 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-05 20:22+0300\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: tr\n"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Anonymous usage data"
+msgstr "Anonim kullanım verileri"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Auto"
+msgstr "Otomatik"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Auto uses your Discord or browser language."
+msgstr "Otomatik, Discord'unun ya da tarayıcının dilini kullanır."
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Board"
+msgstr "Tahta"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Board colors"
+msgstr "Tahta renkleri"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Chessnut"
+msgstr "Chessnut"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Classic"
+msgstr "Klasik"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Helps us fix bugs and make Rok faster"
+msgstr "Hataları düzeltmemize ve Rok'u hızlandırmamıza yardım eder"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Language"
+msgstr "Dil"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Make it yours"
+msgstr "Kendine göre ayarla"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Moves, captures, and the victory jingle"
+msgstr "Hamleler, taş almalar ve zafer müziği"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Not signed in"
+msgstr "Giriş yapılmadı"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "On big screens, the other games in your room show up small next to your board. Tap one to watch it big. Your game keeps going."
+msgstr "Büyük ekranlarda odandaki diğer oyunlar tahtanın yanında küçük görünür. Büyük izlemek için birine dokun. Senin oyunun sürer."
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Other games"
+msgstr "Diğer oyunlar"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Piece animations"
+msgstr "Taş animasyonları"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Pieces"
+msgstr "Taşlar"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Pieces slide instead of jumping"
+msgstr "Taşlar zıplamak yerine kayar"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Premoves"
+msgstr "Ön hamleler"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Queue a move while the other side thinks"
+msgstr "Rakip düşünürken hamleni sıraya koy"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Reset tips"
+msgstr "İpuçlarını sıfırla"
+
+#: apps/web/src/app/shell/UserMenu.tsx
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Settings"
+msgstr "Ayarlar"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Settings are saved on this device."
+msgstr "Ayarlar bu cihaza kaydedilir."
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Share anonymous usage data"
+msgstr "Anonim kullanım verilerini paylaş"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Show guides the first time you try a mode. The ? buttons always stay."
+msgstr "Bir modu ilk denediğinde rehber göster. ? düğmeleri hep kalır."
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Show other games while I play"
+msgstr "Oynarken diğer oyunları göster"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Sign in"
+msgstr "Giriş yap"
+
+#: apps/web/src/app/shell/UserMenu.tsx
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Sign out"
+msgstr "Çıkış yap"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Signed in through Discord"
+msgstr "Discord üzerinden giriş yapıldı"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Signed in with Discord"
+msgstr "Discord ile giriş yapıldı"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Small boards of the room's other games beside yours"
+msgstr "Odadaki diğer oyunlar, seninkinin yanında küçük tahtalarda"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Sounds"
+msgstr "Sesler"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Things like which screens open, which modes get played, how games end, load times and errors. No names, no Discord ids, nothing you type, and nothing that ties it to you. Turn it off and this device sends none of it."
+msgstr "Hangi ekranların açıldığı, hangi modların oynandığı, oyunların nasıl bittiği, yüklenme süreleri ve hatalar gibi şeyler. İsim yok, Discord kimliği yok, yazdığın hiçbir şey yok, seni işaret eden hiçbir şey yok. Kapatırsan bu cihaz hiçbirini göndermez."
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Tips for beginners"
+msgstr "Yeni başlayanlara ipuçları"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Tips reset. You will see them again."
+msgstr "İpuçları sıfırlandı. Hepsini yeniden göreceksin."
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "While it's your opponent's turn, pick a piece and a square anyway. The move is played the instant your turn comes, if it's still allowed. Tap the piece again, tap elsewhere or press Escape to cancel it."
+msgstr "Sıra rakibindeyken de bir taş ve bir kare seç. Sıra sana geldiği an, hâlâ kurallara uyuyorsa hamle oynanır. İptal etmek için taşa tekrar dokun, başka bir yere dokun ya da Escape'e bas."
+
+#: apps/web/src/app/shell/UserMenu.tsx
+msgid "Your menu"
+msgstr "Menün"
+
+#: apps/web/src/app/shell/UserMenu.tsx
+msgid "Your menu: settings and sign out"
+msgstr "Menün: ayarlar ve çıkış"

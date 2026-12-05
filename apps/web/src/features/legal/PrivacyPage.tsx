@@ -125,11 +125,12 @@ export function PrivacyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="What the bot posts">
+      <LegalSection title="What Rok posts in Discord">
         <p>
-          If the Rok bot is in your Discord server, it posts the Daily quest card in the channel where people played, and the next day's
-          summary. These show players' display names and may mention players. The bot also posts when someone taps Post recap on a quest
-          result or shares a game to the channel.
+          When someone opens Rok in a Discord chat, Rok may reply there with the Daily quest card, which it updates for about 15 minutes,
+          and once a day with yesterday's summary. These show players' display names and may mention players. When you share a recap or a
+          game, you pick the chats in Discord's own share window; Rok uploads the picture to Discord for you and doesn't keep your Discord
+          sign-in.
         </p>
       </LegalSection>
 
@@ -145,8 +146,8 @@ export function PrivacyPage() {
       <LegalSection title="Other services">
         <ul>
           <li>
-            <strong>Discord</strong>: sign-in, the Activity, avatars and bot messages. Discord's own privacy policy covers what Discord
-            does.
+            <strong>Discord</strong>: sign-in, the Activity, avatars, the messages Rok sends as replies when someone opens it, and pictures
+            you choose to share. Discord's own privacy policy covers what Discord does.
           </li>
           <li>
             <strong>chess.com</strong>: only if you link an account. We read its public API with the username you gave.

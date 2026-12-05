@@ -1,4 +1,8 @@
-import { LogIn, LogOut, RotateCcw } from 'lucide-react';
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
+import { LOCALES } from '@rok/shared';
+import { Languages, LogIn, LogOut, RotateCcw } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 import { toast } from 'sonner';
 import { PIECE_SETS_ART } from '@/boards/pieces';
@@ -6,9 +10,9 @@ import { BOARD_THEME_IDS, BOARD_THEMES, type BoardThemeId } from '@/boards/theme
 import { LegalLinks } from '@/features/legal/LegalPage';
 import { ChesscomAccount } from '@/features/profile/ChesscomLink';
 import { isDiscord } from '@/lib/discord';
+import { isLanguageSetting, LOCALE_NAMES } from '@/lib/i18n/locale';
 import { playSound } from '@/lib/sound';
 import { track } from '@/lib/telemetry';
-import { cn } from '@/lib/utils';
 import { useSession } from '@/stores/session';
 import { PIECE_SETS, type PieceSet, useSettings } from '@/stores/settings';
 import { Button } from '@/ui/button';
@@ -18,17 +22,22 @@ import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { Switch } from '@/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
 
-/** Settings: board and pieces on the left, switches and accounts on the right. */
+/** Settings: language and board look on the left, switches and accounts on the right. */
 export function SettingsPage() {
   const signedIn = useSession((s) => s.status === 'signedIn');
   return (
     <div className="flex flex-col gap-4 pt-1">
       <header className="flex flex-col">
-        <span className="arcade-label text-sm text-accent">Make it yours</span>
-        <h1 className="arcade-title text-3xl sm:text-4xl">Settings</h1>
+        <span className="arcade-label text-sm text-accent">
+          <Trans>Make it yours</Trans>
+        </span>
+        <h1 className="arcade-title text-3xl sm:text-4xl">
+          <Trans>Settings</Trans>
+        </h1>
       </header>
       <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <div className="flex min-w-0 flex-col gap-5">
+          <LanguageSetting />
           <BoardLook />
         </div>
         <div className="flex min-w-0 flex-col gap-5">
@@ -38,11 +47,6 @@ export function SettingsPage() {
             <OtherGamesSetting />
             <AnimationSetting />
             <TipsSetting />
-            <BotSetting title="DM me new quests" hint="The Rok bot sends you a Discord DM when a quest drops" />
-            <BotSetting
-              title="Post results in the channel"
-              hint="Rok posts the daily recap by itself. Until then, tap Post recap on your quest result."
-            />
             <UsageDataSetting />
           </Panel>
           {signedIn && <ChesscomAccount />}
@@ -54,21 +58,59 @@ export function SettingsPage() {
   );
 }
 
+/** Auto, then each language by its own name. Placed first so someone who can't read the page still finds it. */
+function LanguageSetting() {
+  const language = useSettings((s) => s.language);
+  const set = useSettings((s) => s.set);
+  const { t } = useLingui();
+  return (
+    <Panel className="flex flex-col gap-3 p-4">
+      <h2 className="arcade-label flex items-center gap-1.5 text-sm text-accent">
+        <Languages aria-hidden className="size-4" />
+        <Trans>Language</Trans>
+      </h2>
+      <ToggleGroup
+        type="single"
+        value={language}
+        // Radix sends '' when the active item is clicked again; keep the current choice then.
+        onValueChange={(value) => {
+          if (!isLanguageSetting(value)) return;
+          set({ language: value });
+          track('setting', { key: 'language', value });
+        }}
+        className="grid grid-cols-3"
+        aria-label={t`Language`}
+      >
+        <ToggleGroupItem value="auto" className="px-2">
+          <Trans>Auto</Trans>
+        </ToggleGroupItem>
+        {LOCALES.map((locale) => (
+          // `lang` keeps each name's capitals right (Türkçe in uppercase needs Turkish rules).
+          <ToggleGroupItem key={locale} value={locale} lang={locale} className="px-2">
+            {LOCALE_NAMES[locale]}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+      <p className="text-xs font-semibold text-muted-foreground">
+        <Trans>Auto uses your Discord or browser language.</Trans>
+      </p>
+    </Panel>
+  );
+}
+
 function SwitchRow({
   title,
   hint,
   info,
   checked,
-  disabled,
   onCheckedChange,
   children,
 }: {
-  title: string;
+  title: ReactNode;
   hint: ReactNode;
   /** A "?" next to the title for beginners (kept outside the label so tapping it doesn't flip the switch). */
   info?: ReactNode;
   checked: boolean;
-  disabled?: boolean;
   onCheckedChange: (on: boolean) => void;
   /** Extra content under the row, like "Reset tips". */
   children?: ReactNode;
@@ -79,16 +121,16 @@ function SwitchRow({
       <div className="flex items-center gap-4">
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="flex items-center gap-1.5">
-            <label htmlFor={id} className={cn('cursor-pointer font-extrabold', disabled && 'cursor-default')}>
+            <label htmlFor={id} className="cursor-pointer font-extrabold">
               {title}
             </label>
             {info}
           </span>
-          <label htmlFor={id} className={cn('cursor-pointer text-xs font-semibold text-muted-foreground', disabled && 'cursor-default')}>
+          <label htmlFor={id} className="cursor-pointer text-xs font-semibold text-muted-foreground">
             {hint}
           </label>
         </div>
-        <Switch id={id} checked={checked} disabled={disabled} onCheckedChange={onCheckedChange} />
+        <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
       </div>
       {children}
     </div>
@@ -100,8 +142,8 @@ function SoundSetting() {
   const set = useSettings((s) => s.set);
   return (
     <SwitchRow
-      title="Sounds"
-      hint="Moves, captures, and the victory jingle"
+      title={<Trans>Sounds</Trans>}
+      hint={<Trans>Moves, captures, and the victory jingle</Trans>}
       checked={sound}
       onCheckedChange={(on) => {
         set({ sound: on });
@@ -115,14 +157,17 @@ function SoundSetting() {
 function PremoveSetting() {
   const premoves = useSettings((s) => s.premoves);
   const set = useSettings((s) => s.set);
+  const { t } = useLingui();
   return (
     <SwitchRow
-      title="Premoves"
-      hint="Queue a move while the other side thinks"
+      title={<Trans>Premoves</Trans>}
+      hint={<Trans>Queue a move while the other side thinks</Trans>}
       info={
-        <InfoHint title="Premoves">
-          While it's your opponent's turn, pick a piece and a square anyway. The move is played the instant your turn comes, if it's still
-          allowed. Tap the piece again, tap elsewhere or press Escape to cancel it.
+        <InfoHint title={t`Premoves`}>
+          <Trans>
+            While it's your opponent's turn, pick a piece and a square anyway. The move is played the instant your turn comes, if it's still
+            allowed. Tap the piece again, tap elsewhere or press Escape to cancel it.
+          </Trans>
         </InfoHint>
       }
       checked={premoves}
@@ -137,13 +182,16 @@ function PremoveSetting() {
 function OtherGamesSetting() {
   const showOtherGames = useSettings((s) => s.showOtherGames);
   const set = useSettings((s) => s.set);
+  const { t } = useLingui();
   return (
     <SwitchRow
-      title="Show other games while I play"
-      hint="Small boards of the room's other games beside yours"
+      title={<Trans>Show other games while I play</Trans>}
+      hint={<Trans>Small boards of the room's other games beside yours</Trans>}
       info={
-        <InfoHint title="Other games">
-          On big screens, the other games in your room show up small next to your board. Tap one to watch it big. Your game keeps going.
+        <InfoHint title={t`Other games`}>
+          <Trans>
+            On big screens, the other games in your room show up small next to your board. Tap one to watch it big. Your game keeps going.
+          </Trans>
         </InfoHint>
       }
       checked={showOtherGames}
@@ -160,8 +208,8 @@ function AnimationSetting() {
   const set = useSettings((s) => s.set);
   return (
     <SwitchRow
-      title="Piece animations"
-      hint="Pieces slide instead of jumping"
+      title={<Trans>Piece animations</Trans>}
+      hint={<Trans>Pieces slide instead of jumping</Trans>}
       checked={pieceAnimation}
       onCheckedChange={(on) => {
         set({ pieceAnimation: on });
@@ -175,10 +223,11 @@ function TipsSetting() {
   const beginnerTips = useSettings((s) => s.beginnerTips);
   const set = useSettings((s) => s.set);
   const resetTips = useSettings((s) => s.resetTips);
+  const { t } = useLingui();
   return (
     <SwitchRow
-      title="Tips for beginners"
-      hint="Show guides the first time you try a mode. The ? buttons always stay."
+      title={<Trans>Tips for beginners</Trans>}
+      hint={<Trans>Show guides the first time you try a mode. The ? buttons always stay.</Trans>}
       checked={beginnerTips}
       onCheckedChange={(on) => {
         set({ beginnerTips: on });
@@ -192,30 +241,12 @@ function TipsSetting() {
         onClick={() => {
           resetTips();
           track('setting', { key: 'resetTips', value: true });
-          toast('Tips reset. You will see them again.');
+          toast(t`Tips reset. You will see them again.`);
         }}
       >
-        <RotateCcw /> Reset tips
+        <RotateCcw /> <Trans>Reset tips</Trans>
       </Button>
     </SwitchRow>
-  );
-}
-
-/** Things the Rok bot does in Discord. An Activity can't message anyone by itself, so these stay off until a server admin sets the bot up. */
-function BotSetting({ title, hint }: { title: string; hint: string }) {
-  return (
-    <SwitchRow
-      title={title}
-      hint={hint}
-      info={
-        <InfoHint title={title}>
-          This needs the Rok bot in your Discord server. It stays off until a server admin adds the bot and turns it on.
-        </InfoHint>
-      }
-      checked={false}
-      disabled
-      onCheckedChange={() => undefined}
-    />
   );
 }
 
@@ -223,14 +254,17 @@ function BotSetting({ title, hint }: { title: string; hint: string }) {
 function UsageDataSetting() {
   const usageData = useSettings((s) => s.usageData);
   const set = useSettings((s) => s.set);
+  const { t } = useLingui();
   return (
     <SwitchRow
-      title="Share anonymous usage data"
-      hint="Helps us fix bugs and make Rok faster"
+      title={<Trans>Share anonymous usage data</Trans>}
+      hint={<Trans>Helps us fix bugs and make Rok faster</Trans>}
       info={
-        <InfoHint title="Anonymous usage data">
-          Things like which screens open, which modes get played, how games end, load times and errors. No names, no Discord ids, nothing
-          you type, and nothing that ties it to you. Turn it off and this device sends none of it.
+        <InfoHint title={t`Anonymous usage data`}>
+          <Trans>
+            Things like which screens open, which modes get played, how games end, load times and errors. No names, no Discord ids, nothing
+            you type, and nothing that ties it to you. Turn it off and this device sends none of it.
+          </Trans>
         </InfoHint>
       }
       checked={usageData}
@@ -247,16 +281,19 @@ function UsageDataSetting() {
 const LOOK_ITEM =
   'h-auto flex-col gap-2 p-2 data-[state=on]:border-primary data-[state=on]:bg-secondary data-[state=on]:text-secondary-foreground data-[state=on]:[--press-edge:var(--secondary-edge)]';
 
-const PIECE_SET_LABELS: Record<PieceSet, string> = { chessnut: 'Chessnut', classic: 'Classic' };
+const PIECE_SET_LABELS: Record<PieceSet, MessageDescriptor> = { chessnut: msg`Chessnut`, classic: msg`Classic` };
 
 function BoardLook() {
   const boardTheme = useSettings((s) => s.boardTheme);
   const pieceSet = useSettings((s) => s.pieceSet);
   const set = useSettings((s) => s.set);
+  const { t } = useLingui();
   return (
     <>
       <Panel className="flex flex-col gap-3 p-4">
-        <h2 className="arcade-label text-sm text-accent">Board</h2>
+        <h2 className="arcade-label text-sm text-accent">
+          <Trans>Board</Trans>
+        </h2>
         <ToggleGroup
           type="single"
           value={boardTheme}
@@ -267,18 +304,23 @@ function BoardLook() {
             track('setting', { key: 'boardTheme', value });
           }}
           className="grid grid-cols-3 sm:flex"
-          aria-label="Board colors"
+          aria-label={t`Board colors`}
         >
           {BOARD_THEME_IDS.map((id) => (
             <ToggleGroupItem key={id} value={id} className={LOOK_ITEM} title={BOARD_THEMES[id].blurb}>
               <ThemeSwatch id={id} />
-              <span className="text-xs">{BOARD_THEMES[id].label}</span>
+              {/* Theme names are names, like Chessnut: they stay English, so they keep English capitals. */}
+              <span lang="en" className="text-xs">
+                {BOARD_THEMES[id].label}
+              </span>
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
       </Panel>
       <Panel className="flex flex-col gap-3 p-4">
-        <h2 className="arcade-label text-sm text-accent">Pieces</h2>
+        <h2 className="arcade-label text-sm text-accent">
+          <Trans>Pieces</Trans>
+        </h2>
         <ToggleGroup
           type="single"
           value={pieceSet}
@@ -288,7 +330,7 @@ function BoardLook() {
             track('setting', { key: 'pieceSet', value });
           }}
           className="grid grid-cols-2 sm:flex"
-          aria-label="Pieces"
+          aria-label={t`Pieces`}
         >
           {PIECE_SETS.map((id) => (
             <ToggleGroupItem key={id} value={id} className={LOOK_ITEM}>
@@ -296,7 +338,7 @@ function BoardLook() {
                 {PIECE_SETS_ART[id].wN?.()}
                 {PIECE_SETS_ART[id].bQ?.()}
               </span>
-              <span className="text-xs">{PIECE_SET_LABELS[id]}</span>
+              <span className="text-xs">{t(PIECE_SET_LABELS[id])}</span>
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
@@ -324,11 +366,15 @@ function AccountRow() {
     return (
       <Panel className="flex items-center gap-3 p-4">
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="arcade-label text-sm">Not signed in</span>
-          <span className="text-xs font-semibold text-muted-foreground">Settings are saved on this device.</span>
+          <span className="arcade-label text-sm">
+            <Trans>Not signed in</Trans>
+          </span>
+          <span className="text-xs font-semibold text-muted-foreground">
+            <Trans>Settings are saved on this device.</Trans>
+          </span>
         </div>
         <Button variant="discord" size="sm" onClick={() => signIn()}>
-          <LogIn /> Sign in
+          <LogIn /> <Trans>Sign in</Trans>
         </Button>
       </Panel>
     );
@@ -338,12 +384,12 @@ function AccountRow() {
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate font-extrabold">{user.name}</span>
         <span className="text-xs font-semibold text-muted-foreground">
-          {isDiscord ? 'Signed in through Discord' : 'Signed in with Discord'}
+          {isDiscord ? <Trans>Signed in through Discord</Trans> : <Trans>Signed in with Discord</Trans>}
         </span>
       </div>
       {!isDiscord && (
         <Button variant="secondary" size="sm" onClick={signOut}>
-          <LogOut /> Sign out
+          <LogOut /> <Trans>Sign out</Trans>
         </Button>
       )}
     </Panel>

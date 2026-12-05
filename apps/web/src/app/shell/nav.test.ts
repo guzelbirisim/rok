@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import type { NavHome } from '@/stores/navHome';
 import { isNavActive, NAV_ITEMS } from './nav';
 
-const active = (pathname: string) => NAV_ITEMS.filter((item) => isNavActive(item, pathname)).map((item) => item.label);
+const active = (pathname: string, home: NavHome | null = null) =>
+  NAV_ITEMS.filter((item) => isNavActive(item, pathname, home)).map((item) => item.label);
 
 describe('isNavActive', () => {
   it('lights exactly one item for each section', () => {
@@ -10,7 +12,6 @@ describe('isNavActive', () => {
     expect(active('/play')).toEqual(['Play']);
     expect(active('/computer')).toEqual(['Play']);
     expect(active('/tournaments/abc')).toEqual(['Play']);
-    expect(active('/s/abc')).toEqual(['Play']);
     expect(active('/profile')).toEqual(['You']);
     expect(active('/learn')).toEqual(['Learn']);
     expect(active('/learn/school/forks/knight-fork')).toEqual(['Learn']);
@@ -26,5 +27,13 @@ describe('isNavActive', () => {
     expect(active('/playground')).toEqual([]);
     expect(active('/learning')).toEqual([]);
     expect(active('/')).toEqual([]);
+  });
+
+  it('lights the home tab of the live game on screen, whatever the path', () => {
+    expect(active('/s/abc', 'chaos')).toEqual(['Chaos']);
+    expect(active('/s/abc', 'play')).toEqual(['Play']);
+    expect(active('/watch', 'chaos')).toEqual(['Chaos']);
+    // Still loading: no game yet, so no tab is claimed.
+    expect(active('/s/abc')).toEqual([]);
   });
 });

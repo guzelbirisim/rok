@@ -1,9 +1,9 @@
 import { createPublicKey, type KeyObject, verify } from 'node:crypto';
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { metrics } from '../../platform/metrics';
 import type { Services } from '../../services';
-import { parsePlayCustomId } from './launches';
+import { type Launch, parsePlayCustomId } from './launches';
 
 /** DER header of an Ed25519 SubjectPublicKeyInfo; the raw 32-byte key follows it. */
 const ED25519_SPKI_PREFIX = Buffer.from('302a300506032b6570032100', 'hex');
@@ -28,26 +28,55 @@ const PRIMARY_ENTRY_POINT = 4;
 const RESPONSE = { PONG: 1, MESSAGE: 4, LAUNCH_ACTIVITY: 12 } as const;
 const EPHEMERAL = 64;
 
+const discordUser = z.object({ id: z.string(), username: z.string().optional(), global_name: z.string().nullish() });
+
 const interactionSchema = z.object({
   type: z.number().int(),
+  token: z.string().optional(),
+  guild_id: z.string().optional(),
+  channel_id: z.string().optional(),
+  channel: z.object({ id: z.string() }).optional(),
   data: z.object({ custom_id: z.string().optional(), type: z.number().int().optional() }).optional(),
-  member: z.object({ user: z.object({ id: z.string() }) }).optional(),
-  user: z.object({ id: z.string() }).optional(),
+  member: z.object({ user: discordUser }).optional(),
+  user: discordUser.optional(),
 });
+type Interaction = z.infer<typeof interactionSchema>;
+
+/** What a launch's follow-up messages need; null when Discord left something out. */
+function launchOf(interaction: Interaction): Launch | null {
+  const user = interaction.member?.user ?? interaction.user;
+  const channelId = interaction.channel_id ?? interaction.channel?.id;
+  if (!interaction.token || !user || !channelId) return null;
+  return {
+    token: interaction.token,
+    userId: user.id,
+    name: user.global_name ?? user.username ?? 'Someone',
+    guildId: interaction.guild_id ?? null,
+    channelId,
+  };
+}
 
 /**
- * Discord interactions (Developer Portal > Interactions Endpoint URL): Play now! buttons on the
- * bot's messages and the app's Launch command open the Activity. Only mounted when
- * DISCORD_PUBLIC_KEY is set, since requests can't be verified without it.
+ * Discord interactions (Developer Portal > Interactions Endpoint URL): the app's Launch command (its
+ * handler set to APP_HANDLER, see scripts/discord-entry-point.ts) and Play now! buttons on Rok's
+ * messages open the Activity. Each launch then gets the Daily quest's follow-ups (`DailyCards`).
+ * Only mounted when DISCORD_PUBLIC_KEY is set, since requests can't be verified without it.
  */
-export function registerInteractionRoutes(app: FastifyInstance, { env, launches }: Services): void {
+export function registerInteractionRoutes(app: FastifyInstance, { env, launches, daily }: Services): void {
   if (!env.DISCORD_PUBLIC_KEY) return;
   const key = interactionKey(env.DISCORD_PUBLIC_KEY);
+  /** Launches answered in this request; follow-ups wait until Discord has the answer. */
+  const answered = new WeakMap<FastifyRequest, Launch>();
 
   // Its own scope, so only this route keeps the raw body the signature covers.
   void app.register(async (scope) => {
     scope.removeAllContentTypeParsers();
     scope.addContentTypeParser('*', { parseAs: 'buffer' }, (_req, body, done) => done(null, body));
+    // A follow-up is refused until the interaction has its first answer, so it starts once that is sent.
+    scope.addHook('onResponse', async (req, reply) => {
+      const launch = answered.get(req);
+      if (launch && reply.statusCode === 200) daily.cards.launched(launch);
+    });
 
     scope.post('/api/discord/interactions', async (req, reply) => {
       const body = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
@@ -67,14 +96,17 @@ export function registerInteractionRoutes(app: FastifyInstance, { env, launches 
       const interaction = parsed.data;
 
       if (interaction.type === PING) return { type: RESPONSE.PONG };
-      if (interaction.type === APPLICATION_COMMAND && interaction.data?.type === PRIMARY_ENTRY_POINT) {
+      const launch = () => {
+        const details = launchOf(interaction);
+        if (details) answered.set(req, details);
         return { type: RESPONSE.LAUNCH_ACTIVITY };
-      }
+      };
+      if (interaction.type === APPLICATION_COMMAND && interaction.data?.type === PRIMARY_ENTRY_POINT) return launch();
       const play = interaction.type === MESSAGE_COMPONENT ? parsePlayCustomId(interaction.data?.custom_id ?? '') : null;
       if (play) {
         const userId = interaction.member?.user.id ?? interaction.user?.id;
         if (userId && play.path) launches.remember(userId, play.path);
-        return { type: RESPONSE.LAUNCH_ACTIVITY };
+        return launch();
       }
       return { type: RESPONSE.MESSAGE, data: { content: 'Press Play now! to open Rok.', flags: EPHEMERAL } };
     });
