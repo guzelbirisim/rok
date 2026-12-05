@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { i18nIn } from '@/lib/i18n/testing';
 import { chesscomOpponent, chesscomOutcome, monthLabel, winRate } from './chesscomView';
+
+const en = await i18nIn('en');
 
 const game = (result: '1-0' | '0-1' | '1/2-1/2' | null) => ({
   white: { username: 'Alice', rating: 1500 },
@@ -24,7 +27,7 @@ describe('chess.com view helpers', () => {
   });
 
   it('labels archive months', () => {
-    expect(monthLabel({ year: 2025, month: 11 })).toBe('Nov 2025');
-    expect(monthLabel({ year: 2026, month: 1 })).toBe('Jan 2026');
+    expect(monthLabel(en, { year: 2025, month: 11 })).toBe('Nov 2025');
+    expect(monthLabel(en, { year: 2026, month: 1 })).toBe('Jan 2026');
   });
 });

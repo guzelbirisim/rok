@@ -1,3 +1,5 @@
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { type MoveInput, moveToUci, uciToMove } from '@rok/rules';
 import type { RepertoireAnswerView, RepertoireCardView } from '@rok/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -28,22 +30,23 @@ const NEXT_MS = 1100;
 
 /** `/learn/repertoire/review`: today's due positions one by one; play your repertoire move. */
 export function ReviewPage() {
+  const { t } = useLingui();
   const trpc = useTRPC();
   const [round, setRound] = useState(0);
   // One snapshot per visit: answering moves cards out of "due", but the round keeps its list.
   const due = useQuery({ ...trpc.learn.repertoire.due.queryOptions(), staleTime: Number.POSITIVE_INFINITY, gcTime: 0 });
   if (due.isPending) return <Skeleton className="mt-2 h-80 rounded-3xl" />;
-  if (due.isError) return <LoadError error={due.error} notFoundTitle="Nothing to review" onRetry={() => void due.refetch()} />;
+  if (due.isError) return <LoadError error={due.error} notFoundTitle={t`Nothing to review`} onRetry={() => void due.refetch()} />;
   if (due.data.length === 0)
     return (
       <EmptyState
         illustration="partyPopper"
-        title="Nothing to review today"
-        description="Every position in your repertoire is up to date. Come back tomorrow."
+        title={msg`Nothing to review today`}
+        description={msg`Every position in your repertoire is up to date. Come back tomorrow.`}
         action={
           <Button asChild>
             <HrefLink href="/learn/repertoire">
-              <ArrowLeft /> Your repertoire
+              <ArrowLeft /> <Trans>Your repertoire</Trans>
             </HrefLink>
           </Button>
         }
@@ -63,6 +66,7 @@ export function ReviewPage() {
 type Answer = { card: RepertoireCardView; result: RepertoireAnswerView; played: string };
 
 function Round({ cards, onAgain }: { cards: RepertoireCardView[]; onAgain: () => void }) {
+  const { t, i18n } = useLingui();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const checkMove = useMoveCheck();
@@ -109,10 +113,11 @@ function Round({ cards, onAgain }: { cards: RepertoireCardView[]; onAgain: () =>
           // Was the move bad, or just not the repertoire's? Stockfish has a quick look.
           void checkMove(card.fen, uci).then((drop) => {
             if (drop === null) return;
+            const percent = Math.round(drop);
             setVerdict(
               drop >= BAD_DROP
-                ? `Stockfish agrees: [[${san}]] gives away about ${Math.round(drop)}% of your winning chances.`
-                : `Stockfish says [[${san}]] is playable, but it isn't your repertoire move.`,
+                ? t`Stockfish agrees: [[${san}]] gives away about ${percent}% of your winning chances.`
+                : t`Stockfish says [[${san}]] is playable, but it isn't your repertoire move.`,
             );
           });
         },
@@ -123,30 +128,44 @@ function Round({ cards, onAgain }: { cards: RepertoireCardView[]; onAgain: () =>
 
   const expected = answer && !answer.result.correct ? answer.result.expected : [];
   const arrows: Arrow[] = expected.map((m) => ({ startSquare: m.uci.slice(0, 2), endSquare: m.uci.slice(2, 4), color: ARROW_COLORS[0] }));
-  const side = card?.color === 'black' ? 'Black' : 'White';
+  const black = card?.color === 'black';
+  const total = cards.length;
+  const title = card?.title ?? '';
+  const shownIndex = Math.min(index + (answer ? 1 : 0), total);
+  const position = index + 1;
+  const expectedMoves = answer
+    ? new Intl.ListFormat(i18n.locale, { type: 'disjunction' }).format(answer.result.expected.map((m) => `[[${m.san}]]`))
+    : '';
+  const comeBack = answer ? t(backIn(answer.result.inDays)) : '';
 
   const prompt = compact ? (
     <p className="font-bold">
-      {done ? `${right} of ${cards.length} right` : answer ? (answer.result.correct ? 'Right!' : 'Not this one') : `${side} to move`}
+      {done
+        ? t`${right} of ${total} right`
+        : answer
+          ? answer.result.correct
+            ? t`Right!`
+            : t`Not this one`
+          : black
+            ? t`Black to move`
+            : t`White to move`}
     </p>
   ) : done ? (
-    <CoachBubble text={`Round done: *${right} of ${cards.length}* right. Right answers come back later, misses tomorrow.`} />
+    <CoachBubble text={t`Round done: *${right} of ${total}* right. Right answers come back later, misses tomorrow.`} />
   ) : (
     <div className="flex min-h-0 flex-col gap-3">
       <StepBar steps={cards.length} current={index} />
       <CoachBubble key={`${index}-${answer ? 'a' : 'q'}`} className={cn(answer && !answer.result.correct && 'animate-board-shake')}>
         {!answer ? (
-          <RichText text={`*${card.title}*. ${side} to move. What do you play?`} />
+          <RichText text={black ? t`*${title}*. Black to move. What do you play?` : t`*${title}*. White to move. What do you play?`} />
         ) : answer.result.correct ? (
           <p className="text-primary">
-            <RichText text={`Right! ${backIn(answer.result.inDays)}`} />
+            <RichText text={t`Right! ${comeBack}`} />
           </p>
         ) : (
           <>
             <p className="text-destructive">
-              <RichText
-                text={`Your repertoire plays ${answer.result.expected.map((m) => `[[${m.san}]]`).join(' or ')}. ${backIn(answer.result.inDays)}`}
-              />
+              <RichText text={t`Your repertoire plays ${expectedMoves}. ${comeBack}`} />
             </p>
             {verdict && (
               <p className="mt-2 text-sm text-muted-foreground">
@@ -163,26 +182,28 @@ function Round({ cards, onAgain }: { cards: RepertoireCardView[]; onAgain: () =>
     <>
       <Panel className="flex items-center justify-between gap-3 p-3">
         <span className="arcade-label text-sm text-muted-foreground">
-          {Math.min(index + (answer ? 1 : 0), cards.length)} of {cards.length}
+          <Trans>
+            {shownIndex} of {total}
+          </Trans>
         </span>
         <span className="arcade-label flex items-center gap-1 text-sm text-primary">
-          <Check className="size-4" aria-hidden /> {right} right
+          <Check className="size-4" aria-hidden /> <Trans>{right} right</Trans>
         </span>
       </Panel>
       {done ? (
         <Button size="lg" onClick={onAgain}>
-          <RotateCcw /> Check for more
+          <RotateCcw /> <Trans>Check for more</Trans>
         </Button>
       ) : (
         answer && (
           <Button size="lg" onClick={next}>
-            Next <ArrowRight />
+            <Trans>Next</Trans> <ArrowRight />
           </Button>
         )
       )}
       <Button asChild variant="secondary">
         <HrefLink href="/learn/repertoire">
-          <ArrowLeft /> Your repertoire
+          <ArrowLeft /> <Trans>Your repertoire</Trans>
         </HrefLink>
       </Button>
     </>
@@ -192,9 +213,9 @@ function Round({ cards, onAgain }: { cards: RepertoireCardView[]; onAgain: () =>
   const last = answer?.played ?? shown?.lastMove ?? null;
   return (
     <LearnBoardLayout
-      eyebrow="Your repertoire · review"
-      title={done ? 'All done' : 'Review'}
-      summary={done ? 'Repertoire review done' : `Repertoire review, ${index + 1} of ${cards.length}`}
+      eyebrow={t`Your repertoire · review`}
+      title={done ? t`All done` : t({ message: 'Review', context: 'repertoire' })}
+      summary={done ? t`Repertoire review done` : t`Repertoire review, ${position} of ${total}`}
       prompt={prompt}
       board={
         <Board8

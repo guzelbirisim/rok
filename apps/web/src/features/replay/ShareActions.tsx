@@ -1,4 +1,7 @@
-import { type GameRecord, gamePath, gameTitle, resultText } from '@rok/shared';
+import { i18n } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
+import { type GameRecord, gamePath } from '@rok/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ClipboardCopy, Download, Image, Link2, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -9,6 +12,7 @@ import { useSession } from '@/stores/session';
 import { Button } from '@/ui/button';
 import { InfoHint } from '@/ui/kit';
 import { Tip } from '@/ui/tooltip';
+import { gameTitleLine, resultLine } from './gameText';
 import { gamePgn, pgnFileName } from './replay';
 
 async function copy(text: string, done: string): Promise<void> {
@@ -16,7 +20,7 @@ async function copy(text: string, done: string): Promise<void> {
     await navigator.clipboard.writeText(text);
     toast.success(done);
   } catch {
-    toast.error("Couldn't copy. Your browser blocked it.");
+    toast.error(i18n._(msg`Couldn't copy. Your browser blocked it.`));
   }
 }
 
@@ -34,6 +38,7 @@ function download(text: string, fileName: string): void {
  * `chess={false}` for modes' own replays: PGN and board pictures only cover plain chess games.
  */
 export function ShareActions({ game, chess = true }: { game: GameRecord; chess?: boolean }) {
+  const { t } = useLingui();
   const trpc = useTRPC();
   const info = useQuery(trpc.share.info.queryOptions());
   const publicUrl = info.data?.publicUrl ?? location.origin;
@@ -42,19 +47,19 @@ export function ShareActions({ game, chess = true }: { game: GameRecord; chess?:
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Tip label="Copy a link anyone can open to watch this game">
-        <Button size="sm" variant="secondary" onClick={() => void copy(link, 'Link copied!')}>
-          <Link2 /> Copy link
+      <Tip label={t`Copy a link anyone can open to watch this game`}>
+        <Button size="sm" variant="secondary" onClick={() => void copy(link, t`Link copied!`)}>
+          <Link2 /> <Trans>Copy link</Trans>
         </Button>
       </Tip>
       {chess && (
         <>
-          <Tip label="Copy the moves as text other chess apps can read">
-            <Button size="sm" variant="secondary" onClick={() => void copy(pgn(), 'PGN copied!')}>
-              <ClipboardCopy /> Copy PGN
+          <Tip label={t`Copy the moves as text other chess apps can read`}>
+            <Button size="sm" variant="secondary" onClick={() => void copy(pgn(), t`PGN copied!`)}>
+              <ClipboardCopy /> <Trans>Copy PGN</Trans>
             </Button>
           </Tip>
-          <Tip label="Save the moves as a .pgn file">
+          <Tip label={t`Save the moves as a .pgn file`}>
             <Button size="sm" variant="secondary" onClick={() => download(pgn(), pgnFileName(game))}>
               <Download /> PGN
             </Button>
@@ -63,24 +68,33 @@ export function ShareActions({ game, chess = true }: { game: GameRecord; chess?:
       )}
       {isDiscord && <DiscordShare game={game} />}
       {canSharePictures && chess && <SharePicture game={game} />}
-      <InfoHint title="Sharing">
+      <InfoHint title={t`Sharing`}>
         <ul className="flex flex-col gap-1.5">
           <li>
-            <b>Copy link</b>: anyone with the link can watch this game.
+            <Trans>
+              <b>Copy link</b>: anyone with the link can watch this game.
+            </Trans>
           </li>
           {chess && (
             <li>
-              <b>PGN</b> is the usual way to write down a chess game. Paste or open it in apps like chess.com or lichess to study it there.
+              <Trans>
+                <b>PGN</b> is the usual way to write down a chess game. Paste or open it in apps like chess.com or lichess to study it
+                there.
+              </Trans>
             </li>
           )}
           {isDiscord && (
             <>
               <li>
-                <b>Share</b> sends the game to a Discord chat.
+                <Trans>
+                  <b>Share</b> sends the game to a Discord chat.
+                </Trans>
               </li>
               {canSharePictures && chess && (
                 <li>
-                  <b>Picture</b> posts a picture of the board to the Discord chats you pick.
+                  <Trans>
+                    <b>Picture</b> posts a picture of the board to the Discord chats you pick.
+                  </Trans>
                 </li>
               )}
             </>
@@ -92,28 +106,30 @@ export function ShareActions({ game, chess = true }: { game: GameRecord; chess?:
 }
 
 function DiscordShare({ game }: { game: GameRecord }) {
+  const { t, i18n: lang } = useLingui();
   async function share() {
     try {
       const sdk = await loadDiscordSdk();
       const { success } = await sdk.commands.shareLink({
-        message: `${gameTitle(game)}: ${resultText(game)}`,
+        message: `${gameTitleLine(lang, game)}: ${resultLine(lang, game)}`,
         custom_id: gamePath(game.id),
       });
-      if (success) toast.success('Shared!');
+      if (success) toast.success(t`Shared!`);
     } catch (err) {
       toast.error(errorMessage(err));
     }
   }
   return (
-    <Tip label="Send this game to a Discord chat">
+    <Tip label={t`Send this game to a Discord chat`}>
       <Button size="sm" variant="discord" onClick={() => void share()}>
-        <Share2 /> Share
+        <Share2 /> <Trans>Share</Trans>
       </Button>
     </Tip>
   );
 }
 
 function SharePicture({ game }: { game: GameRecord }) {
+  const { t } = useLingui();
   const trpc = useTRPC();
   const signedIn = useSession((s) => s.status === 'signedIn');
   const moment = useMutation(trpc.share.gameMoment.mutationOptions());
@@ -129,9 +145,9 @@ function SharePicture({ game }: { game: GameRecord }) {
     }
   }
   return (
-    <Tip label="Post a picture of the board to a Discord chat">
+    <Tip label={t`Post a picture of the board to a Discord chat`}>
       <Button size="sm" variant="accent" disabled={moment.isPending} onClick={() => void share()}>
-        <Image /> Picture
+        <Image /> <Trans>Picture</Trans>
       </Button>
     </Tip>
   );

@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import { type MoveInput, moveToUci } from '@rok/rules';
 import type { StandardView } from '@rok/shared';
 import { Chess } from 'chess.js';
@@ -73,6 +74,7 @@ function useMoveViewer(game: StandardView) {
 
 /** Board, move list, draw offers, abort and resign for classic 1v1 chess, laid out by the screen's frame. */
 export function StandardGame({ session, game, send, frame }: GameViewProps<'standard'>) {
+  const { t } = useLingui();
   const { shown, onMove } = useOptimisticMove(game, send);
   const viewer = useMoveViewer(game);
   const playing = game.you !== null && session.status === 'active';
@@ -81,7 +83,7 @@ export function StandardGame({ session, game, send, frame }: GameViewProps<'stan
   const paused = session.flagPending !== null;
   const theirOffer = playing && !paused && game.drawOffer !== null && game.drawOffer !== game.you;
   const theirUndo = playing && !paused && game.undoOffer !== null && game.undoOffer !== game.you;
-  const opponentName = session.seats.find((s) => s.id !== game.you && s.user)?.user?.name ?? 'Your opponent';
+  const opponentName = session.seats.find((s) => s.id !== game.you && s.user)?.user?.name ?? t`Your opponent`;
   useUndoNotice(game, opponentName);
   const ucis = game.moves.map((m) => m.uci);
   if (shown) ucis.push(shown.uci);
@@ -122,7 +124,7 @@ export function StandardGame({ session, game, send, frame }: GameViewProps<'stan
     controls: viewer.position ? (
       <ActionRow>
         <Button variant="accent" className={ACTION_BUTTON} onClick={viewer.backToLive}>
-          <RadioIcon /> {session.status === 'active' ? 'Back to live' : 'Back to the end'}
+          <RadioIcon /> {session.status === 'active' ? <Trans>Back to live</Trans> : <Trans>Back to the end</Trans>}
         </Button>
       </ActionRow>
     ) : (
@@ -135,32 +137,36 @@ export function StandardGame({ session, game, send, frame }: GameViewProps<'stan
           actions={
             <>
               <Button size="sm" onClick={() => void send({ type: 'draw', action: 'accept', offerId: game.drawOfferId ?? undefined })}>
-                Yes
+                <Trans>Yes</Trans>
               </Button>
               <Button
                 size="sm"
                 variant="secondary"
                 onClick={() => void send({ type: 'draw', action: 'decline', offerId: game.drawOfferId ?? undefined })}
               >
-                No
+                <Trans>No</Trans>
               </Button>
             </>
           }
         >
-          Accept a draw?
+          <Trans>Accept a draw?</Trans>
         </OfferBar>
       ) : (
         <ActionRow>
           {game.canAbort && (
-            <Tip label="Cancel the game before it gets going. Nobody wins or loses.">
+            <Tip label={t`Cancel the game before it gets going. Nobody wins or loses.`}>
               <Button variant="secondary" className={ACTION_BUTTON} onClick={() => void send({ type: 'abort' })}>
-                <XIcon /> Abort
+                <XIcon /> <Trans>Abort</Trans>
               </Button>
             </Tip>
           )}
           <Tip
             label={
-              paused ? PAUSED_LABEL : game.drawOffer === game.you ? 'Waiting for their answer' : 'Offer a draw: if they agree, nobody wins'
+              paused
+                ? t(PAUSED_LABEL)
+                : game.drawOffer === game.you
+                  ? t`Waiting for their answer`
+                  : t`Offer a draw: if they agree, nobody wins`
             }
           >
             <Button
@@ -169,22 +175,22 @@ export function StandardGame({ session, game, send, frame }: GameViewProps<'stan
               disabled={paused || game.drawOffer === game.you}
               onClick={() => void send({ type: 'draw', action: 'offer' })}
             >
-              <EqualIcon /> {game.drawOffer === game.you ? 'Offered' : 'Draw'}
+              <EqualIcon /> {game.drawOffer === game.you ? <Trans>Offered</Trans> : <Trans context="button">Draw</Trans>}
             </Button>
           </Tip>
           <UndoButton game={game} send={send} paused={paused} />
-          <Tip label={paused ? PAUSED_LABEL : 'Give up this game. Your opponent wins.'}>
+          <Tip label={paused ? t(PAUSED_LABEL) : t`Give up this game. Your opponent wins.`}>
             <ConfirmButton
               variant="secondary"
               className={RESIGN_BUTTON}
               disabled={paused}
-              title="Resign?"
-              description="Your opponent wins this one."
+              title={t`Resign?`}
+              description={t`Your opponent wins this one.`}
               illustration="raisedHand"
-              confirmLabel="Resign"
+              confirmLabel={t`Resign`}
               onConfirm={() => void send({ type: 'resign' })}
             >
-              <FlagIcon /> Resign
+              <FlagIcon /> <Trans>Resign</Trans>
             </ConfirmButton>
           </Tip>
         </ActionRow>

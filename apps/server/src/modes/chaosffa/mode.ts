@@ -20,7 +20,7 @@ export interface ChaosFfaState extends ChaosCore {
   left: Army[];
 }
 
-const LABELS: Record<Army, string> = { red: 'Red', blue: 'Blue', yellow: 'Yellow', green: 'Green' };
+const LABELS: Record<Army, string> = { red: /*i18n*/ 'Red', blue: /*i18n*/ 'Blue', yellow: /*i18n*/ 'Yellow', green: /*i18n*/ 'Green' };
 
 const armyOf = (actor: Actor | null): Army | null => CHAOS_FFA_SEATS.find((army) => actor?.seatIds.includes(army)) ?? null;
 
@@ -84,20 +84,20 @@ export const chaosFfaMode: Mode<ChaosFfaConfig, ChaosFfaState, ChaosFfaCommand, 
 
   apply(state, actor, command, ctx) {
     const army = armyOf(actor);
-    if (!army) throw new CommandRejected('not_your_turn', "You're not playing in this game");
-    if (coreResult(state)) throw new CommandRejected('conflict', 'This game is over');
+    if (!army) throw new CommandRejected('not_your_turn', /*i18n*/ "You're not playing in this game");
+    if (coreResult(state)) throw new CommandRejected('conflict', /*i18n*/ 'This game is over');
     switch (command.type) {
       case 'move':
         return { state: settle(state, playMove(state, army, command.id, command.ply, ctx.now), ctx.now) };
       case 'resign':
         if (state.left.includes(army) || (state.game && chaos.armyState(state.game.position, army).out)) {
-          throw new CommandRejected('conflict', "You're already out of this game");
+          throw new CommandRejected('conflict', /*i18n*/ "You're already out of this game");
         }
         return { state: knockOut(state, army, 'resigned', ctx) };
       case 'buy':
       case 'place':
       case 'ready':
-        if (state.left.includes(army)) throw new CommandRejected('conflict', "You're already out of this game");
+        if (state.left.includes(army)) throw new CommandRejected('conflict', /*i18n*/ "You're already out of this game");
         return { state: settle(state, applyDraft(state, army, command, ctx.now), ctx.now) };
     }
   },

@@ -159,6 +159,8 @@ describe('standard 1v1', () => {
     await play(first.alice, first.bob, first.id, ['e2e4', 'e7e5']);
     const late = { id: first.id, rev: current(first.id).rev, command: { type: 'abort' as const } };
     await expect(first.bob.api.sessions.command(late)).rejects.toMatchObject({ code: 'CONFLICT' });
+    // A new challenge needs both players free.
+    await first.bob.api.sessions.command({ id: first.id, rev: current(first.id).rev, command: { type: 'resign' } });
 
     const challenge = await first.alice.api.lobby.challenge({ room: ROOM, to: first.bob.id, setup: { mode: 'standard', config: untimed } });
     const { sessionId } = await first.bob.api.lobby.accept({ id: challenge.id });

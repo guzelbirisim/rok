@@ -1,6 +1,9 @@
 import type { Side } from '@rok/rules';
 import {
+  DEFAULT_LOCALE,
   type LibraryTheme,
+  type Locale,
+  type PlanItem,
   type PlanItemView,
   type PlanView,
   type PuzzleTheme,
@@ -9,13 +12,15 @@ import {
   WEAK_SPOTS_WINDOW,
   type WeakSpotsView,
 } from '@rok/shared';
-import { TRPCError } from '@trpc/server';
 import { and, count, desc, eq } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import type { ChessEngine } from '../../engine/engine';
+import { i18nFor, UserError } from '../../i18n';
 import type { EventBus } from '../../platform/events';
 import type { GamesService } from '../games/service';
+import { type Translate, translator } from '../learn/localize';
 import type { LearnService } from '../learn/service';
+import { courses } from '../openings/courses';
 import type { OwnPuzzles, PuzzlesService } from '../puzzles/service';
 import { CoachAnalysis, type OpeningLookup } from './analysis';
 import { composePlan, itemMinutes, planProgressId, shownPracticeStreak, streakAfterFinish, weekOf } from './plan';
@@ -48,6 +53,20 @@ const puzzleView = (p: PuzzleRow): PuzzleView => ({
   rated: false,
   fromGame: { gameId: p.gameId, opponent: p.opponent, playedAt: p.playedAt },
 });
+
+/** A plan item's title in the player's language. Plans are stored in English, the catalog's own text. */
+function localizeItem(item: PlanItem, t: Translate): PlanItem {
+  switch (item.kind) {
+    case 'lesson':
+    case 'skill':
+    case 'drill':
+      return { ...item, title: t(item.title) };
+    case 'course':
+      return { ...item, title: t(courses().get(item.course)?.source.title ?? item.title) };
+    default:
+      return item;
+  }
+}
 
 /**
  * Weak spots, the weekly plan and own-game puzzles (spec, Weak spots and plan). Reviews come from the
@@ -82,17 +101,17 @@ export class CoachService implements OwnPuzzles {
     return Math.min(WEAK_SPOTS_WINDOW, this.reviewCount(userId));
   }
 
-  weakSpots(userId: string): WeakSpotsView {
+  weakSpots(userId: string, locale: Locale = DEFAULT_LOCALE): WeakSpotsView {
     const pending = this.analysis.queueUser(userId, true);
     const reviews = this.latestReviews(userId);
     return {
       analyzed: reviews.length,
       pending,
-      spots: reviews.length >= WEAK_SPOTS_MIN_GAMES ? weakSpots(reviews) : null,
+      spots: reviews.length >= WEAK_SPOTS_MIN_GAMES ? weakSpots(reviews, i18nFor(locale)) : null,
     };
   }
 
-  plan(userId: string): PlanView {
+  plan(userId: string, locale: Locale = DEFAULT_LOCALE): PlanView {
     const now = this.now();
     const week = weekOf(now);
     const profile = this.learn.profile(userId);
@@ -102,7 +121,9 @@ export class CoachService implements OwnPuzzles {
 
     // Progress counts from when the plan was made, so a lesson finished earlier in the week isn't done already.
     const since = row.createdAt;
-    const items: PlanItemView[] = row.items.map((item, i) => {
+    const t = translator(locale);
+    const items: PlanItemView[] = row.items.map((stored, i) => {
+      const item = localizeItem(stored, t);
       const minutes = itemMinutes(item);
       if (item.kind === 'puzzles') {
         const progress = Math.min(item.count, this.puzzles.finishedSince(userId, since));
@@ -122,17 +143,17 @@ export class CoachService implements OwnPuzzles {
   }
 
   /** Marks a plan step done by hand: the training game reports here when it ends. */
-  planStep(userId: string, step: number): PlanView {
+  planStep(userId: string, step: number, locale: Locale = DEFAULT_LOCALE): PlanView {
     const week = weekOf(this.now());
     const row = this.planRow(userId, week);
-    if (!row?.items[step]) throw new TRPCError({ code: 'NOT_FOUND', message: 'There is no plan step like that this week.' });
+    if (!row?.items[step]) throw new UserError('NOT_FOUND', /*i18n*/ 'There is no plan step like that this week.');
     const done = row.items.map((_, i) => (row.done[i] ?? false) || i === step);
     this.db
       .update(coachPlans)
       .set({ done })
       .where(and(eq(coachPlans.userId, userId), eq(coachPlans.week, week)))
       .run();
-    return this.plan(userId);
+    return this.plan(userId, locale);
   }
 
   nextOwn(userId: string, theme: PuzzleTheme, seen: ReadonlySet<string>): PuzzleView | null {

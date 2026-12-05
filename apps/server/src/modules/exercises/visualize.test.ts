@@ -1,6 +1,9 @@
 import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
+import { i18nFor } from '../../i18n';
 import { visualizeItem } from './visualize';
+
+const en = i18nFor('en');
 
 const OPERA = 'e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7'.split(' ');
 const RUY = 'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7'.split(' ');
@@ -15,7 +18,7 @@ function seeded(seed: number) {
 
 describe('visualizeItem', () => {
   it('asks about the canvas example: the bishop on b5 and the pawn on a6', () => {
-    const item = visualizeItem('x', RUY, 6, seeded(1));
+    const item = visualizeItem('x', RUY, 6, seeded(1), en);
     expect(item?.moves).toEqual(['e4', 'e5', 'Nf3', 'Nc6', 'Bb5', 'a6']);
     const [tap, choose] = item?.questions ?? [];
     expect(tap).toEqual({ kind: 'tap', text: "Where is White's light-squared bishop?", answer: 'b5' });
@@ -29,7 +32,7 @@ describe('visualizeItem', () => {
 
   it.each([1, 2, 3, 4, 5])('builds a consistent item at level %i (2n half-moves)', (level) => {
     for (const [i, moves] of [OPERA, RUY].entries()) {
-      const item = visualizeItem('x', moves, level * 2, seeded(level + i));
+      const item = visualizeItem('x', moves, level * 2, seeded(level + i), en);
       if (!item) continue;
       expect(item.moves).toHaveLength(level * 2);
       const board = new Chess();
@@ -48,6 +51,6 @@ describe('visualizeItem', () => {
   });
 
   it('returns null when the sequence is too short', () => {
-    expect(visualizeItem('x', ['e4'], 2, seeded(1))).toBeNull();
+    expect(visualizeItem('x', ['e4'], 2, seeded(1), en)).toBeNull();
   });
 });

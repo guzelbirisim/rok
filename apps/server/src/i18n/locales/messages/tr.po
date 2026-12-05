@@ -1,0 +1,1035 @@
+msgid ""
+msgstr ""
+
+#. js-lingui-explicit-id
+#: apps/server/src/trpc/init.ts
+msgid "Something went wrong on our side. Try again."
+msgstr "Bizim tarafta bir şeyler ters gitti. Tekrar dene."
+
+#. js-lingui-explicit-id
+#: apps/server/src/trpc/init.ts
+msgid "Sign in first"
+msgstr "Önce giriş yap"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/games/router.ts
+#: apps/server/src/modules/share/service.ts
+#: apps/server/src/sessions/service.ts
+msgid "Game not found"
+msgstr "Oyun bulunamadı"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/board.ts
+#: apps/server/src/modes/chaos/mode.ts
+#: apps/server/src/modes/chaosffa/mode.ts
+#: apps/server/src/sessions/service.ts
+msgid "This game is over"
+msgstr "Bu oyun bitti"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/lobby/service.ts
+#: apps/server/src/modules/tournaments/service.ts
+#: apps/server/src/sessions/service.ts
+msgid "Join the room first"
+msgstr "Önce odaya katıl"
+
+#. js-lingui-explicit-id
+#: apps/server/src/sessions/service.ts
+msgid "That game mode doesn't exist"
+msgstr "Böyle bir oyun modu yok"
+
+#. js-lingui-explicit-id
+#: apps/server/src/sessions/service.ts
+msgid "Those game settings aren't valid"
+msgstr "Bu oyun ayarları geçerli değil"
+
+#. js-lingui-explicit-id
+#: apps/server/src/sessions/service.ts
+msgid "That seat doesn't exist"
+msgstr "Böyle bir yer yok"
+
+#. js-lingui-explicit-id
+#: apps/server/src/sessions/service.ts
+msgid "This game needs {min} to {max} players"
+msgstr "Bu oyun için {min} ile {max} oyuncu gerekiyor"
+
+#. js-lingui-explicit-id
+#: apps/server/src/sessions/service.ts
+msgid "That seat is taken"
+msgstr "O yer dolu"
+
+#. js-lingui-explicit-id
+#: apps/server/src/sessions/service.ts
+msgid "You're not sitting at this table"
+msgstr "Bu masada oturmuyorsun"
+
+#. js-lingui-explicit-id
+#: apps/server/src/sessions/service.ts
+msgid "Only the host can start the game"
+msgstr "Oyunu sadece kurucu başlatabilir"
+
+#. js-lingui-explicit-id
+#: apps/server/src/sessions/service.ts
+msgid "Waiting for everyone to be ready"
+msgstr "Herkesin hazır olması bekleniyor"
+
+#. js-lingui-explicit-id
+#: apps/server/src/sessions/service.ts
+msgid "Waiting for more players"
+msgstr "Daha fazla oyuncu bekleniyor"
+
+#. js-lingui-explicit-id
+#: apps/server/src/sessions/service.ts
+msgid "The game hasn't started yet"
+msgstr "Oyun henüz başlamadı"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/bughouse/mode.ts
+#: apps/server/src/modes/chaos/mode.ts
+#: apps/server/src/modes/chaosffa/mode.ts
+#: apps/server/src/modes/fourplayer/mode.ts
+#: apps/server/src/modes/handbrain/mode.ts
+#: apps/server/src/modes/standard/mode.ts
+#: apps/server/src/sessions/service.ts
+msgid "You're not playing in this game"
+msgstr "Bu oyunda oynamıyorsun"
+
+#. js-lingui-explicit-id
+#: apps/server/src/sessions/service.ts
+msgid "Time ran out, so the game is paused. Wait for the answer."
+msgstr "Süre bitti, oyun durdu. Cevabı bekle."
+
+#. js-lingui-explicit-id
+#: apps/server/src/sessions/service.ts
+msgid "That move isn't valid"
+msgstr "Bu hamle geçerli değil"
+
+#. js-lingui-explicit-id
+#: apps/server/src/sessions/service.ts
+msgid "The game changed, try again"
+msgstr "Oyun değişti, tekrar dene"
+
+#. js-lingui-explicit-id
+#: apps/server/src/sessions/service.ts
+msgid "Finish this game first"
+msgstr "Önce bu oyunu bitir"
+
+#. js-lingui-explicit-id
+#: apps/server/src/sessions/service.ts
+msgid "You didn't play in this game"
+msgstr "Bu oyunda oynamadın"
+
+#. js-lingui-explicit-id
+#: apps/server/src/sessions/service.ts
+msgid "Tournament games don't have rematches"
+msgstr "Turnuva oyunlarında rövanş yok"
+
+#. js-lingui-explicit-id
+#: apps/server/src/sessions/service.ts
+msgid "In Winner stays the line decides who plays next, so no rematch."
+msgstr "Kazanan kalır modunda sıradaki oyuncuyu sıra belirler, o yüzden rövanş yok."
+
+#. js-lingui-explicit-id
+#: apps/server/src/sessions/service.ts
+msgid "Someone left, so no rematch this time"
+msgstr "Biri ayrıldı, bu sefer rövanş yok"
+
+#. js-lingui-explicit-id
+#: apps/server/src/sessions/service.ts
+msgid "Nobody is out of time right now"
+msgstr "Şu an kimsenin süresi bitmedi"
+
+#. js-lingui-explicit-id
+#: apps/server/src/sessions/service.ts
+msgid "Only the other side can decide this"
+msgstr "Buna sadece karşı taraf karar verebilir"
+
+#. js-lingui-explicit-id
+#: apps/server/src/sessions/service.ts
+msgid "The game is paused right now"
+msgstr "Oyun şu an durdu"
+
+#. js-lingui-explicit-id
+#: apps/server/src/sessions/service.ts
+msgid "You can't give time right now"
+msgstr "Şu an süre veremezsin"
+
+#. js-lingui-explicit-id
+#: apps/server/src/sessions/service.ts
+msgid "One gift every 3 seconds"
+msgstr "3 saniyede bir hediye"
+
+#. js-lingui-explicit-id
+#: apps/server/src/sessions/service.ts
+msgid "{name} is already in {max} games. Finish one first."
+msgstr "{name} zaten {max} oyunda. Önce birini bitirsin."
+
+#. js-lingui-explicit-id
+#: apps/server/src/sessions/service.ts
+msgid "The game already started"
+msgstr "Oyun zaten başladı"
+
+#. js-lingui-explicit-id
+#: apps/server/src/sessions/service.ts
+msgid "You're already at a table. Stand up there first."
+msgstr "Zaten bir masadasın. Önce oradan kalk."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/lobby/service.ts
+#: apps/server/src/sessions/service.ts
+msgid "Finish your game first."
+msgstr "Önce oyununu bitir."
+
+#. js-lingui-explicit-id
+#: apps/server/src/sessions/service.ts
+msgid "This game uses a mode that no longer exists"
+msgstr "Bu oyun artık olmayan bir mod kullanıyor"
+
+#. js-lingui-explicit-id
+#: apps/server/src/platform/discord.ts
+msgid "Discord sign-in ran out. Reopen Rok and try again."
+msgstr "Discord oturumunun süresi doldu. Rok'u yeniden açıp tekrar dene."
+
+#. js-lingui-explicit-id
+#: apps/server/src/platform/discord.ts
+msgid "Discord didn't take the picture. Try again in a moment."
+msgstr "Discord resmi almadı. Birazdan tekrar dene."
+
+#. js-lingui-explicit-id
+#: apps/server/src/platform/rooms.ts
+msgid "You're not in this Activity"
+msgstr "Bu Etkinlik'te değilsin"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/tournaments/service.ts
+msgid "Tournament not found"
+msgstr "Turnuva bulunamadı"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/tournaments/service.ts
+msgid "You're not in this tournament"
+msgstr "Bu turnuvada değilsin"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/tournaments/service.ts
+msgid "Everyone you pick has to be in the room"
+msgstr "Seçtiğin herkes odada olmalı"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/tournaments/service.ts
+msgid "{name}'s Arena"
+msgstr "{name} Arenası"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/tournaments/service.ts
+msgid "{name}'s Round Robin"
+msgstr "{name} Round robin turnuvası"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/tournaments/service.ts
+msgid "The host picks who plays in a round robin"
+msgstr "Round robin'de kimin oynayacağını kurucu seçer"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/tournaments/service.ts
+msgid "This arena is over"
+msgstr "Bu arena bitti"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/tournaments/service.ts
+msgid "This tournament is over"
+msgstr "Bu turnuva bitti"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/tournaments/service.ts
+msgid "A round robin needs at least 3 players"
+msgstr "Round robin için en az 3 oyuncu lazım"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/tournaments/service.ts
+msgid "Only arenas can be paused"
+msgstr "Sadece arenalarda mola verilebilir"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/tournaments/service.ts
+msgid "Join again first"
+msgstr "Önce tekrar katıl"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/tournaments/service.ts
+msgid "Only the host can start it"
+msgstr "Sadece kurucu başlatabilir"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/tournaments/service.ts
+msgid "It already started"
+msgstr "Zaten başladı"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/tournaments/service.ts
+msgid "Waiting for at least 2 players"
+msgstr "En az 2 oyuncu bekleniyor"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/tournaments/service.ts
+msgid "Only round robins have rounds"
+msgstr "Turlar sadece round robin'de var"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/tournaments/service.ts
+msgid "Only the host can do that"
+msgstr "Bunu sadece kurucu yapabilir"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/tournaments/service.ts
+msgid "The tournament isn't running"
+msgstr "Turnuva şu an sürmüyor"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/share/service.ts
+msgid "Chaos games can't be shared as a picture yet. Share the link instead."
+msgstr "Kaos oyunları henüz resim olarak paylaşılamıyor. Bunun yerine bağlantıyı paylaş."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/share/service.ts
+msgid "You just shared a game. Try again in a few seconds."
+msgstr "Az önce bir oyun paylaştın. Birkaç saniye sonra tekrar dene."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/profile/router.ts
+msgid "User not found"
+msgstr "Kullanıcı bulunamadı"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/lobby/service.ts
+msgid "That challenge is no longer open."
+msgstr "Bu meydan okuma artık açık değil."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/lobby/service.ts
+msgid "This challenge expired."
+msgstr "Bu meydan okumanın süresi doldu."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/lobby/service.ts
+msgid "{name} is in a game right now."
+msgstr "{name} şu an bir oyunda."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/lobby/service.ts
+msgid "You can't challenge yourself"
+msgstr "Kendine meydan okuyamazsın"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/lobby/service.ts
+msgid "They're not in this room anymore"
+msgstr "Artık bu odada değil"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/lobby/service.ts
+msgid "Challenges are for 1v1 games. Open a table instead."
+msgstr "Meydan okumalar 1'e 1 oyunlar için. Onun yerine bir masa aç."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/lobby/service.ts
+msgid "You can have {max} open challenges at a time. Cancel one first."
+msgstr "Aynı anda en fazla {max} açık meydan okuman olabilir. Önce birini geri al."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/lobby/service.ts
+msgid "You can't accept your own challenge"
+msgstr "Kendi meydan okumanı kabul edemezsin"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/lobby/service.ts
+msgid "This challenge is for someone else"
+msgstr "Bu meydan okuma başkası için"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/lobby/service.ts
+msgid "{name} isn't in the room right now."
+msgstr "{name} şu an odada değil."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/lobby/service.ts
+msgid "Open challenges can't be declined, just leave them"
+msgstr "Açık meydan okumalar reddedilmez, öylece bırakabilirsin"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/lobby/service.ts
+msgid "You can't cancel someone else's challenge"
+msgstr "Başkasının meydan okumasını geri alamazsın"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/launches.ts
+msgid "Play now!"
+msgstr "Şimdi oyna!"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/routes.ts
+msgid "Press Play now! to open Rok."
+msgstr "Rok'u açmak için Şimdi oyna!'ya bas."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/games/service.ts
+msgid "A computer game needs you on one side"
+msgstr "Bilgisayar oyununda taraflardan biri sen olmalısın"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/games/service.ts
+msgid "That PGN didn't load: {reason}"
+msgstr "Bu PGN yüklenemedi: {reason}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/games/service.ts
+msgid "Move times must match the number of moves"
+msgstr "Hamle süreleri hamle sayısıyla aynı olmalı"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/boards.ts
+msgid "Open Rok in a Discord server to see its board"
+msgstr "Tablosunu görmek için Rok'u bir Discord sunucusunda aç"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+msgid "{name} is playing the Daily quest"
+msgstr "{name} Günlük görevi oynuyor"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+msgid "{name} played the Daily quest"
+msgstr "{name} Günlük görevi oynadı"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+msgid "{others, plural, one {{name} and # other are playing the Daily quest} other {{name} and # others are playing the Daily quest}}"
+msgstr "{others, plural, one {{name} ve # kişi daha Günlük görevi oynuyor} other {{name} ve # kişi daha Günlük görevi oynuyor}}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+msgid "{others, plural, one {{name} and # other played the Daily quest} other {{name} and # others played the Daily quest}}"
+msgstr "{others, plural, one {{name} ve # kişi daha Günlük görevi oynadı} other {{name} ve # kişi daha Günlük görevi oynadı}}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+msgid "Today's Daily quest is waiting!"
+msgstr "Bugünün Günlük görevi seni bekliyor!"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+msgid "{name} opened Rok."
+msgstr "{name} Rok'u açtı."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+msgid "Here are yesterday's results:"
+msgstr "Dünün sonuçları:"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+msgid "Your server is on a {days} day streak! 🔥 Here are yesterday's results:"
+msgstr "Sunucunuz {days} günlük seride! 🔥 Dünün sonuçları:"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+msgid "Your chat is on a {days} day streak! 🔥 Here are yesterday's results:"
+msgstr "Sohbetiniz {days} günlük seride! 🔥 Dünün sonuçları:"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+msgid "Cleared:"
+msgstr "Geçenler:"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+msgid "Missed:"
+msgstr "Kaçıranlar:"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+msgid "Still playing:"
+msgstr "Hâlâ oynayanlar:"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+msgid "and {left} more"
+msgstr "ve {left} kişi daha"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/recap.ts
+msgid "{name} clears it in {moves}"
+msgstr "{name} {moves} hamlede geçiyor"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/recap.ts
+msgid "Nobody cleared it yet"
+msgstr "Henüz kimse geçemedi"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/recap.ts
+msgid "Nobody played yet"
+msgstr "Henüz kimse oynamadı"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/recap.ts
+msgid "This server"
+msgstr "Bu sunucu"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/recap.ts
+msgid "This chat"
+msgstr "Bu sohbet"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/recap.ts
+msgid "Everyone"
+msgstr "Herkes"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/recap.ts
+msgid "Rok · Quest #{number} · {scope}"
+msgstr "Rok · Görev #{number} · {scope}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/recap.ts
+msgid "server streak"
+msgstr "sunucu serisi"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/recap.ts
+msgid "playing"
+msgstr "oynuyor"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/recap.ts
+msgid "missed"
+msgstr "kaçırdı"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/recap.ts
+msgid "Be the first to clear it today"
+msgstr "Bugün ilk geçen sen ol"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/recap.ts
+msgid "{more, plural, one {+# more player} other {+# more players}}"
+msgstr "{more, plural, one {+# oyuncu daha} other {+# oyuncu daha}}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/recap.ts
+msgid "Play today's quest in Rok"
+msgstr "Bugünkü görevi Rok'ta oyna"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/service.ts
+msgid "Finish quest #{number} first"
+msgstr "Önce #{number} numaralı görevi bitir"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/service.ts
+msgid "You already played today. Come back tomorrow!"
+msgstr "Bugün zaten oynadın. Yarın yine gel!"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/service.ts
+msgid "The board changed. Refresh and try again."
+msgstr "Tahta değişti. Yenileyip tekrar dene."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/board.ts
+#: apps/server/src/modes/bughouse/mode.ts
+#: apps/server/src/modes/chaos/core.ts
+#: apps/server/src/modes/fourplayer/mode.ts
+#: apps/server/src/modules/daily/service.ts
+msgid "That move isn't allowed"
+msgstr "Bu hamle oynanamaz"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/service.ts
+msgid "Finish the quest first to see how everyone did."
+msgstr "Herkesin nasıl oynadığını görmek için önce görevi bitir."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/service.ts
+msgid "You just shared a recap. Try again in a few seconds."
+msgstr "Az önce bir özet paylaştın. Birkaç saniye sonra tekrar dene."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/service.ts
+msgid "The computer couldn't find a move. Try again."
+msgstr "Bilgisayar bir hamle bulamadı. Tekrar dene."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/service.ts
+msgid "The computer is busy right now. Try again in a moment."
+msgstr "Bilgisayar şu an meşgul. Birazdan tekrar dene."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/service.ts
+msgid "The computer got stuck. Try that move again."
+msgstr "Bilgisayar takıldı. O hamleyi tekrar dene."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/service.ts
+msgid "Start quest #{number} first"
+msgstr "Önce #{number} numaralı göreve başla"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/service.ts
+msgid "Quest #{number} is already over"
+msgstr "#{number} numaralı görev zaten bitti"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/chesscom/client.ts
+msgid "chess.com is busy. Try again in a moment."
+msgstr "chess.com meşgul. Birazdan tekrar dene."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/chesscom/client.ts
+msgid "chess.com sent something we could not read. Try again later."
+msgstr "chess.com okuyamadığımız bir şey gönderdi. Sonra tekrar dene."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/chesscom/client.ts
+msgid "Couldn't reach chess.com. Try again in a moment."
+msgstr "chess.com'a ulaşılamadı. Birazdan tekrar dene."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/chesscom/client.ts
+msgid "No chess.com player with that name"
+msgstr "Bu adda bir chess.com oyuncusu yok"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/chesscom/client.ts
+msgid "chess.com answered with an error ({status}). Try again later."
+msgstr "chess.com bir hatayla yanıt verdi ({status}). Sonra tekrar dene."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/chesscom/client.ts
+msgid "chess.com is slow right now. Try again in a moment."
+msgstr "chess.com şu an yavaş. Birazdan tekrar dene."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/chesscom/service.ts
+msgid "Start linking first to get a code."
+msgstr "Kod almak için önce bağlamaya başla."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/chesscom/service.ts
+msgid "Your code expired. Start again to get a new one."
+msgstr "Kodunun süresi doldu. Yeni bir kod için baştan başla."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/chesscom/service.ts
+msgid "We couldn't find {code} in the Location of {username} on chess.com yet. Save your chess.com profile, wait a minute and try again."
+msgstr "{username} adlı chess.com hesabının Konum alanında henüz {code} kodunu bulamadık. chess.com profilini kaydet, bir dakika bekle ve tekrar dene."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/chesscom/service.ts
+msgid "Your code changed while we checked. Try again with the latest code."
+msgstr "Biz kontrol ederken kodun değişti. En son kodla tekrar dene."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/chesscom/service.ts
+msgid "That game isn't in this player's games for that month"
+msgstr "Bu oyun, oyuncunun o ayki oyunları arasında yok"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/chesscom/service.ts
+msgid "Only standard chess games can be imported"
+msgstr "Sadece standart satranç oyunları içe aktarılabilir"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/chesscom/service.ts
+msgid "Couldn't read the moves of this game"
+msgstr "Bu oyunun hamleleri okunamadı"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/chesscom/service.ts
+msgid "That month hasn't happened yet"
+msgstr "O ay daha gelmedi"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/chaos/service.ts
+msgid "Join the line first"
+msgstr "Önce sıraya gir"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/auth/router.ts
+msgid "Discord sign-in failed, try again"
+msgstr "Discord ile giriş başarısız oldu, tekrar dene"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/board.ts
+msgid "There is no draw offer to answer"
+msgstr "Cevaplanacak beraberlik teklifi yok"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/board.ts
+msgid "That draw offer has changed"
+msgstr "O beraberlik teklifi değişti"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/board.ts
+msgid "Takebacks are off in tournament games"
+msgstr "Turnuva oyunlarında geri alma kapalı"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/board.ts
+msgid "You already asked to undo"
+msgstr "Zaten geri almayı istedin"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/board.ts
+msgid "Your opponent is asking to undo. Answer them first."
+msgstr "Rakibin geri almak istiyor. Önce ona cevap ver."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/board.ts
+msgid "They said no. You can ask again after the next move."
+msgstr "Hayır dedi. Sonraki hamleden sonra tekrar isteyebilirsin."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/board.ts
+msgid "Make a move first"
+msgstr "Önce bir hamle yap"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/board.ts
+msgid "There is no undo request to cancel"
+msgstr "Geri alınacak bir istek yok"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/board.ts
+msgid "There is no undo request to answer"
+msgstr "Cevaplanacak geri alma isteği yok"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/board.ts
+msgid "That undo request has changed"
+msgstr "O geri alma isteği değişti"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/chaos/mode.ts
+#: apps/server/src/modes/standard/mode.ts
+msgid "White"
+msgstr "Beyaz"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/chaos/mode.ts
+#: apps/server/src/modes/standard/mode.ts
+msgid "Black"
+msgstr "Siyah"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/bughouse/mode.ts
+#: apps/server/src/modes/chaos/core.ts
+#: apps/server/src/modes/simul/mode.ts
+#: apps/server/src/modes/standard/mode.ts
+msgid "The position changed before your move arrived"
+msgstr "Hamlen ulaşmadan pozisyon değişti"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/bughouse/mode.ts
+#: apps/server/src/modes/chaos/core.ts
+#: apps/server/src/modes/fourplayer/mode.ts
+#: apps/server/src/modes/standard/mode.ts
+msgid "It's not your turn"
+msgstr "Sıra sende değil"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/chaos/mode.ts
+#: apps/server/src/modes/handbrain/mode.ts
+#: apps/server/src/modes/simul/mode.ts
+#: apps/server/src/modes/standard/mode.ts
+msgid "Too late to abort. You can resign instead."
+msgstr "İptal için çok geç. İstersen terk edebilirsin."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/chaos/mode.ts
+#: apps/server/src/modes/simul/mode.ts
+#: apps/server/src/modes/standard/mode.ts
+msgid "You already offered a draw"
+msgstr "Zaten beraberlik teklif ettin"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/simul/mode.ts
+msgid "Host"
+msgstr "Kurucu"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/simul/mode.ts
+msgid "Board {n}"
+msgstr "{n}. tahta"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/simul/mode.ts
+msgid "That board isn't in this simul"
+msgstr "O tahta bu simultanede yok"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/simul/mode.ts
+msgid "This board is over"
+msgstr "Bu tahta bitti"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/bughouse/mode.ts
+#: apps/server/src/modes/simul/mode.ts
+msgid "You're not playing on that board"
+msgstr "O tahtada oynamıyorsun"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/simul/mode.ts
+msgid "Someone has to sit in the host seat"
+msgstr "Birinin kurucu koltuğuna oturması lazım"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/simul/mode.ts
+msgid "A simul needs at least {n} friends"
+msgstr "Simultane için en az {n} arkadaş lazım"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/simul/mode.ts
+msgid "It's not your turn on that board"
+msgstr "O tahtada sıra sende değil"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "You already picked the pawn"
+msgstr "Piyonu zaten seçtin"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "You already picked the knight"
+msgstr "Atı zaten seçtin"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "You already picked the bishop"
+msgstr "Fili zaten seçtin"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "You already picked the rook"
+msgstr "Kaleyi zaten seçtin"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "You already picked the queen"
+msgstr "Veziri zaten seçtin"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "You already picked the king"
+msgstr "Şahı zaten seçtin"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "No pawn can move right now"
+msgstr "Şu an hiçbir piyon oynayamıyor"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "No knight can move right now"
+msgstr "Şu an hiçbir at oynayamıyor"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "No bishop can move right now"
+msgstr "Şu an hiçbir fil oynayamıyor"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "No rook can move right now"
+msgstr "Şu an hiçbir kale oynayamıyor"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "No queen can move right now"
+msgstr "Şu an hiçbir vezir oynayamıyor"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "No king can move right now"
+msgstr "Şu an şah oynayamıyor"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "Your brain said pawn. Move a pawn."
+msgstr "Beynin piyon dedi. Bir piyon oynat."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "Your brain said knight. Move a knight."
+msgstr "Beynin at dedi. Bir at oynat."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "Your brain said bishop. Move a bishop."
+msgstr "Beynin fil dedi. Bir fil oynat."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "Your brain said rook. Move a rook."
+msgstr "Beynin kale dedi. Bir kale oynat."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "Your brain said queen. Move a queen."
+msgstr "Beynin vezir dedi. Bir vezir oynat."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "Your brain said king. Move the king."
+msgstr "Beynin şah dedi. Şahı oynat."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "White brain"
+msgstr "Beyaz beyin"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "White hand"
+msgstr "Beyaz el"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "Black brain"
+msgstr "Siyah beyin"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "Black hand"
+msgstr "Siyah el"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "The position changed before that arrived"
+msgstr "Bu ulaşmadan önce pozisyon değişti"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "Only your brain picks the piece"
+msgstr "Taşı sadece beynin seçer"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "Only your hand moves the pieces"
+msgstr "Taşları sadece elin oynatır"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "It's not your team's turn"
+msgstr "Sıra takımında değil"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "It's your team's turn"
+msgstr "Sıra takımında"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "Wait for your brain to pick a piece"
+msgstr "Beyninin bir taş seçmesini bekle"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/handbrain/mode.ts
+msgid "Your team already offered a draw"
+msgstr "Takımın zaten beraberlik önerdi"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/chaosffa/mode.ts
+#: apps/server/src/modes/fourplayer/mode.ts
+msgid "Red"
+msgstr "Kırmızı"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/chaosffa/mode.ts
+#: apps/server/src/modes/fourplayer/mode.ts
+msgid "Blue"
+msgstr "Mavi"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/chaosffa/mode.ts
+#: apps/server/src/modes/fourplayer/mode.ts
+msgid "Yellow"
+msgstr "Sarı"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/chaosffa/mode.ts
+#: apps/server/src/modes/fourplayer/mode.ts
+msgid "Green"
+msgstr "Yeşil"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/fourplayer/mode.ts
+msgid "The board changed before your move arrived"
+msgstr "Hamlen ulaşmadan önce tahta değişti"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/fourplayer/mode.ts
+msgid "The game is already over"
+msgstr "Oyun zaten bitti"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/chaosffa/mode.ts
+#: apps/server/src/modes/fourplayer/mode.ts
+msgid "You're already out of this game"
+msgstr "Bu oyundan zaten elendin"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/fourplayer/mode.ts
+msgid "You can claim the win once nobody can catch you"
+msgstr "Kimse sana yetişemeyecek olunca galibiyeti alabilirsin"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/chaos/core.ts
+msgid "The draft is over"
+msgstr "Draft bitti"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/chaos/core.ts
+msgid "You're not drafting in this game"
+msgstr "Bu oyunda ordu seçmiyorsun"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/chaos/core.ts
+msgid "Chess960 shuffles your pieces for you"
+msgstr "Chess960 taşlarını senin yerine karıştırır"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/chaos/core.ts
+#: apps/server/src/modes/chaos/mode.ts
+msgid "Finish the draft first"
+msgstr "Önce draftı bitir"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/bughouse/mode.ts
+msgid "Board 1 White"
+msgstr "1. tahta Beyaz"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/bughouse/mode.ts
+msgid "Board 1 Black"
+msgstr "1. tahta Siyah"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/bughouse/mode.ts
+msgid "Board 2 White"
+msgstr "2. tahta Beyaz"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/bughouse/mode.ts
+msgid "Board 2 Black"
+msgstr "2. tahta Siyah"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/bughouse/mode.ts
+msgid "You can't drop that piece there"
+msgstr "O taşı oraya bırakamazsın"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modes/bughouse/mode.ts
+msgid "The game is over"
+msgstr "Oyun bitti"

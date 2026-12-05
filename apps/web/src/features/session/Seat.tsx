@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { SessionView } from '@rok/shared';
 import { UserPlusIcon } from 'lucide-react';
 import { type CSSProperties, createContext, useContext } from 'react';
@@ -66,6 +67,7 @@ const CLOCK_SIZES = {
 
 /** One seat: avatar, name, clock (server-time corrected), turn glow, connection and team accent. */
 export function Seat({ seatId, size = 'md', title, subtitle, bar, className }: SeatProps) {
+  const { t, i18n } = useLingui();
   const ctx = useSeatContext();
   const clockReading = useSeatClock(seatId);
   const { session, active } = ctx;
@@ -85,17 +87,20 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, className }: S
       className={CLOCK_SIZES[size]}
     />
   ) : null;
-  const name = title ?? (isYou ? 'You' : (seat.user?.name ?? seat.label));
+  const name = title ?? (isYou ? t`You` : (seat.user?.name ?? seat.label));
   const line =
     subtitle ??
-    seatLine({ color: ctx.seatColor?.(seatId), active: isActive, you: isYou, connected: !seat.user || seat.connected, label: seat.label });
+    seatLine(
+      { color: ctx.seatColor?.(seatId), active: isActive, you: isYou, connected: !seat.user || seat.connected, label: seat.label },
+      i18n,
+    );
 
   if (size === 'tile') {
     return (
       <div
         style={style}
         data-active={isActive || undefined}
-        title={seat.user?.name ?? 'Open seat'}
+        title={seat.user?.name ?? t`Open seat`}
         className={cn(
           'flex min-w-0 flex-col items-center gap-1 rounded-[14px] border-3 border-ink bg-card px-1.5 pt-1.5 pb-2 shadow-[0_4px_0_var(--ink)] transition-colors',
           'data-active:bg-(--tint) data-active:text-ink',
@@ -103,7 +108,7 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, className }: S
           className,
         )}
       >
-        <span className="arcade-label w-full truncate text-center text-[11px] leading-tight">{seat.user ? name : 'Open'}</span>
+        <span className="arcade-label w-full truncate text-center text-[11px] leading-tight">{seat.user ? name : t`Open`}</span>
         {clock ?? <span className="font-display text-lg leading-none">-</span>}
         <span className="h-2 w-8 rounded-full border-2 border-ink bg-(--tint)" aria-hidden />
       </div>
@@ -114,7 +119,7 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, className }: S
     return (
       <div
         style={style}
-        title="Open seat"
+        title={t`Open seat`}
         className={cn(
           'flex min-w-0 items-center rounded-[18px] border-3 border-dashed border-(--tint)/60 whitespace-nowrap text-muted-foreground',
           size === 'sm' ? 'h-8 gap-1.5 rounded-[10px] border-2 px-2' : 'h-16 gap-3 px-3',
@@ -123,7 +128,7 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, className }: S
       >
         <UserPlusIcon className={cn('shrink-0 text-(--tint)', size === 'sm' ? 'size-4' : 'size-5')} aria-hidden />
         <span className="arcade-label min-w-0 truncate text-xs">{seat.label}</span>
-        {size !== 'sm' && <span className="ml-auto text-sm font-semibold">Open seat</span>}
+        {size !== 'sm' && <span className="ml-auto text-sm font-semibold">{t`Open seat`}</span>}
       </div>
     );
   }

@@ -1,6 +1,6 @@
 import { type GameOrigin, saveGameInputSchema } from '@rok/shared';
-import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { UserError } from '../../i18n';
 import { authedProcedure, publicProcedure, router } from '../../trpc/init';
 
 const originSchema = z.enum(['live', 'computer', 'import', 'daily'] satisfies GameOrigin[]);
@@ -9,7 +9,7 @@ export const gamesRouter = router({
   /** One stored game; public so shared links work for anyone. */
   get: publicProcedure.input(z.object({ id: z.string().min(1).max(32) })).query(({ ctx, input }) => {
     const game = ctx.services.games.get(input.id);
-    if (!game) throw new TRPCError({ code: 'NOT_FOUND', message: 'Game not found' });
+    if (!game) throw new UserError('NOT_FOUND', /*i18n*/ 'Game not found');
     return game;
   }),
 

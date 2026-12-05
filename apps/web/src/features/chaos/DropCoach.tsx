@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { ArmyId } from '@rok/rules/chaos';
 import { HandIcon, XIcon } from 'lucide-react';
 import { MotionConfig, motion } from 'motion/react';
@@ -39,6 +40,7 @@ function DropLoop({ owner }: { owner: ArmyId }) {
  * over your seat card (absolutely placed), leaving the board clear and the same size.
  */
 export function DropCoach({ owner, onDone, className }: { owner: ArmyId; onDone: () => void; className?: string }) {
+  const { t } = useLingui();
   return (
     <MotionConfig reducedMotion="user">
       <div
@@ -49,10 +51,12 @@ export function DropCoach({ owner, onDone, className }: { owner: ArmyId; onDone:
         )}
       >
         <DropLoop owner={owner} />
-        <p className="text-sm leading-snug font-extrabold">Captured pieces join your army. Drag one onto the board.</p>
+        <p className="text-sm leading-snug font-extrabold">
+          <Trans>Captured pieces join your army. Drag one onto the board.</Trans>
+        </p>
         <button
           type="button"
-          aria-label="Got it"
+          aria-label={t`Got it`}
           onClick={onDone}
           className="absolute top-1.5 right-1.5 grid size-7 place-items-center rounded-full outline-none hover:bg-ink/10 focus-visible:ring-4 focus-visible:ring-ink/40"
         >

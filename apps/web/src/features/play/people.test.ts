@@ -1,5 +1,6 @@
 import type { SessionSummary } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
+import { inEnglish } from '@/lib/i18n/testing';
 import { memberStatus, seatsLeftText } from './people';
 
 const user = (id: string) => ({ id, name: id, avatarUrl: '' });
@@ -31,8 +32,8 @@ describe('memberStatus', () => {
 
 describe('seatsLeftText', () => {
   it('counts free seats', () => {
-    expect(seatsLeftText(session('bughouse', ['a', null, 'c', 'd']))).toBe('1 seat left');
-    expect(seatsLeftText(session('bughouse', ['a', null, null, 'd']))).toBe('2 seats left');
-    expect(seatsLeftText(session('standard', ['a', 'b']))).toBe('full');
+    expect(inEnglish(seatsLeftText(session('bughouse', ['a', null, 'c', 'd'])))).toBe('1 seat left');
+    expect(inEnglish(seatsLeftText(session('bughouse', ['a', null, null, 'd'])))).toBe('2 seats left');
+    expect(inEnglish(seatsLeftText(session('standard', ['a', 'b'])))).toBe('full');
   });
 });

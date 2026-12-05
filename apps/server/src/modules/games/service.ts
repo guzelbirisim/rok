@@ -1,8 +1,8 @@
 import { type ParsedPgn, parsePgn, positionOutcome, replayMoves } from '@rok/rules';
 import type { GameOrigin, GameRecord, GameSummary, PlayerInfo, PublicUser, SaveGameInput } from '@rok/shared';
-import { TRPCError } from '@trpc/server';
 import { and, desc, eq, getTableColumns, lt, or, sql } from 'drizzle-orm';
 import type { Db } from '../../db/client';
+import { UserError } from '../../i18n';
 import { newId } from '../../platform/ids';
 import { gameParticipants, games } from './schema';
 
@@ -137,16 +137,18 @@ export class GamesService {
     const white = player(input.white);
     const black = player(input.black);
     if (input.origin === 'computer' && white.kind !== 'user' && black.kind !== 'user') {
-      throw new TRPCError({ code: 'BAD_REQUEST', message: 'A computer game needs you on one side' });
+      throw new UserError('BAD_REQUEST', /*i18n*/ 'A computer game needs you on one side');
     }
     let parsed: ParsedPgn;
     try {
       parsed = parsePgn(input.pgn);
     } catch (err) {
-      throw new TRPCError({ code: 'BAD_REQUEST', message: `That PGN didn't load: ${err instanceof Error ? err.message : String(err)}` });
+      throw new UserError('BAD_REQUEST', /*i18n*/ "That PGN didn't load: {reason}", {
+        reason: err instanceof Error ? err.message : String(err),
+      });
     }
     if (input.moveTimes && input.moveTimes.length !== parsed.moves.length) {
-      throw new TRPCError({ code: 'BAD_REQUEST', message: 'Move times must match the number of moves' });
+      throw new UserError('BAD_REQUEST', /*i18n*/ 'Move times must match the number of moves');
     }
     // The final position decides mate/stalemate; the PGN's Result tag covers resignations and time.
     const outcome = positionOutcome(replayMoves(parsed.initialFen, parsed.moves).chess);

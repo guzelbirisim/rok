@@ -45,7 +45,38 @@ export interface HandBrainState extends BoardGame, DrawState {
   log?: ReplayMove<HandBrainReplayMove>[];
 }
 
-const PIECE_NAMES: Record<HandBrainPiece, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+// Whole sentences per piece, so each language words them its own way.
+const ALREADY_PICKED: Record<HandBrainPiece, string> = {
+  p: /*i18n*/ 'You already picked the pawn',
+  n: /*i18n*/ 'You already picked the knight',
+  b: /*i18n*/ 'You already picked the bishop',
+  r: /*i18n*/ 'You already picked the rook',
+  q: /*i18n*/ 'You already picked the queen',
+  k: /*i18n*/ 'You already picked the king',
+};
+const CANT_MOVE: Record<HandBrainPiece, string> = {
+  p: /*i18n*/ 'No pawn can move right now',
+  n: /*i18n*/ 'No knight can move right now',
+  b: /*i18n*/ 'No bishop can move right now',
+  r: /*i18n*/ 'No rook can move right now',
+  q: /*i18n*/ 'No queen can move right now',
+  k: /*i18n*/ 'No king can move right now',
+};
+const MOVE_CALLED: Record<HandBrainPiece, string> = {
+  p: /*i18n*/ 'Your brain said pawn. Move a pawn.',
+  n: /*i18n*/ 'Your brain said knight. Move a knight.',
+  b: /*i18n*/ 'Your brain said bishop. Move a bishop.',
+  r: /*i18n*/ 'Your brain said rook. Move a rook.',
+  q: /*i18n*/ 'Your brain said queen. Move a queen.',
+  k: /*i18n*/ 'Your brain said king. Move the king.',
+};
+
+const LABELS: Record<`${Color}-${HandBrainRole}`, string> = {
+  'white-brain': /*i18n*/ 'White brain',
+  'white-hand': /*i18n*/ 'White hand',
+  'black-brain': /*i18n*/ 'Black brain',
+  'black-hand': /*i18n*/ 'Black hand',
+};
 
 const seatId = (color: Color, role: HandBrainRole) => `${color}-${role}`;
 
@@ -56,7 +87,7 @@ const SEATS: SeatSpec[] = PLACES.map(({ color, role }) => ({
   id: seatId(color, role),
   team: color,
   role,
-  label: `${color === 'white' ? 'White' : 'Black'} ${role}`,
+  label: LABELS[`${color}-${role}`],
   clock: color,
 }));
 
@@ -83,31 +114,34 @@ function pickable(chess: Chess): HandBrainPiece[] {
 }
 
 function assertTurn(state: HandBrainState, actor: Actor, role: HandBrainRole, ply: number): Color {
-  if (ply !== state.moves.length) throw new CommandRejected('stale', 'The position changed before that arrived');
+  if (ply !== state.moves.length) throw new CommandRejected('stale', /*i18n*/ 'The position changed before that arrived');
   const turn = turnOf(state);
   if (sitsAs(actor, turn, role)) return turn;
   if (sitsAs(actor, turn, role === 'brain' ? 'hand' : 'brain')) {
-    throw new CommandRejected('not_your_turn', role === 'brain' ? 'Only your brain picks the piece' : 'Only your hand moves the pieces');
+    throw new CommandRejected(
+      'not_your_turn',
+      role === 'brain' ? /*i18n*/ 'Only your brain picks the piece' : /*i18n*/ 'Only your hand moves the pieces',
+    );
   }
-  throw new CommandRejected('not_your_turn', "It's not your team's turn");
+  throw new CommandRejected('not_your_turn', /*i18n*/ "It's not your team's turn");
 }
 
 function pick(state: HandBrainState, actor: Actor, piece: HandBrainPiece, ply: number, now: number): HandBrainState {
   const color = assertTurn(state, actor, 'brain', ply);
-  if (state.pick) throw new CommandRejected('conflict', `You already picked the ${PIECE_NAMES[state.pick]}`);
-  if (!pickable(board.boardOf(state)).includes(piece)) throw new CommandRejected('illegal', `No ${PIECE_NAMES[piece]} can move right now`);
+  if (state.pick) throw new CommandRejected('conflict', ALREADY_PICKED[state.pick]);
+  if (!pickable(board.boardOf(state)).includes(piece)) throw new CommandRejected('illegal', CANT_MOVE[piece]);
   const called: ReplayMove<HandBrainReplayMove> = { by: seatId(color, 'brain'), at: now, move: { kind: 'pick', piece } };
   return board.derive(state, { pick: piece, log: [...(state.log ?? []), called] });
 }
 
 /** The brain of the team waiting for the other team's move calls (or takes back) a piece ahead. */
 function prePick(state: HandBrainState, actor: Actor, piece: HandBrainPiece | null, ply: number): HandBrainState {
-  if (ply !== state.moves.length) throw new CommandRejected('stale', 'The position changed before that arrived');
+  if (ply !== state.moves.length) throw new CommandRejected('stale', /*i18n*/ 'The position changed before that arrived');
   const waiting = otherSide(turnOf(state));
   if (!sitsAs(actor, waiting, 'brain')) {
     throw new CommandRejected(
       'not_your_turn',
-      sitsAs(actor, waiting, 'hand') ? 'Only your brain picks the piece' : "It's your team's turn",
+      sitsAs(actor, waiting, 'hand') ? /*i18n*/ 'Only your brain picks the piece' : /*i18n*/ "It's your team's turn",
     );
   }
   return board.derive(state, { prePick: piece && { color: waiting, piece } });
@@ -117,10 +151,9 @@ function play(state: HandBrainState, actor: Actor, uci: string, ply: number, now
   const color = assertTurn(state, actor, 'hand', ply);
   const alone = solo(actor, color);
   const called = state.pick;
-  if (!called && !alone) throw new CommandRejected('not_your_turn', 'Wait for your brain to pick a piece');
+  if (!called && !alone) throw new CommandRejected('not_your_turn', /*i18n*/ 'Wait for your brain to pick a piece');
   const piece = board.boardOf(state).get(uci.slice(0, 2) as Square)?.type;
-  if (called && piece && piece !== called)
-    throw new CommandRejected('illegal', `Your brain said ${PIECE_NAMES[called]}. Move a ${PIECE_NAMES[called]}.`);
+  if (called && piece && piece !== called) throw new CommandRejected('illegal', MOVE_CALLED[called]);
   const moved = board.play(state, uci, now, (move, outcome) => ({
     pieces: [...state.pieces, called ?? move.piece],
     pick: null,
@@ -208,7 +241,7 @@ export const handBrainMode: Mode<HandBrainConfig, HandBrainState, HandBrainComma
 
   apply(state, actor, command, ctx) {
     const you = roleOf(actor);
-    if (!you) throw new CommandRejected('not_your_turn', "You're not playing in this game");
+    if (!you) throw new CommandRejected('not_your_turn', /*i18n*/ "You're not playing in this game");
     switch (command.type) {
       case 'pick':
         return { state: pick(state, actor, command.piece, command.ply, ctx.now) };
@@ -219,10 +252,11 @@ export const handBrainMode: Mode<HandBrainConfig, HandBrainState, HandBrainComma
       case 'resign':
         return { state: end(state, winFor(otherSide(you.color)), 'resign') };
       case 'abort':
-        if (state.moves.length >= CLOCK_START_PLY) throw new CommandRejected('conflict', 'Too late to abort. You can resign instead.');
+        if (state.moves.length >= CLOCK_START_PLY)
+          throw new CommandRejected('conflict', /*i18n*/ 'Too late to abort. You can resign instead.');
         return { state: end(state, null, 'aborted') };
       case 'draw': {
-        const next = drawAfter(state, you.color, command, 'Your team already offered a draw');
+        const next = drawAfter(state, you.color, command, /*i18n*/ 'Your team already offered a draw');
         return { state: next === 'agreed' ? end(state, '1/2-1/2', 'agreement') : board.derive(state, next) };
       }
     }

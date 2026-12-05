@@ -1,5 +1,6 @@
 import type { Classification, MoveReview } from '@rok/rules';
 import { describe, expect, it } from 'vitest';
+import { inEnglish } from '@/lib/i18n/testing';
 import {
   errorCounts,
   gradeFor,
@@ -126,7 +127,7 @@ describe('retry results', () => {
   });
 
   it('says how each one went', () => {
-    expect(outcomeText(fixed(1, 2))).toBe('Fixed on the second try');
-    expect(outcomeText({ index: 1, kind: 'shown' })).toBe('Shown');
+    expect(inEnglish(outcomeText(fixed(1, 2)))).toBe('Fixed on the second try');
+    expect(inEnglish(outcomeText({ index: 1, kind: 'shown' }))).toBe('Shown');
   });
 });

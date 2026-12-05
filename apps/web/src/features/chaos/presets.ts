@@ -1,3 +1,5 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import type { ChaosConfig, ChaosMutators, ChaosQueueSetup } from '@rok/shared';
 import { mutatorsLabel } from './labels';
 
@@ -18,16 +20,16 @@ export const DUEL_PRESETS: Readonly<Record<DuelPreset, ChaosMutators | 'roll'>> 
   draft: { ...plain, draft: true },
 };
 
-export const PICK_LABELS: Readonly<Record<ChaosPick, string>> = {
-  surprise: 'Surprise',
-  guests: 'Guests',
-  fog: 'Fog',
-  atomic: 'Atomic',
-  crazyhouse: 'Crazyhouse',
-  draft: 'Draft',
-  ffa: 'Free-for-all',
-  stays: 'Winner stays',
-  custom: 'Custom',
+export const PICK_LABELS: Readonly<Record<ChaosPick, MessageDescriptor>> = {
+  surprise: msg`Surprise`,
+  guests: msg`Guests`,
+  fog: msg`Fog`,
+  atomic: msg`Atomic`,
+  crazyhouse: msg`Crazyhouse`,
+  draft: msg`Draft`,
+  ffa: msg`Free-for-all`,
+  stays: msg`Winner stays`,
+  custom: msg`Custom`,
 };
 
 export const isDuelPick = (pick: ChaosPick): pick is DuelPreset | 'custom' => pick !== 'ffa' && pick !== 'stays';
@@ -47,16 +49,26 @@ export function queueSetupFor(custom: ChaosConfig, useCustom = false): ChaosQueu
 }
 
 /** What the big button says. */
-export function heroLabel(pick: ChaosPick, inLine: boolean): string {
+export function heroLabel(pick: ChaosPick, inLine: boolean): MessageDescriptor {
   switch (pick) {
     case 'surprise':
-      return 'Play Chaos';
+      return msg`Play Chaos`;
+    case 'guests':
+      return msg`Play Guests`;
+    case 'fog':
+      return msg`Play Fog`;
+    case 'atomic':
+      return msg`Play Atomic`;
+    case 'crazyhouse':
+      return msg`Play Crazyhouse`;
+    case 'draft':
+      return msg`Play Draft`;
+    case 'custom':
+      return msg`Play Custom`;
     case 'ffa':
-      return 'Open table';
+      return msg`Open table`;
     case 'stays':
-      return inLine ? 'Leave the line' : 'Get in line';
-    default:
-      return `Play ${PICK_LABELS[pick]}`;
+      return inLine ? msg`Leave the line` : msg`Get in line`;
   }
 }
 

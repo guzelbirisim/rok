@@ -1,3 +1,5 @@
+import type { I18n, MessageDescriptor } from '@lingui/core';
+import { msg, plural } from '@lingui/core/macro';
 import type { DailyEnding, DailyHistoryDay } from '@rok/shared';
 
 export interface GridCell {
@@ -29,35 +31,39 @@ export function questWeeks(days: readonly DailyHistoryDay[], weeks: number): Gri
 }
 
 /** How a quest ended, in a few words. */
-export const ENDING_TEXT: Record<DailyEnding, string> = {
-  checkmate: 'Checkmate',
-  'computer-resigned': 'Bot gave up',
-  checkmated: 'Checkmated',
-  draw: 'Draw',
-  resigned: 'Gave up',
-  'move-limit': 'Out of moves',
+export const ENDING_TEXT: Record<DailyEnding, MessageDescriptor> = {
+  checkmate: msg({ message: 'Checkmate', context: 'quest ending' }),
+  'computer-resigned': msg`Bot gave up`,
+  checkmated: msg`Checkmated`,
+  draw: msg({ message: 'Draw', context: 'game result' }),
+  resigned: msg`Gave up`,
+  'move-limit': msg`Out of moves`,
 };
 
 /** One line for a past quest: "19 moves", "Out of moves", "Missed". */
-export function questDayText(day: DailyHistoryDay): string {
+export function questDayText(i18n: I18n, day: DailyHistoryDay): string {
   switch (day.state) {
     case 'won':
-      return day.playerMoves === null ? 'Won' : `${day.playerMoves} moves`;
+      return day.playerMoves === null ? i18n._(msg`Won`) : i18n._(msg`${plural(day.playerMoves, { one: '# move', other: '# moves' })}`);
     case 'failed':
-      return day.ending ? ENDING_TEXT[day.ending] : 'Not this time';
+      return day.ending ? i18n._(ENDING_TEXT[day.ending]) : i18n._(msg`Not this time`);
     case 'playing':
-      return 'Playing now';
+      return i18n._(msg`Playing now`);
     case 'missed':
-      return 'Missed';
+      return i18n._(msg`Missed`);
     case 'today':
-      return 'Not played yet';
+      return i18n._(msg`Not played yet`);
   }
 }
 
 /** Screen-reader label for a calendar square. */
-export function questCellLabel(cell: GridCell): string {
+export function questCellLabel(i18n: I18n, cell: GridCell): string {
   const { day } = cell;
   if (!day) return cell.date;
-  if (day.state === 'won') return `Quest ${day.number}: ${day.stars ?? 0} stars`;
-  return `Quest ${day.number}: ${questDayText(day)}`;
+  const number = day.number;
+  if (day.state === 'won') {
+    return i18n._(msg`Quest ${number}: ${plural(day.stars ?? 0, { one: '# star', other: '# stars' })}`);
+  }
+  const text = questDayText(i18n, day);
+  return i18n._(msg`Quest ${number}: ${text}`);
 }

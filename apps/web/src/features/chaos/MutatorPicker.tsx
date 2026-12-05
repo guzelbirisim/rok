@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { CHAOS_VARIANTS, type ChaosFormat, FFA_VARIANTS, NO_DRAFT_VARIANTS, rollMutators } from '@rok/rules/chaos';
 import type { ChaosMutators } from '@rok/shared';
 import { DicesIcon, EyeOffIcon } from 'lucide-react';
@@ -24,70 +25,73 @@ export interface MutatorPickerProps {
  * and a secret roll that the server makes when the game starts.
  */
 export function MutatorPicker({ format, value, onChange, fallback }: MutatorPickerProps) {
+  const { t } = useLingui();
   const secret = value === 'roll';
   const mutators = secret ? fallback : value;
   const variants = format === 'ffa' ? FFA_VARIANTS : CHAOS_VARIANTS;
   const draftBlocked = NO_DRAFT_VARIANTS.includes(mutators.variant);
   const on = SWITCHES.filter((s) => mutators[s]);
+  const variant = VARIANT_COPY[mutators.variant];
+  const variantName = t(variant.name);
 
   return (
     <div className="flex flex-col gap-y-3">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
         <Button variant="accent" onClick={() => onChange(rollMutators(Math.random, format))}>
-          <DicesIcon /> Roll the dice
+          <DicesIcon /> {t`Roll the dice`}
         </Button>
         <Button variant={secret ? 'primary' : 'secondary'} aria-pressed={secret} onClick={() => onChange(secret ? fallback : 'roll')}>
-          <EyeOffIcon /> {secret ? 'Secret roll on' : 'Secret roll'}
+          <EyeOffIcon /> {secret ? t`Secret roll on` : t`Secret roll`}
         </Button>
-        <InfoHint title="Rolling">
-          Roll the dice picks random rules you can still change. A secret roll stays hidden until the game starts.
+        <InfoHint title={t`Rolling`}>
+          {t`Roll the dice picks random rules you can still change. A secret roll stays hidden until the game starts.`}
         </InfoHint>
       </div>
       <fieldset disabled={secret} className={cn('flex min-w-0 flex-col gap-y-3', secret && 'opacity-45')}>
         <SetupRow
-          label="Rules"
+          label={t`Rules`}
           hint={
-            <InfoHint title={VARIANT_COPY[mutators.variant].name} label={`What is ${VARIANT_COPY[mutators.variant].name}?`}>
-              {VARIANT_COPY[mutators.variant].text}
+            <InfoHint title={variant.name} label={t`What is ${variantName}?`}>
+              {t(variant.text)}
             </InfoHint>
           }
         >
           <ToggleGroup
             type="single"
-            aria-label="Rule roulette"
+            aria-label={t`Rule roulette`}
             value={mutators.variant}
             onValueChange={(v) => {
-              const variant = variants.find((x) => x === v);
+              const picked = variants.find((x) => x === v);
               // Draft can't mix with some variants: picking one of those turns Draft off.
-              if (variant) onChange({ ...mutators, variant, draft: mutators.draft && !NO_DRAFT_VARIANTS.includes(variant) });
+              if (picked) onChange({ ...mutators, variant: picked, draft: mutators.draft && !NO_DRAFT_VARIANTS.includes(picked) });
             }}
             className={cn('grid gap-x-2 gap-y-3', format === 'ffa' ? 'grid-cols-2' : 'grid-cols-2 min-[420px]:grid-cols-4')}
           >
-            {variants.map((variant) => (
-              <ToggleGroupItem key={variant} value={variant} className={cn(SETUP_CHOICE, 'min-w-0 px-2 text-xs')}>
-                <span className="truncate">{VARIANT_COPY[variant].name}</span>
+            {variants.map((v) => (
+              <ToggleGroupItem key={v} value={v} className={cn(SETUP_CHOICE, 'min-w-0 px-2 text-xs')}>
+                <span className="truncate">{t(VARIANT_COPY[v].name)}</span>
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
         </SetupRow>
         <SetupRow
-          label="Extras"
+          label={t`Extras`}
           hint={
-            <InfoHint title="Extras" label="What are the extras?">
+            <InfoHint title={t`Extras`} label={t`What are the extras?`}>
               <span className="flex flex-col gap-1.5">
                 {SWITCHES.map((s) => (
                   <span key={s}>
-                    <b className="text-foreground">{SWITCH_COPY[s].name}:</b> {SWITCH_COPY[s].text}
+                    <b className="text-foreground">{t(SWITCH_COPY[s].name)}:</b> {t(SWITCH_COPY[s].text)}
                   </span>
                 ))}
-                {draftBlocked && <span>Draft does not mix with {VARIANT_COPY[mutators.variant].name}.</span>}
+                {draftBlocked && <span>{t`Draft does not mix with ${variantName}.`}</span>}
               </span>
             </InfoHint>
           }
         >
           <ToggleGroup
             type="multiple"
-            aria-label="Extras"
+            aria-label={t`Extras`}
             value={on}
             onValueChange={(picked: string[]) => {
               const has = (s: Switch) => picked.includes(s);
@@ -102,7 +106,7 @@ export function MutatorPicker({ format, value, onChange, fallback }: MutatorPick
                 disabled={s === 'draft' && draftBlocked}
                 className={cn(SETUP_CHOICE, 'min-w-0 px-2 text-xs')}
               >
-                {SWITCH_COPY[s].name}
+                {t(SWITCH_COPY[s].name)}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>

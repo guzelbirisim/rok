@@ -30,11 +30,13 @@ export type SessionStatus = 'waiting' | 'active' | 'finished' | 'aborted';
 /**
  * How a session ended. `winners` are team ids (empty for a draw or an abort).
  * `reason` is mode-defined, e.g. 'checkmate', 'resign', 'timeout', 'agreement', 'abandoned', 'aborted'.
+ * `values`: numbers the reason's words need, e.g. Simul's 'simul-score' with `{ host, friends }` points.
  */
 export interface SessionResult {
   kind: 'win' | 'draw' | 'aborted';
   winners: string[];
   reason: string;
+  values?: Record<string, number>;
 }
 
 export interface SeatView {

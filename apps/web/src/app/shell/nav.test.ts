@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { inEnglish } from '@/lib/i18n/testing';
 import type { NavHome } from '@/stores/navHome';
 import { isNavActive, NAV_ITEMS } from './nav';
 
 const active = (pathname: string, home: NavHome | null = null) =>
-  NAV_ITEMS.filter((item) => isNavActive(item, pathname, home)).map((item) => item.label);
+  NAV_ITEMS.filter((item) => isNavActive(item, pathname, home)).map((item) => inEnglish(item.label));
 
 describe('isNavActive', () => {
   it('lights exactly one item for each section', () => {

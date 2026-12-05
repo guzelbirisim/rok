@@ -1,3 +1,6 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+
 export const BOARD_THEME_IDS = ['grape', 'neon', 'mint'] as const;
 export type BoardThemeId = (typeof BOARD_THEME_IDS)[number];
 
@@ -5,9 +8,10 @@ export const DEFAULT_BOARD_THEME: BoardThemeId = 'grape';
 
 export interface BoardTheme {
   id: BoardThemeId;
+  /** A name, like Chessnut: stays English in every language. */
   label: string;
   /** One short line for the settings picker. */
-  blurb: string;
+  blurb: MessageDescriptor;
   light: string;
   dark: string;
   /** Inset bottom shadow that gives each square its tile look. */
@@ -35,7 +39,7 @@ export const BOARD_THEMES: Record<BoardThemeId, BoardTheme> = {
   grape: {
     id: 'grape',
     label: 'Grape candy',
-    blurb: 'Soft candy squares',
+    blurb: msg`Soft candy squares`,
     light: '#f1ecff',
     dark: '#9c87f0',
     lightShade: INK_SHADE,
@@ -50,7 +54,7 @@ export const BOARD_THEMES: Record<BoardThemeId, BoardTheme> = {
   neon: {
     id: 'neon',
     label: 'Neon night',
-    blurb: 'Dark squares, lime glow',
+    blurb: msg`Dark squares, lime glow`,
     light: '#2c1e63',
     dark: '#1d1247',
     lightShade: 'rgb(0 0 0 / 0.25)',
@@ -66,7 +70,7 @@ export const BOARD_THEMES: Record<BoardThemeId, BoardTheme> = {
   mint: {
     id: 'mint',
     label: 'Mint toy',
-    blurb: 'Cream and mint, orange bezel',
+    blurb: msg`Cream and mint, orange bezel`,
     light: '#fff5d6',
     dark: '#45c4a5',
     lightShade: INK_SHADE,

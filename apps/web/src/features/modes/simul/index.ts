@@ -1,23 +1,38 @@
+import { i18n } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { formatPoints } from '@rok/shared';
 import { describeTimeControl } from '../shared/timeControl';
 import type { ModeInfo } from '../types';
 import { simulHowTo } from './howTo';
 
 export const simulInfo: ModeInfo<'simul'> = {
   id: 'simul',
-  label: 'Simul',
-  blurb: 'One player takes on everyone at once',
+  label: msg`Simul`,
+  blurb: msg`One player takes on everyone at once`,
   illustration: 'people',
   tint: 'mint',
-  seatsLabel: '1 v many',
+  seatsLabel: msg`1 v many`,
   start: 'table',
   defaultConfig: { timeControl: null, colors: 'white' },
-  describeConfig: (config) => (config.timeControl ? `${describeTimeControl(config.timeControl)}, host x2` : 'No clock'),
+  describeConfig: (config) => {
+    if (!config.timeControl) return msg`No clock`;
+    const clock = i18n._(describeTimeControl(config.timeControl));
+    return msg`${clock}, host x2`;
+  },
   // The host and at least 2 friends (the server's minOccupied).
   minPlayers: () => 3,
   ownsSeats: true,
   groupSeatsByTeam: true,
-  teamLabel: (team) => (team === 'host' ? 'Host' : 'Friends'),
+  teamLabel: (team) => (team === 'host' ? msg`Host` : msg`Friends`),
   teamTint: (team) => (team === 'host' ? 'yellow' : 'mint'),
+  // The final score, "Host 2½ – 1½", in the viewer's language. Older results stored that line in English as the reason.
+  reasons: {
+    'simul-score': (values) => {
+      const host = formatPoints(values.host ?? 0);
+      const friends = formatPoints(values.friends ?? 0);
+      return msg`Host ${host} – ${friends}`;
+    },
+  },
   // Untimed boards have no running clock to tell whose turn it is: the host glows while any board
   // waits for them, a friend while their own board does.
   activeSeats: (session, game) =>

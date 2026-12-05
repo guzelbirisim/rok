@@ -1,7 +1,9 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import type { I18n } from '@lingui/core';
 import { renderAsync } from '@resvg/resvg-js';
-import type { DailyServerStreak, DailyStatus, MoveQuality, QuestStars } from '@rok/shared';
+import type { DailyServerStreak, DailyStatus, Locale, MoveQuality, QuestStars } from '@rok/shared';
+import { i18nFor } from '../../i18n';
 
 export const RECAP_WIDTH = 800;
 export const RECAP_HEIGHT = 418;
@@ -11,8 +13,8 @@ export const RECAP_ROWS = 5;
 /** What the channel recap shows; only built for viewers who may see that day's results. */
 export interface RecapData {
   number: number;
-  /** "This server" or "Everyone". */
-  scopeLabel: string;
+  /** Whose results: a server's, a DM's chat, or everyone's. */
+  scope: 'server' | 'chat' | 'everyone';
   /** Finished players best first, then people still playing (earliest start first). */
   rows: {
     /** Place on the board; null while still playing. */
@@ -87,10 +89,15 @@ function text(x: number, y: number, size: number, fill: string, body: string, ex
 }
 
 /** The headline: who cleared it fastest, or that nobody has yet. */
-export function recapTitle(data: RecapData): string {
+export function recapTitle(i18n: I18n, data: RecapData): string {
   const best = data.rows[0];
-  if (best?.status === 'won') return `${best.name} clears it in ${best.playerMoves}`;
-  return data.rows.length > 0 ? 'Nobody cleared it yet' : 'Nobody played yet';
+  if (best?.status === 'won') return i18n._('{name} clears it in {moves}', { name: best.name, moves: best.playerMoves });
+  return data.rows.length > 0 ? i18n._('Nobody cleared it yet') : i18n._('Nobody played yet');
+}
+
+function scopeLabel(i18n: I18n, scope: RecapData['scope']): string {
+  if (scope === 'server') return i18n._('This server');
+  return scope === 'chat' ? i18n._('This chat') : i18n._('Everyone');
 }
 
 /** Shortens text to about `max` characters (Bungee is wide, so names get a tight budget). */
@@ -98,7 +105,7 @@ function clip(s: string, max: number): string {
   return s.length > max ? `${s.slice(0, max - 1)}…` : s;
 }
 
-export function recapSvg(data: RecapData): string {
+export function recapSvg(data: RecapData, i18n: I18n): string {
   const p: string[] = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${RECAP_WIDTH}" height="${RECAP_HEIGHT}" viewBox="0 0 ${RECAP_WIDTH} ${RECAP_HEIGHT}">`,
     `<rect width="${RECAP_WIDTH}" height="${RECAP_HEIGHT}" fill="${C.bg}"/>`,
@@ -108,8 +115,9 @@ export function recapSvg(data: RecapData): string {
   for (let y = 48; y < RECAP_HEIGHT; y += 48)
     p.push(`<rect x="0" y="${y}" width="${RECAP_WIDTH}" height="1" fill="#ffffff" fill-opacity="0.04"/>`);
 
-  p.push(text(28, 44, 12, C.cyan, `Rok · Quest #${data.number} · ${data.scopeLabel}`, 'letter-spacing="0.5"'));
-  const title = clip(recapTitle(data), 26);
+  const heading = i18n._('Rok · Quest #{number} · {scope}', { number: data.number, scope: scopeLabel(i18n, data.scope) });
+  p.push(text(28, 44, 12, C.cyan, heading, 'letter-spacing="0.5"'));
+  const title = clip(recapTitle(i18n, data), 26);
   p.push(text(30, 85, 30, C.ink, title), text(28, 82, 30, C.lime, title));
 
   if (data.serverStreak) {
@@ -119,7 +127,7 @@ export function recapSvg(data: RecapData): string {
       `<rect x="666" y="24" width="106" height="62" rx="16" fill="${C.panel}" stroke="${C.ink}" stroke-width="3"/>`,
       `<path d="${FLAME_PATH}" transform="translate(684 34) scale(1.2)" fill="${lit ? C.orange : C.dim}" stroke="${C.ink}" stroke-width="1.6"/>`,
       text(716, 62, 26, lit ? C.orange : C.muted, String(data.serverStreak.days)),
-      text(719, 79, 8, C.muted, 'server streak', 'text-anchor="middle"'),
+      text(719, 79, 8, C.muted, i18n._('server streak'), 'text-anchor="middle"'),
     );
   }
 
@@ -151,16 +159,18 @@ export function recapSvg(data: RecapData): string {
       const ty = mid - (lines > 1 ? 11 : 4) + line * 12;
       p.push(`<rect x="${tx}" y="${ty}" width="9" height="9" rx="2" fill="${q === null ? C.dim : TILE[tileKind(q)]}"/>`);
     });
-    if (row.status === 'playing') p.push(text(762, mid + 5, 9, C.cyan, 'playing', 'text-anchor="end"'));
-    else if (!won) p.push(text(762, mid + 5, 9, C.muted, 'missed', 'text-anchor="end"'));
+    if (row.status === 'playing') p.push(text(762, mid + 5, 9, C.cyan, i18n._('playing'), 'text-anchor="end"'));
+    else if (!won) p.push(text(762, mid + 5, 9, C.muted, i18n._('missed'), 'text-anchor="end"'));
   });
-  if (data.rows.length === 0) p.push(text(400, 220, 14, C.muted, 'Be the first to clear it today', 'text-anchor="middle"'));
+  if (data.rows.length === 0) p.push(text(400, 220, 14, C.muted, i18n._('Be the first to clear it today'), 'text-anchor="middle"'));
 
-  if (data.more > 0) p.push(text(28, 384, 10, C.muted, `+${data.more} more ${data.more === 1 ? 'player' : 'players'}`));
+  if (data.more > 0) {
+    p.push(text(28, 384, 10, C.muted, i18n._('{more, plural, one {+# more player} other {+# more players}}', { more: data.more })));
+  }
   p.push(
     `<rect x="516" y="366" width="258" height="34" rx="10" fill="${C.ink}"/>`,
     `<rect x="516" y="364" width="258" height="30" rx="10" fill="${C.lime}" stroke="${C.ink}" stroke-width="2"/>`,
-    text(645, 384, 10, C.ink, "Play today's quest in Rok", 'text-anchor="middle"'),
+    text(645, 384, 10, C.ink, i18n._("Play today's quest in Rok"), 'text-anchor="middle"'),
     '</svg>',
   );
   return p.join('');
@@ -171,8 +181,8 @@ function tileKind(q: MoveQuality): keyof typeof TILE {
   return q === 'inaccuracy' || q === 'mistake' || q === 'blunder' ? q : 'good';
 }
 
-export async function recapPng(data: RecapData): Promise<Buffer> {
-  const image = await renderAsync(recapSvg(data), {
+export async function recapPng(data: RecapData, locale: Locale): Promise<Buffer> {
+  const image = await renderAsync(recapSvg(data, i18nFor(locale)), {
     font: { loadSystemFonts: false, fontFiles: FONT_FILES, defaultFontFamily: 'Bungee' },
     fitTo: { mode: 'original' },
   });

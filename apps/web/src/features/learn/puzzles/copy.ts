@@ -1,42 +1,51 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import type { PuzzleView } from '@rok/shared';
 import type { PuzzlePlayState } from './usePuzzlePlayer';
 
 /** The line under the puzzle's title. */
-export function statusText(state: PuzzlePlayState, hinted: boolean, delta: number | null): string {
+export function statusText(state: PuzzlePlayState, hinted: boolean, delta: number | null): MessageDescriptor {
+  const change = delta ? (delta > 0 ? `+${delta}` : String(delta)) : '';
   switch (state) {
     case 'setup':
-      return 'Watch their move first.';
+      return msg`Watch their move first.`;
     case 'solving':
-      return hinted ? 'The ringed piece is the one to move.' : 'Your move. Take your time.';
-    case 'solved': {
-      const change = delta ? ` Level ${delta > 0 ? `+${delta}` : delta}.` : '';
-      return hinted ? `Solved with a hint. Half points.${change}` : `Solved! Nice one.${change}`;
-    }
+      return hinted ? msg`The ringed piece is the one to move.` : msg`Your move. Take your time.`;
+    case 'solved':
+      if (hinted) return change ? msg`Solved with a hint. Half points. Level ${change}.` : msg`Solved with a hint. Half points.`;
+      return change ? msg`Solved! Nice one. Level ${change}.` : msg`Solved! Nice one.`;
     case 'failed':
-      return `Not this time. Watch the solution.${delta ? ` Level ${delta}.` : ''}`;
+      return change ? msg`Not this time. Watch the solution. Level ${change}.` : msg`Not this time. Watch the solution.`;
   }
 }
 
-const THEME_WORDS: Record<string, string> = {
-  fork: 'a fork',
-  pin: 'a pin',
-  backRankMate: 'a back-rank mate',
-};
-const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DAY = 86_400_000;
 
-/** "You missed a fork like this against mira on Tuesday. This puzzle is from that game." */
-export function fromGameText(puzzle: Pick<PuzzleView, 'themes' | 'fromGame'>, now: number): string {
-  if (!puzzle.fromGame) return '';
+/**
+ * "You missed a fork like this against mira on Tuesday. This puzzle is from that game." Dates are written in
+ * `locale`; the theme picks the whole sentence, since the word's form changes with the language.
+ */
+export function fromGameText(puzzle: Pick<PuzzleView, 'themes' | 'fromGame'>, now: number, locale: string): MessageDescriptor | null {
+  if (!puzzle.fromGame) return null;
   const { opponent, playedAt } = puzzle.fromGame;
-  const what = THEME_WORDS[puzzle.themes[0] ?? ''] ?? 'a winning move';
-  const day = new Date(playedAt);
-  const ageDays = (now - playedAt) / 86_400_000;
-  const when =
-    ageDays < 1 && new Date(now).getDate() === day.getDate()
-      ? 'today'
-      : ageDays < 7
-        ? `on ${DAYS[day.getDay()]}`
-        : `on ${day.getDate()} ${MONTHS[day.getMonth()]}`;
-  return `You missed ${what} like this against ${opponent} ${when}. This puzzle is from that game.`;
+  const played = new Date(playedAt);
+  const ageDays = (now - playedAt) / DAY;
+  const today = ageDays < 1 && new Date(now).getDate() === played.getDate();
+  const day =
+    ageDays < 7
+      ? new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(played)
+      : new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(played);
+  const theme = puzzle.themes[0];
+  if (today) {
+    if (theme === 'fork') return msg`You missed a fork like this against ${opponent} today. This puzzle is from that game.`;
+    if (theme === 'pin') return msg`You missed a pin like this against ${opponent} today. This puzzle is from that game.`;
+    if (theme === 'backRankMate')
+      return msg`You missed a back-rank mate like this against ${opponent} today. This puzzle is from that game.`;
+    return msg`You missed a winning move like this against ${opponent} today. This puzzle is from that game.`;
+  }
+  if (theme === 'fork') return msg`You missed a fork like this against ${opponent} on ${day}. This puzzle is from that game.`;
+  if (theme === 'pin') return msg`You missed a pin like this against ${opponent} on ${day}. This puzzle is from that game.`;
+  if (theme === 'backRankMate')
+    return msg`You missed a back-rank mate like this against ${opponent} on ${day}. This puzzle is from that game.`;
+  return msg`You missed a winning move like this against ${opponent} on ${day}. This puzzle is from that game.`;
 }

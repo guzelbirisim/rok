@@ -1,4 +1,7 @@
+import { msg } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react';
 import { type FocusEvent, type MouseEvent, type PointerEvent, type ReactNode, useRef, useState } from 'react';
+import { type Label, labelText, renderText, sourceText, type Text } from '@/lib/i18n/text';
 import { track } from '@/lib/telemetry';
 import { slugId } from '@/lib/telemetry/ids';
 import { cn } from '@/lib/utils';
@@ -87,37 +90,41 @@ interface TriggerHandlers {
   onFocus: (e: FocusEvent<HTMLButtonElement>) => void;
 }
 
-function HintBody({ title, children }: { title?: string; children: ReactNode }) {
+function HintBody({ title, children }: { title?: Text; children: ReactNode }) {
+  const { i18n } = useLingui();
   return (
     <div className="flex flex-col gap-1">
-      {title && <p className="text-base font-extrabold">{title}</p>}
+      {title && <p className="text-base font-extrabold">{renderText(i18n, title)}</p>}
       <div className="leading-snug text-muted-foreground">{children}</div>
     </div>
   );
 }
 
 export interface InfoHintProps {
-  /** Bold first line of the popover. */
-  title?: string;
+  /** Bold first line of the popover: a `msg` descriptor (keeps telemetry ids the same in every language) or translated text. */
+  title?: Text;
   /** Accessible name of the "?" button. */
-  label?: string;
+  label?: Label;
   side?: Side;
   className?: string;
   children: ReactNode;
 }
 
+const WHATS_THIS = msg`What's this?`;
+
 /** Small round "?" that explains the thing next to it. Hidden in picture-in-picture. */
-export function InfoHint({ title, label = "What's this?", side, className, children }: InfoHintProps) {
+export function InfoHint({ title, label = WHATS_THIS, side, className, children }: InfoHintProps) {
+  const { i18n } = useLingui();
   if (useIsCompact()) return null;
   return (
     <HintPopover
       side={side}
-      help={{ kind: 'infoHint', id: slugId(title ?? label) }}
+      help={{ kind: 'infoHint', id: slugId(sourceText(title) ?? sourceText(label) ?? 'info') }}
       content={<HintBody title={title}>{children}</HintBody>}
       renderTrigger={(handlers) => (
         <button
           type="button"
-          aria-label={label}
+          aria-label={labelText(i18n, label)}
           {...handlers}
           className={cn(
             'inline-grid size-5 shrink-0 place-items-center rounded-full border-2 border-ink bg-surface-3 align-middle text-xs font-black text-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-4 focus-visible:ring-ring/60 data-[state=open]:bg-accent data-[state=open]:text-accent-foreground',
@@ -133,13 +140,14 @@ export function InfoHint({ title, label = "What's this?", side, className, child
 
 /** A chess word with a dotted underline; tap or hover shows its glossary definition. */
 export function Term({ id, children, className }: { id: TermId; children?: ReactNode; className?: string }) {
+  const { i18n } = useLingui();
   const entry = GLOSSARY[id];
   const compact = useIsCompact();
-  const text = children ?? entry.title.toLowerCase();
+  const text = children ?? i18n._(entry.title).toLocaleLowerCase(i18n.locale);
   if (compact) return <span className={className}>{text}</span>;
   return (
     <HintPopover
-      content={<HintBody title={entry.title}>{entry.text}</HintBody>}
+      content={<HintBody title={entry.title}>{i18n._(entry.text)}</HintBody>}
       help={{ kind: 'term', id }}
       renderTrigger={(handlers) => (
         <button

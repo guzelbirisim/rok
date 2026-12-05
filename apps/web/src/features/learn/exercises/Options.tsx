@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { Check, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -9,7 +10,7 @@ export function Options({
   states,
   onPick,
   columns = 2,
-  label = 'Answers',
+  label,
   className,
 }: {
   options: readonly string[];
@@ -19,10 +20,11 @@ export function Options({
   label?: string;
   className?: string;
 }) {
+  const { t } = useLingui();
   return (
     <fieldset
       className={cn('m-0 grid min-w-0 gap-x-2 gap-y-3 border-0 p-0', columns === 2 ? 'grid-cols-2' : 'grid-cols-1', className)}
-      aria-label={label}
+      aria-label={label ?? t`Answers`}
     >
       {options.map((text, i) => {
         const state = states[i] ?? 'idle';
@@ -34,8 +36,9 @@ export function Options({
             onClick={() => onPick(i)}
             disabled={state !== 'idle'}
             aria-pressed={state === 'right' || state === 'wrong'}
+            // No uppercase: answers carry chess notation (Qxb7, Nf3), which uppercase would turn into QXB7, NF3.
             className={cn(
-              'press-3d flex min-h-12 items-center gap-2 rounded-[14px] border-3 border-ink bg-card px-3 py-2 text-left text-sm font-extrabold uppercase leading-tight',
+              'press-3d flex min-h-12 items-center gap-2 rounded-[14px] border-3 border-ink bg-card px-3 py-2 text-left text-sm font-extrabold leading-tight',
               state === 'idle' && 'hover:bg-surface-2',
               state === 'right' && 'bg-primary text-ink',
               state === 'answer' && 'bg-primary/30',

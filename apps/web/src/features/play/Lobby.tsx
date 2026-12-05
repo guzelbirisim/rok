@@ -1,3 +1,5 @@
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { ChallengeView, LobbySection, ModeId, PublicUser, RoomRef } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
@@ -57,7 +59,7 @@ export function Lobby({ room, mode }: { room: RoomRef; mode: ModeId }) {
     <div className="flex flex-col gap-4 pt-1">
       <LobbyHeader room={room} />
       <TipBanner id="lobby-first-visit" illustration="crossedSwords">
-        Pick a game below, then tap Challenge next to a friend or open it for anyone here.
+        <Trans>Pick a game below, then tap Challenge next to a friend or open it for anyone here.</Trans>
       </TipBanner>
       <AnimatePresence>
         {incoming.length > 0 && (
@@ -67,7 +69,9 @@ export function Lobby({ room, mode }: { room: RoomRef; mode: ModeId }) {
             exit={{ opacity: 0 }}
             className="flex flex-col gap-2.5"
           >
-            <h2 className="arcade-label text-sm text-star">Up for a game?</h2>
+            <h2 className="arcade-label text-sm text-star">
+              <Trans>Up for a game?</Trans>
+            </h2>
             <div className="grid gap-3 sm:grid-cols-2">
               {incoming.map((c) => (
                 <ChallengeCard key={c.id} challenge={c} direction="incoming" />
@@ -83,7 +87,9 @@ export function Lobby({ room, mode }: { room: RoomRef; mode: ModeId }) {
           <PeopleHere members={others} outgoing={outgoing} room={room} mode={mode} lobby={lobby} />
           {outgoing.length > 0 && (
             <Panel className="flex flex-col gap-2.5 p-4">
-              <h2 className="arcade-label text-sm text-accent">Your challenges</h2>
+              <h2 className="arcade-label text-sm text-accent">
+                <Trans>Your challenges</Trans>
+              </h2>
               {outgoing.map((c) => (
                 <ChallengeCard key={c.id} challenge={c} direction="outgoing" />
               ))}
@@ -120,32 +126,31 @@ function LobbySkeleton() {
 
 /** "Play with friends", and the room: its code to copy and a way out on the website, an Invite button in Discord. */
 function LobbyHeader({ room }: { room: RoomRef }) {
+  const { t } = useLingui();
   const leave = useWebRoom((s) => s.leave);
   const navigate = useNavigate();
+  const code = room.kind === 'web' ? room.code : '';
   return (
     <header className="flex flex-wrap items-center gap-3">
-      <h1 className="arcade-title mr-auto text-3xl sm:text-[40px] sm:leading-none">Play with friends</h1>
+      <h1 className="arcade-title mr-auto text-3xl sm:text-[40px] sm:leading-none">
+        <Trans>Play with friends</Trans>
+      </h1>
       {room.kind === 'web' ? (
         <span className="flex items-center gap-2">
-          <Tip label="Copy invite link">
-            <Button
-              variant="secondary"
-              size="sm"
-              aria-label={`Copy invite link for room ${room.code}`}
-              onClick={() => void inviteToRoom(room)}
-            >
+          <Tip label={t`Copy invite link`}>
+            <Button variant="secondary" size="sm" aria-label={t`Copy invite link for room ${code}`} onClick={() => void inviteToRoom(room)}>
               <LinkIcon className="text-accent" /> <span className="font-display text-sm tracking-widest normal-case">{room.code}</span>
               <CopyIcon className="opacity-60" />
             </Button>
           </Tip>
-          <InfoHint title="Your room" side="bottom">
-            Everyone with this code plays in the same lobby. Tap the code to copy an invite link and send it to friends.
+          <InfoHint title={msg`Your room`} side="bottom">
+            <Trans>Everyone with this code plays in the same lobby. Tap the code to copy an invite link and send it to friends.</Trans>
           </InfoHint>
-          <Tip label="Leave room">
+          <Tip label={t`Leave room`}>
             <Button
               variant="quiet"
               size="icon-sm"
-              aria-label="Leave room"
+              aria-label={t`Leave room`}
               onClick={() => {
                 leave();
                 void navigate({ to: '/play', search: {} });
@@ -158,7 +163,7 @@ function LobbyHeader({ room }: { room: RoomRef }) {
       ) : (
         isDiscord && (
           <Button variant="secondary" size="sm" onClick={() => void inviteToRoom(room)}>
-            <UserPlusIcon /> Invite
+            <UserPlusIcon /> <Trans>Invite</Trans>
           </Button>
         )
       )}
@@ -180,6 +185,7 @@ function PeopleHere({
   mode: ModeId;
   lobby: LobbySection;
 }) {
+  const { t } = useLingui();
   const trpc = useTRPC();
   const canChallenge = modeInfo(mode).start === 'challenge';
   const challenge = useMutation(
@@ -187,7 +193,8 @@ function PeopleHere({
       onSuccess: (c) => {
         playSound('click');
         track('challenge', { action: 'sent', mode: c.setup.mode });
-        toast.success(`Challenge sent to ${c.to?.name ?? 'the room'}`);
+        const name = c.to?.name;
+        toast.success(name ? t`Challenge sent to ${name}` : t`Challenge sent to the room`);
       },
       onError: (err) => toast.error(errorMessage(err)),
     }),
@@ -197,21 +204,27 @@ function PeopleHere({
   return (
     <Panel className="flex flex-col gap-3 p-4">
       <h2 className="arcade-label flex items-center gap-1.5 text-sm text-accent">
-        {room.kind === 'discord' ? 'Here now' : 'In this room'}
+        {room.kind === 'discord' ? <Trans>Here now</Trans> : <Trans>In this room</Trans>}
         {(room.kind === 'discord' || (canChallenge && members.length > 0)) && (
-          <InfoHint title={room.kind === 'discord' ? 'Here now' : 'Challenge a friend'} side="left">
-            {room.kind === 'discord' && 'The people who have Rok open in this channel, voice or text. '}
-            {canChallenge &&
-              members.length > 0 &&
-              'Tap Challenge next to a friend to send them a game with your settings. They get a pop-up to accept.'}
+          <InfoHint title={room.kind === 'discord' ? msg`Here now` : msg`Challenge a friend`} side="left">
+            {room.kind === 'discord' && <Trans>The people who have Rok open in this channel, voice or text.</Trans>}{' '}
+            {canChallenge && members.length > 0 && (
+              <Trans>Tap Challenge next to a friend to send them a game with your settings. They get a pop-up to accept.</Trans>
+            )}
           </InfoHint>
         )}
       </h2>
-      {members.length === 0 && <p className="text-sm font-semibold text-muted-foreground">Nobody else yet. Invite a friend!</p>}
+      {members.length === 0 && (
+        <p className="text-sm font-semibold text-muted-foreground">
+          <Trans>Nobody else yet. Invite a friend!</Trans>
+        </p>
+      )}
       <ul className="flex flex-col gap-2.5">
         {members.map((m, i) => {
           const status = memberStatus(m.id, lobby.live, lobby.tables);
           const sent = sentTo.has(m.id);
+          const statusMode = status.kind === 'free' ? '' : t(modeInfo(status.mode).label);
+          const name = m.name;
           return (
             <motion.li
               key={m.id}
@@ -224,9 +237,7 @@ function PeopleHere({
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate font-bold">{m.name}</span>
                 <span className="truncate text-xs font-bold text-muted-foreground">
-                  {status.kind === 'free'
-                    ? 'Free'
-                    : `${status.kind === 'playing' ? 'In' : 'At a'} ${modeInfo(status.mode).label}${status.kind === 'table' ? ' table' : ''}`}
+                  {status.kind === 'free' ? t`Free` : status.kind === 'playing' ? t`In ${statusMode}` : t`At a ${statusMode} table`}
                 </span>
               </span>
               {canChallenge && status.kind === 'free' && (
@@ -234,11 +245,11 @@ function PeopleHere({
                   size="sm"
                   variant={sent ? 'secondary' : 'primary'}
                   disabled={sent || challenge.isPending}
-                  aria-label={sent ? `Challenge sent to ${m.name}` : `Challenge ${m.name}`}
+                  aria-label={sent ? t`Challenge sent to ${name}` : t`Challenge ${name}`}
                   onClick={() => challenge.mutate({ room, to: m.id, setup: currentSetup(mode) })}
                 >
                   {sent && <CheckIcon />}
-                  {sent ? 'Sent' : 'Challenge'}
+                  {sent ? <Trans>Sent</Trans> : <Trans>Challenge</Trans>}
                 </Button>
               )}
             </motion.li>
@@ -253,11 +264,12 @@ const EMPTY_SEATS: Tint[] = ['sky', 'yellow', 'pink'];
 
 /** Nobody else is here: invite someone, or play something solo meanwhile. */
 function JustYou({ room, me, onSetUp }: { room: RoomRef; me: PublicUser; onSetUp: () => void }) {
+  const { t } = useLingui();
   const web = room.kind === 'web';
   const share = web && typeof navigator.share === 'function';
   const invite = () => {
     if (share && web)
-      void navigator.share({ title: 'Play chess on Rok', url: inviteLink(location.origin, room.code) }).catch(() => undefined);
+      void navigator.share({ title: t`Play chess on Rok`, url: inviteLink(location.origin, room.code) }).catch(() => undefined);
     else void inviteToRoom(room);
   };
   return (
@@ -275,31 +287,39 @@ function JustYou({ room, me, onSetUp }: { room: RoomRef; me: PublicUser; onSetUp
             </span>
           ))}
         </div>
-        <h1 className="arcade-title text-4xl leading-none sm:text-5xl">Just you in here</h1>
+        <h1 className="arcade-title text-4xl leading-none sm:text-5xl">
+          <Trans>Just you in here</Trans>
+        </h1>
         <p className="max-w-md font-semibold text-muted-foreground">
-          Friend games need someone else {web ? 'in this room' : 'with Rok open in this channel'}. Invite a friend, or play while you wait.
+          {web ? (
+            <Trans>Friend games need someone else in this room. Invite a friend, or play while you wait.</Trans>
+          ) : (
+            <Trans>Friend games need someone else with Rok open in this channel. Invite a friend, or play while you wait.</Trans>
+          )}
         </p>
         <div className="flex flex-wrap gap-x-3 gap-y-4">
           {(isDiscord || share) && (
             <Button size="lg" onClick={invite}>
-              <UserPlusIcon /> Invite friends
+              <UserPlusIcon /> <Trans>Invite friends</Trans>
             </Button>
           )}
           {web && (
             <Button size="lg" variant={share ? 'secondary' : 'primary'} onClick={() => void inviteToRoom(room)}>
-              <LinkIcon /> Copy invite link
+              <LinkIcon /> <Trans>Copy invite link</Trans>
             </Button>
           )}
         </div>
         <Button variant="quiet" size="sm" onClick={onSetUp}>
-          Set up a game anyway
+          <Trans>Set up a game anyway</Trans>
         </Button>
       </section>
       <section className="flex flex-col gap-3">
-        <h2 className="arcade-label text-sm text-accent">Play solo</h2>
-        <SoloLink href="/daily" icon={<TargetIcon />} tint="green" title="Today's quest" text="One position for the whole server" />
-        <SoloLink href="/computer" icon={<CpuIcon />} tint="blue" title="Play a bot" text="8 levels, from First steps to Master" />
-        <SoloLink href="/learn" icon={<GraduationCapIcon />} tint="sky" title="Learn" text="Short lessons, one idea at a time" />
+        <h2 className="arcade-label text-sm text-accent">
+          <Trans>Play solo</Trans>
+        </h2>
+        <SoloLink href="/daily" icon={<TargetIcon />} tint="green" title={t`Today's quest`} text={t`One position for the whole server`} />
+        <SoloLink href="/computer" icon={<CpuIcon />} tint="blue" title={t`Play a bot`} text={t`8 levels, from First steps to Master`} />
+        <SoloLink href="/learn" icon={<GraduationCapIcon />} tint="sky" title={t`Learn`} text={t`Short lessons, one idea at a time`} />
       </section>
     </div>
   );

@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { type MoveReview, type PositionEval, winPercent } from '@rok/rules';
 import type { MouseEvent } from 'react';
 import { cn } from '@/lib/utils';
@@ -15,6 +16,7 @@ interface Props {
 
 /** White's winning chances over the game as a lime line, with dots on the key moments; tap to jump there. */
 export function EvalGraph({ evals, reviews, ply, onSelect, className }: Props) {
+  const { t } = useLingui();
   const last = reviews.length;
   if (last === 0) return null;
 
@@ -38,7 +40,7 @@ export function EvalGraph({ evals, reviews, ply, onSelect, className }: Props) {
       className={cn('relative h-20 w-full cursor-pointer overflow-hidden rounded-[12px] border-[3px] border-ink bg-muted', className)}
       onClick={onClick}
       role="img"
-      aria-label="Who was winning, move by move. Tap to jump to a move."
+      aria-label={t`Who was winning, move by move. Tap to jump to a move.`}
     >
       <svg className="absolute inset-0 size-full" viewBox={`0 0 ${last} 100`} preserveAspectRatio="none" aria-hidden>
         {area && <path d={area} fill="rgb(255 255 255 / 0.1)" />}

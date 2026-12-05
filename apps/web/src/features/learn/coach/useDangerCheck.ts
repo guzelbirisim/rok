@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { type DangerItem, dangerChecks, detectMotifs, flipTurn, threatCheck, uciToMove } from '@rok/rules';
 import { Chess } from 'chess.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -77,6 +78,7 @@ export function useDangerCheck(engine: Engine, fen: string, active: boolean): { 
 
 /** "Idea" on request: the engine's move for this position and, if a pattern explains it, why. */
 export function useIdea(engine: Engine, fen: string) {
+  const { i18n } = useLingui();
   const [idea, setIdea] = useState<Idea | null>(null);
   const [busy, setBusy] = useState(false);
   const abort = useRef<AbortController | null>(null);
@@ -93,7 +95,7 @@ export function useIdea(engine: Engine, fen: string) {
       if (!res.bestmove) return;
       const san = new Chess(fen).move(uciToMove(res.bestmove)).san;
       const hit = detectMotifs(fen, res.bestmove)[0];
-      setIdea({ fen, uci: res.bestmove, san, reason: hit ? motifText(hit) : null });
+      setIdea({ fen, uci: res.bestmove, san, reason: hit ? motifText(i18n, hit) : null });
     } catch (err) {
       if (!isAbortError(err)) throw err;
     } finally {

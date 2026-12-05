@@ -1,3 +1,5 @@
+import { plural } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { DailyAttemptView, DailyLeaderboard } from '@rok/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
@@ -19,7 +21,7 @@ import { MoveTiles } from '@/ui/kit/MoveTiles';
 import { Panel } from '@/ui/kit/Panel';
 import { Stars } from '@/ui/kit/Stars';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
-import { endingText, formatDuration } from './daily';
+import { endingText, formatDuration, shareLine } from './daily';
 import { NextIn } from './NextIn';
 import { PanelLabel } from './QuestParts';
 import { podium, podiumFooter } from './quest';
@@ -38,12 +40,17 @@ interface Props {
 
 /** Canvas 04 and 29, and the out-of-moves version: how your quest went, and the podium. */
 export function QuestResult({ attempt, streak, board, nextAt, fresh }: Props) {
+  const { t, i18n } = useLingui();
   const won = attempt.status === 'won';
+  const share = shareLine(i18n, attempt, streak);
+  const before = won ? streak - 1 : null;
   const me = useSession((s) => s.user);
   const [bump, setBump] = useState(false);
-  const moves = `${attempt.playerMoves} ${attempt.playerMoves === 1 ? 'move' : 'moves'}`;
+  const moves = t`${plural(attempt.playerMoves, { one: '# move', other: '# moves' })}`;
+  const number = attempt.number;
+  const ending = attempt.ending ? t(endingText(attempt.ending)) : null;
+  const streakText = before !== null && fresh ? `x${before} → x${streak}` : `x${streak}`;
   const tiles = attempt.quality ?? Array.from({ length: attempt.playerMoves }, () => null);
-  const before = won ? streak - 1 : null;
 
   // Stars chime one after another with the pop, then the jingle, then the streak bumps.
   useEffect(() => {
@@ -68,7 +75,7 @@ export function QuestResult({ attempt, streak, board, nextAt, fresh }: Props) {
     <div className="grid gap-6 py-2 md:min-h-[calc(100dvh-var(--shell-top,84px)-4rem)] md:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] md:items-center">
       <div className="flex flex-col items-center gap-4 text-center md:items-start md:text-left">
         <span className="arcade-label text-sm text-muted-foreground">
-          Quest #{attempt.number} {won ? 'cleared' : 'over'}
+          {won ? <Trans>Quest #{number} cleared</Trans> : <Trans>Quest #{number} over</Trans>}
         </span>
         <h1
           className={cn(
@@ -79,7 +86,7 @@ export function QuestResult({ attempt, streak, board, nextAt, fresh }: Props) {
             fresh && 'animate-title-slam',
           )}
         >
-          {won ? 'Victory!' : attempt.ending === 'move-limit' ? 'Out of moves' : 'Not today'}
+          {won ? <Trans>Victory!</Trans> : attempt.ending === 'move-limit' ? <Trans>Out of moves</Trans> : <Trans>Not today</Trans>}
         </h1>
         <div className="flex flex-wrap items-center justify-center gap-4">
           <Stars value={attempt.stars} size="xl" animate={fresh} className="max-sm:[&_svg]:size-12" />
@@ -87,13 +94,19 @@ export function QuestResult({ attempt, streak, board, nextAt, fresh }: Props) {
             {moves} · {formatDuration(attempt.timeMs)}
           </span>
         </div>
-        {!won && attempt.ending && <p className="font-semibold text-muted-foreground">{endingText(attempt.ending)}. Come back tomorrow!</p>}
+        {!won && ending && (
+          <p className="font-semibold text-muted-foreground">
+            <Trans>{ending}. Come back tomorrow!</Trans>
+          </p>
+        )}
         {tiles.length > 0 && (
           <div className="flex items-start gap-2">
             <MoveTiles moves={tiles} size="sm" className="max-w-[36rem]" />
-            <InfoHint title="Your moves">
-              One square per move you made: green is good, yellow with a dot is an inaccuracy, orange with a ? is a mistake, red with an ✕
-              is a blunder. Grey squares are still being checked.
+            <InfoHint title={t`Your moves`}>
+              <Trans>
+                One square per move you made: green is good, yellow with a dot is an inaccuracy, orange with a ? is a mistake, red with an ✕
+                is a blunder. Grey squares are still being checked.
+              </Trans>
             </InfoHint>
           </div>
         )}
@@ -101,7 +114,7 @@ export function QuestResult({ attempt, streak, board, nextAt, fresh }: Props) {
           <Panel className="flex items-center gap-3 px-4 py-2.5">
             <Flame aria-hidden className={cn('size-6 fill-warning text-star', bump && 'animate-streak-bump')} />
             <span key={bump ? 'after' : 'before'} className={cn('arcade-label text-lg text-foreground', bump && 'animate-title-slam')}>
-              Streak {before !== null && fresh ? `x${before} → x${streak}` : `x${streak}`}
+              <Trans>Streak {streakText}</Trans>
             </span>
             <BestStreak />
           </Panel>
@@ -109,11 +122,11 @@ export function QuestResult({ attempt, streak, board, nextAt, fresh }: Props) {
           <NextIn at={nextAt} />
         )}
         <div className="flex w-full flex-wrap justify-center gap-3 md:justify-start">
-          {attempt.shareText && <ShareButton text={attempt.shareText} />}
+          {share && <ShareButton text={share} />}
           {attempt.gameId && (
             <Button variant="secondary" size="lg" asChild>
               <Link to="/games/$id" params={{ id: attempt.gameId }}>
-                <RotateCcw /> Replay
+                <RotateCcw /> <Trans>Replay</Trans>
               </Link>
             </Button>
           )}
@@ -122,7 +135,7 @@ export function QuestResult({ attempt, streak, board, nextAt, fresh }: Props) {
           {attempt.gameId && (
             <Button variant="quiet" size="sm" asChild>
               <Link to="/games/$id/review" params={{ id: attempt.gameId }}>
-                <Sparkles /> Review
+                <Sparkles /> <Trans>Review</Trans>
               </Link>
             </Button>
           )}
@@ -139,7 +152,11 @@ function BestStreak() {
   const trpc = useTRPC();
   const { data } = useQuery({ ...trpc.daily.history.queryOptions({ days: 1 }), select: (h) => h.stats.bestStreak });
   if (!data) return null;
-  return <span className="text-xs font-bold text-muted-foreground">best x{data}</span>;
+  return (
+    <span className="text-xs font-bold text-muted-foreground">
+      <Trans>best x{data}</Trans>
+    </span>
+  );
 }
 
 const PLACE = {
@@ -150,22 +167,27 @@ const PLACE = {
 
 /** The day's top three, on blocks (a list on phones), plus who missed and who is still playing. */
 function Podium({ board, meId }: { board: DailyLeaderboard | undefined; meId: string | null }) {
+  const { t, i18n } = useLingui();
   if (!board) return null;
   const top = podium(board.entries);
-  const footer = podiumFooter(board, meId);
-  const label = board.scope === 'guild' ? "This server's podium" : "Today's podium";
+  const footer = podiumFooter(i18n, board, meId);
+  const label = board.scope === 'guild' ? t`This server's podium` : t`Today's podium`;
   return (
     <section className="flex flex-col gap-4">
       <PanelLabel className="self-center text-base">{label}</PanelLabel>
       {top.length === 0 ? (
-        <p className="text-center text-sm font-bold text-muted-foreground">Nobody has cleared it yet.</p>
+        <p className="text-center text-sm font-bold text-muted-foreground">
+          <Trans>Nobody has cleared it yet.</Trans>
+        </p>
       ) : (
         <>
           <ol className="hidden items-end justify-center gap-3 md:flex">
             {top.map(({ entry, place }) => (
               <li key={entry.user.id} className="flex w-36 flex-col items-center gap-2">
                 <UserAvatar user={entry.user} size="md" />
-                <span className="arcade-label max-w-full truncate text-foreground">{entry.user.id === meId ? 'You' : entry.user.name}</span>
+                <span className="arcade-label max-w-full truncate text-foreground">
+                  {entry.user.id === meId ? t`You` : entry.user.name}
+                </span>
                 <span
                   className={cn(
                     'flex w-full flex-col items-center gap-1 rounded-t-[14px] border-3 border-ink pt-3 text-ink',
@@ -173,7 +195,9 @@ function Podium({ board, meId }: { board: DailyLeaderboard | undefined; meId: st
                   )}
                 >
                   <span className="font-display text-4xl leading-none">{place}</span>
-                  <span className="text-sm font-black">{entry.result?.playerMoves} moves</span>
+                  <span className="text-sm font-black">
+                    {t`${plural(entry.result?.playerMoves ?? 0, { one: '# move', other: '# moves' })}`}
+                  </span>
                 </span>
               </li>
             ))}
@@ -185,7 +209,7 @@ function Podium({ board, meId }: { board: DailyLeaderboard | undefined; meId: st
                 <div key={entry.user.id} className="flex items-center gap-3 px-1 py-1">
                   <span className={cn('w-5 font-display text-lg', place === 1 ? 'text-primary' : 'text-muted-foreground')}>{place}</span>
                   <UserAvatar user={entry.user} size="sm" />
-                  <span className="min-w-0 flex-1 truncate font-bold">{entry.user.id === meId ? 'you' : entry.user.name}</span>
+                  <span className="min-w-0 flex-1 truncate font-bold">{entry.user.id === meId ? t`You` : entry.user.name}</span>
                   <span className="font-display text-lg tabular-nums">{entry.result?.playerMoves}</span>
                 </div>
               ))}
@@ -199,6 +223,7 @@ function Podium({ board, meId }: { board: DailyLeaderboard | undefined; meId: st
 
 /** The channel recap image: preview it, and inside Discord share it to any chat with Discord's share dialog. */
 function RecapButton({ number }: { number: number }) {
+  const { t } = useLingui();
   const trpc = useTRPC();
   const [open, setOpen] = useState(false);
   const scope = discordRoom ? 'guild' : 'global';
@@ -219,32 +244,38 @@ function RecapButton({ number }: { number: number }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="quiet" size="sm">
-          <Image /> Recap
+          <Image /> <Trans>Recap</Trans>
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-[min(56rem,calc(100vw-2rem))]">
         <DialogHeader>
-          <DialogTitle>Quest #{number} recap</DialogTitle>
+          <DialogTitle>
+            <Trans>Quest #{number} recap</Trans>
+          </DialogTitle>
           <DialogDescription>
-            {canSharePictures ? 'Share this picture to any Discord chat.' : 'How everyone did today, as a picture.'}
+            {canSharePictures ? (
+              <Trans>Share this picture to any Discord chat.</Trans>
+            ) : (
+              <Trans>How everyone did today, as a picture.</Trans>
+            )}
           </DialogDescription>
         </DialogHeader>
         {url.data ? (
           <img
             src={url.data.url}
-            alt={`Quest ${number} results`}
+            alt={t`Quest ${number} results`}
             width={800}
             height={418}
             className="h-auto w-full rounded-[12px] border-3 border-ink"
           />
         ) : (
           <div className="grid aspect-[800/418] w-full place-items-center rounded-[12px] bg-muted text-sm font-bold text-muted-foreground">
-            {url.isError ? errorMessage(url.error) : 'Drawing...'}
+            {url.isError ? errorMessage(url.error) : <Trans>Drawing...</Trans>}
           </div>
         )}
         {canSharePictures && (
           <Button disabled={moment.isPending || !url.data} onClick={() => void share()}>
-            <Send /> Share recap <ArrowRight />
+            <Send /> <Trans>Share recap</Trans> <ArrowRight />
           </Button>
         )}
       </DialogContent>

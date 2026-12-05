@@ -1,3 +1,5 @@
+import { msg, plural } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { WatchGame } from '@rok/shared';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { ArrowLeftIcon } from 'lucide-react';
@@ -31,6 +33,7 @@ const GAP = 12;
  * one tournament's games.
  */
 export function WatchPage({ focus, tournament, room }: { focus?: string; tournament?: string; room?: string }) {
+  const { t } = useLingui();
   useRoomSearch(room, '/watch');
   const feed = useRoomBoards();
   const me = useUser();
@@ -61,7 +64,11 @@ export function WatchPage({ focus, tournament, room }: { focus?: string; tournam
   if (compact) {
     const id = focus ?? games[0]?.id;
     if (id) return <SessionScreen key={id} id={id} />;
-    return <div className="grid h-dvh place-items-center font-display text-xl">No games right now</div>;
+    return (
+      <div className="grid h-dvh place-items-center font-display text-xl">
+        <Trans>No games right now</Trans>
+      </div>
+    );
   }
 
   if (focus) {
@@ -73,7 +80,7 @@ export function WatchPage({ focus, tournament, room }: { focus?: string; tournam
         rail={(layout) => (
           <GamesRail
             layout={layout}
-            title="Other games"
+            title={t`Other games`}
             games={others}
             meId={me.id}
             receivedAt={feed.receivedAt}
@@ -103,6 +110,7 @@ function WatchGrid({
   tournament?: string;
   onSelect: (game: WatchGame) => void;
 }) {
+  const { t } = useLingui();
   const [areaRef, area] = useElementSize<HTMLDivElement>();
   const units = games.reduce((n, g) => n + unitsOf(g), 0);
   // The area's p-1 keeps glows and focus rings inside it.
@@ -116,15 +124,22 @@ function WatchGrid({
     body = (
       <EmptyState
         illustration="key"
-        title="You're not in a room"
-        description="Open or join a room in the lobby to see its games."
+        title={msg`You're not in a room`}
+        description={msg`Open or join a room in the lobby to see its games.`}
         action={<LobbyButton />}
       />
     );
   } else if (!feed.boards) {
     body = <Skeleton className="h-full min-h-40" />;
   } else if (games.length === 0) {
-    body = <EmptyState illustration="sleeping" title="No games right now" description="Start one in the lobby!" action={<LobbyButton />} />;
+    body = (
+      <EmptyState
+        illustration="sleeping"
+        title={msg`No games right now`}
+        description={msg`Start one in the lobby!`}
+        action={<LobbyButton />}
+      />
+    );
   } else if (fit.size > 0) {
     body = (
       <div
@@ -155,8 +170,8 @@ function WatchGrid({
   return (
     <div className="flex h-[calc(100dvh-var(--shell-top)-var(--shell-bottom)-0.5rem)] min-h-64 flex-col gap-3">
       <header className="flex h-12 shrink-0 items-center gap-2.5">
-        <Tip label={tournament ? 'Back to the tournament' : 'Back to the lobby'}>
-          <Button asChild variant="quiet" size="icon-sm" aria-label={tournament ? 'Back to the tournament' : 'Back to the lobby'}>
+        <Tip label={tournament ? t`Back to the tournament` : t`Back to the lobby`}>
+          <Button asChild variant="quiet" size="icon-sm" aria-label={tournament ? t`Back to the tournament` : t`Back to the lobby`}>
             {tournament ? (
               <Link to="/tournaments/$id" params={{ id: tournament }}>
                 <ArrowLeftIcon />
@@ -168,15 +183,19 @@ function WatchGrid({
             )}
           </Button>
         </Tip>
-        <h1 className="arcade-title min-w-0 truncate text-xl">Watch all</h1>
+        <h1 className="arcade-title min-w-0 truncate text-xl">
+          <Trans>Watch all</Trans>
+        </h1>
         {live > 0 && (
           <Chip tint="pink" className="shrink-0">
-            {live} live
+            {t`${plural(live, { one: '# live', other: '# live' })}`}
           </Chip>
         )}
-        <InfoHint title="Watch all">
-          Every game in this room, live. Tap a board to watch it big; the others stay on the side. You can see every move but you can't play
-          in them.
+        <InfoHint title={msg`Watch all`}>
+          <Trans>
+            Every game in this room, live. Tap a board to watch it big; the others stay on the side. You can see every move but you can't
+            play in them.
+          </Trans>
         </InfoHint>
       </header>
       <div ref={areaRef} className={cn('min-h-0 flex-1 p-1', scrolls && 'overflow-y-auto')}>
@@ -189,7 +208,9 @@ function WatchGrid({
 function LobbyButton() {
   return (
     <Button asChild>
-      <Link to="/play">To the lobby</Link>
+      <Link to="/play">
+        <Trans>To the lobby</Trans>
+      </Link>
     </Button>
   );
 }

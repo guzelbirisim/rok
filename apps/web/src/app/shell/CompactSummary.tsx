@@ -1,3 +1,5 @@
+import { plural } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { useRoom } from '@/features/room/RoomProvider';
 import { AvatarStack } from '@/ui/kit/AvatarStack';
 import { useLearnSummaryText } from './learnSummary';
@@ -6,25 +8,31 @@ import { RokLogo } from './RokLogo';
 /** What picture-in-picture shows when the current screen has no compact layout: who's here, and what you're learning. */
 export function CompactSummary() {
   const { snapshot } = useRoom();
+  const { t } = useLingui();
   const learning = useLearnSummaryText();
   const members = snapshot?.members ?? [];
+  const count = members.length;
   return (
     <div className="flex h-dvh items-center gap-4 overflow-hidden p-4">
       <RokLogo className="h-18 w-16 shrink-0" />
       <div className="flex min-w-0 flex-col gap-2">
         <span className="arcade-title text-3xl text-primary">ROK</span>
-        {members.length > 0 && (
+        {count > 0 && (
           <span className="flex items-center gap-2">
             <AvatarStack users={members} max={4} size="xs" />
             <span className="arcade-label truncate text-xs text-muted-foreground">
-              {members.length === 1 ? 'Just you' : `${members.length} here`}
+              {t`${plural(count, { one: 'Just you', other: '# here' })}`}
             </span>
           </span>
         )}
         {learning ? (
-          <span className="arcade-label truncate text-sm text-accent">Learning: {learning}</span>
+          <span className="arcade-label truncate text-sm text-accent">
+            <Trans>Learning: {learning}</Trans>
+          </span>
         ) : (
-          <span className="text-sm text-muted-foreground">Open the Activity to play</span>
+          <span className="text-sm text-muted-foreground">
+            <Trans>Open the Activity to play</Trans>
+          </span>
         )}
       </div>
     </div>

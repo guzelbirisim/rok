@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import type { CompiledMessage } from '@lingui/message-utils/compileMessage';
 import { compileMessage } from '@lingui/message-utils/compileMessage';
 import { parsePo } from 'pofile-ts';
@@ -42,17 +42,15 @@ const CASES = [
   '{ name }',
 ];
 
-const CATALOGS = [
-  '../../locales/en.po',
-  '../../locales/tr.po',
-  '../../../../server/src/i18n/locales/en.po',
-  '../../../../server/src/i18n/locales/tr.po',
-];
-
+/** Every .po file of every area, website and server. */
 function catalogMessages(): string[] {
-  return CATALOGS.flatMap((path) =>
-    parsePo(readFileSync(new URL(path, import.meta.url), 'utf8')).items.flatMap((item) => [item.msgid, ...item.msgstr]),
-  ).filter(Boolean);
+  return ['../../locales/', '../../../../server/src/i18n/locales/'].flatMap((dir) => {
+    const root = new URL(dir, import.meta.url);
+    return readdirSync(root, { recursive: true, encoding: 'utf8' })
+      .filter((file) => file.endsWith('.po'))
+      .flatMap((file) => parsePo(readFileSync(new URL(file.replaceAll('\\', '/'), root), 'utf8')).items)
+      .flatMap((item) => [item.msgid, ...item.msgstr]);
+  });
 }
 
 describe('compileSource', () => {
@@ -63,6 +61,7 @@ describe('compileSource', () => {
   it('matches Lingui for every message in the catalogs', () => {
     const messages = catalogMessages();
     expect(messages.length).toBeGreaterThan(40);
-    for (const message of messages) expect(normalize(compileSource(message)), message).toEqual(normalize(compileMessage(message)));
+    for (const message of messages.filter(Boolean))
+      expect(normalize(compileSource(message)), message).toEqual(normalize(compileMessage(message)));
   });
 });

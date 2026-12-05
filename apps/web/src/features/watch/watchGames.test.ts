@@ -1,6 +1,14 @@
+import { i18n } from '@lingui/core';
 import type { MiniBoardState, WatchGame } from '@rok/shared';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { cachedCompiler, compileSource } from '@/lib/i18n/compile';
 import { bottomColor, gridFit, MIN_GRID_BOARD, MINI_ROWS_PX, railFit, resultBadge, sideName, sortGames, yourTurnOn } from './watchGames';
+
+// sideName and resultBadge render with the app's i18n, as they do while the page renders.
+beforeAll(() => {
+  i18n.setMessagesCompiler(cachedCompiler(compileSource));
+  i18n.loadAndActivate({ locale: 'en', messages: {} });
+});
 
 const user = (id: string) => ({ id, name: `n${id}`, avatarUrl: null });
 

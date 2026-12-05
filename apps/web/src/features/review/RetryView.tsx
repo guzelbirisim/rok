@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import { type Eval, explainMove, type MoveInput, moveToUci, otherSide, toWhiteEval, uciToMove, winPercentFor } from '@rok/rules';
 import { Chess } from 'chess.js';
 import { ArrowLeft, Check, Eye, Lightbulb, RotateCcw, SkipForward, X } from 'lucide-react';
@@ -11,7 +12,7 @@ import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
 import { Button } from '@/ui/button';
 import { EmptyState, InfoHint, Panel, Stars } from '@/ui/kit';
-import { retryPrompt, tryFeedback } from './explainText';
+import { playedHere, retryPrompt, tryFeedback } from './explainText';
 import { BEST_ARROW } from './labels';
 import { gradeTry, isError, moveNumber, outcomeText, type RetryOutcome, retryStars, retryTargets, sideOfMove, TRIES } from './model';
 import { AnalysisMeter } from './parts';
@@ -32,6 +33,7 @@ interface Props {
 
 /** Screens 23 and 24: replay each mistake position, find a better move, then see the results with stars. */
 export function RetryView({ model, only, go }: Props) {
+  const { t } = useLingui();
   const { analysis, reviews, mySide } = model;
   const targets = useMemo(() => {
     if (only === undefined) return retryTargets(reviews, mySide).map((r) => r.index);
@@ -42,8 +44,12 @@ export function RetryView({ model, only, go }: Props) {
   if (analysis.status !== 'done') {
     return (
       <div className="mx-auto flex max-w-md flex-col gap-4 pt-10">
-        <h1 className="arcade-title text-3xl">Retry your mistakes</h1>
-        <p className="font-semibold text-muted-foreground">The computer is checking your game first.</p>
+        <h1 className="arcade-title text-3xl">
+          <Trans>Retry your mistakes</Trans>
+        </h1>
+        <p className="font-semibold text-muted-foreground">
+          <Trans>The computer is checking your game first.</Trans>
+        </p>
         <AnalysisMeter analysis={analysis} />
       </div>
     );
@@ -52,9 +58,13 @@ export function RetryView({ model, only, go }: Props) {
     return (
       <EmptyState
         illustration="sparkles"
-        title="Nothing to retry"
-        description="No mistakes or blunders in this game. Nice!"
-        action={<Button onClick={() => go({ view: 'report' })}>Back to the report</Button>}
+        title={t`Nothing to retry`}
+        description={t`No mistakes or blunders in this game. Nice!`}
+        action={
+          <Button onClick={() => go({ view: 'report' })}>
+            <Trans>Back to the report</Trans>
+          </Button>
+        }
       />
     );
   }
@@ -119,6 +129,7 @@ function Position({
   onDone: (outcome: RetryOutcome, advance: boolean) => void;
   onNext: () => void;
 }) {
+  const { t, i18n } = useLingui();
   const compact = useIsCompact();
   const wide = useMediaQuery(WIDE);
   const { engine, status: engineStatus } = useEngine();
@@ -145,17 +156,17 @@ function Position({
   };
   const bestSan = before.best ? model.sanAt(index, before.best) : null;
 
-  function record(t: Try, text: string) {
-    const next = [...tries, t];
+  function record(attempt: Try, text: string) {
+    const next = [...tries, attempt];
     setTries(next);
     setTrial(null);
-    if (t.ok) {
+    if (attempt.ok) {
       setState('solved');
-      setTrial(t.uci);
+      setTrial(attempt.uci);
       setNote(text);
-      onDone({ index, kind: 'fixed', tries: next.length, uci: t.uci }, false);
+      onDone({ index, kind: 'fixed', tries: next.length, uci: attempt.uci }, false);
     } else if (next.length >= TRIES) {
-      reveal(`${text} ${bestSan ? `The move was ${bestSan}.` : ''}`.trim());
+      reveal(bestSan ? `${text} ${t`The move was ${bestSan}.`}` : text);
     } else {
       setState('playing');
       setNote(text);
@@ -165,7 +176,7 @@ function Position({
   async function check(uci: string, san: string) {
     setState('checking');
     setTrial(uci);
-    setNote('Checking your move...');
+    setNote(t`Checking your move...`);
     const ctrl = new AbortController();
     abort.current = ctrl;
     try {
@@ -184,16 +195,16 @@ function Position({
       const drop = Math.max(0, winPercentFor(before.eval, mover) - winPercentFor(after, mover));
       const ok = gradeTry(uci, { best: before.best, played }, drop) === 'pass';
       if (ok) {
-        record({ uci, san, ok }, `${san} works too. Nice find!`);
+        record({ uci, san, ok }, t`${san} works too. Nice find!`);
         return;
       }
       const why = explainMove({ fen, played: uci, best: before.best, reply, before: before.eval, after });
-      record({ uci, san, ok }, tryFeedback(why, san));
+      record({ uci, san, ok }, tryFeedback(i18n, why, san));
     } catch (err) {
       if (isAbortError(err)) return;
       setTrial(null);
       setState('playing');
-      setNote("The computer couldn't check that move. Try again.");
+      setNote(t`The computer couldn't check that move. Try again.`);
     }
   }
 
@@ -202,8 +213,8 @@ function Position({
     const uci = moveToUci(move);
     const san = new Chess(fen).move(move).san;
     const verdict = gradeTry(uci, { best: before.best, played });
-    if (verdict === 'pass') record({ uci, san, ok: true }, `${san} is the best move. Well done!`);
-    else if (verdict === 'fail') record({ uci, san, ok: false }, `${san} is what you played in the game. Look for something better.`);
+    if (verdict === 'pass') record({ uci, san, ok: true }, t`${san} is the best move. Well done!`);
+    else if (verdict === 'fail') record({ uci, san, ok: false }, t`${san} is what you played in the game. Look for something better.`);
     else if (engineStatus === 'ready') void check(uci, san);
     else return false;
     return true;
@@ -234,21 +245,26 @@ function Position({
   );
 
   const number = (i: number) => moveNumber(i, model.firstMover, model.firstMoveNumber);
+  const at = pos + 1;
+  const count = queue.length;
   const label = (
     <span className="arcade-label text-xs text-pink">
-      Retry your mistakes · {pos + 1} of {queue.length}
+      <Trans>
+        Retry your mistakes · {at} of {count}
+      </Trans>
     </span>
   );
-  const prompt = explained ? retryPrompt(explained.explanation, playedSan) : `In the game you played ${playedSan} here.`;
+  const prompt = explained ? retryPrompt(i18n, explained.explanation, playedSan) : playedHere(i18n, playedSan);
   const strip = (
-    <ol className="flex gap-1.5" aria-label="Positions in this round">
+    <ol className="flex gap-1.5" aria-label={t`Positions in this round`}>
       {queue.map((i, k) => {
         const outcome = outcomes.find((o) => o.index === i);
+        const move = number(i);
         const color = outcome ? (outcome.kind === 'fixed' ? 'bg-primary' : 'bg-warning') : k === pos ? 'bg-pink' : 'bg-ink';
         return (
           <li key={i} className="flex min-w-0 flex-1 flex-col items-center gap-1">
             <span className={cn('h-3 w-full rounded-full border-2 border-ink', color)} />
-            <span className="text-[11px] font-bold text-muted-foreground">Move {number(i)}</span>
+            <span className="text-[11px] font-bold text-muted-foreground">{t`Move ${move}`}</span>
           </li>
         );
       })}
@@ -257,19 +273,19 @@ function Position({
   const slots = (
     <div className="flex items-center gap-2">
       {Array.from({ length: TRIES }, (_, k) => {
-        const t = tries[k];
+        const tried = tries[k];
         return (
           <span
             // biome-ignore lint/suspicious/noArrayIndexKey: fixed number of try slots
             key={k}
             className={cn(
               'grid size-11 place-items-center rounded-[12px] border-[3px] border-ink text-ink',
-              t ? (t.ok ? 'bg-primary' : 'bg-destructive') : 'bg-muted',
+              tried ? (tried.ok ? 'bg-primary' : 'bg-destructive') : 'bg-muted',
             )}
             role="img"
-            aria-label={t ? `${t.san}: ${t.ok ? 'fixed' : 'not it'}` : 'Try left'}
+            aria-label={tried ? (tried.ok ? t`${tried.san}: fixed` : t`${tried.san}: not it`) : t`Try left`}
           >
-            {t && (t.ok ? <Check className="size-5" strokeWidth={3} /> : <X className="size-5" strokeWidth={3} />)}
+            {tried && (tried.ok ? <Check className="size-5" strokeWidth={3} /> : <X className="size-5" strokeWidth={3} />)}
           </span>
         );
       })}
@@ -277,30 +293,32 @@ function Position({
   );
   const last = pos === queue.length - 1;
   const buttons = finished ? (
-    <Button onClick={onNext}>{last ? 'See results' : 'Next position'}</Button>
+    <Button onClick={onNext}>{last ? <Trans>See results</Trans> : <Trans>Next position</Trans>}</Button>
   ) : (
     <>
       <Button variant="accent" disabled={hint || !before.best} onClick={() => setHint(true)}>
-        <Lightbulb /> Hint: which piece?
+        <Lightbulb /> <Trans>Hint: which piece?</Trans>
       </Button>
       <Button
         variant="secondary"
         disabled={state === 'checking'}
-        onClick={() => reveal(bestSan ? `The move was ${bestSan}.` : 'Here is the move.')}
+        onClick={() => reveal(bestSan ? t`The move was ${bestSan}.` : t`Here is the move.`)}
       >
-        <Eye /> Show me
+        <Eye /> <Trans>Show me</Trans>
       </Button>
       <Button variant="quiet" size="sm" disabled={state === 'checking'} onClick={() => onDone({ index, kind: 'skipped' }, true)}>
-        <SkipForward /> Skip this one
+        <SkipForward /> <Trans>Skip this one</Trans>
       </Button>
     </>
   );
   const triesPanel = (
     <Panel className="flex flex-col gap-2 p-3">
       <span className="arcade-label flex items-center gap-1.5 text-xs text-accent">
-        Tries
-        <InfoHint title="How a try is checked">
-          The computer's best move passes at once. Any other move passes when the computer finds it about as good. You get three tries.
+        <Trans>Tries</Trans>
+        <InfoHint title={t`How a try is checked`}>
+          <Trans>
+            The computer's best move passes at once. Any other move passes when the computer finds it about as good. You get three tries.
+          </Trans>
         </InfoHint>
       </span>
       {slots}
@@ -311,18 +329,22 @@ function Position({
       )}
     </Panel>
   );
-  const toMove = `${mover === 'white' ? 'White' : 'Black'} to move.`;
+  const toMove = mover === 'white' ? t`White to move.` : t`Black to move.`;
 
   if (compact) {
     return (
       <GameFrame
         board={board}
-        top={<span className="arcade-label text-xs">Find a better move</span>}
+        top={
+          <span className="arcade-label text-xs">
+            <Trans>Find a better move</Trans>
+          </span>
+        }
         bottom={slots}
         controls={
           finished ? (
             <Button size="sm" onClick={onNext}>
-              Next
+              <Trans>Next</Trans>
             </Button>
           ) : null
         }
@@ -337,7 +359,9 @@ function Position({
         left={
           <div className="flex flex-col gap-3">
             {label}
-            <h1 className="arcade-title text-4xl leading-none">Find a better move</h1>
+            <h1 className="arcade-title text-4xl leading-none">
+              <Trans>Find a better move</Trans>
+            </h1>
             <p className="font-semibold text-muted-foreground">
               {prompt} {toMove}
             </p>
@@ -388,15 +412,22 @@ function Results({
   onAgain: (missed: number[]) => void;
   go: (search: ReviewSearch) => void;
 }) {
+  const { t } = useLingui();
   const fixed = outcomes.filter((o) => o.kind === 'fixed').length;
+  const total = outcomes.length;
   const missed = outcomes.filter((o) => o.kind !== 'fixed').map((o) => o.index);
+  const missedMove = missed[0] === undefined ? 0 : moveNumber(missed[0], model.firstMover, model.firstMoveNumber);
   const stars = retryStars(outcomes);
   const sorted = [...outcomes].sort((a, b) => a.index - b.index);
   return (
     <div className="mx-auto flex max-w-4xl flex-col items-center gap-5 pt-4 pb-8 text-center sm:pt-10">
-      <span className="arcade-label text-sm text-pink">Retry your mistakes</span>
+      <span className="arcade-label text-sm text-pink">
+        <Trans>Retry your mistakes</Trans>
+      </span>
       <h1 className="arcade-title text-5xl text-primary [text-shadow:4px_4px_0_var(--pink)] sm:text-7xl">
-        {fixed} of {outcomes.length} fixed
+        <Trans>
+          {fixed} of {total} fixed
+        </Trans>
       </h1>
       <Stars value={stars} size="lg" animate />
       <ul className="grid w-full justify-center gap-3 sm:grid-cols-[repeat(auto-fit,minmax(14rem,17rem))]">
@@ -407,14 +438,11 @@ function Results({
       <div className="flex flex-wrap justify-center gap-x-3 gap-y-4">
         {missed.length > 0 && (
           <Button size="lg" onClick={() => onAgain(missed)}>
-            <RotateCcw />{' '}
-            {missed.length === 1
-              ? `Try move ${moveNumber(missed[0]!, model.firstMover, model.firstMoveNumber)} again`
-              : 'Try the missed ones again'}
+            <RotateCcw /> {missed.length === 1 ? t`Try move ${missedMove} again` : t`Try the missed ones again`}
           </Button>
         )}
         <Button size="lg" variant="secondary" onClick={() => go({ view: 'report' })}>
-          <ArrowLeft /> Back to the report
+          <ArrowLeft /> <Trans>Back to the report</Trans>
         </Button>
       </div>
     </div>
@@ -422,6 +450,8 @@ function Results({
 }
 
 function ResultCard({ model, outcome }: { model: ReviewModel; outcome: RetryOutcome }) {
+  const { t } = useLingui();
+  const move = moveNumber(outcome.index, model.firstMover, model.firstMoveNumber);
   const best = model.analysis.evals[outcome.index]?.best ?? null;
   const found = outcome.kind === 'fixed' ? outcome.uci : best;
   const icon: Record<RetryOutcome['kind'], ReactNode> = {
@@ -434,7 +464,9 @@ function ResultCard({ model, outcome }: { model: ReviewModel; outcome: RetryOutc
     <li>
       <Panel className="flex flex-col gap-2 p-4 text-left">
         <div className="flex items-center justify-between">
-          <span className="arcade-label text-sm">Move {moveNumber(outcome.index, model.firstMover, model.firstMoveNumber)}</span>
+          <span className="arcade-label text-sm">
+            <Trans>Move {move}</Trans>
+          </span>
           <span className={cn('grid size-8 place-items-center rounded-[10px] border-[3px] border-ink text-ink', iconBg)}>
             {icon[outcome.kind]}
           </span>
@@ -446,7 +478,7 @@ function ResultCard({ model, outcome }: { model: ReviewModel; outcome: RetryOutc
           </span>
           <span className="text-primary">{found ? model.sanAt(outcome.index, found) : '?'}</span>
         </span>
-        <span className="text-xs font-bold text-muted-foreground">{outcomeText(outcome)}</span>
+        <span className="text-xs font-bold text-muted-foreground">{t(outcomeText(outcome))}</span>
       </Panel>
     </li>
   );

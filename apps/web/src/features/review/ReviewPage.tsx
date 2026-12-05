@@ -25,11 +25,13 @@ export function ReviewPage({ id, search }: { id: string; search: ReviewSearch })
     return (
       <EmptyState
         illustration="dizzyFace"
-        title="Couldn't open this game"
+        title={t`Couldn't open this game`}
         description={errorMessage(query.error)}
         action={
           <Button asChild>
-            <Link to="/games">Your games</Link>
+            <Link to="/games">
+              <Trans>Your games</Trans>
+            </Link>
           </Button>
         }
       />

@@ -134,7 +134,10 @@ describe('simul sessions', () => {
     expect(finished).toEqual([]);
 
     await send(cat, id, { type: 'resign', board: 'b2' });
-    expect(current(id)).toMatchObject({ status: 'finished', result: { kind: 'win', winners: ['host'], reason: 'Host 2 – 0' } });
+    expect(current(id)).toMatchObject({
+      status: 'finished',
+      result: { kind: 'win', winners: ['host'], reason: 'simul-score', values: { host: 2, friends: 0 } },
+    });
     expect(finished).toHaveLength(1);
   });
 
@@ -165,7 +168,10 @@ describe('simul sessions', () => {
     await send(dan, id, { type: 'draw', board: 'b3', action: 'accept', offerId: boardOf(id, 'b3').drawOfferId ?? undefined });
 
     const end = current(id);
-    expect(end).toMatchObject({ status: 'finished', result: { kind: 'draw', winners: [], reason: 'Host 1½ – 1½' } });
+    expect(end).toMatchObject({
+      status: 'finished',
+      result: { kind: 'draw', winners: [], reason: 'simul-score', values: { host: 1.5, friends: 1.5 } },
+    });
     expect(end.gameIds).toHaveLength(3);
     const records = end.gameIds.map((g) => t.services.games.get(g));
     expect(records).toEqual([
@@ -239,7 +245,13 @@ describe('simul mode rules', () => {
       { result: null, termination: 'aborted' },
       { result: null, termination: 'aborted' },
     ]);
-    expect(simulMode.result(left)).toEqual({ kind: 'win', winners: ['friends'], reason: 'Host 0 – 1' });
+    // The score travels as numbers, so each viewer reads it in their own language.
+    expect(simulMode.result(left)).toEqual({
+      kind: 'win',
+      winners: ['friends'],
+      reason: 'simul-score',
+      values: { host: 0, friends: 1 },
+    });
   });
 
   it('is aborted when every board was aborted', () => {

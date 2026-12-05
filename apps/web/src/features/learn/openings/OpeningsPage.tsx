@@ -1,3 +1,6 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg, plural } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { CourseSummary, OpeningColor } from '@rok/shared';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, Layers } from 'lucide-react';
@@ -16,30 +19,38 @@ import { Stars } from '@/ui/kit/Stars';
 import { Skeleton } from '@/ui/skeleton';
 import { CompactLearnLine } from './CompactLearnLine';
 
-const COLORS: { color: OpeningColor; title: string }[] = [
-  { color: 'white', title: 'As White' },
-  { color: 'black', title: 'As Black' },
+const COLORS: { color: OpeningColor; title: MessageDescriptor }[] = [
+  { color: 'white', title: msg`As White` },
+  { color: 'black', title: msg`As Black` },
 ];
 
 /** `/learn/openings`: the ten courses by color, and the way into the repertoire. */
 export function OpeningsPage() {
+  const { t } = useLingui();
   const trpc = useTRPC();
   const courses = useQuery(trpc.learn.openings.courses.queryOptions());
   const repertoire = useQuery(trpc.learn.repertoire.get.queryOptions());
-  useLearnSummary('Openings');
+  useLearnSummary(t`Openings`);
   const compact = useIsCompact();
-  if (compact) return <CompactLearnLine eyebrow="Openings" text={`${repertoire.data?.dueCount ?? 0} positions to review today`} />;
+  const due = repertoire.data?.dueCount ?? 0;
+  const lines = repertoire.data?.lines.length ?? 0;
+  const toReview = t`${plural(due, { one: '# position to review today', other: '# positions to review today' })}`;
+  if (compact) return <CompactLearnLine eyebrow={t`Openings`} text={toReview} />;
 
   return (
     <div className="flex flex-col gap-3 pt-1">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <span className="arcade-label text-sm text-accent">Learn · Practice</span>
-          <h1 className="arcade-title text-[28px] leading-[0.95] md:text-[38px] [@media(max-height:639px)]:text-[30px]">Openings</h1>
+          <span className="arcade-label text-sm text-accent">
+            <Trans>Learn · Practice</Trans>
+          </span>
+          <h1 className="arcade-title text-[28px] leading-[0.95] md:text-[38px] [@media(max-height:639px)]:text-[30px]">
+            <Trans>Openings</Trans>
+          </h1>
         </div>
         <Button asChild variant="secondary" size="sm">
           <HrefLink href="/learn/practice">
-            <ArrowLeft /> Practice
+            <ArrowLeft /> <Trans>Practice</Trans>
           </HrefLink>
         </Button>
       </div>
@@ -48,19 +59,21 @@ export function OpeningsPage() {
         <IconBadge icon={<Layers />} tint="orange" />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="arcade-label text-base">
-            Your <Term id="repertoire">repertoire</Term>
+            <Trans>
+              Your <Term id="repertoire">repertoire</Term>
+            </Trans>
           </span>
           <span className="text-[13px] font-bold text-muted-foreground">
             {repertoire.data
-              ? repertoire.data.lines.length === 0
-                ? 'Add a course or a line from your games, then review a few positions a day.'
-                : `${repertoire.data.lines.length} ${repertoire.data.lines.length === 1 ? 'line' : 'lines'}, ${repertoire.data.dueCount} ${repertoire.data.dueCount === 1 ? 'position' : 'positions'} to review today.`
-              : 'Loading…'}
+              ? lines === 0
+                ? t`Add a course or a line from your games, then review a few positions a day.`
+                : `${t`${plural(lines, { one: '# line', other: '# lines' })}`}, ${toReview}.`
+              : t`Loading…`}
           </span>
         </span>
         <Button asChild>
           <HrefLink href="/learn/repertoire">
-            Open <ArrowRight />
+            <Trans context="button">Open</Trans> <ArrowRight />
           </HrefLink>
         </Button>
       </Panel>
@@ -68,11 +81,11 @@ export function OpeningsPage() {
       {courses.isPending ? (
         <Skeleton className="h-80 rounded-3xl" />
       ) : courses.isError ? (
-        <LoadError error={courses.error} notFoundTitle="Openings not found" onRetry={() => void courses.refetch()} />
+        <LoadError error={courses.error} notFoundTitle={t`Openings not found`} onRetry={() => void courses.refetch()} />
       ) : (
         COLORS.map(({ color, title }) => (
           <section key={color} className="flex flex-col gap-2">
-            <h2 className="arcade-label text-sm text-accent">{title}</h2>
+            <h2 className="arcade-label text-sm text-accent">{t(title)}</h2>
             <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {courses.data
                 .filter((c) => c.color === color)
@@ -90,7 +103,9 @@ export function OpeningsPage() {
 }
 
 function CourseCard({ course }: { course: CourseSummary }) {
-  const label = `${course.learned} of ${course.ownMoves} moves learned`;
+  const { t } = useLingui();
+  const { learned, ownMoves: total } = course;
+  const label = t`${learned} of ${total} moves learned`;
   return (
     <HrefLink
       href={`/learn/openings/${course.id}`}
@@ -108,7 +123,11 @@ function CourseCard({ course }: { course: CourseSummary }) {
           {course.learned}/{course.ownMoves}
         </span>
       </span>
-      {course.inRepertoire && <Chip tint="primary">In your repertoire</Chip>}
+      {course.inRepertoire && (
+        <Chip tint="primary">
+          <Trans>In your repertoire</Trans>
+        </Chip>
+      )}
     </HrefLink>
   );
 }

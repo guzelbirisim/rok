@@ -1,5 +1,7 @@
+import { msg } from '@lingui/core/macro';
 import type { SeatView, SessionView } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
+import { inEnglish } from '@/lib/i18n/testing';
 import { clockAtReceipt, nextClockOffset } from './clockMath';
 import { jumpStillWanted } from './jump';
 import { bannerFor, outcomeFor, reasonText } from './outcome';
@@ -58,10 +60,10 @@ describe('outcome', () => {
   });
 
   it('describes known reasons and passes others through', () => {
-    expect(reasonText('timeout')).toBe('on time');
-    expect(reasonText('king-captured')).toBe('king captured');
-    expect(reasonText('king-captured', { 'king-captured': 'by taking the king' })).toBe('by taking the king');
-    expect(reasonText('timeout', { explosion: 'by blowing up the king' })).toBe('on time');
+    expect(inEnglish(reasonText('timeout'))).toBe('on time');
+    expect(inEnglish(reasonText('king-captured'))).toBe('king captured');
+    expect(inEnglish(reasonText('king-captured', { 'king-captured': msg`by taking the king` }))).toBe('by taking the king');
+    expect(inEnglish(reasonText('timeout', { explosion: msg`by blowing up the king` }))).toBe('on time');
   });
 });
 
@@ -109,8 +111,8 @@ describe('teams', () => {
       ['white', ['white-1', 'white-2']],
       ['black', ['black-1']],
     ]);
-    expect(defaultTeamLabel('white')).toBe('White');
-    expect(defaultTeamLabel('team-a')).toBe('Team a');
+    expect(inEnglish(defaultTeamLabel('white'))).toBe('White');
+    expect(inEnglish(defaultTeamLabel('team-a'))).toBe('Team a');
   });
 });
 

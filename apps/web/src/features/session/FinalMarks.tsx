@@ -1,3 +1,5 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { Side } from '@rok/rules';
 import type { GameResult, SessionResult } from '@rok/shared';
 import { EyeIcon } from 'lucide-react';
@@ -23,7 +25,8 @@ const GLOW: Record<Exclude<MarkTone, 'draw'>, CSSProperties> = {
 const CHIP_TINT = { loss: 'danger', win: 'star', draw: undefined } as const;
 
 /** One result badge: red for a board win, an ink chip for draws and endings off the board. */
-function EndBadge({ text, tone, big = false }: { text: string; tone: MarkTone; big?: boolean }) {
+function EndBadge({ text, tone, big = false }: { text: MessageDescriptor; tone: MarkTone; big?: boolean }) {
+  const { t } = useLingui();
   return (
     <Chip
       role="status"
@@ -35,7 +38,7 @@ function EndBadge({ text, tone, big = false }: { text: string; tone: MarkTone; b
         tone === 'draw' && 'text-foreground',
       )}
     >
-      {text}
+      {t(text)}
     </Chip>
   );
 }
@@ -120,7 +123,7 @@ export function ShowResultButton({ onClick }: { onClick: () => void }) {
   return (
     <div className="flex h-14 w-full items-center justify-center pb-1">
       <Button size="sm" variant="secondary" onClick={onClick}>
-        <EyeIcon /> Show result
+        <EyeIcon /> <Trans>Show result</Trans>
       </Button>
     </div>
   );

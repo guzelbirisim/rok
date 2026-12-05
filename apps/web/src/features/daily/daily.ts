@@ -1,4 +1,6 @@
-import type { DailyAttemptView, DailyEnding, GameResult } from '@rok/shared';
+import type { I18n, MessageDescriptor } from '@lingui/core';
+import { msg, plural } from '@lingui/core/macro';
+import { DAILY_MAX_MOVES, type DailyAttemptView, type DailyEnding, type GameResult, questStars, starsText } from '@rok/shared';
 
 /** 4:12, or 1:02:03 from an hour up. */
 export function formatDuration(ms: number): string {
@@ -10,27 +12,36 @@ export function formatDuration(ms: number): string {
 }
 
 /** "5h 12m", "12m 30s", "45s": time until the next challenge. */
-export function formatCountdown(ms: number): string {
+export function formatCountdown(i18n: I18n, ms: number): string {
   const total = Math.max(0, Math.ceil(ms / 1000));
   const h = Math.floor(total / 3600);
   const m = Math.floor((total % 3600) / 60);
   const s = total % 60;
-  if (h > 0) return `${h}h ${m}m`;
-  if (m > 0) return `${m}m ${s}s`;
-  return `${s}s`;
+  if (h > 0) return i18n._(msg`${h}h ${m}m`);
+  if (m > 0) return i18n._(msg`${m}m ${s}s`);
+  return i18n._(msg`${s}s`);
 }
 
-const ENDINGS: Record<DailyEnding, string> = {
-  checkmate: 'Checkmate!',
-  'computer-resigned': 'The bot gave up!',
-  checkmated: 'The bot found a mate',
-  draw: 'It ended in a draw',
-  resigned: 'You gave up',
-  'move-limit': 'Out of moves',
+/**
+ * The quest timer: time already counted on the server, plus this turn so far. It stops at the moment
+ * you move, so it doesn't drop back while the bot thinks.
+ */
+export function questTime(a: { timeMs: number; playing: boolean; turnStarted: number; now: number; movedAt: number | null }): number {
+  if (!a.playing) return a.timeMs;
+  return a.timeMs + Math.max(0, (a.movedAt ?? a.now) - a.turnStarted);
+}
+
+const ENDINGS: Record<DailyEnding, MessageDescriptor> = {
+  checkmate: msg`Checkmate!`,
+  'computer-resigned': msg`The bot gave up!`,
+  checkmated: msg`The bot found a mate`,
+  draw: msg`It ended in a draw`,
+  resigned: msg`You gave up`,
+  'move-limit': msg`Out of moves`,
 };
 
 /** One short line about how an attempt ended. */
-export function endingText(ending: DailyEnding): string {
+export function endingText(ending: DailyEnding): MessageDescriptor {
   return ENDINGS[ending];
 }
 
@@ -45,4 +56,35 @@ export function attemptOutcome(
   if (attempt.ending === 'draw') return { result: '1/2-1/2', termination: attempt.termination };
   const whiteWon = (attempt.status === 'won') === (attempt.color === 'white');
   return { result: whiteWon ? '1-0' : '0-1', termination: attempt.termination };
+}
+
+/**
+ * The text Share posts or copies: "Rok daily quest #4 ⭐⭐⭐ Cleared in 23 moves · 4:12 🔥3" or
+ * "Rok daily quest #4 ❌ Lost in 31 moves"; null while the quest is on.
+ */
+export function shareLine(
+  i18n: I18n,
+  attempt: Pick<DailyAttemptView, 'number' | 'status' | 'ending' | 'playerMoves' | 'timeMs'>,
+  streak: number,
+): string | null {
+  const { ending } = attempt;
+  if (attempt.status === 'playing' || !ending) return null;
+  const number = attempt.number;
+  const moves = attempt.playerMoves;
+  const head = i18n._(msg`Rok daily quest #${number}`);
+  if (attempt.status !== 'won') {
+    const max = DAILY_MAX_MOVES;
+    const how =
+      ending === 'draw'
+        ? i18n._(msg`${plural(moves, { one: 'Drew in # move', other: 'Drew in # moves' })}`)
+        : ending === 'resigned'
+          ? i18n._(msg`${plural(moves, { one: 'Gave up after # move', other: 'Gave up after # moves' })}`)
+          : ending === 'move-limit'
+            ? i18n._(msg`Out of moves (${max})`)
+            : i18n._(msg`${plural(moves, { one: 'Lost in # move', other: 'Lost in # moves' })}`);
+    return `${head} ❌ ${how}`;
+  }
+  const cleared = i18n._(msg`${plural(moves, { one: 'Cleared in # move', other: 'Cleared in # moves' })}`);
+  const fire = streak > 0 ? ` 🔥${streak}` : '';
+  return `${head} ${starsText(questStars('won', moves))} ${cleared} · ${formatDuration(attempt.timeMs)}${fire}`;
 }

@@ -1,10 +1,13 @@
-import type { RepertoireLineView } from '@rok/shared';
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import type { OpeningColor, RepertoireLineView } from '@rok/shared';
 import type { ChipProps } from '@/ui/kit/Chip';
 
 export interface LineGroup {
   key: string;
-  /** "As White: 1.e4", "As Black" */
-  title: string;
+  color: OpeningColor;
+  /** White's first move ("1.e4"), for the "As White: 1.e4" heading; empty for Black. */
+  first: string;
   lines: RepertoireLineView[];
 }
 
@@ -14,8 +17,7 @@ export function groupLines(lines: readonly RepertoireLineView[]): LineGroup[] {
   for (const line of lines) {
     const first = line.color === 'white' ? (line.pgn.split(' ')[0] ?? '') : '';
     const key = `${line.color} ${first}`;
-    const title = line.color === 'white' ? `As White${first ? `: ${first}` : ''}` : 'As Black';
-    const group = groups.get(key) ?? { key, title, lines: [] };
+    const group = groups.get(key) ?? { key, color: line.color, first, lines: [] };
     group.lines.push(line);
     groups.set(key, group);
   }
@@ -23,8 +25,9 @@ export function groupLines(lines: readonly RepertoireLineView[]): LineGroup[] {
 }
 
 /** The line's badge: due reviews first, then learned (every position past box 1), else still learning. */
-export function lineBadge(line: RepertoireLineView): { text: string; tint: NonNullable<ChipProps['tint']> } {
-  if (line.due > 0) return { text: `${line.due} due`, tint: 'orange' };
-  if (line.learned) return { text: 'Learned', tint: 'primary' };
-  return { text: 'Learning', tint: 'sky' };
+export function lineBadge(line: RepertoireLineView): { text: MessageDescriptor; tint: NonNullable<ChipProps['tint']> } {
+  const due = line.due;
+  if (due > 0) return { text: msg`${due} due`, tint: 'orange' };
+  if (line.learned) return { text: msg({ message: 'Learned', context: 'repertoire' }), tint: 'primary' };
+  return { text: msg({ message: 'Learning', context: 'repertoire' }), tint: 'sky' };
 }

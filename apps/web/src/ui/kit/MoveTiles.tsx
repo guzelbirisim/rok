@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { cn } from '@/lib/utils';
 import { type MoveQuality, TILE_LEGEND, type TileKind, tileLook } from './move-tiles';
 
@@ -36,16 +37,19 @@ function Tile({ kind, mark, size }: { kind: TileKind; mark: string; size: 'sm' |
  * never the only signal. Screen readers get the list of moves in words.
  */
 export function MoveTiles({ moves, size = 'md', legend = false, className }: MoveTilesProps) {
+  const { t, i18n } = useLingui();
   return (
     <div className={cn('flex flex-col gap-2', className)}>
-      <ol aria-label="Your moves" className="flex flex-wrap gap-1">
+      <ol aria-label={t`Your moves`} className="flex flex-wrap gap-1">
         {moves.map((q, i) => {
           const look = tileLook(q);
+          const move = i + 1;
+          const quality = i18n._(look.label);
           return (
             // biome-ignore lint/suspicious/noArrayIndexKey: moves only ever append
             <li key={i}>
               <Tile kind={look.kind} mark={look.mark} size={size} />
-              <span className="sr-only">{`Move ${i + 1}: ${look.label}`}</span>
+              <span className="sr-only">{t`Move ${move}: ${quality}`}</span>
             </li>
           );
         })}
@@ -55,7 +59,7 @@ export function MoveTiles({ moves, size = 'md', legend = false, className }: Mov
           {TILE_LEGEND.map((look) => (
             <li key={look.kind} className="arcade-label flex items-center gap-1.5 text-[11px] text-muted-foreground">
               <Tile kind={look.kind} mark={look.mark} size="sm" />
-              {look.label}
+              {i18n._(look.label)}
             </li>
           ))}
         </ul>

@@ -1,3 +1,6 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { SimulConfig, TimeControl } from '@rok/shared';
 import { cn } from '@/lib/utils';
 import { InfoHint } from '@/ui/kit/InfoHint';
@@ -12,9 +15,9 @@ const CLOCKS: { id: string; timeControl: TimeControl | null }[] = [
   { id: '10+5', timeControl: { initialMs: 10 * 60_000, incrementMs: 5_000 } },
 ];
 
-const COLORS: { value: SimulConfig['colors']; label: string }[] = [
-  { value: 'white', label: 'Host is White' },
-  { value: 'alternate', label: 'Take turns' },
+const COLORS: { value: SimulConfig['colors']; label: MessageDescriptor }[] = [
+  { value: 'white', label: msg`Host is White` },
+  { value: 'alternate', label: msg`Take turns` },
 ];
 
 const clockId = (tc: TimeControl | null) =>
@@ -22,20 +25,23 @@ const clockId = (tc: TimeControl | null) =>
 
 /** Clock per board and which color the host plays. */
 export function SimulSetup({ value, onChange }: { value: SimulConfig; onChange: (config: SimulConfig) => void }) {
+  const { t } = useLingui();
   return (
     <div className="flex flex-col gap-3">
       <SetupRow
-        label="Clock"
+        label={t`Clock`}
         hint={
-          <InfoHint title="Simul clocks">
-            Every board has its own two clocks. "5+3" gives each friend 5 minutes plus 3 seconds per move. The host gets twice the time on
-            each board, and their clock there only runs while it's their move on that board.
+          <InfoHint title={msg`Simul clocks`}>
+            <Trans>
+              Every board has its own two clocks. "5+3" gives each friend 5 minutes plus 3 seconds per move. The host gets twice the time on
+              each board, and their clock there only runs while it's their move on that board.
+            </Trans>
           </InfoHint>
         }
       >
         <ToggleGroup
           type="single"
-          aria-label="Clock"
+          aria-label={t`Clock`}
           value={clockId(value.timeControl)}
           onValueChange={(id) => {
             const picked = CLOCKS.find((c) => c.id === id);
@@ -49,18 +55,22 @@ export function SimulSetup({ value, onChange }: { value: SimulConfig; onChange: 
               value={c.id}
               className={cn(SETUP_CHOICE, 'px-2 tabular-nums', c.timeControl && 'font-display text-base normal-case tracking-normal')}
             >
-              {describeTimeControl(c.timeControl)}
+              {t(describeTimeControl(c.timeControl))}
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
       </SetupRow>
       <SetupRow
-        label="Colors"
-        hint={<InfoHint title="Host colors">Take turns: the host is White on boards 1, 3 and 5 and Black on 2, 4 and 6.</InfoHint>}
+        label={t`Colors`}
+        hint={
+          <InfoHint title={msg`Host colors`}>
+            <Trans>Take turns: the host is White on boards 1, 3 and 5 and Black on 2, 4 and 6.</Trans>
+          </InfoHint>
+        }
       >
         <ToggleGroup
           type="single"
-          aria-label="Host colors"
+          aria-label={t`Host colors`}
           value={value.colors}
           onValueChange={(colors) => {
             const picked = COLORS.find((c) => c.value === colors);
@@ -70,7 +80,7 @@ export function SimulSetup({ value, onChange }: { value: SimulConfig; onChange: 
         >
           {COLORS.map((c) => (
             <ToggleGroupItem key={c.value} value={c.value} className={cn(SETUP_CHOICE, 'px-2.5')}>
-              {c.label}
+              {t(c.label)}
             </ToggleGroupItem>
           ))}
         </ToggleGroup>

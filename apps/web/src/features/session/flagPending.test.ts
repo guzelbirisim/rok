@@ -1,5 +1,6 @@
 import type { SeatView, SessionView } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
+import { i18nIn } from '@/lib/i18n/testing';
 import { flagCopy, flagRole, secondsLeft } from './flagPending';
 
 const seat = (id: string, team: string, clock: string, name: string | null): SeatView => ({
@@ -35,10 +36,11 @@ describe('pending flag', () => {
     expect(flagRole({ ...paused(['white-hand']), flagPending: null })).toBeNull();
   });
 
-  it('names the whole team on a shared clock', () => {
-    expect(flagCopy(paused(['white-hand']), 'decide').title).toBe("Time's up for cat & dan");
-    expect(flagCopy(paused(['black-hand']), 'flagged').text).toBe('ann & ben can let you keep playing.');
-    expect(flagCopy(paused([]), 'watch').text).toBe('Waiting for ann & ben.');
+  it('names the whole team on a shared clock', async () => {
+    const en = await i18nIn('en');
+    expect(flagCopy(paused(['white-hand']), 'decide', en).title).toBe("Time's up for cat and dan");
+    expect(flagCopy(paused(['black-hand']), 'flagged', en).text).toBe('ann and ben can let you keep playing.');
+    expect(flagCopy(paused([]), 'watch', en).text).toBe('Waiting for ann and ben.');
   });
 
   it('counts the time to decide down from the view, minus delivery delay beyond the fastest', () => {

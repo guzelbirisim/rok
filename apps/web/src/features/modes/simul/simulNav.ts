@@ -1,3 +1,5 @@
+import { i18n } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import { moveToUci } from '@rok/rules';
 import type { SimulBoardView, SimulView } from '@rok/shared';
 import { decidePremove, type Premove, type PremoveDecision } from '@/boards/premove';
@@ -28,7 +30,7 @@ export function firstBoard(view: Pick<SimulView, 'boards' | 'yourBoard'>): strin
 /** A finished board's badge: "1-0", "0-1", "½-½", or "Off" for an aborted one. Null while it's on. */
 export function boardBadge(outcome: SimulBoardView['outcome']): string | null {
   if (!outcome) return null;
-  if (outcome.result === null) return 'Off';
+  if (outcome.result === null) return i18n._(msg({ message: 'Off', context: 'aborted board' }));
   return outcome.result === '1/2-1/2' ? '½-½' : outcome.result;
 }
 

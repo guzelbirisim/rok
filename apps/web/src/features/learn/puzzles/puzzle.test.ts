@@ -1,4 +1,6 @@
+import type { MessageDescriptor } from '@lingui/core';
 import { describe, expect, it } from 'vitest';
+import { inEnglish } from '@/lib/i18n/testing';
 import { fromGameText, statusText } from './copy';
 import { gradeAnswer, hintSquare, puzzlePrompt, solverSide } from './puzzle';
 
@@ -10,8 +12,8 @@ const MATE = { fen: 'k7/6p1/1K6/8/8/8/8/2R4R b - - 0 1', moves: ['g7g6', 'h1h8']
 describe('puzzle grading', () => {
   it('solves as the side to move after the setup move', () => {
     expect(solverSide(FORK)).toBe('white');
-    expect(puzzlePrompt(FORK)).toBe('White to move. Win something.');
-    expect(puzzlePrompt(MATE)).toBe('White to move. Mate in 1.');
+    expect(inEnglish(puzzlePrompt(FORK))).toBe('White to move. Win something.');
+    expect(inEnglish(puzzlePrompt(MATE))).toBe('White to move. Mate in 1.');
   });
 
   it('takes the stored line move by move', () => {
@@ -34,19 +36,20 @@ describe('puzzle grading', () => {
 
 describe('puzzle copy', () => {
   it('reports the level change', () => {
-    expect(statusText('solved', false, 12)).toBe('Solved! Nice one. Level +12.');
-    expect(statusText('solved', true, 0)).toBe('Solved with a hint. Half points.');
-    expect(statusText('failed', false, -8)).toBe('Not this time. Watch the solution. Level -8.');
+    expect(inEnglish(statusText('solved', false, 12))).toBe('Solved! Nice one. Level +12.');
+    expect(inEnglish(statusText('solved', true, 0))).toBe('Solved with a hint. Half points.');
+    expect(inEnglish(statusText('failed', false, -8))).toBe('Not this time. Watch the solution. Level -8.');
   });
 
   it('names the game a puzzle came from', () => {
     const tuesday = new Date(2026, 11, 1, 12).getTime();
     const friday = new Date(2026, 11, 4, 12).getTime();
     const fromGame = { gameId: 'g', opponent: 'mira', playedAt: tuesday };
-    expect(fromGameText({ themes: ['fork'], fromGame }, friday)).toBe(
+    const text = (d: MessageDescriptor | null) => (d ? inEnglish(d) : '');
+    expect(text(fromGameText({ themes: ['fork'], fromGame }, friday, 'en'))).toBe(
       'You missed a fork like this against mira on Tuesday. This puzzle is from that game.',
     );
-    expect(fromGameText({ themes: ['pin'], fromGame }, tuesday + 3_600_000)).toContain('a pin like this against mira today');
-    expect(fromGameText({ themes: ['fork'], fromGame }, friday + 10 * 86_400_000)).toContain('on 1 Dec');
+    expect(text(fromGameText({ themes: ['pin'], fromGame }, tuesday + 3_600_000, 'en'))).toContain('a pin like this against mira today');
+    expect(text(fromGameText({ themes: ['fork'], fromGame }, friday + 10 * 86_400_000, 'en'))).toContain('on Dec 1');
   });
 });

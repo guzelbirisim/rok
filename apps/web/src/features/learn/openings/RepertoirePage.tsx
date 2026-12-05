@@ -1,4 +1,6 @@
-import type { OpeningColor, RepertoireCardView, RepertoireLineView, RepertoireNoticeView, RepertoireView } from '@rok/shared';
+import { msg, plural } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
+import type { RepertoireCardView, RepertoireLineView, RepertoireNoticeView, RepertoireView } from '@rok/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, BookOpen, Layers, Plus, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
@@ -24,22 +26,34 @@ const STRIPES = ['var(--primary)', 'var(--accent)', 'var(--candy-yellow)', 'var(
 
 /** `/learn/repertoire` (canvas 16): lines by color, today's reviews with mini boards, and notices from games. */
 export function RepertoirePage() {
+  const { t } = useLingui();
   const trpc = useTRPC();
   const repertoire = useQuery(trpc.learn.repertoire.get.queryOptions());
   const [adding, setAdding] = useState(false);
-  useLearnSummary('Your repertoire');
+  useLearnSummary(t`Your repertoire`);
   const compact = useIsCompact();
-  if (compact) return <CompactLearnLine eyebrow="Your repertoire" text={`${repertoire.data?.dueCount ?? 0} positions to review today`} />;
+  const due = repertoire.data?.dueCount ?? 0;
+  if (compact)
+    return (
+      <CompactLearnLine
+        eyebrow={t`Your repertoire`}
+        text={t`${plural(due, { one: '# position to review today', other: '# positions to review today' })}`}
+      />
+    );
 
   const header = (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div className="flex flex-col gap-1">
-        <span className="arcade-label text-sm text-accent">Openings · Advanced</span>
-        <h1 className="arcade-title text-[28px] leading-[0.95] md:text-[38px] [@media(max-height:639px)]:text-[30px]">Your repertoire</h1>
+        <span className="arcade-label text-sm text-accent">
+          <Trans>Openings · Advanced</Trans>
+        </span>
+        <h1 className="arcade-title text-[28px] leading-[0.95] md:text-[38px] [@media(max-height:639px)]:text-[30px]">
+          <Trans>Your repertoire</Trans>
+        </h1>
       </div>
       <Button asChild variant="secondary" size="sm">
         <HrefLink href="/learn/openings">
-          <ArrowLeft /> Openings
+          <ArrowLeft /> <Trans>Openings</Trans>
         </HrefLink>
       </Button>
     </div>
@@ -53,7 +67,7 @@ export function RepertoirePage() {
       </div>
     );
   if (repertoire.isError)
-    return <LoadError error={repertoire.error} notFoundTitle="Repertoire not found" onRetry={() => void repertoire.refetch()} />;
+    return <LoadError error={repertoire.error} notFoundTitle={t`Repertoire not found`} onRetry={() => void repertoire.refetch()} />;
   const view = repertoire.data;
 
   return (
@@ -62,17 +76,17 @@ export function RepertoirePage() {
       {view.lines.length === 0 ? (
         <EmptyState
           illustration="books"
-          title="Your repertoire is empty"
-          description="A repertoire is the openings you choose to play. Add a course or a line from one of your games, then review a few positions a day."
+          title={msg`Your repertoire is empty`}
+          description={msg`A repertoire is the openings you choose to play. Add a course or a line from one of your games, then review a few positions a day.`}
           action={
             <div className="flex flex-wrap justify-center gap-x-2 gap-y-3">
               <Button asChild>
                 <HrefLink href="/learn/openings">
-                  <BookOpen /> Pick a course
+                  <BookOpen /> <Trans>Pick a course</Trans>
                 </HrefLink>
               </Button>
               <Button variant="secondary" onClick={() => setAdding(true)}>
-                <Plus /> Add from a game
+                <Plus /> <Trans>Add from a game</Trans>
               </Button>
             </div>
           }
@@ -86,7 +100,7 @@ export function RepertoirePage() {
               className="h-auto min-h-11 max-w-full self-start whitespace-normal py-2 text-left"
               onClick={() => setAdding(true)}
             >
-              <Plus /> Add a line from one of your games
+              <Plus /> <Trans>Add a line from one of your games</Trans>
             </Button>
           </div>
           <div className="order-1 flex flex-col gap-3 lg:order-2">
@@ -105,7 +119,7 @@ export function RepertoirePage() {
             ))}
             <SkillProgress view={view} />
             <p className="text-[13px] font-bold text-muted-foreground">
-              Rok also notices when a game leaves your repertoire, and offers to add the move you should have played.
+              <Trans>Rok also notices when a game leaves your repertoire, and offers to add the move you should have played.</Trans>
             </p>
           </div>
         </div>
@@ -118,11 +132,19 @@ export function RepertoirePage() {
 function Lines({ view }: { view: RepertoireView }) {
   return (
     <>
-      {groupLines(view.lines).map((group) => (
-        <section key={group.key} className="flex flex-col gap-2">
-          <h2 className="arcade-label text-sm text-accent">{group.title}</h2>
+      {groupLines(view.lines).map(({ key, color, first, lines }) => (
+        <section key={key} className="flex flex-col gap-2">
+          <h2 className="arcade-label text-sm text-accent">
+            {color === 'black' ? (
+              <Trans>As Black</Trans>
+            ) : (
+              <Trans>
+                As White: <span className="normal-case">{first}</span>
+              </Trans>
+            )}
+          </h2>
           <ul className="flex flex-col gap-2">
-            {group.lines.map((line, i) => (
+            {lines.map((line, i) => (
               <li key={line.id}>
                 <LineRow line={line} stripe={STRIPES[i % STRIPES.length] as string} />
               </li>
@@ -145,27 +167,29 @@ function LineRow({ line, stripe }: { line: RepertoireLineView; stripe: string })
       },
     }),
   );
+  const { t } = useLingui();
   const badge = lineBadge(line);
+  const { name, positions } = line;
   return (
     <Panel className="flex items-center gap-3 py-2.5 pr-2 pl-3">
       <span className="h-9 w-3 shrink-0 rounded-[4px] border-2 border-ink" style={{ background: stripe }} />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="arcade-label truncate text-sm">
-          {line.versus} · {line.name}
+          <span className="normal-case">{line.versus}</span> · {line.name}
         </span>
         <span className="truncate text-xs font-bold text-muted-foreground" title={line.pgn}>
-          {line.keyMove} · {line.positions} {line.positions === 1 ? 'position' : 'positions'}
+          {line.keyMove} · {t`${plural(positions, { one: '# position', other: '# positions' })}`}
         </span>
       </span>
-      <Chip tint={badge.tint}>{badge.text}</Chip>
+      <Chip tint={badge.tint}>{t(badge.text)}</Chip>
       <ConfirmButton
         variant="ghost"
         size="icon-sm"
-        aria-label={`Remove ${line.name}`}
-        title={`Remove ${line.name}?`}
-        description="Its positions leave your reviews, unless another line uses them too."
+        aria-label={t`Remove ${name}`}
+        title={t`Remove ${name}?`}
+        description={msg`Its positions leave your reviews, unless another line uses them too.`}
         illustration="ghost"
-        confirmLabel="Remove"
+        confirmLabel={msg`Remove`}
         onConfirm={() => remove.mutate({ lineId: line.id })}
       >
         <Trash2 />
@@ -175,28 +199,30 @@ function LineRow({ line, stripe }: { line: RepertoireLineView; stripe: string })
 }
 
 function DueBanner({ view }: { view: RepertoireView }) {
-  const none = view.dueCount === 0;
+  const { t } = useLingui();
+  const due = view.dueCount;
+  const none = due === 0;
   return (
     <Panel className="flex flex-wrap items-center gap-3 p-3.5">
       <Layers className="size-8 shrink-0 text-candy-orange" aria-hidden />
       <span className="flex min-w-0 flex-1 basis-56 flex-col gap-0.5">
         <span className="arcade-title text-xl leading-tight md:text-2xl">
-          {none ? 'All caught up today' : `${view.dueCount} ${view.dueCount === 1 ? 'position' : 'positions'} to review today`}
+          {none ? t`All caught up today` : t`${plural(due, { one: '# position to review today', other: '# positions to review today' })}`}
         </span>
         <span className="text-[13px] font-bold text-muted-foreground">
-          Positions you get right come back later. Ones you miss come back tomorrow.
+          <Trans>Positions you get right come back later. Ones you miss come back tomorrow.</Trans>
         </span>
       </span>
       {!none && (
         <Button asChild size="lg">
-          <HrefLink href="/learn/repertoire/review">Review now</HrefLink>
+          <HrefLink href="/learn/repertoire/review">
+            <Trans>Review now</Trans>
+          </HrefLink>
         </Button>
       )}
     </Panel>
   );
 }
-
-const sideName = (color: OpeningColor) => (color === 'white' ? 'White' : 'Black');
 
 function DueCard({ card }: { card: RepertoireCardView }) {
   return (
@@ -213,28 +239,34 @@ function DueCard({ card }: { card: RepertoireCardView }) {
       </div>
       <span className="flex min-w-0 flex-col gap-1.5">
         <span className="arcade-label text-sm leading-tight">{card.title}</span>
-        <span className="text-xs font-bold text-muted-foreground">{sideName(card.color)} to move · what do you play?</span>
-        <Chip tint="orange">Due today</Chip>
+        <span className="text-xs font-bold text-muted-foreground">
+          {card.color === 'white' ? <Trans>White to move · what do you play?</Trans> : <Trans>Black to move · what do you play?</Trans>}
+        </span>
+        <Chip tint="orange">
+          <Trans>Due today</Trans>
+        </Chip>
       </span>
     </Panel>
   );
 }
 
 function Notice({ notice }: { notice: RepertoireNoticeView }) {
+  const { t } = useLingui();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const onSuccess = (data: RepertoireView) => queryClient.setQueryData(trpc.learn.repertoire.get.queryKey(), data);
   const dismiss = useMutation(trpc.learn.repertoire.dismiss.mutationOptions({ onSuccess }));
   const add = useMutation(trpc.learn.repertoire.addLine.mutationOptions({ onSuccess }));
+  const suggested = notice.suggested?.san;
   return (
     <Panel glow={notice.kind === 'left-line' ? 'orange' : 'sky'} className="flex flex-col gap-2 p-3">
       <span className="flex items-start gap-2">
         <span className="flex-1 text-sm font-bold">{notice.text}</span>
-        <Button variant="ghost" size="icon-sm" aria-label="Dismiss" onClick={() => dismiss.mutate({ noticeId: notice.id })}>
+        <Button variant="ghost" size="icon-sm" aria-label={t`Dismiss`} onClick={() => dismiss.mutate({ noticeId: notice.id })}>
           <X />
         </Button>
       </span>
-      {notice.kind === 'uncovered' && notice.line && notice.suggested && (
+      {notice.kind === 'uncovered' && notice.line && suggested && (
         <Button
           size="sm"
           className="self-start"
@@ -249,7 +281,10 @@ function Notice({ notice }: { notice: RepertoireNoticeView }) {
             })
           }
         >
-          <Plus /> Add {notice.suggested.san} to my repertoire
+          <Plus />{' '}
+          <Trans>
+            Add <span className="normal-case">{suggested}</span> to my repertoire
+          </Trans>
         </Button>
       )}
       {add.isError && <span className="text-xs font-bold text-destructive">{add.error.message}</span>}
@@ -258,17 +293,22 @@ function Notice({ notice }: { notice: RepertoireNoticeView }) {
 }
 
 function SkillProgress({ view }: { view: RepertoireView }) {
-  const label = view.nextLevelAt
-    ? `${view.learnedCards} of ${view.nextLevelAt} positions learned for level ${view.level + 1}`
-    : `${view.learnedCards} positions learned`;
+  const { t } = useLingui();
+  const { learnedCards, nextLevelAt, level } = view;
+  const nextLevel = level + 1;
+  const label = nextLevelAt
+    ? t`${learnedCards} of ${nextLevelAt} positions learned for level ${nextLevel}`
+    : t`${plural(learnedCards, { one: '# position learned', other: '# positions learned' })}`;
   return (
     <Panel className="flex flex-col gap-2 p-3">
       <span className="flex items-center justify-between gap-2">
         <span className="arcade-label flex items-center gap-1 text-xs text-muted-foreground">
-          Skill: Your repertoire · level {view.level}
-          <InfoHint title="Repertoire levels">
-            A position counts as learned once you got it right in a review. Levels need 5, 15, 30, 50 and 80 learned positions. Levels show
-            in Advanced training.
+          <Trans>Skill: Your repertoire · level {level}</Trans>
+          <InfoHint title={msg`Repertoire levels`}>
+            <Trans>
+              A position counts as learned once you got it right in a review. Levels need 5, 15, 30, 50 and 80 learned positions. Levels
+              show in Advanced training.
+            </Trans>
           </InfoHint>
         </span>
         <span className="text-xs font-extrabold text-muted-foreground">{label}</span>

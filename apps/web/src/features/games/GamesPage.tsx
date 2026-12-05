@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import { fullMoves, type GameSummary, questStars } from '@rok/shared';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
@@ -15,22 +16,27 @@ import { Stars } from '@/ui/kit/Stars';
 import { Skeleton } from '@/ui/skeleton';
 import { Tip } from '@/ui/tooltip';
 import { canReview } from '../replay/modeReplay';
-import { formatGameDate, GAME_FILTERS, type GamesFilter, ORIGINS, outcomeFor, rowChip, rowResult, rowTint, rowTitle } from './gameView';
+import { formatGameDate, GAME_FILTERS, type GamesFilter, outcomeFor, rowChip, rowResult, rowTint, rowTitle } from './gameView';
 
 const PAGE_SIZE = 20;
 
 /** "Your games": every game the user played, saved or imported, newest first. */
 export function GamesPage() {
+  const { t } = useLingui();
   const [filter, setFilter] = useState<GamesFilter>('all');
   return (
     <div className="flex flex-col gap-4 pt-1">
       <header className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="flex flex-col">
-          <span className="arcade-label text-sm text-accent">History</span>
+          <span className="arcade-label text-sm text-accent">
+            <Trans>History</Trans>
+          </span>
           <h1 className="arcade-title flex items-center gap-2 text-3xl sm:text-4xl">
-            Your games
-            <InfoHint title="Your games">
-              Every game you finish lands here. Replay it move by move, or open the review to see your mistakes and try them again.
+            <Trans>Your games</Trans>
+            <InfoHint title={t`Your games`}>
+              <Trans>
+                Every game you finish lands here. Replay it move by move, or open the review to see your mistakes and try them again.
+              </Trans>
             </InfoHint>
           </h1>
         </div>
@@ -42,6 +48,7 @@ export function GamesPage() {
 }
 
 function FilterChips({ value, onChange }: { value: GamesFilter; onChange: (f: GamesFilter) => void }) {
+  const { t } = useLingui();
   const caption = GAME_FILTERS.find((f) => f.id === value)?.caption;
   return (
     <div className="flex min-w-0 flex-col gap-1.5 md:items-end">
@@ -61,17 +68,18 @@ function FilterChips({ value, onChange }: { value: GamesFilter; onChange: (f: Ga
                   : 'bg-card text-foreground [--press-edge:var(--ink)] hover:bg-surface-2',
               )}
             >
-              {f.label}
+              {t(f.label)}
             </button>
           );
         })}
       </div>
-      <p className="text-xs font-bold text-muted-foreground">{caption}</p>
+      <p className="text-xs font-bold text-muted-foreground">{caption && t(caption)}</p>
     </div>
   );
 }
 
 function GameList({ filter }: { filter: GamesFilter }) {
+  const { t } = useLingui();
   const trpc = useTRPC();
   const me = useUser();
   const query = useInfiniteQuery(
@@ -89,9 +97,13 @@ function GameList({ filter }: { filter: GamesFilter }) {
     return (
       <EmptyState
         illustration="dizzyFace"
-        title="Couldn't load your games"
+        title={t`Couldn't load your games`}
         description={errorMessage(query.error)}
-        action={<Button onClick={() => void query.refetch()}>Try again</Button>}
+        action={
+          <Button onClick={() => void query.refetch()}>
+            <Trans>Try again</Trans>
+          </Button>
+        }
       />
     );
 
@@ -111,7 +123,7 @@ function GameList({ filter }: { filter: GamesFilter }) {
       {query.hasNextPage && (
         <div ref={sentinel} className="flex justify-center pt-2">
           <Button variant="secondary" onClick={() => void query.fetchNextPage()} disabled={query.isFetchingNextPage}>
-            <ChevronDown /> {query.isFetchingNextPage ? 'Loading…' : 'Load more'}
+            <ChevronDown /> {query.isFetchingNextPage ? <Trans>Loading…</Trans> : <Trans>Load more</Trans>}
           </Button>
         </div>
       )}
@@ -137,12 +149,13 @@ function useAutoLoadMore(load: () => void) {
 const RESULT_COLORS = { win: 'text-primary', loss: 'text-warning', draw: 'text-foreground', none: 'text-muted-foreground' } as const;
 
 function GameRow({ game, myId, now }: { game: GameSummary; myId: string; now: number }) {
+  const { t, i18n } = useLingui();
   const outcome = outcomeFor(game, myId);
-  const title = rowTitle(game, myId);
+  const title = rowTitle(i18n, game, myId);
   return (
     <div className="arcade-panel grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-3.5 py-3 [grid-template-areas:'chip_date''title_title''result_actions'] md:grid-cols-[10rem_minmax(0,1fr)_minmax(9rem,13rem)_5.5rem_auto] md:gap-x-4 md:px-4 md:[grid-template-areas:'chip_title_result_date_actions']">
       <Chip tint={rowTint(game)} className="max-w-full truncate [grid-area:chip]">
-        {rowChip(game)}
+        {rowChip(i18n, game)}
       </Chip>
       <Link
         to="/games/$id"
@@ -153,17 +166,17 @@ function GameRow({ game, myId, now }: { game: GameSummary; myId: string; now: nu
         {title}
       </Link>
       <span className="flex min-w-0 items-center gap-2.5 [grid-area:result]">
-        <span className={cn('font-extrabold leading-tight', RESULT_COLORS[outcome])}>{rowResult(game, myId)}</span>
+        <span className={cn('font-extrabold leading-tight', RESULT_COLORS[outcome])}>{rowResult(i18n, game, myId)}</span>
         {game.origin === 'daily' && outcome !== 'none' && (
           <Stars value={questStars(outcome === 'win' ? 'won' : 'failed', fullMoves(game.moveCount))} size="sm" />
         )}
       </span>
       <span className="text-right text-xs font-bold text-muted-foreground [grid-area:date] md:text-left">
-        {formatGameDate(game.endedAt, now)}
+        {formatGameDate(i18n, game.endedAt, now)}
       </span>
       <span className="flex items-center gap-2 [grid-area:actions]">
-        <Tip label="Replay">
-          <Button asChild variant="secondary" size="icon-sm" aria-label="Replay">
+        <Tip label={t`Replay`}>
+          <Button asChild variant="secondary" size="icon-sm" aria-label={t`Replay`}>
             <Link to="/games/$id" params={{ id: game.id }}>
               <Undo2 />
             </Link>
@@ -173,7 +186,7 @@ function GameRow({ game, myId, now }: { game: GameSummary; myId: string; now: nu
         {canReview(game.mode) && (
           <Button asChild variant="accent" size="sm">
             <Link to="/games/$id/review" params={{ id: game.id }}>
-              <Sparkles className="hidden min-[420px]:block" /> Review
+              <Sparkles className="hidden min-[420px]:block" /> <Trans>Review</Trans>
             </Link>
           </Button>
         )}
@@ -193,15 +206,18 @@ function ListSkeleton() {
 }
 
 function EmptyGames({ filter }: { filter: GamesFilter }) {
+  const { t } = useLingui();
   if (filter === 'import')
     return (
       <EmptyState
         illustration="books"
-        title="Nothing imported yet"
-        description="Link your chess.com account in Settings, then bring your games in from your profile."
+        title={t`Nothing imported yet`}
+        description={t`Link your chess.com account in Settings, then bring your games in from your profile.`}
         action={
           <Button asChild>
-            <Link to="/settings">Open settings</Link>
+            <Link to="/settings">
+              <Trans>Open settings</Trans>
+            </Link>
           </Button>
         }
       />
@@ -210,11 +226,13 @@ function EmptyGames({ filter }: { filter: GamesFilter }) {
     return (
       <EmptyState
         illustration="calendar"
-        title="No quests yet"
-        description="One position a day for the whole server. Beat the bot for stars."
+        title={t`No quests yet`}
+        description={t`One position a day for the whole server. Beat the bot for stars.`}
         action={
           <Button asChild>
-            <Link to="/daily">Play today's quest</Link>
+            <Link to="/daily">
+              <Trans>Play today's quest</Trans>
+            </Link>
           </Button>
         }
       />
@@ -223,14 +241,14 @@ function EmptyGames({ filter }: { filter: GamesFilter }) {
     <div className="flex flex-col gap-4">
       <EmptyState
         illustration="sleeping"
-        title={filter === 'all' ? 'No games yet' : `No ${ORIGINS[filter].label.toLowerCase()} games yet`}
-        description="Finished games land here, ready to replay and review."
+        title={filter === 'all' ? t`No games yet` : filter === 'live' ? t`No games with friends yet` : t`No bot games yet`}
+        description={t`Finished games land here, ready to replay and review.`}
       />
       <ModeTile
         href={filter === 'computer' ? '/computer' : '/play'}
         size="sm"
-        title={filter === 'computer' ? 'Pick a bot' : 'Play a friend'}
-        subtitle="Your first game is one tap away"
+        title={filter === 'computer' ? t`Pick a bot` : t`Play a friend`}
+        subtitle={t`Your first game is one tap away`}
         illustration={filter === 'computer' ? 'robot' : 'crossedSwords'}
         tint={filter === 'computer' ? 'computer' : 'play'}
       />

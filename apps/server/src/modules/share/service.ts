@@ -1,5 +1,5 @@
 import type { PublicUser, ShareGameMomentInput } from '@rok/shared';
-import { TRPCError } from '@trpc/server';
+import { UserError } from '../../i18n';
 import { type DiscordApi, shareMomentUrl } from '../../platform/discord';
 import type { GamesService } from '../games/service';
 import { boardPng } from './board-image';
@@ -59,9 +59,9 @@ export class ShareService {
    */
   async gameMoment(me: PublicUser, { gameId, accessToken }: ShareGameMomentInput): Promise<{ mediaUrl: string }> {
     const game = this.games.get(gameId);
-    if (!game) throw new TRPCError({ code: 'NOT_FOUND', message: 'Game not found' });
+    if (!game) throw new UserError('NOT_FOUND', /*i18n*/ 'Game not found');
     if (game.meta?.chaos)
-      throw new TRPCError({ code: 'BAD_REQUEST', message: "Chaos games can't be shared as a picture yet. Share the link instead." });
+      throw new UserError('BAD_REQUEST', /*i18n*/ "Chaos games can't be shared as a picture yet. Share the link instead.");
     this.takePostSlot(me.id);
     const png = (await this.gameImage(game.id, false))!;
     return { mediaUrl: await shareMomentUrl(this.discord, accessToken, png, 'rok-game.png') };
@@ -71,7 +71,7 @@ export class ShareService {
     const now = this.now();
     for (const [id, at] of this.lastPostAt) if (now - at >= POST_COOLDOWN_MS) this.lastPostAt.delete(id);
     if (this.lastPostAt.has(userId))
-      throw new TRPCError({ code: 'TOO_MANY_REQUESTS', message: 'You just shared a game. Try again in a few seconds.' });
+      throw new UserError('TOO_MANY_REQUESTS', /*i18n*/ 'You just shared a game. Try again in a few seconds.');
     this.lastPostAt.set(userId, now);
   }
 }

@@ -1,3 +1,5 @@
+import { plural } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { Flame } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -11,6 +13,7 @@ export interface StreakChipProps {
 
 /** Flame plus "xN": the daily streak. Grey at 0. */
 export function StreakChip({ count, bump = false, className }: StreakChipProps) {
+  const { t } = useLingui();
   const lit = count > 0;
   return (
     <span
@@ -23,7 +26,7 @@ export function StreakChip({ count, bump = false, className }: StreakChipProps) 
         aria-hidden
         className={cn('size-5', lit ? 'fill-warning text-star' : 'fill-surface-3 text-muted-foreground', bump && 'animate-streak-bump')}
       />
-      <span className="sr-only">{`${count} day streak`}</span>
+      <span className="sr-only">{t`${plural(count, { one: '# day streak', other: '# day streak' })}`}</span>
       <span
         key={bump ? count : undefined}
         aria-hidden

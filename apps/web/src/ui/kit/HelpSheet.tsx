@@ -1,3 +1,6 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { CircleHelp, Lightbulb, XIcon } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import type { IllustrationName } from '@/assets/illustrations';
@@ -20,19 +23,20 @@ export interface HelpStep {
   illustration?: IllustrationName;
   /** Custom picture instead of an illustration, e.g. a colored lucide badge. Not for mode metadata (keep that serializable). */
   icon?: ReactNode;
-  title: string;
+  title: MessageDescriptor;
   /** Plain text, one or two short sentences. */
-  text: string;
+  text: MessageDescriptor;
   /** Glossary words shown as tappable chips under the step. */
   terms?: TermId[];
 }
 
+/** A help sheet's words are `msg` descriptors: mode metadata and other data define them outside components. */
 export interface HelpContent {
-  title: string;
+  title: MessageDescriptor;
   illustration?: IllustrationName;
-  intro?: string;
+  intro?: MessageDescriptor;
   steps: readonly HelpStep[];
-  tips?: readonly string[];
+  tips?: readonly MessageDescriptor[];
 }
 
 export interface HelpSheetProps extends HelpContent {
@@ -74,18 +78,22 @@ function HelpBody({
   Description: typeof DialogDescription | typeof DrawerDescription;
   onDone: () => void;
 }) {
+  const { t, i18n } = useLingui();
+  const name = i18n._(title);
   return (
     <>
       <div className="flex items-center gap-3">
         {illustration && <Illustration name={illustration} className="size-14" />}
         <div className="flex min-w-0 flex-col gap-0.5 text-left">
-          <Title className="arcade-title text-2xl">{title}</Title>
-          <Description className={cn('text-muted-foreground', !intro && 'sr-only')}>{intro ?? `How ${title} works`}</Description>
+          <Title className="arcade-title text-2xl">{name}</Title>
+          <Description className={cn('text-muted-foreground', !intro && 'sr-only')}>
+            {intro ? i18n._(intro) : t`How ${name} works`}
+          </Description>
         </div>
       </div>
       <ol className="flex flex-col gap-3">
         {steps.map((step, i) => (
-          <li key={step.title} className="flex gap-3 rounded-[14px] border-3 border-ink bg-muted p-3">
+          <li key={step.title.id} className="flex gap-3 rounded-[14px] border-3 border-ink bg-muted p-3">
             <span className="relative grid size-12 shrink-0 place-items-center">
               {step.icon ?? (step.illustration ? <Illustration name={step.illustration} className="size-11" /> : null)}
               <span className="absolute -top-1.5 -left-1.5 grid size-6 place-items-center rounded-md border-2 border-ink bg-accent text-xs font-black text-accent-foreground">
@@ -93,8 +101,8 @@ function HelpBody({
               </span>
             </span>
             <div className="flex min-w-0 flex-col gap-1">
-              <p className="text-lg leading-tight font-extrabold">{step.title}</p>
-              <p className="text-sm leading-snug text-muted-foreground">{step.text}</p>
+              <p className="text-lg leading-tight font-extrabold">{i18n._(step.title)}</p>
+              <p className="text-sm leading-snug text-muted-foreground">{i18n._(step.text)}</p>
               {step.terms && step.terms.length > 0 && (
                 <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm font-semibold text-accent">
                   {step.terms.map((term) => (
@@ -109,17 +117,17 @@ function HelpBody({
       {tips && tips.length > 0 && (
         <div className="flex flex-col gap-2 rounded-[14px] border-3 border-ink bg-star/10 p-3">
           <p className="arcade-label flex items-center gap-1.5 text-sm text-star">
-            <Lightbulb className="size-4" aria-hidden /> Tips
+            <Lightbulb className="size-4" aria-hidden /> <Trans>Tips</Trans>
           </p>
           <ul className="flex list-disc flex-col gap-1 pl-5 text-sm leading-snug">
             {tips.map((tip) => (
-              <li key={tip}>{tip}</li>
+              <li key={tip.id}>{i18n._(tip)}</li>
             ))}
           </ul>
         </div>
       )}
       <Button onClick={onDone} className="self-stretch sm:self-end">
-        Got it!
+        <Trans>Got it!</Trans>
       </Button>
     </>
   );
@@ -129,13 +137,16 @@ export interface HowToPlayButtonProps extends HelpContent {
   /** Opens the sheet by itself the first time per key (e.g. 'mode:bughouse'), while beginner tips are on. */
   firstTimeKey?: string;
   /** Button text, e.g. "How it works" for things that aren't games. */
-  label?: string;
+  label?: MessageDescriptor;
   size?: 'sm' | 'md';
   className?: string;
 }
 
+const HOW_TO_PLAY = msg`How to play`;
+
 /** "How to play" pill that opens a HelpSheet. Hidden in picture-in-picture. */
-export function HowToPlayButton({ firstTimeKey, label = 'How to play', size = 'sm', className, ...content }: HowToPlayButtonProps) {
+export function HowToPlayButton({ firstTimeKey, label = HOW_TO_PLAY, size = 'sm', className, ...content }: HowToPlayButtonProps) {
+  const { i18n } = useLingui();
   const [open, setOpen] = useState(false);
   const compact = useIsCompact();
   // Without a key there's nothing to remember; the empty key is never marked seen.
@@ -157,11 +168,11 @@ export function HowToPlayButton({ firstTimeKey, label = 'How to play', size = 's
         size={size}
         className={className}
         onClick={() => {
-          track('help_open', { kind: 'howTo', id: slugId(firstTimeKey ?? content.title) });
+          track('help_open', { kind: 'howTo', id: slugId(firstTimeKey ?? content.title.message ?? content.title.id) });
           setOpen(true);
         }}
       >
-        <CircleHelp /> {label}
+        <CircleHelp /> {i18n._(label)}
       </Button>
       <HelpSheet open={open} onOpenChange={setOpen} {...content} />
     </>
@@ -193,6 +204,7 @@ export function useTipVisible(id: string): boolean {
  * Only one shows at a time: others wait in line until it's dismissed.
  */
 export function TipBanner({ id, illustration = 'sparkles', className, children }: TipBannerProps) {
+  const { t } = useLingui();
   const { first, done } = useFirstTime(tipKey(id));
   const turn = useTipTurn(id, first);
   if (!turn) return null;
@@ -209,7 +221,7 @@ export function TipBanner({ id, illustration = 'sparkles', className, children }
       <Button
         variant="ghost"
         size="icon-sm"
-        aria-label="Got it, hide this tip"
+        aria-label={t`Got it, hide this tip`}
         onClick={() => {
           track('tip_dismiss', { id: slugId(id) });
           done();

@@ -92,7 +92,8 @@ export function ChaosReplay({ game, replay }: ReplayViewProps<'chaos'>) {
     </div>
   );
 
-  const reason = game.meta?.chaos ? CHAOS_RESULT_REASONS[game.meta.chaos.reason] : undefined;
+  const reasonDescriptor = game.meta?.chaos ? CHAOS_RESULT_REASONS[game.meta.chaos.reason] : undefined;
+  const reason = reasonDescriptor ? t(reasonDescriptor) : '';
   const info = (
     <>
       <ReplayResultCard game={game} illustration="dizzyFace" ending={reason ? <Trans>Won {reason}</Trans> : endingLine(game)}>

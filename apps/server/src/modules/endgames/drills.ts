@@ -20,13 +20,13 @@ const hasTrap = (fen: string, tables: EndgameTables, worse: 'draw' | 'loss') =>
 export const DRILLS: Record<DrillId, DrillMeta> = {
   'queen-mate': {
     id: 'queen-mate',
-    title: 'Checkmate with a queen',
+    title: /*i18n*/ 'Checkmate with a queen',
     player: 'white',
     goal: 'mate',
     par: 10,
     intro:
-      'The red box is where the black king can still go. Make it smaller every move, together with your king, and never leave the king without a move unless it is checkmate.',
-    goalText: 'Mate in 10 moves or fewer for 3 stars',
+      /*i18n*/ 'The red box is where the black king can still go. Make it smaller every move, together with your king, and never leave the king without a move unless it is checkmate.',
+    goalText: /*i18n*/ 'Mate in 10 moves or fewer for 3 stars',
     material: 'KQK',
     blackToMove: false,
     // 6 to 8 moves to mate with perfect play and the king in the open. The box hints play perfectly,
@@ -36,13 +36,13 @@ export const DRILLS: Record<DrillId, DrillMeta> = {
   },
   'rook-mate': {
     id: 'rook-mate',
-    title: 'Checkmate with a rook',
+    title: /*i18n*/ 'Checkmate with a rook',
     player: 'white',
     goal: 'mate',
     par: 16,
     intro:
-      'The rook builds the walls of the box and your king pushes from the front. Shrink the box one line at a time until the king is on the edge, then mate it there.',
-    goalText: 'Mate in 16 moves or fewer for 3 stars',
+      /*i18n*/ 'The rook builds the walls of the box and your king pushes from the front. Shrink the box one line at a time until the king is on the edge, then mate it there.',
+    goalText: /*i18n*/ 'Mate in 16 moves or fewer for 3 stars',
     material: 'KRK',
     blackToMove: false,
     fits: (p, t) =>
@@ -50,13 +50,13 @@ export const DRILLS: Record<DrillId, DrillMeta> = {
   },
   'king-pawn': {
     id: 'king-pawn',
-    title: 'Win with king and pawn',
+    title: /*i18n*/ 'Win with king and pawn',
     player: 'white',
     goal: 'promote',
     par: 8,
     intro:
-      'Walk your king in front of the pawn first, onto a *key square*. Push the pawn only when the black king can no longer stop it. A new queen that is taken right away does not count.',
-    goalText: 'Promote safely in 8 moves or fewer for 3 stars',
+      /*i18n*/ 'Walk your king in front of the pawn first, onto a *key square*. Push the pawn only when the black king can no longer stop it. A new queen that is taken right away does not count.',
+    goalText: /*i18n*/ 'Promote safely in 8 moves or fewer for 3 stars',
     material: 'KPK',
     blackToMove: false,
     fits: (p, t) =>
@@ -70,13 +70,14 @@ export const DRILLS: Record<DrillId, DrillMeta> = {
   },
   'hold-draw': {
     id: 'hold-draw',
-    title: 'Hold the draw',
+    title: /*i18n*/ 'Hold the draw',
     player: 'black',
     goal: 'hold',
     par: HOLD_MOVES,
     intro:
-      'This one is a draw if you defend well. Stay in front of the pawn and use the *opposition*: when the kings face each other, the side that has to move gives way.',
-    goalText: `Hold for ${HOLD_MOVES} moves. No hints for 3 stars`,
+      /*i18n*/ 'This one is a draw if you defend well. Stay in front of the pawn and use the *opposition*: when the kings face each other, the side that has to move gives way.',
+    // Filled in with HOLD_MOVES when the service translates it.
+    goalText: /*i18n*/ 'Hold for {moves} moves. No hints for 3 stars',
     material: 'KPK',
     blackToMove: true,
     fits: (p, t) => {

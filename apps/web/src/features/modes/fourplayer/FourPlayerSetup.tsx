@@ -10,16 +10,16 @@ import { SETUP_CHOICE, SetupRow } from '../shared/SetupRow';
 import { TimeControlPicker } from '../shared/TimeControlPicker';
 import type { SetupFormProps } from '../types';
 
-const VARIANTS: { value: FourVariant; label: string; players: MessageDescriptor; kings: FourArmy[][] }[] = [
+const VARIANTS: { value: FourVariant; label: MessageDescriptor; players: MessageDescriptor; kings: FourArmy[][] }[] = [
   {
     value: 'ffa',
-    label: 'Free for all',
+    label: msg`Free for all`,
     players: msg`Most points wins. Play with 4, or with 3 for a 1v1v1: the empty seat's corner starts with no pieces.`,
     kings: [['red', 'blue', 'yellow', 'green']],
   },
   {
     value: 'teams',
-    label: 'Teams',
+    label: msg`Teams`,
     players: msg`Red + Yellow vs Blue + Green. Needs all 4 seats; partners sit across from each other.`,
     kings: [
       ['red', 'yellow'],
@@ -35,16 +35,20 @@ export function FourPlayerSetup({ value, onChange }: SetupFormProps<'fourplayer'
   return (
     <div className="flex flex-col gap-3">
       <SetupRow
-        label="Game type"
+        label={t`Game type`}
         hint={
-          <InfoHint title="Free for all or Teams?">
+          <InfoHint title={msg`Free for all or Teams?`}>
             <p>
-              <b>Free for all:</b> everyone plays for themselves. Take pieces and checkmate players to score points. Most points at the end
-              wins.
+              <Trans>
+                <b>Free for all:</b> everyone plays for themselves. Take pieces and checkmate players to score points. Most points at the
+                end wins.
+              </Trans>
             </p>
             <p className="mt-2">
-              <b>Teams:</b> Red and Yellow against Blue and Green. You can't take your partner. The first team to checkmate one opponent
-              wins.
+              <Trans>
+                <b>Teams:</b> Red and Yellow against Blue and Green. You can't take your partner. The first team to checkmate one opponent
+                wins.
+              </Trans>
             </p>
             <p className="mt-2">
               <Trans>
@@ -57,7 +61,7 @@ export function FourPlayerSetup({ value, onChange }: SetupFormProps<'fourplayer'
         <div className="flex flex-col gap-1.5">
           <ToggleGroup
             type="single"
-            aria-label="Game type"
+            aria-label={t`Game type`}
             value={value.variant}
             onValueChange={(variant) => {
               const picked = VARIANTS.find((v) => v.value === variant);
@@ -78,7 +82,7 @@ export function FourPlayerSetup({ value, onChange }: SetupFormProps<'fourplayer'
                     </span>
                   ))}
                 </span>
-                {v.label}
+                {t(v.label)}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>

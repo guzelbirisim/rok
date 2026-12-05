@@ -1,3 +1,6 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg, plural } from '@lingui/core/macro';
+import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import type { DailyLeaderboardEntry, DailyServerStreak, DailyStarEntry } from '@rok/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
@@ -24,10 +27,10 @@ import { meBelow, serverStreakText } from './board';
 type Period = 'today' | 'week' | 'all';
 type Scope = 'guild' | 'global';
 
-const PERIODS: { id: Period; label: string; caption: string }[] = [
-  { id: 'today', label: 'Today', caption: "Today's quest. Everyone's moves stay hidden until you finish it." },
-  { id: 'week', label: 'This week', caption: 'Weekly stars reset every Monday at midnight UTC.' },
-  { id: 'all', label: 'All time', caption: 'Every star since the first quest.' },
+const PERIODS: { id: Period; label: MessageDescriptor; caption: MessageDescriptor }[] = [
+  { id: 'today', label: msg`Today`, caption: msg`Today's quest. Everyone's moves stay hidden until you finish it.` },
+  { id: 'week', label: msg`This week`, caption: msg`Weekly stars reset every Monday at midnight UTC.` },
+  { id: 'all', label: msg`All time`, caption: msg`Every star since the first quest.` },
 ];
 
 /** Bar colors down the list, like the canvas. */
@@ -38,6 +41,7 @@ const SEGMENT = 'min-h-10 px-3';
 
 /** /leaderboard: Daily quest stars for this server (or everyone), today, this week or all time, and the server streak. */
 export function LeaderboardPage() {
+  const { t } = useLingui();
   const [period, setPeriod] = useState<Period>('week');
   // Server boards need a verified Discord room; the website shows everyone.
   const [scope, setScope] = useState<Scope>(discordRoom ? 'guild' : 'global');
@@ -49,15 +53,19 @@ export function LeaderboardPage() {
   });
   const active = period === 'today' ? today : stars;
   const serverStreak = active.data?.serverStreak ?? null;
-  const scopeLabel = scope === 'guild' ? 'This server' : 'Everyone';
+  const scopeLabel = scope === 'guild' ? t`This server` : t`Everyone`;
+  const shown = PERIODS.find((p) => p.id === period)!;
+  const periodLabel = t(shown.label);
 
   return (
     <div className="grid items-start gap-5 pt-1 lg:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)] lg:gap-6">
       <div className="flex min-w-0 flex-col gap-4">
         <h1 className="arcade-title flex items-center gap-2 text-3xl sm:text-4xl">
-          Leaderboard
-          <InfoHint title="Leaderboard">
-            Stars from the Daily quest: 3 for a win in 25 moves or fewer, 2 in 40, 1 in 60. The streak is days in a row you cleared it.
+          <Trans>Leaderboard</Trans>
+          <InfoHint title={t`Leaderboard`}>
+            <Trans>
+              Stars from the Daily quest: 3 for a win in 25 moves or fewer, 2 in 40, 1 in 60. The streak is days in a row you cleared it.
+            </Trans>
           </InfoHint>
         </h1>
         <ToggleGroup
@@ -67,11 +75,11 @@ export function LeaderboardPage() {
             if (v) setPeriod(v as Period);
           }}
           className="grid grid-cols-3"
-          aria-label="Period"
+          aria-label={t`Period`}
         >
           {PERIODS.map((p) => (
             <ToggleGroupItem key={p.id} value={p.id} className={SEGMENT}>
-              {p.label}
+              {t(p.label)}
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
@@ -83,26 +91,28 @@ export function LeaderboardPage() {
               if (v) setScope(v as Scope);
             }}
             className="grid grid-cols-2"
-            aria-label="Who"
+            aria-label={t`Who`}
           >
             <ToggleGroupItem value="guild" className={SEGMENT}>
-              This server
+              <Trans>This server</Trans>
             </ToggleGroupItem>
             <ToggleGroupItem value="global" className={SEGMENT}>
-              Everyone
+              <Trans>Everyone</Trans>
             </ToggleGroupItem>
           </ToggleGroup>
         )}
         {serverStreak && <ServerStreak streak={serverStreak} />}
-        <p className="text-xs font-bold text-muted-foreground">{PERIODS.find((p) => p.id === period)?.caption}</p>
+        <p className="text-xs font-bold text-muted-foreground">{t(shown.caption)}</p>
       </div>
 
       <Panel className="flex min-w-0 flex-col gap-1 p-3 sm:p-5">
         <div className="flex items-center justify-between gap-3 px-1 pb-2">
           <h2 className="arcade-label truncate text-sm text-accent">
-            {PERIODS.find((p) => p.id === period)?.label} · {scopeLabel}
+            {periodLabel} · {scopeLabel}
           </h2>
-          <span className="shrink-0 text-xs font-bold text-muted-foreground">{period === 'today' ? 'result' : 'stars · streak'}</span>
+          <span className="shrink-0 text-xs font-bold text-muted-foreground">
+            {period === 'today' ? <Trans>result</Trans> : <Trans>stars · streak</Trans>}
+          </span>
         </div>
         {active.isPending ? (
           <div className="flex flex-col gap-2">
@@ -113,14 +123,16 @@ export function LeaderboardPage() {
         ) : active.isError ? (
           <EmptyState
             illustration="dizzyFace"
-            title="Couldn't load the board"
+            title={t`Couldn't load the board`}
             description={errorMessage(active.error)}
             action={
               <div className="flex flex-wrap justify-center gap-x-2 gap-y-3">
-                <Button onClick={() => void active.refetch()}>Try again</Button>
+                <Button onClick={() => void active.refetch()}>
+                  <Trans>Try again</Trans>
+                </Button>
                 {scope === 'guild' && (
                   <Button variant="secondary" onClick={() => setScope('global')}>
-                    Show everyone
+                    <Trans>Show everyone</Trans>
                   </Button>
                 )}
               </div>
@@ -137,18 +149,21 @@ export function LeaderboardPage() {
 }
 
 function ServerStreak({ streak }: { streak: DailyServerStreak }) {
+  const { t, i18n } = useLingui();
   const lit = streak.days > 0;
   return (
     <Panel className="flex flex-col gap-2 p-4">
       <span className="arcade-label flex items-center gap-1.5 text-sm text-accent">
-        Server streak
-        <InfoHint title="Server streak">Days in a row on which at least one person in this server cleared the Daily quest.</InfoHint>
+        <Trans>Server streak</Trans>
+        <InfoHint title={t`Server streak`}>
+          <Trans>Days in a row on which at least one person in this server cleared the Daily quest.</Trans>
+        </InfoHint>
       </span>
       <span className="flex items-center gap-2">
         <Flame aria-hidden className={cn('size-10', lit ? 'fill-warning text-star' : 'fill-surface-3 text-muted-foreground')} />
         <span className={cn('font-display text-5xl leading-none', lit ? 'text-warning' : 'text-muted-foreground')}>{streak.days}</span>
       </span>
-      <span className="text-xs font-bold text-muted-foreground">{serverStreakText(streak)}</span>
+      <span className="text-xs font-bold text-muted-foreground">{serverStreakText(i18n, streak)}</span>
     </Panel>
   );
 }
@@ -172,16 +187,19 @@ function Row({ rank, mine, children }: { rank: number | null; mine: boolean; chi
 }
 
 function StarRows({ entries, me }: { entries: DailyStarEntry[]; me: DailyStarEntry | null }) {
+  const { t } = useLingui();
   const myId = useUser().id;
   if (entries.length === 0)
     return (
       <EmptyState
         illustration="sleeping"
-        title="No stars yet"
-        description="Clear a Daily quest to get on the board."
+        title={t`No stars yet`}
+        description={t`Clear a Daily quest to get on the board.`}
         action={
           <Button asChild>
-            <Link to="/daily">Play today's quest</Link>
+            <Link to="/daily">
+              <Trans>Play today's quest</Trans>
+            </Link>
           </Button>
         }
       />
@@ -191,13 +209,13 @@ function StarRows({ entries, me }: { entries: DailyStarEntry[]; me: DailyStarEnt
   const row = (e: DailyStarEntry, i: number) => (
     <Row key={e.user.id} rank={e.rank} mine={e.user.id === myId}>
       <UserAvatar user={e.user} size="sm" />
-      <span className="w-16 min-w-0 shrink truncate font-extrabold sm:w-28">{e.user.id === myId ? 'You' : e.user.name}</span>
+      <span className="w-16 min-w-0 shrink truncate font-extrabold sm:w-28">{e.user.id === myId ? t`You` : e.user.name}</span>
       <Meter
         value={e.stars}
         max={max}
         tint={BAR_TINTS[i % BAR_TINTS.length]}
         size="sm"
-        label={`${e.stars} stars`}
+        label={t`${plural(e.stars, { one: '# star', other: '# stars' })}`}
         className="hidden min-w-0 flex-1 min-[420px]:block"
       />
       <span className="ml-auto flex w-12 shrink-0 items-center justify-end gap-1 font-display text-lg min-[420px]:ml-0">
@@ -211,7 +229,7 @@ function StarRows({ entries, me }: { entries: DailyStarEntry[]; me: DailyStarEnt
         )}
       >
         <Flame aria-hidden className={cn('size-4', e.streak > 0 ? 'fill-warning text-star' : 'fill-surface-3')} />
-        <span className="sr-only">{`${e.streak} day streak`}</span>
+        <span className="sr-only">{t`${plural(e.streak, { one: '# day streak', other: '# day streak' })}`}</span>
         <span aria-hidden>x{e.streak}</span>
       </span>
     </Row>
@@ -242,22 +260,23 @@ function TodayRows({
   revealed: boolean;
   playing: { id: string; name: string; avatarUrl: string }[];
 }) {
+  const { t } = useLingui();
   const myId = useUser().id;
   const below = meBelow(entries, me);
   const row = (e: DailyLeaderboardEntry) => (
     <Row key={e.user.id} rank={e.rank} mine={e.user.id === myId}>
       <UserAvatar user={e.user} size="sm" />
-      <span className="min-w-0 flex-1 truncate font-extrabold">{e.user.id === myId ? 'You' : e.user.name}</span>
+      <span className="min-w-0 flex-1 truncate font-extrabold">{e.user.id === myId ? t`You` : e.user.name}</span>
       {e.result ? (
         <>
           <span className="hidden text-sm font-bold text-muted-foreground min-[420px]:inline">
-            {e.status === 'won' ? `${e.result.playerMoves} moves` : ENDING_TEXT[e.result.ending]}
+            {e.status === 'won' ? t`${plural(e.result.playerMoves, { one: '# move', other: '# moves' })}` : t(ENDING_TEXT[e.result.ending])}
           </span>
           <Stars value={e.result.stars} size="sm" />
         </>
       ) : (
         <span className={cn('text-sm font-bold', e.status === 'won' ? 'text-primary' : 'text-muted-foreground')}>
-          {e.status === 'won' ? 'Cleared' : 'Not cleared'}
+          {e.status === 'won' ? <Trans>Cleared</Trans> : <Trans>Not cleared</Trans>}
         </span>
       )}
     </Row>
@@ -267,18 +286,20 @@ function TodayRows({
       {!revealed && (
         <div className="flex flex-wrap items-center gap-3 rounded-[14px] bg-muted px-3 py-2">
           <span className="min-w-0 flex-1 text-sm font-bold text-muted-foreground">
-            Finish today's quest to see everyone's moves and stars.
+            <Trans>Finish today's quest to see everyone's moves and stars.</Trans>
           </span>
           <Button asChild size="sm">
-            <Link to="/daily">Play</Link>
+            <Link to="/daily">
+              <Trans>Play</Trans>
+            </Link>
           </Button>
         </div>
       )}
       {entries.length === 0 ? (
         <EmptyState
           illustration="hourglass"
-          title="Nobody finished yet"
-          description="Be the first to clear today's quest!"
+          title={t`Nobody finished yet`}
+          description={t`Be the first to clear today's quest!`}
           className="py-4"
         />
       ) : (
@@ -290,7 +311,7 @@ function TodayRows({
       {playing.length > 0 && (
         <div className="flex items-center gap-2 px-2 text-sm font-bold text-muted-foreground">
           <AvatarStack users={playing} max={6} size="xs" />
-          {playing.length === 1 ? 'is playing now' : 'are playing now'}
+          <Plural value={playing.length} one="is playing now" other="are playing now" />
         </div>
       )}
     </div>

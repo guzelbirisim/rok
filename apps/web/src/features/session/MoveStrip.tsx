@@ -1,8 +1,10 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import { useEffect, useRef } from 'react';
 import type { FrameMoves } from '../modes/types';
 
 /** One-line, sideways-scrolling move list for phones: "1. e4 e5 2. Nf3 …", current move highlighted. */
 export function MoveStrip({ sans, current, onSelect, blackFirst = false, firstMoveNumber = 1 }: FrameMoves) {
+  const { t } = useLingui();
   const listRef = useRef<HTMLOListElement>(null);
 
   // Scroll only the strip sideways: scrollIntoView would also scroll the page.
@@ -21,13 +23,17 @@ export function MoveStrip({ sans, current, onSelect, blackFirst = false, firstMo
   }, [current]);
 
   if (sans.length === 0) {
-    return <p className="flex h-7 items-center justify-center text-sm font-semibold text-muted-foreground">No moves yet</p>;
+    return (
+      <p className="flex h-7 items-center justify-center text-sm font-semibold text-muted-foreground">
+        <Trans>No moves yet</Trans>
+      </p>
+    );
   }
 
   return (
     <ol
       ref={listRef}
-      aria-label="Moves"
+      aria-label={t`Moves`}
       className="flex h-7 items-center gap-0.5 overflow-x-auto rounded-xl bg-surface-2/60 px-1 text-sm tabular-nums [scrollbar-width:none]"
     >
       {sans.map((san, i) => {

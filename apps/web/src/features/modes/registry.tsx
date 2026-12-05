@@ -1,3 +1,4 @@
+import type { MessageDescriptor } from '@lingui/core';
 import type { ModeConfigs, ModeId, ModeSetup, SessionView, SessionViewOf } from '@rok/shared';
 import { lazy } from 'react';
 import { bughouseInfo } from './bughouse';
@@ -78,8 +79,8 @@ export function withModeUi<R>(session: SessionView, render: <M extends ModeId>(u
   return render(modeUi(session.mode), session as SessionViewOf<typeof session.mode>);
 }
 
-/** Settings summary for any mode's setup, e.g. '3+2'. */
-export function describeSetup(setup: ModeSetup): string {
+/** Settings summary for any mode's setup, e.g. '3+2'. Render with `t(…)`. */
+export function describeSetup(setup: ModeSetup): MessageDescriptor {
   return modeInfo(setup.mode).describeConfig(setup.config);
 }
 

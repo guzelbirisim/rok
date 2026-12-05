@@ -1,3 +1,5 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg, plural } from '@lingui/core/macro';
 import { type Classification, type MoveReview, otherSide, type Side, THRESHOLDS, uciToMove } from '@rok/rules';
 import { Chess } from 'chess.js';
 
@@ -152,10 +154,8 @@ export function retryStars(outcomes: readonly RetryOutcome[]): number {
   return fixed * 2 >= outcomes.length ? 2 : 1;
 }
 
-const ORDINALS = ['first', 'second', 'third'];
-
-export function outcomeText(outcome: RetryOutcome): string {
-  if (outcome.kind === 'shown') return 'Shown';
-  if (outcome.kind === 'skipped') return 'Skipped';
-  return `Fixed on the ${ORDINALS[outcome.tries - 1] ?? 'last'} try`;
+export function outcomeText(outcome: RetryOutcome): MessageDescriptor {
+  if (outcome.kind === 'shown') return msg`Shown`;
+  if (outcome.kind === 'skipped') return msg`Skipped`;
+  return msg`${plural(outcome.tries, { 1: 'Fixed on the first try', 2: 'Fixed on the second try', 3: 'Fixed on the third try', other: 'Fixed on the last try' })}`;
 }

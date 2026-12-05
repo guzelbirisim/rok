@@ -1,3 +1,4 @@
+import { Trans } from '@lingui/react/macro';
 import { TimeControlPicker } from '../shared/TimeControlPicker';
 import type { SetupFormProps } from '../types';
 
@@ -11,7 +12,7 @@ export function BughouseSetup({ value, onChange }: SetupFormProps<'bughouse'>) {
         onChange={(timeControl) => timeControl && onChange({ ...value, timeControl })}
       />
       <p className="text-sm font-semibold text-muted-foreground">
-        Four players on two boards. Each gets this much time, and all four clocks run at once.
+        <Trans>Four players on two boards. Each gets this much time, and all four clocks run at once.</Trans>
       </p>
     </div>
   );

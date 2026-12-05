@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { materialEdge, materialEdgeText } from './material';
-import { bestStreakOf, botHealthOf, formatDuration, isLostFor, scoreCp, serverRunOf, shareText, streakOf } from './scoring';
+import { materialEdge } from './material';
+import { bestStreakOf, botHealthOf, isLostFor, scoreCp, serverRunOf, streakOf } from './scoring';
 
 describe('isLostFor', () => {
   it('counts -10 or worse and any mate against the computer', () => {
@@ -63,33 +63,9 @@ describe('bot health', () => {
   });
 });
 
-describe('shareText', () => {
-  it('formats wins with stars, time and streak, and fails by how they ended', () => {
-    const base = { number: 4, playerMoves: 23, timeMs: 252_000 };
-    expect(shareText({ ...base, status: 'won', ending: 'checkmate' }, 3)).toBe('Rok daily quest #4 ⭐⭐⭐ Cleared in 23 moves · 4:12 🔥3');
-    expect(shareText({ ...base, playerMoves: 41, status: 'won', ending: 'computer-resigned' }, 0)).toBe(
-      'Rok daily quest #4 ⭐☆☆ Cleared in 41 moves · 4:12',
-    );
-    expect(shareText({ ...base, playerMoves: 31, status: 'failed', ending: 'checkmated' }, 3)).toBe(
-      'Rok daily quest #4 ❌ Lost in 31 moves',
-    );
-    expect(shareText({ ...base, status: 'failed', ending: 'move-limit' }, 0)).toBe('Rok daily quest #4 ❌ Out of moves (60)');
-  });
-  it('formats durations', () => {
-    expect(formatDuration(0)).toBe('0:00');
-    expect(formatDuration(59_499)).toBe('0:59');
-    expect(formatDuration(3_723_000)).toBe('1:02:03');
-  });
-});
-
 describe('material', () => {
-  it('describes the edge in pieces when it is simple', () => {
-    expect(materialEdgeText('6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1', 'white')).toBe('Up a rook');
-    expect(materialEdgeText('6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1', 'black')).toBe('Down 5 points');
-    expect(materialEdgeText('6k1/8/8/8/8/8/1PP5/1N4K1 w - - 0 1', 'white')).toBe('Up a knight and 2 pawns');
-    expect(materialEdgeText('6k1/1p6/8/8/8/8/8/R5K1 w - - 0 1', 'white')).toBe('Up a rook for a pawn');
-    expect(materialEdgeText('qr4k1/8/8/8/8/8/PPP5/RNBQK3 w - - 0 1', 'white')).toBe('Up 9 points');
-    expect(materialEdgeText('6k1/8/8/8/8/8/8/6K1 w - - 0 1', 'white')).toBe('Even material');
+  it('counts the lead in pawn units', () => {
+    expect(materialEdge('6k1/1p6/8/8/8/8/8/R5K1 w - - 0 1', 'white')).toBe(4);
     expect(materialEdge('6k1/8/8/8/8/8/1PP5/1N4K1 w - - 0 1', 'black')).toBe(-5);
   });
 });

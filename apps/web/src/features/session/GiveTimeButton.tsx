@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -12,6 +13,7 @@ const COOLDOWN_MS = 3_000;
 
 /** "+30 s" beside the opponent's clock: a friendly gift of time. */
 export function GiveTimeButton({ sessionId, className }: { sessionId: string; className?: string }) {
+  const { t } = useLingui();
   const trpc = useTRPC();
   const give = useMutation(trpc.sessions.giveTime.mutationOptions({ onError: (err) => toast.error(errorMessage(err)) }));
   const [resting, setResting] = useState(false);
@@ -21,11 +23,11 @@ export function GiveTimeButton({ sessionId, className }: { sessionId: string; cl
     return () => clearTimeout(timer);
   }, [resting]);
   return (
-    <Tip label="Give them 30 more seconds">
+    <Tip label={t`Give them 30 more seconds`}>
       <Button
         size="icon-sm"
         variant="secondary"
-        aria-label="Give your opponent 30 more seconds"
+        aria-label={t`Give your opponent 30 more seconds`}
         disabled={resting || give.isPending}
         onClick={() => {
           setResting(true);

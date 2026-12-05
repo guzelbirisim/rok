@@ -1,3 +1,6 @@
+import { i18n } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import type { RoomRef } from '@rok/shared';
 import { LinkIcon, UserPlusIcon } from 'lucide-react';
 import { toast } from 'sonner';
@@ -14,7 +17,7 @@ export async function inviteToRoom(room: RoomRef | null): Promise<void> {
   }
   if (room?.kind !== 'web') return;
   await navigator.clipboard.writeText(inviteLink(location.origin, room.code));
-  toast.success('Invite link copied!');
+  toast.success(i18n._(msg`Invite link copied!`));
 }
 
 /** Whether there's anything to invite to from this tab. */
@@ -25,13 +28,14 @@ export function canInvite(room: RoomRef | null): boolean {
 /** "Invite" for the current room; renders nothing when there's no way to invite. */
 export function InviteButton({
   room,
-  label = 'Invite',
+  label,
   ...button
 }: { room: RoomRef | null; label?: string } & Omit<ButtonProps, 'onClick' | 'children'>) {
+  const { t } = useLingui();
   if (!canInvite(room)) return null;
   return (
     <Button variant="secondary" size="sm" onClick={() => void inviteToRoom(room)} {...button}>
-      {isDiscord ? <UserPlusIcon /> : <LinkIcon />} {label}
+      {isDiscord ? <UserPlusIcon /> : <LinkIcon />} {label ?? t`Invite`}
     </Button>
   );
 }

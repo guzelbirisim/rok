@@ -1,3 +1,6 @@
+import type { I18n } from '@lingui/core';
+import { msg, plural } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { ThreatItem } from '@rok/shared';
 import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
@@ -29,6 +32,7 @@ export default function ThreatsScreen({ level }: { level: number }) {
 }
 
 function ThreatsRun({ items, level, ex }: { items: ThreatItem[]; level: number; ex: ExerciseLevel<'threats'> }) {
+  const { t, i18n } = useLingui();
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number[]>([]);
   // The board fits again after every pick: the answer line and the folded options change the panel's height.
@@ -37,7 +41,6 @@ function ThreatsRun({ items, level, ex }: { items: ThreatItem[]; level: number; 
   const item = items[index];
   if (!item) return null;
   const me = item.fen.split(' ')[1] === 'b' ? 'black' : 'white';
-  const them = me === 'white' ? 'Black' : 'White';
   const progress = threatProgress(item.options, new Set(picked));
   const lastPick = picked.at(-1);
   const last = index + 1 >= items.length;
@@ -58,22 +61,35 @@ function ThreatsRun({ items, level, ex }: { items: ThreatItem[]; level: number; 
   );
   const shownThreats = item.options.filter((o, i) => o.threat && picked.includes(i));
 
+  const number = index + 1;
+  const count = items.length;
+  const san = item.last.san;
+  const { found, total } = progress;
   return (
     <LearnBoardLayout
-      eyebrow={`Level ${level} · ${index + 1} of ${items.length}`}
-      title={`What does ${them} want?`}
-      summary="What do they want?"
+      eyebrow={t`Level ${level} · ${number} of ${count}`}
+      title={me === 'white' ? t`What does Black want?` : t`What does White want?`}
+      summary={t`What do they want?`}
       prompt={
         <div className="flex min-h-0 flex-col gap-3">
           <StepBar steps={items.length} current={ex.outcome ? items.length : index} />
           <p className="text-sm font-bold text-muted-foreground">
-            You are {me === 'white' ? 'White' : 'Black'}. {them} just played {item.last.san}. Before you pick your move, find every threat.
-            <span className="max-lg:hidden"> Strong players ask this every single move.</span>
+            {me === 'white' ? (
+              <Trans>You are White. Black just played {san}. Before you pick your move, find every threat.</Trans>
+            ) : (
+              <Trans>You are Black. White just played {san}. Before you pick your move, find every threat.</Trans>
+            )}
+            <span className="max-lg:hidden">
+              {' '}
+              <Trans>Strong players ask this every single move.</Trans>
+            </span>
           </p>
           <div className="flex items-center gap-3">
-            <Meter value={progress.found} max={progress.total} label="Threats found" tint="sky" className="flex-1" />
+            <Meter value={found} max={total} label={t`Threats found`} tint="sky" className="flex-1" />
             <span className="shrink-0 text-xs font-bold text-muted-foreground">
-              {progress.found} of {progress.total} found
+              <Trans>
+                {found} of {total} found
+              </Trans>
             </span>
           </div>
         </div>
@@ -96,7 +112,9 @@ function ThreatsRun({ items, level, ex }: { items: ThreatItem[]; level: number; 
           <>
             {/* Phones fold the options away once every threat is found: the arrows show them, and Next needs the room. */}
             <Panel className={cn('flex flex-col gap-2 p-3', progress.done && 'max-lg:hidden')}>
-              <span className="arcade-label text-xs text-muted-foreground">Tap every threat</span>
+              <span className="arcade-label text-xs text-muted-foreground">
+                <Trans>Tap every threat</Trans>
+              </span>
               {/* Two columns on phones so the board keeps its room. */}
               <Options
                 options={item.options.map((o) => o.caption)}
@@ -107,7 +125,7 @@ function ThreatsRun({ items, level, ex }: { items: ThreatItem[]; level: number; 
               />
             </Panel>
             {lastPick !== undefined && (
-              <PhoneFeedback key={picked.length} short={pickLine(item.options[lastPick]?.threat ?? false, progress, picked.length)}>
+              <PhoneFeedback key={picked.length} short={pickLine(i18n, item.options[lastPick]?.threat ?? false, progress, picked.length)}>
                 <p className="text-sm font-bold text-muted-foreground">{item.options[lastPick]?.why}</p>
               </PhoneFeedback>
             )}
@@ -121,7 +139,7 @@ function ThreatsRun({ items, level, ex }: { items: ThreatItem[]; level: number; 
                   }}
                   className="w-full"
                 >
-                  Next position <ArrowRight />
+                  <Trans>Next position</Trans> <ArrowRight />
                 </Button>
               </ActionRow>
             )}
@@ -133,8 +151,10 @@ function ThreatsRun({ items, level, ex }: { items: ThreatItem[]; level: number; 
 }
 
 /** The phone's one-line verdict after a pick. */
-function pickLine(threat: boolean, progress: { total: number; done: boolean; clean: boolean }, picks: number): string {
-  if (!progress.done) return threat ? 'Yes, that is a threat.' : 'Not a threat.';
+function pickLine(i18n: I18n, threat: boolean, progress: { total: number; done: boolean; clean: boolean }, picks: number): string {
+  if (!progress.done) return threat ? i18n._(msg`Yes, that is a threat.`) : i18n._(msg`Not a threat.`);
   const misses = picks - progress.total;
-  return progress.clean ? 'Every threat found!' : `Every threat found, with ${misses} ${misses === 1 ? 'miss' : 'misses'}.`;
+  return progress.clean
+    ? i18n._(msg`Every threat found!`)
+    : i18n._(msg`Every threat found, with ${plural(misses, { one: '# miss', other: '# misses' })}.`);
 }

@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { StructureLevel } from '@rok/shared';
 import { ArrowRight, ChevronDown, Swords } from 'lucide-react';
 import { useState } from 'react';
@@ -32,22 +33,25 @@ export default function StructuresScreen({ level }: { level: number }) {
 type Phase = { kind: 'intro' } | { kind: 'quiz' } | { kind: 'play'; solved: number; graded: number };
 
 function StructureRun({ structure, level, ex }: { structure: StructureLevel; level: number; ex: ExerciseLevel<'structures'> }) {
+  const { t } = useLingui();
   const [phase, setPhase] = useState<Phase>({ kind: 'intro' });
 
   if (phase.kind === 'quiz')
     return (
       <LessonPlayer
         lesson={structure}
-        eyebrow={`Pawn structures · level ${level}`}
+        eyebrow={t`Pawn structures · level ${level}`}
         finish={(r) => (
           <Panel className="flex flex-col items-center gap-2 p-4 text-center">
-            <span className="arcade-label text-xs text-muted-foreground">Questions</span>
-            <span className="arcade-title text-2xl">
-              {r.solved} of {r.graded} right
+            <span className="arcade-label text-xs text-muted-foreground">
+              <Trans>Questions</Trans>
             </span>
-            <p className="text-sm font-bold text-muted-foreground">Now play the position against the bot, once as each color.</p>
+            <QuizScore solved={r.solved} graded={r.graded} />
+            <p className="text-sm font-bold text-muted-foreground">
+              <Trans>Now play the position against the bot, once as each color.</Trans>
+            </p>
             <Button size="lg" onClick={() => setPhase({ kind: 'play', solved: r.solved, graded: r.graded })} className="w-full">
-              <Swords /> Play both sides
+              <Swords /> <Trans>Play both sides</Trans>
             </Button>
           </Panel>
         )}
@@ -79,10 +83,12 @@ function StructureIntro({
   ex: ExerciseLevel<'structures'>;
   onStart: () => void;
 }) {
+  const { t } = useLingui();
   const reserve = useBoardReserve();
+  const questions = structure.steps.length;
   return (
     <LearnBoardLayout
-      eyebrow={`Pawn structures · level ${level}`}
+      eyebrow={t`Pawn structures · level ${level}`}
       title={structure.title}
       prompt={
         <div className="flex min-h-0 flex-col gap-3">
@@ -104,13 +110,13 @@ function StructureIntro({
           <LevelResult skill="structures" level={level} outcome={ex.outcome} onRetry={ex.retry} />
         ) : (
           <>
-            <Wants title="White wants" items={structure.wants.white} tone="white" />
-            <Wants title="Black wants" items={structure.wants.black} tone="black" />
+            <Wants title={t`White wants`} items={structure.wants.white} tone="white" />
+            <Wants title={t`Black wants`} items={structure.wants.black} tone="black" />
             <Button size="lg" onClick={onStart} className="w-full">
-              Test yourself <ArrowRight />
+              <Trans>Test yourself</Trans> <ArrowRight />
             </Button>
             <p className="text-xs font-bold text-muted-foreground">
-              {structure.steps.length} questions, then you play it from both sides against the bot.
+              <Trans>{questions} questions, then you play it from both sides against the bot.</Trans>
             </p>
           </>
         )
@@ -152,5 +158,15 @@ function Wants({ title, items, tone }: { title: string; items: string[]; tone: '
         </>
       )}
     </Panel>
+  );
+}
+
+function QuizScore({ solved, graded }: { solved: number; graded: number }) {
+  return (
+    <span className="arcade-title text-2xl">
+      <Trans>
+        {solved} of {graded} right
+      </Trans>
+    </span>
   );
 }

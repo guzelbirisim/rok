@@ -1,18 +1,12 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg, plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import {
-  FOUR_ARMIES,
-  type FourArmy,
-  type FourEvent,
-  type FourOutReason,
-  type FourPiece,
-  type FourPlayerView,
-  type FourScoreReason,
-} from '@rok/shared';
+import { FOUR_ARMIES, type FourArmy, type FourEvent, type FourPiece, type FourPlayerView } from '@rok/shared';
 import { FlagIcon, TrophyIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { type CSSProperties, Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { FourPlayerBoard, NO_MOVES } from '@/boards/FourPlayerBoard';
-import { ARMY_COLORS, ARMY_LABELS, parseUci, type Side, sidesFor } from '@/boards/fourPlayerGeometry';
+import { ARMY_COLORS, parseUci, type Side, sidesFor } from '@/boards/fourPlayerGeometry';
 import { playSound } from '@/lib/sound';
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
@@ -27,6 +21,7 @@ import type { CompactViewProps, GameViewProps } from '../types';
 import { ArmyBadge } from './ArmyBadge';
 import { FourEndBanner } from './FourEndBanner';
 import { endMarksOf, FALL_OF } from './fourEnd';
+import { ARMY_NAMES } from './names';
 import { useFourPremove } from './useFourPremove';
 
 /** Clockwise from the bottom, the order turns come round from the viewer's seat. */
@@ -104,32 +99,50 @@ export function cornerBadges(game: Pick<FourPlayerView, 'variant' | 'players' | 
   );
 }
 
-const SCORE_TEXT: Record<FourScoreReason, string> = {
-  capture: 'capture',
-  checkmate: 'checkmate!',
-  stalemate: 'stalemate',
-  'double-check': 'double check!',
-  'triple-check': 'triple check!',
-  draw: 'draw',
-  'last-standing': 'last one standing',
-};
-const OUT_TEXT: Record<FourOutReason, string> = {
-  checkmated: 'is checkmated',
-  stalemated: 'is stalemated',
-  'king-captured': 'lost their king',
-  resigned: 'resigned',
-  timeout: 'ran out of time',
-  abandoned: 'left',
-  claimed: 'claimed the win',
-  empty: 'sits out',
-};
-
-export function eventText(event: FourEvent): string {
-  return event.kind === 'score' ? `+${event.points} ${SCORE_TEXT[event.reason]}` : OUT_TEXT[event.reason];
+/** "Blue +20 checkmate!": what one event in the ticker says. Whole sentences, so each language orders them its own way. */
+export function eventText(event: FourEvent, army: string): MessageDescriptor {
+  if (event.kind === 'score') {
+    const points = event.points;
+    switch (event.reason) {
+      case 'capture':
+        return msg`${army} +${points} capture`;
+      case 'checkmate':
+        return msg`${army} +${points} checkmate!`;
+      case 'stalemate':
+        return msg`${army} +${points} stalemate`;
+      case 'double-check':
+        return msg`${army} +${points} double check!`;
+      case 'triple-check':
+        return msg`${army} +${points} triple check!`;
+      case 'draw':
+        return msg`${army} +${points} draw`;
+      case 'last-standing':
+        return msg`${army} +${points} last one standing`;
+    }
+  }
+  switch (event.reason) {
+    case 'checkmated':
+      return msg`${army} is checkmated`;
+    case 'stalemated':
+      return msg`${army} is stalemated`;
+    case 'king-captured':
+      return msg`${army} lost their king`;
+    case 'resigned':
+      return msg`${army} resigned`;
+    case 'timeout':
+      return msg`${army} ran out of time`;
+    case 'abandoned':
+      return msg`${army} left`;
+    case 'claimed':
+      return msg`${army} claimed the win`;
+    case 'empty':
+      return msg`${army} sits out`;
+  }
 }
 
 /** The latest thing that happened this round: "Blue +20 checkmate!". */
 function EventTicker({ game }: { game: FourPlayerView }) {
+  const { t } = useLingui();
   const event = game.events.findLast((e) => e.reason !== 'empty' && e.ply >= game.ply - 3);
   return (
     <div className="flex min-w-0 flex-1 items-center" aria-live="polite">
@@ -145,9 +158,7 @@ function EventTicker({ game }: { game: FourPlayerView }) {
             className="flex min-w-0 items-center gap-1.5 rounded-full bg-[color-mix(in_oklab,var(--army)_24%,var(--card))] py-1 pr-3 pl-1.5"
           >
             <span className="size-4 shrink-0 rounded-full bg-(--army)" aria-hidden />
-            <span className="truncate font-display text-sm font-semibold">
-              {ARMY_LABELS[event.army]} {eventText(event)}
-            </span>
+            <span className="truncate font-display text-sm font-semibold">{t(eventText(event, t(ARMY_NAMES[event.army])))}</span>
           </motion.span>
         )}
       </AnimatePresence>
@@ -155,61 +166,75 @@ function EventTicker({ game }: { game: FourPlayerView }) {
   );
 }
 
-const POINT_ROWS: [string, string][] = [
-  ['Pawn', '1'],
-  ['Knight', '3'],
-  ['Bishop or rook', '5'],
-  ['Queen', '9'],
-  ['Promoted queen', '1'],
-  ['Checkmate a player', '20'],
-  ['Check two kings at once', '5'],
-  ['Stuck on your turn, not in check', '20'],
+const POINT_ROWS: [MessageDescriptor, string][] = [
+  [msg`Pawn`, '1'],
+  [msg`Knight`, '3'],
+  [msg`Bishop or rook`, '5'],
+  [msg`Queen`, '9'],
+  [msg`Promoted queen`, '1'],
+  [msg`Checkmate a player`, '20'],
+  [msg`Check two kings at once`, '5'],
+  [msg`Stuck on your turn, not in check`, '20'],
 ];
 
 /** "?" next to the scores: what each thing is worth in Free for all. */
 function PointsHint() {
+  const { t } = useLingui();
   return (
-    <InfoHint title="How points work" label="How points work">
-      <p>Points go to whoever makes the capture or the checkmate. Most points at the end wins.</p>
+    <InfoHint title={msg`How points work`} label={msg`How points work`}>
+      <p>
+        <Trans>Points go to whoever makes the capture or the checkmate. Most points at the end wins.</Trans>
+      </p>
       <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 text-sm">
         {POINT_ROWS.map(([what, points]) => (
-          <Fragment key={what}>
-            <dt>{what}</dt>
+          <Fragment key={what.id}>
+            <dt>{t(what)}</dt>
             <dd className="text-right font-display font-semibold tabular-nums">+{points}</dd>
           </Fragment>
         ))}
       </dl>
-      <p className="mt-2">Grey pieces are worth 0. Checking with a queen gives less for double checks.</p>
+      <p className="mt-2">
+        <Trans>Grey pieces are worth 0. Checking with a queen gives less for double checks.</Trans>
+      </p>
     </InfoHint>
   );
 }
 
 /** First game only: where you are and whose turn comes next. */
 function SeatTip({ you, variant }: { you: FourArmy; variant: FourPlayerView['variant'] }) {
-  const partner = FOUR_ARMIES[(FOUR_ARMIES.indexOf(you) + 2) % 4]!;
+  const { t } = useLingui();
+  const army = t(ARMY_NAMES[you]);
+  const partner = t(ARMY_NAMES[FOUR_ARMIES[(FOUR_ARMIES.indexOf(you) + 2) % 4]!]);
   return (
     <TipBanner id="fourplayer-first-game" illustration="fourLeafClover" className="bg-[color-mix(in_oklab,var(--accent)_15%,var(--card))]">
-      You're {ARMY_LABELS[you]} at the bottom. Turns go clockwise: Red, Blue, Yellow, Green.
-      {variant === 'teams' && ` ${ARMY_LABELS[partner]}, across from you, is your partner.`}
+      {variant === 'teams' ? (
+        <Trans>
+          You're {army} at the bottom. Turns go clockwise: Red, Blue, Yellow, Green. {partner}, across from you, is your partner.
+        </Trans>
+      ) : (
+        <Trans>You're {army} at the bottom. Turns go clockwise: Red, Blue, Yellow, Green.</Trans>
+      )}
     </TipBanner>
   );
 }
 
 /** Turns go Red, Blue, Yellow, Green: four bars in army colors, the one on turn outlined. */
 function TurnOrder({ game }: { game: FourPlayerView }) {
+  const { t } = useLingui();
   return (
     <Panel className="flex flex-col gap-2.5 px-4 py-3">
       <span className="arcade-label flex items-center gap-1.5 text-sm text-accent">
-        Turn order
+        <Trans>Turn order</Trans>
         {game.you && <PremoveHint />}
       </span>
       <ol className="grid grid-cols-4 gap-1.5">
         {FOUR_ARMIES.map((army) => {
           const out = game.players[army].status !== 'active';
+          const name = t(ARMY_NAMES[army]);
           return (
             <li
               key={army}
-              aria-label={`${ARMY_LABELS[army]}${game.turn === army ? ', on turn' : ''}${out ? ', out' : ''}`}
+              aria-label={game.turn === army ? t`${name}, on turn` : out ? t`${name}, out` : name}
               aria-current={game.turn === army || undefined}
               style={{ background: out ? 'var(--surface-3)' : ARMY_COLORS[army] }}
               className="h-4 rounded-md border-3 border-ink aria-[current]:outline-3 aria-[current]:outline-offset-1 aria-[current]:outline-white"
@@ -223,9 +248,8 @@ function TurnOrder({ game }: { game: FourPlayerView }) {
 
 /** "?" for premoves: queue your next move while the others play. */
 function PremoveHint() {
-  const { t } = useLingui();
   return (
-    <InfoHint title={t`Premoves`} label={t`What's a premove?`}>
+    <InfoHint title={msg`Premoves`} label={msg`What's a premove?`}>
       <p>
         <Trans>
           While the others play, tap one of your pieces and then a square to queue your next move. It plays the moment your turn comes, if
@@ -263,16 +287,17 @@ export function FourPlayerGame({ session, game, send, Seat, wide, frame }: GameV
   // A 1v1v1 leaves one seat empty: it has no player card, only its empty corner on the board.
   const order = CLOCKWISE.map((side) => sides[side]).filter((army) => game.players[army].reason !== 'empty');
   const threePlayers = order.length === 3;
-  const subtitle = (army: FourArmy) =>
-    game.variant === 'ffa'
-      ? `${game.players[army].points} points`
-      : `${ARMY_LABELS[army]} · ${army === 'red' || army === 'yellow' ? 'Red + Yellow' : 'Blue + Green'}`;
+  const subtitle = (army: FourArmy) => {
+    if (game.variant === 'ffa') return t`${plural(game.players[army].points, { one: '# point', other: '# points' })}`;
+    const name = t(ARMY_NAMES[army]);
+    return army === 'red' || army === 'yellow' ? t`${name} · Red + Yellow` : t`${name} · Blue + Green`;
+  };
   const banner = game.outcome && <FourEndBanner variant={game.variant} outcome={game.outcome} players={game.players} />;
   const ticker = (
     <div className="flex min-h-9 min-w-0 items-center gap-2">
       {game.variant === 'ffa' && (
         <span className="arcade-label flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
-          Points
+          <Trans>Points</Trans>
           <PointsHint />
         </span>
       )}
@@ -317,15 +342,22 @@ export function FourPlayerGame({ session, game, send, Seat, wide, frame }: GameV
         {banner || (
           <Panel className="flex flex-col gap-1.5 px-4 py-3">
             <span className="arcade-label flex items-center gap-1.5 text-sm text-accent">
-              {threePlayers ? t`How to win a 1v1v1` : 'How to win'}
+              {threePlayers ? <Trans>How to win a 1v1v1</Trans> : <Trans>How to win</Trans>}
               {game.variant === 'ffa' && <PointsHint />}
             </span>
             <p className="text-sm font-bold text-muted-foreground">
-              {game.variant === 'teams'
-                ? 'Red and Yellow against Blue and Green. The first team to checkmate one opponent wins.'
-                : threePlayers
-                  ? t`Three players, everyone for themselves. The empty corner is open ground. Checkmate a king for 20 points, capture pieces for more.`
-                  : 'Everyone for themselves. Checkmate a king for 20 points, capture pieces for more. Last army standing gets a bonus.'}
+              {game.variant === 'teams' ? (
+                <Trans>Red and Yellow against Blue and Green. The first team to checkmate one opponent wins.</Trans>
+              ) : threePlayers ? (
+                <Trans>
+                  Three players, everyone for themselves. The empty corner is open ground. Checkmate a king for 20 points, capture pieces
+                  for more.
+                </Trans>
+              ) : (
+                <Trans>
+                  Everyone for themselves. Checkmate a king for 20 points, capture pieces for more. Last army standing gets a bonus.
+                </Trans>
+              )}
             </p>
           </Panel>
         )}
@@ -337,23 +369,23 @@ export function FourPlayerGame({ session, game, send, Seat, wide, frame }: GameV
       <ActionRow>
         {game.canClaim && (
           <Button className={ACTION_BUTTON} onClick={() => void send({ type: 'claim' })}>
-            <TrophyIcon /> Claim win
+            <TrophyIcon /> <Trans>Claim win</Trans>
           </Button>
         )}
         <ConfirmButton
           variant="secondary"
           className={RESIGN_BUTTON}
-          title="Resign?"
+          title={msg`Resign?`}
           description={
             game.variant === 'teams'
-              ? 'Your team loses this one.'
-              : 'Your army turns grey and your king wanders off on its own. Your points still count.'
+              ? msg`Your team loses this one.`
+              : msg`Your army turns grey and your king wanders off on its own. Your points still count.`
           }
           illustration="raisedHand"
-          confirmLabel="Resign"
+          confirmLabel={msg`Resign`}
           onConfirm={() => void send({ type: 'resign' })}
         >
-          <FlagIcon /> Resign
+          <FlagIcon /> <Trans>Resign</Trans>
         </ConfirmButton>
       </ActionRow>
     ),

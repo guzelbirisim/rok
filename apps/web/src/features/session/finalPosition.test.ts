@@ -1,5 +1,6 @@
 import type { SessionResult } from '@rok/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { inEnglish } from '@/lib/i18n/testing';
 import { waitOrSkip } from './finalPause';
 import { badgeText, bughouseBoardOutcome, endedOnBoard, FINAL_PAUSE_MS, finalMarks } from './finalPosition';
 
@@ -50,10 +51,16 @@ describe('endedOnBoard', () => {
 
 describe('badgeText', () => {
   it('names the ending in a few words, with a fallback for unknown reasons', () => {
-    expect(badgeText('checkmate')).toBe('Checkmate');
-    expect(badgeText('explosion')).toBe('Boom!');
-    expect(badgeText('Host 2 – 1')).toBe('Game over');
+    expect(inEnglish(badgeText('checkmate'))).toBe('Checkmate');
+    expect(inEnglish(badgeText('explosion'))).toBe('Boom!');
+    expect(inEnglish(badgeText('Host 2 – 1'))).toBe('Game over');
   });
+});
+
+/** Matches a badge descriptor by its English text. */
+const inEnglishIs = (text: string) => ({
+  asymmetricMatch: (d: Parameters<typeof inEnglish>[0]) => inEnglish(d) === text,
+  toString: () => text,
 });
 
 describe('finalMarks', () => {
@@ -66,14 +73,14 @@ describe('finalMarks', () => {
         { square: 'e1', tone: 'loss' },
         { square: 'e8', tone: 'win' },
       ],
-      badge: { square: 'e1', text: 'Checkmate', tone: 'loss' },
+      badge: { square: 'e1', text: inEnglishIs('Checkmate'), tone: 'loss' },
     });
   });
 
   it('puts a neutral badge on a resigning king without the red glow', () => {
     expect(finalMarks(FOOLS_MATE, { result: '1-0', termination: 'resign' })).toEqual({
       glows: [{ square: 'e1', tone: 'win' }],
-      badge: { square: 'e8', text: 'Resigned', tone: 'draw' },
+      badge: { square: 'e8', text: inEnglishIs('Resigned'), tone: 'draw' },
     });
   });
 
@@ -81,12 +88,12 @@ describe('finalMarks', () => {
     const stalemate = '7k/5Q2/6K1/8/8/8/8/8 b - - 0 1';
     expect(finalMarks(stalemate, { result: '1/2-1/2', termination: 'stalemate' })?.badge).toEqual({
       square: 'h8',
-      text: 'Stalemate',
+      text: inEnglishIs('Stalemate'),
       tone: 'draw',
     });
     expect(finalMarks(stalemate, { result: '1/2-1/2', termination: 'threefold' })).toEqual({
       glows: [],
-      badge: { square: null, text: 'Repetition', tone: 'draw' },
+      badge: { square: null, text: inEnglishIs('Repetition'), tone: 'draw' },
     });
   });
 

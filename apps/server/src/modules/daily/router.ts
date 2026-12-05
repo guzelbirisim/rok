@@ -48,7 +48,7 @@ export const dailyRouter = router({
   /** Signed URL of a day's recap image (800x418 PNG). FORBIDDEN until you may see that day's results. */
   recapUrl: authedProcedure
     .input(dailyRecapUrlInputSchema)
-    .query(({ ctx, input }) => ctx.services.daily.recapUrl(ctx.user, input.number, input.scope)),
+    .query(({ ctx, input }) => ctx.services.daily.recapUrl(ctx.user, input.number, input.scope, ctx.locale)),
 
   /**
    * A day's recap uploaded for Discord's share dialog (inside the Activity, with your Discord access
@@ -56,5 +56,5 @@ export const dailyRouter = router({
    */
   recapMoment: authedProcedure
     .input(dailyRecapMomentInputSchema)
-    .mutation(({ ctx, input }) => ctx.services.daily.recapMoment(ctx.user, input)),
+    .mutation(({ ctx, input }) => ctx.services.daily.recapMoment(ctx.user, input, ctx.locale)),
 });

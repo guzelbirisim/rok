@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import { type EngineLine, formatEval, type MoveInput, moveToUci, otherSide, type Side, sideOf, toWhiteEval } from '@rok/rules';
 import { Chess } from 'chess.js';
 import { ArrowLeft, ChevronRight, FlaskConical, Sparkles, Undo2 } from 'lucide-react';
@@ -31,6 +32,7 @@ interface Props {
 
 /** Screen 22: free moves from a game position, with the engine's two best lines (MultiPV 2). */
 export function ExploreView({ model, start, line, go }: Props) {
+  const { t } = useLingui();
   const compact = useIsCompact();
   const wide = useMediaQuery(WIDE);
   const base = model.fens[start]!;
@@ -76,7 +78,7 @@ export function ExploreView({ model, start, line, go }: Props) {
   );
   const back = (
     <Button size="sm" variant="secondary" onClick={() => go({ view: 'step', ply: start })}>
-      <Undo2 /> Back to the game
+      <Undo2 /> <Trans>Back to the game</Trans>
     </Button>
   );
   const steps = (
@@ -89,6 +91,7 @@ export function ExploreView({ model, start, line, go }: Props) {
     />
   );
   const gameMove = model.steps[start];
+  const fromMove = moveNumber(start, model.firstMover, model.firstMoveNumber);
   const linePanel = (
     <YourLine gameMove={gameMove ? model.label(start) : null} played={played} cursor={cursor} onPick={setCursor} turn={turn} />
   );
@@ -105,7 +108,7 @@ export function ExploreView({ model, start, line, go }: Props) {
   );
   const chip = (
     <Chip tint="accent" className="self-start text-xs">
-      <FlaskConical /> {compact ? 'Exploring' : 'Exploring · not part of the game'}
+      <FlaskConical /> {compact ? <Trans>Exploring</Trans> : <Trans>Exploring · not part of the game</Trans>}
     </Chip>
   );
 
@@ -133,9 +136,11 @@ export function ExploreView({ model, start, line, go }: Props) {
               {back}
             </div>
             <h1 className="flex items-baseline gap-2">
-              <span className="arcade-title text-3xl">Your line</span>
+              <span className="arcade-title text-3xl">
+                <Trans>Your line</Trans>
+              </span>
               <span className="text-sm font-bold text-muted-foreground">
-                from move {moveNumber(start, model.firstMover, model.firstMoveNumber)}
+                <Trans>from move {fromMove}</Trans>
               </span>
             </h1>
             {linePanel}
@@ -143,8 +148,10 @@ export function ExploreView({ model, start, line, go }: Props) {
             <Panel className="flex items-start gap-2 p-3 text-sm font-semibold">
               <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
               <span>
-                Try any move on the board, for either side. The computer shows its two <Term id="top-lines">top lines</Term> from here, and
-                the arrows show their first moves.
+                <Trans>
+                  Try any move on the board, for either side. The computer shows its two <Term id="top-lines">top lines</Term> from here,
+                  and the arrows show their first moves.
+                </Trans>
               </span>
             </Panel>
           </div>
@@ -159,7 +166,7 @@ export function ExploreView({ model, start, line, go }: Props) {
       top={
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center gap-2">
-            <Button size="icon-sm" variant="secondary" aria-label="Back to the game" onClick={() => go({ view: 'step', ply: start })}>
+            <Button size="icon-sm" variant="secondary" aria-label={t`Back to the game`} onClick={() => go({ view: 'step', ply: start })}>
               <ArrowLeft />
             </Button>
             {chip}
@@ -186,6 +193,7 @@ function YourLine({
   onPick: (cursor: number) => void;
   turn: 'white' | 'black';
 }) {
+  const { t } = useLingui();
   return (
     <Panel className="flex flex-wrap items-center gap-1.5 p-2">
       {gameMove && (
@@ -193,13 +201,17 @@ function YourLine({
           type="button"
           onClick={() => onPick(0)}
           className="shrink-0 rounded-[9px] border-[3px] border-ink bg-ink px-2 py-1 text-xs font-black text-muted-foreground"
-          title="The move played in the game"
+          title={t`The move played in the game`}
         >
           {gameMove}
         </button>
       )}
       <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-      {played.length === 0 && <span className="shrink-0 text-xs font-bold text-muted-foreground">Make a move on the board</span>}
+      {played.length === 0 && (
+        <span className="shrink-0 text-xs font-bold text-muted-foreground">
+          <Trans>Make a move on the board</Trans>
+        </span>
+      )}
       {played.map((m, i) => (
         <button
           // biome-ignore lint/suspicious/noArrayIndexKey: a line can repeat a move; its place in the line is the identity
@@ -215,7 +227,9 @@ function YourLine({
           {m.label}
         </button>
       ))}
-      <span className="shrink-0 pl-1 text-xs font-bold text-muted-foreground">{turn === 'white' ? 'White' : 'Black'} to move</span>
+      <span className="shrink-0 pl-1 text-xs font-bold text-muted-foreground">
+        {turn === 'white' ? <Trans>White to move</Trans> : <Trans>Black to move</Trans>}
+      </span>
     </Panel>
   );
 }
@@ -233,9 +247,11 @@ function TopLineRow({
   onPlay?: () => void;
   active?: boolean;
 }) {
+  const { t } = useLingui();
   const sans = lineMoves(fen, line.pv.slice(0, SHOWN_LINE))
     .map((m) => m.san)
     .join(' ');
+  const firstMove = sans.split(' ')[0];
   const content = (
     <>
       <span className="w-14 shrink-0 rounded-[8px] bg-white px-1.5 py-0.5 text-center text-sm font-black text-ink">
@@ -253,7 +269,7 @@ function TopLineRow({
         'flex w-full min-w-0 items-center gap-3 rounded-[12px] border-[3px] border-ink px-2 py-1.5 text-left hover:bg-white/6',
         active ? 'bg-surface-3' : 'bg-muted',
       )}
-      aria-label={`Play ${sans.split(' ')[0]}`}
+      aria-label={t`Play ${firstMove}`}
     >
       {content}
     </button>
@@ -277,30 +293,46 @@ function TopLines({
   onPlay: (uci: string) => void;
   compact: boolean;
 }) {
+  const { t } = useLingui();
   const position = new Chess(fen);
   const over = position.isGameOver();
   const turn = sideOf(position.turn());
+  const depth = lines[0]?.depth;
   return (
     <Panel className={cn('flex flex-col gap-2', compact ? 'p-2' : 'p-3')}>
       <div className="flex items-center gap-1.5">
-        <span className="arcade-label text-xs text-accent">Engine's top lines</span>
-        <InfoHint title="Top lines">
-          The two best moves the computer finds here, with what it expects next. The number shows who is ahead, like the bar next to the
-          board. Tap a line to play its first move.
+        <span className="arcade-label text-xs text-accent">
+          <Trans>Engine's top lines</Trans>
+        </span>
+        <InfoHint title={t`Top lines`}>
+          <Trans>
+            The two best moves the computer finds here, with what it expects next. The number shows who is ahead, like the bar next to the
+            board. Tap a line to play its first move.
+          </Trans>
         </InfoHint>
-        {lines[0] && <span className="ml-auto text-xs font-bold text-muted-foreground">depth {lines[0].depth}</span>}
+        {depth !== undefined && (
+          <span className="ml-auto text-xs font-bold text-muted-foreground">
+            <Trans>depth {depth}</Trans>
+          </span>
+        )}
       </div>
       {status === 'error' ? (
         <div className="flex items-center gap-2 text-sm">
-          <span className="min-w-0 flex-1">The computer stopped: {error}</span>
+          <span className="min-w-0 flex-1">
+            <Trans>The computer stopped: {error}</Trans>
+          </span>
           <Button size="sm" variant="secondary" onClick={retry}>
-            Retry
+            <Trans>Retry</Trans>
           </Button>
         </div>
       ) : over ? (
-        <span className="text-sm font-bold text-muted-foreground">The game is over in this position.</span>
+        <span className="text-sm font-bold text-muted-foreground">
+          <Trans>The game is over in this position.</Trans>
+        </span>
       ) : lines.length === 0 ? (
-        <span className="text-sm font-bold text-muted-foreground">{status === 'loading' ? 'Starting the computer...' : 'Thinking...'}</span>
+        <span className="text-sm font-bold text-muted-foreground">
+          {status === 'loading' ? <Trans>Starting the computer...</Trans> : <Trans>Thinking...</Trans>}
+        </span>
       ) : (
         lines
           .slice(0, 2)

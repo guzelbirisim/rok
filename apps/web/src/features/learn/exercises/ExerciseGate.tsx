@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 import { LoadError } from '@/features/games/LoadError';
 import { Skeleton } from '@/ui/skeleton';
@@ -12,7 +13,8 @@ export function ExerciseGate({
   ready: boolean;
   children: () => ReactNode;
 }) {
-  if (query.isError) return <LoadError error={query.error} notFoundTitle="No exercises yet" onRetry={() => void query.refetch()} />;
+  const { t } = useLingui();
+  if (query.isError) return <LoadError error={query.error} notFoundTitle={t`No exercises yet`} onRetry={() => void query.refetch()} />;
   if (!ready) return <Skeleton className="mt-2 h-80 rounded-3xl" />;
   return <>{children()}</>;
 }

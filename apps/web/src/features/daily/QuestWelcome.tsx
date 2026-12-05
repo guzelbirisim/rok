@@ -1,40 +1,48 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { Flame, Target, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/ui/button';
 import { Panel } from '@/ui/kit/Panel';
 import { type Tint, tintStyle } from '@/ui/kit/tints';
 
-const STEPS: { n: number; tint: Tint; icon: ReactNode; title: string; text: string }[] = [
+const STEPS: { n: number; tint: Tint; icon: ReactNode; title: MessageDescriptor; text: MessageDescriptor }[] = [
   {
     n: 1,
     tint: 'green',
     icon: <Users />,
-    title: 'One quest, the whole server',
-    text: 'Everyone here gets the same position. A new one drops at midnight UTC.',
+    title: msg`One quest, the whole server`,
+    text: msg`Everyone here gets the same position. A new one drops at midnight UTC.`,
   },
   {
     n: 2,
     tint: 'sky',
     icon: <Target />,
-    title: 'Win in 60 moves',
-    text: 'You start ahead of the bot. Win in 25 or fewer for three stars.',
+    title: msg`Win in 60 moves`,
+    text: msg`You start ahead of the bot. Win in 25 or fewer for three stars.`,
   },
   {
     n: 3,
     tint: 'orange',
     icon: <Flame />,
-    title: 'Keep the streak alive',
-    text: 'Clear the quest every day. Your friends see your result once they play.',
+    title: msg`Keep the streak alive`,
+    text: msg`Clear the quest every day. Your friends see your result once they play.`,
   },
 ];
 
 /** Canvas 02: the first visit explains the daily quest in three steps. */
 export function QuestWelcome({ cleared, onGo }: { cleared: string | null; onGo: () => void }) {
+  const { t } = useLingui();
   return (
     <Panel className="mx-auto mt-2 flex w-full max-w-4xl flex-col items-center gap-4 p-4 text-center md:mt-8 md:gap-5 md:p-8">
       <div className="flex flex-col gap-1">
-        <span className="arcade-label text-sm text-accent">Welcome to Rok</span>
-        <h1 className="arcade-title text-2xl md:text-5xl">A chess quest every day</h1>
+        <span className="arcade-label text-sm text-accent">
+          <Trans>Welcome to Rok</Trans>
+        </span>
+        <h1 className="arcade-title text-2xl md:text-5xl">
+          <Trans>A chess quest every day</Trans>
+        </h1>
       </div>
       <ol className="grid w-full gap-4 text-left md:grid-cols-3">
         {STEPS.map((s) => (
@@ -49,13 +57,13 @@ export function QuestWelcome({ cleared, onGo }: { cleared: string | null; onGo: 
             <span aria-hidden className="absolute top-3 right-3 text-(--tint) md:static md:self-end [&_svg]:size-6">
               {s.icon}
             </span>
-            <h2 className="pr-8 font-display text-base leading-tight md:pr-0 md:text-lg">{s.title}</h2>
-            <p className="text-sm font-semibold text-muted-foreground">{s.text}</p>
+            <h2 className="pr-8 font-display text-base leading-tight md:pr-0 md:text-lg">{t(s.title)}</h2>
+            <p className="text-sm font-semibold text-muted-foreground">{t(s.text)}</p>
           </li>
         ))}
       </ol>
       <Button size="lg" onClick={onGo}>
-        Let's go
+        <Trans>Let's go</Trans>
       </Button>
       {cleared && <p className="text-sm font-bold text-muted-foreground">{cleared}</p>}
     </Panel>

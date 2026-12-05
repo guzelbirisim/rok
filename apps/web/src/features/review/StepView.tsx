@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import { formatEval, otherSide } from '@rok/rules';
 import { ArrowLeft, FlaskConical, ListOrdered, Play, Target } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
@@ -45,6 +46,7 @@ export function useStepKeys(ply: number, last: number, setPly: (p: number) => vo
 
 /** Screen 21 (and 34 on phones): every move with its badge, arrows, explanation, the graph and the timeline. */
 export function StepView({ model, ply, go }: Props) {
+  const { t } = useLingui();
   const compact = useIsCompact();
   const wide = useMediaQuery(WIDE);
   const [flipped, setFlipped] = useState(false);
@@ -64,7 +66,9 @@ export function StepView({ model, ply, go }: Props) {
   const before = index >= 0 ? analysis.evals[index] : undefined;
   const explained = error ? model.explain(index) : null;
   const number = (i: number) => moveNumber(i, model.firstMover, model.firstMoveNumber);
-  const where = ply === 0 ? 'Start' : `Move ${number(index)} of ${number(last - 1)}`;
+  const moveAt = number(index);
+  const moves = number(last - 1);
+  const where = ply === 0 ? t`Start` : t`Move ${moveAt} of ${moves}`;
 
   const arrows: Arrow[] = [];
   if (error && step) {
@@ -97,7 +101,7 @@ export function StepView({ model, ply, go }: Props) {
           review ? (
             <span className="flex items-center gap-1.5">
               <ClassBadge classification={review.classification} size="xs" />
-              <span className="truncate text-sm font-bold">{CLASSIFICATION[review.classification].label}</span>
+              <span className="truncate text-sm font-bold">{t(CLASSIFICATION[review.classification].label)}</span>
             </span>
           ) : null
         }
@@ -108,7 +112,7 @@ export function StepView({ model, ply, go }: Props) {
 
   const header = (
     <div className="flex items-center gap-2">
-      <Button size="icon-sm" variant="secondary" aria-label="Back to the report" onClick={() => go({ view: 'report' })}>
+      <Button size="icon-sm" variant="secondary" aria-label={t`Back to the report`} onClick={() => go({ view: 'report' })}>
         <ArrowLeft />
       </Button>
       <OriginChip game={game} />
@@ -121,7 +125,7 @@ export function StepView({ model, ply, go }: Props) {
           disabled={nextError === null}
           onClick={() => nextError !== null && setPly(nextError)}
         >
-          <Target /> Next mistake
+          <Target /> <Trans>Next mistake</Trans>
         </Button>
       )}
     </div>
@@ -131,25 +135,27 @@ export function StepView({ model, ply, go }: Props) {
     <div className="grid grid-cols-2 gap-x-2 gap-y-3">
       {canRetry ? (
         <Button variant="secondary" className={PINK_BUTTON} onClick={() => go({ view: 'retry', move: index })}>
-          <Target /> {wide ? 'Retry this move' : 'Retry'}
+          <Target /> {wide ? <Trans>Retry this move</Trans> : <Trans>Retry</Trans>}
         </Button>
       ) : (
         <Button variant="secondary" disabled={nextError === null} onClick={() => nextError !== null && setPly(nextError)}>
-          <Target /> Next mistake
+          <Target /> <Trans>Next mistake</Trans>
         </Button>
       )}
       <Button variant="secondary" onClick={() => go({ view: 'explore', ply: exploreFrom })}>
-        <FlaskConical /> {wide ? 'Explore from here' : 'Explore'}
+        <FlaskConical /> {wide ? <Trans>Explore from here</Trans> : <Trans>Explore</Trans>}
       </Button>
     </div>
   );
   const graph = (
     <div className="flex flex-col gap-1">
       <span className="arcade-label flex items-center gap-1.5 text-xs text-muted-foreground">
-        Who was winning
-        <InfoHint title="The graph">
-          White's chances over the whole game: higher is better for White, lower is better for Black. Dots mark the big moments. Tap
-          anywhere on it to jump there.
+        <Trans>Who was winning</Trans>
+        <InfoHint title={t`The graph`}>
+          <Trans>
+            White's chances over the whole game: higher is better for White, lower is better for Black. Dots mark the big moments. Tap
+            anywhere on it to jump there.
+          </Trans>
         </InfoHint>
       </span>
       <EvalGraph evals={analysis.evals} reviews={reviews} ply={ply} onSelect={setPly} className="[@media(max-height:640px)]:h-14" />
@@ -193,11 +199,11 @@ export function StepView({ model, ply, go }: Props) {
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-2">
               {header}
-              <Button size="icon-sm" variant="secondary" aria-label="All moves and the graph" onClick={() => setMovesOpen(true)}>
+              <Button size="icon-sm" variant="secondary" aria-label={t`All moves and the graph`} onClick={() => setMovesOpen(true)}>
                 <ListOrdered />
               </Button>
             </div>
-            <Meter value={ply} max={last} label="Position in the game" size="sm" />
+            <Meter value={ply} max={last} label={t`Position in the game`} size="sm" />
           </div>
         }
         bottom={
@@ -211,7 +217,9 @@ export function StepView({ model, ply, go }: Props) {
       <Drawer open={movesOpen} onOpenChange={setMovesOpen}>
         <DrawerContent>
           <DrawerHeader>
-            <DrawerTitle>All moves</DrawerTitle>
+            <DrawerTitle>
+              <Trans>All moves</Trans>
+            </DrawerTitle>
           </DrawerHeader>
           <div className="flex flex-col gap-4 px-4 pb-6">
             {graph}
@@ -259,6 +267,7 @@ function ExplainCard({
   compactCard: boolean;
   onPlayLine: (line: string[]) => void;
 }) {
+  const { t, i18n } = useLingui();
   const index = ply - 1;
   const review = index >= 0 ? (model.reviews[index] ?? null) : null;
   const step = model.steps[index];
@@ -270,8 +279,12 @@ function ExplainCard({
       <div className="flex items-center gap-3">
         <Illustration name="brain" className="size-11 shrink-0" float />
         <div className="flex flex-col">
-          <span className="arcade-title text-lg">Let's look at this game!</span>
-          <span className="text-sm text-muted-foreground">Step through it, or tap a tile or the graph.</span>
+          <span className="arcade-title text-lg">
+            <Trans>Let's look at this game!</Trans>
+          </span>
+          <span className="text-sm text-muted-foreground">
+            <Trans>Step through it, or tap a tile or the graph.</Trans>
+          </span>
         </div>
       </div>
     );
@@ -281,7 +294,9 @@ function ExplainCard({
         <Illustration name="hourglass" className="size-11 shrink-0 animate-wiggle" />
         <div className="flex flex-col">
           <span className="arcade-title text-lg">{model.label(index)}</span>
-          <span className="text-sm text-muted-foreground">Still checking this one...</span>
+          <span className="text-sm text-muted-foreground">
+            <Trans>Still checking this one...</Trans>
+          </span>
         </div>
       </div>
     );
@@ -302,7 +317,7 @@ function ExplainCard({
               className={cn('font-display leading-tight uppercase', compactCard ? 'text-lg' : 'text-2xl')}
               style={{ color: style.color }}
             >
-              {step.san} {style.verdict}
+              {i18n._({ ...style.verdict, values: { san: step.san } })}
             </span>
             {before && after && (
               <span className="text-xs font-bold text-muted-foreground">
@@ -310,7 +325,7 @@ function ExplainCard({
                 {explained?.copy.term && (
                   <>
                     {' · '}
-                    <Term id={explained.copy.term}>{GLOSSARY[explained.copy.term].title.toLowerCase()}</Term>
+                    <Term id={explained.copy.term}>{t(GLOSSARY[explained.copy.term].title).toLocaleLowerCase(i18n.locale)}</Term>
                   </>
                 )}
               </span>
@@ -318,11 +333,13 @@ function ExplainCard({
           </div>
         </div>
         <p className={cn('font-semibold', compactCard ? 'line-clamp-3 text-sm' : 'text-[15px]')}>
-          {explained ? explained.copy.text : style.blurb}
+          {explained ? explained.copy.text : t(style.blurb)}
         </p>
         {!compactCard && better.length > 0 && (
           <div className="flex flex-col gap-1.5">
-            <span className="arcade-label text-[11px] text-muted-foreground">The better line</span>
+            <span className="arcade-label text-[11px] text-muted-foreground">
+              <Trans>The better line</Trans>
+            </span>
             <div className="flex flex-wrap items-center gap-1.5">
               {better.map((m, i) => (
                 <span
@@ -337,7 +354,7 @@ function ExplainCard({
                 </span>
               ))}
               <Button size="sm" variant="secondary" onClick={() => onPlayLine(better.map((m) => m.uci))}>
-                <Play /> Play it
+                <Play /> <Trans>Play it</Trans>
               </Button>
             </div>
             <ArrowLegend />

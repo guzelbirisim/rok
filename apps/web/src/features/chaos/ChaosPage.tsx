@@ -1,3 +1,6 @@
+import type { I18n } from '@lingui/core';
+import { msg, plural } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { ChaosConfig, ChaosQueueView, LobbySection, PublicUser, RoomRef, SessionSummary } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
@@ -60,6 +63,9 @@ import {
 } from './presets';
 
 const isChaos = (s: { mode: string }) => s.mode === 'chaos' || s.mode === 'chaosffa';
+const msgSurprise = msg`Secret rules, rolled when the game starts. Could be anything!`;
+const msgSecret = msg`Secret rules, rolled when the game starts.`;
+const msgHowChaosWorks = msg`How Chaos works`;
 const EMPTY_LOBBY: LobbySection = { challenges: [], tables: [], live: [] };
 
 /** /chaos: experimental games. Duels with mutators, a free-for-all table and a winner-stays line. */
@@ -89,24 +95,23 @@ export function ChaosPage({ roomCode }: { roomCode?: string }) {
 }
 
 /** The rules a duel tile plays, for the "?" beside the big button. */
-function pickHint(pick: DuelPreset | 'custom', custom: ChaosConfig): string {
+function pickHint(i18n: I18n, pick: DuelPreset | 'custom', custom: ChaosConfig): string {
   switch (pick) {
     case 'surprise':
-      return 'Secret rules, rolled when the game starts. Could be anything!';
+      return i18n._(msgSurprise);
     case 'atomic':
     case 'crazyhouse':
-      return VARIANT_COPY[pick].text;
+      return i18n._(VARIANT_COPY[pick].text);
     case 'guests':
     case 'fog':
     case 'draft':
-      return SWITCH_COPY[pick].text;
+      return i18n._(SWITCH_COPY[pick].text);
     case 'custom': {
       const m = custom.mutators;
-      if (m === 'roll') return 'Secret rules, rolled when the game starts.';
-      return [
-        VARIANT_COPY[m.variant].text,
-        ...(['guests', 'fog', 'draft'] as const).filter((k) => m[k]).map((k) => SWITCH_COPY[k].text),
-      ].join(' ');
+      if (m === 'roll') return i18n._(msgSecret);
+      return [VARIANT_COPY[m.variant].text, ...(['guests', 'fog', 'draft'] as const).filter((k) => m[k]).map((k) => SWITCH_COPY[k].text)]
+        .map((text) => i18n._(text))
+        .join(' ');
     }
   }
 }
@@ -122,6 +127,7 @@ function ChaosLobby({
   queue: ChaosQueueView | null;
   members: PublicUser[];
 }) {
+  const { t } = useLingui();
   const me = useUser();
   const incoming = lobby.challenges.filter((c) => isChaos(c.setup) && c.from.id !== me.id && (c.to === null || c.to.id === me.id));
   const outgoing = lobby.challenges.filter((c) => isChaos(c.setup) && c.from.id === me.id);
@@ -132,7 +138,7 @@ function ChaosLobby({
     <MotionConfig reducedMotion="user">
       <ToggleGroup
         type="single"
-        aria-label="What to play"
+        aria-label={t`What to play`}
         value={pick}
         onValueChange={(value) => {
           // Custom always opens its sheet, even when it's already picked (Radix sends '' then).
@@ -149,7 +155,7 @@ function ChaosLobby({
             className="min-h-24 min-w-0 flex-col gap-1.5 px-1 pt-2.5 pb-2 text-[11px] min-[400px]:text-xs sm:text-sm [&_svg]:size-full"
           >
             <PickArt pick={p} />
-            <span className="max-w-full truncate">{PICK_LABELS[p]}</span>
+            <span className="max-w-full truncate">{t(PICK_LABELS[p])}</span>
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
@@ -159,15 +165,19 @@ function ChaosLobby({
   return (
     <div className="flex flex-col gap-4 pt-1 pb-4" style={tintStyle('mint')}>
       <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h1 className="arcade-title text-3xl sm:text-[40px] sm:leading-none">Chaos</h1>
+        <h1 className="arcade-title text-3xl sm:text-[40px] sm:leading-none">
+          <Trans>Chaos</Trans>
+        </h1>
         <span className="flex items-center gap-1">
           <Chip tint="mint">
-            <FlaskConicalIcon aria-hidden /> Beta
+            <FlaskConicalIcon aria-hidden /> <Trans>Beta</Trans>
           </Chip>
-          <InfoHint title="Beta">New rules we are trying out. Things may change. Tell us what is fun!</InfoHint>
+          <InfoHint title={t`Beta`}>
+            <Trans>New rules we are trying out. Things may change. Tell us what is fun!</Trans>
+          </InfoHint>
         </span>
         <HowToPlayButton
-          title="How Chaos works"
+          title={msgHowChaosWorks}
           illustration="dizzyFace"
           {...modeInfo('chaos').howTo}
           firstTimeKey="mode:chaos"
@@ -176,7 +186,9 @@ function ChaosLobby({
       </header>
       {incoming.length > 0 && (
         <section className="flex flex-col gap-2.5">
-          <h2 className="arcade-label text-sm text-star">Up for some chaos?</h2>
+          <h2 className="arcade-label text-sm text-star">
+            <Trans>Up for some chaos?</Trans>
+          </h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {incoming.map((c) => (
               <ChallengeCard key={c.id} challenge={c} direction="incoming" />
@@ -202,7 +214,9 @@ function ChaosLobby({
         <div className="flex flex-col gap-4">
           {outgoing.length > 0 && (
             <Panel className="flex flex-col gap-2.5 p-4">
-              <h2 className="arcade-label text-sm text-accent">Your challenges</h2>
+              <h2 className="arcade-label text-sm text-accent">
+                <Trans>Your challenges</Trans>
+              </h2>
               {outgoing.map((c) => (
                 <ChallengeCard key={c.id} challenge={c} direction="outgoing" />
               ))}
@@ -242,6 +256,7 @@ function Hero({
   disabled?: boolean;
   variant?: 'primary' | 'secondary';
 }) {
+  const { t } = useLingui();
   return (
     <div className="flex flex-col items-center gap-y-3">
       <Button size="lg" variant={variant} disabled={disabled} onClick={onClick} className="h-16 w-full text-2xl [&_svg]:size-7">
@@ -249,7 +264,7 @@ function Hero({
       </Button>
       <span className="flex max-w-full items-center gap-1.5 text-sm font-bold text-muted-foreground">
         <span className="truncate">{caption}</span>
-        <InfoHint title={label} label="What are the rules?" side="bottom">
+        <InfoHint title={label} label={t`What are the rules?`} side="bottom">
           {hint}
         </InfoHint>
       </span>
@@ -257,7 +272,7 @@ function Hero({
   );
 }
 
-function Section({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
+function Section({ title, children, className }: { title: ReactNode; children: ReactNode; className?: string }) {
   return (
     <Panel className={cn('flex flex-col gap-y-4 p-4', className)}>
       <h2 className="arcade-label text-sm text-accent">{title}</h2>
@@ -282,6 +297,7 @@ function DuelPanel({
   members: PublicUser[];
   outgoing: string[];
 }) {
+  const { t, i18n } = useLingui();
   const trpc = useTRPC();
   const custom = configFor(
     useSetup((s) => s.configs),
@@ -294,35 +310,44 @@ function DuelPanel({
       onSuccess: (c) => {
         playSound('click');
         track('challenge', { action: 'sent', mode: c.setup.mode });
-        toast.success(c.to ? `Challenge sent to ${c.to.name}` : 'Challenge is up! Anyone here can take it.');
+        const name = c.to?.name;
+        toast.success(name ? t`Challenge sent to ${name}` : t`Challenge is up! Anyone here can take it.`);
       },
       onError: (err) => toast.error(errorMessage(err)),
     }),
   );
+  const rules = mutatorsLabel(config.mutators);
+  const clock = t(describeTimeControl(config.timeControl));
   return (
     <>
       <Hero
         icon={pick === 'custom' ? <SlidersHorizontalIcon /> : <DicesIcon />}
-        label={heroLabel(pick, false)}
-        caption={`${mutatorsLabel(config.mutators)} · ${describeTimeControl(config.timeControl)} · anyone here`}
-        hint={pickHint(pick, custom)}
+        label={t(heroLabel(pick, false))}
+        caption={t`${rules} · ${clock} · anyone here`}
+        hint={pickHint(i18n, pick, custom)}
         disabled={challenge.isPending}
         onClick={() => challenge.mutate({ room, to: null, setup })}
       />
       {tiles}
-      <Section title="Challenge a friend">
-        {members.length === 0 && <p className="text-sm font-semibold text-muted-foreground">Nobody else here yet. Invite a friend!</p>}
+      <Section title={<Trans>Challenge a friend</Trans>}>
+        {members.length === 0 && (
+          <p className="text-sm font-semibold text-muted-foreground">
+            <Trans>Nobody else here yet. Invite a friend!</Trans>
+          </p>
+        )}
         <ul className="flex flex-col gap-y-3">
           {members.map((m) => {
             const status = memberStatus(m.id, lobby.live, lobby.tables);
             const sent = outgoing.includes(m.id);
+            const name = m.name;
+            const mode = status.kind === 'free' ? '' : t(modeInfo(status.mode).label);
             return (
               <li key={m.id} className="flex min-w-0 items-center gap-3">
                 <UserAvatar user={m} size="md" connection="online" />
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate font-bold">{m.name}</span>
+                  <span className="truncate font-bold">{name}</span>
                   <span className="truncate text-xs font-bold text-muted-foreground">
-                    {status.kind === 'free' ? 'Free' : `${status.kind === 'playing' ? 'In' : 'At a'} ${modeInfo(status.mode).label}`}
+                    {status.kind === 'free' ? t`Free` : status.kind === 'playing' ? t`In ${mode}` : t`At a ${mode} table`}
                   </span>
                 </span>
                 {status.kind === 'free' && (
@@ -330,11 +355,11 @@ function DuelPanel({
                     size="sm"
                     variant={sent ? 'secondary' : 'primary'}
                     disabled={sent || challenge.isPending}
-                    aria-label={sent ? `Challenge sent to ${m.name}` : `Challenge ${m.name}`}
+                    aria-label={sent ? t`Challenge sent to ${name}` : t`Challenge ${name}`}
                     onClick={() => challenge.mutate({ room, to: m.id, setup })}
                   >
                     {sent && <CheckIcon />}
-                    {sent ? 'Sent' : 'Challenge'}
+                    {sent ? t`Sent` : t`Challenge`}
                   </Button>
                 )}
               </li>
@@ -348,6 +373,7 @@ function DuelPanel({
 
 /** Free-for-all: open a table for 3 or 4, or join one. */
 function FfaPanel({ room, tables, tiles, onRules }: { room: RoomRef; tables: SessionSummary[]; tiles: ReactNode; onRules: () => void }) {
+  const { t } = useLingui();
   const trpc = useTRPC();
   const openSession = useOpenSession();
   const ffa = configFor(
@@ -363,18 +389,20 @@ function FfaPanel({ room, tables, tiles, onRules }: { room: RoomRef; tables: Ses
       onError: (err) => toast.error(errorMessage(err)),
     }),
   );
+  const rules = mutatorsLabel(ffa.mutators);
+  const intro = t(modeInfo('chaosffa').howTo.intro);
   return (
     <>
       <Hero
         icon={<PlusIcon />}
-        label={heroLabel('ffa', false)}
-        caption={`${mutatorsLabel(ffa.mutators)} · 3 or 4 players`}
-        hint={`${modeInfo('chaosffa').howTo.intro} Each move has 30 seconds.`}
+        label={t(heroLabel('ffa', false))}
+        caption={t`${rules} · 3 or 4 players`}
+        hint={t`${intro} Each move has 30 seconds.`}
         disabled={table.isPending}
         onClick={() => table.mutate({ room, setup: currentSetup('chaosffa') })}
       />
       <Button variant="quiet" size="sm" className="self-center" onClick={onRules}>
-        <SlidersHorizontalIcon /> Change rules
+        <SlidersHorizontalIcon /> <Trans>Change rules</Trans>
       </Button>
       {tiles}
       <TableList tables={tables} />
@@ -384,6 +412,7 @@ function FfaPanel({ room, tables, tiles, onRules }: { room: RoomRef; tables: Ses
 
 /** Winner stays: a line for duels. The winner stays on, the loser goes to the back. */
 function WinnerStaysPanel({ room, queue, tiles }: { room: RoomRef; queue: ChaosQueueView | null; tiles: ReactNode }) {
+  const { t } = useLingui();
   const me = useUser();
   const trpc = useTRPC();
   const custom = configFor(
@@ -393,22 +422,33 @@ function WinnerStaysPanel({ room, queue, tiles }: { room: RoomRef; queue: ChaosQ
   const onError = (err: unknown) => toast.error(errorMessage(err));
   const join = useMutation(trpc.chaos.join.mutationOptions({ onSuccess: () => playSound('click'), onError }));
   const leave = useMutation(trpc.chaos.leave.mutationOptions({ onError }));
-  const setup = useMutation(trpc.chaos.setup.mutationOptions({ onSuccess: () => toast.success('New rules for the next duels'), onError }));
+  const setup = useMutation(trpc.chaos.setup.mutationOptions({ onSuccess: () => toast.success(t`New rules for the next duels`), onError }));
   const inLine = queue?.line.some((u) => u.id === me.id) ?? false;
   const playing = queue?.game?.players ?? [];
   const seconds = useSecondsUntil(queue?.next?.startsAt ?? null);
   const rules = queue?.setup ?? queueSetupFor(custom);
   const mine = queueSetupFor(custom, true);
-  const names = (players: PublicUser[]) => players.map((p) => (p.id === me.id ? 'you' : p.name)).join(' vs ');
+  const nameOf = (p: PublicUser) => (p.id === me.id ? t`you` : p.name);
+  const pair = (players: PublicUser[]) => {
+    const [a, b] = players.map(nameOf);
+    return t`${a} vs ${b}`;
+  };
+  const rulesLabel = mutatorsLabel(rules.mutators);
+  const clock = t(describeTimeControl(rules.timeControl));
+  const streak = queue?.streak && queue.streak.wins > 0 ? queue.streak : null;
 
+  const nowPlaying = queue?.game ? pair(queue.game.players) : '';
+  const upNext = queue?.next ? pair(queue.next.players) : '';
+  const streakName = streak?.user.name ?? '';
+  const wins = streak?.wins ?? 0;
   return (
     <>
       <Hero
         icon={inLine ? <DoorOpenIcon /> : <UsersIcon />}
-        label={heroLabel('stays', inLine)}
+        label={t(heroLabel('stays', inLine))}
         variant={inLine ? 'secondary' : 'primary'}
-        caption={`${mutatorsLabel(rules.mutators)} · ${describeTimeControl(rules.timeControl)}`}
-        hint="Everyone gets in line. The first two play, the winner stays on and the loser goes to the back."
+        caption={`${rulesLabel} · ${clock}`}
+        hint={t`Everyone gets in line. The first two play, the winner stays on and the loser goes to the back.`}
         disabled={join.isPending || leave.isPending}
         onClick={() => (inLine ? leave.mutate({ room }) : join.mutate({ room, setup: queueSetupFor(custom) }))}
       />
@@ -420,42 +460,61 @@ function WinnerStaysPanel({ room, queue, tiles }: { room: RoomRef; queue: ChaosQ
           disabled={setup.isPending}
           onClick={() => setup.mutate({ room, setup: mine })}
         >
-          <SlidersHorizontalIcon /> Use my Custom rules
+          <SlidersHorizontalIcon /> <Trans>Use my Custom rules</Trans>
         </Button>
       )}
       {tiles}
-      <Section title="The line">
-        {queue?.streak && queue.streak.wins > 0 && (
+      <Section title={<Trans>The line</Trans>}>
+        {streak && (
           <Chip tint="star" className="self-start">
-            <CrownIcon aria-hidden /> {queue.streak.user.name}: {queue.streak.wins} {queue.streak.wins === 1 ? 'win' : 'wins'} in a row
+            <CrownIcon aria-hidden /> {t`${streakName}: ${plural(wins, { one: '# win in a row', other: '# wins in a row' })}`}
           </Chip>
         )}
         {queue?.game && (
           <div className="flex items-center gap-3 rounded-[14px] border-3 border-ink bg-muted p-3">
-            <span className="arcade-label flex-1 truncate text-sm">Now: {names(queue.game.players)}</span>
+            <span className="arcade-label flex-1 truncate text-sm">
+              <Trans>Now: {nowPlaying}</Trans>
+            </span>
             <Button asChild size="sm" variant={playing.some((p) => p.id === me.id) ? 'primary' : 'accent'}>
               <Link to="/s/$id" params={{ id: queue.game.sessionId }}>
-                <EyeIcon /> {playing.some((p) => p.id === me.id) ? 'Back in' : 'Watch'}
+                <EyeIcon /> {playing.some((p) => p.id === me.id) ? t`Back in` : t`Watch`}
               </Link>
             </Button>
           </div>
         )}
         {queue?.next && (
           <p className="arcade-label text-sm text-star">
-            Next: {names(queue.next.players)} in {seconds}s
+            <Trans>
+              Next: {upNext} in {seconds}s
+            </Trans>
           </p>
         )}
-        {queue?.notice && <p className="text-sm font-semibold text-warning">{queue.notice}</p>}
-        <ol aria-label="The line" className="flex flex-col gap-y-2.5">
-          {(queue?.line ?? []).map((user, i) => (
-            <li key={user.id} className="flex min-w-0 items-center gap-3">
-              <span className="arcade-label w-5 shrink-0 text-right text-sm text-muted-foreground">{i + 1}</span>
-              <UserAvatar user={user} size="sm" />
-              <span className="min-w-0 flex-1 truncate font-bold">{user.id === me.id ? `${user.name} (you)` : user.name}</span>
-              {playing.some((p) => p.id === user.id) && <Chip tint="pink">Playing</Chip>}
+        {queue?.notice && (
+          <p className="text-sm font-semibold text-warning">
+            <Trans>That duel couldn't start, so those two went to the back of the line.</Trans>
+          </p>
+        )}
+        <ol aria-label={t`The line`} className="flex flex-col gap-y-2.5">
+          {(queue?.line ?? []).map((user, i) => {
+            const name = user.name;
+            return (
+              <li key={user.id} className="flex min-w-0 items-center gap-3">
+                <span className="arcade-label w-5 shrink-0 text-right text-sm text-muted-foreground">{i + 1}</span>
+                <UserAvatar user={user} size="sm" />
+                <span className="min-w-0 flex-1 truncate font-bold">{user.id === me.id ? t`${name} (you)` : name}</span>
+                {playing.some((p) => p.id === user.id) && (
+                  <Chip tint="pink">
+                    <Trans>Playing</Trans>
+                  </Chip>
+                )}
+              </li>
+            );
+          })}
+          {!queue?.line.length && (
+            <li className="text-sm font-semibold text-muted-foreground">
+              <Trans>Nobody in line yet. Be the first!</Trans>
             </li>
-          ))}
-          {!queue?.line.length && <li className="text-sm font-semibold text-muted-foreground">Nobody in line yet. Be the first!</li>}
+          )}
         </ol>
       </Section>
     </>

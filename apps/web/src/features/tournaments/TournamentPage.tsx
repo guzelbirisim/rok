@@ -1,3 +1,5 @@
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { PairingView, TournamentView } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
@@ -51,6 +53,7 @@ import { type TournamentRoom, useTournamentRoom } from './webRoom';
 
 /** /tournaments/$id: live standings, your game, and the controls that fit your role. */
 export function TournamentPage({ id }: { id: string }) {
+  const { t } = useLingui();
   const { view, skew, error } = useTournamentFeed(id);
   const compact = useIsCompact();
   useFollowPairings(view, null);
@@ -62,12 +65,12 @@ export function TournamentPage({ id }: { id: string }) {
       return (
         <EmptyState
           illustration="ghost"
-          title="Tournament not found"
+          title={msg`Tournament not found`}
           description={error}
           action={
             <Button asChild>
               <Link to="/tournaments">
-                <ArrowLeftIcon /> All tournaments
+                <ArrowLeftIcon /> <Trans>All tournaments</Trans>
               </Link>
             </Button>
           }
@@ -79,6 +82,7 @@ export function TournamentPage({ id }: { id: string }) {
   if (compact) return <TournamentCompact view={view} skew={skew} />;
 
   const finished = view.status === 'finished';
+  const winner = view.standings[0]?.user.name;
   return (
     <div className="flex flex-col gap-4 pt-1">
       <Header view={view} />
@@ -86,9 +90,11 @@ export function TournamentPage({ id }: { id: string }) {
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,21rem)]">
         <Tabs defaultValue="standings" className="min-w-0">
           <TabsList>
-            <TabsTrigger value="standings">Standings</TabsTrigger>
+            <TabsTrigger value="standings">
+              <Trans>Standings</Trans>
+            </TabsTrigger>
             <TabsTrigger value="watch">
-              <EyeIcon /> Watch
+              <EyeIcon /> <Trans>Watch</Trans>
             </TabsTrigger>
           </TabsList>
           <TabsContent value="watch">
@@ -97,25 +103,29 @@ export function TournamentPage({ id }: { id: string }) {
           <TabsContent value="standings" className="flex min-w-0 flex-col gap-3">
             <Panel className="flex flex-col gap-1 p-3 sm:p-4">
               <div className="flex items-center gap-2 px-1 pb-1">
-                <h2 className="arcade-label text-sm text-accent">Standings</h2>
-                <InfoHint label="How points work">{view.format === 'arena' ? HINTS.arenaPoints : HINTS.roundRobinPoints}</InfoHint>
+                <h2 className="arcade-label text-sm text-accent">
+                  <Trans>Standings</Trans>
+                </h2>
+                <InfoHint label={msg`How points work`}>{t(view.format === 'arena' ? HINTS.arenaPoints : HINTS.roundRobinPoints)}</InfoHint>
               </div>
               {view.standings.length === 0 ? (
-                <EmptyState illustration="sleeping" title="Nobody yet" description="Be the first to join!" className="py-6" />
+                <EmptyState illustration="sleeping" title={msg`Nobody yet`} description={msg`Be the first to join!`} className="py-6" />
               ) : (
                 <Standings rows={view.standings} format={view.format} />
               )}
             </Panel>
             <p className="text-xs font-bold text-muted-foreground">
               {view.format === 'arena'
-                ? 'Win 2 · draw 1 · on fire after two wins in a row, then wins score 4'
-                : 'Win 1 · draw ½ · SB breaks ties'}
+                ? t`Win 2 · draw 1 · on fire after two wins in a row, then wins score 4`
+                : t`Win 1 · draw ½ · SB breaks ties`}
             </p>
             {view.format === 'roundRobin' && view.standings.length > 0 && (
               <Panel className="flex flex-col gap-2 p-4">
                 <div className="flex items-center gap-2">
-                  <h2 className="arcade-label text-sm text-accent">Who beat who</h2>
-                  <InfoHint label="How to read this table">{HINTS.crosstable}</InfoHint>
+                  <h2 className="arcade-label text-sm text-accent">
+                    <Trans>Who beat who</Trans>
+                  </h2>
+                  <InfoHint label={msg`How to read this table`}>{t(HINTS.crosstable)}</InfoHint>
                 </div>
                 <Crosstable view={view} />
               </Panel>
@@ -133,7 +143,7 @@ export function TournamentPage({ id }: { id: string }) {
       </div>
       <Celebration
         show={celebrate}
-        title={view.standings[0] ? `${view.standings[0].user.name} wins!` : 'All done!'}
+        title={view.standings[0] ? t`${winner} wins!` : t`All done!`}
         subtitle={<YourPlace view={view} />}
         sound={false}
         onDismiss={dismissCelebration}
@@ -162,27 +172,31 @@ function useFinishMoment(view: TournamentView | null): [boolean, () => void] {
 }
 
 function YourPlace({ view }: { view: TournamentView }) {
+  const { t } = useLingui();
   const me = useUser();
   const mine = view.standings.find((s) => s.user.id === me.id);
-  if (!mine) return 'Thanks for watching!';
-  if (mine.rank === 1) return 'And that is you. Champion!';
-  return `You finished #${mine.rank} with ${pointsLabel(mine.points)}.`;
+  if (!mine) return t`Thanks for watching!`;
+  if (mine.rank === 1) return t`And that is you. Champion!`;
+  const rank = mine.rank;
+  const points = t(pointsLabel(mine.points));
+  return t`You finished #${rank} with ${points}.`;
 }
 
 function Header({ view }: { view: TournamentView }) {
+  const { t } = useLingui();
   const players = view.standings.filter((s) => !s.withdrawn).length;
   const live = view.status === 'running' || view.status === 'finishing';
   return (
     <header className="flex items-end gap-3">
-      <Button asChild variant="quiet" size="icon-sm" aria-label="All tournaments" className="mb-1 shrink-0">
+      <Button asChild variant="quiet" size="icon-sm" aria-label={t`All tournaments`} className="mb-1 shrink-0">
         <Link to="/tournaments">
           <ArrowLeftIcon />
         </Link>
       </Button>
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="arcade-label flex flex-wrap items-center gap-x-1.5 text-sm text-accent">
-          <span>{FORMAT_LABEL[view.format]}</span>·<span className="tabular-nums">{describeTimeControl(view.timeControl)}</span>·
-          <span>{live ? 'Live' : STATUS_LABEL[view.status]}</span>·
+          <span>{t(FORMAT_LABEL[view.format])}</span>·<span className="tabular-nums">{t(describeTimeControl(view.timeControl))}</span>·
+          <span>{live ? t`Live` : t(STATUS_LABEL[view.status])}</span>·
           <span className="inline-flex items-center gap-1">
             <UsersIcon className="size-3.5" /> {players}
           </span>
@@ -198,15 +212,18 @@ function Header({ view }: { view: TournamentView }) {
 
 /** The tab sits in another room, so joining here would be refused. */
 function OtherRoom({ switchTo }: { switchTo: (() => void) | null }) {
+  const { t } = useLingui();
   return (
     <Panel className="flex flex-wrap items-center gap-3 px-4 py-3">
       <Illustration name="key" className="size-9 shrink-0" />
       <span className="flex-1 text-sm font-semibold text-muted-foreground">
-        {switchTo ? 'This tournament lives in another room.' : 'This tournament belongs to another server or chat. Open Rok there to play.'}
+        {switchTo
+          ? t`This tournament lives in another room.`
+          : t`This tournament belongs to another server or chat. Open Rok there to play.`}
       </span>
       {switchTo && (
         <Button size="sm" variant="accent" onClick={switchTo}>
-          <DoorOpenIcon /> Go to its room
+          <DoorOpenIcon /> <Trans>Go to its room</Trans>
         </Button>
       )}
     </Panel>
@@ -215,28 +232,30 @@ function OtherRoom({ switchTo }: { switchTo: (() => void) | null }) {
 
 /** Time left with a progress bar, a start countdown, or the round. */
 function TimePanel({ view, skew }: { view: TournamentView; skew: number }) {
+  const { t } = useLingui();
   const now = useNow(500) + skew;
-  let label = 'Status';
-  let big: string = STATUS_LABEL[view.status];
+  let label = t`Status`;
+  let big: string = t(STATUS_LABEL[view.status]);
   let progress: number | null = null;
   // Countdowns get the big digits; words stay smaller so they fit.
   let countdown = false;
   if (view.format === 'arena' && view.status === 'running' && view.endsAt && view.startedAt) {
-    label = 'Time left';
+    label = t`Time left`;
     big = formatCountdown(view.endsAt - now);
     countdown = true;
     progress = ((now - view.startedAt) / (view.endsAt - view.startedAt)) * 100;
   } else if (view.status === 'waiting') {
-    label = view.startsAt ? 'Starts in' : 'Waiting for the host';
-    big = view.startsAt ? formatCountdown(view.startsAt - now) : 'Soon';
+    label = view.startsAt ? t`Starts in` : t`Waiting for the host`;
+    big = view.startsAt ? formatCountdown(view.startsAt - now) : t`Soon`;
     countdown = view.startsAt !== null;
   } else if (view.format === 'roundRobin' && view.status === 'running') {
-    label = 'Round';
-    big = `${view.round} of ${view.totalRounds}`;
+    label = t`Round`;
+    const { round, totalRounds } = view;
+    big = t`${round} of ${totalRounds}`;
     progress = ((view.round - 1) / view.totalRounds) * 100;
   } else if (view.status === 'finishing') {
-    label = 'Time is up';
-    big = 'Last games';
+    label = t`Time is up`;
+    big = t`Last games`;
   }
   return (
     <Panel className="flex flex-col items-center gap-2 px-4 py-3 text-center">
@@ -244,17 +263,18 @@ function TimePanel({ view, skew }: { view: TournamentView; skew: number }) {
       <span role="timer" className={cn('font-display leading-none tabular-nums', countdown ? 'text-5xl' : 'text-3xl')}>
         {big}
       </span>
-      {progress !== null && <Meter value={Math.min(100, Math.max(0, progress))} label="How far along" size="sm" />}
+      {progress !== null && <Meter value={Math.min(100, Math.max(0, progress))} label={t`How far along`} size="sm" />}
     </Panel>
   );
 }
 
 /** Join, pause, leave, start, next round: whatever fits the viewer right now. */
 function Actions({ view, room }: { view: TournamentView; room: TournamentRoom }) {
+  const { t } = useLingui();
   const trpc = useTRPC();
   const me = useUser();
   const onError = (err: unknown) => toast.error(errorMessage(err));
-  const join = useMutation(trpc.tournaments.join.mutationOptions({ onError, onSuccess: () => toast.success("You're in!") }));
+  const join = useMutation(trpc.tournaments.join.mutationOptions({ onError, onSuccess: () => toast.success(t`You're in!`) }));
   const pause = useMutation(trpc.tournaments.pause.mutationOptions({ onError }));
   const withdraw = useMutation(trpc.tournaments.withdraw.mutationOptions({ onError }));
   const start = useMutation(trpc.tournaments.start.mutationOptions({ onError, onSuccess: () => playSound('notify') }));
@@ -272,60 +292,61 @@ function Actions({ view, room }: { view: TournamentView; room: TournamentRoom })
     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-3 [&>button:not([aria-label])]:flex-1">
       {host && view.status === 'waiting' && (
         <Button disabled={start.isPending} onClick={() => start.mutate({ id: view.id })}>
-          <RocketIcon /> Start now
+          <RocketIcon /> <Trans>Start now</Trans>
         </Button>
       )}
       {arena && open && !you?.joined && (
         <Button variant="accent" disabled={join.isPending || !room.ready} onClick={() => join.mutate({ id: view.id })}>
-          <LogInIcon /> {you?.withdrawn ? 'Join again' : 'Join'}
+          <LogInIcon /> {you?.withdrawn ? <Trans>Join again</Trans> : <Trans>Join</Trans>}
         </Button>
       )}
       {arena && you?.joined && open && (
         <Button variant="secondary" disabled={pause.isPending} onClick={() => pause.mutate({ id: view.id, paused: !you.paused })}>
-          {you.paused ? <PlayIcon /> : <PauseIcon />} {you.paused ? 'Resume' : 'Pause'}
+          {you.paused ? <PlayIcon /> : <PauseIcon />} {you.paused ? <Trans>Resume</Trans> : <Trans>Pause</Trans>}
         </Button>
       )}
       {host && !arena && view.status === 'running' && (
         <ConfirmButton
           variant="warning"
-          title="Start the next round?"
-          description="Unfinished games end now. Whoever doesn't have their game open loses it; if both are there it's a draw."
+          title={t`Start the next round?`}
+          description={t`Unfinished games end now. Whoever doesn't have their game open loses it; if both are there it's a draw.`}
           illustration="hourglass"
-          confirmLabel="Next round"
+          confirmLabel={t`Next round`}
           confirmVariant="warning"
           disabled={next.isPending}
           onConfirm={() => next.mutate({ id: view.id })}
         >
-          <SkipForwardIcon /> Next round
+          <SkipForwardIcon /> <Trans>Next round</Trans>
         </ConfirmButton>
       )}
       {playing && !over && (
         <ConfirmButton
           variant="secondary"
           className="text-warning"
-          title="Leave the tournament?"
+          title={t`Leave the tournament?`}
           description={
             arena
-              ? 'You keep your points and can join again later. A game in progress still counts.'
+              ? t`You keep your points and can join again later. A game in progress still counts.`
               : view.status === 'waiting'
-                ? "You'll be taken off the list."
-                : 'Your game now and every game left count as losses.'
+                ? t`You'll be taken off the list.`
+                : t`Your game now and every game left count as losses.`
           }
           illustration="wavingHand"
-          confirmLabel="Leave"
+          confirmLabel={t`Leave`}
           disabled={withdraw.isPending}
           onConfirm={() => withdraw.mutate({ id: view.id })}
         >
-          <LogOutIcon /> Leave
+          <LogOutIcon /> <Trans>Leave</Trans>
         </ConfirmButton>
       )}
-      {arena && playing && !over && <InfoHint label="Pause or leave?">{HINTS.pauseLeave}</InfoHint>}
+      {arena && playing && !over && <InfoHint label={msg`Pause or leave?`}>{t(HINTS.pauseLeave)}</InfoHint>}
     </div>
   );
 }
 
 /** The big "your game" card: play now, waiting for a pairing, or who's next. */
 function YourGame({ view }: { view: TournamentView }) {
+  const { t } = useLingui();
   const you = view.you;
   if (!you || (!you.joined && !you.sessionId)) return null;
 
@@ -335,45 +356,49 @@ function YourGame({ view }: { view: TournamentView }) {
   let action: ReactNode = null;
   if (you.sessionId) {
     art = 'crossedSwords';
-    title = 'Your game is on!';
+    title = t`Your game is on!`;
     action = (
       <Button asChild size="lg" className="w-full animate-wiggle">
         <Link to="/s/$id" params={{ id: you.sessionId }}>
-          <PlayIcon /> Play
+          <PlayIcon /> <Trans>Play</Trans>
         </Link>
       </Button>
     );
   } else if (view.status === 'waiting') {
     art = 'sparkles';
-    title = "You're in!";
-    detail = view.startsAt ? 'Games start by themselves when the timer runs out.' : 'Waiting for the host to start.';
+    title = t`You're in!`;
+    detail = view.startsAt ? t`Games start by themselves when the timer runs out.` : t`Waiting for the host to start.`;
   } else if (view.format === 'arena' && you.paused) {
     art = 'sleeping';
-    title = 'Paused';
-    detail = 'Resume when you want your next game.';
+    title = t`Paused`;
+    detail = t`Resume when you want your next game.`;
   } else if (view.format === 'arena' && view.status === 'running') {
-    title = 'Finding your next opponent';
-    detail = 'Stay here, your game opens by itself.';
+    title = t`Finding your next opponent`;
+    detail = t`Stay here, your game opens by itself.`;
   } else if (you.next) {
     art = you.next.opponent ? 'raisedHand' : 'sleeping';
-    title = you.next.opponent ? `Round ${you.next.round}: ${you.next.opponent.name}` : `Round ${you.next.round}: a bye`;
+    const round = you.next.round;
+    const opponent = you.next.opponent?.name ?? '';
+    const color = you.next.color;
+    title = you.next.opponent ? t`Round ${round}: ${opponent}` : t`Round ${round}: a bye`;
     detail = you.next.opponent ? (
       <span className="flex items-center gap-2">
-        <UserAvatar user={you.next.opponent} size="xs" /> You play {you.next.color}. Starts when this round is done.
+        <UserAvatar user={you.next.opponent} size="xs" />{' '}
+        {color === 'white' ? t`You play white. Starts when this round is done.` : t`You play black. Starts when this round is done.`}
       </span>
     ) : (
-      'You sit that round out.'
+      t`You sit that round out.`
     );
   } else {
-    title = 'All your games are done';
-    detail = 'Waiting for the others to finish.';
+    title = t`All your games are done`;
+    detail = t`Waiting for the others to finish.`;
   }
 
   return (
     <AnimatePresence mode="wait">
       <motion.div key={title} initial={{ opacity: 0, y: 8, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0 }}>
         <Panel glow="primary" className="flex flex-col gap-3 p-4">
-          <span className="arcade-label text-xs text-primary">{you.sessionId ? 'Your game' : 'Next game'}</span>
+          <span className="arcade-label text-xs text-primary">{you.sessionId ? t`Your game` : t`Next game`}</span>
           <div className="flex items-center gap-3">
             <Illustration name={art} className={cn('size-12 shrink-0', !you.sessionId && art === 'hourglass' && 'animate-wiggle')} />
             <div className="flex min-w-0 flex-col gap-0.5">
@@ -392,12 +417,20 @@ const RESULT_TEXT: Record<string, string> = { '1': '1-0', '0': '0-1', '½': '½-
 
 /** Latest games first; live ones can be watched. */
 function RecentGames({ pairings }: { pairings: PairingView[] }) {
+  const { t } = useLingui();
   const games = pairings.filter((p) => p.black !== null && p.result !== 'aborted').slice(0, 10);
   return (
     <Panel className="flex flex-col gap-2 p-4">
-      <h2 className="arcade-label text-sm text-accent">Games</h2>
+      <h2 className="arcade-label text-sm text-accent">
+        <Trans>Games</Trans>
+      </h2>
       {games.length === 0 ? (
-        <EmptyState illustration="sleeping" title="No games yet" description="They show up here as they start." className="py-4" />
+        <EmptyState
+          illustration="sleeping"
+          title={msg`No games yet`}
+          description={msg`They show up here as they start.`}
+          className="py-4"
+        />
       ) : (
         <ul className="flex flex-col gap-1.5">
           {games.map((g) => {
@@ -407,12 +440,20 @@ function RecentGames({ pairings }: { pairings: PairingView[] }) {
               <li key={g.id} className="flex items-center gap-2 rounded-[12px] bg-muted px-2.5 py-1.5">
                 <PlayerName user={g.white} won={score === '1'} />
                 <span className="min-w-12 text-center font-display text-sm font-semibold tabular-nums">
-                  {live ? <Chip tint="pink">Live</Chip> : g.result === 'doubleForfeit' ? '0-0' : ((score && RESULT_TEXT[score]) ?? '')}
+                  {live ? (
+                    <Chip tint="pink">
+                      <Trans>Live</Trans>
+                    </Chip>
+                  ) : g.result === 'doubleForfeit' ? (
+                    '0-0'
+                  ) : (
+                    ((score && RESULT_TEXT[score]) ?? '')
+                  )}
                   {g.forfeit && <sup className="text-[9px] text-muted-foreground">F</sup>}
                 </span>
                 <PlayerName user={g.black ?? g.white} won={score === '0' && g.result !== 'doubleForfeit'} />
                 {g.sessionId && (
-                  <Button asChild variant="ghost" size="icon-sm" aria-label="Watch">
+                  <Button asChild variant="ghost" size="icon-sm" aria-label={t`Watch`}>
                     <Link to="/s/$id" params={{ id: g.sessionId }}>
                       <EyeIcon />
                     </Link>
@@ -438,15 +479,19 @@ function PlayerName({ user, won }: { user: PairingView['white']; won: boolean })
 
 /** Picture-in-picture: your rank, your points and the clock. */
 function TournamentCompact({ view, skew }: { view: TournamentView; skew: number }) {
+  const { t } = useLingui();
   const me = useUser();
   const now = useNow(1000) + skew;
   const mine = view.standings.find((s) => s.user.id === me.id);
+  const countdown = view.endsAt ? formatCountdown(view.endsAt - now) : '';
+  const { round, totalRounds } = view;
+  const leader = view.standings[0]?.user.name;
   const clock =
     view.format === 'arena' && view.status === 'running' && view.endsAt
-      ? `${formatCountdown(view.endsAt - now)} left`
+      ? t`${countdown} left`
       : view.format === 'roundRobin' && view.status === 'running'
-        ? `Round ${view.round}/${view.totalRounds}`
-        : STATUS_LABEL[view.status];
+        ? t`Round ${round}/${totalRounds}`
+        : t(STATUS_LABEL[view.status]);
   return (
     <div className="flex h-full items-center gap-4 p-4" style={tintStyle('tournament')}>
       <Illustration name={view.status === 'finished' && mine?.rank === 1 ? 'crown' : 'trophy'} className="size-16 shrink-0" float />
@@ -455,16 +500,20 @@ function TournamentCompact({ view, skew }: { view: TournamentView; skew: number 
         {mine ? (
           <span className="flex items-baseline gap-2 font-display font-semibold">
             <span className="text-4xl leading-none">#{mine.rank}</span>
-            <span className="text-xl text-muted-foreground tabular-nums">{pointsLabel(mine.points)}</span>
+            <span className="text-xl text-muted-foreground tabular-nums">{t(pointsLabel(mine.points))}</span>
             {mine.onFire && <Illustration name="fire" className="size-6 self-center" />}
           </span>
         ) : (
-          <span className="font-display text-2xl font-semibold">{view.standings[0]?.user.name ?? 'No one yet'} leads</span>
+          <span className="font-display text-2xl font-semibold">{leader ? t`${leader} leads` : t`No one leads yet`}</span>
         )}
         <span className="flex items-center gap-1.5 font-display text-lg font-semibold text-(--tint) tabular-nums">
           <TimerIcon className="size-4" /> {clock}
         </span>
-        {view.you?.sessionId && <span className="text-sm font-semibold text-candy-green">Your game is on!</span>}
+        {view.you?.sessionId && (
+          <span className="text-sm font-semibold text-candy-green">
+            <Trans>Your game is on!</Trans>
+          </span>
+        )}
       </div>
     </div>
   );

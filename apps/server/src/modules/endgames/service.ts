@@ -10,19 +10,22 @@ import {
   scoreValue,
   uciToMove,
 } from '@rok/rules';
-import type {
-  DrillId,
-  EndgameDrillView,
-  EndgameExerciseView,
-  EndgameReplyInput,
-  EndgameReplyView,
-  EndgameResult,
-  EndgameSkillId,
+import {
+  DEFAULT_LOCALE,
+  type DrillId,
+  type EndgameDrillView,
+  type EndgameExerciseView,
+  type EndgameReplyInput,
+  type EndgameReplyView,
+  type EndgameResult,
+  type EndgameSkillId,
+  HOLD_MOVES,
+  type Locale,
 } from '@rok/shared';
-import { TRPCError } from '@trpc/server';
 import { Chess } from 'chess.js';
 import type { Db } from '../../db/client';
 import type { ChessEngine } from '../../engine/engine';
+import { i18nFor, UserError } from '../../i18n';
 import { drillStart } from './drills';
 import { MAX_PIECES, TablebaseClient } from './tablebase';
 import { exerciseView } from './theory';
@@ -67,12 +70,15 @@ export class EndgamesService {
     return this.built;
   }
 
-  drill(id: DrillId): EndgameDrillView {
-    return drillStart(id, this.tables, this.deps.random ?? Math.random);
+  drill(id: DrillId, locale: Locale = DEFAULT_LOCALE): EndgameDrillView {
+    const view = drillStart(id, this.tables, this.deps.random ?? Math.random);
+    const i18n = i18nFor(locale);
+    // The goal text may name HOLD_MOVES; the other drills' texts ignore the value.
+    return { ...view, title: i18n._(view.title), intro: i18n._(view.intro), goalText: i18n._(view.goalText, { moves: HOLD_MOVES }) };
   }
 
-  exercise(skill: EndgameSkillId, level: number, index: number): EndgameExerciseView {
-    return exerciseView(skill, level, index);
+  exercise(skill: EndgameSkillId, level: number, index: number, locale: Locale = DEFAULT_LOCALE): EndgameExerciseView {
+    return exerciseView(skill, level, index, locale);
   }
 
   /** The bot's move (`move`) or the player's best move (`hint`), with the position's result for the side to move. */
@@ -81,13 +87,13 @@ export class EndgamesService {
     try {
       chess = new Chess(fen);
     } catch {
-      throw new TRPCError({ code: 'BAD_REQUEST', message: 'That position is not valid.' });
+      throw new UserError('BAD_REQUEST', /*i18n*/ 'That position is not valid.');
     }
     const pieces = chess
       .board()
       .flat()
       .filter((p) => p).length;
-    if (pieces > MAX_PIECES) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Endgames have at most 7 pieces.' });
+    if (pieces > MAX_PIECES) throw new UserError('BAD_REQUEST', /*i18n*/ 'Endgames have at most 7 pieces.');
     if (chess.isGameOver()) return { move: null, result: chess.isCheckmate() ? 'loss' : 'draw', defense: 'perfect' };
 
     if (readEndgameFen(fen)) return this.fromTables(fen, mode);

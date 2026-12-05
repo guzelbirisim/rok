@@ -1,5 +1,7 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg, plural } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { otherSide } from '@rok/rules';
-import { resultText } from '@rok/shared';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, PlayCircle, Target } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -8,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
 import { Button } from '@/ui/button';
 import { Illustration, InfoHint, MoveTiles, Panel, Term } from '@/ui/kit';
+import { resultLine } from '../replay/gameText';
 import { CLASSIFICATION } from './labels';
 import { errorCounts, isKeyMoment, moveNumber, PHASES, phaseGrades, retryTargets, sideOfMove, turningPoint } from './model';
 import { AccuracyRing, AnalysisMeter, BadgeLegend, ClassBadge, OriginChip, PINK_BUTTON } from './parts';
@@ -16,16 +19,33 @@ import { ANALYSIS_DEPTH } from './useGameAnalysis';
 import type { ReviewModel } from './useReview';
 
 const ERROR_CHIPS = [
-  { kind: 'blunder', one: 'blunder', many: 'blunders', mark: '✕', bg: 'bg-destructive' },
-  { kind: 'mistake', one: 'mistake', many: 'mistakes', mark: '?', bg: 'bg-warning' },
-  { kind: 'inaccuracy', one: 'inaccuracy', many: 'inaccuracies', mark: '·', bg: 'bg-star' },
+  { kind: 'blunder', mark: '✕', bg: 'bg-destructive' },
+  { kind: 'mistake', mark: '?', bg: 'bg-warning' },
+  { kind: 'inaccuracy', mark: '·', bg: 'bg-star' },
 ] as const;
 
-const PHASE_LABELS = { opening: 'Opening', middle: 'Middle', ending: 'Ending' } as const;
+/** "2 blunders", "1 mistake". */
+function errorCount(kind: (typeof ERROR_CHIPS)[number]['kind'], n: number): MessageDescriptor {
+  switch (kind) {
+    case 'blunder':
+      return msg`${plural(n, { one: '# blunder', other: '# blunders' })}`;
+    case 'mistake':
+      return msg`${plural(n, { one: '# mistake', other: '# mistakes' })}`;
+    case 'inaccuracy':
+      return msg`${plural(n, { one: '# inaccuracy', other: '# inaccuracies' })}`;
+  }
+}
+
+const PHASE_LABELS = {
+  opening: msg({ message: 'Opening', context: 'game phase' }),
+  middle: msg({ message: 'Middle', context: 'game phase' }),
+  ending: msg({ message: 'Ending', context: 'game phase' }),
+} as const;
 const GRADE_BG = { A: 'bg-primary', B: 'bg-[#7ee08a]', C: 'bg-star', D: 'bg-warning', F: 'bg-destructive' } as const;
 
 /** Screen 20: accuracy per side, phase grades, the tiles, the turning point and the way in to step through and retry. */
 export function ReportView({ model, go }: { model: ReviewModel; go: (search: ReviewSearch) => void }) {
+  const { t, i18n } = useLingui();
   const compact = useIsCompact();
   const { game, summary, reviews, mySide, names, analysis, isPlayer } = model;
   const other = otherSide(mySide);
@@ -35,7 +55,8 @@ export function ReportView({ model, go }: { model: ReviewModel; go: (search: Rev
   const retries = done && isPlayer ? retryTargets(reviews, mySide) : [];
   const worst = turningPoint(reviews, mySide);
   const turning = worst ? model.explain(worst.index) : null;
-  const myName = isPlayer ? 'You' : names[mySide];
+  const turningMove = worst ? moveNumber(worst.index, model.firstMover, model.firstMoveNumber) : 0;
+  const myName = isPlayer ? t`You` : names[mySide];
   const opponent = names[other];
   const mine = reviews.flatMap((r, i) => (sideOfMove(i, model.firstMover) === mySide ? [r?.classification ?? null] : []));
   const moments = reviews.filter((r): r is NonNullable<typeof r> => r !== null && isKeyMoment(r.classification)).slice(0, 4);
@@ -53,9 +74,7 @@ export function ReportView({ model, go }: { model: ReviewModel; go: (search: Rev
           >
             {c.mark}
           </span>
-          <span className="text-sm font-black">
-            {counts[c.kind]} {counts[c.kind] === 1 ? c.one : c.many}
-          </span>
+          <span className="text-sm font-black">{t(errorCount(c.kind, counts[c.kind]))}</span>
         </li>
       ))}
     </ul>
@@ -67,10 +86,12 @@ export function ReportView({ model, go }: { model: ReviewModel; go: (search: Rev
         <AccuracyRing value={summary[mySide].accuracy} color="var(--primary)" size="sm" />
         <AccuracyRing value={summary[other].accuracy} color="var(--pink)" size="sm" />
         <div className="flex min-w-0 flex-col gap-2">
-          <span className="arcade-label truncate text-xs text-muted-foreground">vs {opponent}</span>
+          <span className="arcade-label truncate text-xs text-muted-foreground">
+            <Trans>vs {opponent}</Trans>
+          </span>
           <span className="flex items-center gap-2 text-sm font-black">
             {ERROR_CHIPS.map((c) => (
-              <span key={c.kind} className="flex items-center gap-1" title={c.many}>
+              <span key={c.kind} className="flex items-center gap-1">
                 <span
                   className={cn('grid size-4 place-items-center rounded-[4px] border-2 border-ink text-[10px] text-ink', c.bg)}
                   aria-hidden
@@ -78,12 +99,12 @@ export function ReportView({ model, go }: { model: ReviewModel; go: (search: Rev
                   {c.mark}
                 </span>
                 {counts[c.kind]}
-                <span className="sr-only">{counts[c.kind] === 1 ? c.one : c.many}</span>
+                <span className="sr-only">{t(errorCount(c.kind, counts[c.kind]))}</span>
               </span>
             ))}
           </span>
           <Button size="sm" onClick={() => go({ view: 'step', ply: 0 })}>
-            <PlayCircle /> Step through
+            <PlayCircle /> <Trans>Step through</Trans>
           </Button>
         </div>
       </div>
@@ -91,14 +112,17 @@ export function ReportView({ model, go }: { model: ReviewModel; go: (search: Rev
   }
 
   const grades = phaseGrades(reviews, mySide);
+  const depth = ANALYSIS_DEPTH;
   const title = (
     <div className="flex items-center gap-3">
       <Button size="icon-sm" variant="secondary" asChild>
-        <Link to="/games" aria-label="Your games">
+        <Link to="/games" aria-label={t`Your games`}>
           <ArrowLeft />
         </Link>
       </Button>
-      <h1 className="arcade-title text-3xl sm:text-5xl">Game report</h1>
+      <h1 className="arcade-title text-3xl sm:text-5xl">
+        <Trans>Game report</Trans>
+      </h1>
     </div>
   );
   return (
@@ -107,18 +131,24 @@ export function ReportView({ model, go }: { model: ReviewModel; go: (search: Rev
         <div className="w-full lg:hidden">{title}</div>
         <div className="flex flex-wrap items-center justify-center gap-2 text-center">
           <OriginChip game={game} />
-          <span className="text-sm font-bold text-muted-foreground">{resultText(game)}</span>
+          <span className="text-sm font-bold text-muted-foreground">{resultLine(i18n, game)}</span>
         </div>
         <div className="flex items-center gap-3 sm:gap-6">
           <PlayerRing name={myName} ring={<AccuracyRing value={summary[mySide].accuracy} color="var(--primary)" />} />
-          <span className="font-display text-xl text-muted-foreground">VS</span>
+          <span className="font-display text-xl text-muted-foreground">
+            <Trans>VS</Trans>
+          </span>
           <PlayerRing name={opponent} ring={<AccuracyRing value={summary[other].accuracy} color="var(--pink)" />} />
         </div>
         <span className="arcade-label -mt-2 flex items-center gap-1 text-[11px] text-muted-foreground">
-          <Term id="accuracy">Accuracy</Term>
-          <InfoHint title="Accuracy">
-            How close the moves were to the computer's best, from 0 to 100. Around 90 is excellent, 70 is a solid game. It uses Lichess's
-            formula, averaged per player, at depth {ANALYSIS_DEPTH}.
+          <Term id="accuracy">
+            <Trans>Accuracy</Trans>
+          </Term>
+          <InfoHint title={t`Accuracy`}>
+            <Trans>
+              How close the moves were to the computer's best, from 0 to 100. Around 90 is excellent, 70 is a solid game. It uses Lichess's
+              formula, averaged per player, at depth {depth}.
+            </Trans>
           </InfoHint>
         </span>
         <div className="flex items-end gap-4">
@@ -132,11 +162,15 @@ export function ReportView({ model, go }: { model: ReviewModel; go: (search: Rev
               >
                 {grades[p] ?? '-'}
               </span>
-              <span className="arcade-label text-[11px] text-muted-foreground">{PHASE_LABELS[p]}</span>
+              <span className="arcade-label text-[11px] text-muted-foreground">{t(PHASE_LABELS[p])}</span>
             </div>
           ))}
-          <InfoHint title="Grades">
-            {isPlayer ? 'Your' : `${myName}'s`} accuracy in each third of the game, from A (very close to the computer) down to F.
+          <InfoHint title={t`Grades`}>
+            {isPlayer ? (
+              <Trans>Your accuracy in each third of the game, from A (very close to the computer) down to F.</Trans>
+            ) : (
+              <Trans>Accuracy of {myName} in each third of the game, from A (very close to the computer) down to F.</Trans>
+            )}
           </InfoHint>
         </div>
         {errorChips}
@@ -149,41 +183,49 @@ export function ReportView({ model, go }: { model: ReviewModel; go: (search: Rev
         {turning && worst ? (
           <Panel glow="coral" className="flex flex-col gap-1 p-4">
             <span className="arcade-label text-xs text-destructive">
-              The turning point · move {moveNumber(worst.index, model.firstMover, model.firstMoveNumber)}
+              <Trans>The turning point · move {turningMove}</Trans>
             </span>
             <span className="font-display text-xl leading-tight uppercase sm:text-2xl">{turning.copy.headline}</span>
             <span className="text-sm font-semibold text-muted-foreground">{turning.copy.text}</span>
             <Button size="sm" variant="quiet" className="mt-1 self-start" onClick={() => go({ view: 'step', ply: worst.index + 1 })}>
-              Show me
+              <Trans>Show me</Trans>
             </Button>
           </Panel>
         ) : done ? (
           <Panel className="flex items-center gap-3 p-4">
             <Illustration name="sparkles" className="size-10" />
-            <span className="font-bold">No mistakes at all. Clean game!</span>
+            <span className="font-bold">
+              <Trans>No mistakes at all. Clean game!</Trans>
+            </span>
           </Panel>
         ) : null}
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-3">
             <Button size="lg" onClick={() => go({ view: 'step', ply: worst ? worst.index + 1 : 0 })}>
-              <PlayCircle /> Step through
+              <PlayCircle /> <Trans>Step through</Trans>
             </Button>
-            <span className="arcade-label text-[11px] text-accent">See every move and the graph</span>
+            <span className="arcade-label text-[11px] text-accent">
+              <Trans>See every move and the graph</Trans>
+            </span>
           </div>
           {retries.length > 0 && (
             <div className="flex flex-col gap-3">
               <Button size="lg" variant="secondary" className={PINK_BUTTON} onClick={() => go({ view: 'retry' })}>
-                <Target /> Retry {retries.length} {retries.length === 1 ? 'mistake' : 'mistakes'}
+                <Target /> {t`${plural(retries.length, { one: 'Retry # mistake', other: 'Retry # mistakes' })}`}
               </Button>
-              <span className="arcade-label text-[11px] text-pink">Find a better move in each</span>
+              <span className="arcade-label text-[11px] text-pink">
+                <Trans>Find a better move in each</Trans>
+              </span>
             </div>
           )}
         </div>
         {moments.length > 0 && (
           <div className="flex flex-col gap-1.5">
             <span className="arcade-label flex items-center gap-1.5 text-xs text-muted-foreground">
-              Key moments
-              <InfoHint title="Key moments">The big slips and the best finds. Tap one to see it on the board.</InfoHint>
+              <Trans>Key moments</Trans>
+              <InfoHint title={t`Key moments`}>
+                <Trans>The big slips and the best finds. Tap one to see it on the board.</Trans>
+              </InfoHint>
             </span>
             <ul className="grid gap-x-1.5 gap-y-3 sm:grid-cols-2">
               {moments.map((r) => (
@@ -196,7 +238,7 @@ export function ReportView({ model, go }: { model: ReviewModel; go: (search: Rev
                     <ClassBadge classification={r.classification} size="xs" />
                     <span className="truncate text-sm font-bold">{model.label(r.index)}</span>
                     <span className="ml-auto text-xs font-bold" style={{ color: CLASSIFICATION[r.classification].color }}>
-                      {CLASSIFICATION[r.classification].label}
+                      {t(CLASSIFICATION[r.classification].label)}
                     </span>
                   </button>
                 </li>
@@ -208,7 +250,7 @@ export function ReportView({ model, go }: { model: ReviewModel; go: (search: Rev
           <BadgeLegend />
           <Button size="sm" variant="quiet" asChild>
             <Link to="/games/$id" params={{ id: game.id }}>
-              <PlayCircle /> Replay
+              <PlayCircle /> <Trans>Replay</Trans>
             </Link>
           </Button>
         </div>

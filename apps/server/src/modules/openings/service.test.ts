@@ -162,21 +162,22 @@ describe('repertoire', () => {
     await expect(bob.api.learn.repertoire.answer({ epd: epdOf(START_FEN), uci: 'e2e4' })).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
 
-  it('raises the repertoire skill as cards reach box 2, once Advanced training is open', async () => {
+  it('names course lines in the viewer language and keeps the stored name in English', async () => {
     await alice.api.learn.repertoire.addLine({ kind: 'course', course: 'italian' });
-    const answerAll = async () => {
-      for (const step of ITALIAN.steps.filter((s) => s.own).slice(0, 5))
-        await alice.api.learn.repertoire.answer({ epd: step.epd, uci: step.uci });
-    };
-    await answerAll();
+    const en = t.services.openings.repertoire(alice.user.id, 'en');
+    expect(en.lines[0]?.name).toBe('Italian Game');
+    expect(en.due[0]?.title).toBe('Italian Game: first move');
+    const tr = t.services.openings.repertoire(alice.user.id, 'tr');
+    expect(tr.lines[0]?.name).toBe('İtalyan Oyunu');
+    expect(tr.due[0]?.title).toBe('İtalyan Oyunu: ilk hamle');
+  });
+
+  it('raises the repertoire skill as cards reach box 2, without any placement check', async () => {
+    await alice.api.learn.repertoire.addLine({ kind: 'course', course: 'italian' });
     const skill = async () => (await alice.api.learn.overview()).advanced.skills.find((s) => s.id === 'repertoire')?.levels;
     expect(await skill()).toBe(0);
-
-    await alice.api.learn.placement({ solved: 6 });
-    const line = (await alice.api.learn.repertoire.get()).lines[0];
-    await alice.api.learn.repertoire.removeLine({ lineId: line?.id ?? '' });
-    await alice.api.learn.repertoire.addLine({ kind: 'course', course: 'italian' });
-    await answerAll();
+    for (const step of ITALIAN.steps.filter((s) => s.own).slice(0, 5))
+      await alice.api.learn.repertoire.answer({ epd: step.epd, uci: step.uci });
     expect(await skill()).toBe(1);
     expect((await alice.api.learn.repertoire.get()).level).toBe(1);
   });

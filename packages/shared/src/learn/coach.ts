@@ -11,12 +11,12 @@ export const WEAK_SPOT_IDS = ['forks', 'back-rank', 'endgames', 'pins', 'opening
 export type WeakSpotId = (typeof WEAK_SPOT_IDS)[number];
 
 export const WEAK_SPOT_TITLES: Record<WeakSpotId, string> = {
-  forks: 'Forks',
-  'back-rank': 'Back-rank mates',
-  endgames: 'Endgames',
-  pins: 'Pins',
-  openings: 'Openings',
-  clock: 'Using your clock',
+  forks: /*i18n*/ 'Forks',
+  'back-rank': /*i18n*/ 'Back-rank mates',
+  endgames: /*i18n*/ 'Endgames',
+  pins: /*i18n*/ 'Pins',
+  openings: /*i18n*/ 'Openings',
+  clock: /*i18n*/ 'Using your clock',
 };
 
 export interface WeakSpotView {

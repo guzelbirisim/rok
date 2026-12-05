@@ -1,3 +1,5 @@
+import { msg, plural } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { TournamentSummary } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
@@ -52,7 +54,7 @@ export function TournamentsPage({ room }: { room?: string }) {
       members={snapshot.members}
       trigger={
         <Button size="lg">
-          <PlusIcon /> Host one
+          <PlusIcon /> <Trans>Host one</Trans>
         </Button>
       }
     />
@@ -62,8 +64,12 @@ export function TournamentsPage({ room }: { room?: string }) {
     <div className="flex flex-col gap-4 pt-1">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col">
-          <span className="arcade-label text-sm text-accent">With this room</span>
-          <h1 className="arcade-title text-3xl sm:text-4xl">Tournaments</h1>
+          <span className="arcade-label text-sm text-accent">
+            <Trans>With this room</Trans>
+          </span>
+          <h1 className="arcade-title text-3xl sm:text-4xl">
+            <Trans>Tournaments</Trans>
+          </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <FormatHowTo format="arena" size="sm" />
@@ -73,8 +79,8 @@ export function TournamentsPage({ room }: { room?: string }) {
       {list.length === 0 ? (
         <EmptyState
           illustration="trophy"
-          title="No tournaments yet"
-          description="An Arena is a fast free-for-all; a Round robin has everyone play everyone. Host one and see who comes out on top."
+          title={msg`No tournaments yet`}
+          description={msg`An Arena is a fast free-for-all; a Round robin has everyone play everyone. Host one and see who comes out on top.`}
           action={create}
         />
       ) : (
@@ -91,6 +97,9 @@ export function TournamentsPage({ room }: { room?: string }) {
 const CHIP_TINT = { arena: 'green', roundRobin: 'sky' } as const;
 
 function TournamentCard({ t }: { t: TournamentSummary }) {
+  const { i18n } = useLingui();
+  const playerCount = t.players.length;
+  const rounds = t.totalRounds;
   const me = useUser();
   const trpc = useTRPC();
   const navigate = useNavigate();
@@ -102,7 +111,7 @@ function TournamentCard({ t }: { t: TournamentSummary }) {
   const join = useMutation(
     trpc.tournaments.join.mutationOptions({
       onSuccess: () => {
-        toast.success("You're in!");
+        toast.success(i18n._(msg`You're in!`));
         open();
       },
       onError: (err) => toast.error(errorMessage(err)),
@@ -114,7 +123,7 @@ function TournamentCard({ t }: { t: TournamentSummary }) {
       <Panel className="flex h-full min-h-60 flex-col gap-3 p-4">
         <div className="flex items-center justify-between gap-2">
           <Chip tint={finished ? 'orange' : CHIP_TINT[t.format]}>
-            {FORMAT_LABEL[t.format]} · {describeTimeControl(t.timeControl)}
+            {i18n._(FORMAT_LABEL[t.format])} · {i18n._(describeTimeControl(t.timeControl))}
           </Chip>
           <StatusTag t={t} />
         </div>
@@ -128,8 +137,10 @@ function TournamentCard({ t }: { t: TournamentSummary }) {
         {!finished && (
           <p className="text-xs font-bold text-muted-foreground">
             {t.format === 'arena'
-              ? FORMAT_HELP.arena.summary
-              : `Everyone plays everyone once. ${t.players.length} players, ${t.totalRounds} ${t.totalRounds === 1 ? 'round' : 'rounds'}.`}
+              ? i18n._(FORMAT_HELP.arena.summary)
+              : i18n._(
+                  msg`Everyone plays everyone once. ${plural(playerCount, { one: '# player', other: '# players' })}, ${plural(rounds, { one: '# round', other: '# rounds' })}.`,
+                )}
           </p>
         )}
         {finished ? (
@@ -143,12 +154,12 @@ function TournamentCard({ t }: { t: TournamentSummary }) {
         <div className="mt-auto">
           {canJoin ? (
             <Button className="w-full" disabled={join.isPending} onClick={() => join.mutate({ id: t.id })}>
-              Join the arena
+              <Trans>Join the arena</Trans>
             </Button>
           ) : (
             <Button asChild variant="secondary" className="w-full">
               <Link to="/tournaments/$id" params={{ id: t.id }}>
-                {finished ? 'See results' : joined ? "You're in. Open" : 'Watch'}
+                {finished ? <Trans>See results</Trans> : joined ? <Trans>You're in. Open</Trans> : <Trans>Watch</Trans>}
               </Link>
             </Button>
           )}
@@ -159,34 +170,46 @@ function TournamentCard({ t }: { t: TournamentSummary }) {
 }
 
 function StatusTag({ t }: { t: TournamentSummary }) {
+  const { i18n } = useLingui();
   const now = useNow(1000);
+  const { round, totalRounds } = t;
   if (t.status === 'running' || t.status === 'finishing')
     return (
       <span className="arcade-label flex items-center gap-1.5 text-xs text-pink">
         <span aria-hidden className="size-2.5 animate-pulse rounded-full bg-pink" />
-        {t.format === 'roundRobin' ? `Live · round ${t.round}/${t.totalRounds}` : 'Live'}
+        {t.format === 'roundRobin' ? i18n._(msg`Live · round ${round}/${totalRounds}`) : i18n._(msg`Live`)}
       </span>
     );
   if (t.status === 'waiting')
     return (
       <span className="arcade-label text-xs text-muted-foreground tabular-nums">
-        {t.startsAt ? startTimeLabel(t.startsAt, now) : 'Soon'}
+        {t.startsAt ? startTimeLabel(t.startsAt, now, i18n) : i18n._(msg`Soon`)}
       </span>
     );
-  return <span className="arcade-label text-xs text-muted-foreground">Finished</span>;
+  return (
+    <span className="arcade-label text-xs text-muted-foreground">
+      <Trans>Finished</Trans>
+    </span>
+  );
 }
 
 function Countdown({ to }: { to: number }) {
+  const { t } = useLingui();
   const now = useNow(1000);
   return (
-    <span role="timer" aria-label="Time left" className="font-display text-4xl leading-none tabular-nums">
+    <span role="timer" aria-label={t`Time left`} className="font-display text-4xl leading-none tabular-nums">
       {formatCountdown(to - now)}
     </span>
   );
 }
 
 function Players({ players }: { players: TournamentSummary['players'] }) {
-  if (players.length === 0) return <span className="text-sm font-bold text-muted-foreground">Nobody yet</span>;
+  if (players.length === 0)
+    return (
+      <span className="text-sm font-bold text-muted-foreground">
+        <Trans>Nobody yet</Trans>
+      </span>
+    );
   const shown = players.slice(0, 4);
   return (
     <span className="flex items-center gap-1">
@@ -208,9 +231,16 @@ const PODIUM = [
 
 /** Top three on little steps, the winner in the middle. */
 function MiniPodium({ players }: { players: TournamentSummary['podium'] }) {
-  if (players.length === 0) return <span className="text-sm font-bold text-muted-foreground">No games were played.</span>;
+  const { t } = useLingui();
+  if (players.length === 0)
+    return (
+      <span className="text-sm font-bold text-muted-foreground">
+        <Trans>No games were played.</Trans>
+      </span>
+    );
+  const winner = players[0]!.name;
   return (
-    <div className="flex items-end justify-center gap-2 pt-1" role="img" aria-label={`Winner: ${players[0]!.name}`}>
+    <div className="flex items-end justify-center gap-2 pt-1" role="img" aria-label={t`Winner: ${winner}`}>
       {PODIUM.map((step) => {
         const user = players[step.place - 1];
         return (

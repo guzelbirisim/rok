@@ -1,13 +1,16 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { DailyLeaderboard, DailyToday } from '@rok/shared';
 import { LogIn, Play } from 'lucide-react';
 import { Board8 } from '@/boards/Board8';
 import { EngineCredit } from '@/lib/engine/EngineCredit';
+import { levelName, levelStrength } from '@/lib/engine/levels';
 import { RobotAvatar } from '@/lib/engine/RobotAvatar';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useSession } from '@/stores/session';
 import { Button } from '@/ui/button';
 import { Panel } from '@/ui/kit/Panel';
 import { Stars } from '@/ui/kit/Stars';
+import { materialEdgeText } from './material';
 import { NextIn } from './NextIn';
 import { BotCard, GoalsPanel, PartyChips, PartyPanel } from './QuestParts';
 import { partyRows } from './quest';
@@ -23,17 +26,25 @@ interface Props {
 
 /** Canvas 01 and 27: today's quest before you play. */
 export function QuestBefore({ today, board, nextAt, starting, onStart }: Props) {
+  const { t, i18n } = useLingui();
   const me = useSession((s) => s.user);
   const wide = useMediaQuery('(min-width: 768px)');
   const short = useMediaQuery('(max-height: 639px)');
   const rows = board ? partyRows(board, me?.id ?? null) : [];
   // Everything stacked around the board: the top bar, the title, the start button and gaps.
   const reserve = wide ? (short ? 56 + 215 : 84 + 215) : 430;
+  const number = today.number;
+  const name = t(levelName(today.level));
+  const edge = materialEdgeText(i18n, today.fen, today.color);
 
   const title = (
     <div className="flex flex-col items-center gap-1 text-center">
-      <span className="arcade-label text-sm text-muted-foreground">Daily quest #{today.number}</span>
-      <h1 className="arcade-title text-3xl md:text-4xl">Topple the bot</h1>
+      <span className="arcade-label text-sm text-muted-foreground">
+        <Trans>Daily quest #{number}</Trans>
+      </span>
+      <h1 className="arcade-title text-3xl md:text-4xl">
+        <Trans>Topple the bot</Trans>
+      </h1>
     </div>
   );
   const board8 = <Board8 fen={today.fen} orientation={today.color} sounds={false} reserve={reserve} />;
@@ -47,8 +58,10 @@ export function QuestBefore({ today, board, nextAt, starting, onStart }: Props) 
         <Panel className="flex items-center gap-3 p-3">
           <RobotAvatar level={today.level} size="sm" />
           <div className="flex min-w-0 flex-1 flex-col">
-            <span className="arcade-label truncate text-foreground">{today.levelName} bot</span>
-            <span className="truncate text-xs font-bold text-muted-foreground">{today.materialEdge}</span>
+            <span className="arcade-label truncate text-foreground">
+              <Trans>{name} bot</Trans>
+            </span>
+            <span className="truncate text-xs font-bold text-muted-foreground">{edge}</span>
           </div>
           <Stars value={3} size="sm" />
         </Panel>
@@ -67,13 +80,7 @@ export function QuestBefore({ today, board, nextAt, starting, onStart }: Props) 
         {start}
       </div>
       <div className="flex flex-col gap-4">
-        <BotCard
-          level={today.level}
-          levelName={today.levelName}
-          line={today.levelStrength}
-          health={today.botHealth}
-          caption={`You start: ${today.materialEdge.toLowerCase()}`}
-        />
+        <BotCard level={today.level} line={t(levelStrength(today.level))} health={today.botHealth} caption={t`Your head start: ${edge}`} />
         <GoalsPanel />
         <NextIn at={nextAt} className="text-center" />
         <EngineCredit />
@@ -94,18 +101,19 @@ export function StartButton({
   onStart: () => void;
   label?: string;
 }) {
+  const { t } = useLingui();
   const signedIn = useSession((s) => s.status === 'signedIn');
   const signIn = useSession((s) => s.signIn);
   if (!signedIn) {
     return (
       <Button size="lg" variant="discord" className="w-full max-w-xs" onClick={() => signIn()}>
-        <LogIn /> Sign in to play
+        <LogIn /> <Trans>Sign in to play</Trans>
       </Button>
     );
   }
   return (
-    <Button size="lg" className="w-full max-w-xs" onClick={onStart} disabled={starting} aria-label={`Start quest ${number}`}>
-      <Play className="fill-current" /> {starting ? 'Starting...' : (label ?? 'Start quest')}
+    <Button size="lg" className="w-full max-w-xs" onClick={onStart} disabled={starting} aria-label={t`Start quest ${number}`}>
+      <Play className="fill-current" /> {starting ? <Trans>Starting...</Trans> : (label ?? <Trans>Start quest</Trans>)}
     </Button>
   );
 }

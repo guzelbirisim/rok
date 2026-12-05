@@ -11,7 +11,7 @@ export const tournamentsRouter = router({
   /** Host an arena or a round robin in the caller's room; it belongs to the room's community (`communityOf`). */
   create: authedProcedure.input(createTournamentSchema).mutation(({ ctx, input }) => {
     const { tournaments, rooms } = ctx.services;
-    return { id: tournaments.create(ctx.user, memberRoom(rooms, ctx.user.id, input.room), input) };
+    return { id: tournaments.create(ctx.user, memberRoom(rooms, ctx.user.id, input.room), input, ctx.locale) };
   }),
 
   /** Arena: join, or come back after withdrawing. */

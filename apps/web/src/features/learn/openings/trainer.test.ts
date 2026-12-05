@@ -1,5 +1,6 @@
 import type { CourseStep } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
+import { inEnglish } from '@/lib/i18n/testing';
 import { backIn, judgeCourseMove, moveChips, moveDrop, nextOwnPly, offBookText, popularRows, quizStars } from './trainer';
 
 const step = (uci: string, san: string, number: string, own: boolean, extra: Partial<CourseStep> = {}): CourseStep => ({
@@ -75,12 +76,16 @@ describe('Stockfish verdicts', () => {
   });
 
   it('words the verdict by the 8% threshold', () => {
-    expect(offBookText('h4', 12.4, 'Bc4')).toContain('about 12%');
-    expect(offBookText('d3', 3, 'Bc4')).toContain('playable');
+    expect(inEnglish(offBookText('h4', 12.4, 'Bc4'))).toContain('about 12%');
+    expect(inEnglish(offBookText('d3', 3, 'Bc4'))).toContain('playable');
   });
 
   it('counts quiz stars and review gaps', () => {
     expect([0, 1, 2, 5].map(quizStars)).toEqual([3, 2, 1, 1]);
-    expect([0, 1, 3].map(backIn)).toEqual(['It comes back later today.', 'It comes back tomorrow.', 'It comes back in 3 days.']);
+    expect([0, 1, 3].map((d) => inEnglish(backIn(d)))).toEqual([
+      'It comes back later today.',
+      'It comes back tomorrow.',
+      'It comes back in 3 days.',
+    ]);
   });
 });

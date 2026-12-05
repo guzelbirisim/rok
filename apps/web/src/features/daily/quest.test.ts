@@ -1,17 +1,9 @@
 import type { DailyLeaderboard, DailyLeaderboardEntry, PublicUser } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
-import {
-  budgetTicks,
-  clearedCount,
-  clearedLine,
-  isFirstInServer,
-  namesList,
-  partyRows,
-  podium,
-  podiumFooter,
-  starsOnTrackText,
-} from './quest';
+import { i18nIn } from '@/lib/i18n/testing';
+import { budgetTicks, clearedLine, isFirstInServer, namesList, partyRows, podium, podiumFooter, starsOnTrackText } from './quest';
 
+const en = await i18nIn('en');
 const user = (name: string): PublicUser => ({ id: name, name, avatarUrl: '' });
 const entry = (name: string, status: 'won' | 'failed', rank: number | null): DailyLeaderboardEntry => ({
   rank,
@@ -46,18 +38,17 @@ describe('party', () => {
   });
 
   it('says who cleared it', () => {
-    expect(clearedLine(partyRows(b, 'me'))).toBe("kai already cleared today's quest");
-    expect(clearedLine(partyRows(b, null))).toBe("kai and me already cleared today's quest");
-    expect(clearedLine([])).toBeNull();
-    expect(clearedCount(partyRows(b, null))).toBe('2 friends cleared it');
-    expect(clearedCount([])).toBeNull();
+    expect(clearedLine(en, partyRows(b, 'me'))).toBe("kai already cleared today's quest");
+    expect(clearedLine(en, partyRows(b, null))).toBe("kai and me already cleared today's quest");
+    expect(clearedLine(en, [])).toBeNull();
   });
 
-  it('joins names in plain English', () => {
-    expect(namesList([])).toBe('');
-    expect(namesList(['kai'])).toBe('kai');
-    expect(namesList(['kai', 'mira', 'lou'])).toBe('kai, mira and lou');
-    expect(namesList(['a', 'b', 'c', 'd', 'e'])).toBe('a, b and 3 more');
+  it('joins names in the page language', async () => {
+    expect(namesList(en, [])).toBe('');
+    expect(namesList(en, ['kai'])).toBe('kai');
+    expect(namesList(en, ['kai', 'mira', 'lou'])).toBe('kai, mira and lou');
+    expect(namesList(en, ['a', 'b', 'c', 'd', 'e'])).toBe('a, b and 3 more');
+    expect(namesList(await i18nIn('tr'), ['kai', 'mira', 'lou'])).toBe('kai, mira ve lou');
   });
 });
 
@@ -73,9 +64,9 @@ describe('isFirstInServer', () => {
 
 describe('starsOnTrackText', () => {
   it('counts down to the next lost star', () => {
-    expect(starsOnTrackText({ stars: 3, movesLeft: 11 })).toBe('11 moves left for 3 stars');
-    expect(starsOnTrackText({ stars: 1, movesLeft: 1 })).toBe('1 move left for 1 star');
-    expect(starsOnTrackText({ stars: 0, movesLeft: 0 })).toBe('No stars left. Win anyway!');
+    expect(starsOnTrackText(en, { stars: 3, movesLeft: 11 })).toBe('11 moves left for 3 stars');
+    expect(starsOnTrackText(en, { stars: 1, movesLeft: 1 })).toBe('1 move left for 1 star');
+    expect(starsOnTrackText(en, { stars: 0, movesLeft: 0 })).toBe('No stars left. Win anyway!');
   });
 });
 
@@ -93,8 +84,8 @@ describe('podium', () => {
 
   it('mentions misses and people still playing', () => {
     const b = board({ entries: [entry('kai', 'won', 1), entry('lou', 'failed', 2)], playing: [user('sam'), user('ada')] });
-    expect(podiumFooter(b, 'kai')).toBe('lou missed · sam and ada are still playing');
-    expect(podiumFooter(board(), null)).toBe('');
+    expect(podiumFooter(en, b, 'kai')).toBe('lou missed · sam and ada are still playing');
+    expect(podiumFooter(en, board(), null)).toBe('');
   });
 });
 

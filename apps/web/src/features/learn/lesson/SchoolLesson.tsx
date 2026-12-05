@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import { bucket, COUNT_EDGES, SCHOOL, schoolItemId, type UnitId } from '@rok/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react';
@@ -26,6 +27,7 @@ export function nextLessonHref(unit: string, lesson: string): string | null {
 
 /** A Chess School lesson or checkpoint: loads it, plays it with `LessonPlayer`, records the stars. */
 export function SchoolLesson({ unit, lesson }: { unit: string; lesson: string }) {
+  const { t, i18n } = useLingui();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const overview = useLearnOverview();
@@ -52,27 +54,22 @@ export function SchoolLesson({ unit, lesson }: { unit: string; lesson: string })
   const back = (
     <Button asChild variant="secondary">
       <HrefLink href={MAP_HREF}>
-        <ArrowLeft /> Chess school
+        <ArrowLeft /> <Trans>Chess school</Trans>
       </HrefLink>
     </Button>
   );
   if (!entryUnit || !entry)
-    return <EmptyState illustration="ghost" title="Lesson not found" description="It may have been a typo in the link." action={back} />;
-  const state = overview.data?.school.units.find((u) => u.id === unit)?.lessons.find((l) => l.id === lesson)?.state;
-  if (state === 'locked')
     return (
-      <EmptyState
-        illustration="key"
-        title={`${entry.title} is locked`}
-        description="Lessons open in order. Finish the ones before it first."
-        action={back}
-      />
+      <EmptyState illustration="ghost" title={t`Lesson not found`} description={t`It may have been a typo in the link.`} action={back} />
     );
+  const unitTitle = i18n._(entryUnit.title);
   if (content.isPending || overview.isPending) return <Skeleton className="mt-2 h-80 rounded-3xl" />;
-  if (content.isError) return <LoadError error={content.error} notFoundTitle="Lesson not found" onRetry={() => void content.refetch()} />;
+  if (content.isError)
+    return <LoadError error={content.error} notFoundTitle={t`Lesson not found`} onRetry={() => void content.refetch()} />;
 
   const checkpoint = !!entry.checkpoint;
   const next = nextLessonHref(unit, lesson);
+  const lessonNumber = index + 1;
 
   function onFinish(result: LessonResult) {
     track('lesson', {
@@ -92,7 +89,7 @@ export function SchoolLesson({ unit, lesson }: { unit: string; lesson: string })
   return (
     <LessonPlayer
       lesson={content.data}
-      eyebrow={`${entryUnit.title} · ${checkpoint ? 'checkpoint' : `lesson ${index + 1}`}`}
+      eyebrow={checkpoint ? t`${unitTitle} · checkpoint` : t`${unitTitle} · lesson ${lessonNumber}`}
       summary={content.data.title}
       grading={checkpoint ? 'checkpoint' : 'lesson'}
       onFinish={onFinish}
@@ -100,27 +97,29 @@ export function SchoolLesson({ unit, lesson }: { unit: string; lesson: string })
         <Panel className="flex flex-col items-center gap-2 p-3 text-center lg:gap-3 lg:p-4">
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 lg:flex-col">
             <span className="arcade-label text-xs text-muted-foreground">
-              {checkpoint ? `${result.solved} of ${result.graded} solved` : 'You earned'}
+              {checkpoint ? <Solved solved={result.solved} graded={result.graded} /> : <Trans>You earned</Trans>}
             </span>
             <Stars value={result.stars} size="lg" animate />
             <span className="text-sm font-bold">
-              {result.stars === 3
-                ? 'Perfect!'
-                : result.stars > 0
-                  ? 'Replay any time to earn more stars.'
-                  : 'Solve at least 4 of 6 to pass. Try again!'}
+              {result.stars === 3 ? (
+                <Trans>Perfect!</Trans>
+              ) : result.stars > 0 ? (
+                <Trans>Replay any time to earn more stars.</Trans>
+              ) : (
+                <Trans>Solve at least 4 of 6 to pass. Try again!</Trans>
+              )}
             </span>
           </div>
           {record.isError && (
             <span className="flex flex-col items-center gap-2 text-sm font-bold text-pink">
-              Could not save your stars.
+              <Trans>Could not save your stars.</Trans>
               <Button
                 variant="warning"
                 size="sm"
                 onClick={() => record.variables && record.mutate(record.variables)}
                 disabled={record.isPending}
               >
-                <RotateCcw /> Try saving again
+                <RotateCcw /> <Trans>Try saving again</Trans>
               </Button>
             </span>
           )}
@@ -128,19 +127,29 @@ export function SchoolLesson({ unit, lesson }: { unit: string; lesson: string })
             {result.stars > 0 && next && !record.isError && (
               <Button asChild size="lg" className="col-span-2 lg:col-span-1">
                 <HrefLink href={next}>
-                  Next lesson <ArrowRight />
+                  <Trans>Next lesson</Trans> <ArrowRight />
                 </HrefLink>
               </Button>
             )}
             <Button variant="secondary" onClick={checkpoint ? () => void content.refetch().then(restart) : restart}>
-              <RotateCcw /> Play again
+              <RotateCcw /> <Trans>Play again</Trans>
             </Button>
             <Button asChild variant="quiet">
-              <HrefLink href={MAP_HREF}>Back to the map</HrefLink>
+              <HrefLink href={MAP_HREF}>
+                <Trans>Back to the map</Trans>
+              </HrefLink>
             </Button>
           </div>
         </Panel>
       )}
     />
+  );
+}
+
+function Solved({ solved, graded }: { solved: number; graded: number }) {
+  return (
+    <Trans>
+      {solved} of {graded} solved
+    </Trans>
   );
 }

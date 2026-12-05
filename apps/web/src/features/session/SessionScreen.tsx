@@ -1,3 +1,6 @@
+import type { I18n, MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { ModeCommand, SessionView } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
@@ -57,6 +60,7 @@ export type SessionRail = (layout: 'column' | 'strip') => ReactNode;
  * room's other games that wide screens show beside the board.
  */
 export function SessionScreen({ id, rail }: { id: string; rail?: SessionRail }) {
+  const { t } = useLingui();
   const feed = useSessionFeed(id);
   const compact = useIsCompact();
   const navigate = useNavigate();
@@ -66,26 +70,35 @@ export function SessionScreen({ id, rail }: { id: string; rail?: SessionRail }) 
   // say so once and swap this history entry for the lobby, so Back or a reload can't land here again.
   useEffect(() => {
     if (!feed.notFound) return;
-    toast(closedTable ? 'That table closed' : "That game isn't around anymore", { id: `gone-${id}` });
+    toast(closedTable ? t`That table closed` : t`That game isn't around anymore`, { id: `gone-${id}` });
     void navigate({ to: '/play', replace: true });
-  }, [feed.notFound, closedTable, id, navigate]);
+  }, [feed.notFound, closedTable, id, navigate, t]);
 
   if (feed.notFound || (feed.error && !feed.view)) {
     return (
       <EmptyState
         illustration="ghost"
-        title={feed.notFound ? 'Game not found' : "Couldn't load this game"}
-        description={feed.notFound ? 'Taking you to the lobby.' : (feed.error ?? undefined)}
+        title={feed.notFound ? msg`Game not found` : msg`Couldn't load this game`}
+        description={feed.notFound ? msg`Taking you to the lobby.` : (feed.error ?? undefined)}
         action={
           <Button asChild>
-            <Link to="/play">To the lobby</Link>
+            <Link to="/play">
+              <Trans>To the lobby</Trans>
+            </Link>
           </Button>
         }
         className="mt-10"
       />
     );
   }
-  if (!feed.view) return compact ? <div className="grid h-dvh place-items-center">Loading…</div> : <SessionSkeleton />;
+  if (!feed.view)
+    return compact ? (
+      <div className="grid h-dvh place-items-center">
+        <Trans>Loading…</Trans>
+      </div>
+    ) : (
+      <SessionSkeleton />
+    );
   return <LoadedSession feed={feed} view={feed.view} compact={compact} rail={rail} />;
 }
 
@@ -100,7 +113,7 @@ function SessionSkeleton() {
   );
 }
 
-/** Everything the screen needs from the session's mode, with the mode's types resolved. */
+/** Everything the screen needs from the session's mode, with the mode's types resolved and its words in the page language. */
 interface ModeBits {
   label: string;
   describe: string;
@@ -117,7 +130,7 @@ interface ModeBits {
   renderCompact: () => ReactNode;
 }
 
-function modeBits(view: SessionView): ModeBits {
+function modeBits(view: SessionView, i18n: I18n): ModeBits {
   return withModeUi(view, (ui, session) => {
     const game = session.game;
     const running = Object.entries(session.clocks ?? {})
@@ -125,17 +138,19 @@ function modeBits(view: SessionView): ModeBits {
       .map(([clock]) => clock);
     const active =
       game && ui.activeSeats ? ui.activeSeats(session, game) : session.seats.filter((s) => running.includes(s.clock)).map((s) => s.id);
+    const status = game && session.status === 'active' ? (ui.statusText?.(session, game) ?? null) : null;
+    const teamLabel = ui.teamLabel ?? defaultTeamLabel;
     return {
-      label: ui.label,
-      describe: ui.describeConfig(session.config),
+      label: i18n._(ui.label),
+      describe: i18n._(ui.describeConfig(session.config)),
       ui: { illustration: ui.illustration, tint: ui.tint, ownsSeats: ui.ownsSeats, howTo: ui.howTo, home: ui.home },
-      status: game && session.status === 'active' ? (ui.statusText?.(session, game) ?? null) : null,
+      status: status && i18n._(status),
       active,
       minPlayers: ui.minPlayers?.(session.config) ?? session.seats.length,
       seatColor: ui.seatColor,
       teamTint: ui.teamTint ?? defaultTeamTint(session),
       groupSeatsByTeam: ui.groupSeatsByTeam ?? false,
-      teamLabel: ui.teamLabel ?? defaultTeamLabel,
+      teamLabel: (team) => i18n._(teamLabel(team)),
       // Mode views load on first use; the skeleton holds the board's place meanwhile.
       renderGame: (send, wide, frame) =>
         game ? (
@@ -154,10 +169,14 @@ function modeBits(view: SessionView): ModeBits {
 }
 
 function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view: SessionView; compact: boolean; rail?: SessionRail }) {
+  const { t, i18n } = useLingui();
   const trpc = useTRPC();
   const navigate = useNavigate();
   const wide = useMediaQuery(WIDE_QUERY);
-  const bits = modeBits(view);
+  // The "+30 s" tip costs a phone board about 80px: only offer it where the board keeps its size.
+  const roomForTip = useMediaQuery('(min-height: 820px)');
+  const bits = modeBits(view, i18n);
+  const name = bits.label;
   const { accept } = feed;
   useClaimNavHome(bits.ui.home ?? 'play');
 
@@ -218,7 +237,9 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
             {view.status === 'waiting' ? (
               <div className="flex h-full items-center justify-center gap-3">
                 <Illustration name="hourglass" className="size-14" />
-                <span className="font-display text-xl">Waiting for players</span>
+                <span className="font-display text-xl">
+                  <Trans>Waiting for players</Trans>
+                </span>
               </div>
             ) : (
               bits.renderCompact()
@@ -230,9 +251,9 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
     );
   }
 
-  const howTo = (label: string, firstTime: boolean, className?: string) => (
+  const howTo = (label: MessageDescriptor, firstTime: boolean, className?: string) => (
     <HowToPlayButton
-      title={`How to play ${bits.label}`}
+      title={msg`How to play ${name}`}
       label={label}
       illustration={bits.ui.illustration}
       {...bits.ui.howTo}
@@ -253,7 +274,7 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
             teamTint={bits.teamTint}
             groupByTeam={bits.groupSeatsByTeam}
             teamLabel={bits.teamLabel}
-            rules={howTo('Rules', true)}
+            rules={howTo(msg`Rules`, true)}
           />
         </div>
         <ReconnectingOverlay session={view} />
@@ -275,25 +296,25 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
       stacked={wide}
       actions={
         <>
-          <Tip label="Back to the lobby">
-            <Button asChild variant="quiet" size="icon-sm" aria-label="Back to the lobby">
+          <Tip label={t`Back to the lobby`}>
+            <Button asChild variant="quiet" size="icon-sm" aria-label={t`Back to the lobby`}>
               <Link to={`/${bits.ui.home ?? 'play'}`}>
                 <ArrowLeftIcon />
               </Link>
             </Button>
           </Tip>
           {/* Phones need the room for the game's name: the label stays for screen readers, only the icon shows. */}
-          {howTo('Rules', false, wide ? undefined : 'w-9 gap-0 px-0 text-[0px]')}
+          {howTo(msg`Rules`, false, wide ? undefined : 'w-9 gap-0 px-0 text-[0px]')}
           {view.status === 'active' && playing && (
-            <Tip label="Leave the game (counts as giving up)">
+            <Tip label={t`Leave the game (counts as giving up)`}>
               <ConfirmButton
                 size="icon-sm"
                 variant="quiet"
-                aria-label="Leave the game"
-                title="Leave the game?"
-                description="Leaving counts as giving up."
+                aria-label={t`Leave the game`}
+                title={msg`Leave the game?`}
+                description={msg`Leaving counts as giving up.`}
                 illustration="dash"
-                confirmLabel="Leave"
+                confirmLabel={msg`Leave`}
                 onConfirm={leaveAndGo}
               >
                 <LogOutIcon />
@@ -309,14 +330,15 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
   const howToTip = showHowToTip ? (
     <TipBanner id={howToKey(view.mode)} illustration={bits.ui.illustration}>
       <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        New to {bits.label}?
-        <HowToPlayButton title={`How to play ${bits.label}`} illustration={bits.ui.illustration} {...bits.ui.howTo} />
+        <Trans>New to {name}?</Trans>
+        <HowToPlayButton title={msg`How to play ${name}`} illustration={bits.ui.illustration} {...bits.ui.howTo} />
       </span>
     </TipBanner>
   ) : (
+    (wide || roomForTip) &&
     view.giveTimeTo && (
       <TipBanner id="give-time" illustration="hourglass">
-        Feeling generous? Tap +30 s by your opponent's clock to give them more time.
+        <Trans>Feeling generous? Tap +30 s by your opponent's clock to give them more time.</Trans>
       </TipBanner>
     )
   );
@@ -407,7 +429,9 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
 function MovesPanel({ moves }: { moves: NonNullable<FrameSlots['moves']> }) {
   return (
     <Panel className="flex min-h-0 flex-1 flex-col gap-1 p-2.5">
-      <span className="arcade-label px-1.5 pt-1 text-sm text-accent">Moves</span>
+      <span className="arcade-label px-1.5 pt-1 text-sm text-accent">
+        <Trans>Moves</Trans>
+      </span>
       <MoveList {...moves} className="min-h-0 flex-1" />
     </Panel>
   );
@@ -463,37 +487,49 @@ function StatusChip({ banner }: { banner: SessionBanner }) {
     case 'your-turn':
       return (
         <Chip role="status" tint="primary">
-          Your move
+          <Trans>Your move</Trans>
         </Chip>
       );
     case 'their-turn':
       return (
         <Chip role="status" tint="pink">
-          Live
+          <Trans>Live</Trans>
         </Chip>
       );
-    case 'opponent-away':
+    case 'opponent-away': {
+      const name = banner.name;
       return (
         <Chip role="status" tint="warning" className="min-w-0 shrink">
-          <span className="truncate">{banner.name} stepped away</span>
+          <span className="truncate">
+            <Trans>{name} stepped away</Trans>
+          </span>
         </Chip>
       );
+    }
     case 'watching':
       return (
         <Chip role="status" tint="accent">
-          Watching
+          <Trans>Watching</Trans>
         </Chip>
       );
     case 'paused':
       return (
         <Chip role="status" tint="warning">
-          Paused
+          <Trans>Paused</Trans>
         </Chip>
       );
     case 'waiting':
-      return <Chip role="status">Waiting</Chip>;
+      return (
+        <Chip role="status">
+          <Trans>Waiting</Trans>
+        </Chip>
+      );
     case 'over':
-      return <Chip role="status">Game over</Chip>;
+      return (
+        <Chip role="status">
+          <Trans>Game over</Trans>
+        </Chip>
+      );
   }
 }
 
@@ -501,22 +537,26 @@ function StatusChip({ banner }: { banner: SessionBanner }) {
 function StatusHint({ banner }: { banner: SessionBanner }) {
   if (banner.kind === 'opponent-away') {
     return (
-      <InfoHint title="Opponent stepped away">
-        They closed the game. If they don't come back within 2 minutes, you win (or the game is cancelled if it had barely started).
+      <InfoHint title={msg`Opponent stepped away`}>
+        <Trans>
+          They closed the game. If they don't come back within 2 minutes, you win (or the game is cancelled if it had barely started).
+        </Trans>
       </InfoHint>
     );
   }
   if (banner.kind === 'paused') {
     return (
-      <InfoHint title="Out of time">
-        A clock ran out. The other side can take the win, or give 2:00 and keep playing. If they don't answer in 30 seconds, they win.
+      <InfoHint title={msg`Out of time`}>
+        <Trans>
+          A clock ran out. The other side can take the win, or give 2:00 and keep playing. If they don't answer in 30 seconds, they win.
+        </Trans>
       </InfoHint>
     );
   }
   if (banner.kind === 'watching') {
     return (
-      <InfoHint title="You're watching">
-        You see every move live, but you can't play in this game. Head back to the lobby to start your own.
+      <InfoHint title={msg`You're watching`}>
+        <Trans>You see every move live, but you can't play in this game. Head back to the lobby to start your own.</Trans>
       </InfoHint>
     );
   }

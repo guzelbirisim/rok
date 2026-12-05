@@ -18,17 +18,16 @@ import { useIsCompact } from '@/stores/layout';
 import { useSession } from '@/stores/session';
 import { Panel } from '@/ui/kit/Panel';
 import type { ReplayViewProps } from '../types';
+import { PIECE_LABELS } from './pieces';
 import { callsPerMove } from './replayCalls';
 
 /** Wide enough for the result and moves beside the board. */
 const WIDE = '(min-width: 1024px)';
 
-const PIECE_LABELS: Record<HandBrainPiece, string> = { p: 'Pawn', n: 'Knight', b: 'Bishop', r: 'Rook', q: 'Queen', k: 'King' };
-
 function PieceArt({ piece, color }: { piece: HandBrainPiece; color: Side }) {
   const pieces = usePieces();
   return (
-    <span className="inline-block size-7 shrink-0 [&_svg]:size-full">
+    <span className="inline-block size-6 shrink-0 [&_svg]:size-full">
       {pieces[`${color === 'white' ? 'w' : 'b'}${piece.toUpperCase()}`]?.()}
     </span>
   );
@@ -54,25 +53,24 @@ export function HandBrainReplay({ game, replay }: ReplayViewProps<'handbrain'>) 
   // The call before the shown move, and whose side made it.
   const call = cursor.index >= 0 ? (calls?.[cursor.index] ?? null) : null;
   const mover: Side = frame.fen.split(' ')[1] === 'w' ? 'black' : 'white';
-  const piece = call ? PIECE_LABELS[call.piece] : '';
+  const piece = call ? t(PIECE_LABELS[call.piece]) : '';
   const callText = call ? (call.called ? t`Brain called ${piece}` : t`Played alone: ${piece}`) : null;
 
   const board = (
-    <div className="relative size-full">
-      <Board8
-        fen={frame.fen}
-        lastMove={frame.lastMove}
-        orientation={orientation}
-        reserve={compact ? 16 : 0}
-        className={compact ? undefined : 'w-full'}
-      />
-      {call && callText && !compact && (
-        <span className="pointer-events-none absolute -top-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-[12px] border-3 border-ink bg-pink py-1 pr-3 pl-1.5 whitespace-nowrap text-ink shadow-[0_4px_0_var(--ink)]">
-          <PieceArt piece={call.piece} color={mover} />
-          <span className="arcade-label text-sm">{callText}</span>
-        </span>
-      )}
-    </div>
+    <Board8
+      fen={frame.fen}
+      lastMove={frame.lastMove}
+      orientation={orientation}
+      reserve={compact ? 16 : 0}
+      className={compact ? undefined : 'w-full'}
+    />
+  );
+  // The call sits with the replay buttons, not over the board, where it would hide the far rank.
+  const callChip = call && callText && (
+    <span className="flex h-9 items-center gap-1.5 rounded-[12px] border-3 border-ink bg-pink py-1 pr-3 pl-1.5 whitespace-nowrap text-ink shadow-[0_3px_0_var(--ink)]">
+      <PieceArt piece={call.piece} color={mover} />
+      <span className="arcade-label text-xs">{callText}</span>
+    </span>
   );
   const top: Side = orientation === 'white' ? 'black' : 'white';
 
@@ -111,7 +109,13 @@ export function HandBrainReplay({ game, replay }: ReplayViewProps<'handbrain'>) 
         rails={railsFor(trays, orientation)}
         top={<ReplayPlayerRow player={game[top]} color={top} result={game.result} />}
         bottom={<ReplayPlayerRow player={game[orientation]} color={orientation} result={game.result} />}
-        controls={<ReplayControls cursor={cursor} onFlip={flip} />}
+        controls={
+          <div className="flex w-full flex-col items-center gap-2">
+            {/* Always the same height, so the board doesn't jump when the first call shows. */}
+            {calls && <div className="flex h-9 items-center justify-center">{callChip}</div>}
+            <ReplayControls cursor={cursor} onFlip={flip} />
+          </div>
+        }
         side={wide && info}
       />
       {!wide && <aside className="flex min-w-0 flex-col gap-3">{info}</aside>}

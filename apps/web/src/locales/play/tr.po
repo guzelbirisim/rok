@@ -1,0 +1,2118 @@
+msgid ""
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "\"When I say\" waits for you to press Start. Otherwise it starts by itself after the countdown."
+msgstr "\"Ben deyince\" seçilirse Başlat'a basmanı bekler. Yoksa geri sayım bitince kendiliğinden başlar."
+
+#: apps/web/src/features/modes/shared/timeControl.ts
+msgid "{base}+{increment}"
+msgstr "{base}+{increment}"
+
+#: apps/web/src/features/modes/simul/index.ts
+msgid "{clock}, host x2"
+msgstr "{clock}, kurucu x2"
+
+#: apps/web/src/features/watch/GamesRail.tsx
+msgid "{count, plural, one {# other game} other {# other games}}"
+msgstr "{count, plural, one {# diğer oyun} other {# diğer oyun}}"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "{countdown} left"
+msgstr "{countdown} kaldı"
+
+#: apps/web/src/features/session/flagPending.ts
+msgid "{deciders} can let you keep playing."
+msgstr "Devam etmene {deciders} karar verebilir."
+
+#: apps/web/src/features/play/people.ts
+msgid "{free, plural, one {# seat left} other {# seats left}}"
+msgstr "{free, plural, one {# yer kaldı} other {# yer kaldı}}"
+
+#: apps/web/src/features/session/teams.ts
+msgid "{hostName} opened a table · {describe}"
+msgstr "Masayı açan: {hostName} · {describe}"
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "{hours} h"
+msgstr "{hours} sa"
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "{label} table"
+msgstr "{label} masası"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "{leader} leads"
+msgstr "Önde: {leader}"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "{left, plural, one {# on} other {# on}}"
+msgstr "{left, plural, one {# sürüyor} other {# sürüyor}}"
+
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "{live, plural, one {# live} other {# live}}"
+msgstr "{live, plural, one {# canlı} other {# canlı}}"
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "{m} min"
+msgstr "{m} dk"
+
+#: apps/web/src/features/play/ExpiryRing.tsx
+msgid "{minutes}m"
+msgstr "{minutes}dk"
+
+#: apps/web/src/features/watch/GameMini.tsx
+msgid "{modeName}: {names}. Open it big"
+msgstr "{modeName}: {names}. Büyük aç"
+
+#: apps/web/src/features/watch/GameMini.tsx
+msgid "{modeName}: open seats. Open it big"
+msgstr "{modeName}: boş koltuklar. Büyük aç"
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "{myName}'s Arena"
+msgstr "{myName} Arenası"
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "{myName}'s Round Robin"
+msgstr "{myName} Round Robin'i"
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "{name} stepped away"
+msgstr "{name} ayrıldı"
+
+#: apps/web/src/features/modes/standard/UndoControls.tsx
+msgid "{name} wants to undo"
+msgstr "{name} geri almak istiyor"
+
+#: apps/web/src/features/modes/standard/UndoControls.tsx
+msgid "{name} wants to undo their last move"
+msgstr "{name} son hamlesini geri almak istiyor"
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "{names} won"
+msgstr "Kazanan: {names}"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "{round} of {totalRounds}"
+msgstr "{round}/{totalRounds}"
+
+#: apps/web/src/features/tournaments/format.ts
+msgid "{score} pt"
+msgstr "{score} puan"
+
+#: apps/web/src/features/tournaments/format.ts
+msgid "{score} pts"
+msgstr "{score} puan"
+
+#: apps/web/src/features/session/FlagOverlay.tsx
+msgid "{seconds} seconds left"
+msgstr "{seconds} saniye kaldı"
+
+#: apps/web/src/features/session/seatLine.ts
+msgid "{side} · away"
+msgstr "{side} · yok"
+
+#: apps/web/src/features/session/seatLine.ts
+msgid "{side} · to move"
+msgstr "{side} · sırada"
+
+#: apps/web/src/features/session/seatLine.ts
+msgid "{side} · your move"
+msgstr "{side} · sıra sende"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "{waiting, plural, one {# waiting} other {# waiting}}"
+msgstr "{waiting, plural, one {# bekliyor} other {# bekliyor}}"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "{winner} wins!"
+msgstr "{winner} kazandı!"
+
+#: apps/web/src/features/tournaments/Standings.tsx
+msgid "{wins}W {draws}D {losses}L · SB {sonnebornBerger}"
+msgstr "{wins}G {draws}B {losses}M · SB {sonnebornBerger}"
+
+#: apps/web/src/features/watch/GamesRail.tsx
+msgid "+{hidden} more"
+msgstr "+{hidden} daha"
+
+#: apps/web/src/features/session/sessionHooks.ts
+msgid "+30 s from {name}"
+msgstr "{name} sana +30 sn verdi"
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "1 v 1"
+msgstr "1'e 1"
+
+#: apps/web/src/features/modes/simul/index.ts
+msgid "1 v many"
+msgstr "1'e çok"
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "50-move draw"
+msgstr "50 hamle beraberliği"
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "8 levels, from First steps to Master"
+msgstr "İlk adımlardan Usta'ya 8 seviye"
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "A clock ran out. The other side can take the win, or give 2:00 and keep playing. If they don't answer in 30 seconds, they win."
+msgstr "Bir saat bitti. Karşı taraf galibiyeti alabilir ya da 2:00 verip oyuna devam edebilir. 30 saniye içinde cevap vermezse kazanır."
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "A race against the clock: play as many games as you can before the Arena ends."
+msgstr "Zamana karşı yarış: Arena bitmeden oynayabildiğin kadar oyun oyna."
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+msgid "A table is a game waiting for players. You sit down first, friends pick the free seats, everyone taps Ready, and then you (the host) press Start."
+msgstr "Masa, oyuncu bekleyen bir oyundur. Önce sen oturursun, arkadaşların boş yerleri seçer, herkes Hazır'a dokunur, sonra sen (kurucu) Başlat'a basarsın."
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "A win is 1 point and a draw ½. When every board is over, the side with more points wins."
+msgstr "Galibiyet 1 puan, beraberlik ½. Bütün tahtalar bitince puanı fazla olan taraf kazanır."
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "A win is 1 point, a draw ½, a loss 0. After the last round, most points wins."
+msgstr "Galibiyet 1 puan, beraberlik ½, yenilgi 0. Son turdan sonra en çok puanı olan kazanır."
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "A win is 2 points, a draw 1, a loss 0. Aborted games don't count."
+msgstr "Galibiyet 2 puan, beraberlik 1, yenilgi 0. İptal edilen oyunlar sayılmaz."
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+msgid "Abort"
+msgstr "İptal"
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Aborted"
+msgstr "İptal"
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "About {lower}"
+msgstr "{lower} hakkında"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+msgid "Accept a draw?"
+msgstr "Beraberliği kabul ediyor musun?"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "After you move, the next board that waits for you opens by itself."
+msgstr "Hamleni yapınca seni bekleyen sonraki tahta kendiliğinden açılır."
+
+#. Underlined inside "by agreement"; must match that translation
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "agreement"
+msgstr "anlaşma"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "All boards"
+msgstr "Tüm tahtalar"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "All done"
+msgstr "Hepsi bitti"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "All done!"
+msgstr "Hepsi bitti!"
+
+#: apps/web/src/features/watch/GamesRail.tsx
+msgid "All games"
+msgstr "Tüm oyunlar"
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "All set!"
+msgstr "Her şey hazır!"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "All tournaments"
+msgstr "Tüm turnuvalar"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "All your games are done"
+msgstr "Tüm oyunların bitti"
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Almost there"
+msgstr "Az kaldı"
+
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "An Arena is a fast free-for-all; a Round robin has everyone play everyone. Host one and see who comes out on top."
+msgstr "Arena hızlı ve serbest bir yarış; Round robin'de herkes herkesle oynar. Bir tane düzenle, bakalım kim zirveye çıkacak."
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+msgid "An open challenge is a game offer anyone in this room can accept. To play someone specific, tap Challenge next to their name: only they get the invite. It expires after 2 minutes."
+msgstr "Açık meydan okuma, bu odadaki herkesin kabul edebileceği bir oyun teklifidir. Belli biriyle oynamak için adının yanındaki Meydan oku'ya dokun: davet sadece ona gider. Teklif 2 dakika sonra düşer."
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "And that is you. Champion!"
+msgstr "O da sensin. Şampiyon!"
+
+#: apps/web/src/features/play/ChallengeCard.tsx
+msgid "Anyone"
+msgstr "Herkes"
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+msgid "Anyone here can take it, or challenge a friend"
+msgstr "Buradaki herkes kabul edebilir ya da bir arkadaşına meydan oku"
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+#: apps/web/src/features/tournaments/format.ts
+msgid "Arena"
+msgstr "Arena"
+
+#: apps/web/src/features/modes/standard/UndoControls.tsx
+msgid "Ask to take back your last move"
+msgstr "Son hamleni geri almayı iste"
+
+#: apps/web/src/features/modes/standard/UndoControls.tsx
+msgid "Asked"
+msgstr "İstendi"
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "At a {statusMode} table"
+msgstr "{statusMode} masasında"
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Attack the other king so it can't escape. That's checkmate, and the game is yours."
+msgstr "Rakip şaha kaçamayacağı şekilde saldır. Buna şah mat denir ve oyun senindir."
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Auto next"
+msgstr "Otomatik geç"
+
+#: apps/web/src/features/session/seatLine.ts
+msgid "Away"
+msgstr "Yok"
+
+#: apps/web/src/features/play/LiveGames.tsx
+msgid "Back in"
+msgstr "Geri dön"
+
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+msgid "Back to live"
+msgstr "Canlıya dön"
+
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+msgid "Back to the end"
+msgstr "Sona dön"
+
+#: apps/web/src/features/session/SessionScreen.tsx
+#: apps/web/src/features/session/WaitingRoom.tsx
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "Back to the lobby"
+msgstr "Lobiye dön"
+
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "Back to the tournament"
+msgstr "Turnuvaya dön"
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "Back to tournament"
+msgstr "Turnuvaya dön"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Be the first to join!"
+msgstr "İlk katılan sen ol!"
+
+#. Underlined: the whole "before it really started"
+#: apps/web/src/features/session/outcome.ts
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "before it really started"
+msgstr "daha başlamadan"
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Before you move, check what your opponent's last move attacks."
+msgstr "Hamle yapmadan önce rakibinin son hamlesinin neye saldırdığına bak."
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+#: apps/web/src/features/session/seatLine.ts
+#: apps/web/src/features/session/teams.ts
+msgid "Black"
+msgstr "Siyah"
+
+#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+msgid "Blitz"
+msgstr "Blitz"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Board {boardNumber}"
+msgstr "{boardNumber}. tahta"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Board {number}"
+msgstr "{number}. tahta"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Board {number} goes to your friend. The other boards play on."
+msgstr "{number}. tahta arkadaşına geçer. Diğer tahtalar devam eder."
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Board {number}: {friend}"
+msgstr "{number}. tahta: {friend}"
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Boom!"
+msgstr "Bum!"
+
+#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+msgid "Bullet"
+msgstr "Bullet"
+
+#: apps/web/src/features/session/outcome.ts
+msgid "by abandonment"
+msgstr "oyunu bıraktığı için"
+
+#: apps/web/src/features/session/outcome.ts
+msgid "by agreement"
+msgstr "anlaşmayla"
+
+#: apps/web/src/features/session/outcome.ts
+msgid "by checkmate"
+msgstr "şah matla"
+
+#: apps/web/src/features/session/outcome.ts
+msgid "by insufficient material"
+msgstr "yetersiz taşla"
+
+#: apps/web/src/features/session/outcome.ts
+msgid "by repetition"
+msgstr "tekrarla"
+
+#: apps/web/src/features/session/outcome.ts
+msgid "by resignation"
+msgstr "terk ederek"
+
+#: apps/web/src/features/session/outcome.ts
+msgid "by stalemate"
+msgstr "pat ile"
+
+#: apps/web/src/features/session/outcome.ts
+msgid "by the 50-move rule"
+msgstr "50 hamle kuralıyla"
+
+#: apps/web/src/features/play/ChallengeCard.tsx
+msgid "Cancel challenge"
+msgstr "Meydan okumayı geri al"
+
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+msgid "Cancel the game before it gets going. Nobody wins or loses."
+msgstr "Oyunu başlamadan iptal et. Kimse kazanmaz, kimse kaybetmez."
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Cancel this board before it gets going. Nobody wins or loses."
+msgstr "Bu tahtayı başlamadan iptal et. Kimse kazanmaz, kimse kaybetmez."
+
+#: apps/web/src/features/modes/standard/UndoControls.tsx
+msgid "Cancel your request"
+msgstr "İsteğini geri al"
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Castle early: the king steps two squares toward a rook and the rook hops over, so your king hides behind pawns."
+msgstr "Erken rok yap: şah bir kaleye doğru iki kare gider, kale de üstünden atlar. Böylece şahın piyonların arkasına saklanır."
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Challenge"
+msgstr "Meydan oku"
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Challenge {name}"
+msgstr "{name} adlı oyuncuya meydan oku"
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Challenge a friend"
+msgstr "Arkadaşına meydan oku"
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+msgid "Challenge is up! Anyone here can take it."
+msgstr "Meydan okuma hazır! Buradaki herkes kabul edebilir."
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Challenge sent to {name}"
+msgstr "Meydan okuma gönderildi: {name}"
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Challenge sent to the room"
+msgstr "Meydan okuma odaya gönderildi"
+
+#: apps/web/src/features/play/PlayWatcher.tsx
+msgid "challenges you · {game}"
+msgstr "sana meydan okuyor · {game}"
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Check, draws and time"
+msgstr "Şah, beraberlik ve süre"
+
+#. Underlined inside "by checkmate"; must match that translation
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "checkmate"
+msgstr "şah mat"
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Checkmate"
+msgstr "Şah mat"
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Checkmate wins"
+msgstr "Şah mat kazandırır"
+
+#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+msgid "Chill"
+msgstr "Rahat"
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Claimed"
+msgstr "Talep edildi"
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Classic"
+msgstr "Klasik"
+
+#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+#: apps/web/src/features/modes/simul/SimulSetup.tsx
+msgid "Clock"
+msgstr "Saat"
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "Clocks"
+msgstr "Saatler"
+
+#: apps/web/src/features/modes/simul/SimulSetup.tsx
+msgid "Colors"
+msgstr "Renkler"
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Colors are balanced: everyone gets about as many whites as blacks."
+msgstr "Renkler dengelidir: herkes yaklaşık eşit sayıda beyaz ve siyah alır."
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Copy invite link"
+msgstr "Davet bağlantısını kopyala"
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Copy invite link for room {code}"
+msgstr "{code} odasının davet bağlantısını kopyala"
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Couldn't load this game"
+msgstr "Bu oyun yüklenemedi"
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Create arena"
+msgstr "Arena oluştur"
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Create round robin"
+msgstr "Round robin oluştur"
+
+#: apps/web/src/features/play/ChallengeCard.tsx
+#: apps/web/src/features/play/PlayWatcher.tsx
+msgid "Decline"
+msgstr "Reddet"
+
+#: apps/web/src/features/play/PlayWatcher.tsx
+msgid "Dismiss"
+msgstr "Kapat"
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Draw"
+msgstr "Beraberlik"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+msgctxt "button"
+msgid "Draw"
+msgstr "Berabere"
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Draw agreed"
+msgstr "Beraberlikte anlaşıldı"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Draw on board {number}?"
+msgstr "{number}. tahtada beraberlik?"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Draw?"
+msgstr "Berabere?"
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Duration"
+msgstr "Süre"
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "Each board ends on its own: checkmate, resign, out of time or a draw. A win is 1 point, a draw ½. When every board is done, the side with more points wins."
+msgstr "Her tahta kendi başına biter: şah mat, terk, süre bitmesi ya da beraberlik. Galibiyet 1 puan, beraberlik ½. Bütün tahtalar bitince puanı çok olan taraf kazanır."
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "Each friend plays their own board as usual. You can peek at the other boards while you wait."
+msgstr "Her arkadaş kendi tahtasında normal oynar. Beklerken diğer tahtalara göz atabilirsin."
+
+#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+msgid "Each player gets their own time. \"3+2\" means 3 minutes each, plus 2 seconds added after every move. If your time runs out, you lose. 1 and 2 minutes are Bullet (super fast), 3 and 5 are Blitz (fast), 10 and 15 are Rapid (time to think), and No clock lets you take as long as you like."
+msgstr "Her oyuncunun kendi süresi var. \"3+2\" herkese 3 dakika, her hamleden sonra da 2 saniye ekleme demek. Süren biterse kaybedersin. 1 ve 2 dakika Bullet (çok hızlı), 3 ve 5 Blitz (hızlı), 10 ve 15 Rapid (düşünmeye vakit var), Saatsiz ise istediğin kadar düşünmeni sağlar."
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Each round, every player gets one game. With an odd number of players, one person sits out (a bye)."
+msgstr "Her turda her oyuncu bir oyun oynar. Oyuncu sayısı tekse biri o turu dinlenerek geçer (bay)."
+
+#: apps/web/src/features/modes/simul/SimulSetup.tsx
+msgid "Every board has its own two clocks. \"5+3\" gives each friend 5 minutes plus 3 seconds per move. The host gets twice the time on each board, and their clock there only runs while it's their move on that board."
+msgstr "Her tahtanın kendi iki saati var. \"5+3\" her arkadaşa 5 dakika ve hamle başına 3 saniye verir. Kurucu her tahtada iki kat süre alır ve o tahtadaki saati sadece orada sıra ondayken işler."
+
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "Every game in this room, live. Tap a board to watch it big; the others stay on the side. You can see every move but you can't play in them."
+msgstr "Bu odadaki her oyun, canlı. Büyük izlemek için bir tahtaya dokun; diğerleri yanda kalır. Her hamleyi görürsün ama bu oyunlarda oynayamazsın."
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Everyone is ready. Press Start!"
+msgstr "Herkes hazır. Başlat'a bas!"
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Everyone plays everyone exactly once, so the best player really comes out on top."
+msgstr "Herkes herkesle tam bir kez oynar, böylece gerçekten en iyi oyuncu öne çıkar."
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Everyone plays everyone once, one round at a time. Win 1, draw ½. Most points wins."
+msgstr "Herkes herkesle bir kez oynar, tur tur. Galibiyet 1, beraberlik ½. En çok puan kazanır."
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Everyone plays everyone once, round by round."
+msgstr "Herkes herkesle bir kez oynar, tur tur."
+
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "Everyone plays everyone once. {playerCount, plural, one {# player} other {# players}}, {rounds, plural, one {# round} other {# rounds}}."
+msgstr "Herkes herkesle bir kez oynar. {playerCount, plural, one {# oyuncu} other {# oyuncu}}, {rounds, plural, one {# tur} other {# tur}}."
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Everyone with this code plays in the same lobby. Tap the code to copy an invite link and send it to friends."
+msgstr "Bu koda sahip herkes aynı lobide oynar. Davet bağlantısını kopyalamak için koda dokun ve arkadaşlarına gönder."
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Everyone you pick plays everyone else once. Pick 3 to 10 people who are in this room."
+msgstr "Seçtiğin herkes diğerleriyle birer kez oynar. Bu odadan 3 ile 10 kişi seç."
+
+#: apps/web/src/features/play/ExpiryRing.tsx
+msgid "Expires in {seconds, plural, one {# second} other {# seconds}}"
+msgstr "{seconds, plural, one {# saniye} other {# saniye}} sonra düşer"
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Feeling generous? Tap +30 s by your opponent's clock to give them more time."
+msgstr "Cömert mi hissediyorsun? Rakibine süre vermek için saatinin yanındaki +30 sn'ye dokun."
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Fight for the middle of the board with your pawns and knights."
+msgstr "Piyonların ve atlarınla tahtanın ortası için savaş."
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Finding your next opponent"
+msgstr "Sıradaki rakibin aranıyor"
+
+#: apps/web/src/features/tournaments/format.ts
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "Finished"
+msgstr "Bitti"
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+msgid "Flip a coin"
+msgstr "Yazı tura"
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Format"
+msgstr "Format"
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Free"
+msgstr "Boşta"
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Friend games need someone else in this room. Invite a friend, or play while you wait."
+msgstr "Arkadaş oyunları için bu odada başka biri lazım. Bir arkadaşını davet et ya da beklerken oyna."
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Friend games need someone else with Rok open in this channel. Invite a friend, or play while you wait."
+msgstr "Arkadaş oyunları için bu kanalda Rok'u açmış başka biri lazım. Bir arkadaşını davet et ya da beklerken oyna."
+
+#: apps/web/src/features/modes/simul/index.ts
+msgid "Friends"
+msgstr "Arkadaşlar"
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "Friends play one game"
+msgstr "Arkadaşlar birer oyun oynar"
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+msgid "Friends take seats, then you start"
+msgstr "Arkadaşların oturur, sonra sen başlatırsın"
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "Friends: use the time while the host is away to plan your next move."
+msgstr "Arkadaşlar: kurucu başka tahtadayken bir sonraki hamleni planla."
+
+#: apps/web/src/features/play/people.ts
+msgid "full"
+msgstr "dolu"
+
+#: apps/web/src/features/play/TableList.tsx
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Full"
+msgstr "Dolu"
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "Game aborted"
+msgstr "Oyun iptal edildi"
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Game not found"
+msgstr "Oyun bulunamadı"
+
+#: apps/web/src/features/session/finalPosition.ts
+#: apps/web/src/features/session/ResultPanel.tsx
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Game over"
+msgstr "Oyun bitti"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Games"
+msgstr "Oyunlar"
+
+#: apps/web/src/features/play/LiveGames.tsx
+msgid "Games being played in this room right now. Tap Watch to follow one live, or Watch all to see every board at once. You can see every move but you can't play in them."
+msgstr "Şu an bu odada oynanan oyunlar. Birini canlı izlemek için İzle'ye, hepsini birden görmek için Hepsini izle'ye dokun. Her hamleyi görürsün ama oynayamazsın."
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Games start by themselves"
+msgstr "Oyunlar kendiliğinden başlar"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Games start by themselves when the timer runs out."
+msgstr "Süre dolunca oyunlar kendiliğinden başlar."
+
+#: apps/web/src/features/play/TableList.tsx
+msgid "Games waiting for players. Tap Join to take a free seat; the host starts once everyone is ready."
+msgstr "Oyuncu bekleyen oyunlar. Boş bir yere oturmak için Katıl'a dokun; herkes hazır olunca kurucu başlatır."
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Get on fire"
+msgstr "Alev al"
+
+#: apps/web/src/features/session/GiveTimeButton.tsx
+msgid "Give them 30 more seconds"
+msgstr "30 saniye daha ver"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Give up this board"
+msgstr "Bu tahtadan vazgeç"
+
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+msgid "Give up this game. Your opponent wins."
+msgstr "Bu oyundan vazgeç. Rakibin kazanır."
+
+#: apps/web/src/features/session/GiveTimeButton.tsx
+msgid "Give your opponent 30 more seconds"
+msgstr "Rakibine 30 saniye daha ver"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Go to its room"
+msgstr "Odasına git"
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Good old chess, one on one"
+msgstr "Bildiğimiz satranç, bire bir"
+
+#: apps/web/src/features/session/sessionHooks.ts
+msgid "Hanging out"
+msgstr "Takılıyor"
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Here now"
+msgstr "Şu an burada"
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Horde wiped out"
+msgstr "Sürü yok edildi"
+
+#: apps/web/src/features/modes/simul/index.ts
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Host"
+msgstr "Kurucu"
+
+#: apps/web/src/features/modes/simul/index.ts
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Host {host} – {friends}"
+msgstr "Kurucu {host} – {friends}"
+
+#: apps/web/src/features/modes/simul/SimulSetup.tsx
+msgid "Host colors"
+msgstr "Kurucunun renkleri"
+
+#: apps/web/src/features/modes/simul/SimulSetup.tsx
+msgid "Host is White"
+msgstr "Kurucu beyaz"
+
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "Host one"
+msgstr "Bir tane düzenle"
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "Host: play solid openings you know well, so each move is quick."
+msgstr "Kurucu: iyi bildiğin sağlam açılışlar oyna, böylece her hamlen hızlı olur."
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "Host: while a friend thinks, you can already pick your next move on their board (a premove). It plays the moment they reply."
+msgstr "Kurucu: arkadaşın düşünürken onun tahtasındaki sonraki hamleni şimdiden seçebilirsin (ön hamle). O cevap verdiği anda oynanır."
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "How a Round robin works"
+msgstr "Round robin nasıl işler"
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "How a table works"
+msgstr "Masa nasıl işler"
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "How an Arena works"
+msgstr "Arena nasıl işler"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "How far along"
+msgstr "Ne kadar ilerledi"
+
+#: apps/web/src/features/tournaments/FormatHowTo.tsx
+msgid "How it works"
+msgstr "Nasıl işler"
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "How long"
+msgstr "Süre"
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "How long new games keep starting. Games still going when time is up still count."
+msgstr "Yeni oyunların ne kadar süre başlayacağı. Süre bittiğinde devam eden oyunlar yine sayılır."
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "How points work"
+msgstr "Puanlar nasıl hesaplanır"
+
+#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+msgid "How the clock works"
+msgstr "Saat nasıl işler"
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "How to play {name}"
+msgstr "{name} nasıl oynanır"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "How to read this table"
+msgstr "Bu tablo nasıl okunur"
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "If you leave after it starts, your game now and every game left count as losses."
+msgstr "Başladıktan sonra ayrılırsan şu anki oyunun ve kalan bütün oyunların yenilgi sayılır."
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "If your king is attacked (check), you must save it. No legal move but not in check is a draw (stalemate). With a clock, running out of time loses."
+msgstr "Şahın saldırı altındaysa (şah çekilmişse) onu kurtarmalısın. Yapacak hamle yoksa ama şah da yoksa oyun berabere biter (pat). Saatli oyunda süren biterse kaybedersin."
+
+#: apps/web/src/features/tournaments/format.ts
+msgid "In {countdown}"
+msgstr "{countdown} sonra"
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "In {m} min"
+msgstr "{m} dk sonra"
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "In {statusMode}"
+msgstr "{statusMode} oynuyor"
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "In this room"
+msgstr "Bu odada"
+
+#. Underlined inside "by insufficient material"; must match that translation
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "insufficient material"
+msgstr "yetersiz taş"
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Invite"
+msgstr "Davet et"
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Invite friends"
+msgstr "Arkadaşlarını davet et"
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "It's a draw"
+msgstr "Berabere"
+
+#: apps/web/src/features/watch/TournamentWatch.tsx
+msgid "Its games show up here once you're in it."
+msgstr "Odaya girince oyunları burada görünür."
+
+#: apps/web/src/features/play/TableList.tsx
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Join"
+msgstr "Katıl"
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Join {label}"
+msgstr "Katıl: {label}"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Join again"
+msgstr "Tekrar katıl"
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Join late? No problem, you can jump in until the timer ends."
+msgstr "Geç mi kaldın? Sorun değil, süre bitene kadar katılabilirsin."
+
+#: apps/web/src/features/play/RoomGate.tsx
+msgid "Join room"
+msgstr "Odaya katıl"
+
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "Join the arena"
+msgstr "Arenaya katıl"
+
+#: apps/web/src/features/watch/TournamentWatch.tsx
+msgid "Join the tournament's room"
+msgstr "Turnuvanın odasına katıl"
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Joining {seatName}"
+msgstr "Katılınıyor: {seatName}"
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Joining…"
+msgstr "Katılınıyor…"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Jump to the next board after I move"
+msgstr "Hamlemden sonra sıradaki tahtaya geç"
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Just you in here"
+msgstr "Burada sadece sen varsın"
+
+#: apps/web/src/features/session/FlagOverlay.tsx
+msgid "Keep"
+msgstr "Devam"
+
+#: apps/web/src/features/session/FlagOverlay.tsx
+msgid "Keep playing"
+msgstr "Devam et"
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Keep the tournament open so you never miss your next game."
+msgstr "Sıradaki oyununu kaçırmamak için turnuvayı açık tut."
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "King and queen"
+msgstr "Şah ve vezir"
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "King of the hill"
+msgstr "Tepenin kralı"
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "King taken"
+msgstr "Şah alındı"
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "King: one square in any direction. Queen: as far as she likes in a straight line or diagonally."
+msgstr "Şah: her yöne bir kare. Vezir: düz ya da çapraz istediği kadar gider."
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Knight and pawn"
+msgstr "At ve piyon"
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Knight: an L shape (two squares, then one to the side) and it can jump over pieces. Pawn: one square forward (two on its first move), captures one square diagonally, and turns into a queen (or any piece you pick) on the far side."
+msgstr "At: L şeklinde gider (iki kare, sonra bir yana) ve taşların üstünden atlayabilir. Piyon: bir kare ileri gider (ilk hamlesinde iki), çapraz bir kare alır ve son sıraya ulaşınca vezire (ya da seçtiğin başka bir taşa) terfi eder."
+
+#: apps/web/src/features/tournaments/format.ts
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Last games"
+msgstr "Son oyunlar"
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Last one standing"
+msgstr "Ayakta kalan son kişi"
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Learn"
+msgstr "Öğren"
+
+#: apps/web/src/features/session/SessionScreen.tsx
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Leave"
+msgstr "Ayrıl"
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Leave room"
+msgstr "Odadan çık"
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Leave the game"
+msgstr "Oyundan ayrıl"
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Leave the game (counts as giving up)"
+msgstr "Oyundan ayrıl (pes etmiş sayılırsın)"
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Leave the game?"
+msgstr "Oyundan ayrılıyor musun?"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Leave the tournament?"
+msgstr "Turnuvadan ayrılıyor musun?"
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Leaving"
+msgstr "Ayrılmak"
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Leaving counts as giving up."
+msgstr "Ayrılmak pes etmek sayılır."
+
+#: apps/web/src/features/tournaments/Standings.tsx
+msgctxt "left the tournament"
+msgid "left"
+msgstr "ayrıldı"
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Left the game"
+msgstr "Oyundan ayrıldı"
+
+#: apps/web/src/features/tournaments/Crosstable.tsx
+msgid "live"
+msgstr "canlı"
+
+#: apps/web/src/features/session/SessionScreen.tsx
+#: apps/web/src/features/tournaments/format.ts
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "Live"
+msgstr "Canlı"
+
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "Live · round {round}/{totalRounds}"
+msgstr "Canlı · tur {round}/{totalRounds}"
+
+#: apps/web/src/features/watch/TournamentWatch.tsx
+msgid "Live games"
+msgstr "Canlı oyunlar"
+
+#: apps/web/src/features/play/LiveGames.tsx
+msgid "Live now"
+msgstr "Şu an canlı"
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Loading…"
+msgstr "Yükleniyor…"
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "Lobby"
+msgstr "Lobi"
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Misclicked? Tap Undo to ask your friend for a takeback. They can say yes or no."
+msgstr "Yanlış mı tıkladın? Arkadaşından hamleyi geri almasını istemek için Geri al'a dokun. Evet ya da hayır diyebilir."
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+msgid "Mode"
+msgstr "Mod"
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Move here"
+msgstr "Buraya geç"
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Move to {seatName}"
+msgstr "Şuraya geç: {seatName}"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+#: apps/web/src/features/session/MoveStrip.tsx
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Moves"
+msgstr "Hamleler"
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Name (optional)"
+msgstr "Ad (isteğe bağlı)"
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Need {missing} more"
+msgstr "{missing} kişi daha lazım"
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+msgid "New game"
+msgstr "Yeni oyun"
+
+#: apps/web/src/features/play/RoomGate.tsx
+msgid "New room"
+msgstr "Yeni oda"
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "New to {name}?"
+msgstr "{name} sana yeni mi?"
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "New tournament"
+msgstr "Yeni turnuva"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Next"
+msgstr "Sonraki"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Next ({waiting})"
+msgstr "Sonraki ({waiting})"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Next board that waits for you (N)"
+msgstr "Seni bekleyen sonraki tahta (N)"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Next game"
+msgstr "Sıradaki oyun"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Next round"
+msgstr "Sonraki tur"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+#: apps/web/src/features/modes/standard/UndoControls.tsx
+msgid "No"
+msgstr "Hayır"
+
+#: apps/web/src/features/modes/shared/timeControl.ts
+#: apps/web/src/features/modes/simul/index.ts
+msgid "No clock"
+msgstr "Saatsiz"
+
+#: apps/web/src/features/watch/TournamentWatch.tsx
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "No games right now"
+msgstr "Şu an oyun yok"
+
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "No games were played."
+msgstr "Hiç oyun oynanmadı."
+
+#: apps/web/src/features/tournaments/Standings.tsx
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "No games yet"
+msgstr "Henüz oyun yok"
+
+#: apps/web/src/features/session/MoveStrip.tsx
+msgid "No moves yet"
+msgstr "Henüz hamle yok"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "No one leads yet"
+msgstr "Henüz önde kimse yok"
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "No pieces left"
+msgstr "Taş kalmadı"
+
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "No tournaments yet"
+msgstr "Henüz turnuva yok"
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Nobody else yet. Invite a friend!"
+msgstr "Henüz kimse yok. Bir arkadaşını davet et!"
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "Nobody yet"
+msgstr "Henüz kimse yok"
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Nonstop games against the clock. Win streaks score double!"
+msgstr "Saate karşı durmadan oyun. Galibiyet serileri çift puan!"
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Not ready"
+msgstr "Hazır değil"
+
+#: apps/web/src/features/modes/simul/simulNav.ts
+msgctxt "aborted board"
+msgid "Off"
+msgstr "İptal"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Offer a draw on this board"
+msgstr "Bu tahtada beraberlik teklif et"
+
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+msgid "Offer a draw: if they agree, nobody wins"
+msgstr "Beraberlik teklif et: kabul ederse kimse kazanmaz"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+msgid "Offered"
+msgstr "Teklif edildi"
+
+#: apps/web/src/features/tournaments/Standings.tsx
+msgid "On fire"
+msgstr "Alev alev"
+
+#: apps/web/src/features/tournaments/Standings.tsx
+msgid "On fire: wins count double"
+msgstr "Alev alev: galibiyetler çift sayılır"
+
+#: apps/web/src/features/session/outcome.ts
+msgid "on time"
+msgstr "süre bitince"
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "One host plays 2 to 6 friends at the same time, one board per friend. Each board is a normal game of chess."
+msgstr "Bir kurucu aynı anda 2 ile 6 arkadaşıyla oynar, her arkadaşa bir tahta. Her tahta normal bir satranç oyunudur."
+
+#: apps/web/src/features/modes/simul/index.ts
+msgid "One player takes on everyone at once"
+msgstr "Bir oyuncu herkese aynı anda karşı"
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "One position for the whole server"
+msgstr "Bütün sunucu için tek pozisyon"
+
+#: apps/web/src/features/play/TableList.tsx
+#: apps/web/src/features/session/Seat.tsx
+msgid "Open"
+msgstr "Aç"
+
+#: apps/web/src/features/play/RoomGate.tsx
+msgid "Open a room and send the link around."
+msgstr "Bir oda aç ve bağlantıyı paylaş."
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+msgid "Open challenge"
+msgstr "Açık meydan okuma"
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+msgid "Open challenge or a friend?"
+msgstr "Açık meydan okuma mı, arkadaş mı?"
+
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "Open or join a room in the lobby to see its games."
+msgstr "Oyunları görmek için lobide bir oda aç ya da birine katıl."
+
+#: apps/web/src/features/session/Seat.tsx
+#: apps/web/src/features/watch/watchGames.ts
+msgid "Open seat"
+msgstr "Boş yer"
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+msgid "Open table"
+msgstr "Masa aç"
+
+#: apps/web/src/features/play/TableList.tsx
+msgid "Open tables"
+msgstr "Açık masalar"
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Open this table from its Activity to sit down."
+msgstr "Oturmak için bu masayı kendi Etkinliğinden aç."
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Opponent stepped away"
+msgstr "Rakip ayrıldı"
+
+#: apps/web/src/features/play/RoomGate.tsx
+msgid "or join one"
+msgstr "ya da birine katıl"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Other boards"
+msgstr "Diğer tahtalar"
+
+#: apps/web/src/features/watch/OtherGames.tsx
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "Other games"
+msgstr "Diğer oyunlar"
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Out of moves"
+msgstr "Hamle kalmadı"
+
+#: apps/web/src/features/session/finalPosition.ts
+#: apps/web/src/features/session/flagPending.ts
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Out of time"
+msgstr "Süre bitti"
+
+#: apps/web/src/features/watch/watchGames.ts
+msgctxt "game result"
+msgid "Over"
+msgstr "Bitti"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Pause"
+msgstr "Mola"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Pause or leave?"
+msgstr "Mola mı, ayrılmak mı?"
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Pause to stop getting new games, and resume when you are ready. Leave to stop for good; you keep your points."
+msgstr "Yeni oyun almamak için mola ver, hazır olunca devam et. Tamamen bırakmak için ayrıl; puanların kalır."
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Pause: no new games until you resume. Leave: stop playing. In an Arena you keep your points and can join again."
+msgstr "Mola: devam edene kadar yeni oyun yok. Ayrıl: oynamayı bırak. Arena'da puanların kalır ve tekrar katılabilirsin."
+
+#: apps/web/src/features/session/SessionScreen.tsx
+#: apps/web/src/features/tournaments/Standings.tsx
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Paused"
+msgstr "Durdu"
+
+#: apps/web/src/features/session/FlagOverlay.tsx
+msgid "Paused {seconds}s"
+msgstr "Durdu {seconds}sn"
+
+#: apps/web/src/features/modes/shared/GameActions.tsx
+msgid "Paused: waiting for the answer about the clock"
+msgstr "Durdu: saatle ilgili cevap bekleniyor"
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Pick {rrMin} to {rrMax} players. More friends can join the room first."
+msgstr "{rrMin} ile {rrMax} arası oyuncu seç. Önce odaya başka arkadaşlar da katılabilir."
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Pick a game below, then tap Challenge next to a friend or open it for anyone here."
+msgstr "Aşağıdan bir oyun seç, sonra bir arkadaşının yanındaki Meydan oku'ya dokun ya da buradaki herkese aç."
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Pick how you want to play."
+msgstr "Nasıl oynamak istediğini seç."
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Pieces are worth about: pawn 1, knight 3, bishop 3, rook 5, queen 9."
+msgstr "Taşların yaklaşık değeri: piyon 1, at 3, fil 3, kale 5, vezir 9."
+
+#: apps/web/src/features/play/ChallengeCard.tsx
+#: apps/web/src/features/play/PlayWatcher.tsx
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Play"
+msgstr "Oyna"
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Play a bot"
+msgstr "Bota karşı oyna"
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Play as many games as you can before the timer ends. Win 2, draw 1. Two wins in a row and your games count double!"
+msgstr "Süre bitmeden oynayabildiğin kadar oyun oyna. Galibiyet 2, beraberlik 1. Üst üste iki galibiyetten sonra oyunların iki kat sayılır!"
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Play chess on Rok"
+msgstr "Rok'ta satranç oyna"
+
+#: apps/web/src/features/session/FlagOverlay.tsx
+msgid "Play on"
+msgstr "Devam"
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Play solo"
+msgstr "Tek başına oyna"
+
+#: apps/web/src/features/play/Lobby.tsx
+#: apps/web/src/features/play/RoomGate.tsx
+msgid "Play with friends"
+msgstr "Arkadaşlarınla oyna"
+
+#: apps/web/src/features/tournaments/Crosstable.tsx
+msgid "Player"
+msgstr "Oyuncu"
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Players ({rrCount}/{rrMax})"
+msgstr "Oyuncular ({rrCount}/{rrMax})"
+
+#: apps/web/src/features/session/sessionHooks.ts
+msgid "Playing {modeLabel}"
+msgstr "{modeLabel} oynuyor"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Premove"
+msgstr "Ön hamle"
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "Press N to jump to the next board that waits for you."
+msgstr "Seni bekleyen sonraki tahtaya geçmek için N'ye bas."
+
+#: apps/web/src/features/tournaments/Crosstable.tsx
+msgid "Pts"
+msgstr "Puan"
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Quick wins keep you on fire, so don't drag out a won game."
+msgstr "Hızlı galibiyetler alevini korur, kazanılmış oyunu uzatma."
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+msgid "Random"
+msgstr "Rastgele"
+
+#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+msgid "Rapid"
+msgstr "Rapid"
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Read across a row: that player's result against each opponent. A blue dot is a game being played now. F means it was decided without playing."
+msgstr "Satırı soldan sağa oku: o oyuncunun her rakibe karşı sonucu. Mavi nokta şu an oynanan bir oyun. F, oynanmadan karara bağlanmış demek."
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Ready"
+msgstr "Hazır"
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Ready?"
+msgstr "Hazır mısın?"
+
+#: apps/web/src/features/session/Reconnecting.tsx
+msgid "Reconnecting…"
+msgstr "Yeniden bağlanıyor…"
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "Rematch"
+msgstr "Rövanş"
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "Rematch? Yes!"
+msgstr "Rövanş mı? Evet!"
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Repetition"
+msgstr "Tekrar"
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "Replay"
+msgstr "Tekrar izle"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+msgid "Resign"
+msgstr "Pes et"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Resign this board?"
+msgstr "Bu tahtada pes ediyor musun?"
+
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+msgid "Resign?"
+msgstr "Pes ediyor musun?"
+
+#. Underlined inside "by resignation"; must match that translation
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "resignation"
+msgstr "terk"
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Resigned"
+msgstr "Terk etti"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Resume"
+msgstr "Devam et"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Resume when you want your next game."
+msgstr "Sıradaki oyununu istediğinde devam et."
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "Review"
+msgstr "İncele"
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Rook and bishop"
+msgstr "Kale ve fil"
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Rook: as far as it likes, straight up, down or sideways. Bishop: as far as it likes diagonally, so it stays on one color."
+msgstr "Kale: düz olarak yukarı, aşağı ya da yana istediği kadar gider. Fil: çapraz istediği kadar gider, bu yüzden hep aynı renkte kalır."
+
+#: apps/web/src/features/play/RoomGate.tsx
+msgid "Room code or invite link"
+msgstr "Oda kodu ya da davet bağlantısı"
+
+#: apps/web/src/features/play/RoomGate.tsx
+msgid "Room code or link"
+msgstr "Oda kodu ya da bağlantı"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Round"
+msgstr "Tur"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Round {round}: {opponent}"
+msgstr "{round}. tur: {opponent}"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Round {round}: a bye"
+msgstr "{round}. tur: bay"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Round {round}/{totalRounds}"
+msgstr "Tur {round}/{totalRounds}"
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+#: apps/web/src/features/tournaments/format.ts
+msgid "Round robin"
+msgstr "Round robin"
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Rounds"
+msgstr "Turlar"
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Rules"
+msgstr "Kurallar"
+
+#: apps/web/src/features/modes/simul/howTo.ts
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Score"
+msgstr "Skor"
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Score points"
+msgstr "Puan topla"
+
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "See results"
+msgstr "Sonuçları gör"
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Sent"
+msgstr "Gönderildi"
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Set up a game anyway"
+msgstr "Yine de oyun kur"
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Short lessons, one idea at a time"
+msgstr "Kısa dersler, her seferinde bir fikir"
+
+#: apps/web/src/features/session/FinalMarks.tsx
+msgid "Show result"
+msgstr "Sonucu göster"
+
+#: apps/web/src/features/modes/simul/index.ts
+msgid "Simul"
+msgstr "Simultane"
+
+#: apps/web/src/features/modes/simul/SimulSetup.tsx
+msgid "Simul clocks"
+msgstr "Simultane saatleri"
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Sit at {seatName}"
+msgstr "Otur: {seatName}"
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "Sit down"
+msgstr "Otur"
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Sit here"
+msgstr "Buraya otur"
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "So close!"
+msgstr "Az kalsın!"
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+msgid "Solo"
+msgstr "Tek"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "Soon"
+msgstr "Yakında"
+
+#. Underlined inside "by stalemate"; must match that translation
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "stalemate"
+msgstr "pat"
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Stalemate"
+msgstr "Pat"
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Stand up"
+msgstr "Kalk"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Standings"
+msgstr "Sıralama"
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Start"
+msgstr "Başlat"
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Start lights up once enough players are seated and ready."
+msgstr "Yeterince oyuncu oturup hazır olunca Başlat yanar."
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Start now"
+msgstr "Şimdi başlat"
+
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "Start one in the lobby!"
+msgstr "Lobiden bir tane başlat!"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Start the next round?"
+msgstr "Sonraki tur başlasın mı?"
+
+#: apps/web/src/features/tournaments/format.ts
+msgid "Starting soon"
+msgstr "Birazdan başlıyor"
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Starts"
+msgstr "Başlangıç"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Starts in"
+msgstr "Başlamasına"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Status"
+msgstr "Durum"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Stay here, your game opens by itself."
+msgstr "Burada kal, oyunun kendiliğinden açılır."
+
+#: apps/web/src/features/play/TableList.tsx
+msgid "Tables"
+msgstr "Masalar"
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Take a break"
+msgstr "Mola ver"
+
+#: apps/web/src/features/session/FlagOverlay.tsx
+msgid "Take the win"
+msgstr "Galibiyeti al"
+
+#: apps/web/src/features/session/flagPending.ts
+msgid "Take the win, or give them 2:00 and keep playing."
+msgstr "Galibiyeti al ya da ona 2:00 verip oyuna devam et."
+
+#: apps/web/src/features/modes/simul/SimulSetup.tsx
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Take turns"
+msgstr "Sırayla"
+
+#: apps/web/src/features/modes/simul/SimulSetup.tsx
+msgid "Take turns: the host is White on boards 1, 3 and 5 and Black on 2, 4 and 6."
+msgstr "Sırayla: kurucu 1, 3 ve 5. tahtalarda beyaz, 2, 4 ve 6'da siyah."
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Taking you to the lobby."
+msgstr "Lobiye götürülüyorsun."
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Tap a board to watch it big."
+msgstr "Büyük izlemek için bir tahtaya dokun."
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Tap a free seat to join."
+msgstr "Katılmak için boş bir yere dokun."
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Tap a free seat to sit down. Everyone seated taps Ready, then the host (the person who opened the table) presses Start. Stand up to leave your seat."
+msgstr "Oturmak için boş bir yere dokun. Oturan herkes Hazır'a dokunur, sonra kurucu (masayı açan kişi) Başlat'a basar. Yerinden kalkmak için Kalk'a dokun."
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Tap Challenge next to a friend to send them a game with your settings. They get a pop-up to accept."
+msgstr "Kendi ayarlarınla bir oyun göndermek için arkadaşının yanındaki Meydan oku'ya dokun. Kabul etmesi için ona bir bildirim gider."
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Tap Ready when you are."
+msgstr "Hazır olunca Hazır'a dokun."
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Thanks for watching!"
+msgstr "İzlediğin için teşekkürler!"
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "That game isn't around anymore"
+msgstr "O oyun artık yok"
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "That table closed"
+msgstr "O masa kapandı"
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "The finish"
+msgstr "Bitiş"
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "The host can start the next round early if a game is stuck. Keep your game open so it counts for you."
+msgstr "Bir oyun takılırsa kurucu sonraki turu erken başlatabilir. Senin için sayılması için oyununu açık tut."
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "The host moves on one board, then jumps to the next board that waits for them. Boards that wait for the host glow."
+msgstr "Kurucu bir tahtada hamlesini yapar, sonra onu bekleyen sonraki tahtaya geçer. Kurucuyu bekleyen tahtalar parlar."
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "The host opens a Simul table and friends take a board. The host starts once at least 2 friends sit."
+msgstr "Kurucu bir Simultane masası açar, arkadaşlar birer tahta alır. En az 2 arkadaş oturunca kurucu başlatır."
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "The host walks round"
+msgstr "Kurucu tahtaları dolaşır"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "The host wins your board."
+msgstr "Tahtanı kurucu kazanır."
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "The host won your board."
+msgstr "Tahtanı kurucu kazandı."
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "The next round starts when every game of this round is done. Your next game opens on its own."
+msgstr "Bu turun bütün oyunları bitince sonraki tur başlar. Sıradaki oyunun kendiliğinden açılır."
+
+#: apps/web/src/features/session/flagPending.ts
+msgid "The other side can let you keep playing."
+msgstr "Devam etmene karşı taraf karar verebilir."
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "The people who have Rok open in this channel, voice or text."
+msgstr "Bu kanalda, sesli ya da yazılı, Rok'u açmış olan kişiler."
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "The simul goes on until every board is over."
+msgstr "Simultane bütün tahtalar bitene kadar sürer."
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "They closed the game. If they don't come back within 2 minutes, you win (or the game is cancelled if it had barely started)."
+msgstr "Oyunu kapattı. 2 dakika içinde dönmezse sen kazanırsın (oyun daha yeni başladıysa iptal edilir)."
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "They left"
+msgstr "Ayrıldı"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+#: apps/web/src/features/watch/TournamentWatch.tsx
+msgid "They show up here as they start."
+msgstr "Başladıkça burada görünürler."
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Third check"
+msgstr "Üçüncü şah"
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "This table is full. You can watch once it starts."
+msgstr "Bu masa dolu. Başlayınca izleyebilirsin."
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "This tournament belongs to another server or chat. Open Rok there to play."
+msgstr "Bu turnuva başka bir sunucuya ya da sohbete ait. Oynamak için Rok'u orada aç."
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "This tournament lives in another room."
+msgstr "Bu turnuva başka bir odada."
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Tied players are split by who beat the stronger players (Sonneborn-Berger), then by the game they played each other."
+msgstr "Eşit puanlı oyuncular, güçlü oyuncuları kimin yendiğine (Sonneborn-Berger), sonra birbirleriyle oynadıkları oyuna göre ayrılır."
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Ties"
+msgstr "Eşitlikler"
+
+#. Underlined inside "on time"; must match that translation
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "time"
+msgstr "süre"
+
+#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+msgid "Time control"
+msgstr "Süre ayarı"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Time is up"
+msgstr "Süre doldu"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "Time left"
+msgstr "Kalan süre"
+
+#: apps/web/src/features/session/flagPending.ts
+msgid "Time's up for {flagged}"
+msgstr "Süre bitti: {flagged}"
+
+#: apps/web/src/features/session/seatLine.ts
+msgid "To move"
+msgstr "Sırada"
+
+#: apps/web/src/features/session/SessionScreen.tsx
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "To the lobby"
+msgstr "Lobiye"
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Today's quest"
+msgstr "Bugünün görevi"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Tournament not found"
+msgstr "Turnuva bulunamadı"
+
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "Tournaments"
+msgstr "Turnuvalar"
+
+#: apps/web/src/features/session/Reconnecting.tsx
+msgid "Try now"
+msgstr "Şimdi dene"
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Two players, 16 pieces each. Trap the other king so it has no way out, and you win."
+msgstr "İki oyuncu, her birinde 16 taş. Rakip şahı kaçacak yeri kalmayacak şekilde sıkıştır ve kazan."
+
+#: apps/web/src/features/modes/standard/UndoControls.tsx
+msgid "Undo"
+msgstr "Geri al"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Unfinished games end now. Whoever doesn't have their game open loses it; if both are there it's a draw."
+msgstr "Bitmemiş oyunlar şimdi biter. Oyunu açık olmayan kaybeder; ikisi de oradaysa berabere biter."
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Up for a game?"
+msgstr "Bir oyuna var mısın?"
+
+#: apps/web/src/features/play/LiveGames.tsx
+msgid "vs"
+msgstr "vs"
+
+#: apps/web/src/features/tournaments/Crosstable.tsx
+msgid "vs {opponent}"
+msgstr "{opponent} ile"
+
+#: apps/web/src/features/session/sessionHooks.ts
+msgid "vs {opponents}"
+msgstr "vs {opponents}"
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+msgid "Vs computer"
+msgstr "Bilgisayara karşı"
+
+#: apps/web/src/features/tournaments/Crosstable.tsx
+msgid "vs you"
+msgstr "seninle"
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Wait for the round"
+msgstr "Turu bekle"
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Waiting"
+msgstr "Bekleniyor"
+
+#: apps/web/src/features/session/flagPending.ts
+msgid "Waiting for {deciders}."
+msgstr "Bekleniyor: {deciders}."
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Waiting for players"
+msgstr "Oyuncular bekleniyor"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Waiting for the host"
+msgstr "Kurucu bekleniyor"
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Waiting for the host to start."
+msgstr "Kurucunun başlatması bekleniyor."
+
+#: apps/web/src/features/session/flagPending.ts
+msgid "Waiting for the other side."
+msgstr "Karşı taraf bekleniyor."
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Waiting for the others to finish."
+msgstr "Diğerlerinin bitirmesi bekleniyor."
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+msgid "Waiting for their answer"
+msgstr "Cevabı bekleniyor"
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "Waiting…"
+msgstr "Bekleniyor…"
+
+#: apps/web/src/features/play/PlayWatcher.tsx
+msgid "wants a game · {game}"
+msgstr "oyun istiyor · {game}"
+
+#: apps/web/src/features/play/LiveGames.tsx
+#: apps/web/src/features/tournaments/Standings.tsx
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "Watch"
+msgstr "İzle"
+
+#: apps/web/src/features/tournaments/Standings.tsx
+msgid "Watch {name}"
+msgstr "İzle: {name}"
+
+#: apps/web/src/features/tournaments/Crosstable.tsx
+msgid "Watch {player} against {opponent}"
+msgstr "{player} - {opponent} maçını izle"
+
+#: apps/web/src/features/play/LiveGames.tsx
+#: apps/web/src/features/watch/TournamentWatch.tsx
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "Watch all"
+msgstr "Hepsini izle"
+
+#: apps/web/src/features/play/LiveGames.tsx
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Watching"
+msgstr "İzliyor"
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+msgid "What's a table?"
+msgstr "Masa nedir?"
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "When I say"
+msgstr "Ben deyince"
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "When the timer runs out no new games start. Games still going finish and count, then the podium appears."
+msgstr "Süre bitince yeni oyun başlamaz. Devam eden oyunlar biter ve sayılır, sonra kürsü görünür."
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "When you are free, you get paired with someone free who has a similar score. Your game opens on its own."
+msgstr "Boşta olduğunda, puanı sana yakın boştaki biriyle eşleşirsin. Oyunun kendiliğinden açılır."
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+#: apps/web/src/features/session/seatLine.ts
+#: apps/web/src/features/session/teams.ts
+msgid "White"
+msgstr "Beyaz"
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "White moves first, then you take turns. Tap a piece to see its moves as dots, then tap a dot. Land on an enemy piece to capture it."
+msgstr "İlk hamleyi beyaz yapar, sonra sırayla oynarsınız. Bir taşın hamlelerini nokta olarak görmek için ona dokun, sonra bir noktaya dokun. Rakip taşın üstüne gelirsen onu alırsın."
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Who beat who"
+msgstr "Kim kimi yendi"
+
+#: apps/web/src/features/session/FlagOverlay.tsx
+msgid "Win"
+msgstr "Kazan"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Win 1 · draw ½ · SB breaks ties"
+msgstr "Galibiyet 1 · beraberlik ½ · eşitlikte SB"
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Win 1, draw ½, loss 0. SB (Sonneborn-Berger) breaks ties: you get your opponents' scores for every win and half for every draw, so beating strong players counts more."
+msgstr "Galibiyet 1, beraberlik ½, yenilgi 0. Eşitliği SB (Sonneborn-Berger) bozar: her galibiyette rakibinin puanını, her beraberlikte yarısını alırsın, yani güçlü oyuncuları yenmek daha değerlidir."
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Win 2 · draw 1 · on fire after two wins in a row, then wins score 4"
+msgstr "Galibiyet 2 · beraberlik 1 · üst üste iki galibiyetten sonra alev alırsın, galibiyetler 4 sayar"
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Win 2, draw 1, loss 0. After two wins in a row you are on fire (flame) and games count double until you don't win. The small numbers are each game's score, newest last."
+msgstr "Galibiyet 2, beraberlik 1, yenilgi 0. Üst üste iki galibiyetten sonra alev alırsın (alev simgesi) ve kazanamayana kadar oyunların iki kat sayılır. Küçük sayılar her oyunun puanıdır, en yenisi en sonda."
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Win two games in a row and you catch fire: every game after that counts double until you don't win."
+msgstr "Üst üste iki oyun kazan ve alev al: kazanamayana kadar sonraki her oyun iki kat sayılır."
+
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "Winner: {winner}"
+msgstr "Kazanan: {winner}"
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "With a clock, every board has two. The host's clock on a board only runs while it's the host's move there, and starts with twice the time."
+msgstr "Saatli oyunda her tahtada iki saat olur. Kurucunun bir tahtadaki saati sadece orada sıra ondayken işler ve iki kat süreyle başlar."
+
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "With this room"
+msgstr "Bu odayla"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+#: apps/web/src/features/modes/standard/UndoControls.tsx
+msgid "Yes"
+msgstr "Evet"
+
+#: apps/web/src/features/play/LiveGames.tsx
+#: apps/web/src/features/play/TableList.tsx
+msgid "you"
+msgstr "sen"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+#: apps/web/src/features/session/Seat.tsx
+#: apps/web/src/features/session/WaitingRoom.tsx
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+#: apps/web/src/features/tournaments/Crosstable.tsx
+#: apps/web/src/features/tournaments/Standings.tsx
+#: apps/web/src/features/watch/GameMini.tsx
+#: apps/web/src/features/watch/watchGames.ts
+msgid "You"
+msgstr "Sen"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "You finished #{rank} with {points}."
+msgstr "{points} ile {rank}. oldun."
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "You keep your points and can join again later. A game in progress still counts."
+msgstr "Puanların kalır, sonra tekrar katılabilirsin. Süren bir oyun yine de sayılır."
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "You left"
+msgstr "Ayrıldın"
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+msgid "You move first"
+msgstr "İlk hamle senin"
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+msgid "You move second"
+msgstr "İkinci hamle senin"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "You play black. Starts when this round is done."
+msgstr "Siyahla oynuyorsun. Bu tur bitince başlar."
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "You play white. Starts when this round is done."
+msgstr "Beyazla oynuyorsun. Bu tur bitince başlar."
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "You see every move live, but you can't play in this game. Head back to the lobby to start your own."
+msgstr "Her hamleyi canlı görürsün ama bu oyunda oynayamazsın. Kendi oyununu başlatmak için lobiye dön."
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "You sit that round out."
+msgstr "Bu turu dışarıda geçiriyorsun."
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "You won your board!"
+msgstr "Tahtanı kazandın!"
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "You won!"
+msgstr "Kazandın!"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "You'll be taken off the list."
+msgstr "Listeden çıkarılırsın."
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "You're in!"
+msgstr "Katıldın!"
+
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "You're in. Open"
+msgstr "Katıldın. Aç"
+
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "You're not in a room"
+msgstr "Bir odada değilsin"
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "You're watching"
+msgstr "İzliyorsun"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Your board is a draw."
+msgstr "Tahtan berabere bitti."
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Your board was called off."
+msgstr "Tahtan iptal edildi."
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Your challenges"
+msgstr "Meydan okumaların"
+
+#: apps/web/src/features/session/Reconnecting.tsx
+msgid "Your clock"
+msgstr "Saatin"
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+msgid "Your color"
+msgstr "Rengin"
+
+#: apps/web/src/features/session/Reconnecting.tsx
+msgid "Your connection dropped. The game is safe on the server, but <0>your clock is still running</0>."
+msgstr "Bağlantın koptu. Oyun sunucuda güvende ama <0>saatin hâlâ işliyor</0>."
+
+#: apps/web/src/features/session/Reconnecting.tsx
+msgid "Your connection dropped. The game is safe on the server."
+msgstr "Bağlantın koptu. Oyun sunucuda güvende."
+
+#: apps/web/src/features/tournaments/Standings.tsx
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Your game"
+msgstr "Oyunun"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Your game is on!"
+msgstr "Oyunun başladı!"
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Your game now and every game left count as losses."
+msgstr "Şu anki oyunun ve kalan tüm oyunların yenilgi sayılır."
+
+#: apps/web/src/features/session/seatLine.ts
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Your move"
+msgstr "Sıra sende"
+
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+msgid "Your opponent"
+msgstr "Rakibin"
+
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+msgid "Your opponent wins this one."
+msgstr "Bunu rakibin kazanır."
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Your room"
+msgstr "Odan"
+
+#: apps/web/src/features/session/teams.ts
+msgid "Your table · {describe}"
+msgstr "Senin masan · {describe}"

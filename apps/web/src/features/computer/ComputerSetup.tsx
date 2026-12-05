@@ -1,8 +1,10 @@
-import { AI_LEVELS, type AiLevel, aiLevel } from '@rok/rules';
+import { Trans, useLingui } from '@lingui/react/macro';
+import { AI_LEVELS } from '@rok/rules';
 import { useQuery } from '@tanstack/react-query';
 import { Play } from 'lucide-react';
 import { type ReactNode, useMemo, useState } from 'react';
 import { EngineCredit } from '@/lib/engine/EngineCredit';
+import { levelName, levelStrength } from '@/lib/engine/levels';
 import { levelStyle, RobotAvatar } from '@/lib/engine/RobotAvatar';
 import { useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
@@ -21,27 +23,34 @@ const SEGMENT =
 
 /** The bot picker: one card per level, and a panel with the chosen bot and the game options. */
 export function ComputerSetup({ onStart }: { onStart: (settings: ComputerSettings) => void }) {
+  const { t } = useLingui();
   const [s, setS] = useState(loadSettings);
   const records = useBotRecords();
-  const level = aiLevel(s.level);
+  const level = s.level;
+  const name = t(levelName(level));
+  const strength = t(levelStrength(level));
   return (
     <div className="grid gap-5 pt-1 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,20rem)] lg:gap-6">
       <div className="flex min-w-0 flex-col gap-3">
         <header className="flex flex-col">
-          <span className="arcade-label text-sm text-accent">Play the computer</span>
+          <span className="arcade-label text-sm text-accent">
+            <Trans>Play the computer</Trans>
+          </span>
           <h1 className="arcade-title flex items-center gap-2 text-3xl sm:text-4xl">
-            Pick a bot
-            <InfoHint title="Which bot?">
-              The number under each bot is a rough rating, like the ones chess sites use. Most beginners are around 400 to 800. Start low
-              and move up when you win.
+            <Trans>Pick a bot</Trans>
+            <InfoHint title={t`Which bot?`}>
+              <Trans>
+                The number under each bot is a rough rating, like the ones chess sites use. Most beginners are around 400 to 800. Start low
+                and move up when you win.
+              </Trans>
             </InfoHint>
           </h1>
         </header>
-        <fieldset aria-label="Bot" className="grid grid-cols-2 gap-x-3 gap-y-4 min-[560px]:grid-cols-4">
+        <fieldset aria-label={t`Bot`} className="grid grid-cols-2 gap-x-3 gap-y-4 min-[560px]:grid-cols-4">
           {AI_LEVELS.map((l) => (
             <BotCard
               key={l.level}
-              level={l}
+              level={l.level}
               record={records?.get(l.level)}
               selected={s.level === l.level}
               onSelect={() => setS({ ...s, level: l.level })}
@@ -49,26 +58,35 @@ export function ComputerSetup({ onStart }: { onStart: (settings: ComputerSetting
           ))}
         </fieldset>
         <p className="text-sm font-semibold text-muted-foreground">
-          Stars show your best win against each bot: win in fewer moves for more stars.
+          <Trans>Stars show your best win against each bot: win in fewer moves for more stars.</Trans>
         </p>
         <EngineCredit />
       </div>
 
       <Panel className="flex flex-col gap-3 self-start p-4">
         <div className="flex items-center gap-3">
-          <RobotAvatar level={level.level} size="md" />
+          <RobotAvatar level={level} size="md" />
           <div className="flex min-w-0 flex-col">
-            <h2 className="truncate font-display text-xl leading-tight">{level.name}</h2>
+            <h2 className="truncate font-display text-xl leading-tight">{name}</h2>
             <span className="text-sm font-bold text-muted-foreground">
-              Level {level.level} · {level.strength}
+              <Trans>
+                Level {level} · {strength}
+              </Trans>
             </span>
           </div>
         </div>
         <p className="text-sm font-semibold text-muted-foreground">
-          {BOT_BLURBS[level.level]} {records ? recordLine(records.get(level.level)) : null}
+          {BOT_BLURBS[level] ? t(BOT_BLURBS[level]) : null} {records ? t(recordLine(records.get(level))) : null}
         </p>
 
-        <Option label="Play as" info={<InfoHint title="Play as">White moves first. Random flips a coin for you.</InfoHint>}>
+        <Option
+          label={t`Play as`}
+          info={
+            <InfoHint title={t`Play as`}>
+              <Trans>White moves first. Random flips a coin for you.</Trans>
+            </InfoHint>
+          }
+        >
           <ToggleGroup
             type="single"
             value={s.color}
@@ -76,26 +94,28 @@ export function ComputerSetup({ onStart }: { onStart: (settings: ComputerSetting
               if (value) setS({ ...s, color: value as ComputerSettings['color'] });
             }}
             className="grid grid-cols-3"
-            aria-label="Your color"
+            aria-label={t`Your color`}
           >
             <ToggleGroupItem value="white" className={SEGMENT}>
-              White
+              <Trans>White</Trans>
             </ToggleGroupItem>
             <ToggleGroupItem value="random" className={SEGMENT}>
-              Random
+              <Trans>Random</Trans>
             </ToggleGroupItem>
             <ToggleGroupItem value="black" className={SEGMENT}>
-              Black
+              <Trans>Black</Trans>
             </ToggleGroupItem>
           </ToggleGroup>
         </Option>
 
         <Option
-          label="Clock"
+          label={t`Clock`}
           info={
-            <InfoHint title="Clock">
-              10+0 gives each side 10 minutes for the whole game. 5+3 gives 5 minutes, plus 3 seconds back after every move (the{' '}
-              <Term id="increment">increment</Term>). Run out and you lose on time. None means no rush.
+            <InfoHint title={t`Clock`}>
+              <Trans>
+                10+0 gives each side 10 minutes for the whole game. 5+3 gives 5 minutes, plus 3 seconds back after every move (the{' '}
+                <Term id="increment">increment</Term>). Run out and you lose on time. None means no rush.
+              </Trans>
             </InfoHint>
           }
         >
@@ -106,22 +126,24 @@ export function ComputerSetup({ onStart }: { onStart: (settings: ComputerSetting
               if (value) setS({ ...s, clock: value as ClockChoice });
             }}
             className="grid grid-cols-3"
-            aria-label="Clock"
+            aria-label={t`Clock`}
           >
             {(Object.keys(CLOCK_CHOICES) as ClockChoice[]).map((c) => (
               <ToggleGroupItem key={c} value={c} className={SEGMENT}>
-                {c === 'none' ? 'None' : c}
+                {c === 'none' ? <Trans>None</Trans> : c}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
         </Option>
 
         <Option
-          label="Help"
+          label={t`Help`}
           info={
-            <InfoHint title="Help">
-              Hints show an arrow for the move the computer likes best, with a short reason. Takebacks undo your last move and the bot's
-              reply, so you can try something else. The game counts how many you used.
+            <InfoHint title={t`Help`}>
+              <Trans>
+                Hints show an arrow for the move the computer likes best, with a short reason. Takebacks undo your last move and the bot's
+                reply, so you can try something else. The game counts how many you used.
+              </Trans>
             </InfoHint>
           }
         >
@@ -130,13 +152,13 @@ export function ComputerSetup({ onStart }: { onStart: (settings: ComputerSetting
             value={[...(s.hints ? ['hints'] : []), ...(s.takebacks ? ['takebacks'] : [])]}
             onValueChange={(value) => setS({ ...s, hints: value.includes('hints'), takebacks: value.includes('takebacks') })}
             className="grid grid-cols-2"
-            aria-label="Help"
+            aria-label={t`Help`}
           >
             <ToggleGroupItem value="hints" className={SEGMENT}>
-              Hints {s.hints ? 'on' : 'off'}
+              {s.hints ? <Trans>Hints on</Trans> : <Trans>Hints off</Trans>}
             </ToggleGroupItem>
             <ToggleGroupItem value="takebacks" className={SEGMENT}>
-              Undo {s.takebacks ? 'on' : 'off'}
+              {s.takebacks ? <Trans>Undo on</Trans> : <Trans>Undo off</Trans>}
             </ToggleGroupItem>
           </ToggleGroup>
         </Option>
@@ -147,13 +169,13 @@ export function ComputerSetup({ onStart }: { onStart: (settings: ComputerSetting
           className="sticky bottom-3 z-10 h-auto min-h-14 w-full py-2 leading-tight max-lg:hidden"
           onClick={() => onStart(s)}
         >
-          <Play /> Play {level.name}
+          <Play /> <Trans>Play {name}</Trans>
         </Button>
       </Panel>
       {/* Phones: the bots and options are long, so Play stays in reach above the tab bar. */}
       <div className="sticky bottom-[calc(var(--shell-bottom)+0.75rem)] z-10 lg:hidden">
         <Button size="lg" className="h-auto min-h-14 w-full py-2 leading-tight" onClick={() => onStart(s)}>
-          <Play /> Play {level.name}
+          <Play /> <Trans>Play {name}</Trans>
         </Button>
       </div>
     </div>
@@ -175,33 +197,36 @@ function BotCard({
   selected,
   onSelect,
 }: {
-  level: AiLevel;
+  level: number;
   record: BotRecord | undefined;
   selected: boolean;
   onSelect: () => void;
 }) {
+  const { t } = useLingui();
   const beaten = (record?.wins ?? 0) > 0;
   return (
     <button
       type="button"
       aria-pressed={selected}
       onClick={onSelect}
-      style={levelStyle(level.level)}
+      style={levelStyle(level)}
       className={cn(
         'press-3d arcade-edge relative flex min-w-0 flex-col items-center gap-0.5 rounded-[18px] bg-card px-2 pt-4 pb-2.5 text-center outline-none [--press-depth:5px] focus-visible:ring-4 focus-visible:ring-ring/60',
         selected ? 'bg-(--tint) text-ink' : 'hover:bg-surface-2',
       )}
     >
       <span className={cn('absolute top-1.5 left-2.5 text-xs font-extrabold', selected ? 'text-ink' : 'text-muted-foreground')}>
-        {level.level}
+        {level}
       </span>
-      <RobotAvatar level={level.level} size="md" fill={selected ? '#ffffff' : undefined} className="size-12" />
-      <span className="arcade-label w-full truncate text-sm">{level.name}</span>
-      <span className={cn('text-xs font-bold', selected ? 'text-ink' : 'text-muted-foreground')}>{level.strength}</span>
+      <RobotAvatar level={level} size="md" fill={selected ? '#ffffff' : undefined} className="size-12" />
+      <span className="arcade-label w-full truncate text-sm">{t(levelName(level))}</span>
+      <span className={cn('text-xs font-bold', selected ? 'text-ink' : 'text-muted-foreground')}>{t(levelStrength(level))}</span>
       {beaten ? (
         <Stars value={record?.stars ?? 0} size="sm" />
       ) : (
-        <span className={cn('text-[11px] font-bold', selected ? 'text-ink/80' : 'text-muted-foreground')}>not beaten</span>
+        <span className={cn('text-[11px] font-bold', selected ? 'text-ink/80' : 'text-muted-foreground')}>
+          <Trans>not beaten</Trans>
+        </span>
       )}
     </button>
   );

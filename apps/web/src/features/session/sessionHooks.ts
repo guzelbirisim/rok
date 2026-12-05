@@ -1,3 +1,5 @@
+import { i18n } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import type { SessionView } from '@rok/shared';
 import { useEffect, useRef } from 'react';
 import { toast } from 'sonner';
@@ -28,7 +30,8 @@ export function useTimeGiftToast(session: SessionView): void {
     if (!gift || gift.at < seen.current.at || (gift.at === seen.current.at && gift.id === seen.current.id)) return;
     seen.current = { at: gift.at, id: gift.id };
     playSound('notify');
-    toast(`+30 s from ${gift.from.name}`, { id: `gift-${session.id}-${gift.id}` });
+    const name = gift.from.name;
+    toast(i18n._(msg`+30 s from ${name}`), { id: `gift-${session.id}-${gift.id}` });
   }, [gift, session.id]);
 }
 
@@ -40,13 +43,17 @@ export function useRichPresence(session: SessionView, modeLabel: string): void {
     : '';
   useEffect(() => {
     if (!isDiscord || !playing) return;
-    const activity = { type: 0, details: `Playing ${modeLabel}`, state: opponents ? `vs ${opponents}` : undefined };
+    const activity = {
+      type: 0,
+      details: i18n._(msg`Playing ${modeLabel}`),
+      state: opponents ? i18n._(msg`vs ${opponents}`) : undefined,
+    };
     loadDiscordSdk()
       .then((sdk) => sdk.commands.setActivity({ activity }))
       .catch((err: unknown) => console.warn('Rich presence unavailable', err));
     return () => {
       loadDiscordSdk()
-        .then((sdk) => sdk.commands.setActivity({ activity: { type: 0, details: 'Hanging out' } }))
+        .then((sdk) => sdk.commands.setActivity({ activity: { type: 0, details: i18n._(msg`Hanging out`) } }))
         .catch(() => undefined);
     };
   }, [playing, modeLabel, opponents]);

@@ -1,3 +1,5 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg, plural } from '@lingui/core/macro';
 import { type EngineScore, otherSide, sideOf, toWhiteEval, winPercentFor } from '@rok/rules';
 import type { CourseStep, PopularMove } from '@rok/shared';
 
@@ -39,9 +41,12 @@ export function judgeCourseMove(step: CourseStep, uci: string): CourseVerdict {
 }
 
 /** What the coach says after a move that isn't the course's. */
-export function otherMoveText(verdict: Extract<CourseVerdict, { kind: 'other' }>, course: CourseStep): string {
-  const name = verdict.name ? ` That leads to the *${verdict.name}*.` : '';
-  return `[[${verdict.san}]] is a popular choice here too.${name} This course plays [[${course.san}]]. Try it.`;
+export function otherMoveText(verdict: Extract<CourseVerdict, { kind: 'other' }>, course: CourseStep): MessageDescriptor {
+  const { san, name } = verdict;
+  const courseSan = course.san;
+  return name
+    ? msg`[[${san}]] is a popular choice here too. That leads to the *${name}*. This course plays [[${courseSan}]]. Try it.`
+    : msg`[[${san}]] is a popular choice here too. This course plays [[${courseSan}]]. Try it.`;
 }
 
 /** Popular moves with the course move first, each with a color for its arrow and list dot. */
@@ -79,14 +84,15 @@ export function moveDrop(fen: string, best: EngineScore, after: EngineScore): nu
 export const BAD_DROP = 8;
 
 /** The coach's line about an off-book move, once Stockfish has looked at it. */
-export function offBookText(san: string, drop: number, courseSan: string): string {
+export function offBookText(san: string, drop: number, courseSan: string): MessageDescriptor {
+  const percent = Math.round(drop);
   if (drop >= BAD_DROP)
-    return `Stockfish doesn't like [[${san}]] here: it gives away about ${Math.round(drop)}% of your winning chances. This course plays [[${courseSan}]].`;
-  return `[[${san}]] is playable, Stockfish says. It's just not this course's move. Try [[${courseSan}]].`;
+    return msg`Stockfish doesn't like [[${san}]] here: it gives away about ${percent}% of your winning chances. This course plays [[${courseSan}]].`;
+  return msg`[[${san}]] is playable, Stockfish says. It's just not this course's move. Try [[${courseSan}]].`;
 }
 
 /** "Back in 3 days" after a review answer. */
-export function backIn(days: number): string {
-  if (days <= 0) return 'It comes back later today.';
-  return days === 1 ? 'It comes back tomorrow.' : `It comes back in ${days} days.`;
+export function backIn(days: number): MessageDescriptor {
+  if (days <= 0) return msg`It comes back later today.`;
+  return msg`${plural(days, { one: 'It comes back tomorrow.', other: 'It comes back in # days.' })}`;
 }

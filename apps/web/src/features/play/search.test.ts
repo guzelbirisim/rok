@@ -1,5 +1,6 @@
 import type { ModeId } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
+import { inEnglish } from '@/lib/i18n/testing';
 import { describeTimeControl, presetOf } from '../modes/shared/timeControl';
 import { inviteLink, parsePlaySearch, parseRoomCode, pickMode, randomRoomCode } from './search';
 
@@ -35,8 +36,8 @@ describe('room codes', () => {
 
 describe('time controls', () => {
   it('describes presets and finds them again', () => {
-    expect(describeTimeControl({ initialMs: 180_000, incrementMs: 2_000 })).toBe('3+2');
-    expect(describeTimeControl(null)).toBe('No clock');
+    expect(inEnglish(describeTimeControl({ initialMs: 180_000, incrementMs: 2_000 }))).toBe('3+2');
+    expect(inEnglish(describeTimeControl(null))).toBe('No clock');
     expect(presetOf(null)?.id).toBe('untimed');
     expect(presetOf({ initialMs: 300_000, incrementMs: 0 })?.id).toBe('5+0');
     expect(presetOf({ initialMs: 420_000, incrementMs: 0 })).toBeUndefined();

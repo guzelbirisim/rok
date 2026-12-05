@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { type PublicUser, type RoomRef, type RoomSections, type RoomSnapshot, roomIdOf } from '@rok/shared';
-import { TRPCError } from '@trpc/server';
+import { UserError } from '../i18n';
 import type { DiscordApi } from './discord';
 import type { EventBus } from './events';
 
@@ -67,7 +67,7 @@ export class RoomService {
       await sleep(1500, undefined, { signal });
       instance = await this.discord.getActivityInstance(ref.instanceId, signal);
     }
-    if (!instance?.users.includes(user.id)) throw new TRPCError({ code: 'FORBIDDEN', message: "You're not in this Activity" });
+    if (!instance?.users.includes(user.id)) throw new UserError('FORBIDDEN', /*i18n*/ "You're not in this Activity");
     return { id, ref, guildId: instance.location.guild_id ?? null, channelId: instance.location.channel_id };
   }
 

@@ -1,3 +1,5 @@
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { ModeId, RoomRef } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
@@ -51,6 +53,7 @@ const TILE =
  * show it in the side column instead, where it stays in view on short windows.
  */
 export function NewGamePanel({ room, mode, withAction }: { room: RoomRef; mode: ModeId; withAction: boolean }) {
+  const { t } = useLingui();
   const navigate = useNavigate();
   const { configs, setConfig } = useSetup();
   // The mode the player tapped here (not the one the page opened with): its How to play opens once by itself.
@@ -61,12 +64,13 @@ export function NewGamePanel({ room, mode, withAction }: { room: RoomRef; mode: 
     void navigate({ to: '/play', search: (s) => ({ ...s, mode: id }), replace: true });
   };
   const ui = modeInfo(mode);
+  const name = t(ui.label);
 
   return (
-    <section className="flex min-w-0 flex-col gap-4" aria-label="New game">
+    <section className="flex min-w-0 flex-col gap-4" aria-label={t`New game`}>
       <ToggleGroup
         type="single"
-        aria-label="Mode"
+        aria-label={t`Mode`}
         value={mode}
         onValueChange={(id) => {
           if (isModeId(id)) setMode(id);
@@ -87,8 +91,8 @@ export function NewGamePanel({ room, mode, withAction }: { room: RoomRef; mode: 
                 'data-[state=on]:outline-3 data-[state=on]:outline-offset-3 data-[state=on]:outline-white data-[state=on]:outline-solid',
               )}
             >
-              <TileTop icon={<Icon />} tag={m.seatsLabel} />
-              <span className="font-display text-lg leading-none font-normal tracking-normal normal-case sm:text-xl">{m.label}</span>
+              <TileTop icon={<Icon />} tag={t(m.seatsLabel)} />
+              <span className="font-display text-lg leading-none font-normal tracking-normal normal-case sm:text-xl">{t(m.label)}</span>
             </ToggleGroupItem>
           );
         })}
@@ -101,8 +105,10 @@ export function NewGamePanel({ room, mode, withAction }: { room: RoomRef; mode: 
             TILE,
           )}
         >
-          <TileTop icon={<CpuIcon />} tag="Solo" />
-          <span className="font-display text-lg leading-none sm:text-xl">Vs computer</span>
+          <TileTop icon={<CpuIcon />} tag={t`Solo`} />
+          <span className="font-display text-lg leading-none sm:text-xl">
+            <Trans>Vs computer</Trans>
+          </span>
         </HrefLink>
       </ToggleGroup>
 
@@ -117,7 +123,7 @@ export function NewGamePanel({ room, mode, withAction }: { room: RoomRef; mode: 
         />
       </Suspense>
       <HowToPlayButton
-        title={`How to play ${ui.label}`}
+        title={msg`How to play ${name}`}
         illustration={ui.illustration}
         {...ui.howTo}
         firstTimeKey={picked === mode ? `mode:${mode}` : undefined}
@@ -130,6 +136,7 @@ export function NewGamePanel({ room, mode, withAction }: { room: RoomRef; mode: 
 
 /** The lobby's main action for the picked mode: an open challenge (1v1) or a table, with a line saying what happens next. */
 export function OpenGameButton({ room, mode }: { room: RoomRef; mode: ModeId }) {
+  const { t } = useLingui();
   const trpc = useTRPC();
   const openSession = useOpenSession();
   const ui = modeInfo(mode);
@@ -138,7 +145,7 @@ export function OpenGameButton({ room, mode }: { room: RoomRef; mode: ModeId }) 
     trpc.lobby.challenge.mutationOptions({
       onSuccess: () => {
         playSound('click');
-        toast.success('Challenge is up! Anyone here can take it.');
+        toast.success(t`Challenge is up! Anyone here can take it.`);
         track('challenge', { action: 'sent', mode });
       },
       onError,
@@ -158,28 +165,32 @@ export function OpenGameButton({ room, mode }: { room: RoomRef; mode: ModeId }) 
     <div className="flex flex-col gap-3">
       {ui.start === 'challenge' ? (
         <Button size="lg" disabled={challenge.isPending} onClick={() => challenge.mutate({ room, to: null, setup: currentSetup(mode) })}>
-          <MegaphoneIcon /> Open challenge
+          <MegaphoneIcon /> <Trans>Open challenge</Trans>
         </Button>
       ) : (
         <Button size="lg" disabled={table.isPending} onClick={() => table.mutate({ room, setup: currentSetup(mode) })}>
-          <PlusIcon /> Open table
+          <PlusIcon /> <Trans>Open table</Trans>
         </Button>
       )}
       <span className="flex items-center justify-center gap-1.5 text-center text-sm font-semibold text-muted-foreground">
         {ui.start === 'challenge' ? (
           <>
-            Anyone here can take it, or challenge a friend
-            <InfoHint title="Open challenge or a friend?">
-              An open challenge is a game offer anyone in this room can accept. To play someone specific, tap Challenge next to their name:
-              only they get the invite.
+            <Trans>Anyone here can take it, or challenge a friend</Trans>
+            <InfoHint title={msg`Open challenge or a friend?`}>
+              <Trans>
+                An open challenge is a game offer anyone in this room can accept. To play someone specific, tap Challenge next to their
+                name: only they get the invite. It expires after 2 minutes.
+              </Trans>
             </InfoHint>
           </>
         ) : (
           <>
-            Friends take seats, then you start
-            <InfoHint title="What's a table?">
-              A table is a game waiting for players. You sit down first, friends pick the free seats, everyone taps Ready, and then you (the
-              host) press Start.
+            <Trans>Friends take seats, then you start</Trans>
+            <InfoHint title={msg`What's a table?`}>
+              <Trans>
+                A table is a game waiting for players. You sit down first, friends pick the free seats, everyone taps Ready, and then you
+                (the host) press Start.
+              </Trans>
             </InfoHint>
           </>
         )}

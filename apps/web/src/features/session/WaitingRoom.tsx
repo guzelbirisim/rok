@@ -1,4 +1,6 @@
-import { useLingui } from '@lingui/react/macro';
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { SeatView, SessionView } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
@@ -67,6 +69,7 @@ export function WaitingRoom({ session, label, describe, minPlayers, teamTint, gr
   const isHost = session.hostId === me.id;
   const everyoneReady = seated.every((s) => s.ready);
   const canStart = isHost && seated.length >= minPlayers && !session.startProblem && everyoneReady;
+  const missing = minPlayers - seated.length;
   const host = session.seats.find((s) => s.user && s.user.id === session.hostId)?.user;
   const teams = seatTeams(session.seats);
   // Every team a single seat (Free for all): one row of seats, no team panels.
@@ -87,8 +90,8 @@ export function WaitingRoom({ session, label, describe, minPlayers, teamTint, gr
     <div className="flex flex-col gap-5 pt-1 pb-2">
       <header className="flex flex-wrap items-end gap-x-4 gap-y-3">
         <div className="flex min-w-0 flex-1 basis-full items-center gap-2 sm:basis-auto">
-          <Tip label="Back to the lobby">
-            <Button asChild variant="quiet" size="icon-sm" aria-label="Back to the lobby" className="shrink-0">
+          <Tip label={t`Back to the lobby`}>
+            <Button asChild variant="quiet" size="icon-sm" aria-label={t`Back to the lobby`} className="shrink-0">
               <Link to="/play">
                 <ArrowLeftIcon />
               </Link>
@@ -96,9 +99,11 @@ export function WaitingRoom({ session, label, describe, minPlayers, teamTint, gr
           </Tip>
           <div className="flex min-w-0 flex-col gap-1">
             <span className="arcade-label truncate text-xs text-accent">
-              {tableHeadline(host?.id === me.id ? null : (host?.name ?? null), describe)}
+              {t(tableHeadline(host?.id === me.id ? null : (host?.name ?? null), describe))}
             </span>
-            <h1 className="arcade-title text-3xl leading-none sm:text-4xl">{label} table</h1>
+            <h1 className="arcade-title text-3xl leading-none sm:text-4xl">
+              <Trans>{label} table</Trans>
+            </h1>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -135,17 +140,17 @@ export function WaitingRoom({ session, label, describe, minPlayers, teamTint, gr
         <TimerIcon className="size-6 shrink-0 text-accent" aria-hidden />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="arcade-label text-base">
-            {seated.length < minPlayers
-              ? `Need ${minPlayers - seated.length} more`
-              : (session.startProblem ?? (everyoneReady ? 'All set!' : 'Almost there'))}
+            {missing > 0 ? t`Need ${missing} more` : (session.startProblem ?? (everyoneReady ? t`All set!` : t`Almost there`))}
           </span>
           <span className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
             {roomState === 'elsewhere' && !mine
-              ? 'Open this table from its Activity to sit down.'
-              : nextStep({ mine, isHost, canStart, hasFreeSeat: seated.length < session.seats.length })}
-            <InfoHint title="How a table works">
-              Tap a free seat to sit down. Everyone seated taps Ready, then the host (the person who opened the table) presses Start. Stand
-              up to leave your seat.
+              ? t`Open this table from its Activity to sit down.`
+              : t(nextStep({ mine, isHost, canStart, hasFreeSeat: seated.length < session.seats.length }))}
+            <InfoHint title={msg`How a table works`}>
+              <Trans>
+                Tap a free seat to sit down. Everyone seated taps Ready, then the host (the person who opened the table) presses Start.
+                Stand up to leave your seat.
+              </Trans>
             </InfoHint>
           </span>
           {note && <span className="text-sm font-bold text-accent">{t(note)}</span>}
@@ -153,12 +158,12 @@ export function WaitingRoom({ session, label, describe, minPlayers, teamTint, gr
         <div className="flex flex-wrap items-center gap-x-2 gap-y-3 max-sm:w-full max-sm:[&>*]:flex-1">
           {mine && (
             <Button variant="secondary" onClick={() => stand.mutate({ id: session.id })}>
-              Stand up
+              <Trans>Stand up</Trans>
             </Button>
           )}
           {isHost && (
             <Button disabled={!canStart || start.isPending} onClick={() => start.mutate({ id: session.id })}>
-              <PlayIcon /> Start
+              <PlayIcon /> <Trans>Start</Trans>
             </Button>
           )}
         </div>
@@ -178,10 +183,10 @@ function nextStep({
   isHost: boolean;
   canStart: boolean;
   hasFreeSeat: boolean;
-}): string {
-  if (isHost) return canStart ? 'Everyone is ready. Press Start!' : 'Start lights up once enough players are seated and ready.';
-  if (!mine) return hasFreeSeat ? 'Tap a free seat to join.' : 'This table is full. You can watch once it starts.';
-  return mine.ready ? 'Waiting for the host to start.' : 'Tap Ready when you are.';
+}): MessageDescriptor {
+  if (isHost) return canStart ? msg`Everyone is ready. Press Start!` : msg`Start lights up once enough players are seated and ready.`;
+  if (!mine) return hasFreeSeat ? msg`Tap a free seat to join.` : msg`This table is full. You can watch once it starts.`;
+  return mine.ready ? msg`Waiting for the host to start.` : msg`Tap Ready when you are.`;
 }
 
 interface SeatActions {
@@ -218,15 +223,25 @@ function ReadyControl({ seat, meId, isHost, toggleReady }: { seat: SeatView } & 
   if (seat.user?.id === meId && !isHost) {
     return (
       <Button size="sm" variant={seat.ready ? 'primary' : 'secondary'} onClick={() => toggleReady(seat)}>
-        <CheckIcon /> {seat.ready ? 'Ready' : 'Ready?'}
+        <CheckIcon /> {seat.ready ? <Trans>Ready</Trans> : <Trans>Ready?</Trans>}
       </Button>
     );
   }
-  return seat.ready ? <Chip tint="primary">Ready</Chip> : <Chip>Not ready</Chip>;
+  return seat.ready ? (
+    <Chip tint="primary">
+      <Trans>Ready</Trans>
+    </Chip>
+  ) : (
+    <Chip>
+      <Trans>Not ready</Trans>
+    </Chip>
+  );
 }
 
 function SeatTile({ seat, tint, index, ...actions }: SeatActions & { seat: SeatView; tint: Tint; index: number }) {
+  const { t } = useLingui();
   const { session, meId, canSit, joining, moving, sit } = actions;
+  const seatName = seat.label;
   const motionProps = { initial: { y: 16, opacity: 0 }, animate: { y: 0, opacity: 1 }, transition: { delay: index * 0.05 } };
   if (!seat.user) {
     return (
@@ -235,12 +250,14 @@ function SeatTile({ seat, tint, index, ...actions }: SeatActions & { seat: SeatV
         type="button"
         style={tintStyle(tint)}
         disabled={!canSit}
-        aria-label={`${joining ? 'Joining' : moving ? 'Move to' : 'Sit at'} ${seat.label}`}
+        aria-label={joining ? t`Joining ${seatName}` : moving ? t`Move to ${seatName}` : t`Sit at ${seatName}`}
         onClick={() => sit(seat.id)}
         className="flex min-h-40 min-w-0 flex-col items-center justify-center gap-2 rounded-[18px] border-3 border-dashed border-(--tint) bg-[color-mix(in_oklab,var(--tint)_8%,transparent)] p-3 text-(--tint) outline-none transition-colors enabled:hover:bg-[color-mix(in_oklab,var(--tint)_16%,transparent)] focus-visible:ring-4 focus-visible:ring-ring/60 disabled:opacity-50"
       >
         <PlusIcon className="size-8" strokeWidth={2.5} aria-hidden />
-        <span className="arcade-label text-sm">{joining ? 'Joining…' : moving ? 'Move here' : 'Sit here'}</span>
+        <span className="arcade-label text-sm">
+          {joining ? <Trans>Joining…</Trans> : moving ? <Trans>Move here</Trans> : <Trans>Sit here</Trans>}
+        </span>
         <span className="text-xs font-bold text-muted-foreground">{seat.label}</span>
       </motion.button>
     );
@@ -255,8 +272,8 @@ function SeatTile({ seat, tint, index, ...actions }: SeatActions & { seat: SeatV
       >
         <UserAvatar user={seat.user} size="lg" connection={seat.connected ? 'online' : 'away'} />
         <span className="flex max-w-full items-center gap-1">
-          <span className="arcade-label truncate text-[15px]">{you ? 'You' : seat.user.name}</span>
-          {session.hostId === seat.user.id && <CrownIcon className="size-4 shrink-0 text-star" aria-label="Host" />}
+          <span className="arcade-label truncate text-[15px]">{you ? <Trans>You</Trans> : seat.user.name}</span>
+          {session.hostId === seat.user.id && <CrownIcon className="size-4 shrink-0 text-star" aria-label={t`Host`} />}
         </span>
         <ReadyControl seat={seat} {...actions} />
       </Panel>
@@ -272,6 +289,7 @@ function TeamCard({
   index,
   ...actions
 }: SeatActions & { team: string; seats: SeatView[]; label: string; tint: Tint; index: number }) {
+  const { t } = useLingui();
   const { session, meId, canSit, joining, sit } = actions;
   const members = seats.filter((s) => s.user);
   const free = seats.find((s) => !s.user);
@@ -298,16 +316,22 @@ function TeamCard({
         {members.map((seat) => (
           <li key={seat.id} className="flex min-w-0 items-center gap-2 rounded-[14px] border-3 border-ink bg-card p-1.5 pr-2">
             <UserAvatar user={seat.user!} size="sm" connection={seat.connected ? 'online' : 'away'} />
-            <span className="arcade-label min-w-0 flex-1 truncate text-sm">{seat.user!.id === meId ? 'You' : seat.user!.name}</span>
-            {session.hostId === seat.user!.id && <CrownIcon className="size-4 shrink-0 text-star" aria-label="Host" />}
+            <span className="arcade-label min-w-0 flex-1 truncate text-sm">
+              {seat.user!.id === meId ? <Trans>You</Trans> : seat.user!.name}
+            </span>
+            {session.hostId === seat.user!.id && <CrownIcon className="size-4 shrink-0 text-star" aria-label={t`Host`} />}
             <ReadyControl seat={seat} {...actions} />
           </li>
         ))}
-        {members.length === 0 && <li className="text-sm font-semibold text-muted-foreground">Nobody yet</li>}
+        {members.length === 0 && (
+          <li className="text-sm font-semibold text-muted-foreground">
+            <Trans>Nobody yet</Trans>
+          </li>
+        )}
       </ul>
       {!onTeam && (
         <Button size="sm" disabled={!free || !canSit} onClick={() => free && sit(free.id)}>
-          <PlusIcon /> {joining ? 'Joining…' : free ? `Join ${label}` : 'Full'}
+          <PlusIcon /> {joining ? <Trans>Joining…</Trans> : free ? <Trans>Join {label}</Trans> : <Trans>Full</Trans>}
         </Button>
       )}
     </motion.section>

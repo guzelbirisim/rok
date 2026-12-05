@@ -1,0 +1,962 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-05 21:36+0300\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: tr\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "{a} vs {b}"
+msgstr "{a} - {b}"
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "{army} choosing"
+msgstr "{army} seçiyor"
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "{army} ready"
+msgstr "{army} hazır"
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "{army} to move"
+msgstr "Sıra {army} oyuncusunda"
+
+#: apps/web/src/features/modes/chaos/ChaosReplay.tsx
+msgid "{count} of 3 checks"
+msgstr "{count}/3 şah"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "{intro} Each move has 30 seconds."
+msgstr "{intro} Her hamle için 30 saniyen var."
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "{name} (you)"
+msgstr "{name} (sen)"
+
+#: apps/web/src/features/chaos/ChaosPocket.tsx
+msgid "{name}: {count}"
+msgstr "{name}: {count}"
+
+#: apps/web/src/features/chaos/boardText.ts
+msgid "{owner} {piece} on {square}"
+msgstr "{square}: {owner} {piece}"
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "{rules}"
+msgstr "{rules}"
+
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "{rules} · {clock}"
+msgstr "{rules} · {clock}"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "{rules} · {clock} · anyone here"
+msgstr "{rules} · {clock} · buradaki herkes"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "{rules} · 3 or 4 players"
+msgstr "{rules} · 3 ya da 4 oyuncu"
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "{secondsLeft} seconds left"
+msgstr "{secondsLeft} saniye kaldı"
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+msgid "{side} · {checks} of 3 checks"
+msgstr "{side} · 3 şahtan {checks}"
+
+#: apps/web/src/features/chaos/boardText.ts
+msgid "{square}, hidden by fog"
+msgstr "{square}, sisin içinde"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "{streakName}: {wins, plural, one {# win in a row} other {# wins in a row}}"
+msgstr "{streakName}: {wins, plural, one {üst üste # galibiyet} other {üst üste # galibiyet}}"
+
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "1 v 1"
+msgstr "1'e 1"
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "3 or 4"
+msgstr "3 ya da 4"
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "30 seconds a move"
+msgstr "Hamle başına 30 saniye"
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "A player who is out, resigns or has no move leaves their pieces behind as grey stones. They block the way and can be taken, but never move."
+msgstr "Elenen, terk eden ya da hamlesi kalmayan oyuncunun taşları gri taş olarak kalır. Yol kaparlar, alınabilirler ama hiç oynamazlar."
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+msgid "Abort"
+msgstr "İptal et"
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+msgid "Accept a draw?"
+msgstr "Beraberliği kabul ediyor musun?"
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Amazon"
+msgstr "Amazon"
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Antichess"
+msgstr "Antisatranç"
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "Armies are being drafted"
+msgstr "Ordular seçiliyor"
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "as the last king standing"
+msgstr "ayakta kalan son şah olarak"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "At a {mode} table"
+msgstr "{mode} masasında"
+
+#: apps/web/src/features/chaos/labels.ts
+#: apps/web/src/features/chaos/presets.ts
+msgid "Atomic"
+msgstr "Atom"
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "Auto place"
+msgstr "Otomatik diz"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Back in"
+msgstr "Oyuna dön"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Beta"
+msgstr "Beta"
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Bishop"
+msgstr "Fil"
+
+#: apps/web/src/features/chaos/labels.ts
+#: apps/web/src/features/modes/chaos/ChaosSetup.tsx
+msgid "Black"
+msgstr "Siyah"
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Blown up"
+msgstr "Havaya uçtu"
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Blue"
+msgstr "Mavi"
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "Buy one {name} for {points, plural, one {# point} other {# points}}"
+msgstr "{points, plural, one {# puana} other {# puana}} bir {name} al"
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "Buy one {name} for {points} points, you have {count}"
+msgstr "{points} puana bir {name} al, {count} tane var"
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "Buy your army"
+msgstr "Ordunu satın al"
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "by blowing up the king"
+msgstr "şahı havaya uçurarak"
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "by losing every piece"
+msgstr "bütün taşlarını kaybederek"
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "by reaching the hill"
+msgstr "tepeye ulaşarak"
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "by taking every pawn"
+msgstr "bütün piyonları alarak"
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "by taking the king"
+msgstr "şahı alarak"
+
+#: apps/web/src/features/chaos/boardText.ts
+msgid "Cancel"
+msgstr "Vazgeç"
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+msgid "Cancel the game before it gets going. Nobody wins or loses."
+msgstr "Oyun başlamadan iptal et. Kimse kazanmaz, kimse kaybetmez."
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Cannon"
+msgstr "Top"
+
+#: apps/web/src/features/chaos/DropCoach.tsx
+msgid "Captured pieces join your army. Drag one onto the board."
+msgstr "Aldığın taşlar ordunun olur. Birini tahtaya sürükle."
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "Captures explode and take out every piece next to them, except pawns. Kings can't capture. Blow up the enemy king to win."
+msgstr "Taş alınca patlama olur ve yanındaki bütün taşlar gider, piyonlar hariç. Şahlar taş alamaz. Kazanmak için rakip şahı havaya uçur."
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Challenge"
+msgstr "Meydan oku"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Challenge {name}"
+msgstr "{name} kişisine meydan oku"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Challenge a friend"
+msgstr "Bir arkadaşına meydan oku"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Challenge is up! Anyone here can take it."
+msgstr "Meydan okuma hazır! Buradaki herkes kabul edebilir."
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Challenge sent to {name}"
+msgstr "Meydan okuma {name} kişisine gitti"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Change rules"
+msgstr "Kuralları değiştir"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Chaos"
+msgstr "Kaos"
+
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "Chaos Duel"
+msgstr "Kaos Düellosu"
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "Chaos Free-for-all"
+msgstr "Kaos Herkes Tek"
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "Check the enemy king three times to win."
+msgstr "Kazanmak için rakip şaha üç kez şah çek."
+
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "Chess with a twist. Each game picks its rules; they show as chips above the board. Tap one to read it."
+msgstr "Bir tuhaflığı olan satranç. Her oyun kendi kurallarını seçer; tahtanın üstünde etiket olarak görünürler. Okumak için birine dokun."
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Chess960"
+msgstr "Chess960"
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "Chess960 shuffles your back row, so you only buy."
+msgstr "Chess960 arka sıranı karıştırır, sen sadece satın alırsın."
+
+#: apps/web/src/features/chaos/seats.ts
+msgid "Choosing an army"
+msgstr "Ordu seçiyor"
+
+#: apps/web/src/features/chaos/labels.ts
+#: apps/web/src/features/chaos/presets.ts
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "Crazyhouse"
+msgstr "Crazyhouse"
+
+#: apps/web/src/features/chaos/CustomSheet.tsx
+#: apps/web/src/features/chaos/presets.ts
+msgid "Custom"
+msgstr "Özel"
+
+#: apps/web/src/features/chaos/CustomSheet.tsx
+msgid "Custom duel"
+msgstr "Özel düello"
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "Don't pick a fight with one player: the others get free shots at you both."
+msgstr "Tek bir oyuncuyla kapışma: diğerleri ikinize de rahatça saldırır."
+
+#: apps/web/src/features/chaos/CustomSheet.tsx
+msgid "Done"
+msgstr "Tamam"
+
+#: apps/web/src/features/chaos/labels.ts
+#: apps/web/src/features/chaos/presets.ts
+msgid "Draft"
+msgstr "Draft"
+
+#: apps/web/src/features/chaos/CompactParts.tsx
+msgid "Draft {seconds}s"
+msgstr "Draft {seconds} sn"
+
+#: apps/web/src/features/chaos/MutatorPicker.tsx
+msgid "Draft does not mix with {variantName}."
+msgstr "Draft, {variantName} ile birlikte oynanmaz."
+
+#: apps/web/src/features/chaos/seats.ts
+msgid "Draft: pick your army"
+msgstr "Draft: ordunu seç"
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Draughts king"
+msgstr "Dama şahı"
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Draughts man"
+msgstr "Dama taşı"
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+msgctxt "offer"
+msgid "Draw"
+msgstr "Berabere"
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "Each move has its own 30 second timer. If it runs out, a random move is played for you."
+msgstr "Her hamlenin kendi 30 saniyelik süresi var. Süre biterse senin yerine rastgele bir hamle oynanır."
+
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "Every game is different: check the chips before your first move."
+msgstr "Her oyun farklı: ilk hamleden önce etiketlere bak."
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Every move has its own 30 second timer. If it runs out, a random move is played for that player."
+msgstr "Her hamlenin kendi 30 saniyelik süresi var. Süre biterse o oyuncu için rastgele bir hamle oynanır."
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Everyone gets in line. The first two play, the winner stays on and the loser goes to the back."
+msgstr "Herkes sıraya girer. İlk ikisi oynar, kazanan kalır, kaybeden sıranın sonuna gider."
+
+#: apps/web/src/features/chaos/MutatorPicker.tsx
+msgid "Extras"
+msgstr "Ekstralar"
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "Fill up"
+msgstr "Doldur"
+
+#: apps/web/src/features/chaos/labels.ts
+#: apps/web/src/features/chaos/presets.ts
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "Fog"
+msgstr "Sis"
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+msgid "Fog: you see what your pieces reach"
+msgstr "Sis: sadece taşlarının ulaştığı yeri görürsün"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Free"
+msgstr "Müsait"
+
+#: apps/web/src/features/chaos/presets.ts
+msgid "Free-for-all"
+msgstr "Herkes tek"
+
+#: apps/web/src/features/chaos/CustomSheet.tsx
+msgid "Free-for-all rules"
+msgstr "Herkes tek kuralları"
+
+#: apps/web/src/features/chaos/presets.ts
+msgid "Get in line"
+msgstr "Sıraya gir"
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "Get your king to one of the four middle squares to win. Checkmate wins too."
+msgstr "Kazanmak için şahını ortadaki dört kareden birine götür. Şah mat da kazandırır."
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+msgid "Give up this game. Your opponent wins."
+msgstr "Bu oyunu bırak. Rakibin kazanır."
+
+#: apps/web/src/features/chaos/boardText.ts
+msgid "Go to {square}"
+msgstr "{square} karesine git"
+
+#: apps/web/src/features/chaos/DropCoach.tsx
+msgid "Got it"
+msgstr "Anladım"
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Green"
+msgstr "Yeşil"
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Grey stone"
+msgstr "Gri taş"
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "Grey stones"
+msgstr "Gri taşlar"
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "Guard your king from every side. Anyone can reach it."
+msgstr "Şahını her yönden koru. Herkes ona ulaşabilir."
+
+#: apps/web/src/features/chaos/labels.ts
+#: apps/web/src/features/chaos/presets.ts
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "Guests"
+msgstr "Misafirler"
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Horde"
+msgstr "Horde"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "How Chaos works"
+msgstr "Kaos nasıl oynanır"
+
+#: apps/web/src/features/modes/chaos/index.ts
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "How it ends"
+msgstr "Nasıl biter"
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "How the draft works"
+msgstr "Draft nasıl işler"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "In {mode}"
+msgstr "{mode} oynuyor"
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "King"
+msgstr "Şah"
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "King of the Hill"
+msgstr "Tepenin Şahı"
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "King taken"
+msgstr "Şahı alındı"
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "Kings can walk into danger and nobody has to escape check. Take a king and that player is out. Pawns become queens on the middle row."
+msgstr "Şahlar tehlikeye girebilir, kimse şahtan kaçmak zorunda değil. Bir şahı alırsan o oyuncu elenir. Piyonlar orta sırada vezire terfi eder."
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Knight"
+msgstr "At"
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Last: <0>{lastArmy}</0> {lastSan}"
+msgstr "Son: <0>{lastArmy}</0> {lastSan}"
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Last: <0>{lastArmy}</0> {lastSan} (timer)"
+msgstr "Son: <0>{lastArmy}</0> {lastSan} (süre)"
+
+#: apps/web/src/features/chaos/presets.ts
+msgid "Leave the line"
+msgstr "Sıradan çık"
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Left the game"
+msgstr "Oyundan çıktı"
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "Lose all your pieces to win. If you can capture, you must. No check: the king is a normal piece."
+msgstr "Kazanmak için bütün taşlarını kaybet. Taş alabiliyorsan almak zorundasın. Şah çekmek yok: şah sıradan bir taş."
+
+#: apps/web/src/features/chaos/CustomSheet.tsx
+msgid "Mix any rules you like. Tap the \"?\" next to a row to see what it does."
+msgstr "İstediğin kuralları karıştır. Ne işe yaradığını görmek için satırın yanındaki \"?\" işaretine dokun."
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Moves"
+msgstr "Hamleler"
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "Moves like a queen or like a knight. The strongest piece around."
+msgstr "Vezir gibi ya da at gibi oynar. Ortalıktaki en güçlü taş."
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "Moves like a rook, but sliding off the left edge brings it back on the right, and the other way round."
+msgstr "Kale gibi oynar ama sol kenardan çıkınca sağdan geri girer, tersi de olur."
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "Moves like a rook. To capture it must jump over exactly one piece, of any color, onto the target."
+msgstr "Kale gibi oynar. Taş almak için tam bir taşın üstünden atlaması gerekir, rengi fark etmez."
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "Mutators"
+msgstr "Kural değiştiriciler"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "New rules for the next duels"
+msgstr "Sonraki düellolar için yeni kurallar"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "New rules we are trying out. Things may change. Tell us what is fun!"
+msgstr "Denediğimiz yeni kurallar. Bazı şeyler değişebilir. Neyin eğlenceli olduğunu bize söyle!"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Next: {upNext} in {seconds}s"
+msgstr "Sırada: {upNext}, {seconds} sn sonra"
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+msgid "No"
+msgstr "Hayır"
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "No check"
+msgstr "Şah çekmek yok"
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "No moves left"
+msgstr "Hamlesi kalmadı"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Nobody else here yet. Invite a friend!"
+msgstr "Burada henüz başka kimse yok. Bir arkadaşını davet et!"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Nobody in line yet. Be the first!"
+msgstr "Sırada henüz kimse yok. İlk sen ol!"
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "Normal chess rules."
+msgstr "Normal satranç kuralları."
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "Not yet"
+msgstr "Henüz değil"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Now: {nowPlaying}"
+msgstr "Şimdi: {nowPlaying}"
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+msgid "Offer a draw: if they agree, nobody wins"
+msgstr "Beraberlik teklif et: kabul ederse kimse kazanmaz"
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+msgid "Offered"
+msgstr "Teklif edildi"
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "On turn"
+msgstr "Sırada"
+
+#: apps/web/src/features/chaos/presets.ts
+msgid "Open table"
+msgstr "Masa aç"
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Out · {why}"
+msgstr "Elendi · {why}"
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Out of time"
+msgstr "Süresi bitti"
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Pac-Man"
+msgstr "Pac-Man"
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Pawn"
+msgstr "Piyon"
+
+#: apps/web/src/features/chaos/boardText.ts
+msgid "Pick a piece"
+msgstr "Bir taş seç"
+
+#: apps/web/src/features/chaos/boardText.ts
+msgid "Pick a piece!"
+msgstr "Bir taş seç!"
+
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "Pick a twist"
+msgstr "Bir tuhaflık seç"
+
+#: apps/web/src/features/chaos/CustomSheet.tsx
+msgid "Pick the rules for your next game."
+msgstr "Sonraki oyunun kurallarını seç."
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "Pieces for sale"
+msgstr "Satıştaki taşlar"
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "Pieces from other games join both armies: Amazon, Cannon, Pac-Man and Draughts men."
+msgstr "Başka oyunlardan taşlar iki orduya da katılır: Amazon, Top, Pac-Man ve dama taşları."
+
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "Pieces from other games join both armies."
+msgstr "Başka oyunlardan taşlar iki orduya da katılır."
+
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "Pieces you capture join your army. Drag one from your pocket onto the board."
+msgstr "Aldığın taşlar ordunun olur. Cebinden birini tahtaya sürükle."
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "Pieces you capture join your army. On your turn, drop one onto an empty square instead of moving."
+msgstr "Aldığın taşlar ordunun olur. Sıran gelince hamle yapmak yerine birini boş bir kareye koy."
+
+#: apps/web/src/features/chaos/presets.ts
+msgid "Play Atomic"
+msgstr "Atom oyna"
+
+#: apps/web/src/features/chaos/presets.ts
+msgid "Play Chaos"
+msgstr "Kaos oyna"
+
+#: apps/web/src/features/chaos/presets.ts
+msgid "Play Crazyhouse"
+msgstr "Crazyhouse oyna"
+
+#: apps/web/src/features/chaos/presets.ts
+msgid "Play Custom"
+msgstr "Özel oyna"
+
+#: apps/web/src/features/chaos/presets.ts
+msgid "Play Draft"
+msgstr "Draft oyna"
+
+#: apps/web/src/features/chaos/presets.ts
+msgid "Play Fog"
+msgstr "Sis oyna"
+
+#: apps/web/src/features/chaos/presets.ts
+msgid "Play Guests"
+msgstr "Misafirli oyna"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Playing"
+msgstr "Oynuyor"
+
+#: apps/web/src/features/chaos/ChaosPocket.tsx
+msgid "Pocket"
+msgstr "Cep"
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+msgid "Pocket hidden by fog"
+msgstr "Cep siste gizli"
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "Points left"
+msgstr "Kalan puan"
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "Points you don't spend are spent for you when you tap Ready or the time runs out."
+msgstr "Harcamadığın puanlar Hazır'a dokunduğunda ya da süre bittiğinde senin yerine harcanır."
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Queen"
+msgstr "Vezir"
+
+#: apps/web/src/features/modes/chaos/ChaosSetup.tsx
+msgid "Random"
+msgstr "Rastgele"
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+#: apps/web/src/features/chaos/seats.ts
+msgid "Ready"
+msgstr "Hazır"
+
+#: apps/web/src/features/chaos/seats.ts
+msgid "Ready, waiting for {names}"
+msgstr "Hazırsın, {names} bekleniyor"
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Red"
+msgstr "Kırmızı"
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Resign"
+msgstr "Terk et"
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Resign?"
+msgstr "Terk ediyor musun?"
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Resigned"
+msgstr "Terk etti"
+
+#: apps/web/src/features/chaos/MutatorPicker.tsx
+msgid "Roll the dice"
+msgstr "Zar at"
+
+#: apps/web/src/features/chaos/MutatorPicker.tsx
+msgid "Roll the dice picks random rules you can still change. A secret roll stays hidden until the game starts."
+msgstr "Zar at, sonradan değiştirebileceğin rastgele kurallar seçer. Gizli zar ise oyun başlayana kadar saklı kalır."
+
+#: apps/web/src/features/chaos/MutatorChips.tsx
+msgid "Rolled"
+msgstr "Zarla seçildi"
+
+#: apps/web/src/features/chaos/MutatorChips.tsx
+msgid "Rolled with the dice"
+msgstr "Zarla seçildi"
+
+#: apps/web/src/features/chaos/MutatorPicker.tsx
+msgid "Rolling"
+msgstr "Zar atmak"
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Rook"
+msgstr "Kale"
+
+#: apps/web/src/features/chaos/MutatorPicker.tsx
+msgid "Rule roulette"
+msgstr "Kural ruleti"
+
+#: apps/web/src/features/chaos/MutatorPicker.tsx
+msgid "Rules"
+msgstr "Kurallar"
+
+#: apps/web/src/features/chaos/MutatorChips.tsx
+msgid "Rules this game"
+msgstr "Bu oyunun kuralları"
+
+#: apps/web/src/features/chaos/ChaosRulesButton.tsx
+msgid "Rules: {rules}"
+msgstr "Kurallar: {rules}"
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Seconds left for this move"
+msgstr "Bu hamle için kalan saniye"
+
+#: apps/web/src/features/chaos/MutatorPicker.tsx
+msgid "Secret roll"
+msgstr "Gizli zar"
+
+#: apps/web/src/features/chaos/MutatorPicker.tsx
+msgid "Secret roll on"
+msgstr "Gizli zar açık"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Secret rules, rolled when the game starts."
+msgstr "Gizli kurallar, oyun başlarken zarla seçilir."
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Secret rules, rolled when the game starts. Could be anything!"
+msgstr "Gizli kurallar, oyun başlarken zarla seçilir. Her şey olabilir!"
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "Sell one {name}"
+msgstr "Bir {name} sat"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Sent"
+msgstr "Gönderildi"
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "Spend 39 points in 60 seconds on an army and set it up. Your king is free. The other army stays secret."
+msgstr "60 saniyede 39 puanla bir ordu al ve diz. Şahın bedava. Rakibin ordusu gizli kalır."
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Standard"
+msgstr "Standart"
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "Standard or Atomic rules, plus Guests, Fog and Draft if the host turned them on. Tap a chip above the board to read it."
+msgstr "Standart ya da Atom kuralları, masayı açan açtıysa Misafirler, Sis ve Draft da. Okumak için tahtanın üstündeki bir etikete dokun."
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "Steps and jumps one square in any diagonal direction, forward or back."
+msgstr "Her çapraz yönde bir kare gider ve atlar, ileri ya da geri."
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "Steps one square diagonally forward. It captures by jumping over a neighbor onto the empty square behind, and may keep jumping. It becomes a Draughts king on the last row."
+msgstr "Çapraz olarak bir kare ileri gider. Yanındaki taşın üstünden arkadaki boş kareye atlayarak taş alır ve atlamaya devam edebilir. Son sırada dama şahı olur."
+
+#: apps/web/src/features/chaos/boardText.ts
+msgid "Stop on {square}"
+msgstr "{square} karesinde dur"
+
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "Strange rules, one on one"
+msgstr "Tuhaf kurallar, bire bir"
+
+#: apps/web/src/features/chaos/labels.ts
+#: apps/web/src/features/chaos/presets.ts
+msgid "Surprise"
+msgstr "Sürpriz"
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "Tap a piece to buy it, the red minus to sell. Drag pieces on your rows to move them."
+msgstr "Satın almak için bir taşa, satmak için kırmızı eksiye dokun. Yerini değiştirmek için taşları kendi sıralarında sürükle."
+
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "Tap Play Chaos for a surprise, or pick a tile: Guests, Fog, Atomic, Crazyhouse or Draft. Custom mixes them."
+msgstr "Sürpriz için Kaos oyna'ya dokun ya da bir kutu seç: Misafirler, Sis, Atom, Crazyhouse veya Draft. Özel hepsini karıştırır."
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "That duel couldn't start, so those two went to the back of the line."
+msgstr "O düello başlayamadı, o ikisi sıranın sonuna geçti."
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "The back row is shuffled, the same for both sides. Castling still works."
+msgstr "Arka sıra karıştırılır, iki taraf için aynı. Rok yine yapılabilir."
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "The last king on the board wins."
+msgstr "Tahtada kalan son şah kazanır."
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "The line"
+msgstr "Sıra"
+
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "The rules decide: checkmate, a blown up king, three checks and more."
+msgstr "Kurallar belirler: şah mat, havaya uçan şah, üç şah ve daha fazlası."
+
+#: apps/web/src/features/chaos/ChaosRulesButton.tsx
+msgid "The rules for this game. Each one is explained below."
+msgstr "Bu oyunun kuralları. Hepsi aşağıda anlatılıyor."
+
+#: apps/web/src/features/chaos/ChaosRulesButton.tsx
+msgid "This game's rules"
+msgstr "Bu oyunun kuralları"
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "Three or four armies on one plus-shaped board, everyone for themselves. Take a king to knock its player out. The last king standing wins."
+msgstr "Artı şeklinde bir tahtada üç ya da dört ordu, herkes kendi için. Bir şahı alırsan sahibi elenir. Ayakta kalan son şah kazanır."
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "Three or four kings, one board"
+msgstr "Üç ya da dört şah, tek tahta"
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Three-check"
+msgstr "Üç şah"
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "timer"
+msgstr "süre"
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "Turns go clockwise around the board. With three players one side stays empty."
+msgstr "Sıra tahtanın etrafında saat yönünde döner. Üç oyuncuyla bir taraf boş kalır."
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Up for some chaos?"
+msgstr "Biraz kaosa var mısın?"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Use my Custom rules"
+msgstr "Benim Özel kurallarımı kullan"
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+msgid "Waiting for their answer"
+msgstr "Cevabı bekleniyor"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Watch"
+msgstr "İzle"
+
+#: apps/web/src/features/chaos/MutatorPicker.tsx
+msgid "What are the extras?"
+msgstr "Ekstralar ne?"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "What are the rules?"
+msgstr "Kurallar ne?"
+
+#: apps/web/src/features/chaos/MutatorChips.tsx
+msgid "What is {name}?"
+msgstr "{name} nedir?"
+
+#: apps/web/src/features/chaos/MutatorChips.tsx
+#: apps/web/src/features/chaos/MutatorPicker.tsx
+msgid "What is {variantName}?"
+msgstr "{variantName} nedir?"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "What to play"
+msgstr "Ne oynayalım"
+
+#: apps/web/src/features/chaos/labels.ts
+#: apps/web/src/features/modes/chaos/ChaosSetup.tsx
+msgid "White"
+msgstr "Beyaz"
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "White is 36 pawns and wins by checkmate. Black wins by taking every pawn."
+msgstr "Beyaz 36 piyondur ve şah matla kazanır. Siyah bütün piyonları alarak kazanır."
+
+#: apps/web/src/features/chaos/presets.ts
+msgid "Winner stays"
+msgstr "Kazanan kalır"
+
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "With Fog on, keep pieces near your king."
+msgstr "Sis açıkken taşlarını şahının yakınında tut."
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "with three checks"
+msgstr "üç şahla"
+
+#: apps/web/src/features/modes/chaos/ChaosReplay.tsx
+msgid "Won {reason}"
+msgstr "Kazandı: {reason}"
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Yellow"
+msgstr "Sarı"
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+msgid "Yes"
+msgstr "Evet"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "you"
+msgstr "sen"
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "You only see what your pieces can reach. No check: take the enemy king to win."
+msgstr "Sadece taşlarının ulaşabildiği yeri görürsün. Şah çekmek yok: kazanmak için rakip şahı al."
+
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "You only see what your pieces can reach. Take the king to win."
+msgstr "Sadece taşlarının ulaşabildiği yeri görürsün. Kazanmak için şahı al."
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "You're out ({outReason}). Watch who takes the last king."
+msgstr "Elendin ({outReason}). Son şahı kimin alacağını izle."
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "Your army is at the bottom"
+msgstr "Ordun altta"
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Your army turns to grey stones and you're out. The others play on."
+msgstr "Ordun gri taşa döner ve elenirsin. Diğerleri oynamaya devam eder."
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Your challenges"
+msgstr "Meydan okumaların"
+
+#: apps/web/src/features/modes/chaos/ChaosSetup.tsx
+msgid "Your color"
+msgstr "Rengin"
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Your move"
+msgstr "Sıra sende"
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+msgid "Your opponent wins this one."
+msgstr "Bu oyunu rakibin kazanır."
+
+#: apps/web/src/features/chaos/ChaosPocket.tsx
+msgid "Your pocket"
+msgstr "Cebin"

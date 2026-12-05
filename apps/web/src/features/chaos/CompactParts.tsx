@@ -1,3 +1,4 @@
+import { Trans } from '@lingui/react/macro';
 import { type ArmyId, decodeBoard, geometryOf, shapeOf } from '@rok/rules/chaos';
 import type { ChaosDuelView, ChaosFfaView } from '@rok/shared';
 import { type ReactNode, useMemo } from 'react';
@@ -36,11 +37,13 @@ export function ChaosViewBoard({
 
 /** PiP during the draft: the seconds left, the rules and the seats. */
 export function DraftCompact({ deadlineAt, label, children }: { deadlineAt: number | null; label: string; children: ReactNode }) {
-  const seconds = useCountdown(deadlineAt);
+  const seconds = useCountdown(deadlineAt) ?? 0;
   return (
     <div className="flex h-dvh flex-col justify-center gap-2 p-2">
       <span className="flex min-w-0 items-center gap-2">
-        <Chip tint="star">Draft {seconds ?? 0}s</Chip>
+        <Chip tint="star">
+          <Trans>Draft {seconds}s</Trans>
+        </Chip>
         <span className="arcade-label truncate text-xs text-muted-foreground">{label}</span>
       </span>
       {children}

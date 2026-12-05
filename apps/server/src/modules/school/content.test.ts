@@ -10,6 +10,15 @@ function play(chess: Chess, uci: string) {
   return chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), ...(uci.length > 4 ? { promotion: uci.slice(4) } : {}) });
 }
 
+function legal(fen: string, uci: string): boolean {
+  try {
+    play(new Chess(fen), uci);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Fewest moves that land on every target, in any order (breadth-first over square and collected set). */
 function fewestJumps(step: Extract<LessonStep, { kind: 'collect' }>): number {
   const all = (1 << step.targets.length) - 1;
@@ -120,14 +129,28 @@ describe('school lessons', () => {
           const chess = new Chess(step.fen);
           if (step.setup) expect(() => play(chess, step.setup ?? ''), step.setup).not.toThrow();
           expect(step.line.length).toBeGreaterThan(0);
-          for (const uci of step.line) expect(() => play(chess, uci), uci).not.toThrow();
+          // The positions where the player moves, and what they must play there.
+          const turns: { fen: string; answer: string }[] = [];
+          step.line.forEach((uci, ply) => {
+            if (ply % 2 === 0) turns.push({ fen: chess.fen(), answer: uci });
+            expect(() => play(chess, uci), uci).not.toThrow();
+          });
           if (step.accept === 'any-mate') {
             expect(step.line).toHaveLength(1);
             expect(chess.isCheckmate()).toBe(true);
           }
           for (const uci of Object.keys(step.wrong ?? {})) {
-            expect(uci).not.toBe(step.line[0]);
-            expect(() => play(new Chess(step.fen), uci), uci).not.toThrow();
+            const fits = turns.some((t) => t.answer !== uci && legal(t.fen, uci));
+            expect(fits, `${uci} is a legal non-answer at one of the player's turns`).toBe(true);
+          }
+          // Another capture of the same piece looks just as right, so it needs its own explanation.
+          for (const { fen, answer } of turns) {
+            const move = play(new Chess(fen), answer);
+            if (!move.captured) continue;
+            const others = new Chess(fen)
+              .moves({ verbose: true })
+              .filter((m) => m.to === move.to && m.captured && m.lan !== answer && !m.san.endsWith('#'));
+            for (const other of others) expect(step.wrong?.[other.lan], `${answer}: explain ${other.san}`).toBeDefined();
           }
           break;
         }

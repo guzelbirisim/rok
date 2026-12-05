@@ -149,7 +149,8 @@ describe('chaos free-for-all', () => {
 
     const view = game(id, red);
     expect(view).toMatchObject({ phase: 'play', deadlineAt: t.time.now() + CHAOS_FFA_MOVE_MS, board: { turn: 'red' } });
-    expect(countOf(view.board!.board, 'red')).toBe(5);
+    // Red's four queens, the king, and what Ready bought with the 3 points left.
+    expect(countOf(view.board!.board, 'red')).toBe(1 + chaos.purchaseCount(chaos.autoComplete({ q: 4 })));
     expect(view.board?.armies.find((a) => a.id === 'yellow')?.out).toBe('abandoned');
     expect(sessionView(id).status).toBe('active');
   });

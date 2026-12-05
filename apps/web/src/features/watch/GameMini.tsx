@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { FOUR_ARMIES, type MiniBoardState, type MiniSide, type WatchGame } from '@rok/shared';
 import { ARMY_COLORS, ARMY_LABELS } from '@/boards/fourPlayerGeometry';
 import { MiniBoard, type MiniPlayer } from '@/boards/MiniBoard';
@@ -22,9 +23,11 @@ export interface GameMiniProps {
 
 /** One game in Watch all or a rail: its board(s) with names and clocks; tap to open it. */
 export function GameMini({ game, size, meId, receivedAt, offset, bare, selected, onSelect }: GameMiniProps) {
+  const { t, i18n } = useLingui();
   const info = modeInfo(game.mode);
-  const names = [...new Set(game.seats.flatMap((s) => (s.user ? [s.user.name] : [])))].join(', ');
-  const label = `${info.label}: ${names || 'open seats'}. Open it big`;
+  const modeName = t(info.label);
+  const names = new Intl.ListFormat(i18n.locale).format([...new Set(game.seats.flatMap((s) => (s.user ? [s.user.name] : [])))]);
+  const label = names ? t`${modeName}: ${names}. Open it big` : t`${modeName}: open seats. Open it big`;
   const select = () => onSelect(game);
   const badge = resultBadge(game.result);
 
@@ -68,7 +71,7 @@ export function GameMini({ game, size, meId, receivedAt, offset, bare, selected,
                 >
                   <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: ARMY_COLORS[army] }} />
                   <span className={cn('max-w-16 truncate', four.turn === army && 'text-primary')}>
-                    {seat?.user ? (seat.user.id === meId ? 'You' : seat.user.name) : ARMY_LABELS[army]}
+                    {seat?.user ? (seat.user.id === meId ? t`You` : seat.user.name) : ARMY_LABELS[army]}
                   </span>
                 </span>
               );
@@ -89,7 +92,7 @@ export function GameMini({ game, size, meId, receivedAt, offset, bare, selected,
         style={{ width: size, minHeight: size }}
         className="arcade-edge flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg bg-card p-2 text-center"
       >
-        <span className="arcade-label text-xs text-accent">{info.label}</span>
+        <span className="arcade-label text-xs text-accent">{t(info.label)}</span>
         <span className="line-clamp-3 text-xs font-bold">{names}</span>
         {badge && <span className="text-xs font-extrabold">{badge}</span>}
       </button>

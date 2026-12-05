@@ -1,5 +1,6 @@
 import type { PairingView, PublicUser } from '@rok/shared';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { i18nIn } from '@/lib/i18n/testing';
 import { crossCell, formatCountdown, formatPoints, roomStanding, startTimeLabel } from './format';
 
 const user = (id: string): PublicUser => ({ id, name: id, avatarUrl: '' });
@@ -60,13 +61,17 @@ describe('tournament room standing', () => {
 describe('startTimeLabel', () => {
   // Wednesday 2 December 2026, 12:00 local time.
   const now = new Date(2026, 11, 2, 12, 0).getTime();
+  let en: Awaited<ReturnType<typeof i18nIn>>;
+  beforeAll(async () => {
+    en = await i18nIn('en');
+  });
 
   it('counts down within the hour', () => {
-    expect(startTimeLabel(now + 245_000, now)).toBe('In 4:05');
+    expect(startTimeLabel(now + 245_000, now, en)).toBe('In 4:05');
   });
 
   it('shows the time later today and the weekday after that', () => {
-    expect(startTimeLabel(new Date(2026, 11, 2, 18, 0).getTime(), now)).toBe('18:00');
-    expect(startTimeLabel(new Date(2026, 11, 6, 18, 5).getTime(), now)).toBe('Sun 18:05');
+    expect(startTimeLabel(new Date(2026, 11, 2, 18, 0).getTime(), now, en)).toBe('18:00');
+    expect(startTimeLabel(new Date(2026, 11, 6, 18, 5).getTime(), now, en)).toBe('Sun 18:05');
   });
 });

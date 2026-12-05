@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react';
 import { cn } from '@/lib/utils';
 import { MAX_STARS, starsLabel } from './star-label';
 
@@ -15,7 +16,8 @@ const SIZES = { sm: 'size-4', md: 'size-6', lg: 'size-10', xl: 'size-16' };
 
 /** 0 to 3 chunky stars with an accessible label ("2 of 3 stars"). Unearned stars are dark outlines. */
 export function Stars({ value, max = MAX_STARS, size = 'md', animate = false, className }: StarsProps) {
-  const label = starsLabel(value, max);
+  const { i18n } = useLingui();
+  const label = i18n._(starsLabel(value, max));
   return (
     <span role="img" aria-label={label} className={cn('inline-flex items-center gap-0.5', className)}>
       {Array.from({ length: max }, (_, i) => {

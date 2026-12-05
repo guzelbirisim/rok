@@ -1,0 +1,3527 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-05 21:36+0300\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: tr\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#. placeholder {0}: outcome.tries
+#: apps/web/src/features/review/model.ts
+msgid "{0, plural, =1 {Fixed on the first try} =2 {Fixed on the second try} =3 {Fixed on the third try} other {Fixed on the last try}}"
+msgstr "{0, plural, =1 {İlk denemede düzeldi} =2 {İkinci denemede düzeldi} =3 {Üçüncü denemede düzeldi} other {Son denemede düzeldi}}"
+
+#. placeholder {0}: playing.length
+#: apps/web/src/features/daily/quest.ts
+msgid "{0, plural, one {{names} is still playing} other {{names} are still playing}}"
+msgstr "{0, plural, one {{names} hâlâ oynuyor} other {{names} hâlâ oynuyor}}"
+
+#. placeholder {0}: missed.length
+#: apps/web/src/features/daily/quest.ts
+msgid "{0, plural, one {{names} missed} other {{names} missed}}"
+msgstr "{0, plural, one {{names} kaçırdı} other {{names} kaçırdı}}"
+
+#. placeholder {0}: cleared.length
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "{0, plural, one {# cleared it} other {# cleared it}}"
+msgstr "{0, plural, one {# kişi geçti} other {# kişi geçti}}"
+
+#. placeholder {0}: e.streak
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "{0, plural, one {# day streak} other {# day streak}}"
+msgstr "{0, plural, one {# günlük seri} other {# günlük seri}}"
+
+#. placeholder {0}: record.games
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "{0, plural, one {# game} other {# games}}"
+msgstr "{0, plural, one {# oyun} other {# oyun}}"
+
+#. placeholder {0}: attempt.playerMoves
+#. placeholder {0}: day.playerMoves
+#. placeholder {0}: e.result.playerMoves
+#: apps/web/src/features/daily/quest.ts
+#: apps/web/src/features/daily/QuestResult.tsx
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/profile/questGrid.ts
+msgid "{0, plural, one {# move} other {# moves}}"
+msgstr "{0, plural, one {# hamle} other {# hamle}}"
+
+#. placeholder {0}: playing.length
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "{0, plural, one {# playing} other {# playing}}"
+msgstr "{0, plural, one {# kişi oynuyor} other {# kişi oynuyor}}"
+
+#. placeholder {0}: history.stats.quests
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "{0, plural, one {# quest} other {# quests}}"
+msgstr "{0, plural, one {# görev} other {# görev}}"
+
+#. placeholder {0}: e.stars
+#. placeholder {0}: history.stats.stars
+#. placeholder {0}: track.stars
+#: apps/web/src/features/daily/quest.ts
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "{0, plural, one {# star} other {# stars}}"
+msgstr "{0, plural, one {# yıldız} other {# yıldız}}"
+
+#. placeholder {0}: -points
+#: apps/web/src/features/daily/material.ts
+msgid "{0, plural, one {Down # point} other {Down # points}}"
+msgstr "{0, plural, one {# puan geride} other {# puan geride}}"
+
+#. placeholder {0}: playing.length
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "{0, plural, one {is playing now} other {are playing now}}"
+msgstr "{0, plural, one {şu an oynuyor} other {şu an oynuyor}}"
+
+#. placeholder {0}: retries.length
+#: apps/web/src/features/review/ReportView.tsx
+msgid "{0, plural, one {Retry # mistake} other {Retry # mistakes}}"
+msgstr "{0, plural, one {# hatayı yeniden dene} other {# hatayı yeniden dene}}"
+
+#. placeholder {0}: fullMoves(g.moveCount)
+#: apps/web/src/features/games/gameView.ts
+msgid "{0, plural, one {Won · # move} other {Won · # moves}}"
+msgstr "{0, plural, one {Kazandı · # hamle} other {Kazandı · # hamle}}"
+
+#. placeholder {0}: tried.san
+#: apps/web/src/features/review/RetryView.tsx
+msgid "{0}: fixed"
+msgstr "{0}: düzeldi"
+
+#. placeholder {0}: tried.san
+#: apps/web/src/features/review/RetryView.tsx
+msgid "{0}: not it"
+msgstr "{0}: bu değil"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{band, select, winning {{name} was winning.} better {{name} was a bit better.} worse {{name} was a bit worse.} other {{name} was losing.}}"
+msgstr "{band, select, winning {{name} kazanıyordu.} better {{name} biraz öndeydi.} worse {{name} biraz gerideydi.} other {{name} kaybediyordu.}}"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{band, select, winning {After this move {name} is winning.} better {After this move {name} is a bit better.} worse {After this move {name} is a bit worse.} other {After this move {name} is losing.}}"
+msgstr "{band, select, winning {Bu hamleden sonra {name} kazanıyor.} better {Bu hamleden sonra {name} biraz önde.} worse {Bu hamleden sonra {name} biraz geride.} other {Bu hamleden sonra {name} kaybediyor.}}"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{band, select, winning {After this move you're winning.} better {After this move you're a bit better.} worse {After this move you're a bit worse.} other {After this move you're losing.}}"
+msgstr "{band, select, winning {Bu hamleden sonra kazanıyorsun.} better {Bu hamleden sonra biraz öndesin.} worse {Bu hamleden sonra biraz geridesin.} other {Bu hamleden sonra kaybediyorsun.}}"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{band, select, winning {This gives away some of the edge, but {name} is winning.} better {This gives away some of the edge, but {name} is a bit better.} worse {This gives away some of the edge, but {name} is a bit worse.} other {This gives away some of the edge, but {name} is losing.}}"
+msgstr "{band, select, winning {Bu, üstünlüğün bir kısmını veriyor ama {name} hâlâ kazanıyor.} better {Bu, üstünlüğün bir kısmını veriyor ama {name} hâlâ biraz önde.} worse {Bu, üstünlüğün bir kısmını veriyor ama {name} biraz geride.} other {Bu, üstünlüğün bir kısmını veriyor ama {name} kaybediyor.}}"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{band, select, winning {This gives away some of the edge, but you're winning.} better {This gives away some of the edge, but you're a bit better.} worse {This gives away some of the edge, but you're a bit worse.} other {This gives away some of the edge, but you're losing.}}"
+msgstr "{band, select, winning {Bu, üstünlüğün bir kısmını veriyor ama hâlâ kazanıyorsun.} better {Bu, üstünlüğün bir kısmını veriyor ama hâlâ biraz öndesin.} worse {Bu, üstünlüğün bir kısmını veriyor ama biraz geridesin.} other {Bu, üstünlüğün bir kısmını veriyor ama kaybediyorsun.}}"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{band, select, winning {You were winning.} better {You were a bit better.} worse {You were a bit worse.} other {You were losing.}}"
+msgstr "{band, select, winning {Kazanıyordun.} better {Biraz öndeydin.} worse {Biraz gerideydin.} other {Kaybediyordun.}}"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{best} was checkmate on the back rank."
+msgstr "{best} son sırada şah mattı."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{best} was checkmate."
+msgstr "{best} şah mattı."
+
+#: apps/web/src/features/daily/quest.ts
+msgid "{count} more"
+msgstr "{count} kişi daha"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "{days} days ago"
+msgstr "{days} gün önce"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "{ending}. Come back tomorrow!"
+msgstr "{ending}. Yarın yine gel!"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "{fixed} of {total} fixed"
+msgstr "{total} hatadan {fixed} tanesi düzeldi"
+
+#: apps/web/src/features/daily/daily.ts
+msgid "{h}h {m}m"
+msgstr "{h} sa {m} dk"
+
+#: apps/web/src/features/daily/daily.ts
+msgid "{m}m {s}s"
+msgstr "{m} dk {s} sn"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "{minutes} min"
+msgstr "{minutes} dk"
+
+#: apps/web/src/features/daily/daily.ts
+#: apps/web/src/features/daily/DailyPage.tsx
+msgid "{moves, plural, one {Cleared in # move} other {Cleared in # moves}}"
+msgstr "{moves, plural, one {# hamlede geçildi} other {# hamlede geçildi}}"
+
+#: apps/web/src/features/daily/daily.ts
+msgid "{moves, plural, one {Drew in # move} other {Drew in # moves}}"
+msgstr "{moves, plural, one {# hamlede berabere} other {# hamlede berabere}}"
+
+#: apps/web/src/features/daily/daily.ts
+msgid "{moves, plural, one {Gave up after # move} other {Gave up after # moves}}"
+msgstr "{moves, plural, one {# hamleden sonra pes etti} other {# hamleden sonra pes etti}}"
+
+#: apps/web/src/features/daily/daily.ts
+msgid "{moves, plural, one {Lost in # move} other {Lost in # moves}}"
+msgstr "{moves, plural, one {# hamlede kaybetti} other {# hamlede kaybetti}}"
+
+#: apps/web/src/features/daily/quest.ts
+msgid "{moves} left for {stars}"
+msgstr "{stars} için {moves} kaldı"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "{n, plural, one {# blunder} other {# blunders}}"
+msgstr "{n, plural, one {# büyük hata} other {# büyük hata}}"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "{n, plural, one {# inaccuracy} other {# inaccuracies}}"
+msgstr "{n, plural, one {# küçük hata} other {# küçük hata}}"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "{n, plural, one {# mistake} other {# mistakes}}"
+msgstr "{n, plural, one {# hata} other {# hata}}"
+
+#: apps/web/src/features/daily/material.ts
+msgid "{n, plural, one {a bishop} other {# bishops}}"
+msgstr "{n, plural, one {bir fil} other {# fil}}"
+
+#: apps/web/src/features/daily/material.ts
+msgid "{n, plural, one {a knight} other {# knights}}"
+msgstr "{n, plural, one {bir at} other {# at}}"
+
+#: apps/web/src/features/daily/material.ts
+msgid "{n, plural, one {a pawn} other {# pawns}}"
+msgstr "{n, plural, one {bir piyon} other {# piyon}}"
+
+#: apps/web/src/features/daily/material.ts
+msgid "{n, plural, one {a queen} other {# queens}}"
+msgstr "{n, plural, one {bir vezir} other {# vezir}}"
+
+#: apps/web/src/features/daily/material.ts
+msgid "{n, plural, one {a rook} other {# rooks}}"
+msgstr "{n, plural, one {bir kale} other {# kale}}"
+
+#: apps/web/src/features/daily/QuestBefore.tsx
+#: apps/web/src/features/daily/QuestParts.tsx
+#: apps/web/src/features/games/gameView.ts
+msgid "{name} bot"
+msgstr "{name} botu"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "{name} wants to play on."
+msgstr "{name} oynamaya devam etmek istiyor."
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "{name} won"
+msgstr "{name} kazandı"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "{name} won by abandonment"
+msgstr "{name} terk ile kazandı"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "{name} won by checkmate"
+msgstr "{name} şah matla kazandı"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "{name} won by resignation"
+msgstr "{name} rakip pes edince kazandı"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "{name} won on time"
+msgstr "{name} süreyle kazandı"
+
+#: apps/web/src/features/daily/quest.ts
+msgid "{names} already cleared today's quest"
+msgstr "{names} bugünkü görevi geçti bile"
+
+#: apps/web/src/features/daily/material.ts
+msgid "{points, plural, one {Up # point} other {Up # points}}"
+msgstr "{points, plural, one {# puan önde} other {# puan önde}}"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "{quests} · {stars} · best streak x{best}"
+msgstr "{quests} · {stars} · en iyi seri x{best}"
+
+#: apps/web/src/features/daily/daily.ts
+msgid "{s}s"
+msgstr "{s} sn"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} allowed a fork"
+msgstr "{san} çatala izin verdi"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} allowed a pin"
+msgstr "{san} açmaza izin verdi"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} allowed checkmate"
+msgstr "{san} şah mata izin verdi"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} attacks {pieces} at once."
+msgstr "{san} aynı anda {pieces} tehdit ediyor."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} gave away some edge"
+msgstr "{san} üstünlüğün bir kısmını verdi"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "{san} is a blunder"
+msgstr "{san} büyük bir hata"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "{san} is a book move"
+msgstr "{san} bir teori hamlesi"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "{san} is a good move"
+msgstr "{san} iyi bir hamle"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "{san} is a great find"
+msgstr "{san} harika bir buluş"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "{san} is a mistake"
+msgstr "{san} bir hata"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "{san} is an inaccuracy"
+msgstr "{san} küçük bir hata"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "{san} is brilliant!"
+msgstr "{san} muhteşem!"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} is checkmate on the back rank."
+msgstr "{san} son sırada şah mat."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} is checkmate."
+msgstr "{san} şah mat."
+
+#: apps/web/src/features/review/labels.tsx
+msgid "{san} is excellent"
+msgstr "{san} mükemmel"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "{san} is the best move"
+msgstr "{san} en iyi hamle"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "{san} is the best move. Well done!"
+msgstr "{san} en iyi hamle. Aferin!"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "{san} is what you played in the game. Look for something better."
+msgstr "{san} oyunda oynadığın hamle. Daha iyisini ara."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} isn't quite it."
+msgstr "{san} tam olarak bu değil."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} left {piece} hanging"
+msgstr "{san} {piece} korumasız bıraktı"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} let the game slip"
+msgstr "{san} oyunu elden kaçırdı"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} missed a back-rank mate"
+msgstr "{san} son sıra matını kaçırdı"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} missed a fork"
+msgstr "{san} çatalı kaçırdı"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} missed a pin"
+msgstr "{san} açmazı kaçırdı"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} missed checkmate"
+msgstr "{san} şah matı kaçırdı"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} missed winning {piece}"
+msgstr "{san} {piece} kazanmayı kaçırdı"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} opened the back rank"
+msgstr "{san} son sırayı açtı"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} pins {piece} {behind}."
+msgstr "{san} {piece} {behind} açmaza alıyor."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} was checkmate on the back rank."
+msgstr "{san} son sırada şah mattı."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} was checkmate."
+msgstr "{san} şah mattı."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} wins {piece} on {square}."
+msgstr "{san} {square} karesindeki {piece} alıyor."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} wins material."
+msgstr "{san} malzeme kazanıyor."
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "{san} works too. Nice find!"
+msgstr "{san} de olur. Güzel buldun!"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} would attack {pieces} at once."
+msgstr "{san} aynı anda {pieces} tehdit ederdi."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} would pin {piece} {behind}."
+msgstr "{san} {piece} {behind} açmaza alırdı."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} would win {piece} on {square}."
+msgstr "{san} {square} karesindeki {piece} alırdı."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "{san} would win material."
+msgstr "{san} malzeme kazanırdı."
+
+#: apps/web/src/features/review/Timeline.tsx
+msgid "{san}: not checked yet"
+msgstr "{san}: henüz bakılmadı"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "{seconds}s"
+msgstr "{seconds} sn"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "{takebacks, plural, one {# takeback} other {# takebacks}}"
+msgstr "{takebacks, plural, one {# geri alma} other {# geri alma}}"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "{used, plural, one {# hint used this game} other {# hints used this game}}"
+msgstr "{used, plural, one {Bu oyunda # ipucu kullandın} other {Bu oyunda # ipucu kullandın}}"
+
+#: apps/web/src/features/games/gameView.ts
+#: apps/web/src/features/replay/gameText.ts
+msgid "{white} vs {black}"
+msgstr "{white} - {black}"
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "<0>{win}W</0> <1>{loss}L</1> <2>{draw}D</2>"
+msgstr "<0>{win}G</0> <1>{loss}M</1> <2>{draw}B</2>"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Access records.</0> For security and to fix problems, the web server in front of Rok keeps a record of each request: your IP address, the time, the address asked for and your browser details. These records are deleted automatically after 72 hours at most."
+msgstr "<0>Erişim kayıtları.</0> Güvenlik ve sorunları çözmek için Rok'un önündeki web sunucusu her isteğin kaydını tutar: IP adresin, zaman, istenen adres ve tarayıcı bilgilerin. Bu kayıtlar en geç 72 saat sonra kendiliğinden silinir."
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "<0>Analyze</0> imports it and opens the review, where the computer shows the best moves and your mistakes."
+msgstr "<0>Analiz et</0> oyunu içe aktarır ve incelemeyi açar; orada bilgisayar en iyi hamleleri ve hatalarını gösterir."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>App logs.</0> Rok's own server logs which address was asked for, and errors, without your IP address. The central log copy is deleted after 72 hours, and the server's own log files are overwritten as they fill up."
+msgstr "<0>Uygulama kayıtları.</0> Rok'un kendi sunucusu hangi adresin istendiğini ve hataları kaydeder, IP adresin olmadan. Merkezi kayıt kopyası 72 saat sonra silinir, sunucunun kendi kayıt dosyaları da doldukça üzerine yazılır."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Backup storage</0>: an encrypted copy of our database is kept with a cloud storage provider in the EU (Backblaze B2). They store it but can't read it."
+msgstr "<0>Yedek depolama</0>: veritabanımızın şifreli bir kopyası AB'deki bir bulut depolama sağlayıcısında (Backblaze B2) tutulur. Saklarlar ama okuyamazlar."
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "<0>Blitz</0>: 3 to 10 minutes each"
+msgstr "<0>Blitz</0>: kişi başı 3 ila 10 dakika"
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "<0>Bullet</0>: under 3 minutes each"
+msgstr "<0>Bullet</0>: kişi başı 3 dakikadan az"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>chess.com, if you link it.</0> The chess.com username you enter, plus public data we then fetch from chess.com's public API: your public profile stats and public game archives, and any games you import."
+msgstr "<0>chess.com, bağlarsan.</0> Girdiğin chess.com kullanıcı adı ve ardından chess.com'un herkese açık API'sinden aldığımız açık veriler: herkese açık profil istatistiklerin, açık oyun arşivlerin ve içe aktardığın oyunlar."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>chess.com</0>: only if you link an account. We read its public API with the username you gave."
+msgstr "<0>chess.com</0>: sadece bir hesap bağlarsan. Verdiğin kullanıcı adıyla herkese açık API'sini okuruz."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>chessdc.settings</0>: board, pieces, sounds, tips and usage data settings. We don't keep settings on our server."
+msgstr "<0>chessdc.settings</0>: tahta, taşlar, sesler, ipuçları ve kullanım verisi ayarları. Ayarları sunucumuzda tutmayız."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>chessdc.token</0>: your sign-in token. It expires after 30 days, and signing out removes it."
+msgstr "<0>chessdc.token</0>: giriş anahtarın. 30 gün sonra geçersiz olur, çıkış yapınca silinir."
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "<0>Copy link</0>: anyone with the link can watch this game."
+msgstr "<0>Bağlantıyı kopyala</0>: bağlantıya sahip herkes bu oyunu izleyebilir."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Daily quest.</0> Your attempts, moves, stars and streaks."
+msgstr "<0>Günlük görev.</0> Denemelerin, hamlelerin, yıldızların ve serilerin."
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "<0>Daily</0>: a day or more for every move"
+msgstr "<0>Daily</0>: her hamle için bir gün veya daha fazla"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Discord</0>: sign-in, the Activity, avatars, the messages Rok sends as replies when someone opens it, and pictures you choose to share. Discord's own privacy policy covers what Discord does."
+msgstr "<0>Discord</0>: giriş, Etkinlik, avatarlar, biri Rok'u açınca Rok'un gönderdiği yanıt mesajları ve paylaşmayı seçtiğin resimler. Discord'un yaptıkları Discord'un kendi gizlilik politikasına tabidir."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Endgame tablebase</0>: this is off right now. If we turn it on, our server will look up board positions for some endgame lessons in a public tablebase (Lichess). Only the position is sent, nothing about you."
+msgstr "<0>Oyun sonu tablosu</0>: şu an kapalı. Açarsak sunucumuz bazı oyun sonu dersleri için tahta pozisyonlarını herkese açık bir tabloda (Lichess) arar. Sadece pozisyon gönderilir, seninle ilgili hiçbir şey gönderilmez."
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "<0>Import</0> copies a game into your games here, so you can replay and share it."
+msgstr "<0>İçe aktar</0> oyunu buradaki oyunlarına kopyalar, böylece tekrar izleyip paylaşabilirsin."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Learn.</0> Your lesson, puzzle and drill progress, your opening repertoire and review schedule, and training plans."
+msgstr "<0>Öğren.</0> Ders, bulmaca ve alıştırma ilerlemen, açılış repertuvarın ve tekrar takvimin, ayrıca çalışma planların."
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "<0>PGN</0> is the usual way to write down a chess game. Paste or open it in apps like chess.com or lichess to study it there."
+msgstr "<0>PGN</0> bir satranç oyununu yazmanın yaygın yoludur. chess.com veya lichess gibi uygulamalara yapıştırıp ya da açıp orada çalışabilirsin."
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "<0>Picture</0> posts a picture of the board to the Discord chats you pick."
+msgstr "<0>Resim</0> tahtanın resmini seçtiğin Discord sohbetlerine gönderir."
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "<0>Rapid</0>: 10 minutes or more"
+msgstr "<0>Rapid</0>: 10 dakika veya daha fazla"
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "<0>Share</0> sends the game to a Discord chat."
+msgstr "<0>Paylaş</0> oyunu bir Discord sohbetine gönderir."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Tournaments</0> you host or join, with pairings and results."
+msgstr "<0>Turnuvalar</0>: düzenlediğin veya katıldığın turnuvalar, eşleşmeler ve sonuçlarla birlikte."
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "<0>vs </0>{name} <1>({rating})</1>"
+msgstr "<0>Rakip: </0>{name} <1>({rating})</1>"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Where you open Rok in Discord.</0> The Discord server and channel ids, so friends in the same channel share a room, and for server leaderboards, server tournaments and the Daily quest posts."
+msgstr "<0>Rok'u Discord'da nerede açtığın.</0> Discord sunucu ve kanal kimlikleri; böylece aynı kanaldaki arkadaşlar bir odayı paylaşır, ayrıca sunucu sıralamaları, sunucu turnuvaları ve Günlük görev paylaşımları için."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Your Discord account.</0> When you sign in with Discord we get your Discord user id, username, display name and avatar. On the website we ask Discord for the <1>identify</1> permission only. Inside Discord the Activity also asks for <2>rpc.activities.write</2>, which lets Rok show what you're playing in your Discord status. We never see your email or password."
+msgstr "<0>Discord hesabın.</0> Discord ile giriş yaptığında Discord kullanıcı kimliğini, kullanıcı adını, görünen adını ve avatarını alırız. Web sitesinde Discord'dan sadece <1>identify</1> iznini isteriz. Discord içinde Etkinlik ayrıca <2>rpc.activities.write</2> iznini ister; bu, Rok'un ne oynadığını Discord durumunda göstermesini sağlar. E-postanı ya da şifreni asla görmeyiz."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Your games.</0> Players, moves, move times, results and the server a game was played in. Anyone with a game's link can view it, and your profile page shows your name, avatar and games."
+msgstr "<0>Oyunların.</0> Oyuncular, hamleler, hamle süreleri, sonuçlar ve oyunun oynandığı sunucu. Bir oyunun bağlantısına sahip olan herkes onu görebilir, profil sayfan da adını, avatarını ve oyunlarını gösterir."
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "10+0 gives each side 10 minutes for the whole game. 5+3 gives 5 minutes, plus 3 seconds back after every move (the <0>increment</0>). Run out and you lose on time. None means no rush."
+msgstr "10+0 iki tarafa da tüm oyun için 10 dakika verir. 5+3 ise 5 dakika verir, artı her hamleden sonra 3 saniye geri gelir (<0>ek süre</0>). Süren biterse süreden kaybedersin. Yok, acele yok demek."
+
+#: apps/web/src/features/games/gameView.ts
+msgid "4 Player Chess"
+msgstr "4 Kişilik Satranç"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "50 moves without a capture"
+msgstr "Taş alınmadan 50 hamle"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "A big slip that can lose the game, like leaving a piece to be taken."
+msgstr "Oyunu kaybettirebilecek büyük bir hata, mesela bir taşı alınmaya bırakmak gibi."
+
+#: apps/web/src/features/daily/QuestWelcome.tsx
+msgid "A chess quest every day"
+msgstr "Her gün bir satranç görevi"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "A daring sacrifice that works!"
+msgstr "İşe yarayan cesur bir fedakârlık!"
+
+#: apps/web/src/features/replay/replay.ts
+msgctxt "ended by"
+msgid "a draw"
+msgstr "beraberlik"
+
+#: apps/web/src/features/games/OutcomeBadge.tsx
+msgid "A draw: nobody won"
+msgstr "Beraberlik: kimse kazanmadı"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "A draw. Fair enough!"
+msgstr "Beraberlik. Olsun!"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "A fine move, though a slightly better one was there."
+msgstr "İyi bir hamle ama biraz daha iyisi vardı."
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "A free hobby service"
+msgstr "Ücretsiz bir hobi hizmeti"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "A new queen for me! Your move."
+msgstr "Bana yeni bir vezir! Sıra sende."
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "A number for how well someone plays. Winning makes it go up, losing makes it go down."
+msgstr "Birinin ne kadar iyi oynadığını gösteren bir sayı. Kazandıkça artar, kaybettikçe düşer."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "a piece"
+msgstr "bir taşı"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "a random id for this visit, so notes from one visit can be read together. It lives only in memory, is new every time you open Rok, and is never linked to your account;"
+msgstr "bu ziyaret için rastgele bir kimlik, böylece bir ziyaretin notları birlikte okunabilir. Sadece bellekte yaşar, Rok'u her açışında yenilenir ve hesabınla asla ilişkilendirilmez;"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "A small slip. A better move was there."
+msgstr "Küçük bir kayma. Daha iyi bir hamle vardı."
+
+#: apps/web/src/features/review/labels.tsx
+msgid "A solid move."
+msgstr "Sağlam bir hamle."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "A strong club player. Few free gifts here."
+msgstr "Güçlü bir kulüp oyuncusu. Burada bedava hediye az."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "A stronger move keeps more of your edge."
+msgstr "Daha güçlü bir hamle üstünlüğünü daha çok korur."
+
+#: apps/web/src/features/review/labels.tsx
+msgid "A well-known opening move that players have used for years."
+msgstr "Oyuncuların yıllardır kullandığı, iyi bilinen bir açılış hamlesi."
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "Aborted"
+msgstr "Yarıda kaldı"
+
+#: apps/web/src/features/replay/replay.ts
+msgctxt "ended by"
+msgid "aborting"
+msgstr "iptal"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "About even"
+msgstr "Aşağı yukarı eşit"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "About even, a little better for the bot"
+msgstr "Aşağı yukarı eşit, bot biraz önde"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "About even, a little better for you"
+msgstr "Aşağı yukarı eşit, sen biraz öndesin"
+
+#: apps/web/src/features/review/parts.tsx
+#: apps/web/src/features/review/ReportView.tsx
+msgid "Accuracy"
+msgstr "Doğruluk"
+
+#: apps/web/src/features/review/parts.tsx
+msgid "Accuracy {rounded}"
+msgstr "Doğruluk {rounded}"
+
+#: apps/web/src/features/review/parts.tsx
+msgid "Accuracy not ready yet"
+msgstr "Doğruluk henüz hazır değil"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "Accuracy of {myName} in each third of the game, from A (very close to the computer) down to F."
+msgstr "{myName} oyuncusunun oyunun her üçte birindeki doğruluğu, A'dan (bilgisayara çok yakın) F'ye kadar."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "After {san}, {motif}"
+msgstr "{san} sonrası: {motif}"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "After {san}, the other side can force checkmate."
+msgstr "{san} sonrasında rakip şah mata zorlayabilir."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "After that, {motif}"
+msgstr "Ondan sonra: {motif}"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "After that, the other side could force checkmate."
+msgstr "Ondan sonra rakip şah mata zorlayabilirdi."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "After this move it's about even."
+msgstr "Bu hamleden sonra durum aşağı yukarı eşit."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "After this, {motif}"
+msgstr "Bundan sonra: {motif}"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Again"
+msgstr "Tekrar"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Age"
+msgstr "Yaş"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "All"
+msgstr "Hepsi"
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "All moves"
+msgstr "Tüm hamleler"
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "All moves and the graph"
+msgstr "Tüm hamleler ve grafik"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "all time"
+msgstr "tüm zamanlar"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "All time"
+msgstr "Tüm zamanlar"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "Almost as good as the best."
+msgstr "Neredeyse en iyisi kadar iyi."
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "Analyze"
+msgstr "Analiz et"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "And what the note is about:"
+msgstr "Ve notun konusu:"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Anonymous usage data"
+msgstr "Anonim kullanım verileri"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Any chess.com username"
+msgstr "Herhangi bir chess.com kullanıcı adı"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "Anything you put into Rok, like your name, a tournament name or a game you share, must be yours to post. We can remove anything that breaks these rules."
+msgstr "Rok'a koyduğun her şey, mesela adın, bir turnuva adı ya da paylaştığın bir oyun, paylaşma hakkın olan şeyler olmalı. Bu kuralları çiğneyen her şeyi kaldırabiliriz."
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "As far as the law allows, we're not liable for any loss or damage from using Rok, or from not being able to use it."
+msgstr "Yasaların izin verdiği ölçüde, Rok'u kullanmaktan ya da kullanamamaktan doğan hiçbir kayıp veya zarardan sorumlu değiliz."
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Auto"
+msgstr "Otomatik"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Auto uses your Discord or browser language."
+msgstr "Otomatik, Discord'unun ya da tarayıcının dilini kullanır."
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Back"
+msgstr "Geri"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Back one move (←)"
+msgstr "Bir hamle geri (←)"
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "Back to the game"
+msgstr "Oyuna dön"
+
+#: apps/web/src/features/review/RetryView.tsx
+#: apps/web/src/features/review/StepView.tsx
+msgid "Back to the report"
+msgstr "Rapora dön"
+
+#: apps/web/src/features/daily/QuestFirstInServer.tsx
+msgid "Be the first in this server"
+msgstr "Bu sunucuda ilk sen ol"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Be the first to clear today's quest!"
+msgstr "Bugünkü görevi ilk geçen sen ol!"
+
+#: apps/web/src/features/review/labels.tsx
+msgctxt "move badge"
+msgid "Best"
+msgstr "En iyi"
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "Best {best} · "
+msgstr "En iyi {best} · "
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "Best is their highest ever. W, L and D are wins, losses and draws; the % counts a draw as half a win. Puzzle rush is the most puzzles solved in one timed run."
+msgstr "En iyi, şimdiye kadarki en yüksek puanları. G, M ve B galibiyet, mağlubiyet ve beraberlik demek; % hesabında beraberlik yarım galibiyet sayılır. Bulmaca koşusu, bir zamanlı turda çözülen en çok bulmaca."
+
+#: apps/web/src/features/review/parts.tsx
+msgid "best move"
+msgstr "en iyi hamle"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "best x{data}"
+msgstr "en iyi x{data}"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Better for the bot"
+msgstr "Bot daha iyi"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Better for you"
+msgstr "Sen daha iyisin"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "Better was {best}."
+msgstr "Daha iyisi {best} idi."
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Black"
+msgstr "Siyah"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Black · level {level}"
+msgstr "Siyah · seviye {level}"
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "Black to move"
+msgstr "Sıra siyahta"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Black to move."
+msgstr "Sıra siyahta."
+
+#: apps/web/src/features/profile/chesscomView.ts
+msgid "Blitz"
+msgstr "Blitz"
+
+#: apps/web/src/features/review/labels.tsx
+msgctxt "move badge"
+msgid "Blunder"
+msgstr "Büyük hata"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Board"
+msgstr "Tahta"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Board colors"
+msgstr "Tahta renkleri"
+
+#: apps/web/src/features/review/labels.tsx
+msgctxt "move badge"
+msgid "Book"
+msgstr "Teori"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Bot"
+msgstr "Bot"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Bot · {name}"
+msgstr "Bot · {name}"
+
+#. placeholder {0}: botTray.lead
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Bot +{0}"
+msgstr "Bot +{0}"
+
+#: apps/web/src/features/review/parts.tsx
+msgid "Bot game"
+msgstr "Bot oyunu"
+
+#: apps/web/src/features/profile/questGrid.ts
+msgid "Bot gave up"
+msgstr "Bot pes etti"
+
+#: apps/web/src/features/daily/DailyGame.tsx
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "Bot health"
+msgstr "Bot sağlığı"
+
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "Bot is thinking..."
+msgstr "Bot düşünüyor..."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Bot won"
+msgstr "Bot kazandı"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Bots"
+msgstr "Botlar"
+
+#: apps/web/src/features/review/labels.tsx
+msgctxt "move badge"
+msgid "Brilliant"
+msgstr "Muhteşem"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Bughouse"
+msgstr "Bughouse"
+
+#: apps/web/src/features/profile/chesscomView.ts
+msgid "Bullet"
+msgstr "Bullet"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Change bot"
+msgstr "Botu değiştir"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Changes"
+msgstr "Değişiklikler"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "Changes and contact"
+msgstr "Değişiklikler ve iletişim"
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "Check the spelling and try again."
+msgstr "Yazımı kontrol edip tekrar dene."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Check! Your move."
+msgstr "Şah! Sıra sende."
+
+#: apps/web/src/features/review/parts.tsx
+msgid "Checking move {move} of {moves}"
+msgstr "{moves} hamlenin {move}. hamlesine bakılıyor"
+
+#: apps/web/src/features/review/parts.tsx
+msgid "Checking the game"
+msgstr "Oyuna bakılıyor"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Checking the position..."
+msgstr "Pozisyona bakılıyor..."
+
+#: apps/web/src/features/review/parts.tsx
+msgid "Checking your game"
+msgstr "Oyununa bakılıyor"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Checking your move..."
+msgstr "Hamlene bakılıyor..."
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Checking…"
+msgstr "Kontrol ediliyor…"
+
+#: apps/web/src/features/replay/replay.ts
+msgctxt "ended by"
+msgid "checkmate"
+msgstr "şah mat"
+
+#: apps/web/src/features/profile/questGrid.ts
+msgctxt "quest ending"
+msgid "Checkmate"
+msgstr "Şah mat"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+#: apps/web/src/features/daily/daily.ts
+msgid "Checkmate!"
+msgstr "Şah mat!"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Checkmate. Shake it off!"
+msgstr "Şah mat. Kafana takma!"
+
+#: apps/web/src/features/profile/questGrid.ts
+msgid "Checkmated"
+msgstr "Mat oldun"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Chess.com account"
+msgstr "Chess.com hesabı"
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "chess.com games"
+msgstr "chess.com oyunları"
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "chess.com keeps one for each speed:"
+msgstr "chess.com her hız için ayrı bir puan tutar:"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "chess.com username"
+msgstr "chess.com kullanıcı adı"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "chess.com username to look up"
+msgstr "Aranacak chess.com kullanıcı adı"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Chessnut"
+msgstr "Chessnut"
+
+#: apps/web/src/features/games/gameView.ts
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Classic"
+msgstr "Klasik"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Classic {time}"
+msgstr "Klasik {time}"
+
+#: apps/web/src/features/daily/QuestParts.tsx
+msgctxt "quest cleared"
+msgid "Clear"
+msgstr "Geçti"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Clear a Daily quest to get on the board."
+msgstr "Tabloya girmek için bir Günlük görevi geç."
+
+#: apps/web/src/features/daily/QuestWelcome.tsx
+msgid "Clear the quest every day. Your friends see your result once they play."
+msgstr "Görevi her gün geç. Arkadaşların, onlar da oynayınca sonucunu görür."
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Cleared"
+msgstr "Geçti"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Clock"
+msgstr "Saat"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Code copied!"
+msgstr "Kod kopyalandı!"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Come back and check"
+msgstr "Geri gel ve kontrol et"
+
+#: apps/web/src/features/games/players.ts
+msgid "Computer"
+msgstr "Bilgisayar"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "Computer (level {level})"
+msgstr "Bilgisayar (seviye {level})"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Continue"
+msgstr "Devam et"
+
+#: apps/web/src/features/daily/ShareButton.tsx
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Copied"
+msgstr "Kopyalandı"
+
+#: apps/web/src/features/daily/ShareButton.tsx
+msgid "Copied! Paste it anywhere."
+msgstr "Kopyalandı! İstediğin yere yapıştır."
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Copy"
+msgstr "Kopyala"
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "Copy a link anyone can open to watch this game"
+msgstr "Herkesin açıp bu oyunu izleyebileceği bir bağlantı kopyala"
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "Copy link"
+msgstr "Bağlantıyı kopyala"
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "Copy PGN"
+msgstr "PGN'yi kopyala"
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "Copy the moves as text other chess apps can read"
+msgstr "Hamleleri diğer satranç uygulamalarının okuyabileceği metin olarak kopyala"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Copy your code"
+msgstr "Kodunu kopyala"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Couldn't copy. Select the code and copy it by hand."
+msgstr "Kopyalanamadı. Kodu seçip elle kopyala."
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "Couldn't copy. Your browser blocked it."
+msgstr "Kopyalanamadı. Tarayıcın engelledi."
+
+#: apps/web/src/features/room/RoomError.tsx
+msgid "Couldn't join the room"
+msgstr "Odaya katılınamadı"
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "Couldn't load games"
+msgstr "Oyunlar yüklenemedi"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Couldn't load the board"
+msgstr "Tablo yüklenemedi"
+
+#: apps/web/src/features/daily/DailyPage.tsx
+msgid "Couldn't load the quest"
+msgstr "Görev yüklenemedi"
+
+#: apps/web/src/features/games/LoadError.tsx
+msgid "Couldn't load this"
+msgstr "Bu yüklenemedi"
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "Couldn't load this month"
+msgstr "Bu ay yüklenemedi"
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Couldn't load your games"
+msgstr "Oyunların yüklenemedi"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Couldn't load your quests."
+msgstr "Görevlerin yüklenemedi."
+
+#: apps/web/src/features/review/ReviewPage.tsx
+msgid "Couldn't open this game"
+msgstr "Bu oyun açılamadı"
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "Couldn't reach chess.com"
+msgstr "chess.com'a ulaşılamadı"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Couldn't save: {saveError}"
+msgstr "Kaydedilemedi: {saveError}"
+
+#: apps/web/src/features/daily/ShareButton.tsx
+msgid "Couldn't share that. Try again?"
+msgstr "Paylaşılamadı. Tekrar dener misin?"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "Credits"
+msgstr "Emeği geçenler"
+
+#: apps/web/src/features/profile/chesscomView.ts
+msgctxt "chess.com time class"
+msgid "Daily"
+msgstr "Daily"
+
+#: apps/web/src/features/daily/QuestBefore.tsx
+msgid "Daily quest #{number}"
+msgstr "Günlük görev #{number}"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Daily quest starts and results (stars and a rough move count);"
+msgstr "Günlük görev başlangıçları ve sonuçları (yıldızlar ve yaklaşık hamle sayısı);"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Day streak"
+msgstr "Gün serisi"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Days in a row on which at least one person in this server cleared the Daily quest."
+msgstr "Bu sunucuda en az bir kişinin Günlük görevi geçtiği art arda günler."
+
+#: apps/web/src/features/daily/QuestFirstInServer.tsx
+msgid "Days in a row on which someone in this server cleared the quest."
+msgstr "Bu sunucuda birinin görevi geçtiği art arda günler."
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Days in a row you cleared the Daily quest. A day you miss or lose starts it again."
+msgstr "Günlük görevi art arda geçtiğin günler. Kaçırdığın ya da kaybettiğin bir gün seriyi sıfırlar."
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "depth {depth}"
+msgstr "derinlik {depth}"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Discord desktop or mobile inside Discord, or your browser family (like Chrome or Firefox) on the website;"
+msgstr "Discord içinde Discord masaüstü ya da mobil, web sitesinde tarayıcı ailen (Chrome veya Firefox gibi);"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "Don't abuse bugs or try to break Rok. If you find a bug, tell us."
+msgstr "Hataları kötüye kullanma ve Rok'u bozmaya çalışma. Bir hata bulursan bize söyle."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Don't want to share? Turn off <0>Share anonymous usage data</0> in Settings and this device stops sending them. We may still count things from the data we already keep to run Rok, like games per mode or active servers per day. Those leave our database only as totals."
+msgstr "Paylaşmak istemiyor musun? Ayarlar'dan <0>Anonim kullanım verisi paylaş</0> seçeneğini kapat, bu cihaz göndermeyi bırakır. Rok'u çalıştırmak için zaten tuttuğumuz verilerden yine de bazı şeyleri sayabiliriz, mesela mod başına oyun sayısı veya günlük aktif sunucular. Bunlar veritabanımızdan sadece toplam olarak çıkar."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+#: apps/web/src/features/games/gameView.ts
+#: apps/web/src/features/games/OutcomeBadge.tsx
+#: apps/web/src/features/profile/questGrid.ts
+#: apps/web/src/features/replay/gameText.ts
+msgctxt "game result"
+msgid "Draw"
+msgstr "Beraberlik"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgctxt "offer a draw"
+msgid "Draw"
+msgstr "Beraberlik"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "Draw by agreement"
+msgstr "Anlaşmayla beraberlik"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "Draw by insufficient material"
+msgstr "Yetersiz malzemeyle beraberlik"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "Draw by repetition"
+msgstr "Tekrarla beraberlik"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "Draw by stalemate"
+msgstr "Pat ile berabere"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "Draw by the 50-move rule"
+msgstr "50 hamle kuralıyla beraberlik"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "Draw on time"
+msgstr "Süreyle beraberlik"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Drawing..."
+msgstr "Çiziliyor..."
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "draws"
+msgstr "beraberlik"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Each square is a day: the number is your stars, ✕ is a quest you didn't clear, empty is missed."
+msgstr "Her kare bir gün: sayı yıldızların, ✕ geçemediğin bir görev, boş olan kaçırdığın gün."
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+#: apps/web/src/features/review/parts.tsx
+msgid "End"
+msgstr "Son"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Ended by {term}"
+msgstr "Nasıl bitti: {term}"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgctxt "game phase"
+msgid "Ending"
+msgstr "Oyun sonu"
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "Engine's top lines"
+msgstr "Motorun en iyi devamları"
+
+#: apps/web/src/features/review/EvalBar.tsx
+msgid "Evaluation {value}"
+msgstr "Değerlendirme {value}"
+
+#: apps/web/src/features/review/EvalBar.tsx
+msgid "Evaluation pending"
+msgstr "Değerlendirme bekleniyor"
+
+#: apps/web/src/features/daily/material.ts
+msgid "Even material"
+msgstr "Malzeme eşit"
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Every game you finish lands here. Replay it move by move, or open the review to see your mistakes and try them again."
+msgstr "Bitirdiğin her oyun buraya gelir. Hamle hamle tekrar izle ya da hatalarını görüp yeniden denemek için incelemeyi aç."
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Every game you played, saved or imported"
+msgstr "Oynadığın, kaydettiğin ya da içe aktardığın her oyun"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Every note says:"
+msgstr "Her notta şunlar var:"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Every star since the first quest."
+msgstr "İlk görevden bu yana her yıldız."
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Everyone"
+msgstr "Herkes"
+
+#: apps/web/src/features/daily/QuestWelcome.tsx
+msgid "Everyone here gets the same position. A new one drops at midnight UTC."
+msgstr "Buradaki herkes aynı pozisyonu alır. Yenisi UTC gece yarısı gelir."
+
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "Everyone here plays the same quest today. You see who cleared it now, and their moves once you finish yours."
+msgstr "Buradaki herkes bugün aynı görevi oynuyor. Kimlerin geçtiğini şimdi, hamlelerini ise sen bitirince görürsün."
+
+#: apps/web/src/features/review/labels.tsx
+msgid "Exactly the move the computer would play."
+msgstr "Tam olarak bilgisayarın oynayacağı hamle."
+
+#: apps/web/src/features/review/labels.tsx
+msgctxt "move badge"
+msgid "Excellent"
+msgstr "Mükemmel"
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "Explore"
+msgstr "Keşfet"
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "Explore from here"
+msgstr "Buradan keşfet"
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "Exploring"
+msgstr "Keşfediyorsun"
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "Exploring · not part of the game"
+msgstr "Keşfediyorsun · oyunun parçası değil"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Find a better move"
+msgstr "Daha iyi bir hamle bul"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "Find a better move in each"
+msgstr "Her birinde daha iyi bir hamle bul"
+
+#: apps/web/src/features/daily/DailyPage.tsx
+msgid "Finish it"
+msgstr "Bitir"
+
+#: apps/web/src/features/daily/DailyPage.tsx
+msgid "Finish it first. It still counts for its day!"
+msgstr "Önce onu bitir. Hâlâ kendi gününe sayılıyor!"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Finish today's quest to see everyone's moves and stars."
+msgstr "Herkesin hamlelerini ve yıldızlarını görmek için bugünkü görevi bitir."
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Finished games land here, ready to replay and review."
+msgstr "Biten oyunlar buraya gelir, tekrar izlemeye ve incelemeye hazır."
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Finished games played here on Rok. Games that stopped early don't count."
+msgstr "Rok'ta oynanıp biten oyunlar. Erken biten oyunlar sayılmaz."
+
+#: apps/web/src/features/review/parts.tsx
+msgid "First move"
+msgstr "İlk hamle"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+#: apps/web/src/features/review/parts.tsx
+msgid "Flip board"
+msgstr "Tahtayı çevir"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Flip board (F)"
+msgstr "Tahtayı çevir (F)"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Friends"
+msgstr "Arkadaşlar"
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "from move {fromMove}"
+msgstr "{fromMove}. hamleden itibaren"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Full strength. Good luck!"
+msgstr "Tam güç. Bol şans!"
+
+#: apps/web/src/features/replay/ReplayPage.tsx
+msgid "Game not found"
+msgstr "Oyun bulunamadı"
+
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "Game over"
+msgstr "Oyun bitti"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "Game report"
+msgstr "Oyun raporu"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Games against people, here on Rok"
+msgstr "İnsanlara karşı oyunlar, burada Rok'ta"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Games against the bots"
+msgstr "Botlara karşı oyunlar"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Games against the computer and coach training in progress (<0>chessdc.computer.*</0>, <1>chessdc.learn.*</1>), cached game reviews (<2>chessdc.review.*</2>) and small choices like <3>chessdc.simul.autoJump</3>."
+msgstr "Süren bilgisayar oyunları ve koç çalışmaları (<0>chessdc.computer.*</0>, <1>chessdc.learn.*</1>), önbelleğe alınmış oyun incelemeleri (<2>chessdc.review.*</2>) ve <3>chessdc.simul.autoJump</3> gibi küçük tercihler."
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Games you brought in from chess.com"
+msgstr "chess.com'dan getirdiğin oyunlar"
+
+#: apps/web/src/features/profile/questGrid.ts
+msgid "Gave up"
+msgstr "Pes etti"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Getting better. Spots simple forks and pins."
+msgstr "Gelişiyor. Basit çatalları ve açmazları görür."
+
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "Give up"
+msgstr "Pes et"
+
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "Give up today's quest?"
+msgstr "Bugünkü görevden vazgeçiyor musun?"
+
+#: apps/web/src/features/games/LoadError.tsx
+msgid "Go home"
+msgstr "Ana sayfaya git"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Go to the end (End)"
+msgstr "Sona git (End)"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Go to the start (Home)"
+msgstr "Başa git (Home)"
+
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "Goals"
+msgstr "Hedefler"
+
+#: apps/web/src/features/review/labels.tsx
+msgctxt "move badge"
+msgid "Good"
+msgstr "İyi"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Good game! Want another?"
+msgstr "İyi oyundu! Bir tane daha?"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "Grades"
+msgstr "Notlar"
+
+#: apps/web/src/features/review/labels.tsx
+msgctxt "move badge"
+msgid "Great"
+msgstr "Harika"
+
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "Great move!"
+msgstr "Harika hamle!"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Hand and brain"
+msgstr "El ve beyin"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Help"
+msgstr "Yardım"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Helps us fix bugs and make Rok faster"
+msgstr "Hataları düzeltmemize ve Rok'u hızlandırmamıza yardım eder"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Here is the move."
+msgstr "İşte hamle."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Hint"
+msgstr "İpucu"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Hint: which piece?"
+msgstr "İpucu: hangi taş?"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Hints off"
+msgstr "İpuçları kapalı"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Hints on"
+msgstr "İpuçları açık"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Hints show an arrow for the move the computer likes best, with a short reason. Takebacks undo your last move and the bot's reply, so you can try something else. The game counts how many you used."
+msgstr "İpuçları, bilgisayarın en sevdiği hamle için kısa bir nedenle birlikte bir ok gösterir. Geri alma, son hamleni ve botun cevabını geri alır, böylece başka bir şey deneyebilirsin. Oyun kaç tane kullandığını sayar."
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "History"
+msgstr "Geçmiş"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Hmm, let me think..."
+msgstr "Hmm, bir düşüneyim..."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Hmm..."
+msgstr "Hmm..."
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "How a try is checked"
+msgstr "Bir deneme nasıl kontrol edilir"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "How close the moves were to the computer's best, from 0 to 100. Around 90 is excellent, 70 is a solid game. It uses Lichess's formula, averaged per player, at depth {depth}."
+msgstr "Hamlelerin bilgisayarın en iyisine ne kadar yakın olduğu, 0'dan 100'e. 90 civarı mükemmel, 70 sağlam bir oyun. Lichess'in formülünü kullanır, oyuncu başına ortalaması alınır, {depth} derinlikte."
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "How everyone did today, as a picture."
+msgstr "Bugün herkesin nasıl oynadığı, resim olarak."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "how fast it loads and responds, connection drops, and errors (the kind of error, its message with numbers, ids and links removed, and the code location);"
+msgstr "ne kadar hızlı yüklendiği ve yanıt verdiği, bağlantı kopmaları ve hatalar (hatanın türü, sayılar, kimlikler ve bağlantılar çıkarılmış mesajı ve koddaki yeri);"
+
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "How likely the bot is to win, by its own count. Good moves drain it. When it hits the bottom two turns in a row, the bot gives up."
+msgstr "Botun kendi hesabına göre kazanma ihtimali. İyi hamleler onu eritir. Art arda iki tur dibe vurursa bot pes eder."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "I'll go first."
+msgstr "Önce ben oynarım."
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "I've saved it"
+msgstr "Kaydettim"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "If these terms change, we'll update this page and the date at the top. Using Rok after that means you accept the new terms. See also our <0>Privacy Policy</0>. Questions? Email <1/>."
+msgstr "Bu şartlar değişirse bu sayfayı ve en üstteki tarihi güncelleriz. Sonrasında Rok'u kullanman yeni şartları kabul ettiğin anlamına gelir. <0>Gizlilik Politikamıza</0> da göz at. Sorun mu var? <1/> adresine e-posta at."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "If this policy changes, we'll update this page and the date at the top."
+msgstr "Bu politika değişirse bu sayfayı ve en üstteki tarihi güncelleriz."
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "Import"
+msgstr "İçe aktar"
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "Import and Analyze"
+msgstr "İçe aktar ve Analiz et"
+
+#: apps/web/src/features/games/gameView.ts
+#: apps/web/src/features/review/parts.tsx
+msgid "Imported"
+msgstr "İçe aktarıldı"
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "Imported! Find it in your games."
+msgstr "İçe aktarıldı! Oyunlarında bulabilirsin."
+
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "In play"
+msgstr "Oynuyor"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "In the game you played {san} here."
+msgstr "Oyunda burada {san} oynamıştın."
+
+#: apps/web/src/features/review/labels.tsx
+msgctxt "move badge"
+msgid "Inaccuracy"
+msgstr "Küçük hata"
+
+#: apps/web/src/features/room/InviteButton.tsx
+msgid "Invite"
+msgstr "Davet et"
+
+#: apps/web/src/features/room/InviteButton.tsx
+msgid "Invite link copied!"
+msgstr "Davet bağlantısı kopyalandı!"
+
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "It counts as your one try for the day."
+msgstr "Günün tek denemesi olarak sayılır."
+
+#: apps/web/src/features/daily/daily.ts
+msgid "It ended in a draw"
+msgstr "Beraberlikle bitti"
+
+#: apps/web/src/features/games/LoadError.tsx
+msgid "It may have been a typo in the link."
+msgstr "Bağlantıda bir yazım hatası olabilir."
+
+#: apps/web/src/features/review/parts.tsx
+msgid "It shows who is winning, called the <0>eval</0>. +2.5 means White is ahead by about two and a half pawns, -1.0 means Black is ahead by one pawn, and M3 means a checkmate in 3 moves."
+msgstr "Kimin kazandığını gösterir, buna <0>değerlendirme</0> denir. +2.5, Beyaz'ın yaklaşık iki buçuk piyon önde olduğu, -1.0 Siyah'ın bir piyon önde olduğu, M3 de 3 hamlede şah mat demek."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "It was about even."
+msgstr "Aşağı yukarı eşitti."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "It's a draw"
+msgstr "Berabere"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Just learned how the pieces move. Leaves things hanging a lot."
+msgstr "Taşların nasıl gittiğini yeni öğrendi. Sık sık taş bırakır."
+
+#: apps/web/src/features/daily/QuestWelcome.tsx
+msgid "Keep the streak alive"
+msgstr "Seriyi koru"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "Key moments"
+msgstr "Önemli anlar"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Keys: ← and → step, Home and End jump, Space plays, + and - change the speed, F flips the board."
+msgstr "Tuşlar: ← ve → adım atar, Home ve End atlar, Boşluk oynatır, + ve - hızı değiştirir, F tahtayı çevirir."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Knows the basics and sometimes forgets to defend."
+msgstr "Temelleri bilir, bazen savunmayı unutur."
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Language"
+msgstr "Dil"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Last game: {when}"
+msgstr "Son oyun: {when}"
+
+#: apps/web/src/features/review/parts.tsx
+msgid "Last move"
+msgstr "Son hamle"
+
+#: apps/web/src/features/legal/LegalPage.tsx
+msgid "Last updated {updated}"
+msgstr "Son güncelleme: {updated}"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Leaderboard"
+msgstr "Sıralama"
+
+#: apps/web/src/features/room/RoomError.tsx
+msgid "Leave room"
+msgstr "Odadan çık"
+
+#: apps/web/src/features/legal/LegalPage.tsx
+msgid "Legal"
+msgstr "Yasal"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "lessons, puzzles, drills and opening courses you play, with stars or a rough score;"
+msgstr "oynadığın dersler, bulmacalar, alıştırmalar ve açılış kursları, yıldız veya yaklaşık puanla;"
+
+#: apps/web/src/features/daily/QuestWelcome.tsx
+msgid "Let's go"
+msgstr "Hadi başlayalım"
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "Let's look at this game!"
+msgstr "Hadi bu oyuna bakalım!"
+
+#: apps/web/src/features/games/players.ts
+msgid "Level {level}"
+msgstr "Seviye {level}"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Level {level} · {strength}"
+msgstr "Seviye {level} · {strength}"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "Liability"
+msgstr "Sorumluluk"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Link"
+msgstr "Bağla"
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "Link copied!"
+msgstr "Bağlantı kopyalandı!"
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Link your chess.com account in Settings, then bring your games in from your profile."
+msgstr "Ayarlar'dan chess.com hesabını bağla, sonra oyunlarını profilinden içe aktar."
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Link your chess.com account to show your rating here and import your games."
+msgstr "Puanını burada göstermek ve oyunlarını içe aktarmak için chess.com hesabını bağla."
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Linked as {linkedName}. Your rating and games show on your profile."
+msgstr "{linkedName} olarak bağlandı. Puanın ve oyunların profilinde görünür."
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Linked to {name}!"
+msgstr "{name} hesabına bağlandı!"
+
+#: apps/web/src/features/review/parts.tsx
+msgid "Live game"
+msgstr "Canlı oyun"
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Load more"
+msgstr "Daha fazla yükle"
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Loading…"
+msgstr "Yükleniyor…"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Look up"
+msgstr "Ara"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Look up a chess.com player"
+msgstr "Bir chess.com oyuncusu ara"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Looking for a good move..."
+msgstr "İyi bir hamle aranıyor..."
+
+#: apps/web/src/features/games/OutcomeBadge.tsx
+msgid "Loss"
+msgstr "Mağlubiyet"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "losses"
+msgstr "mağlubiyet"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Lost"
+msgstr "Kaybetti"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Lost on time"
+msgstr "Süreden kaybetti"
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "Make a move on the board"
+msgstr "Tahtada bir hamle yap"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Make it yours"
+msgstr "Kendine göre ayarla"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "material"
+msgstr "malzeme"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgctxt "game phase"
+msgid "Middle"
+msgstr "Orta oyun"
+
+#: apps/web/src/features/daily/QuestParts.tsx
+#: apps/web/src/features/profile/questGrid.ts
+msgid "Missed"
+msgstr "Kaçırdı"
+
+#: apps/web/src/features/review/labels.tsx
+msgctxt "move badge"
+msgid "Mistake"
+msgstr "Hata"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "modes and game settings you pick, challenges, tables, rematches and gifts of time, and how games end: the mode, the reason, your result, and the rough length;"
+msgstr "seçtiğin modlar ve oyun ayarları, meydan okumalar, masalar, rövanşlar ve süre hediyeleri, ayrıca oyunların nasıl bittiği: mod, neden, sonucun ve yaklaşık uzunluk;"
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "Month"
+msgstr "Ay"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "More"
+msgstr "Daha fazla"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "More about you"
+msgstr "Seninle ilgili daha fazlası"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "More stats"
+msgstr "Daha fazla istatistik"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Move"
+msgstr "Hamle"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Move {move}"
+msgstr "{move}. hamle"
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "Move {moveAt} of {moves}"
+msgstr "{moveAt}. hamle / {moves}"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Move {shown} of {total}"
+msgstr "Hamle {shown} / {total}"
+
+#: apps/web/src/features/review/parts.tsx
+msgid "Move badges"
+msgstr "Hamle rozetleri"
+
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "Moves"
+msgstr "Hamleler"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Moves and more"
+msgstr "Hamleler ve fazlası"
+
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "Moves left"
+msgstr "Kalan hamleler"
+
+#: apps/web/src/features/review/Timeline.tsx
+msgid "Moves of {label}"
+msgstr "{label} hamleleri"
+
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "Moves used"
+msgstr "Kullanılan hamleler"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Moves, captures, and the victory jingle"
+msgstr "Hamleler, taş almalar ve zafer müziği"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Much better for the bot"
+msgstr "Bot çok daha iyi"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Much better for you"
+msgstr "Sen çok daha iyisin"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "Nearly as strong as the best move."
+msgstr "Neredeyse en iyi hamle kadar güçlü."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "New bot"
+msgstr "Yeni bot"
+
+#: apps/web/src/features/daily/QuestFirstInServer.tsx
+msgid "New here"
+msgstr "Yeni"
+
+#: apps/web/src/features/daily/NextIn.tsx
+msgid "New one in <0>{countdown}</0>"
+msgstr "Yenisi <0>{countdown}</0> sonra"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+#: apps/web/src/features/replay/ReplayKit.tsx
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Next"
+msgstr "İleri"
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "Next mistake"
+msgstr "Sonraki hata"
+
+#: apps/web/src/features/review/parts.tsx
+msgid "Next move"
+msgstr "Sonraki hamle"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Next move (→)"
+msgstr "Sonraki hamle (→)"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Next position"
+msgstr "Sonraki pozisyon"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "No ads."
+msgstr "Reklam yok."
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "No bot games yet"
+msgstr "Henüz bot oyunu yok"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "No chess.com account linked."
+msgstr "Bağlı chess.com hesabı yok."
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "No engines or outside help in games against other people. Against the computer, in the Daily quest's bot game and in Learn, use whatever helps you learn."
+msgstr "Başka insanlara karşı oyunlarda motor ya da dışarıdan yardım yok. Bilgisayara karşı, Günlük görevin bot oyununda ve Öğren'de öğrenmene ne yardım ediyorsa kullan."
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "No games on chess.com yet"
+msgstr "Henüz chess.com'da oyun yok"
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "No games this month"
+msgstr "Bu ay oyun yok"
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "No games with friends yet"
+msgstr "Henüz arkadaşlarla oyun yok"
+
+#: apps/web/src/features/games/GamesPage.tsx
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "No games yet"
+msgstr "Henüz oyun yok"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "No harassment, hate or spam toward other players."
+msgstr "Diğer oyunculara taciz, nefret ya da spam yok."
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "No mistakes at all. Clean game!"
+msgstr "Hiç hata yok. Tertemiz oyun!"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "No mistakes or blunders in this game. Nice!"
+msgstr "Bu oyunda hata ya da büyük hata yok. Süper!"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "No outside analytics or tracking scripts. Our own anonymous usage data is described above."
+msgstr "Dışarıdan analiz ya da takip betikleri yok. Kendi anonim kullanım verimiz yukarıda anlatıldı."
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "No player called {username}"
+msgstr "{username} adında bir oyuncu yok"
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "No quests yet"
+msgstr "Henüz görev yok"
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "No rated games yet."
+msgstr "Henüz puanlı oyun yok."
+
+#: apps/web/src/features/games/gameView.ts
+#: apps/web/src/features/games/OutcomeBadge.tsx
+msgid "No result"
+msgstr "Sonuç yok"
+
+#: apps/web/src/features/daily/quest.ts
+msgid "No stars left. Win anyway!"
+msgstr "Yıldız kalmadı. Yine de kazan!"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "No stars yet"
+msgstr "Henüz yıldız yok"
+
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "Nobody else yet. Be the first!"
+msgstr "Henüz kimse yok. İlk sen ol!"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Nobody finished yet"
+msgstr "Henüz kimse bitirmedi"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Nobody has cleared it yet."
+msgstr "Henüz kimse geçemedi."
+
+#: apps/web/src/features/leaderboard/board.ts
+msgid "Nobody here has a streak going yet. Clear today's quest to start one!"
+msgstr "Burada henüz kimsenin serisi yok. Bir seri başlatmak için bugünkü görevi geç!"
+
+#: apps/web/src/features/daily/QuestFirstInServer.tsx
+msgid "Nobody here has played a Rok quest yet. Clear today's to start the server streak and take the top spot."
+msgstr "Burada henüz kimse Rok görevi oynamadı. Sunucu serisini başlatmak ve zirveye oturmak için bugünkünü geç."
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "None"
+msgstr "Yok"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "not beaten"
+msgstr "yenilmedi"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Not beaten yet."
+msgstr "Henüz yenilmedi."
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Not cleared"
+msgstr "Geçemedi"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Not enough pieces to mate"
+msgstr "Mat için yeterli taş yok"
+
+#: apps/web/src/features/profile/questGrid.ts
+msgid "Not played yet"
+msgstr "Henüz oynanmadı"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Not signed in"
+msgstr "Giriş yapılmadı"
+
+#: apps/web/src/features/daily/DailyPage.tsx
+#: apps/web/src/features/profile/questGrid.ts
+msgid "Not this time"
+msgstr "Bu sefer olmadı"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Not today"
+msgstr "Bugün olmadı"
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Nothing imported yet"
+msgstr "Henüz içe aktarılan yok"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Nothing to retry"
+msgstr "Yeniden denenecek bir şey yok"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Offer a draw"
+msgstr "Beraberlik teklif et"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "On big screens, the other games in your room show up small next to your board. Tap one to watch it big. Your game keeps going."
+msgstr "Büyük ekranlarda odandaki diğer oyunlar tahtanın yanında küçük görünür. Büyük izlemek için birine dokun. Senin oyunun sürer."
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "One position a day for the whole server. Beat the bot for stars."
+msgstr "Tüm sunucuya günde bir pozisyon. Yıldız için botu yen."
+
+#: apps/web/src/features/daily/QuestWelcome.tsx
+msgid "One quest, the whole server"
+msgstr "Tek görev, tüm sunucu"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "One square per move you made: green is good, yellow with a dot is an inaccuracy, orange with a ? is a mistake, red with an ✕ is a blunder. Grey squares are still being checked."
+msgstr "Yaptığın her hamle için bir kare: yeşil iyi, noktalı sarı küçük hata, ? işaretli turuncu hata, ✕ işaretli kırmızı büyük hata. Gri kareler hâlâ kontrol ediliyor."
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "Open"
+msgstr "Aç"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Open chess.com settings"
+msgstr "chess.com ayarlarını aç"
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Open settings"
+msgstr "Ayarları aç"
+
+#: apps/web/src/features/review/ReviewPage.tsx
+msgid "Open the game"
+msgstr "Oyunu aç"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgctxt "game phase"
+msgid "Opening"
+msgstr "Açılış"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Other games"
+msgstr "Diğer oyunlar"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Other services"
+msgstr "Diğer hizmetler"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "Ouch, this one hurt."
+msgstr "Ah, bu acıttı."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Ouch. Let me think."
+msgstr "Ah. Bir düşüneyim."
+
+#: apps/web/src/features/daily/daily.ts
+#: apps/web/src/features/daily/QuestResult.tsx
+#: apps/web/src/features/games/gameView.ts
+#: apps/web/src/features/profile/questGrid.ts
+msgid "Out of moves"
+msgstr "Hamleler bitti"
+
+#: apps/web/src/features/daily/daily.ts
+msgid "Out of moves ({max})"
+msgstr "Hamleler bitti ({max})"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Out of time, but nobody had enough pieces left to mate."
+msgstr "Süre bitti ama kimsede mat edecek kadar taş kalmamıştı."
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Past quests"
+msgstr "Geçmiş görevler"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Paste it in Location on chess.com, then save"
+msgstr "chess.com'da Konum alanına yapıştır, sonra kaydet"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Pause"
+msgstr "Duraklat"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Pause (Space)"
+msgstr "Duraklat (Boşluk)"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Period"
+msgstr "Dönem"
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "PGN copied!"
+msgstr "PGN kopyalandı!"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Pick a bot"
+msgstr "Bir bot seç"
+
+#: apps/web/src/features/computer/ComputerPage.tsx
+msgid "Pick a bot in the full view"
+msgstr "Tam ekranda bir bot seç"
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "Pick a month to see the games played then."
+msgstr "O ay oynanan oyunları görmek için bir ay seç."
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "Picture"
+msgstr "Resim"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Piece animations"
+msgstr "Taş animasyonları"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Pieces"
+msgstr "Taşlar"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Pieces slide instead of jumping"
+msgstr "Taşlar zıplamak yerine kayar"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Play"
+msgstr "Oynat"
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "Play {firstMove}"
+msgstr "{firstMove} oyna"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Play {name}"
+msgstr "{name} ile oyna"
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Play a friend"
+msgstr "Bir arkadaşla oyna"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Play as"
+msgstr "Taraf"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "Play fair and be kind"
+msgstr "Adil oyna, nazik ol"
+
+#: apps/web/src/features/daily/DailyPage.tsx
+#: apps/web/src/features/review/StepView.tsx
+msgid "Play it"
+msgstr "Oyna"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Play speed (+ and -)"
+msgstr "Oynatma hızı (+ ve -)"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Play speed {speed}x, tap for {next}x"
+msgstr "Oynatma hızı {speed}x, {next}x için dokun"
+
+#: apps/web/src/features/computer/ComputerPage.tsx
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Play the computer"
+msgstr "Bilgisayara karşı oyna"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Play the game (Space)"
+msgstr "Oyunu oynat (Boşluk)"
+
+#: apps/web/src/features/games/GamesPage.tsx
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Play today's quest"
+msgstr "Bugünkü görevi oyna"
+
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "played {lastBotMove}"
+msgstr "{lastBotMove} oynadı"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Player not found"
+msgstr "Oyuncu bulunamadı"
+
+#: apps/web/src/features/profile/questGrid.ts
+msgid "Playing now"
+msgstr "Şu an oynuyor"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Plays for fun. Takes free pieces, misses tricks."
+msgstr "Eğlencesine oynar. Bedava taşları alır, tuzakları kaçırır."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Plays solid moves and punishes loose pieces."
+msgstr "Sağlam hamleler yapar, korumasız taşları cezalandırır."
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "Position in the game"
+msgstr "Oyundaki konum"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Positions in this round"
+msgstr "Bu turdaki pozisyonlar"
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "Post a picture of the board to a Discord chat"
+msgstr "Tahtanın resmini bir Discord sohbetine gönder"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Practice"
+msgstr "Çalış"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Premoves"
+msgstr "Ön hamleler"
+
+#: apps/web/src/features/review/parts.tsx
+msgid "Previous move"
+msgstr "Önceki hamle"
+
+#: apps/web/src/features/legal/LegalPage.tsx
+msgid "Privacy"
+msgstr "Gizlilik"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Privacy Policy"
+msgstr "Gizlilik Politikası"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Prove it's you, {name}"
+msgstr "Bu hesabın senin olduğunu kanıtla, {name}"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Puzzle and opening data come from public datasets. They contain no personal data."
+msgstr "Bulmaca ve açılış verileri herkese açık veri setlerinden gelir. Kişisel veri içermezler."
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "puzzle rush"
+msgstr "bulmaca koşusu"
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "puzzles"
+msgstr "bulmaca"
+
+#: apps/web/src/features/games/gameView.ts
+#: apps/web/src/features/review/parts.tsx
+msgid "Quest"
+msgstr "Görev"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Quest {number} results"
+msgstr "{number}. görevin sonuçları"
+
+#. placeholder {0}: day.stars ?? 0
+#: apps/web/src/features/profile/questGrid.ts
+msgid "Quest {number}: {0, plural, one {# star} other {# stars}}"
+msgstr "Görev {number}: {0, plural, one {# yıldız} other {# yıldız}}"
+
+#: apps/web/src/features/profile/questGrid.ts
+msgid "Quest {number}: {text}"
+msgstr "Görev {number}: {text}"
+
+#: apps/web/src/features/daily/DailyGame.tsx
+#: apps/web/src/features/daily/DailyPage.tsx
+msgid "Quest #{number}"
+msgstr "Görev #{number}"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Quest #{number} cleared"
+msgstr "Görev #{number} geçildi"
+
+#: apps/web/src/features/daily/DailyPage.tsx
+msgid "Quest #{number} is still going"
+msgstr "Görev #{number} hâlâ sürüyor"
+
+#: apps/web/src/features/daily/DailyPage.tsx
+msgid "Quest #{number} is waiting"
+msgstr "Görev #{number} seni bekliyor"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Quest #{number} over"
+msgstr "Görev #{number} bitti"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Quest #{number} recap"
+msgstr "Görev #{number} özeti"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Quests"
+msgstr "Görevler"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Queue a move while the other side thinks"
+msgstr "Rakip düşünürken hamleni sıraya koy"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Random"
+msgstr "Rastgele"
+
+#: apps/web/src/features/profile/chesscomView.ts
+msgid "Rapid"
+msgstr "Rapid"
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "Ratings"
+msgstr "Puanlar"
+
+#: apps/web/src/features/legal/LegalPage.tsx
+msgid "Read it at rok.guzelbirisim.com{path}"
+msgstr "rok.guzelbirisim.com{path} adresinden oku"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Recap"
+msgstr "Özet"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Record"
+msgstr "Karne"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+#: apps/web/src/features/daily/QuestResult.tsx
+#: apps/web/src/features/games/GamesPage.tsx
+#: apps/web/src/features/profile/ChesscomGames.tsx
+#: apps/web/src/features/review/ReportView.tsx
+msgid "Replay"
+msgstr "Tekrar izle"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Replay quest {number}"
+msgstr "{number}. görevi tekrar izle"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Reset tips"
+msgstr "İpuçlarını sıfırla"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Resign"
+msgstr "Pes et"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Resign?"
+msgstr "Pes ediyor musun?"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Resigned"
+msgstr "Pes etti"
+
+#: apps/web/src/features/replay/replay.ts
+msgctxt "ended by"
+msgid "resigning"
+msgstr "pes etme"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "result"
+msgstr "sonuç"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+#: apps/web/src/features/review/ExploreView.tsx
+#: apps/web/src/features/review/parts.tsx
+#: apps/web/src/features/review/StepView.tsx
+msgid "Retry"
+msgstr "Tekrar dene"
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "Retry this move"
+msgstr "Bu hamleyi tekrar dene"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Retry your mistakes"
+msgstr "Hatalarını tekrar dene"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Retry your mistakes · {at} of {count}"
+msgstr "Hatalarını tekrar dene · {count} içinden {at}"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+#: apps/web/src/features/daily/QuestResult.tsx
+#: apps/web/src/features/games/GamesPage.tsx
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Review"
+msgstr "İncele"
+
+#: apps/web/src/features/daily/daily.ts
+msgid "Rok daily quest #{number}"
+msgstr "Rok günlük görev #{number}"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "Rok is a free chess app for Discord and the web, run by one developer as a hobby. It's provided as is, without any warranty. Things may break, change or stop at any time, and we may change or shut down Rok whenever we need to."
+msgstr "Rok, Discord ve web için ücretsiz bir satranç uygulaması ve tek bir geliştirici tarafından hobi olarak yürütülüyor. Olduğu gibi, hiçbir garanti olmadan sunulur. İşler bozulabilir, değişebilir ya da her an durabilir; Rok'u gerektiğinde değiştirebilir ya da kapatabiliriz."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Rok is a free hobby chess app for Discord and the web. It is run by its developer as a hobby, not by a company. Questions? Email <0/>."
+msgstr "Rok, Discord ve web için ücretsiz bir hobi satranç uygulaması. Bir şirket değil, geliştiricisi tarafından hobi olarak yürütülüyor. Sorun mu var? <0/> adresine e-posta at."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Rok keeps only what it needs to run your games, quests and lessons. No ads, no selling, and nothing that follows you as a person."
+msgstr "Rok sadece oyunlarını, görevlerini ve derslerini çalıştırmak için gerekenleri tutar. Reklam yok, satış yok ve seni kişi olarak takip eden hiçbir şey yok."
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "Rok uses other people's great work: the Stockfish engine (GPL-3.0, credited where it runs), Lichess puzzle and opening data (CC0), plus open-licensed fonts, pieces and illustrations. Each belongs to its authors under its own license."
+msgstr "Rok başkalarının harika emeğini kullanıyor: Stockfish motoru (GPL-3.0, çalıştığı yerde belirtilir), Lichess bulmaca ve açılış verileri (CC0), ayrıca açık lisanslı yazı tipleri, taşlar ve çizimler. Her biri kendi lisansıyla sahiplerine aittir."
+
+#: apps/web/src/features/replay/replay.ts
+msgctxt "ended by"
+msgid "running out of time"
+msgstr "süre bitimi"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Same position three times"
+msgstr "Aynı pozisyon üç kez"
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "Save the moves as a .pgn file"
+msgstr "Hamleleri .pgn dosyası olarak kaydet"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Saving your game..."
+msgstr "Oyunun kaydediliyor..."
+
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "Scores unlock when you clear it"
+msgstr "Geçince skorlar açılır"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "See every move and the graph"
+msgstr "Her hamleyi ve grafiği gör"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "See results"
+msgstr "Sonuçları gör"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "See the best moves and where it turned"
+msgstr "En iyi hamleleri ve oyunun nerede döndüğünü gör"
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "Send this game to a Discord chat"
+msgstr "Bu oyunu bir Discord sohbetine gönder"
+
+#: apps/web/src/features/daily/QuestFirstInServer.tsx
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Server streak"
+msgstr "Sunucu serisi"
+
+#: apps/web/src/features/daily/QuestFirstInServer.tsx
+msgid "Server streak: 0 days. Yours could be day 1."
+msgstr "Sunucu serisi: 0 gün. 1. gün senin olabilir."
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Settings"
+msgstr "Ayarlar"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Settings are saved on this device."
+msgstr "Ayarlar bu cihaza kaydedilir."
+
+#: apps/web/src/features/daily/ShareButton.tsx
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "Share"
+msgstr "Paylaş"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Share anonymous usage data"
+msgstr "Anonim kullanım verilerini paylaş"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Share recap"
+msgstr "Özeti paylaş"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Share this picture to any Discord chat."
+msgstr "Bu resmi herhangi bir Discord sohbetinde paylaş."
+
+#: apps/web/src/features/daily/ShareButton.tsx
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "Shared!"
+msgstr "Paylaşıldı!"
+
+#: apps/web/src/features/replay/ShareActions.tsx
+msgid "Sharing"
+msgstr "Paylaşım"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Show everyone"
+msgstr "Herkesi göster"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Show guides the first time you try a mode. The ? buttons always stay."
+msgstr "Bir modu ilk denediğinde rehber göster. ? düğmeleri hep kalır."
+
+#: apps/web/src/features/review/ReportView.tsx
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Show me"
+msgstr "Göster"
+
+#: apps/web/src/features/profile/ChesscomGames.tsx
+msgid "Show more"
+msgstr "Daha fazla göster"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Show other games while I play"
+msgstr "Oynarken diğer oyunları göster"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Show the best move"
+msgstr "En iyi hamleyi göster"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Show your rating and recent games on your profile"
+msgstr "Puanını ve son oyunlarını profilinde göster"
+
+#: apps/web/src/features/review/model.ts
+msgid "Shown"
+msgstr "Gösterildi"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Sign in"
+msgstr "Giriş yap"
+
+#: apps/web/src/features/daily/QuestBefore.tsx
+msgid "Sign in to play"
+msgstr "Oynamak için giriş yap"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Sign in to save it"
+msgstr "Kaydetmek için giriş yap"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Sign out"
+msgstr "Çıkış yap"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Signed in through Discord"
+msgstr "Discord üzerinden giriş yapıldı"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Signed in with Discord"
+msgstr "Discord ile giriş yapıldı"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Skip this one"
+msgstr "Bunu atla"
+
+#: apps/web/src/features/review/model.ts
+msgid "Skipped"
+msgstr "Atlandı"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Small boards of the room's other games beside yours"
+msgstr "Odadaki diğer oyunlar, seninkinin yanında küçük tahtalarda"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Some things are saved only on your device, in your browser's local storage, under keys that start with <0>chessdc.</0>:"
+msgstr "Bazı şeyler sadece cihazında, tarayıcının yerel depolamasında, <0>chessdc.</0> ile başlayan anahtarlar altında saklanır:"
+
+#: apps/web/src/features/leaderboard/board.ts
+msgid "Someone here cleared the quest on {since}."
+msgstr "Burada biri görevi {since} tarihinde geçti."
+
+#: apps/web/src/features/leaderboard/board.ts
+msgid "Someone here cleared today's quest. Clear tomorrow's to keep it going!"
+msgstr "Burada biri bugünkü görevi geçti. Seriyi sürdürmek için yarınkini geç!"
+
+#: apps/web/src/features/leaderboard/board.ts
+msgid "Someone here has cleared the quest every day since {since}."
+msgstr "Burada biri {since} tarihinden beri görevi her gün geçiyor."
+
+#: apps/web/src/features/room/RoomError.tsx
+msgid "Something went wrong. Try again in a moment."
+msgstr "Bir şeyler ters gitti. Birazdan tekrar dene."
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Sounds"
+msgstr "Sesler"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "Spotted the punishment."
+msgstr "Cezayı gördün."
+
+#: apps/web/src/features/replay/replay.ts
+msgctxt "ended by"
+msgid "stalemate"
+msgstr "pat"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Stalemate"
+msgstr "Pat"
+
+#: apps/web/src/features/daily/DailyGame.tsx
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "Stars"
+msgstr "Yıldızlar"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "stars · streak"
+msgstr "yıldız · seri"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Stars from the Daily quest: 3 for a win in 25 moves or fewer, 2 in 40, 1 in 60. The streak is days in a row you cleared it."
+msgstr "Günlük görev yıldızları: 25 hamle veya daha azında kazanırsan 3, 40'ta 2, 60'ta 1. Seri, görevi art arda geçtiğin gün sayısı."
+
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "Stars on track"
+msgstr "Gidişata göre yıldızlar"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Stars show your best win against each bot: win in fewer moves for more stars."
+msgstr "Yıldızlar her bota karşı en iyi galibiyetini gösterir: daha az hamlede kazan, daha çok yıldız al."
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+#: apps/web/src/features/review/parts.tsx
+#: apps/web/src/features/review/StepView.tsx
+msgid "Start"
+msgstr "Başlangıç"
+
+#: apps/web/src/features/daily/QuestBefore.tsx
+msgid "Start quest"
+msgstr "Göreve başla"
+
+#: apps/web/src/features/daily/QuestBefore.tsx
+msgid "Start quest {number}"
+msgstr "{number}. göreve başla"
+
+#: apps/web/src/features/daily/QuestFirstInServer.tsx
+msgid "Start quest #{number}"
+msgstr "Görev #{number} başlasın"
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "Starting the computer..."
+msgstr "Bilgisayar başlatılıyor..."
+
+#: apps/web/src/features/daily/QuestBefore.tsx
+msgid "Starting..."
+msgstr "Başlıyor..."
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "Step through"
+msgstr "Adım adım bak"
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "Step through it, or tap a tile or the graph."
+msgstr "Adım adım ilerle ya da bir kareye veya grafiğe dokun."
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "Still checking this one..."
+msgstr "Buna hâlâ bakılıyor..."
+
+#: apps/web/src/features/review/labels.tsx
+msgid "Straight from opening theory."
+msgstr "Doğrudan açılış teorisinden."
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Streak {streakText}"
+msgstr "Seri {streakText}"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Stuck? Tap Hint for an arrow."
+msgstr "Takıldın mı? Ok için İpucu'na dokun."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Take back"
+msgstr "Geri al"
+
+#: apps/web/src/features/legal/LegalPage.tsx
+msgid "Terms"
+msgstr "Şartlar"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "Terms of Service"
+msgstr "Hizmet Şartları"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "The % is the score: a win counts 1, a draw counts half."
+msgstr "% skor demek: galibiyet 1, beraberlik yarım sayılır."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "the app version, and whether it runs in Discord or on the website;"
+msgstr "uygulama sürümü ve Discord'da mı yoksa web sitesinde mi çalıştığı;"
+
+#: apps/web/src/features/review/parts.tsx
+msgid "The bar next to the board"
+msgstr "Tahtanın yanındaki çubuk"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "The best answer right after the other player slipped up."
+msgstr "Rakip hata yaptıktan hemen sonraki en iyi cevap."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "The best move was checkmate on the back rank."
+msgstr "En iyi hamle son sırada şah mattı."
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "The better line"
+msgstr "Daha iyi devam"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "The big slips and the best finds. Tap one to see it on the board."
+msgstr "Büyük hatalar ve en iyi buluşlar. Tahtada görmek için birine dokun."
+
+#: apps/web/src/features/review/explainText.ts
+msgctxt "object of a move"
+msgid "the bishop"
+msgstr "fili"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "The bot can force checkmate"
+msgstr "Bot şah mata zorlayabilir"
+
+#: apps/web/src/features/daily/daily.ts
+msgid "The bot found a mate"
+msgstr "Bot bir mat buldu"
+
+#: apps/web/src/features/daily/daily.ts
+msgid "The bot gave up!"
+msgstr "Bot pes etti!"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "The bot ran out of time."
+msgstr "Botun süresi bitti."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "The bot wins this one."
+msgstr "Bu sefer bot kazanır."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "The bot won"
+msgstr "Bot kazandı"
+
+#: apps/web/src/features/review/parts.tsx
+msgid "The check stopped: {error}"
+msgstr "Kontrol durdu: {error}"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "The chess engine (Stockfish) runs in your browser or on our own server."
+msgstr "Satranç motoru (Stockfish) tarayıcında ya da kendi sunucumuzda çalışır."
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "The computer couldn't check that move. Try again."
+msgstr "Bilgisayar o hamleyi kontrol edemedi. Tekrar dene."
+
+#: apps/web/src/features/review/parts.tsx
+msgid "The computer gives every move a badge, from Brilliant down to Blunder."
+msgstr "Bilgisayar her hamleye Muhteşem'den Büyük hata'ya kadar bir rozet verir."
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "The computer is checking your game first."
+msgstr "Bilgisayar önce oyununa bakıyor."
+
+#: apps/web/src/features/review/parts.tsx
+msgid "The computer looks at every position of the game once. It runs on your device, and the result is saved, so next time it opens at once."
+msgstr "Bilgisayar oyunun her pozisyonuna bir kez bakar. Cihazında çalışır ve sonuç kaydedilir, böylece bir dahaki sefere hemen açılır."
+
+#: apps/web/src/features/review/ReviewPage.tsx
+msgid "The computer only knows normal chess. Open the game to replay it."
+msgstr "Bilgisayar yalnızca normal satrancı bilir. Tekrar izlemek için oyunu aç."
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "The computer stopped: {error}"
+msgstr "Bilgisayar durdu: {error}"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "The computer's best move passes at once. Any other move passes when the computer finds it about as good. You get three tries."
+msgstr "Bilgisayarın en iyi hamlesi hemen geçer. Başka bir hamle, bilgisayar onu da aşağı yukarı aynı iyilikte bulursa geçer. Üç deneme hakkın var."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "The computer's quick <0>evaluation</0> of the position. More green means better for you. It's a guess, not a promise!"
+msgstr "Bilgisayarın pozisyonla ilgili hızlı <0>değerlendirmesi</0>. Yeşil çoğaldıkça senin için daha iyi. Bu bir tahmin, söz değil!"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "The computer's top pick."
+msgstr "Bilgisayarın ilk tercihi."
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "The game is over in this position."
+msgstr "Bu pozisyonda oyun bitmiş."
+
+#: apps/web/src/features/games/OutcomeBadge.tsx
+msgid "The game stopped before anyone won"
+msgstr "Oyun kimse kazanmadan durdu"
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "The graph"
+msgstr "Grafik"
+
+#: apps/web/src/features/review/explainText.ts
+msgctxt "object of a move"
+msgid "the king"
+msgstr "şahı"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "The king is stuck on its back rank, so {reply} is checkmate."
+msgstr "Şah son sırasında sıkışmış, bu yüzden {reply} şah mat."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "The king is stuck on its back rank, so the reply is checkmate."
+msgstr "Şah son sırasında sıkışmış, bu yüzden cevap şah mat."
+
+#: apps/web/src/features/review/explainText.ts
+msgctxt "object of a move"
+msgid "the knight"
+msgstr "atı"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "the layout (full view, picture-in-picture or grid) and the window size, rounded to 40 pixels;"
+msgstr "düzen (tam görünüm, resim içinde resim ya da ızgara) ve pencere boyutu, 40 piksele yuvarlanmış;"
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "The move played in the game"
+msgstr "Oyunda oynanan hamle"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "The move was {bestSan}."
+msgstr "Hamle {bestSan} idi."
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "The number under each bot is a rough rating, like the ones chess sites use. Most beginners are around 400 to 800. Start low and move up when you win."
+msgstr "Her botun altındaki sayı, satranç sitelerinin kullandığı gibi kaba bir puan. Yeni başlayanların çoğu 400 ile 800 arasında. Düşükten başla, kazandıkça yüksel."
+
+#: apps/web/src/features/review/explainText.ts
+msgctxt "object of a move"
+msgid "the pawn"
+msgstr "piyonu"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "The pills below count every game you played or saved, this week, this month and ever."
+msgstr "Aşağıdaki kutucuklar bu hafta, bu ay ve şimdiye kadar oynadığın ya da kaydettiğin her oyunu sayar."
+
+#: apps/web/src/features/review/explainText.ts
+msgctxt "object of a move"
+msgid "the queen"
+msgstr "veziri"
+
+#: apps/web/src/features/review/explainText.ts
+msgctxt "object of a move"
+msgid "the rook"
+msgstr "kaleyi"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "The short version: Rok is free, play fair, be kind, and know that it's a hobby project."
+msgstr "Kısaca: Rok ücretsiz, adil oyna, nazik ol ve bunun bir hobi projesi olduğunu bil."
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "The turning point · move {turningMove}"
+msgstr "Dönüm noktası · {turningMove}. hamle"
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "The two best moves the computer finds here, with what it expects next. The number shows who is ahead, like the bar next to the board. Tap a line to play its first move."
+msgstr "Bilgisayarın burada bulduğu en iyi iki hamle ve sonrasında beklediği devam. Sayı, tahtanın yanındaki çubuk gibi kimin önde olduğunu gösterir. İlk hamlesini oynamak için bir devama dokun."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "There was a checkmate here."
+msgstr "Burada bir şah mat vardı."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "There was a checkmate on the back rank here."
+msgstr "Burada son sırada bir şah mat vardı."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "There was a fork here."
+msgstr "Burada bir çatal vardı."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "There was a piece to win here."
+msgstr "Burada kazanılacak bir taş vardı."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "There was a pin here."
+msgstr "Burada bir açmaz vardı."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "There was checkmate in {mateIn}, starting with {best}."
+msgstr "{best} ile başlayan {mateIn} hamlede şah mat vardı."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "There was checkmate in {mateIn}."
+msgstr "{mateIn} hamlede şah mat vardı."
+
+#: apps/web/src/features/review/labels.tsx
+msgid "There was something better."
+msgstr "Daha iyi bir şey vardı."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "These notes never contain your Discord id, name or avatar, server, channel or message ids, your chess.com username, your IP address, or anything you type. Numbers like game length are rounded into ranges."
+msgstr "Bu notlar asla Discord kimliğini, adını ya da avatarını, sunucu, kanal ya da mesaj kimliklerini, chess.com kullanıcı adını, IP adresini veya yazdığın herhangi bir şeyi içermez. Oyun uzunluğu gibi sayılar aralıklara yuvarlanır."
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Things like which screens open, which modes get played, how games end, load times and errors. No names, no Discord ids, nothing you type, and nothing that ties it to you. Turn it off and this device sends none of it."
+msgstr "Hangi ekranların açıldığı, hangi modların oynandığı, oyunların nasıl bittiği, yüklenme süreleri ve hatalar gibi şeyler. İsim yok, Discord kimliği yok, yazdığın hiçbir şey yok, seni işaret eden hiçbir şey yok. Kapatırsan bu cihaz hiçbirini göndermez."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Thinking"
+msgstr "Düşünüyor"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+#: apps/web/src/features/daily/DailyGame.tsx
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "Thinking..."
+msgstr "Düşünüyor..."
+
+#: apps/web/src/features/review/ReviewPage.tsx
+msgid "This game can't be reviewed"
+msgstr "Bu oyun incelenemez"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "This gave away a good part of your advantage."
+msgstr "Bu, üstünlüğünün önemli bir kısmını verdi."
+
+#: apps/web/src/features/review/labels.tsx
+msgid "This gave away some of your edge."
+msgstr "Bu, üstünlüğünün bir kısmını verdi."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "This gives away some of the edge."
+msgstr "Bu, üstünlüğün bir kısmını veriyor."
+
+#: apps/web/src/features/legal/LegalPage.tsx
+msgid "This is a translation to help you read it. If it differs from the English version, the English version applies."
+msgstr "Bu, okumana yardım etmek için bir çeviri. İngilizce sürümle farklıysa İngilizce sürüm geçerlidir."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "This lets the other side force checkmate in {mateIn}, starting with {reply}."
+msgstr "Bu, rakibin {reply} ile başlayarak {mateIn} hamlede şah mata zorlamasına izin veriyor."
+
+#: apps/web/src/features/review/explainText.ts
+msgid "This lets the other side force checkmate in {mateIn}."
+msgstr "Bu, rakibin {mateIn} hamlede şah mata zorlamasına izin veriyor."
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "this month"
+msgstr "bu ay"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "This server"
+msgstr "Bu sunucu"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "This server's podium"
+msgstr "Bu sunucunun kürsüsü"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "This walks into checkmate: {reply} ends the game."
+msgstr "Bu hamle şah mata yürüyor: {reply} oyunu bitiriyor."
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "this week"
+msgstr "bu hafta"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "This week"
+msgstr "Bu hafta"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Three quick steps. You can remove the code after."
+msgstr "Üç hızlı adım. Kodu sonra silebilirsin."
+
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "Time"
+msgstr "Süre"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Tips for beginners"
+msgstr "Yeni başlayanlara ipuçları"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Tips reset. You will see them again."
+msgstr "İpuçları sıfırlandı. Hepsini yeniden göreceksin."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "To fix bugs and see what people enjoy, the app sends our own server small anonymous notes about how it's used. They go to the same address as the app itself. No outside analytics service sees them, and no cookies are used."
+msgstr "Hataları düzeltmek ve insanların neyi sevdiğini görmek için uygulama, nasıl kullanıldığına dair küçük anonim notları kendi sunucumuza gönderir. Uygulamanın kendisiyle aynı adrese giderler. Hiçbir dış analiz hizmeti onları görmez ve çerez kullanılmaz."
+
+#: apps/web/src/features/review/explainText.ts
+msgctxt "pinned to"
+msgid "to the bishop"
+msgstr "file"
+
+#: apps/web/src/features/review/explainText.ts
+msgctxt "pinned to"
+msgid "to the king"
+msgstr "şaha"
+
+#: apps/web/src/features/review/explainText.ts
+msgctxt "pinned to"
+msgid "to the knight"
+msgstr "ata"
+
+#: apps/web/src/features/review/explainText.ts
+msgctxt "pinned to"
+msgid "to the pawn"
+msgstr "piyona"
+
+#: apps/web/src/features/review/explainText.ts
+msgid "to the piece behind it"
+msgstr "arkasındaki taşa"
+
+#: apps/web/src/features/review/explainText.ts
+msgctxt "pinned to"
+msgid "to the queen"
+msgstr "vezire"
+
+#: apps/web/src/features/review/explainText.ts
+msgctxt "pinned to"
+msgid "to the rook"
+msgstr "kaleye"
+
+#: apps/web/src/features/games/gameView.ts
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Today"
+msgstr "Bugün"
+
+#: apps/web/src/features/daily/QuestFirstInServer.tsx
+msgid "Today in this server"
+msgstr "Bugün bu sunucuda"
+
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "Today's party"
+msgstr "Bugünün ekibi"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Today's podium"
+msgstr "Bugünün kürsüsü"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Today's quest. Everyone's moves stay hidden until you finish it."
+msgstr "Bugünün görevi. Herkesin hamleleri sen bitirene kadar gizli kalır."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Took that one. Your move."
+msgstr "Onu aldım. Sıra sende."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Took your bishop. Your move."
+msgstr "Filini aldım. Sıra sende."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Took your knight. Your move."
+msgstr "Atını aldım. Sıra sende."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Took your pawn. Your move."
+msgstr "Piyonunu aldım. Sıra sende."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Took your queen. Your move."
+msgstr "Vezirini aldım. Sıra sende."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Took your rook. Your move."
+msgstr "Kaleni aldım. Sıra sende."
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "Top lines"
+msgstr "En iyi devamlar"
+
+#: apps/web/src/features/daily/DailyPage.tsx
+msgid "Topple the {name} bot. {edge}."
+msgstr "{name} botunu devir. {edge}."
+
+#: apps/web/src/features/daily/QuestBefore.tsx
+msgid "Topple the bot"
+msgstr "Botu devir"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Tournament strength. Calculates deep lines."
+msgstr "Turnuva gücünde. Derin varyantları hesaplar."
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Tries"
+msgstr "Denemeler"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Try {san}."
+msgstr "{san} dene."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+#: apps/web/src/features/daily/DailyPage.tsx
+#: apps/web/src/features/games/GamesPage.tsx
+#: apps/web/src/features/games/LoadError.tsx
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/profile/ProfilePage.tsx
+#: apps/web/src/features/room/RoomError.tsx
+msgid "Try again"
+msgstr "Tekrar dene"
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "Try any move on the board, for either side. The computer shows its two <0>top lines</0> from here, and the arrows show their first moves."
+msgstr "Tahtada iki taraf için de istediğin hamleyi dene. Bilgisayar buradan iki <0>en iyi devamını</0> gösterir, oklar da ilk hamlelerini gösterir."
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Try left"
+msgstr "Kalan deneme"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Try move {missedMove} again"
+msgstr "{missedMove}. hamleyi tekrar dene"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "Try the missed ones again"
+msgstr "Kaçırdıklarını tekrar dene"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Tucking my king away. Your move."
+msgstr "Şahımı güvene alıyorum. Sıra sende."
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Type your chess.com username. Next you'll prove it's yours with a short code."
+msgstr "chess.com kullanıcı adını yaz. Sonra kısa bir kodla senin olduğunu kanıtlayacaksın."
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Undo off"
+msgstr "Geri alma kapalı"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Undo on"
+msgstr "Geri alma açık"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Undo your last move"
+msgstr "Son hamleni geri al"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Unlink"
+msgstr "Bağlantıyı kaldır"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Unlink chess.com?"
+msgstr "chess.com bağlantısı kaldırılsın mı?"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Unlinked"
+msgstr "Bağlantı kaldırıldı"
+
+#: apps/web/src/features/replay/gameText.ts
+msgid "Untimed"
+msgstr "Süresiz"
+
+#: apps/web/src/features/daily/material.ts
+msgid "Up {extra}"
+msgstr "{extra} önde"
+
+#: apps/web/src/features/daily/material.ts
+msgid "Up {extra} for {missing}"
+msgstr "{missing} karşılığında {extra} önde"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Usage data"
+msgstr "Kullanım verisi"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Use another account"
+msgstr "Başka bir hesap kullan"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Use the buttons, drag the bar, or tap any move in the list to jump there. The speed button sets how fast Play goes."
+msgstr "Düğmeleri kullan, çubuğu sürükle ya da listedeki bir hamleye dokunup oraya atla. Hız düğmesi oynatmanın ne kadar hızlı gideceğini ayarlar."
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Victory!"
+msgstr "Zafer!"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Vote chess"
+msgstr "Oylu satranç"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "VS"
+msgstr "VS"
+
+#: apps/web/src/features/games/gameView.ts
+#: apps/web/src/features/review/ReportView.tsx
+msgid "vs {opponent}"
+msgstr "Rakip: {opponent}"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "vs bots"
+msgstr "botlara karşı"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "vs friends"
+msgstr "arkadaşlara karşı"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Waking the bot..."
+msgstr "Bot uyanıyor..."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Want a copy of your data, or want it deleted? Email <0/> with your Discord username. We'll delete it from Rok within 30 days, and it then drops out of the backups within about 32 more days."
+msgstr "Verilerinin bir kopyasını mı istiyorsun, yoksa silinmesini mi? Discord kullanıcı adınla <0/> adresine e-posta at. Onları 30 gün içinde Rok'tan sileriz, sonra yaklaşık 32 gün içinde yedeklerden de çıkarlar."
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Watching a replay"
+msgstr "Tekrar izleme"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "We don't sell your personal data or share it with anyone for their own use."
+msgstr "Kişisel verilerini satmayız ya da kendi kullanımları için kimseyle paylaşmayız."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "We make an encrypted backup every day. The copy on our server is kept for 7 days, and the copy in backup storage for up to about 32 days. Backups can't be changed one record at a time, so they are deleted as a whole when they expire."
+msgstr "Her gün şifreli bir yedek alırız. Sunucumuzdaki kopya 7 gün, yedek depolamadaki kopya yaklaşık 32 güne kadar saklanır. Yedekler tek tek kayıt olarak değiştirilemez, bu yüzden süreleri dolunca bütün olarak silinir."
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "We may remove anyone's access if they abuse Rok or other players."
+msgstr "Rok'u ya da diğer oyuncuları kötüye kullanan herkesin erişimini kaldırabiliriz."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "We use two short-lived cookies, only while you sign in on the website. Both are HttpOnly and sent only to our sign-in addresses: <0>rok_oauth</0> (10 minutes, stops someone else finishing your sign-in) and <1>rok_handoff</1> (1 minute, passes your sign-in back to the page safely). We don't use a session cookie, and inside Discord no cookies are set."
+msgstr "Sadece web sitesinde giriş yaparken iki kısa ömürlü çerez kullanırız. İkisi de HttpOnly ve sadece giriş adreslerimize gönderilir: <0>rok_oauth</0> (10 dakika, başkasının senin girişini tamamlamasını engeller) ve <1>rok_handoff</1> (1 dakika, girişini sayfaya güvenle geri iletir). Oturum çerezi kullanmayız, Discord içinde hiç çerez ayarlanmaz."
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Weekly stars reset every Monday at midnight UTC."
+msgstr "Haftalık yıldızlar her pazartesi UTC gece yarısı sıfırlanır."
+
+#: apps/web/src/features/daily/QuestWelcome.tsx
+msgid "Welcome to Rok"
+msgstr "Rok'a hoş geldin"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Well played. You got me!"
+msgstr "İyi oynadın. Beni yendin!"
+
+#: apps/web/src/features/review/parts.tsx
+msgid "What do the badges mean?"
+msgstr "Rozetler ne anlama geliyor?"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "what happened and when;"
+msgstr "ne olduğu ve ne zaman olduğu;"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "What Rok posts in Discord"
+msgstr "Rok'un Discord'da paylaştıkları"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "What stays in your browser"
+msgstr "Tarayıcında kalanlar"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "What we collect and why"
+msgstr "Ne topluyoruz ve neden"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "What we don't do"
+msgstr "Yapmadıklarımız"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "What you post"
+msgstr "Paylaştıkların"
+
+#: apps/web/src/features/profile/ChesscomPlayerCard.tsx
+msgid "What's a rating?"
+msgstr "Puan nedir?"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "When someone opens Rok in a Discord chat, Rok may reply there with the Daily quest card, which it updates for about 15 minutes, and once a day with yesterday's summary. These show players' display names and may mention players. When you share a recap or a game, you pick the chats in Discord's own share window; Rok uploads the picture to Discord for you and doesn't keep your Discord sign-in."
+msgstr "Biri Rok'u bir Discord sohbetinde açtığında Rok oraya, yaklaşık 15 dakika boyunca güncellediği Günlük görev kartıyla ve günde bir kez de dünün özetiyle yanıt verebilir. Bunlar oyuncuların görünen adlarını gösterir ve oyuncuları etiketleyebilir. Bir özeti ya da oyunu paylaştığında sohbetleri Discord'un kendi paylaşım penceresinde sen seçersin; Rok resmi senin için Discord'a yükler ve Discord girişini saklamaz."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "When the notes are stored, they are kept for up to 90 days. Totals worked out from them (like how many games were played per mode) are just numbers and may be kept longer."
+msgstr "Notlar saklandığında 90 güne kadar tutulur. Onlardan çıkarılan toplamlar (mod başına kaç oyun oynandığı gibi) sadece sayıdır ve daha uzun tutulabilir."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Where and how long"
+msgstr "Nerede ve ne kadar süre"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "whether Rok opened normally, from a shared link, or from a Play now! button."
+msgstr "Rok'un normal mi, paylaşılan bir bağlantıdan mı yoksa Şimdi oyna! düğmesinden mi açıldığı."
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Which bot?"
+msgstr "Hangi bot?"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "which help buttons and words you open, tips you close, and settings you change."
+msgstr "açtığın yardım düğmeleri ve kelimeler, kapattığın ipuçları ve değiştirdiğin ayarlar."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "which screens you open (like \"a lesson page\", never which game or person), and how long the app was open or hidden;"
+msgstr "açtığın ekranlar (\"bir ders sayfası\" gibi, asla hangi oyun ya da kişi olduğu değil) ve uygulamanın ne kadar açık ya da gizli kaldığı;"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "While it's your opponent's turn, pick a piece and a square anyway. The move is played the instant your turn comes, if it's still allowed. Tap the piece again, tap elsewhere or press Escape to cancel it."
+msgstr "Sıra rakibindeyken de bir taş ve bir kare seç. Sıra sana geldiği an, hâlâ kurallara uyuyorsa hamle oynanır. İptal etmek için taşa tekrar dokun, başka bir yere dokun ya da Escape'e bas."
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "White"
+msgstr "Beyaz"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "White · level {level}"
+msgstr "Beyaz · seviye {level}"
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "White moves first. Random flips a coin for you."
+msgstr "İlk Beyaz oynar. Rastgele, senin için yazı tura atar."
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "White to move"
+msgstr "Sıra beyazda"
+
+#: apps/web/src/features/review/RetryView.tsx
+msgid "White to move."
+msgstr "Sıra beyazda."
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "White's chances over the whole game: higher is better for White, lower is better for Black. Dots mark the big moments. Tap anywhere on it to jump there."
+msgstr "Tüm oyun boyunca Beyaz'ın şansı: yukarısı Beyaz için, aşağısı Siyah için daha iyi. Noktalar büyük anları gösterir. Oraya gitmek için herhangi bir yerine dokun."
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Who"
+msgstr "Kim"
+
+#: apps/web/src/features/review/StepView.tsx
+msgid "Who was winning"
+msgstr "Kim kazanıyordu"
+
+#: apps/web/src/features/review/EvalGraph.tsx
+msgid "Who was winning, move by move. Tap to jump to a move."
+msgstr "Hamle hamle kim kazanıyordu. Bir hamleye gitmek için dokun."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Who we are"
+msgstr "Biz kimiz"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Who's better"
+msgstr "Kim daha iyi"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "Who's better: more is better for you"
+msgstr "Kim daha iyi: fazlası senin için daha iyi"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Whoa, check! Let me think."
+msgstr "Vay, şah! Bir düşüneyim."
+
+#: apps/web/src/features/games/OutcomeBadge.tsx
+msgid "Win"
+msgstr "Galibiyet"
+
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "Win in {moves} or fewer"
+msgstr "{moves} hamle veya daha azında kazan"
+
+#: apps/web/src/features/daily/QuestWelcome.tsx
+msgid "Win in 60 moves"
+msgstr "60 hamlede kazan"
+
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "Win with fewer moves for more stars. Only your own moves count. Not winning by move {maxMoves} means no stars today."
+msgstr "Daha az hamleyle kazan, daha çok yıldız al. Sadece kendi hamlelerin sayılır. {maxMoves}. hamleye kadar kazanamazsan bugün yıldız yok."
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "wins"
+msgstr "galibiyet"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "with {mates} vs {opponent}"
+msgstr "{mates} ile birlikte, rakip: {opponent}"
+
+#: apps/web/src/features/games/gameView.ts
+#: apps/web/src/features/profile/questGrid.ts
+msgid "Won"
+msgstr "Kazandı"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Yesterday"
+msgstr "Dün"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+#: apps/web/src/features/daily/QuestResult.tsx
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/profile/ProfilePage.tsx
+#: apps/web/src/features/review/ReportView.tsx
+#: apps/web/src/features/review/Timeline.tsx
+msgid "You"
+msgstr "Sen"
+
+#. placeholder {0}: myTray.lead
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "You +{0}"
+msgstr "Sen +{0}"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "You agreed to a draw"
+msgstr "Beraberlikte anlaştın"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "You beat it {wins} times. Best: {best, plural, one {# move} other {# moves}}."
+msgstr "Onu {wins} kez yendin. En iyisi: {best, plural, one {# hamle} other {# hamle}}."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "You beat it once, in {best, plural, one {# move} other {# moves}}."
+msgstr "Onu bir kez yendin, {best, plural, one {# hamlede} other {# hamlede}}."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "You can force checkmate!"
+msgstr "Şah mata zorlayabilirsin!"
+
+#: apps/web/src/features/daily/daily.ts
+msgid "You gave up"
+msgstr "Pes ettin"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "You gave up a piece on purpose, and it was the right call."
+msgstr "Bilerek bir taş verdin ve doğru karardı."
+
+#: apps/web/src/features/computer/bot.ts
+msgid "You go first. Good luck!"
+msgstr "İlk sen oynarsın. Bol şans!"
+
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "You have {maxMoves} moves to win. Only your moves count. The yellow lines show where a star is lost."
+msgstr "Kazanmak için {maxMoves} hamlen var. Sadece senin hamlelerin sayılır. Sarı çizgiler bir yıldızın nerede gittiğini gösterir."
+
+#: apps/web/src/features/games/OutcomeBadge.tsx
+msgid "You lost this game"
+msgstr "Bu oyunu kaybettin"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "You must be old enough to use Discord: at least 13, or older where your local law requires it."
+msgstr "Discord kullanacak yaşta olmalısın: en az 13, ya da yerel yasan daha büyük bir yaş istiyorsa o yaşta."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "You ran out of time."
+msgstr "Süren bitti."
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "You resigned. Next time!"
+msgstr "Pes ettin. Bir dahakine!"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "You sign in with your Discord account, so Discord's Terms of Service and Community Guidelines apply to you here too. Keep your account safe; what happens on it is your responsibility."
+msgstr "Discord hesabınla giriş yaparsın, bu yüzden Discord'un Hizmet Şartları ve Topluluk Kuralları burada da geçerlidir. Hesabını güvende tut; onda olanlar senin sorumluluğunda."
+
+#: apps/web/src/features/daily/QuestWelcome.tsx
+msgid "You start ahead of the bot. Win in 25 or fewer for three stars."
+msgstr "Bota karşı önde başlarsın. Üç yıldız için 25 hamle veya daha azında kazan."
+
+#: apps/web/src/features/games/OutcomeBadge.tsx
+msgid "You won this game"
+msgstr "Bu oyunu kazandın"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+msgid "You won!"
+msgstr "Kazandın!"
+
+#: apps/web/src/features/legal/TermsPage.tsx
+msgid "Your account"
+msgstr "Hesabın"
+
+#: apps/web/src/features/review/ReportView.tsx
+msgid "Your accuracy in each third of the game, from A (very close to the computer) down to F."
+msgstr "Oyunun her üçte birindeki doğruluğun, A'dan (bilgisayara çok yakın) F'ye kadar."
+
+#: apps/web/src/features/computer/ComputerSetup.tsx
+msgid "Your color"
+msgstr "Rengin"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Your Daily quest tries"
+msgstr "Günlük görev denemelerin"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "Your data is stored on our own servers. We keep it while you use Rok."
+msgstr "Verilerin kendi sunucularımızda saklanır. Rok'u kullandığın sürece tutarız."
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Your first game is one tap away"
+msgstr "İlk oyunun bir dokunuş uzakta"
+
+#: apps/web/src/features/games/GamesPage.tsx
+#: apps/web/src/features/profile/ProfilePage.tsx
+#: apps/web/src/features/review/ReportView.tsx
+#: apps/web/src/features/review/ReviewPage.tsx
+msgid "Your games"
+msgstr "Oyunların"
+
+#: apps/web/src/features/daily/QuestBefore.tsx
+msgid "Your head start: {edge}"
+msgstr "Başlangıçta: {edge}"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "your language (just \"en\", not your region) and whether you asked your device for reduced motion;"
+msgstr "dilin (sadece \"en\", bölgen değil) ve cihazından azaltılmış hareket isteyip istemediğin;"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Your last six weeks of quests"
+msgstr "Son altı haftalık görevlerin"
+
+#: apps/web/src/features/review/ExploreView.tsx
+msgid "Your line"
+msgstr "Senin devamın"
+
+#: apps/web/src/features/review/parts.tsx
+msgid "your move"
+msgstr "senin hamlen"
+
+#: apps/web/src/features/computer/ComputerGame.tsx
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "Your move"
+msgstr "Senin hamlen"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Your move."
+msgstr "Sıra sende."
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Your moves"
+msgstr "Hamlelerin"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Your profile stops showing its rating and games. Games you imported stay."
+msgstr "Profilin artık onun puanını ve oyunlarını göstermez. İçe aktardığın oyunlar kalır."
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Your quests show up here."
+msgstr "Görevlerin burada görünür."
+
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "Your time"
+msgstr "Süren"

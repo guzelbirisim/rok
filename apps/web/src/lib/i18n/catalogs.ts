@@ -21,7 +21,16 @@ export function catalogLoader(importers: CatalogImporters): (locale: Locale) => 
   };
 }
 
-/** Each language is its own small chunk, compiled from its .po file by the Lingui Vite plugin. */
-export const loadCatalog = catalogLoader({
-  tr: () => import('../../locales/tr.po'),
-});
+/** Every area's catalog (`locales/<area>/<lang>.po`), each a small chunk compiled by the Lingui Vite plugin. */
+const AREA_CATALOGS = import.meta.glob<{ messages: Messages }>(['../../locales/*/*.po', '!../../locales/*/en.po']);
+
+/** A language's messages from all areas, downloaded together. */
+function allAreas(locale: Exclude<Locale, 'en'>): () => Promise<{ messages: Messages }> {
+  const files = Object.entries(AREA_CATALOGS).filter(([path]) => path.endsWith(`/${locale}.po`));
+  return async () => {
+    const catalogs = await Promise.all(files.map(([, load]) => load()));
+    return { messages: Object.assign({}, ...catalogs.map((c) => c.messages)) };
+  };
+}
+
+export const loadCatalog = catalogLoader({ tr: allAreas('tr') });

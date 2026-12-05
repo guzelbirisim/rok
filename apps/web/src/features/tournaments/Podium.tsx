@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { StandingRow } from '@rok/shared';
 import { motion, useReducedMotion } from 'motion/react';
 import { cn } from '@/lib/utils';
@@ -13,6 +14,7 @@ const STEPS = [
 
 /** Top three on their steps, the winner in the middle with a crown. */
 export function Podium({ rows }: { rows: StandingRow[] }) {
+  const { t } = useLingui();
   const reduced = useReducedMotion();
   return (
     <div className="flex items-end justify-center gap-2 pt-4 sm:gap-4">
@@ -32,7 +34,7 @@ export function Podium({ rows }: { rows: StandingRow[] }) {
               <UserAvatar user={row.user} size={step.place === 1 ? 'xl' : 'lg'} />
             </span>
             <span className="w-full truncate text-center font-display font-semibold">{row.user.name}</span>
-            <span className="font-display text-sm font-semibold text-muted-foreground tabular-nums">{pointsLabel(row.points)}</span>
+            <span className="font-display text-sm font-semibold text-muted-foreground tabular-nums">{t(pointsLabel(row.points))}</span>
             <span
               className={cn(
                 'grid w-full place-items-start justify-center rounded-t-2xl pt-1 font-display text-3xl font-bold text-zinc-900/80 shadow-soft',

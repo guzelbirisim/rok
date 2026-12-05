@@ -1,9 +1,9 @@
+import { useLingui } from '@lingui/react/macro';
 import {
   type ArmyId,
   type BoardCell,
   frameOf,
   type Geometry,
-  PIECES,
   type PieceKind,
   type PieceOwner,
   squareAt,
@@ -25,6 +25,8 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { bezelLabels, type Cell, displayCell, isDarkSquare } from '@/features/chaos/boardGeometry';
+import { CANCEL, fogSquare, goToSquare, PICK_A_PIECE, PICK_A_PIECE_TITLE, pieceOnSquare, stopOnSquare } from '@/features/chaos/boardText';
+import { ARMY_NAMES, PIECE_NAMES } from '@/features/chaos/labels';
 import { canPickUp, type Selection, type TapResult, type Target, tap, targetsFor } from '@/features/chaos/moveInput';
 import { useElementSize } from '@/lib/useElementSize';
 import { cn } from '@/lib/utils';
@@ -134,7 +136,6 @@ function bezelVars(width: number): CSSProperties {
   } as CSSProperties;
 }
 
-const ownerName = (owner: PieceOwner) => (owner === 'grey' ? 'grey stone' : owner);
 const ownerOf = (cell: BoardCell | undefined): PieceOwner | null => (cell && cell !== 'fog' ? cell.army : null);
 
 interface Drag {
@@ -166,6 +167,7 @@ export function ChaosBoard({
   reserve,
   className,
 }: ChaosBoardProps) {
+  const { t } = useLingui();
   const theme = BOARD_THEMES[useSettings((s) => s.boardTheme)];
   const animate = useSettings((s) => s.pieceAnimation);
   const [frameRef, frameBox] = useElementSize<HTMLDivElement>();
@@ -398,11 +400,11 @@ export function ChaosBoard({
             tabIndex={onMove || arrange || drop ? 0 : -1}
             aria-label={
               fog
-                ? `${name}, hidden by fog`
+                ? t(fogSquare(name))
                 : piece
-                  ? `${ownerName(piece.army)} ${PIECES[piece.kind].name} on ${name}`
+                  ? t(pieceOnSquare(t(ARMY_NAMES[piece.army]), t(PIECE_NAMES[piece.kind]), name))
                   : target
-                    ? `${target.stop ? 'Stop on' : 'Go to'} ${name}`
+                    ? t(target.stop ? stopOnSquare(name) : goToSquare(name))
                     : name
             }
             style={style}
@@ -590,26 +592,27 @@ function PromotionPicker({
   onPick: (move: ViewMove) => void;
   onCancel: () => void;
 }) {
+  const { t } = useLingui();
   const first = useRef<HTMLButtonElement>(null);
   useEffect(() => first.current?.focus(), []);
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Pick a piece"
+      aria-label={t(PICK_A_PIECE)}
       onKeyDown={(e) => e.key === 'Escape' && onCancel()}
       onClick={(e) => e.target === e.currentTarget && onCancel()}
       className="absolute inset-0 z-40 grid place-items-center rounded-2xl bg-background/70 backdrop-blur-[3px] animate-in fade-in-0"
     >
       <div className="flex w-[88%] max-w-md flex-col items-center gap-3">
-        <span className="font-display text-xl [text-shadow:0_2px_0_rgb(0_0_0/0.3)] sm:text-2xl">Pick a piece!</span>
+        <span className="font-display text-xl [text-shadow:0_2px_0_rgb(0_0_0/0.3)] sm:text-2xl">{t(PICK_A_PIECE_TITLE)}</span>
         <div className="flex w-full justify-center gap-[3%]">
           {choices.map((move, i) => (
             <button
               key={move.id}
               ref={i === 0 ? first : undefined}
               type="button"
-              aria-label={PIECES[move.promotion!].name}
+              aria-label={t(PIECE_NAMES[move.promotion!])}
               onClick={() => onPick(move)}
               className="press-3d arcade-edge aspect-square w-[20%] rounded-[22%] bg-[linear-gradient(160deg,#fff_0%,#e7e3ff_100%)] p-[3%] outline-none [--press-edge:#9c87f0] focus-visible:ring-4 focus-visible:ring-ring"
             >
@@ -622,7 +625,7 @@ function PromotionPicker({
           onClick={onCancel}
           className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-3 py-1.5 font-display text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-4 focus-visible:ring-ring/60"
         >
-          <XIcon className="size-4" /> Cancel
+          <XIcon className="size-4" /> {t(CANCEL)}
         </button>
       </div>
     </div>

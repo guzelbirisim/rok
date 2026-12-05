@@ -1,11 +1,13 @@
+import { useLingui } from '@lingui/react/macro';
 import { cn } from '@/lib/utils';
 
 /** One segment per lesson step: done steps lime, the current one cyan. */
 export function StepBar({ steps, current, className }: { steps: number; current: number; className?: string }) {
+  const { t } = useLingui();
   return (
     <div
       role="progressbar"
-      aria-label="Lesson steps"
+      aria-label={t`Steps`}
       aria-valuemin={0}
       aria-valuemax={steps}
       aria-valuenow={current}

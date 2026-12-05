@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { Maximize2, Minimize2 } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 
@@ -14,9 +15,10 @@ const isFullscreen = () => document.fullscreenElement !== null;
  */
 export function FullscreenButton() {
   const active = useSyncExternalStore(subscribe, isFullscreen);
+  const { t } = useLingui();
   if (!document.fullscreenEnabled) return null;
 
-  const label = active ? 'Leave full screen' : 'Full screen';
+  const label = active ? t`Leave full screen` : t`Full screen`;
   const toggle = () => {
     if (active) void document.exitFullscreen();
     else void document.documentElement.requestFullscreen().catch(() => {});

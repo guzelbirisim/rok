@@ -1,6 +1,9 @@
 import type { GameSummary, PlayerInfo } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
+import { i18nIn } from '@/lib/i18n/testing';
 import { formatGameDate, opponentOf, outcomeFor, rowChip, rowResult, rowTint, rowTitle, sideOf } from './gameView';
+
+const en = await i18nIn('en');
 
 const alice: PlayerInfo = { kind: 'user', user: { id: 'a', name: 'Alice', avatarUrl: '' } };
 const bob: PlayerInfo = { kind: 'user', user: { id: 'b', name: 'Bob', avatarUrl: '' } };
@@ -53,7 +56,7 @@ describe('games with seats (more than two players)', () => {
       termination: 'checkmate' as const,
       moveCount: 9,
     };
-    expect(rowTitle(row, 'a')).toBe('vs Bob, Cat');
+    expect(rowTitle(en, row, 'a')).toBe('vs Bob, Cat');
     const teams = {
       ...row,
       meta: {
@@ -66,8 +69,8 @@ describe('games with seats (more than two players)', () => {
         winners: ['two'],
       },
     };
-    expect(rowTitle(teams, 'a')).toBe('with Cat vs Bob, Dan');
-    expect(rowResult(teams, 'a')).toBe('Lost');
+    expect(rowTitle(en, teams, 'a')).toBe('with Cat vs Bob, Dan');
+    expect(rowResult(en, teams, 'a')).toBe('Lost');
   });
 });
 
@@ -82,13 +85,13 @@ describe('sides', () => {
 describe('formatGameDate', () => {
   const now = new Date(2026, 11, 3, 15).getTime();
   it('uses friendly words for recent days', () => {
-    expect(formatGameDate(new Date(2026, 11, 3, 1).getTime(), now)).toBe('Today');
-    expect(formatGameDate(new Date(2026, 11, 2, 23).getTime(), now)).toBe('Yesterday');
-    expect(formatGameDate(new Date(2026, 10, 29).getTime(), now)).toBe('4 days ago');
+    expect(formatGameDate(en, new Date(2026, 11, 3, 1).getTime(), now)).toBe('Today');
+    expect(formatGameDate(en, new Date(2026, 11, 2, 23).getTime(), now)).toBe('Yesterday');
+    expect(formatGameDate(en, new Date(2026, 10, 29).getTime(), now)).toBe('4 days ago');
   });
   it('falls back to a short date, with the year only when it differs', () => {
-    expect(formatGameDate(new Date(2026, 2, 4).getTime(), now)).toBe('Mar 4');
-    expect(formatGameDate(new Date(2024, 2, 4).getTime(), now)).toBe('Mar 4, 2024');
+    expect(formatGameDate(en, new Date(2026, 2, 4).getTime(), now)).toBe('Mar 4');
+    expect(formatGameDate(en, new Date(2024, 2, 4).getTime(), now)).toBe('Mar 4, 2024');
   });
 });
 
@@ -108,22 +111,22 @@ describe('history rows', () => {
   });
 
   it('labels the chip by where the game came from', () => {
-    expect(rowChip(row({ origin: 'daily' }))).toBe('Quest');
-    expect(rowChip(row({ origin: 'computer', black: { kind: 'ai', level: 5 } }))).toBe('Bot · Club player');
-    expect(rowChip(row({ mode: 'bughouse' }))).toBe('Bughouse');
-    expect(rowChip(row({}))).toBe('Classic 3+2');
-    expect(rowChip(row({ timeControl: null }))).toBe('Classic');
+    expect(rowChip(en, row({ origin: 'daily' }))).toBe('Quest');
+    expect(rowChip(en, row({ origin: 'computer', black: { kind: 'ai', level: 5 } }))).toBe('Bot · Club player');
+    expect(rowChip(en, row({ mode: 'bughouse' }))).toBe('Bughouse');
+    expect(rowChip(en, row({}))).toBe('Classic 3+2');
+    expect(rowChip(en, row({ timeControl: null }))).toBe('Classic');
     const chaos = { variant: 'atomic', guests: false, fog: true, draft: false, label: 'Chaos · Atomic + Fog', reason: 'explosion' };
-    expect(rowChip(row({ mode: 'chaos', meta: { chaos } }))).toBe('Chaos · Atomic + Fog');
+    expect(rowChip(en, row({ mode: 'chaos', meta: { chaos } }))).toBe('Chaos · Atomic + Fog');
     expect(rowTint(row({ mode: 'chaos', meta: { chaos } }))).toBe('mint');
     // Vote chess is retired; its stored games keep their name.
-    expect(rowChip(row({ mode: 'vote' }))).toBe('Vote chess');
+    expect(rowChip(en, row({ mode: 'vote' }))).toBe('Vote chess');
     expect(rowTint(row({ mode: 'vote' }))).toBe('pink');
   });
 
   it('names the opponent, teammates and bots', () => {
-    expect(rowTitle(row({}), 'a')).toBe('vs Bob');
-    expect(rowTitle(row({ black: { kind: 'ai', level: 3 } }), 'a')).toBe('vs Casual bot');
+    expect(rowTitle(en, row({}), 'a')).toBe('vs Bob');
+    expect(rowTitle(en, row({ black: { kind: 'ai', level: 3 } }), 'a')).toBe('vs Casual bot');
     const mine: PlayerInfo = {
       kind: 'team',
       name: 'A',
@@ -140,16 +143,16 @@ describe('history rows', () => {
         { id: 'l', name: 'lou', avatarUrl: '' },
       ],
     };
-    expect(rowTitle(row({ white: mine, black: theirs }), 'a')).toBe('with kai vs mira + lou');
-    expect(rowTitle(row({}), 'z')).toBe('Alice vs Bob');
+    expect(rowTitle(en, row({ white: mine, black: theirs }), 'a')).toBe('with kai vs mira + lou');
+    expect(rowTitle(en, row({}), 'z')).toBe('Alice vs Bob');
   });
 
   it('says how it went', () => {
-    expect(rowResult(row({}), 'a')).toBe('Won');
-    expect(rowResult(row({ origin: 'computer', black: { kind: 'ai', level: 5 } }), 'a')).toBe('Won · 23 moves');
-    expect(rowResult(row({ termination: 'timeout' }), 'b')).toBe('Lost on time');
-    expect(rowResult(row({ result: '1/2-1/2', termination: 'agreement' }), 'b')).toBe('Draw');
-    expect(rowResult(row({}), 'z')).toBe('1-0');
-    expect(rowResult(row({ result: null, termination: 'aborted' }), 'a')).toBe('No result');
+    expect(rowResult(en, row({}), 'a')).toBe('Won');
+    expect(rowResult(en, row({ origin: 'computer', black: { kind: 'ai', level: 5 } }), 'a')).toBe('Won · 23 moves');
+    expect(rowResult(en, row({ termination: 'timeout' }), 'b')).toBe('Lost on time');
+    expect(rowResult(en, row({ result: '1/2-1/2', termination: 'agreement' }), 'b')).toBe('Draw');
+    expect(rowResult(en, row({}), 'z')).toBe('1-0');
+    expect(rowResult(en, row({ result: null, termination: 'aborted' }), 'a')).toBe('No result');
   });
 });

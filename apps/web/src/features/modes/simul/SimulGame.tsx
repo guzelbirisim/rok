@@ -1,6 +1,8 @@
-import { useLingui } from '@lingui/react/macro';
+import { i18n } from '@lingui/core';
+import { msg, plural } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { type MoveInput, moveToUci, START_FEN } from '@rok/rules';
-import { type SimulBoardView, type SimulView, simulScoreLine, waitsForHost } from '@rok/shared';
+import { formatPoints, type SimulBoardView, type SimulView, waitsForHost } from '@rok/shared';
 import { Chess } from 'chess.js';
 import { EqualIcon, FlagIcon, HandshakeIcon, LayoutGridIcon, SkipForwardIcon, XIcon } from 'lucide-react';
 import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
@@ -60,8 +62,9 @@ function readClock(ctx: SeatContextValue, key: string): { ms: number; running: b
 
 function nameOn(ctx: SeatContextValue, board: SimulBoardView, side: Side): string {
   const seatId = seatOf(board, side);
-  if (ctx.session.yourSeats.includes(seatId)) return 'You';
-  return ctx.session.seats.find((s) => s.id === seatId)?.user?.name ?? (side === 'host' ? 'Host' : `Board ${board.number}`);
+  if (ctx.session.yourSeats.includes(seatId)) return i18n._(msg`You`);
+  const number = board.number;
+  return ctx.session.seats.find((s) => s.id === seatId)?.user?.name ?? (side === 'host' ? i18n._(msg`Host`) : i18n._(msg`Board ${number}`));
 }
 
 function miniPlayer(ctx: SeatContextValue, board: SimulBoardView, side: Side): MiniPlayer {
@@ -71,6 +74,8 @@ function miniPlayer(ctx: SeatContextValue, board: SimulBoardView, side: Side): M
 
 /** One side of one board: the host's card shows the host's clock on this board, not a session-wide one. */
 function BoardSeat({ board, side, size = 'md' }: { board: SimulBoardView; side: Side; size?: 'md' | 'sm' }) {
+  const { t, i18n } = useLingui();
+  const boardNumber = board.number;
   const ctx = useSeatContext();
   const seatId = seatOf(board, side);
   const seat = ctx.session.seats.find((s) => s.id === seatId);
@@ -79,7 +84,7 @@ function BoardSeat({ board, side, size = 'md' }: { board: SimulBoardView; side: 
   const clock = readClock(ctx, side === 'host' ? board.hostClock : board.friendClock);
   const active = ctx.session.status === 'active' && board.outcome === null && board.turn === color;
   const you = ctx.session.yourSeats.includes(seatId);
-  const name = you ? 'You' : seat.user.name;
+  const name = you ? t`You` : seat.user.name;
   if (size === 'sm') {
     return (
       <div
@@ -112,7 +117,10 @@ function BoardSeat({ board, side, size = 'md' }: { board: SimulBoardView; side: 
       connection={seat.connected ? 'online' : 'away'}
       active={active}
       clock={clock && <Clock ms={clock.ms} running={clock.running} since={clock.since} lowMs={LOW_MS} className="[&>svg]:hidden" />}
-      subtitle={seatLine({ color, active, you, connected: seat.connected, label: side === 'host' ? 'Host' : `Board ${board.number}` })}
+      subtitle={seatLine(
+        { color, active, you, connected: seat.connected, label: side === 'host' ? t`Host` : t`Board ${boardNumber}` },
+        i18n,
+      )}
       className="shadow-[0_6px_0_var(--ink)]"
     />
   );
@@ -230,6 +238,8 @@ function Rail({
       {boards.map((b) => {
         const away = side === 'host' ? 'friend' : 'host';
         const theirOffer = host && b.drawOffer !== null && b.drawOffer !== b.hostColor;
+        const number = b.number;
+        const friend = nameOn(ctx, b, 'friend');
         return (
           <MiniBoard
             key={b.seat}
@@ -239,11 +249,11 @@ function Rail({
             check={b.check ? b.turn : null}
             top={players ? miniPlayer(ctx, b, away) : undefined}
             bottom={players ? miniPlayer(ctx, b, side) : undefined}
-            badge={boardBadge(b.outcome) ?? (theirOffer ? 'Draw?' : b.seat !== current && premoved?.(b.seat) ? t`Premove` : null)}
+            badge={boardBadge(b.outcome) ?? (theirOffer ? t`Draw?` : b.seat !== current && premoved?.(b.seat) ? t`Premove` : null)}
             glow={host && ctx.session.status === 'active' && waitsForHost(b)}
             selected={b.seat === current}
             onSelect={onSelect && (() => onSelect(b.seat))}
-            label={`Board ${b.number}: ${nameOn(ctx, b, 'friend')}`}
+            label={t`Board ${number}: ${friend}`}
           />
         );
       })}
@@ -251,20 +261,39 @@ function Rail({
   );
 }
 
-/** "Host 2½ – 1½" plus how many boards are still going. */
+function BoardLabel({ number }: { number: number }) {
+  return <Trans>Board {number}</Trans>;
+}
+
+/** "Host 2½ – 1½" in the viewer's language. */
+function useScoreLine(score: SimulView['score']): string {
+  const { t } = useLingui();
+  const host = formatPoints(score.host);
+  const friends = formatPoints(score.friends);
+  return t`Host ${host} – ${friends}`;
+}
+
 function ScoreLine({ game, className }: { game: SimulView; className?: string }) {
+  const { t } = useLingui();
+  const scoreLine = useScoreLine(game.score);
   const left = game.boards.filter((b) => b.outcome === null).length;
   return (
     <div className={cn('flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1', className)}>
-      <span className="font-display text-lg leading-tight whitespace-nowrap">{simulScoreLine(game.score)}</span>
-      <span className="arcade-label text-xs text-muted-foreground">{left > 0 ? `${left} on` : 'All done'}</span>
-      <InfoHint title="Score">A win is 1 point and a draw ½. When every board is over, the side with more points wins.</InfoHint>
+      <span className="font-display text-lg leading-tight whitespace-nowrap">{scoreLine}</span>
+      <span className="arcade-label text-xs text-muted-foreground">
+        {left > 0 ? t`${plural(left, { one: '# on', other: '# on' })}` : t`All done`}
+      </span>
+      <InfoHint title={msg`Score`}>
+        <Trans>A win is 1 point and a draw ½. When every board is over, the side with more points wins.</Trans>
+      </InfoHint>
     </div>
   );
 }
 
 /** Draw, abort and resign for one board, or the answer to a draw offer there. */
 function BoardActions({ board, side, send, lead }: { board: SimulBoardView; side: Side; send: Send; lead?: ReactNode }) {
+  const { t } = useLingui();
+  const number = board.number;
   const color = colorOf(board, side);
   if (board.outcome) return lead ? <ActionRow>{lead}</ActionRow> : null;
   const offerId = board.drawOfferId ?? undefined;
@@ -275,19 +304,19 @@ function BoardActions({ board, side, send, lead }: { board: SimulBoardView; side
         actions={
           <>
             <Button size="sm" onClick={() => void send({ type: 'draw', board: board.seat, action: 'accept', offerId })}>
-              Yes
+              <Trans>Yes</Trans>
             </Button>
             <Button
               size="sm"
               variant="secondary"
               onClick={() => void send({ type: 'draw', board: board.seat, action: 'decline', offerId })}
             >
-              No
+              <Trans>No</Trans>
             </Button>
           </>
         }
       >
-        {side === 'host' ? `Draw on board ${board.number}?` : 'Accept a draw?'}
+        {side === 'host' ? <Trans>Draw on board {number}?</Trans> : <Trans>Accept a draw?</Trans>}
       </OfferBar>
     );
   }
@@ -296,35 +325,33 @@ function BoardActions({ board, side, send, lead }: { board: SimulBoardView; side
     <ActionRow>
       {lead}
       {board.canAbort && (
-        <Tip label="Cancel this board before it gets going. Nobody wins or loses.">
+        <Tip label={t`Cancel this board before it gets going. Nobody wins or loses.`}>
           <Button variant="secondary" className={ACTION_BUTTON} onClick={() => void send({ type: 'abort', board: board.seat })}>
-            <XIcon /> Abort
+            <XIcon /> <Trans>Abort</Trans>
           </Button>
         </Tip>
       )}
-      <Tip label={offered ? 'Waiting for their answer' : 'Offer a draw on this board'}>
+      <Tip label={offered ? t`Waiting for their answer` : t`Offer a draw on this board`}>
         <Button
           variant="secondary"
           className={ACTION_BUTTON}
           disabled={offered}
           onClick={() => void send({ type: 'draw', board: board.seat, action: 'offer' })}
         >
-          <EqualIcon /> {offered ? 'Offered' : 'Draw'}
+          <EqualIcon /> {offered ? <Trans>Offered</Trans> : <Trans context="button">Draw</Trans>}
         </Button>
       </Tip>
-      <Tip label="Give up this board">
+      <Tip label={t`Give up this board`}>
         <ConfirmButton
           variant="secondary"
           className={RESIGN_BUTTON}
-          title="Resign this board?"
-          description={
-            side === 'host' ? `Board ${board.number} goes to your friend. The other boards play on.` : 'The host wins your board.'
-          }
+          title={t`Resign this board?`}
+          description={side === 'host' ? t`Board ${number} goes to your friend. The other boards play on.` : t`The host wins your board.`}
           illustration="raisedHand"
-          confirmLabel="Resign"
+          confirmLabel={t`Resign`}
           onConfirm={() => void send({ type: 'resign', board: board.seat })}
         >
-          <FlagIcon /> Resign
+          <FlagIcon /> <Trans>Resign</Trans>
         </ConfirmButton>
       </Tip>
     </ActionRow>
@@ -349,9 +376,13 @@ function AutoJumpSwitch({ on, onChange, short }: { on: boolean; onChange: (on: b
     <span className="flex items-center gap-2">
       <Switch id={id} checked={on} onCheckedChange={onChange} />
       <label htmlFor={id} className="text-sm font-semibold leading-tight">
-        {short ? 'Auto next' : 'Jump to the next board after I move'}
+        {short ? <Trans>Auto next</Trans> : <Trans>Jump to the next board after I move</Trans>}
       </label>
-      {short && <InfoHint title="Auto next">After you move, the next board that waits for you opens by itself.</InfoHint>}
+      {short && (
+        <InfoHint title={msg`Auto next`}>
+          <Trans>After you move, the next board that waits for you opens by itself.</Trans>
+        </InfoHint>
+      )}
     </span>
   );
 }
@@ -432,6 +463,7 @@ function useHostPremoves(boards: SimulBoardView[], enabled: boolean, play: (boar
 
 /** The host's screen: the current board big, every board as a mini, Next board and N to jump on. */
 function HostView({ session, game, send, wide, frame }: GameViewProps<'simul'>) {
+  const { t } = useLingui();
   const [picked, setCurrent] = usePickedBoard(session.id);
   const board = shownBoard(game, picked);
   const [autoJump, setAutoJump] = useAutoJump();
@@ -465,14 +497,18 @@ function HostView({ session, game, send, wide, frame }: GameViewProps<'simul'>) 
   if (!board) return null;
   const waiting = game.boards.filter((b) => b.seat !== current && waitsForHost(b)).length;
   const nextButton = playing && (
-    <Tip label="Next board that waits for you (N)">
+    <Tip label={t`Next board that waits for you (N)`}>
       <Button variant={next ? 'primary' : 'secondary'} className={ACTION_BUTTON} disabled={!next} onClick={() => next && setCurrent(next)}>
-        <SkipForwardIcon /> {waiting > 0 ? `Next (${waiting})` : 'Next'}
+        <SkipForwardIcon /> {waiting > 0 ? <Trans>Next ({waiting})</Trans> : <Trans>Next</Trans>}
       </Button>
     </Tip>
   );
   const controls = playing && <BoardActions board={board} side="host" send={send} lead={nextButton} />;
-  const title = <span className="arcade-label text-sm text-accent">Board {board.number}</span>;
+  const title = (
+    <span className="arcade-label text-sm text-accent">
+      <BoardLabel number={board.number} />
+    </span>
+  );
 
   return (
     <BoardPlay
@@ -548,17 +584,20 @@ function HostView({ session, game, send, wide, frame }: GameViewProps<'simul'>) 
 
 /** A friend's line about their own board once it's over, while the others play on. */
 function YourBoardDone({ board }: { board: SimulBoardView }) {
+  const { t } = useLingui();
   const outcome = boardOutcomeFor(board, false);
   const text = {
-    win: 'You won your board!',
-    loss: 'The host won your board.',
-    draw: 'Your board is a draw.',
-    off: 'Your board was called off.',
+    win: msg`You won your board!`,
+    loss: msg`The host won your board.`,
+    draw: msg`Your board is a draw.`,
+    off: msg`Your board was called off.`,
   };
   return (
     <Panel className="flex w-full flex-col gap-1 p-3">
-      <span className="arcade-title text-lg leading-tight">{outcome ? text[outcome] : ''}</span>
-      <span className="text-sm text-muted-foreground">The simul goes on until every board is over.</span>
+      <span className="arcade-title text-lg leading-tight">{outcome ? t(text[outcome]) : ''}</span>
+      <span className="text-sm text-muted-foreground">
+        <Trans>The simul goes on until every board is over.</Trans>
+      </span>
     </Panel>
   );
 }
@@ -589,14 +628,18 @@ function FriendView({ session, game, send, wide, frame }: GameViewProps<'simul'>
                   {seat('host')}
                   {seat('friend')}
                   <Panel className="flex min-h-0 flex-1 flex-col gap-1 p-2.5">
-                    <span className="arcade-label px-1.5 pt-1 text-sm text-accent">Moves</span>
+                    <span className="arcade-label px-1.5 pt-1 text-sm text-accent">
+                      <Trans>Moves</Trans>
+                    </span>
                     <MoveList {...moves} className="min-h-0 flex-1" />
                   </Panel>
                 </>
               ),
               side: (
                 <>
-                  <span className="arcade-label text-sm text-muted-foreground">Other boards</span>
+                  <span className="arcade-label text-sm text-muted-foreground">
+                    <Trans>Other boards</Trans>
+                  </span>
                   <Rail boards={others} current={null} side="friend" className={railColumns(others.length, true)} />
                 </>
               ),
@@ -626,7 +669,7 @@ function SpectatorView({ session, game, send, wide, frame }: GameViewProps<'simu
   const back = (
     <ActionRow>
       <Button variant="secondary" className={ACTION_BUTTON} onClick={() => setFocus(null)}>
-        <LayoutGridIcon /> All boards
+        <LayoutGridIcon /> <Trans>All boards</Trans>
       </Button>
     </ActionRow>
   );
@@ -639,7 +682,9 @@ function SpectatorView({ session, game, send, wide, frame }: GameViewProps<'simu
       left: wide && (
         <>
           <ScoreLine game={game} />
-          <span className="text-sm text-muted-foreground">Tap a board to watch it big.</span>
+          <span className="text-sm text-muted-foreground">
+            <Trans>Tap a board to watch it big.</Trans>
+          </span>
         </>
       ),
       top: !wide && <ScoreLine game={game} className="justify-center" />,
@@ -656,7 +701,9 @@ function SpectatorView({ session, game, send, wide, frame }: GameViewProps<'simu
               left: (
                 <>
                   <ScoreLine game={game} />
-                  <span className="arcade-label text-sm text-accent">Board {board.number}</span>
+                  <span className="arcade-label text-sm text-accent">
+                    <BoardLabel number={board.number} />
+                  </span>
                   {seat('friend')}
                   {seat('host')}
                 </>
@@ -708,6 +755,8 @@ export function SimulGame(props: GameViewProps<'simul'>) {
 
 /** PiP: one board (yours, the one picked on the full screen, or the first waiting for the host) with its two players and the score. */
 export function SimulCompact({ session, game }: CompactViewProps<'simul'>) {
+  const { t } = useLingui();
+  const scoreLine = useScoreLine(game.score);
   const picked = useSimulBoards((s) => s.picked[session.id]);
   const board = shownBoard(game, game.role === 'friend' ? null : picked);
   // Before the early return: hooks run on every render. A missing board replays nothing.
@@ -734,10 +783,12 @@ export function SimulCompact({ session, game }: CompactViewProps<'simul'>) {
         <>
           <BoardSeat board={board} side={side} size="sm" />
           <span className="flex flex-wrap items-center gap-1.5">
-            <Chip>Board {board.number}</Chip>
-            {waiting > 0 && <Chip tint="primary">{waiting} waiting</Chip>}
+            <Chip>
+              <BoardLabel number={board.number} />
+            </Chip>
+            {waiting > 0 && <Chip tint="primary">{t`${plural(waiting, { one: '# waiting', other: '# waiting' })}`}</Chip>}
             <CompactResult />
-            <span className="text-xs font-bold whitespace-nowrap">{simulScoreLine(game.score)}</span>
+            <span className="text-xs font-bold whitespace-nowrap">{scoreLine}</span>
           </span>
         </>
       }

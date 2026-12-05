@@ -1,3 +1,5 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import type { GameResult, SessionResult } from '@rok/shared';
 import { Chess, type Color } from 'chess.js';
 
@@ -45,30 +47,30 @@ export function endedOnBoard({ mode, result, game }: EndedSession): boolean {
   return boards.some((b) => b.outcome !== null && isBoardReason(b.outcome.termination));
 }
 
-const BADGES: Readonly<Record<string, string>> = {
-  checkmate: 'Checkmate',
-  stalemate: 'Stalemate',
-  insufficient: 'Draw',
-  threefold: 'Repetition',
-  'fifty-move': '50-move draw',
-  'move-limit': 'Out of moves',
-  'king-captured': 'King taken',
-  explosion: 'Boom!',
-  'king-of-the-hill': 'King of the hill',
-  'three-checks': 'Third check',
-  'lost-every-piece': 'No pieces left',
-  'horde-captured': 'Horde wiped out',
-  'last-standing': 'Last one standing',
-  resign: 'Resigned',
-  timeout: 'Out of time',
-  abandoned: 'Left the game',
-  agreement: 'Draw agreed',
-  claim: 'Claimed',
-  aborted: 'Aborted',
+const BADGES: Readonly<Record<string, MessageDescriptor>> = {
+  checkmate: msg`Checkmate`,
+  stalemate: msg`Stalemate`,
+  insufficient: msg`Draw`,
+  threefold: msg`Repetition`,
+  'fifty-move': msg`50-move draw`,
+  'move-limit': msg`Out of moves`,
+  'king-captured': msg`King taken`,
+  explosion: msg`Boom!`,
+  'king-of-the-hill': msg`King of the hill`,
+  'three-checks': msg`Third check`,
+  'lost-every-piece': msg`No pieces left`,
+  'horde-captured': msg`Horde wiped out`,
+  'last-standing': msg`Last one standing`,
+  resign: msg`Resigned`,
+  timeout: msg`Out of time`,
+  abandoned: msg`Left the game`,
+  agreement: msg`Draw agreed`,
+  claim: msg`Claimed`,
+  aborted: msg`Aborted`,
 };
 
 /** The few words on the board's result badge: "Checkmate", "Stalemate", "Out of time". */
-export const badgeText = (reason: string): string => BADGES[reason] ?? 'Game over';
+export const badgeText = (reason: string): MessageDescriptor => BADGES[reason] ?? msg`Game over`;
 
 export type MarkTone = 'loss' | 'win' | 'draw';
 
@@ -76,7 +78,7 @@ export interface FinalMarks {
   /** King squares to glow: red for the mated king, gold for the winner's. */
   glows: { square: string; tone: MarkTone }[];
   /** The badge, pinned to a square (the losing or stalemated king) or the middle of the board when null. */
-  badge: { square: string | null; text: string; tone: MarkTone };
+  badge: { square: string | null; text: MessageDescriptor; tone: MarkTone };
 }
 
 /**

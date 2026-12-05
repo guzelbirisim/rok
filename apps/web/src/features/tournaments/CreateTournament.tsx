@@ -1,3 +1,6 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import {
   ARENA_MINUTES,
   type CreateTournamentInput,
@@ -30,22 +33,23 @@ import { FormatHowTo } from './FormatHowTo';
 import { FORMAT_ART } from './format';
 import { FORMAT_HELP, HINTS } from './howTo';
 
-const FORMATS: { id: TournamentFormat; title: string; blurb: string; tint: Tint; illustration: IllustrationName }[] = [
-  {
-    id: 'arena',
-    title: 'Arena',
-    blurb: 'Nonstop games against the clock. Win streaks score double!',
-    tint: 'orange',
-    illustration: FORMAT_ART.arena,
-  },
-  {
-    id: 'roundRobin',
-    title: 'Round robin',
-    blurb: 'Everyone plays everyone once, round by round.',
-    tint: 'grape',
-    illustration: FORMAT_ART.roundRobin,
-  },
-];
+const FORMATS: { id: TournamentFormat; title: MessageDescriptor; blurb: MessageDescriptor; tint: Tint; illustration: IllustrationName }[] =
+  [
+    {
+      id: 'arena',
+      title: msg`Arena`,
+      blurb: msg`Nonstop games against the clock. Win streaks score double!`,
+      tint: 'orange',
+      illustration: FORMAT_ART.arena,
+    },
+    {
+      id: 'roundRobin',
+      title: msg`Round robin`,
+      blurb: msg`Everyone plays everyone once, round by round.`,
+      tint: 'grape',
+      illustration: FORMAT_ART.roundRobin,
+    },
+  ];
 
 const DURATIONS = [10, 20, 30, 45, 60, 90, 120].filter((m) => m >= ARENA_MINUTES.min && m <= ARENA_MINUTES.max);
 const DELAYS = [0, 1, 3, 5, 10];
@@ -64,6 +68,7 @@ export function CreateTournament({ room, members, trigger }: { room: RoomRef; me
 }
 
 function CreateForm({ room, members, onDone }: { room: RoomRef; members: PublicUser[]; onDone: () => void }) {
+  const { t } = useLingui();
   const me = useUser();
   const trpc = useTRPC();
   const navigate = useNavigate();
@@ -88,8 +93,17 @@ function CreateForm({ room, members, onDone }: { room: RoomRef; members: PublicU
   );
 
   const rrCount = playerIds.length;
+  const rrMax = ROUND_ROBIN_PLAYERS.max;
+  const rrMin = ROUND_ROBIN_PLAYERS.min;
+  const myName = me.name;
+  const hoursLabel = (m: number) => {
+    const hours = `${Math.floor(m / 60)}${m % 60 ? '½' : ''}`;
+    return t`${hours} h`;
+  };
   const rrOk = rrCount >= ROUND_ROBIN_PLAYERS.min && rrCount <= ROUND_ROBIN_PLAYERS.max;
-  const trimmed = name.trim() || undefined;
+  // The default name in the host's language; the server's own default is English.
+  const defaultName = format === 'arena' ? t`${myName}'s Arena` : t`${myName}'s Round Robin`;
+  const trimmed = name.trim() || defaultName.slice(0, 40);
   const input: CreateTournamentInput =
     format === 'arena'
       ? { format, room, name: trimmed, timeControl, durationMinutes, startDelayMinutes }
@@ -98,11 +112,15 @@ function CreateForm({ room, members, onDone }: { room: RoomRef; members: PublicU
   return (
     <div className="flex min-h-0 flex-col gap-4">
       <DrawerHeader className="text-left">
-        <DrawerTitle className="font-display text-2xl">New tournament</DrawerTitle>
-        <DrawerDescription>Pick how you want to play.</DrawerDescription>
+        <DrawerTitle className="font-display text-2xl">
+          <Trans>New tournament</Trans>
+        </DrawerTitle>
+        <DrawerDescription>
+          <Trans>Pick how you want to play.</Trans>
+        </DrawerDescription>
       </DrawerHeader>
       <div className="-mx-1 flex min-h-0 flex-col gap-5 overflow-y-auto px-1 pb-1">
-        <div role="radiogroup" aria-label="Format" className="grid grid-cols-2 gap-3">
+        <div role="radiogroup" aria-label={t`Format`} className="grid grid-cols-2 gap-3">
           {FORMATS.map((f) => {
             const on = f.id === format;
             return (
@@ -131,14 +149,14 @@ function CreateForm({ room, members, onDone }: { room: RoomRef; members: PublicU
                     <CheckIcon className="size-4" strokeWidth={3} />
                   </span>
                 )}
-                <span className="font-display text-xl leading-tight font-semibold [text-shadow:0_2px_0_rgb(0_0_0/0.22)]">{f.title}</span>
-                <span className="text-xs font-semibold text-white/90 sm:text-sm">{f.blurb}</span>
+                <span className="font-display text-xl leading-tight font-semibold [text-shadow:0_2px_0_rgb(0_0_0/0.22)]">{t(f.title)}</span>
+                <span className="text-xs font-semibold text-white/90 sm:text-sm">{t(f.blurb)}</span>
               </button>
             );
           })}
         </div>
         <div className="flex items-start gap-3 rounded-2xl bg-surface-2 px-3 py-2.5">
-          <p className="flex-1 text-sm font-semibold text-muted-foreground">{FORMAT_HELP[format].summary}</p>
+          <p className="flex-1 text-sm font-semibold text-muted-foreground">{t(FORMAT_HELP[format].summary)}</p>
           <FormatHowTo format={format} size="sm" />
         </div>
 
@@ -152,28 +170,28 @@ function CreateForm({ room, members, onDone }: { room: RoomRef; members: PublicU
 
         {format === 'arena' ? (
           <>
-            <Field label="How long" hint={HINTS.arenaLength}>
+            <Field label={t`How long`} hint={t(HINTS.arenaLength)}>
               <Chips
-                label="Duration"
+                label={t`Duration`}
                 value={String(durationMinutes)}
                 options={DURATIONS.map((m) => ({
                   value: String(m),
-                  label: m >= 60 ? `${Math.floor(m / 60)}${m % 60 ? '½' : ''} h` : `${m} min`,
+                  label: m >= 60 ? hoursLabel(m) : t`${m} min`,
                 }))}
                 onChange={(v) => setDuration(Number(v))}
               />
             </Field>
-            <Field label="Starts" hint={HINTS.arenaStart}>
+            <Field label={t`Starts`} hint={t(HINTS.arenaStart)}>
               <Chips
-                label="Start"
+                label={t`Start`}
                 value={String(startDelayMinutes)}
-                options={DELAYS.map((m) => ({ value: String(m), label: m === 0 ? 'When I say' : `In ${m} min` }))}
+                options={DELAYS.map((m) => ({ value: String(m), label: m === 0 ? t`When I say` : t`In ${m} min` }))}
                 onChange={(v) => setDelay(Number(v))}
               />
             </Field>
           </>
         ) : (
-          <Field label={`Players (${rrCount}/${ROUND_ROBIN_PLAYERS.max})`} hint={HINTS.players}>
+          <Field label={t`Players (${rrCount}/${rrMax})`} hint={t(HINTS.players)}>
             <div className="flex flex-wrap gap-2">
               {everyone.map((u) => {
                 const on = picked.includes(u.id);
@@ -198,41 +216,40 @@ function CreateForm({ room, members, onDone }: { room: RoomRef; members: PublicU
                         </span>
                       )}
                     </span>
-                    <span className="w-full truncate text-center text-xs font-semibold">{u.id === me.id ? 'You' : u.name}</span>
+                    <span className="w-full truncate text-center text-xs font-semibold">{u.id === me.id ? t`You` : u.name}</span>
                   </button>
                 );
               })}
             </div>
             {!rrOk && (
               <span className="text-sm font-semibold text-candy-coral">
-                Pick {ROUND_ROBIN_PLAYERS.min} to {ROUND_ROBIN_PLAYERS.max} players. More friends can join the room first.
+                <Trans>
+                  Pick {rrMin} to {rrMax} players. More friends can join the room first.
+                </Trans>
               </span>
             )}
           </Field>
         )}
 
-        <Field label="Name (optional)">
-          <Input
-            value={name}
-            maxLength={40}
-            onChange={(e) => setName(e.target.value)}
-            placeholder={`${me.name}'s ${format === 'arena' ? 'Arena' : 'Round Robin'}`}
-          />
+        <Field label={t`Name (optional)`}>
+          <Input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder={defaultName} />
         </Field>
       </div>
       <Button size="lg" disabled={create.isPending || (format === 'roundRobin' && !rrOk)} onClick={() => create.mutate(input)}>
-        <SparklesIcon /> Create {format === 'arena' ? 'arena' : 'round robin'}
+        <SparklesIcon /> {format === 'arena' ? <Trans>Create arena</Trans> : <Trans>Create round robin</Trans>}
       </Button>
     </div>
   );
 }
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+  const { t, i18n } = useLingui();
+  const lower = label.toLocaleLowerCase(i18n.locale);
   return (
     <div className="flex flex-col gap-2">
       <span className="flex items-center gap-1.5">
         <span className="font-display text-sm font-semibold text-muted-foreground">{label}</span>
-        {hint && <InfoHint label={`About ${label.toLowerCase()}`}>{hint}</InfoHint>}
+        {hint && <InfoHint label={t`About ${lower}`}>{hint}</InfoHint>}
       </span>
       {children}
     </div>

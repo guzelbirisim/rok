@@ -1,3 +1,5 @@
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { type MoveInput, moveToUci, START_FEN } from '@rok/rules';
 import type { CourseView, OpeningCourseId } from '@rok/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -12,6 +14,7 @@ import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
 import { Button } from '@/ui/button';
 import { Chip } from '@/ui/kit/Chip';
+import { EmptyState } from '@/ui/kit/EmptyState';
 import { HrefLink } from '@/ui/kit/HrefLink';
 import { InfoHint, Term } from '@/ui/kit/InfoHint';
 import { Meter } from '@/ui/kit/Meter';
@@ -43,13 +46,15 @@ type Feedback = { tone: 'good' | 'bad' | 'info'; text: string } | null;
 /** The opening trainer (canvas 06): learn a course move by move with its explanations, then quiz yourself on it. */
 export function CourseTrainer({ courseId }: { courseId: OpeningCourseId }) {
   const trpc = useTRPC();
+  const { t } = useLingui();
   const course = useQuery(trpc.learn.openings.course.queryOptions({ id: courseId }));
   if (course.isPending) return <Skeleton className="mt-2 h-80 rounded-3xl" />;
-  if (course.isError) return <LoadError error={course.error} notFoundTitle="Course not found" onRetry={() => void course.refetch()} />;
+  if (course.isError) return <LoadError error={course.error} notFoundTitle={t`Course not found`} onRetry={() => void course.refetch()} />;
   return <Trainer key={courseId} course={course.data} />;
 }
 
 function Trainer({ course }: { course: CourseView }) {
+  const { t, i18n } = useLingui();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const checkMove = useMoveCheck();
@@ -137,7 +142,8 @@ function Trainer({ course }: { course: CourseView }) {
     const verdict = judgeCourseMove(step, uci);
     if (verdict.kind === 'right') {
       if (mode === 'quiz' && !missed.has(ply)) quiz.mutate({ course: course.id, ply, correct: true });
-      setFeedback({ tone: 'good', text: mode === 'quiz' ? `Right! [[${step.san}]].` : `Yes, [[${step.san}]].` });
+      const san = step.san;
+      setFeedback({ tone: 'good', text: mode === 'quiz' ? t`Right! [[${san}]].` : t`Yes, [[${san}]].` });
       advance();
       return true;
     }
@@ -148,16 +154,16 @@ function Trainer({ course }: { course: CourseView }) {
       quiz.mutate({ course: course.id, ply, correct: false });
     }
     if (verdict.kind === 'other') {
-      setFeedback({ tone: 'info', text: otherMoveText(verdict, step) });
+      setFeedback({ tone: 'info', text: t(otherMoveText(verdict, step)) });
       return false;
     }
     const fen = fens[ply] as string;
     const san = new Chess(fen).move(move).san;
-    setFeedback({ tone: 'info', text: `[[${san}]] isn't a common move here. Stockfish is taking a look…` });
+    setFeedback({ tone: 'info', text: t`[[${san}]] isn't a common move here. Stockfish is taking a look…` });
     const at = ply;
     void checkMove(fen, uci).then((drop) => {
       if (drop === null) return;
-      if (plyRef.current === at) setFeedback({ tone: drop >= 8 ? 'bad' : 'info', text: offBookText(san, drop, step.san) });
+      if (plyRef.current === at) setFeedback({ tone: drop >= 8 ? 'bad' : 'info', text: t(offBookText(san, drop, step.san)) });
     });
     return false;
   }
@@ -174,26 +180,29 @@ function Trainer({ course }: { course: CourseView }) {
           .reverse()
       : [];
   const last = ply > 0 ? steps[ply - 1] : null;
-  const moveText = mode === 'quiz' ? 'Your move. What does this course play here?' : (step?.own && step.text) || '';
-  const learnedLabel = `${course.learned} of ${course.ownMoves} moves learned`;
+  const moveText = mode === 'quiz' ? t`Your move. What does this course play here?` : (step?.own && step.text) || '';
+  const { learned, ownMoves: total } = course;
+  const learnedLabel = t`${learned} of ${total} moves learned`;
+  const number = step?.number ?? '';
+  const stepSan = step?.san ?? '';
 
   const compactText = finished
-    ? 'Line done!'
+    ? t`Line done!`
     : mode === 'quiz'
-      ? `Quiz: find ${step?.number ?? ''}?`
+      ? t`Quiz: find ${number}?`
       : step?.own
-        ? `Play [[${step.san}]] (${step.number})`
-        : 'Their reply…';
+        ? t`Play [[${stepSan}]] (${number})`
+        : t`Their reply…`;
   const prompt = compact ? (
     <p className="font-bold">
       <RichText text={compactText} />
     </p>
   ) : (
     <div className="flex min-h-0 flex-col gap-3">
-      <ul className="flex flex-wrap gap-1.5" aria-label="Moves so far">
+      <ul className="flex flex-wrap gap-1.5" aria-label={t`Moves so far`}>
         {moveChips(steps, Math.min(ply, steps.length)).map((c) => (
           <li key={c.key}>
-            <Chip tint={c.current ? 'primary' : undefined} className={cn('text-xs', !c.current && 'text-foreground')}>
+            <Chip tint={c.current ? 'primary' : undefined} className={cn('text-xs normal-case', !c.current && 'text-foreground')}>
               {c.label}
             </Chip>
           </li>
@@ -204,8 +213,8 @@ function Trainer({ course }: { course: CourseView }) {
           <RichText
             text={
               mode === 'quiz'
-                ? 'Quiz done! Moves you get right on two different days count as *learned*.'
-                : 'That\u2019s the whole line. Now hide the hints and *quiz yourself* on it.'
+                ? t`Quiz done! Moves you get right on two different days count as *learned*.`
+                : t`That’s the whole line. Now hide the hints and *quiz yourself* on it.`
             }
           />
         ) : (
@@ -228,7 +237,7 @@ function Trainer({ course }: { course: CourseView }) {
       </CoachBubble>
       <Button asChild variant="quiet" size="sm" className="self-start">
         <HrefLink href="/learn/openings">
-          <ArrowLeft /> All openings
+          <ArrowLeft /> <Trans>All openings</Trans>
         </HrefLink>
       </Button>
     </div>
@@ -239,9 +248,9 @@ function Trainer({ course }: { course: CourseView }) {
       {!finished && rows.length > 0 && (
         <section className="flex flex-col gap-2">
           <h2 className="arcade-label flex items-center gap-1 text-sm text-accent">
-            Popular here
-            <InfoHint title="Popular here">
-              What players rated 1800 and up on Lichess chose in this position. The course move is first.
+            <Trans>Popular here</Trans>
+            <InfoHint title={msg`Popular here`}>
+              <Trans>What players rated 1800 and up on Lichess chose in this position. The course move is first.</Trans>
             </InfoHint>
           </h2>
           <ul className="flex flex-col gap-2 [@media(max-height:639px)]:gap-1.5">
@@ -256,19 +265,26 @@ function Trainer({ course }: { course: CourseView }) {
                     <span className="size-3.5 shrink-0 rounded-[4px] border-2 border-ink" style={{ background: POPULAR_COLORS[r.color] }} />
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="flex items-center justify-between gap-2">
-                        <span className="arcade-label text-base leading-tight">
+                        {/* normal-case: arcade-label uppercases, and notation stays as written (Nf3, not NF3). */}
+                        <span className="arcade-label text-base leading-tight normal-case">
                           {mode === 'quiz' && r.course && !missed.has(ply) ? '?' : r.san}
                         </span>
                         {r.course ? (
                           <Chip tint="primary" className="py-0.5">
-                            {shownStep?.learned ? 'Learned' : 'Learning'}
+                            {shownStep?.learned
+                              ? t({ message: 'Learned', context: 'repertoire' })
+                              : t({ message: 'Learning', context: 'repertoire' })}
                           </Chip>
                         ) : (
-                          r.share > 0 && <span className="text-xs font-bold text-muted-foreground">{r.share}%</span>
+                          r.share > 0 && (
+                            <span className="text-xs font-bold text-muted-foreground">
+                              {i18n.number(r.share / 100, { style: 'percent' })}
+                            </span>
+                          )
                         )}
                       </span>
                       {!(mode === 'quiz' && r.course && !missed.has(ply)) && (
-                        <span className="truncate text-xs font-extrabold text-muted-foreground">{r.name ?? 'Unnamed line'}</span>
+                        <span className="truncate text-xs font-extrabold text-muted-foreground">{r.name ?? t`Unnamed line`}</span>
                       )}
                     </span>
                   </Panel>
@@ -288,39 +304,41 @@ function Trainer({ course }: { course: CourseView }) {
       </Panel>
       {mode === 'learn' ? (
         <Button size="lg" onClick={() => restart('quiz')}>
-          Quiz me on it
+          <Trans>Quiz me on it</Trans>
         </Button>
       ) : (
         <Button size="lg" variant={finished ? 'primary' : 'secondary'} onClick={() => restart(finished ? 'quiz' : 'learn')}>
           {finished ? (
             <>
-              <RotateCcw /> Quiz again
+              <RotateCcw /> <Trans>Quiz again</Trans>
             </>
           ) : (
             <>
-              <BookOpen /> Back to learning
+              <BookOpen /> <Trans>Back to learning</Trans>
             </>
           )}
         </Button>
       )}
       {finished && mode === 'learn' && (
         <Button variant="secondary" onClick={() => restart('learn')}>
-          <RotateCcw /> Play the line again
+          <RotateCcw /> <Trans>Play the line again</Trans>
         </Button>
       )}
       {course.inRepertoire ? (
         <Button asChild variant="secondary">
           <HrefLink href="/learn/repertoire">
-            <Check /> In your repertoire
+            <Check /> <Trans>In your repertoire</Trans>
           </HrefLink>
         </Button>
       ) : (
         <div className="flex flex-col gap-1">
           <Button variant="secondary" disabled={addLine.isPending} onClick={() => addLine.mutate({ kind: 'course', course: course.id })}>
-            <Plus /> Add to my repertoire
+            <Plus /> <Trans>Add to my repertoire</Trans>
           </Button>
           <span className="text-xs font-bold text-muted-foreground [@media(max-height:639px)]:hidden">
-            Your <Term id="repertoire">repertoire</Term> brings these positions back for short reviews.
+            <Trans>
+              Your <Term id="repertoire">repertoire</Term> brings these positions back for short reviews.
+            </Trans>
           </span>
         </div>
       )}
@@ -328,11 +346,14 @@ function Trainer({ course }: { course: CourseView }) {
   );
 
   const ownIndex = step ? ownMoves.indexOf(step) : -1;
+  const title = course.title;
+  const moveNo = ownIndex + 1;
+  const moveCount = ownMoves.length;
   return (
     <LearnBoardLayout
-      eyebrow={mode === 'quiz' ? 'Opening trainer · quiz' : 'Opening trainer'}
+      eyebrow={mode === 'quiz' ? t`Opening trainer · quiz` : t`Opening trainer`}
       title={course.title}
-      summary={`${course.title}${ownIndex >= 0 ? `, move ${ownIndex + 1} of ${ownMoves.length}` : ''}`}
+      summary={ownIndex >= 0 ? t`${title}, move ${moveNo} of ${moveCount}` : title}
       prompt={prompt}
       board={
         <Board8
@@ -347,6 +368,25 @@ function Trainer({ course }: { course: CourseView }) {
         />
       }
       panel={panel}
+    />
+  );
+}
+
+/** A course link with a typo or an old id. */
+export function CourseNotFound() {
+  const { t } = useLingui();
+  return (
+    <EmptyState
+      illustration="ghost"
+      title={t`Course not found`}
+      description={t`It may have been a typo in the link.`}
+      action={
+        <Button asChild variant="secondary">
+          <HrefLink href="/learn/openings">
+            <ArrowLeft /> <Trans>All openings</Trans>
+          </HrefLink>
+        </Button>
+      }
     />
   );
 }

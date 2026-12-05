@@ -1,10 +1,13 @@
+import { useLingui } from '@lingui/react/macro';
 import type { Side } from '@rok/rules';
 import { type Eval, formatEval, winPercent } from '@rok/rules';
 import { cn } from '@/lib/utils';
 
 /** Vertical bar: White's share of the winning chances, White's part towards White's home rank. */
 export function EvalBar({ ev, orientation, className }: { ev: Eval | undefined; orientation: Side; className?: string }) {
+  const { t } = useLingui();
   const white = ev ? winPercent(ev) : 50;
+  const value = ev ? formatEval(ev) : '';
   const whiteAhead = white >= 50;
   const label = ev ? formatEval(ev).replace(/^[+-]/, '') : '';
   // The number sits at the leading side's end of the bar.
@@ -12,7 +15,7 @@ export function EvalBar({ ev, orientation, className }: { ev: Eval | undefined; 
   return (
     <div
       role="img"
-      aria-label={ev ? `Evaluation ${formatEval(ev)}` : 'Evaluation pending'}
+      aria-label={ev ? t`Evaluation ${value}` : t`Evaluation pending`}
       className={cn(
         'relative flex w-6 shrink-0 overflow-hidden rounded-[10px] border-[3px] border-ink bg-card shadow-[0_4px_0_var(--ink)] sm:w-7',
         orientation === 'white' ? 'flex-col-reverse' : 'flex-col',

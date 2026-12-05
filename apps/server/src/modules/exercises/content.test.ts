@@ -3,10 +3,13 @@ import { see } from '@rok/rules';
 import type { LessonStep } from '@rok/shared';
 import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
+import { i18nFor } from '../../i18n';
+import { GAME_NOTES } from './content/notes';
 import { PIECES } from './content/pieces';
 import { STRUCTURES } from './content/structures';
 import { parseGame, splitPgn } from './pgn';
 import { loadExerciseContent } from './service';
+import { countingItem } from './text';
 
 const CLASSICS = new URL('./content/classics.pgn', import.meta.url);
 
@@ -75,6 +78,7 @@ describe('generated data files', () => {
         expect(p.top.length).toBeGreaterThan(0);
       }
       if (g.source === 'lichess') expect(g.title).toMatch(/^Lichess (rapid|classical) game, \d{4} · \d+ vs \d+$/);
+      for (const note of Object.values(g.notes)) expect(GAME_NOTES, 'notes.ts lists every note, for translation').toContain(note);
     }
     for (const level of [1, 2, 3, 4, 5]) expect(content.games.some((g) => g.level === level && g.guess.length >= 5)).toBe(true);
   });
@@ -84,9 +88,16 @@ describe('generated data files', () => {
     for (const c of content.counting) {
       expect(c.attackers.length).toBeGreaterThanOrEqual(2);
       expect(c.defenders.length).toBeGreaterThanOrEqual(1);
-      expect(c.options.filter((o) => o.correct)).toHaveLength(1);
-      expect(c.options.find((o) => o.correct)?.text.startsWith('Yes')).toBe(c.safe);
-      if (!c.explain.includes('pinned')) expect(c.safe).toBe(see(c.fen, c.uci) >= 0);
+      const item = countingItem(c, i18nFor('en'));
+      expect(item.options.filter((o) => o.correct)).toHaveLength(1);
+      expect(item.options.find((o) => o.correct)?.text.startsWith('Yes')).toBe(c.safe);
+      expect(c.verdict === 'pinned').toBe(c.pinned !== null);
+      if (c.pinned) expect(new Chess(c.fen).get(c.pinned as never)).toBeTruthy();
+      else {
+        const value = see(c.fen, c.uci);
+        expect(c.safe).toBe(value >= 0);
+        expect(c.verdict).toBe(value > 0 ? 'wins' : value === 0 ? 'even' : 'loses');
+      }
     }
   });
 

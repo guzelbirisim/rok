@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { StandingRow, TournamentFormat } from '@rok/shared';
 import { Link } from '@tanstack/react-router';
 import { FlameIcon, PauseIcon, SwordsIcon } from 'lucide-react';
@@ -12,11 +13,13 @@ const RANK_COLORS = ['text-primary', 'text-accent', 'text-warning'];
 
 /** The live table: rank, player, their sheet (arena) or record (round robin), and points. */
 export function Standings({ rows, format }: { rows: StandingRow[]; format: TournamentFormat }) {
+  const { t } = useLingui();
   const me = useUser();
   return (
     <ol className="flex flex-col gap-1">
       {rows.map((row) => {
         const mine = row.user.id === me.id;
+        const name = row.user.name;
         return (
           <motion.li
             key={row.user.id}
@@ -39,18 +42,22 @@ export function Standings({ rows, format }: { rows: StandingRow[]; format: Tourn
             <UserAvatar user={row.user} size="sm" />
             <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
               <span className="flex min-w-0 items-center gap-1.5 sm:w-28 sm:shrink-0">
-                <span className="truncate font-extrabold">{mine ? 'You' : row.user.name}</span>
-                {row.paused && <PauseIcon aria-label="Paused" className="size-4 shrink-0 text-muted-foreground" />}
-                {row.withdrawn && <span className="text-xs font-semibold text-muted-foreground">left</span>}
+                <span className="truncate font-extrabold">{mine ? t`You` : name}</span>
+                {row.paused && <PauseIcon aria-label={t`Paused`} className="size-4 shrink-0 text-muted-foreground" />}
+                {row.withdrawn && (
+                  <span className="text-xs font-semibold text-muted-foreground">
+                    <Trans context="left the tournament">left</Trans>
+                  </span>
+                )}
               </span>
               {format === 'arena' ? <Sheet row={row} /> : <RecordLine row={row} />}
             </span>
             {row.sessionId && (
-              <Tip label={mine ? 'Your game' : 'Watch'}>
+              <Tip label={mine ? t`Your game` : t`Watch`}>
                 <Link
                   to="/s/$id"
                   params={{ id: row.sessionId }}
-                  aria-label={mine ? 'Your game' : `Watch ${row.user.name}`}
+                  aria-label={mine ? t`Your game` : t`Watch ${name}`}
                   className="grid size-8 shrink-0 place-items-center rounded-[10px] border-2 border-ink bg-accent text-ink outline-none focus-visible:ring-4 focus-visible:ring-ring/60"
                 >
                   <SwordsIcon className="size-4" />
@@ -75,7 +82,13 @@ function tileClass(points: number, fire: boolean): string {
 
 /** Arena scores game by game, newest last, then a flame while on fire. */
 function Sheet({ row }: { row: StandingRow }) {
-  if (row.sheet.length === 0) return <span className="text-xs font-semibold text-muted-foreground">No games yet</span>;
+  const { t } = useLingui();
+  if (row.sheet.length === 0)
+    return (
+      <span className="text-xs font-semibold text-muted-foreground">
+        <Trans>No games yet</Trans>
+      </span>
+    );
   const recent = row.sheet.slice(-10);
   return (
     <span className="flex min-w-0 flex-wrap items-center gap-1">
@@ -93,8 +106,8 @@ function Sheet({ row }: { row: StandingRow }) {
         </span>
       ))}
       {row.onFire && (
-        <Tip label="On fire: wins count double">
-          <FlameIcon aria-label="On fire" className="size-5 animate-wiggle fill-warning text-star" />
+        <Tip label={t`On fire: wins count double`}>
+          <FlameIcon aria-label={t`On fire`} className="size-5 animate-wiggle fill-warning text-star" />
         </Tip>
       )}
     </span>
@@ -102,9 +115,12 @@ function Sheet({ row }: { row: StandingRow }) {
 }
 
 function RecordLine({ row }: { row: StandingRow }) {
+  const { wins, draws, losses, sonnebornBerger } = row;
   return (
     <span className="text-xs font-semibold text-muted-foreground tabular-nums">
-      {row.wins}W {row.draws}D {row.losses}L · SB {row.sonnebornBerger}
+      <Trans>
+        {wins}W {draws}D {losses}L · SB {sonnebornBerger}
+      </Trans>
     </span>
   );
 }

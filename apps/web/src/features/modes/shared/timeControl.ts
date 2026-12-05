@@ -1,3 +1,5 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import type { TimeControl } from '@rok/shared';
 
 export type TimeCategory = 'bullet' | 'blitz' | 'rapid' | 'untimed';
@@ -27,11 +29,12 @@ export const TIME_PRESETS: readonly TimePreset[] = [
 ];
 
 /** '3+2', '½+0' for 30 seconds, or 'No clock'. */
-export function describeTimeControl(tc: TimeControl | null): string {
-  if (!tc) return 'No clock';
+export function describeTimeControl(tc: TimeControl | null): MessageDescriptor {
+  if (!tc) return msg`No clock`;
   const minutes = tc.initialMs / 60_000;
   const base = minutes === 0.5 ? '½' : minutes === 0.25 ? '¼' : String(Number.isInteger(minutes) ? minutes : minutes.toFixed(1));
-  return `${base}+${Math.round(tc.incrementMs / 1000)}`;
+  const increment = Math.round(tc.incrementMs / 1000);
+  return msg`${base}+${increment}`;
 }
 
 /** Speed category of any time control, by estimated game length (base + 40 increments), like lichess. */

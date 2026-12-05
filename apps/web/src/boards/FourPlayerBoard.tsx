@@ -1,7 +1,11 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import type { FourArmy, FourPiece, FourPieceType } from '@rok/shared';
 import { motion } from 'motion/react';
 import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useMemo, useState } from 'react';
 import { defaultPieces } from 'react-chessboard';
+import { ARMY_NAMES } from '@/features/modes/fourplayer/names';
 import { useElementSize } from '@/lib/useElementSize';
 import { cn } from '@/lib/utils';
 import { useSettings } from '@/stores/settings';
@@ -92,7 +96,14 @@ const CORNER_CLASS: Record<Corner, string> = {
   'bottom-left': 'bottom-2 left-2',
   'bottom-right': 'bottom-2 right-2',
 };
-const PIECE_NAMES: Record<FourPieceType, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+const PIECE_NAMES: Record<FourPieceType, MessageDescriptor> = {
+  p: msg({ message: 'pawn', context: 'piece in a sentence' }),
+  n: msg({ message: 'knight', context: 'piece in a sentence' }),
+  b: msg({ message: 'bishop', context: 'piece in a sentence' }),
+  r: msg({ message: 'rook', context: 'piece in a sentence' }),
+  q: msg({ message: 'queen', context: 'piece in a sentence' }),
+  k: msg({ message: 'king', context: 'piece in a sentence' }),
+};
 
 // The white Chessnut pieces as text, so each army can be filled with its own color.
 const CHESSNUT_WHITE = import.meta.glob<string>('../assets/pieces/chessnut/w*.svg', { eager: true, query: '?raw', import: 'default' });
@@ -147,6 +158,12 @@ export function FourPlayerBoard({
   className,
 }: FourPlayerBoardProps) {
   const theme = BOARD_THEMES[useSettings((s) => s.boardTheme)];
+  const { t } = useLingui();
+  const squareLabel = (army: FourArmy, type: FourPieceType, square: string) => {
+    const name = t(ARMY_NAMES[army]);
+    const piece = t(PIECE_NAMES[type]);
+    return t`${name} ${piece} on ${square}`;
+  };
   const animate = useSettings((s) => s.pieceAnimation);
   const [gridRef, grid] = useElementSize<HTMLDivElement>();
   const squarePx = grid.width / 14;
@@ -276,7 +293,7 @@ export function FourPlayerBoard({
               key={square}
               type="button"
               tabIndex={onMove ? 0 : -1}
-              aria-label={piece ? `${piece.army} ${PIECE_NAMES[piece.type]} on ${square}` : square}
+              aria-label={piece ? squareLabel(piece.army, piece.type, square) : square}
               style={style}
               className={cn(
                 'relative outline-none focus-visible:z-20 focus-visible:ring-4 focus-visible:ring-ring',

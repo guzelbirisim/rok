@@ -107,9 +107,26 @@ describe('opening traps', () => {
       // A line that ends in mate says so, and a mate promised in the text is on the board.
       expect(end.isCheckmate(), step.done).toBe(step.done.includes('#'));
       if (step.accept === 'any-mate') expect(playLine(step.fen, step.line.slice(0, 1)).isCheckmate()).toBe(true);
-      for (const wrong of Object.keys(step.wrong ?? {})) {
-        expect(() => new Chess(step.fen).move(uciToMove(wrong)), wrong).not.toThrow();
-        expect(wrong).not.toBe(step.line[0]);
+      const turns: { fen: string; answer: string }[] = [];
+      const board = new Chess(step.fen);
+      step.line.forEach((uci, ply) => {
+        if (ply % 2 === 0) turns.push({ fen: board.fen(), answer: uci });
+        board.move(uciToMove(uci));
+      });
+      const legalAt = (fen: string, uci: string) => new Chess(fen).moves({ verbose: true }).some((m) => moveToUci(m) === uci);
+      for (const wrong of Object.keys(step.wrong ?? {}))
+        expect(
+          turns.some((t) => t.answer !== wrong && legalAt(t.fen, wrong)),
+          wrong,
+        ).toBe(true);
+      // Another capture of the same piece looks just as right, so it needs its own explanation.
+      for (const { fen, answer } of turns) {
+        const move = new Chess(fen).move(uciToMove(answer));
+        if (!move.captured) continue;
+        const others = new Chess(fen)
+          .moves({ verbose: true })
+          .filter((m) => m.to === move.to && m.captured && moveToUci(m) !== answer && !m.san.endsWith('#'));
+        for (const other of others) expect(step.wrong?.[moveToUci(other)], `${answer}: explain ${other.san}`).toBeDefined();
       }
       const first = new Chess(step.fen).moves({ verbose: true }).map(moveToUci);
       expect(first).toContain(step.line[0]);
