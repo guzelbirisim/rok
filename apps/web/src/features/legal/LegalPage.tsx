@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { useIsCompact } from '@/stores/layout';
 import { Panel } from '@/ui/kit/Panel';
 
-export const LAST_UPDATED = '4 December 2026';
+export const LAST_UPDATED = '5 December 2026';
 export const CONTACT_EMAIL = 'info@hlltzcnkb.com';
 
 /** Shared frame for the Terms and Privacy pages: title, date, then plain sections in one readable column. */
