@@ -36,5 +36,6 @@ export const simulHowTo: ModeHowTo = {
     'Host: play solid openings you know well, so each move is quick.',
     'Friends: use the time while the host is away to plan your next move.',
     'Press N to jump to the next board that waits for you.',
+    'Host: while a friend thinks, you can already pick your next move on their board (a premove). It plays the moment they reply.',
   ],
 };

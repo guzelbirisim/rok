@@ -161,6 +161,7 @@ function FfaPlay({ session, game, send, Seat, wide, frame }: GameViewProps<'chao
       bottom={bottom}
       moves={play.moves}
       onMove={playing ? play.onMove : undefined}
+      premove={playing ? play.premove : undefined}
       lastMove={play.lastMove}
       checks={play.checks}
       corners={corners}

@@ -1,4 +1,4 @@
-import type { FourPlayerView, SessionView } from '@rok/shared';
+import type { FourPlayerView, ReplayOf, SessionView } from '@rok/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createLiveTestContext, type LiveTestContext, type Player } from '../../sessions/testing';
 
@@ -43,14 +43,17 @@ const move = (p: Player, id: string, uci: string) =>
   p.api.sessions.command({ id, rev: view(id).rev, command: { type: 'move', uci, ply: game(id).ply } });
 
 describe('fourplayer sessions', () => {
-  it('plays a three-player FFA table: the empty seat is skipped and a flag turns a player grey', async () => {
+  it('plays a 1v1v1 table: the empty seat is skipped, a flag turns a player grey, and the replay is stored', async () => {
     const { id, players } = await startTable(['red', 'yellow', 'green']);
     const [red, yellow, green] = players as [Player, Player, Player];
     expect(view(id).status).toBe('active');
     expect(game(id, red).legalMoves).toHaveLength(20);
+    expect(game(id).pieces.some((p) => p.army === 'blue')).toBe(false);
 
+    t.time.advance(2_000);
     await move(red, id, 'h2h3');
     await expect(move(red, id, 'g2g3')).rejects.toMatchObject({ message: "It's not your turn" });
+    t.time.advance(3_000);
     await move(yellow, id, 'g13g12');
     await move(green, id, 'm8l8');
     expect(game(id).turn).toBe('red');
@@ -65,5 +68,25 @@ describe('fourplayer sessions', () => {
     await yellow.api.sessions.command({ id, rev: view(id).rev, command: { type: 'resign' } });
     expect(view(id).status).toBe('finished');
     expect(view(id).result).toMatchObject({ kind: 'win', winners: ['green'] });
+
+    const [gameId] = view(id).gameIds;
+    const stored = t.services.games.get(gameId!)!;
+    expect(stored.mode).toBe('fourplayer');
+    expect(stored.meta?.seats?.map((s) => [s.seat, s.player.kind === 'user' && s.player.user.id])).toEqual([
+      ['red', red.user.id],
+      ['yellow', yellow.user.id],
+      ['green', green.user.id],
+    ]);
+    const replay = stored.replay as ReplayOf<'fourplayer'>;
+    expect(replay.start).toMatchObject({ variant: 'ffa', empty: ['blue'] });
+    expect(replay.moves.map((m) => [m.by, m.move.action, m.at])).toEqual([
+      ['red', { type: 'move', uci: 'h2h3' }, 2_000],
+      ['yellow', { type: 'move', uci: 'g13g12' }, 5_000],
+      ['green', { type: 'move', uci: 'm8l8' }, 5_000],
+      // Red's 60 s ran out: 2 s on the first move, then 58 s from the moment Green moved.
+      ['red', { type: 'resign', reason: 'timeout' }, 63_000],
+      ['yellow', { type: 'resign', reason: 'resigned' }, 66_000],
+    ]);
+    expect(t.services.games.listForUser(green.user.id, 10).games.map((g) => g.id)).toEqual([gameId]);
   });
 });

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { parseSquare } from './board';
 import { canClaim, claim, isInCheck, newGame, resign } from './game';
 import { gameWith, movesOf, playAll } from './testing';
 
@@ -15,12 +16,28 @@ describe('turns', () => {
     expect(game.lastMove).toEqual({ army: 'green', from: expect.any(Number), to: expect.any(Number) });
   });
 
-  it('skips an empty seat: its army is frozen grey from move one and worth nothing', () => {
+  it('starts a 1v1v1 with an open corner: the empty seat has no pieces and is skipped', () => {
     const game = newGame('ffa', ['blue']);
+    expect(game.board.some((p) => p?.army === 'blue')).toBe(false);
+    expect(game.board.filter(Boolean)).toHaveLength(48);
+    expect(game.players.blue).toEqual({ status: 'out', reason: 'empty', points: 0 });
     expect(movesOf(game, 'blue')).toEqual([]);
-    const after = playAll(game, ['f2f3', 'g13g12', 'm8l8', 'g1b6']);
-    expect(after.players.red.points).toBe(0);
-    expect(after.board.find((p) => p?.army === 'red' && p.type === 'q')).toBeDefined();
+    const round = playAll(game, ['h2h3', 'g13g12', 'm8l8']);
+    expect([round.turn, round.ply]).toEqual(['red', 3]);
+    // Nothing guards Red's left flank now: the queen walks straight across the open corner.
+    const after = playAll(round, ['f2f3', 'i13i12', 'm10l10', 'g1a7']);
+    expect(after.board[parseSquare('a7')!]).toMatchObject({ army: 'red', type: 'q' });
+    expect(after.turn).toBe('yellow');
+  });
+
+  it('ends a 1v1v1 when one of the three is left and ranks the three by points', () => {
+    let game = newGame('ffa', ['green']);
+    game = resign(game, 'blue', 'resigned', () => 0);
+    expect(game.outcome).toBeNull();
+    game = resign(game, 'yellow', 'timeout', () => 0);
+    // Red is last: 20 for each walking king (Blue and Yellow), Green's empty seat never scores or wins.
+    expect(game.players.red.points).toBe(40);
+    expect(game.outcome).toEqual({ winners: ['red'], reason: 'timeout', draw: false, loser: 'yellow' });
   });
 
   it('cannot start with fewer than two armies or with empty seats in teams', () => {
@@ -108,7 +125,7 @@ describe('free-for-all points', () => {
     expect(game.outcome).toBeNull();
     game = resign(game, 'red', 'timeout', () => 0);
     expect(game.players.green.points).toBe(60);
-    expect(game.outcome).toEqual({ winners: ['green'], reason: 'timeout', draw: false });
+    expect(game.outcome).toEqual({ winners: ['green'], reason: 'timeout', draw: false, loser: 'red' });
   });
 
   it('lets a leader with two players left claim the win only when nobody can catch them', () => {
@@ -121,12 +138,12 @@ describe('free-for-all points', () => {
     expect(canClaim(gameWith(KINGS, { ...walking, points: { red: 41, green: 20 } }), 'red')).toBe(false);
     const claimed = claim(gameWith(KINGS, { ...out, points: { red: 41, green: 20 } }), 'red', never);
     expect(claimed.players.green.points).toBe(40);
-    expect(claimed.outcome).toEqual({ winners: ['red'], reason: 'claim', draw: false });
+    expect(claimed.outcome).toEqual({ winners: ['red'], reason: 'claim', draw: false, loser: null });
   });
 
   it('draws on insufficient material with 10 points to everyone still playing', () => {
     const after = playAll(gameWith({ ...KINGS, e5: 'rN' }), ['h1h2']);
-    expect(after.outcome).toEqual({ winners: ['red', 'blue', 'yellow', 'green'], reason: 'insufficient', draw: true });
+    expect(after.outcome).toEqual({ winners: ['red', 'blue', 'yellow', 'green'], reason: 'insufficient', draw: true, loser: null });
     expect(after.players.red.points).toBe(10);
   });
 
@@ -150,7 +167,7 @@ describe('teams', () => {
     expect(blocked.outcome).toBeNull();
     expect(blocked.turn).toBe('red');
     const mated = playAll(gameWith(mating, { variant: 'teams', turn: 'blue' }), ['k5k1', 'g14g13', 'n8n9']);
-    expect(mated.outcome).toEqual({ winners: ['blue', 'green'], reason: 'checkmate', draw: false });
+    expect(mated.outcome).toEqual({ winners: ['blue', 'green'], reason: 'checkmate', draw: false, loser: 'red' });
   });
 
   it('mates at once in free-for-all for the same move', () => {
@@ -161,12 +178,17 @@ describe('teams', () => {
 
   it('draws on stalemate', () => {
     const game = gameWith({ d1: 'rK', e10: 'bR', k2: 'gR', a7: 'bK', g14: 'yK', n8: 'gK' }, { variant: 'teams', turn: 'green' });
-    expect(playAll(game, ['n8n9']).outcome).toEqual({ winners: [], reason: 'stalemate', draw: true });
+    expect(playAll(game, ['n8n9']).outcome).toEqual({ winners: [], reason: 'stalemate', draw: true, loser: 'red' });
   });
 
   it('loses for the whole team on resign or flag, and keeps no points', () => {
     const game = playAll(newGame('teams'), ['h2h3', 'b7c7']);
-    expect(resign(game, 'yellow', 'timeout', never).outcome).toEqual({ winners: ['blue', 'green'], reason: 'timeout', draw: false });
+    expect(resign(game, 'yellow', 'timeout', never).outcome).toEqual({
+      winners: ['blue', 'green'],
+      reason: 'timeout',
+      draw: false,
+      loser: 'yellow',
+    });
     expect(game.players.red.points).toBe(0);
   });
 });

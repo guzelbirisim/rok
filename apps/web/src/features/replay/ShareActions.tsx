@@ -29,8 +29,11 @@ function download(text: string, fileName: string): void {
   URL.revokeObjectURL(url);
 }
 
-/** Copy link, copy or download PGN; inside Discord also share the game, or a picture of the board, to a chat. */
-export function ShareActions({ game }: { game: GameRecord }) {
+/**
+ * Copy link, copy or download PGN; inside Discord also share the game, or a picture of the board, to a chat.
+ * `chess={false}` for modes' own replays: PGN and board pictures only cover plain chess games.
+ */
+export function ShareActions({ game, chess = true }: { game: GameRecord; chess?: boolean }) {
   const trpc = useTRPC();
   const info = useQuery(trpc.share.info.queryOptions());
   const publicUrl = info.data?.publicUrl ?? location.origin;
@@ -44,32 +47,38 @@ export function ShareActions({ game }: { game: GameRecord }) {
           <Link2 /> Copy link
         </Button>
       </Tip>
-      <Tip label="Copy the moves as text other chess apps can read">
-        <Button size="sm" variant="secondary" onClick={() => void copy(pgn(), 'PGN copied!')}>
-          <ClipboardCopy /> Copy PGN
-        </Button>
-      </Tip>
-      <Tip label="Save the moves as a .pgn file">
-        <Button size="sm" variant="secondary" onClick={() => download(pgn(), pgnFileName(game))}>
-          <Download /> PGN
-        </Button>
-      </Tip>
+      {chess && (
+        <>
+          <Tip label="Copy the moves as text other chess apps can read">
+            <Button size="sm" variant="secondary" onClick={() => void copy(pgn(), 'PGN copied!')}>
+              <ClipboardCopy /> Copy PGN
+            </Button>
+          </Tip>
+          <Tip label="Save the moves as a .pgn file">
+            <Button size="sm" variant="secondary" onClick={() => download(pgn(), pgnFileName(game))}>
+              <Download /> PGN
+            </Button>
+          </Tip>
+        </>
+      )}
       {isDiscord && <DiscordShare game={game} />}
-      {canSharePictures && !game.meta?.chaos && <SharePicture game={game} />}
+      {canSharePictures && chess && <SharePicture game={game} />}
       <InfoHint title="Sharing">
         <ul className="flex flex-col gap-1.5">
           <li>
             <b>Copy link</b>: anyone with the link can watch this game.
           </li>
-          <li>
-            <b>PGN</b> is the usual way to write down a chess game. Paste or open it in apps like chess.com or lichess to study it there.
-          </li>
+          {chess && (
+            <li>
+              <b>PGN</b> is the usual way to write down a chess game. Paste or open it in apps like chess.com or lichess to study it there.
+            </li>
+          )}
           {isDiscord && (
             <>
               <li>
                 <b>Share</b> sends the game to a Discord chat.
               </li>
-              {canSharePictures && !game.meta?.chaos && (
+              {canSharePictures && chess && (
                 <li>
                   <b>Picture</b> posts a picture of the board to the Discord chats you pick.
                 </li>

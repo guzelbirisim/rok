@@ -1,4 +1,5 @@
-import type { ModeCommands, ModeConfigs, ModeId, ModeViews, SessionViewOf } from '@rok/shared';
+import type { MessageDescriptor } from '@lingui/core';
+import type { GameRecord, ModeCommands, ModeConfigs, ModeId, ModeViews, ReplayOf, SessionViewOf } from '@rok/shared';
 import type { ComponentType, ReactNode } from 'react';
 import type { IllustrationName } from '@/assets/illustrations';
 import type { Rails } from '@/boards/captureTrays';
@@ -131,7 +132,7 @@ export interface ModeInfo<M extends ModeId> {
   /** Display name of a team ('white' → 'White' by default). */
   teamLabel?: (team: string) => string;
   /**
-   * Seats within a team are interchangeable (vote chess: white-1..8): the waiting room shows one
+   * Seats within a team are interchangeable (a simul's guests): the waiting room shows one
    * card per team with its members and a "Join <team>" button that takes the team's first free seat.
    */
   groupSeatsByTeam?: boolean;
@@ -143,8 +144,20 @@ export interface ModeInfo<M extends ModeId> {
   canRematch?: (session: SessionViewOf<M>) => boolean;
   /** False when the mode's stored games can't be replayed or reviewed on a board: the result panel hides those links. */
   replays?: false;
+  /**
+   * The replay screen for this mode's stored games (`/games/$id`), as a `lazy()` component so the
+   * mode's boards load only there. Without it, stored games replay as standard chess from their moves.
+   */
+  ReplayView?: ComponentType<ReplayViewProps<M>>;
+  /**
+   * With a `ReplayView`: the stored games are still plain chess (`initialFen` + UCI moves), so the engine
+   * Review stays offered (Hand and brain). Modes without a ReplayView are always reviewable.
+   */
+  reviews?: true;
   /** Words for the status chip instead of "Your move"/"Live" while the game is on, e.g. during a draft; null for the default. */
   statusText?: (session: SessionViewOf<M>, game: ModeViews[M]) => string | null;
+  /** One line under a waiting table's status (who plays alone in a 2v1), as a `msg` descriptor; null for none. */
+  tableNote?: (session: SessionViewOf<M>) => MessageDescriptor | null;
 }
 
 /** A mode's screens, in `modes/<mode>/views.ts` (export `views`); the registry loads them lazily. */
@@ -156,3 +169,12 @@ export interface ModeViewSet<M extends ModeId> {
 
 /** Everything about one mode: its info plus (lazily loaded) views, as `modeUi()` returns it. */
 export type ModeUi<M extends ModeId> = ModeInfo<M> & ModeViewSet<M>;
+
+/**
+ * What a mode's `ReplayView` gets: the stored game and its mode's replay data, or null for a game stored
+ * before the mode kept one. Build it from `features/replay` (`useReplayCursor`, `ReplayControls`, `ReplayInfo`).
+ */
+export interface ReplayViewProps<M extends ModeId> {
+  game: GameRecord;
+  replay: ReplayOf<M> | null;
+}

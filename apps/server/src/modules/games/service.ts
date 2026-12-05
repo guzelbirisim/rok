@@ -1,7 +1,7 @@
 import { type ParsedPgn, parsePgn, positionOutcome, replayMoves } from '@rok/rules';
 import type { GameOrigin, GameRecord, GameSummary, PlayerInfo, PublicUser, SaveGameInput } from '@rok/shared';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq, lt, or } from 'drizzle-orm';
+import { and, desc, eq, getTableColumns, lt, or, sql } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import { newId } from '../../platform/ids';
 import { gameParticipants, games } from './schema';
@@ -15,6 +15,11 @@ export type NewGameRecord = Omit<GameRecord, 'id'> & {
 };
 
 type GameRow = typeof games.$inferSelect;
+
+// Lists never read the replay itself (it can be large), only how many moves it holds.
+const { replay: _replay, ...summaryColumns } = getTableColumns(games);
+const listColumns = { ...summaryColumns, replayMoves: sql<number | null>`json_array_length(${games.replay}, '$.moves')` };
+type SummaryRow = Omit<GameRow, 'replay'> & { replayMoves: number | null };
 
 function toRecord(r: GameRow): GameRecord {
   return {
@@ -35,10 +40,11 @@ function toRecord(r: GameRow): GameRecord {
     createdAt: r.createdAt,
     endedAt: r.endedAt,
     ...(r.meta && { meta: r.meta }),
+    ...(r.replay && { replay: r.replay }),
   };
 }
 
-function toSummary(r: GameRow): GameSummary {
+function toSummary(r: SummaryRow): GameSummary {
   return {
     id: r.id,
     mode: r.mode,
@@ -48,7 +54,7 @@ function toSummary(r: GameRow): GameSummary {
     timeControl: r.timeControl,
     result: r.result,
     termination: r.termination,
-    moveCount: r.moves ? r.moves.split(' ').length : 0,
+    moveCount: r.replayMoves ?? (r.moves ? r.moves.split(' ').length : 0),
     endedAt: r.endedAt,
     ...(r.meta && { meta: r.meta }),
   };
@@ -74,7 +80,8 @@ export class GamesService {
    */
   record(input: NewGameRecord): GameRecord {
     const { ownerId = null, sessionBoard = 0, clientId = null, moves, ...rest } = input;
-    const participants = new Set([...userIdsOf(input.white), ...userIdsOf(input.black), ...(ownerId ? [ownerId] : [])]);
+    const seated = input.meta?.seats?.flatMap((s) => userIdsOf(s.player)) ?? [];
+    const participants = new Set([...userIdsOf(input.white), ...userIdsOf(input.black), ...seated, ...(ownerId ? [ownerId] : [])]);
     return this.db.transaction((tx) => {
       const same = input.sessionId
         ? and(eq(games.sessionId, input.sessionId), eq(games.sessionBoard, sessionBoard))
@@ -112,7 +119,7 @@ export class GamesService {
         ? or(lt(gameParticipants.endedAt, endedAt), and(eq(gameParticipants.endedAt, endedAt), lt(gameParticipants.gameId, lastId)))
         : undefined;
     const rows = this.db
-      .select({ game: games })
+      .select({ game: listColumns })
       .from(gameParticipants)
       .innerJoin(games, eq(games.id, gameParticipants.gameId))
       .where(and(eq(gameParticipants.userId, userId), after, origin ? eq(games.origin, origin) : undefined))

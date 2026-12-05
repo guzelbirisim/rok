@@ -105,11 +105,14 @@ function ResultActions({ session, onLeave, size = 'md' }: { session: SessionView
               <FilmIcon /> Replay
             </HrefLink>
           </Button>
-          <Button asChild variant="secondary" size={size}>
-            <HrefLink href={`/games/${gameId}/review`}>
-              <SearchIcon /> Review
-            </HrefLink>
-          </Button>
+          {/* The engine review reads plain chess: modes with their own replay screen have none, unless their records stay chess. */}
+          {(!ui.ReplayView || ui.reviews) && (
+            <Button asChild variant="secondary" size={size}>
+              <HrefLink href={`/games/${gameId}/review`}>
+                <SearchIcon /> Review
+              </HrefLink>
+            </Button>
+          )}
         </>
       )}
       <Button variant="quiet" size={size} onClick={onLeave}>

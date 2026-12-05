@@ -50,21 +50,14 @@ export function watchGameOf(view: SessionView): WatchGame {
 
   switch (view.mode) {
     case 'standard':
-    case 'handbrain':
-    case 'vote': {
+    case 'handbrain': {
       const game = view.game;
       if (game) {
-        const computer = 'computer' in game ? game.computer : null;
         // Each side is the team named after its color.
-        const sides = Object.fromEntries(
-          COLORS.map((c) => [
-            c,
-            side(
-              view.seats.filter((s) => s.team === c).map((s) => s.id),
-              c === computer ? 'Computer' : undefined,
-            ),
-          ]),
-        ) as Record<Color, MiniSide>;
+        const sides = Object.fromEntries(COLORS.map((c) => [c, side(view.seats.filter((s) => s.team === c).map((s) => s.id))])) as Record<
+          Color,
+          MiniSide
+        >;
         base.boards = [{ fen: game.fen, lastMove: game.lastMove, turn: game.outcome ? null : game.turn, check: game.check, sides }];
       }
       return { ...base, mode: view.mode, config: view.config } as WatchGame;

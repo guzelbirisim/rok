@@ -5,6 +5,7 @@ import {
   type ChaosFfaCommand,
   type ChaosMoveEntry,
   type ChaosMutators,
+  type ChaosReplay,
   chaosLabel,
   type SessionResult,
 } from '@rok/shared';
@@ -41,6 +42,11 @@ export interface ChaosCore {
   game: chaos.ChaosGame | null;
   /** 8x8 FEN of the start position, for the replay record; null on the cross board or before the game. */
   startFen: string | null;
+  /**
+   * Every army as drafted, for the replay record; null without Draft. Absent in games started before
+   * replays were recorded.
+   */
+  placements?: Partial<Record<Army, chaos.Placed[]>> | null;
   /** Parallel to `game.history`: the server played this move for the army (Free-for-all timer). */
   auto: boolean[];
   /** Milliseconds each move took, parallel to `game.history`. */
@@ -74,6 +80,7 @@ export function startCore(
     draft: null,
     game: null,
     startFen: null,
+    placements: null,
     auto: [],
     moveTimes: [],
     turnStartedAt: ctx.now,
@@ -87,9 +94,9 @@ export function startCore(
   return { ...core, draft };
 }
 
-function begin<S extends ChaosCore>(core: S, game: chaos.ChaosGame, now: number): S {
+function begin<S extends ChaosCore>(core: S, game: chaos.ChaosGame, now: number, placements: ChaosCore['placements'] = null): S {
   const startFen = core.config.format === 'duel' ? chaos.toFen(game) : null;
-  return { ...core, draft: null, game, startFen, turnStartedAt: now };
+  return { ...core, draft: null, game, startFen, placements, turnStartedAt: now };
 }
 
 /** Drops zero counts, so purchases compare and validate cleanly. */
@@ -129,7 +136,7 @@ function finalArmy(core: ChaosCore, army: Army, index: number): chaos.Placed[] {
 export function finishDraft<S extends ChaosCore>(core: S, now: number): S {
   if (!core.draft) return core;
   const placements = Object.fromEntries(core.config.armies.map((army, i) => [army, finalArmy(core, army, i)]));
-  return begin(core, chaos.newGame(core.config, placements), now);
+  return begin(core, chaos.newGame(core.config, placements), now, placements);
 }
 
 /** Buy, place or ready for `army`; the game starts once every army is ready. */
@@ -173,6 +180,23 @@ export function playMove<S extends ChaosCore>(core: S, army: Army, id: string, p
   const move = chaos.findMove(game, id);
   if (!move) throw new CommandRejected('illegal', "That move isn't allowed");
   return played(core, chaos.play(game, move), false, now);
+}
+
+/**
+ * The replay record of a game: its config, drafted armies and every move with when it was played.
+ * Null before the game starts, and for a drafted game started before placements were kept.
+ */
+export function coreReplay(core: ChaosCore): ChaosReplay | null {
+  if (!core.game || (core.config.draft && !core.placements)) return null;
+  let at = 0;
+  return {
+    version: 1,
+    start: { config: core.config, placements: core.placements ?? null },
+    moves: core.game.history.map((entry, i) => {
+      at += core.moveTimes[i] ?? 0;
+      return { by: entry.army, move: entry.id, at };
+    }),
+  };
 }
 
 /** A random legal move for the side to move (the Free-for-all timer), or the core unchanged when there is none. */

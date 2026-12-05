@@ -675,8 +675,9 @@ export class SessionService {
   }
 
   /** Turns a session with its seats filled into a running game. */
-  private activate(live: LiveSession, seats: SeatAssignment[], now: number): void {
+  private activate(live: LiveSession, seated: SeatAssignment[], now: number): void {
     const { mode, data } = live;
+    const seats = mode.fillSeats?.(data.config, seated) ?? seated;
     const occupied = seats.filter((s) => s.user).map((s) => s.seatId);
     const state = mode.init(data.config, occupied, this.context(now, live));
     const controls = mode.clocks(data.config);

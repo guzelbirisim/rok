@@ -14,6 +14,7 @@ import { ModeTile } from '@/ui/kit/ModeTile';
 import { Stars } from '@/ui/kit/Stars';
 import { Skeleton } from '@/ui/skeleton';
 import { Tip } from '@/ui/tooltip';
+import { canReview } from '../replay/modeReplay';
 import { formatGameDate, GAME_FILTERS, type GamesFilter, ORIGINS, outcomeFor, rowChip, rowResult, rowTint, rowTitle } from './gameView';
 
 const PAGE_SIZE = 20;
@@ -168,8 +169,8 @@ function GameRow({ game, myId, now }: { game: GameSummary; myId: string; now: nu
             </Link>
           </Button>
         </Tip>
-        {/* Chaos games are engine moves the reviewer can't read. */}
-        {!game.meta?.chaos && (
+        {/* Modes with their own replay (Chaos, Bughouse, 4 Player Chess) aren't chess the reviewer can read. */}
+        {canReview(game.mode) && (
           <Button asChild variant="accent" size="sm">
             <Link to="/games/$id/review" params={{ id: game.id }}>
               <Sparkles className="hidden min-[420px]:block" /> Review

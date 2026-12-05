@@ -115,9 +115,11 @@ export const ROOK_STARTS: Readonly<Record<Army, readonly number[]>> = Object.fro
   ARMIES.map((army) => [army, [laneSquare(army, 0, 0), laneSquare(army, 0, 7)]]),
 ) as Record<Army, number[]>;
 
-export function startBoard(): Board {
+/** The starting position; `empty` armies (seats nobody took) get no pieces at all. */
+export function startBoard(empty: readonly Army[] = []): Board {
   const board: Board = Array.from({ length: SIZE * SIZE }, () => null);
   for (const army of ARMIES) {
+    if (empty.includes(army)) continue;
     BACK_RANKS[army].forEach((type, i) => {
       board[laneSquare(army, 0, i)] = { army, type };
       board[laneSquare(army, 1, i)] = { army, type: 'p' };

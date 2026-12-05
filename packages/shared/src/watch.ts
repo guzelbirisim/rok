@@ -4,7 +4,7 @@ import type { ClockView, ModeConfigs, ModeId, SessionResult, SessionSeatSummary,
 
 /** One side of a mini board: the seats playing it and the clock they share. */
 export interface MiniSide {
-  /** Seats playing this color here: one, both partners in Hand and brain, a whole team in Vote chess. */
+  /** Seats playing this color here: one, or both partners in Hand and brain. */
   seats: string[];
   /** Key into the game's `clocks`; null when this side has no clock. */
   clock: string | null;

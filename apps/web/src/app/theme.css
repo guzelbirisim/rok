@@ -63,7 +63,6 @@
   --mode-fourplayer: #ffe14d;
   --mode-bughouse: #3ce0ff;
   --mode-handbrain: #ff7a1a;
-  --mode-vote: #ff4fd8;
   --mode-tournament: #ff3b6b;
   --mode-games: #3ce0ff;
 
@@ -141,7 +140,6 @@
   --color-mode-fourplayer: var(--mode-fourplayer);
   --color-mode-bughouse: var(--mode-bughouse);
   --color-mode-handbrain: var(--mode-handbrain);
-  --color-mode-vote: var(--mode-vote);
   --color-mode-tournament: var(--mode-tournament);
   --color-mode-games: var(--mode-games);
 

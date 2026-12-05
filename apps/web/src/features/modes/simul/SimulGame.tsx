@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { type MoveInput, moveToUci, START_FEN } from '@rok/rules';
 import { type SimulBoardView, type SimulView, simulScoreLine, waitsForHost } from '@rok/shared';
 import { Chess } from 'chess.js';
@@ -8,9 +9,10 @@ import { type Rails, railsFor, useCaptureTrays } from '@/boards/captureTrays';
 import { GameFrame } from '@/boards/GameFrame';
 import { MiniBoard, type MiniPlayer } from '@/boards/MiniBoard';
 import { MoveList } from '@/boards/MoveList';
-import { usePremove } from '@/boards/usePremove';
+import { type PremoveControl, usePremove } from '@/boards/usePremove';
 import { localStore } from '@/lib/storage';
 import { cn } from '@/lib/utils';
+import { useSettings } from '@/stores/settings';
 import { Button } from '@/ui/button';
 import { Chip } from '@/ui/kit/Chip';
 import { Clock } from '@/ui/kit/Clock';
@@ -30,7 +32,7 @@ import { ACTION_BUTTON, ActionRow, OfferBar, RESIGN_BUTTON } from '../shared/Gam
 import { usePendingWrite } from '../shared/pendingWrite';
 import type { CompactViewProps, GameViewProps } from '../types';
 import { useSimulBoards } from './boardStore';
-import { boardBadge, boardOutcomeFor, firstBoard, nextWaitingBoard } from './simulNav';
+import { boardBadge, boardOutcomeFor, firstBoard, type HostPremove, hostPremoveStep, nextWaitingBoard } from './simulNav';
 
 type Send = GameViewProps<'simul'>['send'];
 type Color = SimulBoardView['hostColor'];
@@ -141,6 +143,8 @@ function BoardPlay({
   send,
   onMoved,
   premoves = false,
+  hostPremove,
+  playRef,
   children,
 }: {
   board: SimulBoardView;
@@ -149,8 +153,12 @@ function BoardPlay({
   send: Send;
   /** Right after the viewer moved here (the host jumps on). */
   onMoved?: () => void;
-  /** Friends queue a move while the host is away; the host switches boards, so premoves would fire on the wrong one. */
+  /** A friend's premoves on their one board. */
   premoves?: boolean;
+  /** The host's premove on this board, kept per board by `useHostPremoves`; takes the moves shown here now. */
+  hostPremove?: (shownPlies: number) => PremoveControl;
+  /** Set to this board's move function, so a host premove played here shows at once like a normal move. */
+  playRef?: { current: ((move: MoveInput) => boolean) | null };
   children: (parts: BoardParts) => ReactNode;
 }) {
   const { pending, run } = usePendingWrite<PendingMove>(`${board.seat}:${board.moves.length}`);
@@ -165,7 +173,9 @@ function BoardPlay({
     onMoved?.();
     return true;
   }
+  if (playRef) playRef.current = onMove;
   const premove = usePremove({ fen: pending?.fen ?? board.fen, myColor: color, onMove, enabled: premoves && board.outcome === null });
+  const premoveControl = hostPremove ? hostPremove(board.moves.length + (pending ? 1 : 0)) : premoves ? premove : undefined;
   const ucis = board.moves.map((m) => m.uci);
   if (pending) ucis.push(pending.uci);
   // Switching boards is a jump, not a move: the trays start over and nothing flies.
@@ -179,7 +189,7 @@ function BoardPlay({
         orientation={color ?? board.hostColor}
         movable={!pending && board.legalMoves.length > 0 ? color : null}
         onMove={onMove}
-        premove={premoves ? premove : undefined}
+        premove={premoveControl}
         lastMove={pending ? { from: pending.from, to: pending.to } : board.lastMove}
         flights={flights}
         reserve={0}
@@ -199,6 +209,7 @@ function Rail({
   side,
   onSelect,
   players = true,
+  premoved,
   className,
 }: {
   boards: SimulBoardView[];
@@ -207,8 +218,11 @@ function Rail({
   onSelect?: (seat: string) => void;
   /** Names and clocks above and below each mini; off on phone strips. */
   players?: boolean;
+  /** Boards where the host has a premove waiting. */
+  premoved?: (seat: string) => boolean;
   className?: string;
 }) {
+  const { t } = useLingui();
   const ctx = useSeatContext();
   const host = side === 'host' && ctx.session.yourSeats.includes('host');
   return (
@@ -225,7 +239,7 @@ function Rail({
             check={b.check ? b.turn : null}
             top={players ? miniPlayer(ctx, b, away) : undefined}
             bottom={players ? miniPlayer(ctx, b, side) : undefined}
-            badge={boardBadge(b.outcome) ?? (theirOffer ? 'Draw?' : null)}
+            badge={boardBadge(b.outcome) ?? (theirOffer ? 'Draw?' : b.seat !== current && premoved?.(b.seat) ? t`Premove` : null)}
             glow={host && ctx.session.status === 'active' && waitsForHost(b)}
             selected={b.seat === current}
             onSelect={onSelect && (() => onSelect(b.seat))}
@@ -362,6 +376,60 @@ function usePickedBoard(sessionId: string): [string | null, (seat: string | null
   return [picked, useCallback((seat: string | null) => pick(sessionId, seat), [pick, sessionId])];
 }
 
+const DROP_FLASH_MS = 450;
+
+/**
+ * The host's premoves, one per board. A premove waits on its board while the host looks at other
+ * boards and plays there as soon as that board's friend replies (dropped if it's no longer legal).
+ */
+function useHostPremoves(boards: SimulBoardView[], enabled: boolean, play: (board: SimulBoardView, move: MoveInput) => boolean) {
+  const on = useSettings((s) => s.premoves) && enabled;
+  const [queued, setQueued] = useState<Record<string, HostPremove>>({});
+  const [dropped, setDropped] = useState<{ seat: string; premove: HostPremove } | null>(null);
+  const playRef = useRef(play);
+  playRef.current = play;
+
+  // Turning premoves off (or the simul ending) forgets everything queued.
+  if (!on && Object.keys(queued).length > 0) setQueued({});
+
+  useEffect(() => {
+    let left = queued;
+    for (const board of boards) {
+      const premove = queued[board.seat];
+      if (!premove) continue;
+      const decision = hostPremoveStep(board, premove);
+      if (decision.kind === 'wait') continue;
+      const { [board.seat]: _, ...rest } = left;
+      left = rest;
+      const played = decision.kind === 'play' && playRef.current(board, decision.move);
+      if (!played) setDropped({ seat: board.seat, premove });
+    }
+    if (left !== queued) setQueued(left);
+  }, [boards, queued]);
+
+  useEffect(() => {
+    if (!dropped) return;
+    const timer = window.setTimeout(() => setDropped(null), DROP_FLASH_MS);
+    return () => window.clearTimeout(timer);
+  }, [dropped]);
+
+  return {
+    has: (seat: string) => seat in queued,
+    control:
+      (board: SimulBoardView) =>
+      (shownPlies: number): PremoveControl => ({
+        color: on && board.outcome === null ? board.hostColor : null,
+        current: queued[board.seat] ?? null,
+        dropped: dropped?.seat === board.seat ? dropped.premove : null,
+        set: (premove) =>
+          setQueued((all) => {
+            const { [board.seat]: _, ...rest } = all;
+            return premove ? { ...rest, [board.seat]: { ...premove, after: shownPlies } } : rest;
+          }),
+      }),
+  };
+}
+
 /** The host's screen: the current board big, every board as a mini, Next board and N to jump on. */
 function HostView({ session, game, send, wide, frame }: GameViewProps<'simul'>) {
   const [picked, setCurrent] = usePickedBoard(session.id);
@@ -372,6 +440,15 @@ function HostView({ session, game, send, wide, frame }: GameViewProps<'simul'>) 
   const current = board?.seat ?? null;
   const next = nextWaitingBoard(game.boards, current);
   const playing = session.status === 'active';
+  const playShown = useRef<((move: MoveInput) => boolean) | null>(null);
+  const premoves = useHostPremoves(game.boards, playing, (b, move) => {
+    // The shown board plays it like a tap, so it shows at once and Auto next jumps on.
+    if (b.seat === current) return playShown.current?.(move) ?? false;
+    const uci = moveToUci(move);
+    if (!b.legalMoves.includes(uci)) return false;
+    send({ type: 'move', board: b.seat, uci, ply: b.moves.length });
+    return true;
+  });
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -407,6 +484,8 @@ function HostView({ session, game, send, wide, frame }: GameViewProps<'simul'>) 
         const seat = nextWaitingBoard(latest.current.boards, board.seat);
         if (seat) setCurrent(seat);
       }}
+      hostPremove={premoves.control(board)}
+      playRef={playShown}
     >
       {({ big, seat, rails }) =>
         wide
@@ -428,6 +507,7 @@ function HostView({ session, game, send, wide, frame }: GameViewProps<'simul'>) 
                   current={current}
                   side="host"
                   onSelect={setCurrent}
+                  premoved={premoves.has}
                   className={railColumns(game.boards.length, true)}
                 />
               ),
@@ -443,6 +523,7 @@ function HostView({ session, game, send, wide, frame }: GameViewProps<'simul'>) 
                     current={current}
                     side="host"
                     onSelect={setCurrent}
+                    premoved={premoves.has}
                     players={false}
                     className={railColumns(game.boards.length, false)}
                   />

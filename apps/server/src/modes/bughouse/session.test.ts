@@ -1,4 +1,4 @@
-import type { BughouseView, SessionView } from '@rok/shared';
+import type { BughouseReplay, BughouseView, SessionView } from '@rok/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { FLAG_DECIDE_MS } from '../../sessions/service';
 import { createLiveTestContext, type LiveTestContext, type Player } from '../../sessions/testing';
@@ -118,5 +118,106 @@ describe('bughouse sessions', () => {
     const { id, players } = await startTable();
     await players[3]!.api.sessions.command({ id, rev: view(id).rev, command: { type: 'resign' } });
     expect(view(id).result).toEqual({ kind: 'win', winners: ['team2'], reason: 'resign' });
+  });
+});
+
+/** Three players at a 1+0 table: the host sits alone on team 1, so they play board A white and board B black. */
+async function startTrio() {
+  const players: Player[] = [];
+  for (let i = 1; i <= 3; i++) {
+    const p = t.signIn(String(i), `p${i}`);
+    await p.join();
+    players.push(p);
+  }
+  const [host, ab, bw] = players as [Player, Player, Player];
+  const id = t.services.sessions.createTable(host.user, t.services.rooms.get('w:room1')!, 'bughouse', {
+    timeControl: { initialMs: 60_000, incrementMs: 0 },
+  });
+  await ab.api.sessions.sit({ id, seatId: 'a-black' });
+  await ab.api.sessions.ready({ id, ready: true });
+  await expect(host.api.sessions.start({ id })).rejects.toMatchObject({ message: 'Waiting for more players' });
+  await bw.api.sessions.sit({ id, seatId: 'b-white' });
+  await bw.api.sessions.ready({ id, ready: true });
+  await host.api.sessions.start({ id });
+  for (const p of players) await p.watch(id);
+  return { id, host, ab, bw };
+}
+
+describe('bughouse 2v1', () => {
+  it('starts with three: the player alone on a team plays both of its boards', async () => {
+    const { id, host, ab, bw } = await startTrio();
+    expect(view(id).status).toBe('active');
+    expect(view(id).seats.map((s) => s.user?.id)).toEqual([host.id, ab.id, bw.id, host.id]);
+    expect(view(id, host).yourSeats).toEqual(['a-white', 'b-black']);
+    expect(game(id, host).you).toMatchObject({ seat: 'a-white', seats: ['a-white', 'b-black'] });
+
+    t.time.advance(5_000);
+    await move(host, id, 'a', 'e2e4');
+    await move(bw, id, 'b', 'd2d4');
+    t.time.advance(3_000);
+    // Board B black is the host's second board, on its own clock.
+    expect(clock(id, 'b-black')).toMatchObject({ remainingMs: 57_000, running: true });
+    expect(clock(id, 'a-white')).toMatchObject({ remainingMs: 55_000, running: false });
+    await move(host, id, 'b', 'e7e5');
+    await move(ab, id, 'a', 'd7d5');
+    await move(host, id, 'a', 'e4d5');
+    // The pawn the host took on board A waits in their own pocket on board B.
+    expect(game(id, host).boards.b.pockets.black.p).toBe(1);
+    await move(bw, id, 'b', 'd4e5');
+    await move(host, id, 'b', 'P@d4');
+    expect(game(id).boards.b.moves.at(-1)).toEqual({ uci: 'P@d4', san: 'P@d4' });
+    await expect(move(ab, id, 'b', 'e5e6')).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
+
+  it("loses for the solo player's team when either of their clocks runs out", async () => {
+    const { id, host, ab, bw } = await startTrio();
+    await move(host, id, 'a', 'e2e4');
+    await move(bw, id, 'b', 'e2e4');
+    t.time.advance(1_000);
+    await move(ab, id, 'a', 'e7e5');
+    // The host is busy on board A and forgets board B: its black clock runs out first.
+    t.time.advance(59_000);
+    expect(view(id).flagPending).toMatchObject({ flagged: 'b-black', decidedBy: ['team2'] });
+    await expect(host.api.sessions.decideFlag({ id, keep: false })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await bw.api.sessions.decideFlag({ id, keep: false });
+    expect(view(id).result).toEqual({ kind: 'win', winners: ['team2'], reason: 'timeout' });
+    expect(game(id).outcome).toEqual({ winner: 'team2', board: 'b', reason: 'timeout' });
+  });
+
+  it('stores one replay with both boards, lists all three players, and rematches with the same solo player', async () => {
+    const { id, host, ab, bw } = await startTrio();
+    t.time.advance(2_000);
+    await move(host, id, 'a', 'e2e4');
+    t.time.advance(1_000);
+    await move(bw, id, 'b', 'g2g4');
+    await move(ab, id, 'a', 'd7d5');
+    await move(host, id, 'b', 'e7e5');
+    await move(host, id, 'a', 'e4d5');
+    await move(bw, id, 'b', 'f2f4');
+    await move(host, id, 'b', 'd8h4');
+    // A check a drop could block is no mate in bughouse, so board B goes on; board A black gives up.
+    expect(view(id).status).toBe('active');
+    await ab.api.sessions.command({ id, rev: view(id).rev, command: { type: 'resign' } });
+    expect(view(id).result).toEqual({ kind: 'win', winners: ['team1'], reason: 'resign' });
+    const [gameId] = view(id).gameIds;
+    const stored = t.services.games.get(gameId!);
+    expect(stored).toMatchObject({ mode: 'bughouse', result: '1-0', termination: 'resign', white: { name: 'p1' } });
+    // Stored by this mode's records(), so it has the bughouse replay shape.
+    const replay = stored?.replay as BughouseReplay | undefined;
+    expect(replay?.moves.map((m) => [m.by, m.move.uci, m.at])).toEqual([
+      ['a-white', 'e2e4', 2_000],
+      ['b-white', 'g2g4', 3_000],
+      ['a-black', 'd7d5', 3_000],
+      ['b-black', 'e7e5', 3_000],
+      ['a-white', 'e4d5', 3_000],
+      ['b-white', 'f2f4', 3_000],
+      ['b-black', 'd8h4', 3_000],
+    ]);
+    for (const p of [host, ab, bw]) expect(t.services.games.listForUser(p.id, 10).games.map((g) => g.id)).toEqual([gameId]);
+
+    for (const p of [host, ab, bw]) await p.api.sessions.rematch({ id });
+    const next = view(id).rematch.nextSessionId!;
+    // The pair swaps boards and colors; the host keeps playing both boards of their team.
+    expect(view(next).seats.map((s) => s.user?.id)).toEqual([host.id, bw.id, ab.id, host.id]);
   });
 });

@@ -2,14 +2,18 @@ import { moveToUci, otherSide, START_FEN } from '@rok/rules';
 import {
   type Color,
   HAND_BRAIN_PIECES,
+  HAND_BRAIN_REPLAY_VERSION,
   type HandBrainCommand,
   type HandBrainConfig,
   type HandBrainPiece,
+  type HandBrainReplayMove,
   type HandBrainRole,
   type HandBrainView,
   handBrainCommandSchema,
   handBrainConfigSchema,
   type PlayerInfo,
+  type PublicUser,
+  type ReplayMove,
 } from '@rok/shared';
 import type { Chess, Square } from 'chess.js';
 import { type Actor, type Applied, CommandRejected, type Mode, type SeatAssignment, type SeatSpec } from '../../sessions/types';
@@ -35,6 +39,10 @@ export interface HandBrainState extends BoardGame, DrawState {
   pieces: HandBrainPiece[];
   /** The side to move's called piece type; null while their brain is choosing. */
   pick: HandBrainPiece | null;
+  /** A piece the waiting team's brain called ahead; it becomes their pick once the other team moves. */
+  prePick?: { color: Color; piece: HandBrainPiece } | null;
+  /** Calls and moves in order, for the stored replay; `at` is the server time. Absent in games started before replays. */
+  log?: ReplayMove<HandBrainReplayMove>[];
 }
 
 const PIECE_NAMES: Record<HandBrainPiece, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
@@ -62,8 +70,11 @@ function sitsAs(actor: Actor, color: Color, role: HandBrainRole): boolean {
   return actor.seatIds.includes(seatId(color, role));
 }
 
+/** Plays alone for `color` (2v1): sits as its brain and its hand. */
+const solo = (actor: Actor, color: Color) => sitsAs(actor, color, 'brain') && sitsAs(actor, color, 'hand');
+
 const end = (state: HandBrainState, result: Parameters<typeof board.end>[1], termination: Parameters<typeof board.end>[2]) =>
-  board.end(state, result, termination, { pick: null, drawOffer: null });
+  board.end(state, result, termination, { pick: null, prePick: null, drawOffer: null });
 
 /** Piece types of the side to move that have at least one legal move. */
 function pickable(chess: Chess): HandBrainPiece[] {
@@ -81,40 +92,79 @@ function assertTurn(state: HandBrainState, actor: Actor, role: HandBrainRole, pl
   throw new CommandRejected('not_your_turn', "It's not your team's turn");
 }
 
-function pick(state: HandBrainState, actor: Actor, piece: HandBrainPiece, ply: number): HandBrainState {
-  assertTurn(state, actor, 'brain', ply);
+function pick(state: HandBrainState, actor: Actor, piece: HandBrainPiece, ply: number, now: number): HandBrainState {
+  const color = assertTurn(state, actor, 'brain', ply);
   if (state.pick) throw new CommandRejected('conflict', `You already picked the ${PIECE_NAMES[state.pick]}`);
   if (!pickable(board.boardOf(state)).includes(piece)) throw new CommandRejected('illegal', `No ${PIECE_NAMES[piece]} can move right now`);
-  return board.derive(state, { pick: piece });
+  const called: ReplayMove<HandBrainReplayMove> = { by: seatId(color, 'brain'), at: now, move: { kind: 'pick', piece } };
+  return board.derive(state, { pick: piece, log: [...(state.log ?? []), called] });
+}
+
+/** The brain of the team waiting for the other team's move calls (or takes back) a piece ahead. */
+function prePick(state: HandBrainState, actor: Actor, piece: HandBrainPiece | null, ply: number): HandBrainState {
+  if (ply !== state.moves.length) throw new CommandRejected('stale', 'The position changed before that arrived');
+  const waiting = otherSide(turnOf(state));
+  if (!sitsAs(actor, waiting, 'brain')) {
+    throw new CommandRejected(
+      'not_your_turn',
+      sitsAs(actor, waiting, 'hand') ? 'Only your brain picks the piece' : "It's your team's turn",
+    );
+  }
+  return board.derive(state, { prePick: piece && { color: waiting, piece } });
 }
 
 function play(state: HandBrainState, actor: Actor, uci: string, ply: number, now: number): Applied<HandBrainState> {
   const color = assertTurn(state, actor, 'hand', ply);
+  const alone = solo(actor, color);
   const called = state.pick;
-  if (!called) throw new CommandRejected('not_your_turn', 'Wait for your brain to pick a piece');
+  if (!called && !alone) throw new CommandRejected('not_your_turn', 'Wait for your brain to pick a piece');
   const piece = board.boardOf(state).get(uci.slice(0, 2) as Square)?.type;
-  if (piece && piece !== called)
+  if (called && piece && piece !== called)
     throw new CommandRejected('illegal', `Your brain said ${PIECE_NAMES[called]}. Move a ${PIECE_NAMES[called]}.`);
-  const next = board.play(state, uci, now, (_move, outcome) => ({
-    pieces: [...state.pieces, called],
+  const moved = board.play(state, uci, now, (move, outcome) => ({
+    pieces: [...state.pieces, called ?? move.piece],
     pick: null,
+    prePick: null,
     drawOffer: drawAfterMove(state.drawOffer, color, outcome !== null),
   }));
-  return { state: next, turnEndedFor: [color] };
+  const log: ReplayMove<HandBrainReplayMove>[] = [
+    ...(state.log ?? []),
+    {
+      by: seatId(color, 'hand'),
+      at: now,
+      move: { kind: 'move', uci: moved.moves.at(-1) ?? uci, san: moved.sans.at(-1) ?? uci, piece: moved.pieces.at(-1) ?? 'p' },
+    },
+  ];
+  // The other team's brain may have called ahead: it counts now if that piece can move.
+  const ahead = state.prePick;
+  const next = otherSide(color);
+  if (!moved.outcome && ahead?.color === next && pickable(board.boardOf(moved)).includes(ahead.piece)) {
+    log.push({ by: seatId(next, 'brain'), at: now, move: { kind: 'pick', piece: ahead.piece } });
+    return { state: board.derive(moved, { pick: ahead.piece, log }), turnEndedFor: [color] };
+  }
+  return { state: board.derive(moved, { log }), turnEndedFor: [color] };
+}
+
+/** The team's players, each once (a 2v1 solo player sits as brain and hand). */
+function members(seats: SeatAssignment[], color: Color): PublicUser[] {
+  const users = new Map<string, PublicUser>();
+  for (const role of ['brain', 'hand'] as const) {
+    const user = seats.find((s) => s.seatId === seatId(color, role))?.user;
+    if (user) users.set(user.id, user);
+  }
+  return [...users.values()];
 }
 
 function teamInfo(seats: SeatAssignment[], color: Color): PlayerInfo {
-  const members = (['brain', 'hand'] as const).flatMap((role) => {
-    const user = seats.find((s) => s.seatId === seatId(color, role))?.user;
-    return user ? [user] : [];
-  });
-  return { kind: 'team', name: members.map((m) => m.name).join(' & ') || 'Empty team', members };
+  const list = members(seats, color);
+  return { kind: 'team', name: list.map((m) => m.name).join(' & ') || 'Empty team', members: list };
 }
 
 /**
  * Hand and brain: two teams of two. On each turn the team's brain names a piece type that can
  * move, then the team's hand moves a piece of that type (the call is final). Everything else,
  * clocks included, works like standard chess; each team shares one clock across both phases.
+ * With three players (2v1) the one alone on a team sits as its brain and hand and plays normal chess.
  */
 export const handBrainMode: Mode<HandBrainConfig, HandBrainState, HandBrainCommand, HandBrainView> = {
   id: 'handbrain',
@@ -122,7 +172,17 @@ export const handBrainMode: Mode<HandBrainConfig, HandBrainState, HandBrainComma
   commandSchema: handBrainCommandSchema,
 
   seats: () => SEATS,
-  minOccupied: () => SEATS.length,
+  minOccupied: () => 3,
+
+  // 2v1: the player alone on a team takes its other seat too.
+  fillSeats: (_config, seats) =>
+    seats.map((s) => {
+      if (s.user) return s;
+      const team = s.seatId.split('-')[0];
+      const mate = seats.find((o) => o.user && o.seatId.split('-')[0] === team);
+      return mate ? { ...s, user: mate.user, ready: true } : s;
+    }),
+
   clocks: (config) => boardClocks(config.timeControl),
 
   // Brains become hands and the teams swap colors: [wb, wh, bb, bh] -> [bh, bb, wh, wb].
@@ -136,6 +196,8 @@ export const handBrainMode: Mode<HandBrainConfig, HandBrainState, HandBrainComma
     moveTimes: [],
     turnStartedAt: ctx.now,
     pick: null,
+    prePick: null,
+    log: [],
     drawOffer: null,
     drawOffers: 0,
     outcome: null,
@@ -149,7 +211,9 @@ export const handBrainMode: Mode<HandBrainConfig, HandBrainState, HandBrainComma
     if (!you) throw new CommandRejected('not_your_turn', "You're not playing in this game");
     switch (command.type) {
       case 'pick':
-        return { state: pick(state, actor, command.piece, command.ply) };
+        return { state: pick(state, actor, command.piece, command.ply, ctx.now) };
+      case 'prepick':
+        return { state: prePick(state, actor, command.piece, command.ply) };
       case 'move':
         return play(state, actor, command.uci, command.ply, ctx.now);
       case 'resign':
@@ -179,7 +243,11 @@ export const handBrainMode: Mode<HandBrainConfig, HandBrainState, HandBrainComma
     return { state: end(state, winFor(seat.startsWith('white') ? 'black' : 'white'), 'abandoned') };
   },
 
-  onResume: (state, pausedMs) => ({ ...state, turnStartedAt: state.turnStartedAt + pausedMs }),
+  onResume: (state, pausedMs) => ({
+    ...state,
+    turnStartedAt: state.turnStartedAt + pausedMs,
+    log: state.log?.map((m) => ({ ...m, at: m.at + pausedMs })),
+  }),
 
   onAdjudicate(state, result) {
     const { result: gameResult, termination } = outcomeOf(result);
@@ -190,9 +258,12 @@ export const handBrainMode: Mode<HandBrainConfig, HandBrainState, HandBrainComma
 
   view(state, viewer) {
     const chess = board.boardOf(state);
-    const you = viewer ? roleOf(viewer) : null;
+    const seat = viewer ? roleOf(viewer) : null;
+    const you = seat && viewer ? { ...seat, solo: solo(viewer, seat.color) } : null;
     const basics = boardBasics(state, chess);
     const myTurn = !state.outcome && you?.color === basics.turn;
+    const hand = myTurn && you && (you.solo || (you.role === 'hand' && state.pick));
+    const moves = hand ? chess.moves({ verbose: true }).filter((m) => !state.pick || m.piece === state.pick) : [];
     return {
       ...basics,
       moves: state.moves.map((uci, i) => ({ uci, san: state.sans[i] ?? uci, piece: state.pieces[i] ?? 'p' })),
@@ -202,14 +273,9 @@ export const handBrainMode: Mode<HandBrainConfig, HandBrainState, HandBrainComma
       drawOfferId: state.drawOffer?.id ?? null,
       canAbort: !state.outcome && state.moves.length < CLOCK_START_PLY,
       you,
-      pickable: myTurn && you?.role === 'brain' && !state.pick ? pickable(chess) : [],
-      legalMoves:
-        myTurn && you?.role === 'hand' && state.pick
-          ? chess
-              .moves({ verbose: true })
-              .filter((m) => m.piece === state.pick)
-              .map(moveToUci)
-          : [],
+      pickable: myTurn && you?.role === 'brain' && !you.solo && !state.pick ? pickable(chess) : [],
+      legalMoves: moves.map(moveToUci),
+      prePick: you && state.prePick?.color === you.color ? state.prePick.piece : null,
     };
   },
 
@@ -218,5 +284,16 @@ export const handBrainMode: Mode<HandBrainConfig, HandBrainState, HandBrainComma
       white: teamInfo(ctx.seats, 'white'),
       black: teamInfo(ctx.seats, 'black'),
       timeControl: ctx.config.timeControl,
-    }),
+    }).map((record) => ({
+      ...record,
+      replay: {
+        version: HAND_BRAIN_REPLAY_VERSION,
+        start: {
+          fen: state.initialFen,
+          timeControl: ctx.config.timeControl,
+          solo: (['white', 'black'] as const).find((c) => members(ctx.seats, c).length === 1) ?? null,
+        },
+        moves: (state.log ?? []).map((m) => ({ ...m, at: Math.max(0, m.at - ctx.startedAt) })),
+      },
+    })),
 };

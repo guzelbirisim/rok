@@ -8,7 +8,6 @@ export const TINTS = {
   fourplayer: 'var(--mode-fourplayer)',
   bughouse: 'var(--mode-bughouse)',
   handbrain: 'var(--mode-handbrain)',
-  vote: 'var(--mode-vote)',
   tournament: 'var(--mode-tournament)',
   games: 'var(--mode-games)',
   green: 'var(--candy-green)',

@@ -61,7 +61,7 @@ describe('play mappers', () => {
 
   it('builds game_start, game_end and setup_change the schema accepts, with no ids or names', () => {
     const start = gameStartProps(view);
-    expect(start).toEqual({ mode: 'standard', time: '3+2', seats: 2, botLevel: undefined });
+    expect(start).toEqual({ mode: 'standard', time: '3+2', seats: 2 });
     expect(valid('game_start', start)).toBeUndefined();
 
     const end = gameEndProps(view, 'win');

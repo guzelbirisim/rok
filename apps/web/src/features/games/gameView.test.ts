@@ -22,6 +22,55 @@ describe('outcomeFor', () => {
   });
 });
 
+describe('games with seats (more than two players)', () => {
+  const cat: PlayerInfo = { kind: 'user', user: { id: 'c', name: 'Cat', avatarUrl: '' } };
+  const dan: PlayerInfo = { kind: 'user', user: { id: 'd', name: 'Dan', avatarUrl: '' } };
+  const ffa = (winners: string[]) => ({
+    ...game(alice, bob, '1-0' as const),
+    meta: {
+      seats: [
+        { seat: 'red', team: 'red', player: alice },
+        { seat: 'blue', team: 'blue', player: bob },
+        { seat: 'yellow', team: 'yellow', player: cat },
+      ],
+      winners,
+    },
+  });
+
+  it('reads the outcome from the winning teams', () => {
+    expect(outcomeFor(ffa(['yellow']), 'c')).toBe('win');
+    expect(outcomeFor(ffa(['yellow']), 'a')).toBe('loss');
+    expect(outcomeFor(ffa([]), 'b')).toBe('draw');
+    expect(outcomeFor(ffa(['yellow']), 'z')).toBe('none');
+  });
+
+  it('names partners and every opponent', () => {
+    const row = {
+      ...ffa(['red']),
+      origin: 'live' as const,
+      mode: 'fourplayer',
+      timeControl: null,
+      termination: 'checkmate' as const,
+      moveCount: 9,
+    };
+    expect(rowTitle(row, 'a')).toBe('vs Bob, Cat');
+    const teams = {
+      ...row,
+      meta: {
+        seats: [
+          { seat: 'a', team: 'one', player: alice },
+          { seat: 'b', team: 'two', player: bob },
+          { seat: 'c', team: 'one', player: cat },
+          { seat: 'd', team: 'two', player: dan },
+        ],
+        winners: ['two'],
+      },
+    };
+    expect(rowTitle(teams, 'a')).toBe('with Cat vs Bob, Dan');
+    expect(rowResult(teams, 'a')).toBe('Lost');
+  });
+});
+
 describe('sides', () => {
   it('finds the side and the opponent', () => {
     expect(sideOf(game(team, alice, null), 'c')).toBe('white');
@@ -67,6 +116,9 @@ describe('history rows', () => {
     const chaos = { variant: 'atomic', guests: false, fog: true, draft: false, label: 'Chaos · Atomic + Fog', reason: 'explosion' };
     expect(rowChip(row({ mode: 'chaos', meta: { chaos } }))).toBe('Chaos · Atomic + Fog');
     expect(rowTint(row({ mode: 'chaos', meta: { chaos } }))).toBe('mint');
+    // Vote chess is retired; its stored games keep their name.
+    expect(rowChip(row({ mode: 'vote' }))).toBe('Vote chess');
+    expect(rowTint(row({ mode: 'vote' }))).toBe('pink');
   });
 
   it('names the opponent, teammates and bots', () => {

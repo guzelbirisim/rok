@@ -5,7 +5,7 @@ Playful chess for a group of friends. It runs as a **Discord Activity**, so you 
 ## What's inside
 
 - **Play a friend**: challenges, open tables, rematches, spectators, undo requests and premoves.
-- **Party modes**: 4 Player Chess (free-for-all for 3 or 4 players, or 2v2 Teams), Bughouse, Hand and brain, Vote chess (team against team, or everyone against the computer).
+- **Party modes**: 4 Player Chess (free-for-all for 3 or 4 players, or 2v2 Teams), Bughouse, Hand and brain.
 - **Tournaments**: Arena (play as many games as you can, with streak bonuses) and Round robin (everyone plays everyone).
 - **Daily challenge**: everyone gets the same winning position and has to beat Stockfish from it in as few moves as possible. One try a day, with a leaderboard and a share card.
 - **Play the computer**: 8 levels, then a game review with accuracy, move badges and an eval graph.

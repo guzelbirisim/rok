@@ -1,7 +1,7 @@
 import { START_FEN } from '@rok/rules';
 import type { GameRecord } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
-import { buildReplay, endingTerm, gamePgn, pgnFileName, replayKeyAction, stepForKey } from './replay';
+import { buildReplay, endingTerm, gamePgn, pgnFileName, replayKeyAction, stepForKey, stepSpeed } from './replay';
 
 const game: GameRecord = {
   id: 'g1',
@@ -83,6 +83,15 @@ describe('replayKeyAction', () => {
     expect(replayKeyAction('F', 3, 6, idle)).toEqual({ kind: 'flip' });
     expect(replayKeyAction('ArrowLeft', 3, 6, idle)).toEqual({ kind: 'go', index: 2 });
     expect(replayKeyAction('x', 3, 6, idle)).toBeNull();
+    expect(replayKeyAction('+', 3, 6, idle)).toEqual({ kind: 'speed', step: 1 });
+    expect(replayKeyAction('-', 3, 6, idle)).toEqual({ kind: 'speed', step: -1 });
+  });
+
+  it('steps the speed and stays at the ends', () => {
+    expect(stepSpeed(1, 1)).toBe(2);
+    expect(stepSpeed(4, 1)).toBe(4);
+    expect(stepSpeed(1, -1)).toBe(0.5);
+    expect(stepSpeed(0.5, -1)).toBe(0.5);
   });
 
   it('lets a focused button handle Space itself', () => {

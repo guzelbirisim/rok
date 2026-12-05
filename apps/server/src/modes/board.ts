@@ -12,7 +12,7 @@ import type { Chess, Move } from 'chess.js';
 import { CommandRejected, type RecordContext, type SessionGameRecord } from '../sessions/types';
 
 /**
- * The shared lifecycle of modes played on one chess.js board (standard, hand and brain, vote):
+ * The shared lifecycle of modes played on one chess.js board (standard, hand and brain):
  * board caching, move history, outcomes, draw offers, clock startup and replay records.
  * Each mode keeps its own rules for who may do what.
  */

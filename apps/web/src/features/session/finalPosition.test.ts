@@ -18,7 +18,7 @@ describe('endedOnBoard', () => {
     ['standard', win('abandoned'), false],
     ['standard', draw('agreement'), false],
     ['handbrain', win('checkmate'), true],
-    ['vote', win('resign'), false],
+    ['handbrain', win('resign'), false],
     ['bughouse', win('checkmate'), true],
     ['bughouse', win('timeout'), false],
     ['fourplayer', win('king-captured'), true],

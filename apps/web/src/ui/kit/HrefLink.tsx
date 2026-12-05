@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import type { ComponentProps } from 'react';
 
 export interface HrefLinkProps extends Omit<ComponentProps<'a'>, 'href'> {
-  /** In-app path, may include a query: '/play?mode=vote'. */
+  /** In-app path, may include a query: '/play?mode=bughouse'. */
   href: string;
 }
 

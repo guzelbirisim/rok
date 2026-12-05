@@ -150,6 +150,7 @@ function DuelPlay({ session, game, send, Seat, wide, frame }: GameViewProps<'cha
       bottom={bottom}
       moves={play.moves}
       onMove={playing && !paused ? play.onMove : undefined}
+      premove={playing && !paused ? play.premove : undefined}
       lastMove={play.lastMove}
       checks={play.checks}
       hill={play.hill}

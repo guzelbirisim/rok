@@ -80,8 +80,6 @@ export function stepForKey(key: string, current: number, last: number): number |
   }
 }
 
-export type ReplayKeyAction = { kind: 'toggle' } | { kind: 'flip' } | { kind: 'go'; index: number };
-
 export interface KeyContext {
   /** Focus is on a button, link or other control that reacts to Space/Enter itself. */
   interactive: boolean;
@@ -93,11 +91,25 @@ export interface KeyContext {
   handled: boolean;
 }
 
+export type ReplayKeyAction = { kind: 'toggle' } | { kind: 'flip' } | { kind: 'speed'; step: 1 | -1 } | { kind: 'go'; index: number };
+
+/** Autoplay speeds, slowest first. */
+export const REPLAY_SPEEDS = [0.5, 1, 2, 4] as const;
+export type ReplaySpeed = (typeof REPLAY_SPEEDS)[number];
+
+/** The speed one step faster (1) or slower (-1), staying at the ends. */
+export function stepSpeed(speed: ReplaySpeed, step: 1 | -1): ReplaySpeed {
+  const i = REPLAY_SPEEDS.indexOf(speed) + step;
+  return REPLAY_SPEEDS[Math.max(0, Math.min(REPLAY_SPEEDS.length - 1, i))]!;
+}
+
 /** What a key press does in the replay; null = leave the event alone. */
 export function replayKeyAction(key: string, current: number, last: number, ctx: KeyContext): ReplayKeyAction | null {
   if (ctx.handled || ctx.modified || ctx.typing) return null;
   if (key === ' ') return ctx.interactive ? null : { kind: 'toggle' };
   if (key === 'f' || key === 'F') return { kind: 'flip' };
+  if (key === '+' || key === '=') return { kind: 'speed', step: 1 };
+  if (key === '-' || key === '_') return { kind: 'speed', step: -1 };
   const index = stepForKey(key, current, last);
   return index === null ? null : { kind: 'go', index };
 }

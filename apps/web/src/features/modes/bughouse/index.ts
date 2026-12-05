@@ -1,6 +1,11 @@
+import { msg } from '@lingui/core/macro';
 import { DEFAULT_BUGHOUSE_TIME_CONTROL } from '@rok/shared';
+import { lazy } from 'react';
 import { describeTimeControl } from '../shared/timeControl';
 import type { ModeInfo } from '../types';
+import { tableSolo } from './solo';
+
+const teamLabel = (team: string) => (team === 'team1' ? 'Team lime' : 'Team pink');
 
 export const bughouseInfo: ModeInfo<'bughouse'> = {
   id: 'bughouse',
@@ -49,8 +54,18 @@ export const bughouseInfo: ModeInfo<'bughouse'> = {
     ],
   },
   ownsSeats: true,
+  // Three can play: the one alone on a team plays both of its boards (2v1).
+  minPlayers: () => 3,
+  tableNote: (session) => {
+    const solo = tableSolo(session.seats);
+    if (!solo) return null;
+    const name = solo.user.name;
+    const team = teamLabel(solo.team);
+    return msg`2v1: ${name} plays both boards for ${team}, one clock on each. To change who plays alone, sit on the other team.`;
+  },
   seatColor: (seatId) => (seatId.endsWith('white') ? 'white' : seatId.endsWith('black') ? 'black' : undefined),
   // Server teams are team1 (White on board 1) and team2; players see them by color.
   teamTint: (team) => (team === 'team1' ? 'green' : 'pink'),
-  teamLabel: (team) => (team === 'team1' ? 'Team lime' : 'Team pink'),
+  teamLabel,
+  ReplayView: lazy(() => import('./BughouseReplay').then((m) => ({ default: m.BughouseReplay }))),
 };
