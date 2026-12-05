@@ -2,8 +2,7 @@ import { formatEval, otherSide } from '@rok/rules';
 import { ArrowLeft, FlaskConical, ListOrdered, Play, Target } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import { type Arrow, Board8 } from '@/boards/Board8';
-import { CapturedTray } from '@/boards/CapturedTray';
-import { useCaptureTrays } from '@/boards/captureTrays';
+import { railsFor, useCaptureTrays } from '@/boards/captureTrays';
 import { GameFrame } from '@/boards/GameFrame';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { cn } from '@/lib/utils';
@@ -53,10 +52,11 @@ export function StepView({ model, ply, go }: Props) {
   const { game, analysis, reviews, steps, fens, last, mySide } = model;
   const setPly = (p: number) => go({ view: 'step', ply: Math.max(0, Math.min(last, p)) }, true);
   useStepKeys(ply, last, setPly);
-  // Stepping never animates: the trays just follow the shown move.
+  // Stepping never animates: the rails just follow the shown move.
   const { trays } = useCaptureTrays(game.initialFen, game.moves, { shownPly: ply - 1 });
 
   const orientation = flipped ? otherSide(mySide) : mySide;
+  const rails = railsFor(trays, orientation);
   const index = ply - 1;
   const step = steps[index];
   const review = index >= 0 ? (reviews[index] ?? null) : null;
@@ -156,22 +156,13 @@ export function StepView({ model, ply, go }: Props) {
     </div>
   );
   const timeline = <Timeline model={model} ply={ply} onSelect={setPly} />;
-  const captured = (
-    <div className="flex flex-col gap-1">
-      {(['white', 'black'] as const).map((side) => (
-        <span key={side} className="flex min-w-0 items-center gap-2 text-sm font-bold">
-          <span className="min-w-0 truncate text-muted-foreground">{model.names[side]}</span>
-          <CapturedTray tray={trays[side]} />
-        </span>
-      ))}
-    </div>
-  );
 
   if (wide) {
     return (
       <GameFrame
         className="lg:grid-cols-[minmax(0,1fr)_minmax(20rem,32rem)]"
         board={<BoardWithBar board={board} model={model} ply={ply} orientation={orientation} shake={shake} />}
+        rails={rails}
         controls={
           <>
             <StepButtons ply={ply} last={last} go={setPly} onFlip={() => setFlipped(!flipped)} />
@@ -185,7 +176,6 @@ export function StepView({ model, ply, go }: Props) {
             {actions}
             <Panel className="flex flex-col gap-3 p-3">
               {graph}
-              {captured}
               {timeline}
             </Panel>
           </div>
@@ -198,6 +188,7 @@ export function StepView({ model, ply, go }: Props) {
     <>
       <GameFrame
         board={<BoardWithBar board={board} model={model} ply={ply} orientation={orientation} shake={shake} />}
+        rails={rails}
         top={
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-2">
@@ -224,7 +215,6 @@ export function StepView({ model, ply, go }: Props) {
           </DrawerHeader>
           <div className="flex flex-col gap-4 px-4 pb-6">
             {graph}
-            {captured}
             {timeline}
           </div>
         </DrawerContent>

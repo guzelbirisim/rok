@@ -1,21 +1,26 @@
-import type { ArmyId } from '@rok/rules/chaos';
+import type { ArmyId, PieceKind } from '@rok/rules/chaos';
 import type { ChaosDuelView } from '@rok/shared';
 import { EqualIcon, FlagIcon, HandshakeIcon, XIcon } from 'lucide-react';
 import { ChaosBoard } from '@/boards/ChaosBoard';
 import { GameFrame } from '@/boards/GameFrame';
 import { MoveList } from '@/boards/MoveList';
+import { useMediaQuery } from '@/lib/useMediaQuery';
 import { Button } from '@/ui/button';
 import { Chip } from '@/ui/kit/Chip';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { Panel } from '@/ui/kit/Panel';
+import { useFirstTime } from '@/ui/kit/useFirstTime';
 import { Tip } from '@/ui/tooltip';
 import { ChaosPocket } from '../../chaos/ChaosPocket';
 import { ChaosRulesButton } from '../../chaos/ChaosRulesButton';
 import { ChaosViewBoard, DraftCompact } from '../../chaos/CompactParts';
 import { DraftPoolPanel, useDraftScreen } from '../../chaos/DraftScreen';
+import { DropCoach } from '../../chaos/DropCoach';
 import { MutatorChips } from '../../chaos/MutatorChips';
+import { landedPocket, pocketSize } from '../../chaos/pocketFlights';
 import { draftSeatLine } from '../../chaos/seats';
 import { useChaosPlay } from '../../chaos/useChaosPlay';
+import { usePocketFlights } from '../../chaos/usePocketFlights';
 import { CenterEndBadge } from '../../session/FinalMarks';
 import { FlagOverlay } from '../../session/FlagOverlay';
 import { MoveStrip } from '../../session/MoveStrip';
@@ -95,20 +100,46 @@ function DuelPlay({ session, game, send, Seat, wide, frame }: GameViewProps<'cha
     return `${army === 'white' ? 'White' : 'Black'} · ${checks} of 3 checks`;
   };
 
+  const flights = usePocketFlights(game);
+  const coach = useFirstTime('chaos:drops');
+  const mine = game.you;
+  const myPocket = mine ? armyOf(mine)?.pocket : null;
+  const coaching =
+    coach.first && crazyhouse && playing && !!mine && !!myPocket && pocketSize(landedPocket(myPocket, mine, flights.flying)) > 0;
+  // Pockets add two rows; on short phones the seats slim down and the move strip goes so the board stays playable.
+  const short = useMediaQuery('(max-height: 700px)');
+  const tight = crazyhouse && !wide && short;
+  const pick = (kind: PieceKind | null) => {
+    if (kind && coaching) coach.done();
+    play.setDropKind(kind);
+  };
+
   const pocketRow = (army: ArmyId) => {
     const pocket = armyOf(army)?.pocket;
     if (!crazyhouse) return null;
     if (!pocket) return <span className="arcade-label text-xs text-muted-foreground">Pocket hidden by fog</span>;
-    const mine = army === game.you && playing && !paused;
-    return (
+    const yours = army === mine;
+    const active = yours && playing && !paused;
+    const row = (
       <ChaosPocket
         pocket={pocket}
         owner={army}
-        drops={mine ? play.drops : undefined}
-        picked={mine ? play.dropKind : null}
-        onPick={play.setDropKind}
+        flying={flights.flying}
+        drops={active ? play.drops : undefined}
+        picked={active ? play.dropKind : null}
+        onPick={pick}
         onDrop={play.dropMove}
+        pulse={active && board?.turn === mine}
+        size={mine === null ? 'md' : yours ? (tight ? 'md' : 'lg') : 'sm'}
       />
+    );
+    return yours ? (
+      <div className="relative">
+        {coaching && <DropCoach owner={army} onDone={coach.done} />}
+        {row}
+      </div>
+    ) : (
+      row
     );
   };
 
@@ -137,6 +168,7 @@ function DuelPlay({ session, game, send, Seat, wide, frame }: GameViewProps<'cha
         <>
           <FlagOverlay />
           <CenterEndBadge result={session.result} />
+          {flights.layer}
         </>
       }
       reserve={0}
@@ -241,16 +273,19 @@ function DuelPlay({ session, game, send, Seat, wide, frame }: GameViewProps<'cha
     board: boardView,
     top: (
       <div className="flex flex-col gap-2">
-        {chips}
-        <Seat seatId={top} subtitle={subtitle(top)} />
-        {pocketRow(top)}
+        {/* The other side's pocket shares the rules row, so the board keeps its size on phones. */}
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          {chips}
+          {pocketRow(top)}
+        </div>
+        <Seat seatId={top} size={tight ? 'sm' : 'md'} subtitle={subtitle(top)} />
       </div>
     ),
     bottom: (
       <div className="flex flex-col gap-2">
         {pocketRow(bottom)}
-        <Seat seatId={bottom} subtitle={subtitle(bottom)} />
-        <MoveStrip sans={sans} current={sans.length - 1} />
+        <Seat seatId={bottom} size={tight ? 'sm' : 'md'} subtitle={subtitle(bottom)} />
+        {!tight && <MoveStrip sans={sans} current={sans.length - 1} />}
       </div>
     ),
     controls,

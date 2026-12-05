@@ -1,12 +1,11 @@
 import { START_FEN } from '@rok/rules';
-import { type GameRecord, roomIdOf } from '@rok/shared';
+import type { GameRecord } from '@rok/shared';
 import type { FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../../app';
 import { DiscordApiError } from '../../platform/discord';
 import { createTestContext, type TestContext, type TestUser } from '../../testing';
 import { gameOgMeta, injectOgMeta } from './og';
-import { ShareService } from './service';
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const MATE = '[Result "1-0"]\n\n1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0';
@@ -126,120 +125,55 @@ describe('link preview html', () => {
   });
 });
 
-describe('post to channel', () => {
-  const discordRoom = { kind: 'discord', instanceId: 'i-1' } as const;
-
-  it('refuses to post Chaos games, before calling Discord', async () => {
-    enterRoom(alice);
-    const spy = vi.spyOn(t.discord, 'request');
-    await expect(alice.api.share.postGame({ gameId: saveChaos().id, room: discordRoom })).rejects.toMatchObject({ code: 'BAD_REQUEST' });
-    expect(spy).not.toHaveBeenCalled();
-  });
-
-  function enterRoom(user: TestUser, guildId: string | null = 'guild-1') {
-    const id = roomIdOf(discordRoom);
-    return t.services.rooms.enter({ id, ref: discordRoom, guildId, channelId: 'chan-1' }, user.user);
-  }
-
-  it('rejects users who are not in that Discord room', async () => {
+describe('share as a picture', () => {
+  it('uploads the board with the player’s own Discord token and returns its CDN URL', async () => {
     const id = await saveMate();
-    const spy = vi.spyOn(t.discord, 'request');
-    await expect(alice.api.share.postGame({ gameId: id, room: discordRoom })).rejects.toMatchObject({ code: 'FORBIDDEN' });
-    const leave = enterRoom(t.signIn('2', 'bob'));
-    await expect(alice.api.share.postGame({ gameId: id, room: discordRoom })).rejects.toMatchObject({ code: 'FORBIDDEN' });
-    await expect(alice.api.share.postGame({ gameId: id, room: { kind: 'web', code: 'ABCD' } })).rejects.toMatchObject({
-      code: 'FORBIDDEN',
-    });
-    leave();
-    expect(spy).not.toHaveBeenCalled();
-  });
-
-  it('posts the board to the verified channel', async () => {
-    const id = await saveMate();
-    enterRoom(alice);
-    const spy = vi.spyOn(t.discord, 'request').mockResolvedValue({ id: 'm1' });
-    await alice.api.share.postGame({ gameId: id, room: discordRoom });
+    const url = 'https://cdn.discordapp.com/attachments/1/2/rok-game.png';
+    const spy = vi.spyOn(t.discord, 'request').mockResolvedValue({ attachment: { url } });
+    expect(await alice.api.share.gameMoment({ gameId: id, accessToken: 'alice-token' })).toEqual({ mediaUrl: url });
     expect(spy).toHaveBeenCalledTimes(1);
     // FakeDiscordApi declares request() without parameters, so the call args need a cast.
-    const [path, init] = spy.mock.calls[0] as unknown as [string, RequestInit];
-    expect(path).toBe('/channels/chan-1/messages');
-    const form = init.body as FormData;
-    const payload = JSON.parse(form.get('payload_json') as string);
-    expect(payload.embeds[0]).toMatchObject({
-      title: 'alice vs Computer (level 2)',
-      description: 'alice won by checkmate\n4 moves',
-      footer: { text: 'Shared by alice' },
-    });
-    // PUBLIC_URL is http in tests, so no link button.
-    expect(payload.components).toEqual([]);
-    expect(payload.embeds[0].url).toBeUndefined();
-    const file = form.get('files[0]') as File;
-    expect(file.name).toBe('board.png');
+    const [path, init, auth] = spy.mock.calls[0] as unknown as [string, RequestInit, unknown];
+    expect(path).toBe('/applications/100/attachment');
+    expect(auth).toEqual({ bearer: 'alice-token' });
+    const file = (init.body as FormData).get('file') as File;
+    expect(file.name).toBe('rok-game.png');
     expect([...new Uint8Array(await file.arrayBuffer()).subarray(0, 8)]).toEqual(PNG_SIGNATURE);
   });
 
-  it('adds a replay button when the site is https', async () => {
-    const id = await saveMate();
-    enterRoom(alice);
-    const share = new ShareService({
-      publicUrl: 'https://chess.example/',
-      games: t.services.games,
-      rooms: t.services.rooms,
-      discord: t.discord,
-    });
-    const spy = vi.spyOn(t.discord, 'request').mockResolvedValue({ id: 'm1' });
-    await share.postGame(alice.user, { gameId: id, room: discordRoom });
-    const [, init] = spy.mock.calls[0] as unknown as [string, RequestInit];
-    const payload = JSON.parse((init.body as FormData).get('payload_json') as string);
-    expect(payload.embeds[0].url).toBe(`https://chess.example/games/${id}`);
-    expect(payload.components[0].components[0]).toMatchObject({ style: 5, url: `https://chess.example/games/${id}` });
+  it('refuses Chaos games and unknown games before calling Discord', async () => {
+    const spy = vi.spyOn(t.discord, 'request');
+    await expect(alice.api.share.gameMoment({ gameId: saveChaos().id, accessToken: 'x' })).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+    await expect(alice.api.share.gameMoment({ gameId: 'nope', accessToken: 'x' })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    expect(spy).not.toHaveBeenCalled();
   });
 
-  it('limits each user to one post per 10 seconds', async () => {
+  it('limits each user to one picture per 10 seconds', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     const id = await saveMate();
-    enterRoom(alice);
-    vi.spyOn(t.discord, 'request').mockResolvedValue({ id: 'm1' });
-    await alice.api.share.postGame({ gameId: id, room: discordRoom });
-    await expect(alice.api.share.postGame({ gameId: id, room: discordRoom })).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' });
+    vi.spyOn(t.discord, 'request').mockResolvedValue({ attachment: { url: 'https://cdn.discordapp.com/a.png' } });
+    await alice.api.share.gameMoment({ gameId: id, accessToken: 'x' });
+    await expect(alice.api.share.gameMoment({ gameId: id, accessToken: 'x' })).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' });
     vi.setSystemTime(Date.now() + 10_000);
-    await expect(alice.api.share.postGame({ gameId: id, room: discordRoom })).resolves.toBeUndefined();
+    await expect(alice.api.share.gameMoment({ gameId: id, accessToken: 'x' })).resolves.toMatchObject({ mediaUrl: expect.any(String) });
   });
 
-  it.each([403, 404])('explains when the bot is not in the server (Discord %i)', async (status) => {
+  it('asks to reopen Rok when Discord refuses the token, and reports other failures as a gateway error', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
     const id = await saveMate();
-    enterRoom(alice);
-    vi.spyOn(t.discord, 'request').mockRejectedValue(new DiscordApiError(status, 'Missing Access'));
-    await expect(alice.api.share.postGame({ gameId: id, room: discordRoom })).rejects.toMatchObject({
+    const spy = vi.spyOn(t.discord, 'request').mockRejectedValue(new DiscordApiError(401, 'Unauthorized'));
+    await expect(alice.api.share.gameMoment({ gameId: id, accessToken: 'old' })).rejects.toMatchObject({
       code: 'PRECONDITION_FAILED',
-      message: expect.stringContaining('add the bot'),
+      message: expect.stringContaining('Reopen Rok'),
     });
-  });
-
-  it('reports other Discord failures as a gateway error', async () => {
-    const id = await saveMate();
-    enterRoom(alice);
-    vi.spyOn(t.discord, 'request').mockRejectedValue(new DiscordApiError(500, 'boom'));
-    await expect(alice.api.share.postGame({ gameId: id, room: discordRoom })).rejects.toMatchObject({ code: 'BAD_GATEWAY' });
-  });
-
-  it('refuses group DMs and unknown games', async () => {
-    enterRoom(alice, null);
-    await expect(alice.api.share.postGame({ gameId: 'nope', room: discordRoom })).rejects.toMatchObject({ code: 'BAD_REQUEST' });
-    t.services.rooms.enter({ id: 'd:i-2', ref: { kind: 'discord', instanceId: 'i-2' }, guildId: 'g', channelId: 'c' }, alice.user);
-    await expect(alice.api.share.postGame({ gameId: 'nope', room: { kind: 'discord', instanceId: 'i-2' } })).rejects.toMatchObject({
-      code: 'NOT_FOUND',
-    });
+    vi.setSystemTime(Date.now() + 10_000);
+    spy.mockRejectedValue(new DiscordApiError(500, 'boom'));
+    await expect(alice.api.share.gameMoment({ gameId: id, accessToken: 'x' })).rejects.toMatchObject({ code: 'BAD_GATEWAY' });
   });
 });
 
 describe('share info', () => {
-  it('gives the public site and a bot invite link', async () => {
-    const info = await t.anon.share.info();
-    expect(info.publicUrl).toBe('http://localhost:5173');
-    const invite = new URL(info.botInviteUrl);
-    expect(invite.searchParams.get('client_id')).toBe('100');
-    expect(invite.searchParams.get('scope')).toBe('bot');
-    expect(invite.searchParams.get('permissions')).toBe('52224');
+  it('gives the public site', async () => {
+    expect(await t.anon.share.info()).toEqual({ publicUrl: 'http://localhost:5173' });
   });
 });

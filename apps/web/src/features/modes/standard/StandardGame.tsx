@@ -4,7 +4,7 @@ import { Chess } from 'chess.js';
 import { EqualIcon, FlagIcon, HandshakeIcon, RadioIcon, XIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Board8 } from '@/boards/Board8';
-import { useCaptureTrays } from '@/boards/captureTrays';
+import { railsFor, useCaptureTrays } from '@/boards/captureTrays';
 import { GameFrame } from '@/boards/GameFrame';
 import { usePremove } from '@/boards/usePremove';
 import { Button } from '@/ui/button';
@@ -118,7 +118,7 @@ export function StandardGame({ session, game, send, frame }: GameViewProps<'stan
       />
     ),
     moves: viewer.moves,
-    trays: captures.trays,
+    rails: railsFor(captures.trays, game.you ?? 'white'),
     controls: viewer.position ? (
       <ActionRow>
         <Button variant="accent" className={ACTION_BUTTON} onClick={viewer.backToLive}>
@@ -218,10 +218,11 @@ export function StandardCompact({ game, Seat }: CompactViewProps<'standard'>) {
           }
         />
       }
-      top={<Seat seatId={top} size="sm" tray={trays[top]} />}
+      rails={railsFor(trays, bottom)}
+      top={<Seat seatId={top} size="sm" />}
       bottom={
         <>
-          <Seat seatId={bottom} size="sm" tray={trays[bottom]} />
+          <Seat seatId={bottom} size="sm" />
           <CompactResult />
         </>
       }

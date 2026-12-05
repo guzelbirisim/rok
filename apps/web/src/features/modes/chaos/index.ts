@@ -20,40 +20,28 @@ export const chaosInfo: ModeInfo<'chaos'> = {
   },
   describeConfig: (config) => `${mutatorsLabel(config.mutators)} · ${describeTimeControl(config.timeControl)}`,
   howTo: {
-    intro:
-      'Chess with a twist or three. Each game picks its mutators: a rule from the roulette, guest pieces, fog and a draft. They show as chips above the board; tap one to read it.',
+    intro: 'Chess with a twist. Each game picks its rules; they show as chips above the board. Tap one to read it.',
     steps: [
       {
         illustration: 'dizzyFace',
-        title: 'Rule roulette',
-        text: 'Every game plays one rule set: Standard, King of the Hill, Three-check, Atomic, Antichess, Crazyhouse, Horde or Chess960. Pick one, or roll the dice.',
+        title: 'Pick a twist',
+        text: 'Tap Play Chaos for a surprise, or pick a tile: Guests, Fog, Atomic, Crazyhouse or Draft. Custom mixes them.',
       },
       {
         illustration: 'partyPopper',
         title: 'Guests',
-        text: 'Pieces from other games join both armies: the Amazon, the Cannon, Pac-Man and Draughts men.',
+        text: 'Pieces from other games join both armies.',
         terms: ['amazon', 'cannon', 'pac-man', 'draughts-man', 'draughts-king'],
       },
       {
-        illustration: 'ghost',
-        title: 'Fog',
-        text: 'You only see what your pieces can reach. There is no check: take the king to win.',
+        illustration: 'sparkles',
+        title: 'Crazyhouse',
+        text: 'Pieces you capture join your army. Drag one from your pocket onto the board.',
       },
-      {
-        illustration: 'key',
-        title: 'Draft',
-        text: 'Buy your own army with 39 points in 60 seconds, then set it up on your first two rows. The other side stays secret until the game starts.',
-      },
-      {
-        illustration: 'crown',
-        title: 'How it ends',
-        text: 'The rule set decides: checkmate, blowing up a king, reaching the hill, three checks and so on. The result panel says how it was won.',
-      },
+      { illustration: 'ghost', title: 'Fog', text: 'You only see what your pieces can reach. Take the king to win.' },
+      { illustration: 'crown', title: 'How it ends', text: 'The rules decide: checkmate, a blown up king, three checks and more.' },
     ],
-    tips: [
-      'Read the chips before your first move: every game is different.',
-      'With Fog on, keep pieces near your king so you can see who sneaks up.',
-    ],
+    tips: ['Every game is different: check the chips before your first move.', 'With Fog on, keep pieces near your king.'],
   },
   seatColor: (seatId) => (seatId === 'white' || seatId === 'black' ? seatId : undefined),
   ownsSeats: true,

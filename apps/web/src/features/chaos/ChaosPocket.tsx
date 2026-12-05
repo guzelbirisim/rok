@@ -5,9 +5,10 @@ import { createPortal } from 'react-dom';
 import { ChaosPieceArt } from '@/boards/ChaosBoardPieces';
 import { followPointer } from '@/boards/followPointer';
 import { cn } from '@/lib/utils';
+import { landedPocket, type PocketFlight } from './pocketFlights';
 
 const ORDER: readonly PieceKind[] = ['p', 'n', 'b', 'r', 'q', 'a', 'c', 'w', 'm', 'd'];
-/** The standard five always show (empty ones dimmed), like Bughouse; guests only once held. */
+/** The standard five always show (empty ones dimmed), like Bughouse; guests only once held or on their way. */
 const ALWAYS: readonly PieceKind[] = ['p', 'n', 'b', 'r', 'q'];
 const DRAG_SLOP = 6;
 
@@ -21,19 +22,53 @@ export interface ChaosPocketProps {
   onPick?: (kind: PieceKind | null) => void;
   /** A drag released over a board square. */
   onDrop?: (kind: PieceKind, square: number) => void;
-  size?: 'sm' | 'md';
+  /** Captured pieces still flying in: their slots fill when they land. */
+  flying?: readonly PocketFlight[];
+  /** Your turn with pieces to drop: the full slots breathe. */
+  pulse?: boolean;
+  /** `lg` for your own pocket, `sm` for the other side's. */
+  size?: 'sm' | 'md' | 'lg';
   className?: string;
 }
 
-const SLOT = { sm: 'size-7', md: 'size-9' };
-const PIECE_PX = { sm: 20, md: 28 };
+const SLOT = { sm: 'size-7 rounded-[8px]', md: 'size-9 rounded-[10px]', lg: 'size-12 rounded-[12px]' };
+const PIECE_PX = { sm: 20, md: 28, lg: 40 };
+const BADGE = {
+  sm: 'size-4 text-[9px] -top-1.5 -right-1.5',
+  md: 'size-4.5 text-[10px] -top-2 -right-2',
+  lg: 'size-6 text-xs -top-2 -right-2',
+};
+const NO_FLIGHTS: readonly PocketFlight[] = [];
 
 /** Crazyhouse pocket: captured pieces ready to drop. Tap one then a square, or drag it onto the board. */
-export function ChaosPocket({ pocket, owner, drops, picked = null, onPick, onDrop, size = 'md', className }: ChaosPocketProps) {
+export function ChaosPocket({
+  pocket,
+  owner,
+  drops,
+  picked = null,
+  onPick,
+  onDrop,
+  flying = NO_FLIGHTS,
+  pulse = false,
+  size = 'md',
+  className,
+}: ChaosPocketProps) {
   const [drag, setDrag] = useState<{ kind: PieceKind; x: number; y: number } | null>(null);
   const stopGesture = useRef<(() => void) | null>(null);
   useEffect(() => () => stopGesture.current?.(), []);
+  const shown = landedPocket(pocket, owner, flying);
   const kinds = ORDER.filter((kind) => ALWAYS.includes(kind) || (pocket[kind] ?? 0) > 0);
+
+  // A slot that just grew pops once: remembered per kind until its count changes again.
+  const before = useRef<Pocket | null>(null);
+  const popped = useRef(new Map<PieceKind, number>());
+  for (const kind of kinds) {
+    const count = shown[kind] ?? 0;
+    if (before.current && count > (before.current[kind] ?? 0)) popped.current.set(kind, count);
+  }
+  useEffect(() => {
+    before.current = shown;
+  });
 
   function press(kind: PieceKind, event: ReactPointerEvent) {
     if (event.button !== 0 || stopGesture.current) return;
@@ -73,31 +108,48 @@ export function ChaosPocket({ pocket, owner, drops, picked = null, onPick, onDro
   }
 
   return (
-    <div role="toolbar" aria-label="Pocket" className={cn('flex flex-wrap items-center gap-x-2 gap-y-2 pt-1.5 pr-1.5', className)}>
+    <div
+      role="toolbar"
+      aria-label={drops ? 'Your pocket' : 'Pocket'}
+      data-pocket={owner}
+      className={cn('flex flex-wrap items-center gap-x-2 gap-y-2.5 pt-2 pr-2', size === 'lg' && 'gap-x-2.5', className)}
+    >
       {kinds.map((kind) => {
-        const count = pocket[kind] ?? 0;
-        const usable = !!drops?.get(kind)?.length;
+        const count = shown[kind] ?? 0;
+        const usable = count > 0 && !!drops?.get(kind)?.length;
         const selected = picked === kind;
+        const pop = count > 0 && popped.current.get(kind) === count;
         return (
           <button
             key={kind}
             type="button"
             disabled={!usable}
+            data-pocket-slot={`${owner}-${kind}`}
             aria-pressed={usable ? selected : undefined}
             aria-label={`${count} ${PIECES[kind].name}${count === 1 ? '' : 's'}`}
             onPointerDown={usable ? (e) => press(kind, e) : undefined}
             onClick={usable ? (e) => e.detail === 0 && onPick?.(selected ? null : kind) : undefined}
             className={cn(
-              'relative shrink-0 touch-none rounded-[10px] border-2 border-ink bg-card p-0.5 shadow-[0_3px_0_var(--ink)] outline-none transition-transform focus-visible:ring-4 focus-visible:ring-ring/60',
+              'relative shrink-0 touch-none border-2 border-ink bg-card p-0.5 shadow-[0_3px_0_var(--ink)] outline-none transition-transform focus-visible:ring-4 focus-visible:ring-ring/60',
               SLOT[size],
               count === 0 && 'opacity-30 shadow-none grayscale',
               usable && 'cursor-grab bg-surface-2 hover:-translate-y-0.5',
+              usable && pulse && !picked && 'ring-3 ring-primary/70 motion-safe:animate-[low-time_1.6s_ease-in-out_infinite]',
               selected && '-translate-y-1 border-primary bg-primary/30 shadow-[0_3px_0_var(--primary-edge)]',
             )}
           >
-            <ChaosPieceArt kind={kind} owner={owner} px={PIECE_PX[size]} />
+            <span key={pop ? `art-${count}` : 'art'} className={cn('block size-full', pop && 'animate-streak-bump')}>
+              <ChaosPieceArt kind={kind} owner={owner} px={PIECE_PX[size]} />
+            </span>
             {count > 0 && (
-              <span className="absolute -top-2 -right-2 grid size-4.5 place-items-center rounded-full border-2 border-ink bg-primary text-[10px] leading-none font-extrabold text-ink">
+              <span
+                key={`count-${count}`}
+                className={cn(
+                  'absolute grid place-items-center rounded-full border-2 border-ink bg-primary leading-none font-extrabold text-ink',
+                  BADGE[size],
+                  pop && 'animate-star-pop',
+                )}
+              >
                 {count}
               </span>
             )}

@@ -20,4 +20,10 @@ describe('settings migration', () => {
     expect(sanitizeSettings({ pieceSet: 'classic' })).toEqual({ pieceSet: 'classic' });
     expect(sanitizeSettings(migrateSettings({ pieceSet: 'chessnut' }, 1))).toEqual({ boardTheme: 'grape', pieceSet: 'chessnut' });
   });
+
+  it('keeps a known language and drops the rest', () => {
+    expect(sanitizeSettings({ language: 'tr' })).toEqual({ language: 'tr' });
+    expect(sanitizeSettings({ language: 'auto' })).toEqual({ language: 'auto' });
+    expect(sanitizeSettings({ language: 'de' })).toEqual({});
+  });
 });

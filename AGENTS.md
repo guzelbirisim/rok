@@ -17,12 +17,14 @@ Rok is playful chess for a group of friends: one web app that runs as a **Discor
 |---|---|
 | `npm ci` | install (add `--ignore-scripts` on machines without build tools; native modules ship prebuilt binaries) |
 | `npm run dev` | API + Vite with reload (ports from `.env`: `PORT`, `WEB_PORT`) |
-| `npm run check` | typecheck every workspace + Biome lint/format check |
+| `npm run check` | typecheck every workspace + Biome lint/format check + translation check |
 | `npm test` | all Vitest tests |
 | `npx vitest run <path>` | tests for what you changed |
 | `npx biome check --write <paths>` | format and fix your files |
 | `npm run build` | production build of the website |
 | `npm run db:generate -w @rok/server` | new SQL migration after a `schema.ts` change |
+| `npm run i18n:extract` | update the translation catalogs (`.po`) after adding or changing text |
+| `npm run i18n:check` | fails when a catalog is out of date or a language misses a translation |
 
 Before you call a change done: `npm run check` and `npm test` pass, and UI changes are checked in a browser (see Verifying UI).
 
@@ -64,7 +66,7 @@ Before you call a change done: `npm run check` and `npm test` pass, and UI chang
 - Every mode has a `howTo` in its `ModeInfo`.
 - Hover-only tooltips don't count, because phones can't hover.
 
-**Copy**: short, friendly, plain English, no em dashes. Use the same names everywhere: Bughouse, 4 Player Chess, Hand and brain, Vote chess, Arena, Round robin, Daily quest.
+**Copy**: short, friendly, plain English, no em dashes. Use the same names everywhere: Bughouse, 4 Player Chess, Hand and brain, Vote chess, Arena, Round robin, Daily quest. Every piece of text a player sees is translatable: see "Translate text".
 
 **Comments**: explain why something non-obvious is done, not what the code does. No TODOs; finish the job or open an issue.
 
@@ -97,6 +99,30 @@ Before you call a change done: `npm run check` and `npm test` pass, and UI chang
 - The screen itself lives in `src/features/<feature>/`.
 - Set `staticData.public` if it works signed out, and `staticData.compact` if it renders its own picture-in-picture view.
 - The router plugin regenerates `src/routeTree.gen.ts` while `npm run dev` runs. Commit that file and never edit it by hand.
+
+### Translate text
+English is the default and the source language: you write English in the code, and Lingui turns it into catalogs that translators fill (`apps/web/src/locales/<lang>.po` for the website, `apps/server/src/i18n/locales/<lang>.po` for the server). English needs no catalog, and anything not translated yet shows in English.
+
+Website (macros from `@lingui/react/macro` and `@lingui/core/macro`):
+- JSX text: `<Trans>Sign out</Trans>`. Values and tags go inside one message: `<Trans>Hi {name}, tap <b>Play</b></Trans>` (put values in plain variables first, so translators see `{name}`, not `{0}`).
+- Attributes, toasts and other strings in a component: `const { t } = useLingui();` then ``aria-label={t`Pieces`}``, ``toast(t`Copied!`)``.
+- Plurals and choices: ``t`${plural(count, { one: '# game', other: '# games' })}` `` (`plural`, `select` from `@lingui/core/macro`) or `<Plural value={count} one="# game" other="# games" />`. Never `count === 1 ? … : …`, never glue sentences from pieces (word order differs between languages).
+- Text defined outside components (labels, `ModeInfo`, `howTo`, glossary, lesson steps): ``msg`Classic` `` gives a `MessageDescriptor`; render it with `t(descriptor)` from `useLingui()`. Never call `t` at module level: it would run once, in English.
+- Outside React (stores, toasts from helpers): ``i18n._(msg`…`)`` with `i18n` from `@lingui/core`, at the moment the text is shown.
+- A short word with two meanings: `msg({ message: 'Draw', context: 'game result' })`.
+- Numbers and dates: `i18n.number(n)`, `i18n.date(d, { dateStyle: 'medium' })` (from `useLingui()`), or `{n, number}` inside a message. Clocks, chess notation (e4, Nf3), user names and ids stay as they are.
+- Words that stay English (Chessnut, board theme names) get `lang="en"` when a style uppercases them, so Turkish rules don't turn the i into İ.
+
+Server (`apps/server/src/i18n`):
+- Errors players read: `throw new UserError('NOT_FOUND', /*i18n*/ 'That game is gone.')`, with values as a third argument (`'{name} left'`, `{ name }`). The tRPC error formatter sends it in the caller's language (`Accept-Language` over HTTP, `locale` in the socket's connectionParams); `error.message` stays English for logs and tests.
+- Other text (Discord cards, recap images, lesson content): `const i18n = i18nFor(locale); i18n._('Your move, {name}!', { name })`. Name the variable `i18n` and pass literal text: that's what extraction looks for. The English text is the message id.
+
+Then run `npm run i18n:extract`, translate the new entries in every `<lang>.po` (any PO editor, or by hand), and `npm run i18n:check`. Changing English text makes it a new message, so it needs translating again.
+
+### Add a language
+1. Add its code to `LOCALES` in `packages/shared/src/i18n.ts`, its own name to `LOCALE_NAMES` in `apps/web/src/lib/i18n/locale.ts` and its importer to `loadCatalog` in `apps/web/src/lib/i18n/catalogs.ts` (TypeScript points at each).
+2. Add it to `locales` in `lingui.config.ts` and run `npm run i18n:extract`.
+3. Translate both new `.po` files until `npm run i18n:check` passes. The Language setting lists it by itself.
 
 ## Testing
 

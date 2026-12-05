@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { BOARD_THEME_IDS, type BoardThemeId, DEFAULT_BOARD_THEME } from '../boards/themes';
+import { isLanguageSetting, type LanguageSetting } from '../lib/i18n/locale';
 
 export const PIECE_SETS = ['chessnut', 'classic'] as const;
 export type PieceSet = (typeof PIECE_SETS)[number];
@@ -22,6 +23,8 @@ export interface Settings {
   seenTips: string[];
   /** Share anonymous usage data (telemetry). Off stops every client event. */
   usageData: boolean;
+  /** Page language; Auto follows Discord, then the browser. */
+  language: LanguageSetting;
 }
 
 interface SettingsStore extends Settings {
@@ -42,6 +45,7 @@ const DEFAULTS: Settings = {
   beginnerTips: true,
   seenTips: [],
   usageData: true,
+  language: 'auto',
 };
 /** Keeps the stored list bounded even if keys are ever generated per game. */
 const MAX_SEEN_TIPS = 200;
@@ -59,7 +63,7 @@ export const useSettings = create<SettingsStore>()(
       name: 'chessdc.settings',
       version: 2,
       migrate: migrateSettings,
-      partialize: ({ sound, boardTheme, pieceSet, pieceAnimation, premoves, showOtherGames, beginnerTips, seenTips, usageData }) => ({
+      partialize: ({
         sound,
         boardTheme,
         pieceSet,
@@ -69,6 +73,18 @@ export const useSettings = create<SettingsStore>()(
         beginnerTips,
         seenTips,
         usageData,
+        language,
+      }) => ({
+        sound,
+        boardTheme,
+        pieceSet,
+        pieceAnimation,
+        premoves,
+        showOtherGames,
+        beginnerTips,
+        seenTips,
+        usageData,
+        language,
       }),
       // Stored values may come from an older build: drop anything that's no longer valid.
       merge: (persisted, current) => ({ ...current, ...sanitizeSettings(persisted) }),
@@ -103,5 +119,6 @@ export function sanitizeSettings(value: unknown): Partial<Settings> {
   if (typeof v.boardTheme === 'string' && (BOARD_THEME_IDS as readonly string[]).includes(v.boardTheme))
     out.boardTheme = v.boardTheme as BoardThemeId;
   if (typeof v.pieceSet === 'string' && (PIECE_SETS as readonly string[]).includes(v.pieceSet)) out.pieceSet = v.pieceSet as PieceSet;
+  if (isLanguageSetting(v.language)) out.language = v.language;
   return out;
 }

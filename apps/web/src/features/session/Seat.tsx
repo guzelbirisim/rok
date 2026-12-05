@@ -1,7 +1,6 @@
 import type { SessionView } from '@rok/shared';
 import { UserPlusIcon } from 'lucide-react';
 import { type CSSProperties, createContext, useContext } from 'react';
-import { CapturedTray, TrayLine } from '@/boards/CapturedTray';
 import { cn } from '@/lib/utils';
 import { Clock } from '@/ui/kit/Clock';
 import { type PieceColor, PlayerCard } from '@/ui/kit/PlayerChip';
@@ -66,7 +65,7 @@ const CLOCK_SIZES = {
 } as const;
 
 /** One seat: avatar, name, clock (server-time corrected), turn glow, connection and team accent. */
-export function Seat({ seatId, size = 'md', title, subtitle, bar, tray, className }: SeatProps) {
+export function Seat({ seatId, size = 'md', title, subtitle, bar, className }: SeatProps) {
   const ctx = useSeatContext();
   const clockReading = useSeatClock(seatId);
   const { session, active } = ctx;
@@ -143,7 +142,6 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, tray, classNam
         )}
       >
         <span className="arcade-label min-w-[3.5ch] flex-1 truncate pl-0.5 text-xs">{name}</span>
-        {tray && <CapturedTray tray={tray} />}
         {clock}
       </div>
     );
@@ -155,22 +153,19 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, tray, classNam
         user={{ name, avatarUrl: seat.user.avatarUrl }}
         connection={connection}
         active={isActive}
-        clock={clock}
-        subtitle={
-          <TrayLine tray={tray}>
-            {
-              // On the second line, so the name keeps its room. md and lg only: PiP and partner boards use sm.
-              session.giveTimeTo === seat.clock && clock ? (
-                <>
-                  <GiveTimeButton sessionId={session.id} className="mr-1.5 h-6 rounded-lg px-1.5 align-middle text-[11px]" />
-                  {line}
-                </>
-              ) : (
-                line
-              )
-            }
-          </TrayLine>
+        clock={
+          // Pinned to the clock's top edge: the second line keeps its room for the color and whose move it is,
+          // and the card stays the same height, so the board never pays for it. md and lg only: PiP and partner boards use sm.
+          session.giveTimeTo === seat.clock && clock ? (
+            <span className="relative shrink-0">
+              {clock}
+              <GiveTimeButton sessionId={session.id} className="absolute -top-4 right-0 z-10 h-6 rounded-lg px-1.5 text-[11px]" />
+            </span>
+          ) : (
+            clock
+          )
         }
+        subtitle={line}
         className={cn(
           'shadow-[0_6px_0_var(--ink)] data-active:shadow-[0_6px_0_var(--ink),0_0_0_3px_var(--glow),0_0_30px_color-mix(in_oklab,var(--glow)_30%,transparent)]',
           size === 'lg' && 'px-3.5 py-3',

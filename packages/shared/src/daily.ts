@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import type { Color, Termination } from './games';
 import type { MoveQuality, QuestStars } from './quest';
-import { roomRefSchema } from './rooms';
 import type { PublicUser } from './users';
 
 /** A player may make at most this many moves; not winning by then is a fail. */
@@ -248,9 +247,13 @@ export const dailyRecapUrlInputSchema = z.object({
 });
 export type DailyRecapUrlInput = z.infer<typeof dailyRecapUrlInputSchema>;
 
-/** The bot posts a day's recap image into the Discord channel of a room you are in. */
-export const dailyPostRecapInputSchema = z.object({
+/**
+ * A day's recap picture for Discord's share dialog, uploaded with the player's own Discord access
+ * token (from the Activity sign-in). `scope` as in `dailyRecapUrlInputSchema`.
+ */
+export const dailyRecapMomentInputSchema = z.object({
   number: attemptNumber,
-  room: roomRefSchema,
+  scope: scopeSchema,
+  accessToken: z.string().min(1).max(512),
 });
-export type DailyPostRecapInput = z.infer<typeof dailyPostRecapInputSchema>;
+export type DailyRecapMomentInput = z.infer<typeof dailyRecapMomentInputSchema>;

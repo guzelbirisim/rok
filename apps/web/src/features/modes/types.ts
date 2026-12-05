@@ -1,7 +1,7 @@
 import type { ModeCommands, ModeConfigs, ModeId, ModeViews, SessionViewOf } from '@rok/shared';
 import type { ComponentType, ReactNode } from 'react';
 import type { IllustrationName } from '@/assets/illustrations';
-import type { TrayView } from '@/boards/captureTrays';
+import type { Rails } from '@/boards/captureTrays';
 import type { MoveListProps } from '@/boards/MoveList';
 import type { HelpStep } from '@/ui/kit/HelpSheet';
 import type { PieceColor } from '@/ui/kit/PlayerChip';
@@ -27,8 +27,6 @@ export interface SeatProps {
   subtitle?: ReactNode;
   /** A bar in the team color at the left, and the turn glow in that color (4 Player Chess). */
   bar?: boolean;
-  /** Pieces this seat's side has taken and its material lead (`useCaptureTrays`); just the "+3" in picture-in-picture. */
-  tray?: TrayView;
   className?: string;
 }
 
@@ -45,8 +43,8 @@ export interface FrameSlots {
   /** Modes with `ownsSeats`, wide screens: the left column (under the game's title) and the right column. */
   left?: ReactNode;
   side?: ReactNode;
-  /** Modes without `ownsSeats`: capture trays by seat id, shown on the seats the screen places. */
-  trays?: Readonly<Record<string, TrayView>>;
+  /** Each side's captured pieces (`railsFor(useCaptureTrays(…).trays, bottomColor)`), lying around the board. */
+  rails?: Rails;
 }
 
 export interface GameViewProps<M extends ModeId> {

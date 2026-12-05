@@ -18,12 +18,12 @@ The development database lives in `apps/server/data/` and follows `schema.ts` au
 
 Use your own Discord application so you don't disturb the shared test server.
 
-1. Create an app at <https://discord.com/developers/applications>. Copy the client id, client secret and bot token into `.env`; `VITE_DISCORD_CLIENT_ID` is the same as the client id.
+1. Create an app at <https://discord.com/developers/applications>. Copy the client id, client secret and bot token into `.env`; `VITE_DISCORD_CLIENT_ID` is the same as the client id. The bot token is only used for app-level calls (checking Activity instances); the bot never joins a server.
 2. Under **OAuth2**, add the redirect `http://localhost:5173/api/auth/discord/callback`. Website sign-in uses it.
 3. Under **Activities**, enable Activities. Under **URL Mappings**, map `/` to your tunnel host (next step), without `https://`.
 4. Start a tunnel to the web port with `npm run tunnel` (it needs `cloudflared`) and copy the `*.trycloudflare.com` host into the URL mapping. Quick tunnels get a new host every time they start.
-5. Under **Installation**, invite the bot to a test server. Then open a voice channel, start an Activity and pick your app.
-6. Optional, for the Play now! buttons on the bot's messages: copy the app's public key (**General Information**) into `DISCORD_PUBLIC_KEY`, restart the API, and set **Interactions Endpoint URL** to `https://<tunnel host>/api/discord/interactions`. Discord checks the URL when you save it, so the server must be running.
+5. Under **Installation**, turn on Guild Install and User Install with the `applications.commands` scope only (no `bot`), and add the app to a test server or your account. Then open a voice channel, start an Activity and pick your app.
+6. Optional, for the Daily quest card, the next-day summary and Play now! buttons: copy the app's public key (**General Information**) into `DISCORD_PUBLIC_KEY`, restart the API, and set **Interactions Endpoint URL** to `https://<tunnel host>/api/discord/interactions`. Discord checks the URL when you save it, so the server must be running. Then switch the Launch command to Rok's handler: `node --env-file=.env --import tsx apps/server/scripts/discord-entry-point.ts --apply`.
 
 Inside Discord only same-origin requests work. If something loads on the website but not in Discord, look for an external URL first.
 
@@ -60,7 +60,7 @@ The server reads these environment variables at runtime:
 | `DISCORD_CLIENT_ID` | same as the build arg |
 | `DISCORD_CLIENT_SECRET` | secret |
 | `DISCORD_BOT_TOKEN` | secret |
-| `DISCORD_PUBLIC_KEY` | optional, public; enables `/api/discord/interactions` (the Portal's Interactions Endpoint URL) and Play now! buttons |
+| `DISCORD_PUBLIC_KEY` | optional, public; enables `/api/discord/interactions` (the Portal's Interactions Endpoint URL): launch follow-ups (Daily quest card and summary) and Play now! buttons |
 | `SESSION_SECRET` | secret, 32+ random characters |
 | `PUBLIC_URL` | origin players reach, for example `http://localhost:3001` locally |
 | `CHESSCOM_CONTACT` | optional, sent to chess.com's API |

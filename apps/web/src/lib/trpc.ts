@@ -3,6 +3,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { createTRPCClient, createWSClient, httpBatchLink, splitLink, TRPCClientError, wsLink } from '@trpc/client';
 import { createTRPCContext, createTRPCOptionsProxy } from '@trpc/tanstack-react-query';
 import { useSyncExternalStore } from 'react';
+import { activeLocale } from './i18n/current';
 
 /** Rok session token used for every request; owned by the session store. */
 let authToken: string | null = null;
@@ -21,7 +22,8 @@ export function onSocketEvent(listener: (event: SocketEvent) => void): () => voi
 // Lazy: the socket opens with the first subscription and closes when none are left.
 const wsClient = createWSClient({
   url: wsUrl,
-  connectionParams: () => (authToken ? { token: authToken } : {}),
+  // Server text (errors, cards) follows the page language; a socket keeps the language it opened with.
+  connectionParams: () => ({ locale: activeLocale(), ...(authToken ? { token: authToken } : {}) }),
   lazy: { enabled: true, closeMs: 5_000 },
   onOpen: () => {
     for (const listener of socketListeners) listener({ state: 'open' });
@@ -38,7 +40,7 @@ export const trpcClient = createTRPCClient<AppRouter>({
       true: wsLink({ client: wsClient }),
       false: httpBatchLink({
         url: '/api/trpc',
-        headers: () => (authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+        headers: () => ({ 'Accept-Language': activeLocale(), ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}) }),
       }),
     }),
   ],

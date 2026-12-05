@@ -51,7 +51,6 @@ function useDaily(fen: string, options: { leaderboardSize?: number; qualityRetry
     ...t.services,
     engine,
     secret: 'test-secret',
-    publicUrl: 'http://localhost:3000',
     now: () => clock,
     positions,
     ...options,
@@ -679,28 +678,25 @@ describe('recap', () => {
     expect((await alice.api.daily.recapUrl({ number: 7, scope: 'guild' })).url).toContain('g=g1');
   });
 
-  it('posts the recap to the verified channel when a player asks', async () => {
+  it("uploads the recap for Discord's share dialog with the player's token, once revealed", async () => {
     const alice = t.signIn('1', 'alice');
-    const ref = { kind: 'discord', instanceId: 'inst-1' } as const;
     await inGuild('g1', 'inst-1', alice);
-    await expect(alice.api.daily.postRecap({ number: 7, room: ref })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    const input = { number: 7, scope: 'guild', accessToken: 'alice-token' } as const;
+    await expect(alice.api.daily.recapMoment(input)).rejects.toMatchObject({ code: 'FORBIDDEN' });
     await win(alice);
-    await expect(alice.api.daily.postRecap({ number: 7, room: { kind: 'web', code: 'ABCD' } })).rejects.toMatchObject({
-      code: 'FORBIDDEN',
-    });
 
     await t.services.daily.cards.idle();
-    const spy = vi.spyOn(t.discord, 'request').mockResolvedValue({ id: 'm1' });
-    await alice.api.daily.postRecap({ number: 7, room: ref });
-    const [path, init] = spy.mock.calls[0] as unknown as [string, RequestInit];
-    expect(path).toBe('/channels/chan-g1/messages');
-    const form = init.body as FormData;
-    expect(JSON.parse(form.get('payload_json') as string).embeds[0]).toMatchObject({ title: 'Daily quest #7' });
-    expect((form.get('files[0]') as File).name).toBe('recap.png');
-    await expect(alice.api.daily.postRecap({ number: 7, room: ref })).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' });
+    const url = 'https://cdn.discordapp.com/attachments/1/2/rok-quest-7.png';
+    const spy = vi.spyOn(t.discord, 'request').mockResolvedValue({ attachment: { url } });
+    expect(await alice.api.daily.recapMoment(input)).toEqual({ mediaUrl: url });
+    const [path, init, auth] = spy.mock.calls[0] as unknown as [string, RequestInit, unknown];
+    expect(path).toBe('/applications/100/attachment');
+    expect(auth).toEqual({ bearer: 'alice-token' });
+    expect(((init.body as FormData).get('file') as File).name).toBe('rok-quest-7.png');
+    await expect(alice.api.daily.recapMoment(input)).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' });
 
     clock += 10_000;
     spy.mockResolvedValue(null);
-    await expect(alice.api.daily.postRecap({ number: 7, room: ref })).rejects.toMatchObject({ code: 'PRECONDITION_FAILED' });
+    await expect(alice.api.daily.recapMoment(input)).rejects.toMatchObject({ code: 'BAD_GATEWAY' });
   });
 });

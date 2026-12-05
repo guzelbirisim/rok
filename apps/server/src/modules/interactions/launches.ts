@@ -13,7 +13,7 @@ export function playCustomId(path?: string): string {
 
 /**
  * Reads a Play now! custom_id: `{ path }` (null for the home screen) or null when it isn't one.
- * Only buttons the bot posted reach us, but the path is still checked to be in-app.
+ * Only buttons on Rok's own messages reach us, but the path is still checked to be in-app.
  */
 export function parsePlayCustomId(customId: string): { path: string | null } | null {
   if (customId === PLAY_ID) return { path: null };
@@ -22,15 +22,23 @@ export function parsePlayCustomId(customId: string): { path: string | null } | n
   return LOCAL_PATH.test(path) ? { path } : null;
 }
 
+/** The action row with one Play now! button under Rok's messages; pressing it launches the Activity at `path`. */
+export function playNowRow(path: string): object {
+  return { type: 1, components: [{ type: 2, style: 1, label: 'Play now!', custom_id: playCustomId(path) }] };
+}
+
 /**
- * The button under a bot message that opens Rok at `path`: Play now! launching the Activity when
- * the server answers interactions, else a link to the website (Discord accepts only https links),
- * else none.
+ * Someone opened Rok from Discord: the App Launcher's Launch command or a Play now! button. Its token
+ * lets the app send and edit follow-up messages in that chat for 15 minutes, with no bot in the server.
  */
-export function playButton(opts: { interactions: boolean; publicUrl: string; path: string; linkLabel: string }): object | null {
-  if (opts.interactions) return { type: 2, style: 1, label: 'Play now!', custom_id: playCustomId(opts.path) };
-  if (!opts.publicUrl.startsWith('https://')) return null;
-  return { type: 2, style: 5, label: opts.linkLabel, url: `${opts.publicUrl.replace(/\/+$/, '')}${opts.path}` };
+export interface Launch {
+  token: string;
+  userId: string;
+  /** Display name in Discord. */
+  name: string;
+  /** Null in DMs and group DMs. */
+  guildId: string | null;
+  channelId: string;
 }
 
 /**

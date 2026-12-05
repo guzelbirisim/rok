@@ -1,11 +1,10 @@
-import { type MoveInput, moveToUci } from '@rok/rules';
+import { type MoveInput, moveToUci, START_FEN } from '@rok/rules';
 import { type SimulBoardView, type SimulView, simulScoreLine, waitsForHost } from '@rok/shared';
 import { Chess } from 'chess.js';
 import { EqualIcon, FlagIcon, HandshakeIcon, LayoutGridIcon, SkipForwardIcon, XIcon } from 'lucide-react';
 import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Board8 } from '@/boards/Board8';
-import { CapturedTray, TrayLine } from '@/boards/CapturedTray';
-import { type TrayView, useCaptureTrays } from '@/boards/captureTrays';
+import { type Rails, railsFor, useCaptureTrays } from '@/boards/captureTrays';
 import { GameFrame } from '@/boards/GameFrame';
 import { MiniBoard, type MiniPlayer } from '@/boards/MiniBoard';
 import { MoveList } from '@/boards/MoveList';
@@ -69,7 +68,7 @@ function miniPlayer(ctx: SeatContextValue, board: SimulBoardView, side: Side): M
 }
 
 /** One side of one board: the host's card shows the host's clock on this board, not a session-wide one. */
-function BoardSeat({ board, side, size = 'md', tray }: { board: SimulBoardView; side: Side; size?: 'md' | 'sm'; tray?: TrayView }) {
+function BoardSeat({ board, side, size = 'md' }: { board: SimulBoardView; side: Side; size?: 'md' | 'sm' }) {
   const ctx = useSeatContext();
   const seatId = seatOf(board, side);
   const seat = ctx.session.seats.find((s) => s.id === seatId);
@@ -91,7 +90,6 @@ function BoardSeat({ board, side, size = 'md', tray }: { board: SimulBoardView; 
           className={cn('size-2.5 shrink-0 rounded-full ring-2', color === 'white' ? 'bg-white ring-ink' : 'bg-ink ring-white/60')}
         />
         <span className="arcade-label min-w-0 flex-1 truncate text-xs">{name}</span>
-        {tray && <CapturedTray tray={tray} />}
         {clock && (
           <Clock
             ms={clock.ms}
@@ -112,11 +110,7 @@ function BoardSeat({ board, side, size = 'md', tray }: { board: SimulBoardView; 
       connection={seat.connected ? 'online' : 'away'}
       active={active}
       clock={clock && <Clock ms={clock.ms} running={clock.running} since={clock.since} lowMs={LOW_MS} className="[&>svg]:hidden" />}
-      subtitle={
-        <TrayLine tray={tray}>
-          {seatLine({ color, active, you, connected: seat.connected, label: side === 'host' ? 'Host' : `Board ${board.number}` })}
-        </TrayLine>
-      }
+      subtitle={seatLine({ color, active, you, connected: seat.connected, label: side === 'host' ? 'Host' : `Board ${board.number}` })}
       className="shadow-[0_6px_0_var(--ink)]"
     />
   );
@@ -130,15 +124,16 @@ interface PendingMove {
   fen: string;
 }
 
-/** What `BoardPlay` hands its layout: the big board, and either side's seat with the pieces it has taken on this board. */
+/** What `BoardPlay` hands its layout: the big board, either side's seat, and the pieces each side has taken on this board. */
 interface BoardParts {
   big: ReactNode;
   seat: (of: Side, size?: 'md' | 'sm') => ReactNode;
+  rails: Rails;
 }
 
 /**
  * One board in play: the big board, playable when it's the viewer's move there, with the move shown at
- * once (optimistic), and its two seats with capture trays that count that move too.
+ * once (optimistic), its two seats, and capture rails that count that move too.
  */
 function BoardPlay({
   board,
@@ -192,7 +187,8 @@ function BoardPlay({
         overlay={<BoardEndMarks fen={board.fen} orientation={color ?? board.hostColor} outcome={board.outcome} />}
       />
     ),
-    seat: (of, size) => <BoardSeat board={board} side={of} size={size} tray={trays[colorOf(board, of)]} />,
+    seat: (of, size) => <BoardSeat board={board} side={of} size={size} />,
+    rails: railsFor(trays, color ?? board.hostColor),
   });
 }
 
@@ -412,10 +408,11 @@ function HostView({ session, game, send, wide, frame }: GameViewProps<'simul'>) 
         if (seat) setCurrent(seat);
       }}
     >
-      {({ big, seat }) =>
+      {({ big, seat, rails }) =>
         wide
           ? frame({
               board: big,
+              rails,
               left: (
                 <>
                   <ScoreLine game={game} />
@@ -438,6 +435,7 @@ function HostView({ session, game, send, wide, frame }: GameViewProps<'simul'>) 
             })
           : frame({
               board: big,
+              rails,
               top: (
                 <div className="flex flex-col gap-2">
                   <Rail
@@ -499,10 +497,11 @@ function FriendView({ session, game, send, wide, frame }: GameViewProps<'simul'>
 
   return (
     <BoardPlay board={board} side="friend" send={send} premoves={playing}>
-      {({ big, seat }) =>
+      {({ big, seat, rails }) =>
         wide
           ? frame({
               board: big,
+              rails,
               left: (
                 <>
                   <ScoreLine game={game} />
@@ -524,6 +523,7 @@ function FriendView({ session, game, send, wide, frame }: GameViewProps<'simul'>
             })
           : frame({
               board: big,
+              rails,
               top: seat('host'),
               bottom: (
                 <div className="flex flex-col gap-2.5">
@@ -566,10 +566,11 @@ function SpectatorView({ session, game, send, wide, frame }: GameViewProps<'simu
   }
   return (
     <BoardPlay board={board} side={null} send={send}>
-      {({ big, seat }) =>
+      {({ big, seat, rails }) =>
         wide
           ? frame({
               board: big,
+              rails,
               controls: back,
               left: (
                 <>
@@ -591,6 +592,7 @@ function SpectatorView({ session, game, send, wide, frame }: GameViewProps<'simu
             })
           : frame({
               board: big,
+              rails,
               controls: back,
               top: (
                 <div className="flex flex-col gap-2">
@@ -623,19 +625,12 @@ export function SimulGame(props: GameViewProps<'simul'>) {
   return <SpectatorView {...props} />;
 }
 
-/** A PiP seat with its side's material lead on this board. */
-function CompactSeat({ board, side }: { board: SimulBoardView; side: Side }) {
-  const { trays } = useCaptureTrays(
-    board.initialFen,
-    board.moves.map((m) => m.uci),
-  );
-  return <BoardSeat board={board} side={side} size="sm" tray={trays[colorOf(board, side)]} />;
-}
-
 /** PiP: one board (yours, the one picked on the full screen, or the first waiting for the host) with its two players and the score. */
 export function SimulCompact({ session, game }: CompactViewProps<'simul'>) {
   const picked = useSimulBoards((s) => s.picked[session.id]);
   const board = shownBoard(game, game.role === 'friend' ? null : picked);
+  // Before the early return: hooks run on every render. A missing board replays nothing.
+  const { trays } = useCaptureTrays(board?.initialFen ?? START_FEN, board?.moves.map((m) => m.uci) ?? [], { source: board?.seat });
   if (!board) return null;
   const side: Side = game.role === 'friend' ? 'friend' : 'host';
   const waiting = game.role === 'host' ? game.boards.filter(waitsForHost).length : 0;
@@ -652,10 +647,11 @@ export function SimulCompact({ session, game }: CompactViewProps<'simul'>) {
           overlay={<BoardEndMarks fen={board.fen} orientation={colorOf(board, side)} outcome={board.outcome} />}
         />
       }
-      top={<CompactSeat board={board} side={side === 'host' ? 'friend' : 'host'} />}
+      rails={railsFor(trays, colorOf(board, side))}
+      top={<BoardSeat board={board} side={side === 'host' ? 'friend' : 'host'} size="sm" />}
       bottom={
         <>
-          <CompactSeat board={board} side={side} />
+          <BoardSeat board={board} side={side} size="sm" />
           <span className="flex flex-wrap items-center gap-1.5">
             <Chip>Board {board.number}</Chip>
             {waiting > 0 && <Chip tint="primary">{waiting} waiting</Chip>}

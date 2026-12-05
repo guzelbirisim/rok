@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { boardSizeFor, COMPACT_INFO_MIN, heightLeft, MIN_BOARD } from './frameLayout';
+import {
+  boardSizeFor,
+  COMPACT_INFO_MIN,
+  fitBoardWithRails,
+  heightLeft,
+  MIN_BOARD,
+  RAIL_GAP,
+  RAIL_PAD,
+  RAIL_PIECE,
+  railPiece,
+  railSpacing,
+} from './frameLayout';
 
 describe('boardSizeFor', () => {
   it('uses the short side of the box', () => {
@@ -25,5 +36,67 @@ describe('heightLeft', () => {
 
   it('is the whole column without rows', () => {
     expect(heightLeft(500, [], 8)).toBe(500);
+  });
+});
+
+describe('railPiece', () => {
+  it('is about 60% of a square, within readable bounds', () => {
+    expect(railPiece(400)).toBe(30);
+    expect(railPiece(200)).toBe(RAIL_PIECE.min);
+    expect(railPiece(900)).toBe(RAIL_PIECE.max);
+  });
+});
+
+describe('fitBoardWithRails', () => {
+  const across = (fit: { size: number; thickness: number }) => fit.size + 2 * (fit.thickness + RAIL_GAP);
+
+  it('puts the rails along the sides of a short, wide box without shrinking the board', () => {
+    const fit = fitBoardWithRails(540, 451);
+    expect(fit).toMatchObject({ axis: 'side', size: 451, piece: RAIL_PIECE.max, thickness: RAIL_PIECE.max + RAIL_PAD });
+    expect(across(fit)).toBeLessThanOrEqual(540);
+  });
+
+  it('puts them above and below the board in a tall, narrow box', () => {
+    const fit = fitBoardWithRails(310, 479);
+    expect(fit.axis).toBe('end');
+    expect(fit.size).toBe(310);
+    expect(across(fit)).toBeLessThanOrEqual(479);
+  });
+
+  it('gives up only a little of a phone board, and both rails still fit', () => {
+    const fit = fitBoardWithRails(328, 285);
+    expect(fit.axis).toBe('side');
+    expect(across(fit)).toBeLessThanOrEqual(328);
+    expect(fit.size).toBeGreaterThanOrEqual(285 * 0.92);
+  });
+
+  it('lets side rails reach into the gaps between columns', () => {
+    const tight = fitBoardWithRails(560, 588);
+    const roomy = fitBoardWithRails(560, 588, 20);
+    expect(roomy.size).toBeGreaterThan(tight.size);
+    expect(across(roomy)).toBeLessThanOrEqual(560 + 40);
+  });
+
+  it('never goes below a usable board', () => {
+    expect(fitBoardWithRails(40, 40).size).toBe(MIN_BOARD);
+  });
+});
+
+describe('railSpacing', () => {
+  it('overlaps pieces of a kind by the natural step when there is room', () => {
+    expect(railSpacing([2, 1, 0, 0, 0], 400, 20)).toEqual({ step: 12, gap: 5 });
+  });
+
+  it('squeezes a full rail so every piece and the chip fit', () => {
+    const piece = 20;
+    const groups = [8, 2, 2, 2, 1];
+    const { step, gap } = railSpacing(groups, 200, piece, 22);
+    const used = 5 * piece + 10 * step + 4 * gap + 22 + gap;
+    expect(step).toBeLessThan(12);
+    expect(used).toBeLessThanOrEqual(200);
+  });
+
+  it('never stacks pieces so tight they hide each other', () => {
+    expect(railSpacing([8, 2, 2, 2, 1], 60, 20).step).toBe(4);
   });
 });

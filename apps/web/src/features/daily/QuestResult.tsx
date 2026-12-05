@@ -5,7 +5,8 @@ import { ArrowRight, Flame, Image, RotateCcw, Send, Sparkles } from 'lucide-reac
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { burstConfetti } from '@/lib/confetti';
-import { discordRoom } from '@/lib/discord';
+import { canSharePictures, discordAccessToken, discordRoom, loadDiscordSdk } from '@/lib/discord';
+import { sharePicture } from '@/lib/sharePicture';
 import { playSound } from '@/lib/sound';
 import { track } from '@/lib/telemetry';
 import { errorMessage, useTRPC } from '@/lib/trpc';
@@ -196,14 +197,24 @@ function Podium({ board, meId }: { board: DailyLeaderboard | undefined; meId: st
   );
 }
 
-/** The channel recap image: preview it, and inside Discord let the bot post it to the channel. */
+/** The channel recap image: preview it, and inside Discord share it to any chat with Discord's share dialog. */
 function RecapButton({ number }: { number: number }) {
   const trpc = useTRPC();
   const [open, setOpen] = useState(false);
-  const room = discordRoom;
-  const scope = room ? 'guild' : 'global';
+  const scope = discordRoom ? 'guild' : 'global';
   const url = useQuery({ ...trpc.daily.recapUrl.queryOptions({ number, scope }), enabled: open, retry: false });
-  const post = useMutation(trpc.daily.postRecap.mutationOptions());
+  const moment = useMutation(trpc.daily.recapMoment.mutationOptions());
+
+  async function share() {
+    try {
+      await sharePicture(await loadDiscordSdk(), discordAccessToken(), (accessToken) => moment.mutateAsync({ number, scope, accessToken }));
+      track('quest_recap_post', {});
+      setOpen(false);
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
+  }
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -215,7 +226,7 @@ function RecapButton({ number }: { number: number }) {
         <DialogHeader>
           <DialogTitle>Quest #{number} recap</DialogTitle>
           <DialogDescription>
-            {room ? 'The Rok bot can post this picture in your channel.' : 'How everyone did today, as a picture.'}
+            {canSharePictures ? 'Share this picture to any Discord chat.' : 'How everyone did today, as a picture.'}
           </DialogDescription>
         </DialogHeader>
         {url.data ? (
@@ -231,24 +242,9 @@ function RecapButton({ number }: { number: number }) {
             {url.isError ? errorMessage(url.error) : 'Drawing...'}
           </div>
         )}
-        {room && (
-          <Button
-            disabled={post.isPending || !url.data}
-            onClick={() =>
-              post.mutate(
-                { number, room },
-                {
-                  onSuccess: () => {
-                    track('quest_recap_post', {});
-                    toast('Posted to the channel!');
-                    setOpen(false);
-                  },
-                  onError: (err) => toast.error(errorMessage(err)),
-                },
-              )
-            }
-          >
-            <Send /> Post recap <ArrowRight />
+        {canSharePictures && (
+          <Button disabled={moment.isPending || !url.data} onClick={() => void share()}>
+            <Send /> Share recap <ArrowRight />
           </Button>
         )}
       </DialogContent>

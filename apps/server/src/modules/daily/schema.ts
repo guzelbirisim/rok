@@ -45,7 +45,10 @@ export const dailyAttempts = sqliteTable(
   ],
 );
 
-/** Discord servers a user has opened the daily from, for per-server leaderboards. */
+/**
+ * Discord communities a user has opened the daily from: servers for per-server leaderboards, and DM or
+ * group DM channels (by channel id) for their cards. `guildId` holds either.
+ */
 export const dailyGuildMembers = sqliteTable(
   'daily_guild_members',
   {
@@ -57,10 +60,8 @@ export const dailyGuildMembers = sqliteTable(
 );
 
 /**
- * The bot's "who's playing" message for one day in one Discord server, in the channel where that
- * day's first player started (or, if the bot can't post there, the next channel someone plays from).
- * `messageId` is null once the message was deleted (the next change posts a new one); the next day's
- * summary is posted once, in the card's channel.
+ * Bot-era "who's playing" messages (one per server per day, posted by the bot). Nothing writes here
+ * any more; it is kept so a server whose last card came from the bot still gets its next-day summary.
  */
 export const dailyChannelCards = sqliteTable(
   'daily_channel_cards',
@@ -74,4 +75,43 @@ export const dailyChannelCards = sqliteTable(
     updatedAt: integer('updated_at').notNull(),
   },
   (t) => [primaryKey({ columns: [t.day, t.channelId] }), uniqueIndex('daily_channel_cards_guild').on(t.day, t.guildId)],
+);
+
+/**
+ * The "who's playing" card: a follow-up message of someone's launch of Rok in a community (a server,
+ * else the DM or group DM channel, see `communityOf`). Discord lets the app edit it only with that
+ * launch's interaction token, for 15 minutes; `token` is cleared once it ran out or the message is
+ * gone, and the community's next launch posts a new card.
+ */
+export const dailyCards = sqliteTable(
+  'daily_cards',
+  {
+    communityId: text('community_id').notNull(),
+    messageId: text('message_id').notNull(),
+    day: integer('day').notNull(),
+    token: text('token'),
+    /** Edits stop here, a little before Discord's 15 minutes run out. */
+    expiresAt: integer('expires_at').notNull(),
+    /** Who is named first on the card. */
+    leadUserId: text('lead_user_id').notNull(),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.communityId, t.messageId] }), index('daily_cards_day').on(t.communityId, t.day)],
+);
+
+/**
+ * Next-day summaries, one per community per day. The row is claimed before posting, so two launches
+ * at once never both post; a failed post gives the claim back for the next launch.
+ */
+export const dailySummaries = sqliteTable(
+  'daily_summaries',
+  {
+    communityId: text('community_id').notNull(),
+    /** The day summarized (yesterday when it was posted). */
+    day: integer('day').notNull(),
+    messageId: text('message_id'),
+    postedAt: integer('posted_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.communityId, t.day] })],
 );

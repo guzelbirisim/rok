@@ -20,6 +20,12 @@ const instanceId = launch.get('instance_id');
 export const discordRoom: RoomRef | null = isDiscord && instanceId ? { kind: 'discord', instanceId } : null;
 
 /**
+ * Discord's picture share dialog (`openShareMomentDialog`) exists on desktop and in the browser, not in
+ * the phone apps. Discord says which in the launch URL's `platform`.
+ */
+export const canSharePictures = isDiscord && launch.get('platform') !== 'mobile';
+
+/**
  * In-app path to open on launch. Share links made with
  * `sdk.commands.shareLink({ message, custom_id: '/g/abc' })` launch the Activity with that path.
  */
@@ -75,6 +81,14 @@ export async function signInWithDiscordActivity(): Promise<ActivityAuthResult> {
   });
   const result = await trpcClient.auth.activity.mutate({ code });
   await sdk.commands.authenticate({ access_token: result.accessToken });
+  accessToken = result.accessToken;
   if (result.launchPath?.startsWith('/')) openLaunchPath?.(result.launchPath);
   return result;
+}
+
+let accessToken: string | null = null;
+
+/** The player's Discord access token from this launch's sign-in, for uploads only they may make (share pictures). */
+export function discordAccessToken(): string | null {
+  return accessToken;
 }

@@ -5,9 +5,9 @@ import { CheckIcon, DicesIcon, FlagIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { type CSSProperties, useEffect, useState } from 'react';
 import { Board8 } from '@/boards/Board8';
-import { CapturedTray, TrayLine } from '@/boards/CapturedTray';
-import { type Trays, type TrayView, useCaptureTrays } from '@/boards/captureTrays';
+import { railsFor, useCaptureTrays } from '@/boards/captureTrays';
 import { RobotAvatar } from '@/lib/engine/RobotAvatar';
+import { useMediaQuery } from '@/lib/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { Chip } from '@/ui/kit/Chip';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
@@ -108,8 +108,8 @@ function CountdownRing({ ms, totalMs, size }: { ms: number; totalMs: number; siz
   );
 }
 
-/** One side: the computer, or the team's faces, the pieces it has taken, and what it's up to. */
-function TeamStrip({ session, game, side, tray }: { session: Session; game: VoteView; side: Color; tray: TrayView }) {
+/** One side: the computer, or the team's faces, and what it's up to. */
+function TeamStrip({ session, game, side }: { session: Session; game: VoteView; side: Color }) {
   const theirTurn = !game.outcome && game.turn === side;
   const status =
     game.phase === 'thinking' && theirTurn ? (
@@ -126,9 +126,7 @@ function TeamStrip({ session, game, side, tray }: { session: Session; game: Vote
         <RobotAvatar level={session.config.engineLevel} size="sm" thinking={theirTurn} className="size-9 rounded-[10px] [&_img]:size-8" />
         <span className="flex min-w-0 flex-col">
           <span className="arcade-label text-sm">Computer</span>
-          <span className="truncate text-xs font-bold text-muted-foreground">
-            <TrayLine tray={tray}>{aiLevel(session.config.engineLevel).name}</TrayLine>
-          </span>
+          <span className="truncate text-xs font-bold text-muted-foreground">{aiLevel(session.config.engineLevel).name}</span>
         </span>
         <span className="ml-auto">{status}</span>
       </Panel>
@@ -140,10 +138,7 @@ function TeamStrip({ session, game, side, tray }: { session: Session; game: Vote
       <span
         className={cn('size-4 shrink-0 rounded-full border-2 border-ink', side === 'white' ? 'bg-white' : 'bg-ink ring-2 ring-white/40')}
       />
-      <span className="flex shrink-0 flex-col">
-        <span className="arcade-label text-sm">{teamName(side)}</span>
-        <CapturedTray tray={tray} />
-      </span>
+      <span className="arcade-label shrink-0 text-sm">{teamName(side)}</span>
       <div className="flex min-w-0 items-center">
         {members.slice(0, 6).map((m, i) => (
           <Tip key={m.seatId} label={m.user.name}>
@@ -204,7 +199,6 @@ interface VoteState {
   cast: (choice: string) => void;
   msLeft: number | null;
   tally: VoteTally[];
-  trays: Trays;
 }
 
 /** The headline and second line for the vote: whose vote it is, the viewer's pick, what's leading. */
@@ -289,21 +283,26 @@ function ResignVote({
 
 /** Wide screens, left: the big countdown and who has voted. */
 function VoteClockPanel(state: VoteState) {
-  const { session, game, msLeft, trays } = state;
+  const { session, game, msLeft } = state;
+  // Short windows (Discord's focused view in a call) keep the left column within the screen.
+  const short = useMediaQuery('(max-height: 640px)');
   if (game.outcome) return null;
   const side = game.you ?? 'white';
   const { title, subtitle, random } = voteLines(state);
-  return (
-    <Panel className="flex flex-col items-center gap-3 p-4 text-center">
-      <span className="arcade-label flex items-center gap-1.5 text-sm text-accent">
-        {msLeft !== null ? 'Vote closes in' : title}
-        {VOTING_HINT}
-      </span>
-      {msLeft !== null ? (
-        <CountdownRing ms={msLeft} totalMs={session.config.voteSeconds * 1000} size={124} />
-      ) : (
-        <Illustration name="robot" className="size-20 animate-wiggle" />
-      )}
+  const label = (
+    <span className="arcade-label flex items-center gap-1.5 text-sm text-accent">
+      {msLeft !== null ? 'Vote closes in' : title}
+      {VOTING_HINT}
+    </span>
+  );
+  const ring =
+    msLeft !== null ? (
+      <CountdownRing ms={msLeft} totalMs={session.config.voteSeconds * 1000} size={short ? 96 : 124} />
+    ) : (
+      <Illustration name="robot" className="size-20 animate-wiggle" />
+    );
+  const rest = (
+    <>
       <span className="text-xs font-bold text-muted-foreground">
         {game.phase === 'voting' ? `${game.voteCount} of ${game.members[game.turn].length} have voted` : (subtitle ?? '')}
       </span>
@@ -313,10 +312,23 @@ function VoteClockPanel(state: VoteState) {
           {subtitle}
         </span>
       )}
-      <div className="flex max-w-full items-center justify-center gap-3">
-        <Roster session={session} game={game} side={side} />
-        <CapturedTray tray={trays[side]} />
+      <Roster session={session} game={game} side={side} className={cn('max-w-full', short && 'justify-start')} />
+    </>
+  );
+  // Short windows put the countdown beside the words, so the column under the title fits.
+  return short ? (
+    <Panel className="flex items-center gap-3 p-3">
+      {ring}
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        {label}
+        {rest}
       </div>
+    </Panel>
+  ) : (
+    <Panel className="flex flex-col items-center gap-3 p-4 text-center">
+      {label}
+      {ring}
+      {rest}
     </Panel>
   );
 }
@@ -387,7 +399,7 @@ export function VoteGame({ session, game, send, wide, frame }: GameViewProps<'vo
     game.initialFen,
     game.moves.map((m) => m.uci),
   );
-  const state: VoteState = { session, game, myVote, cast, msLeft, tally: shownTally, trays };
+  const state: VoteState = { session, game, myVote, cast, msLeft, tally: shownTally };
 
   return frame({
     board: (
@@ -411,12 +423,12 @@ export function VoteGame({ session, game, send, wide, frame }: GameViewProps<'vo
         }
       />
     ),
-    top: !wide && <TeamStrip session={session} game={game} side={other(bottom)} tray={trays[other(bottom)]} />,
+    rails: railsFor(trays, bottom),
+    top: !wide && <TeamStrip session={session} game={game} side={other(bottom)} />,
     bottom: !wide && (
       <div className="flex flex-col gap-2.5">
         <VotingTray {...state} />
         <Panel className="flex min-h-12 items-center gap-2 px-2 py-1.5">
-          <CapturedTray tray={trays[bottom]} />
           <Roster session={session} game={game} side={bottom} className="flex-1" />
         </Panel>
       </div>
@@ -426,8 +438,8 @@ export function VoteGame({ session, game, send, wide, frame }: GameViewProps<'vo
         <p className="text-sm font-bold text-muted-foreground">
           {voteBlurb(game.opponent, game.you, aiLevel(session.config.engineLevel).name)}
         </p>
-        <TeamStrip session={session} game={game} side={other(bottom)} tray={trays[other(bottom)]} />
-        {game.outcome ? <TeamStrip session={session} game={game} side={bottom} tray={trays[bottom]} /> : <VoteClockPanel {...state} />}
+        <TeamStrip session={session} game={game} side={other(bottom)} />
+        {game.outcome ? <TeamStrip session={session} game={game} side={bottom} /> : <VoteClockPanel {...state} />}
       </>
     ),
     side: (

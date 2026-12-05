@@ -59,13 +59,13 @@ info plus lazy views (render views inside `Suspense`; the session screen and lob
   back optimistic UI. Commands that must not go stale should carry their own precondition (like the
   standard `ply`) and the server mode should set `ignoresRev`.
 - `Seat`: the screen's seat card (avatar, name, clock counting down with server-time correction, turn glow,
-  connection, team accent). `<Seat seatId="a" size="sm|md|lg|tile" title="mira + lou" subtitle="4 points" bar tray={trays.white} />`;
-  `tray` (from `useCaptureTrays`, see the UI README) shows the pieces that side took beside its name or second line, just the lead in picture-in-picture.
+  connection, team accent). `<Seat seatId="a" size="sm|md|lg|tile" title="mira + lou" subtitle="4 points" bar />`.
 - `wide`: true when the screen lays the game out in three columns (players, board, moves), false when stacked (phones).
-- `frame({ board, controls, moves, top, bottom, left, side, trays })`: returns the screen's `GameFrame`, sized to the space
+- `frame({ board, controls, moves, top, bottom, left, side, rails })`: returns the screen's `GameFrame`, sized to the space
   actually left, with the game's title, status and result added. Return it from your GameView and pass the board with
-  `reserve={0} className="w-full"`. Without `ownsSeats` the screen places the seats itself (standard is the example)
-  and shows `trays` (by seat id) on them; with it, pass your own `top`/`bottom` rows (both layouts) and `left`/`side` columns (wide only).
+  `reserve={0} className="w-full"`. Without `ownsSeats` the screen places the seats itself (standard is the example);
+  with it, pass your own `top`/`bottom` rows (both layouts) and `left`/`side` columns (wide only). `rails`
+  (`railsFor(useCaptureTrays(…).trays, bottomColor)`, see the UI README) lays each side's captured pieces around the board.
 
 The screen handles everything else: waiting/your-move/opponent-left banners, results with celebration,
 rematch, replay links, leaving, spectator badge, sounds for win/lose/low time. `Board8` plays move sounds.

@@ -1,5 +1,6 @@
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { lingui } from '@lingui/vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
@@ -25,7 +26,14 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '../..', '');
   return {
     // The router plugin must run before React so it can split route files first.
-    plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react(), tailwindcss()],
+    plugins: [
+      tanstackRouter({ target: 'react', autoCodeSplitting: true }),
+      // Translations: transforms the macros and compiles imported .po catalogs. Builds keep each message's
+      // English text beside its id (the default keeps only ids), so English renders without a catalog.
+      lingui({ macroTransform: { macro: { descriptorFields: 'message' } } }),
+      react(),
+      tailwindcss(),
+    ],
     define: { __APP_VERSION__: JSON.stringify(appVersion()) },
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
     // VITE_* variables come from the same .env.

@@ -6,7 +6,7 @@ import {
   type DailyAttemptView,
   type DailyEnding,
   type DailyMoveResult,
-  type DailyPostRecapInput,
+  type DailyRecapMomentInput,
   type DailyRules,
   type DailyStatus,
   type DailyToday,
@@ -14,7 +14,6 @@ import {
   type PlayerInfo,
   type PublicUser,
   questStars,
-  roomIdOf,
   type Termination,
 } from '@rok/shared';
 import { TRPCError } from '@trpc/server';
@@ -22,14 +21,13 @@ import type { Chess } from 'chess.js';
 import { and, desc, eq } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import { type ChessEngine, EngineBusyError } from '../../engine/engine';
-import { type DiscordApi, DiscordApiError } from '../../platform/discord';
+import { type DiscordApi, shareMomentUrl } from '../../platform/discord';
 import type { RoomService } from '../../platform/rooms';
 import { systemTime, type TimeSource } from '../../sessions/time';
 import type { GamesService } from '../games/service';
-import { playButton } from '../interactions/launches';
 import type { UsersService } from '../users/service';
 import { DailyBoards } from './boards';
-import { DailyChannelCards, messageForm } from './cards';
+import { DailyCards } from './cards';
 import { materialEdgeText } from './material';
 import { DailyQualityTagger, decodeQuality } from './quality';
 import { recapKey, recapPng, signRecap, verifyRecap } from './recap';
@@ -39,9 +37,8 @@ import { botHealthOf, isLostFor, scoreCp, shareText, streakOf } from './scoring'
 
 /** Depth of the computer's honest look at its own position for the resignation rule, whatever its level. */
 const RESIGN_CHECK_DEPTH = 10;
-/** One recap post per user per this long. */
+/** One recap share per user per this long. */
 export const RECAP_COOLDOWN_MS = 10_000;
-const BOT_MISSING = "The Rok bot can't post in this server. Ask a server admin to add the bot and let it send messages in this channel.";
 
 export const DAILY_RULES: DailyRules = {
   maxMoves: DAILY_MAX_MOVES,
@@ -63,14 +60,10 @@ export interface DailyServiceDeps {
   users: UsersService;
   rooms: RoomService;
   engine: ChessEngine;
-  /** For posting recaps into Discord channels. */
+  /** Uploads recap pictures for Discord's share dialog and sends the Daily quest's launch follow-ups. */
   discord: DiscordApi;
   /** Server secret; recap image URLs are signed with a key derived from it. */
   secret: string;
-  /** Where the website lives (links in recap posts). */
-  publicUrl: string;
-  /** The server answers Discord interactions, so bot messages get a Play now! button instead of a website link. */
-  interactions?: boolean;
   /** Clock (ms); injectable for tests. Defaults to `time.now`. */
   now?: () => number;
   /** Timers for the channel cards (default: real time). */
@@ -119,16 +112,13 @@ const drawEnding = (o: Outcome): Ended => ({ status: 'failed', ending: 'draw', t
 export class DailyService {
   readonly boards: DailyBoards;
   readonly quality: DailyQualityTagger;
-  /** The "who's playing" cards and next-day summaries in Discord channels. */
-  readonly cards: DailyChannelCards;
+  /** The "who's playing" cards and next-day summaries, sent as follow-ups of Discord launches. */
+  readonly cards: DailyCards;
   private readonly db: Db;
   private readonly games: GamesService;
-  private readonly rooms: RoomService;
   private readonly engine: ChessEngine;
   private readonly discord: DiscordApi;
   private readonly recapKey: Buffer;
-  private readonly publicUrl: string;
-  private readonly interactions: boolean;
   private readonly now: () => number;
   private readonly positions: readonly DailyPosition[] | undefined;
   private scheduleCache: DailySchedule | null = null;
@@ -139,25 +129,20 @@ export class DailyService {
   constructor(deps: DailyServiceDeps) {
     this.db = deps.db;
     this.games = deps.games;
-    this.rooms = deps.rooms;
     this.engine = deps.engine;
     this.discord = deps.discord;
     this.recapKey = recapKey(deps.secret);
-    this.publicUrl = deps.publicUrl.replace(/\/+$/, '');
-    this.interactions = deps.interactions ?? false;
     const time = deps.time ?? systemTime;
     this.now = deps.now ?? time.now;
     this.positions = deps.positions;
     this.boards = new DailyBoards({ db: deps.db, users: deps.users, rooms: deps.rooms, now: this.now, size: deps.leaderboardSize ?? 50 });
     this.quality = new DailyQualityTagger({ db: deps.db, engine: deps.engine, retryMs: deps.qualityRetryMs });
-    this.cards = new DailyChannelCards({
+    this.cards = new DailyCards({
       db: deps.db,
       boards: this.boards,
       rooms: deps.rooms,
       discord: deps.discord,
       time: { ...time, now: this.now },
-      interactions: this.interactions,
-      publicUrl: this.publicUrl,
     });
     // Restart recovery: attempts that finished before the check ran get it now.
     this.quality.resume();
@@ -296,46 +281,16 @@ export class DailyService {
     return recapPng(this.boards.recapData(number, g === 'global' ? null : g));
   }
 
-  /** The bot posts the recap of day `number` into the Discord channel of a room the viewer is in. */
-  async postRecap(viewer: PublicUser, { number, room: ref }: DailyPostRecapInput): Promise<void> {
-    const roomId = roomIdOf(ref);
-    const room = this.rooms.roomsOfUser(viewer.id).find((r) => r.id === roomId);
-    if (ref.kind !== 'discord' || !room?.channelId) {
-      throw new TRPCError({ code: 'FORBIDDEN', message: 'Open Rok in a Discord channel to post the recap there.' });
-    }
-    if (!room.guildId) throw new TRPCError({ code: 'BAD_REQUEST', message: 'The bot can only post in server channels.' });
+  /**
+   * The recap of day `number` (same scope as `recapUrl`) uploaded for Discord's share dialog, where
+   * the player picks the chats to post it in. Returns its Discord CDN URL.
+   */
+  async recapMoment(viewer: PublicUser, { number, scope, accessToken }: DailyRecapMomentInput): Promise<{ mediaUrl: string }> {
+    const guildId = this.boards.scopeGuild(viewer, scope);
     this.requireRevealed(viewer, number);
     this.takeRecapSlot(viewer.id);
-
-    const png = await recapPng(this.boards.recapData(number, room.guildId));
-    // Discord rejects link buttons that are not https.
-    const link = this.publicUrl.startsWith('https://') ? `${this.publicUrl}/daily` : null;
-    const button = playButton({ interactions: this.interactions, publicUrl: this.publicUrl, path: '/daily', linkLabel: 'Play the quest' });
-    const payload = {
-      allowed_mentions: { parse: [] },
-      embeds: [
-        {
-          title: `Daily quest #${number}`,
-          ...(link ? { url: link } : {}),
-          color: 0xb8ff3c,
-          image: { url: 'attachment://recap.png' },
-          footer: { text: `Posted by ${viewer.name}` },
-        },
-      ],
-      components: button ? [{ type: 1, components: [button] }] : [],
-    };
-    const form = messageForm(payload, png);
-    let sent: unknown;
-    try {
-      sent = await this.discord.request(`/channels/${room.channelId}/messages`, { method: 'POST', body: form });
-    } catch (err) {
-      if (err instanceof DiscordApiError && (err.status === 403 || err.status === 404)) {
-        throw new TRPCError({ code: 'PRECONDITION_FAILED', message: BOT_MISSING, cause: err });
-      }
-      throw new TRPCError({ code: 'BAD_GATEWAY', message: "Discord didn't accept the post. Try again in a moment.", cause: err });
-    }
-    // null means Discord answered 404: the bot can't see this channel.
-    if (sent === null) throw new TRPCError({ code: 'PRECONDITION_FAILED', message: BOT_MISSING });
+    const png = await recapPng(this.boards.recapData(number, guildId));
+    return { mediaUrl: await shareMomentUrl(this.discord, accessToken, png, `rok-quest-${number}.png`) };
   }
 
   private requireRevealed(viewer: PublicUser, number: number): void {
@@ -348,7 +303,7 @@ export class DailyService {
     const now = this.now();
     for (const [id, at] of this.lastRecapAt) if (now - at >= RECAP_COOLDOWN_MS) this.lastRecapAt.delete(id);
     if (this.lastRecapAt.has(userId)) {
-      throw new TRPCError({ code: 'TOO_MANY_REQUESTS', message: 'You just posted a recap. Try again in a few seconds.' });
+      throw new TRPCError({ code: 'TOO_MANY_REQUESTS', message: 'You just shared a recap. Try again in a few seconds.' });
     }
     this.lastRecapAt.set(userId, now);
   }

@@ -1,10 +1,11 @@
 import { useRouterState } from '@tanstack/react-router';
 import { FlaskConicalIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useNavHome } from '@/stores/navHome';
 import { HrefLink } from '@/ui/kit/HrefLink';
 import { isNavActive, NAV_ITEMS, type NavItem } from './nav';
 
-/** A flask badge on the item's corner; the chip's words show beside the label where the bar has room. */
+/** A flask badge on the item's corner; the flask and the chip's word show beside the label where the bar has room. */
 function ChipBadge({ item, wide }: { item: NavItem; wide: boolean }) {
   if (!item.chip) return null;
   return (
@@ -22,8 +23,9 @@ function ChipBadge({ item, wide }: { item: NavItem; wide: boolean }) {
       {wide && (
         <span
           aria-hidden
-          className="hidden rounded-md bg-candy-mint px-1.5 py-0.5 text-[10px] text-ink xl:inline [@media(max-height:639px)]:hidden"
+          className="hidden items-center gap-0.5 rounded-md bg-candy-mint px-1.5 py-0.5 text-[10px] text-ink xl:inline-flex [@media(max-height:639px)]:hidden"
         >
+          <FlaskConicalIcon className="size-3" strokeWidth={2.6} />
           {item.chip}
         </span>
       )}
@@ -32,23 +34,26 @@ function ChipBadge({ item, wide }: { item: NavItem; wide: boolean }) {
   );
 }
 
-function usePathname() {
-  return useRouterState({ select: (s) => s.location.pathname });
+/** Which menu item is current: by path, or by the home tab of the live game on screen. */
+function useIsActive(): (item: NavItem) => boolean {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const home = useNavHome((s) => s.home);
+  return (item) => isNavActive(item, pathname, home);
 }
 
 /** The main menu in the middle of the top bar (md and up). Short windows drop the labels. */
 export function TopNav() {
-  const pathname = usePathname();
+  const isActive = useIsActive();
   return (
     <nav aria-label="Main" className="flex flex-1 justify-center">
       <ul className="flex gap-2">
         {NAV_ITEMS.map((item) => {
-          const active = isNavActive(item, pathname);
+          const active = isActive(item);
           return (
             <li key={item.href}>
               <HrefLink
                 href={item.href}
-                title={item.label}
+                title={item.chip ? `${item.label} (${item.chip})` : item.label}
                 aria-current={active ? 'page' : undefined}
                 className="arcade-label relative flex min-h-13 items-center gap-2 rounded-[14px] border-3 border-transparent px-4.5 text-[15px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-4 focus-visible:ring-ring/60 aria-[current=page]:arcade-edge aria-[current=page]:press-3d aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground aria-[current=page]:[--press-edge:var(--primary-edge)] [@media(max-height:639px)]:min-h-10 [@media(max-height:639px)]:px-3"
               >
@@ -66,7 +71,7 @@ export function TopNav() {
 
 /** Bottom tab bar for phones and narrow Discord windows. */
 export function BottomTabs() {
-  const pathname = usePathname();
+  const isActive = useIsActive();
   return (
     <nav
       aria-label="Main"
@@ -77,7 +82,7 @@ export function BottomTabs() {
           <li key={item.href}>
             <HrefLink
               href={item.href}
-              aria-current={isNavActive(item, pathname) ? 'page' : undefined}
+              aria-current={isActive(item) ? 'page' : undefined}
               className="arcade-label relative flex min-h-13.5 flex-col items-center justify-center gap-1 rounded-[14px] border-3 border-transparent text-[11px] text-muted-foreground outline-none transition-transform focus-visible:ring-4 focus-visible:ring-ring/60 active:scale-95 aria-[current=page]:border-ink aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground"
             >
               <item.icon className="size-5.5" strokeWidth={2.4} aria-hidden />

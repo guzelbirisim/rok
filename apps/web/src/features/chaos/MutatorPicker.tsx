@@ -40,12 +40,18 @@ export function MutatorPicker({ format, value, onChange, fallback }: MutatorPick
           <EyeOffIcon /> {secret ? 'Secret roll on' : 'Secret roll'}
         </Button>
         <InfoHint title="Rolling">
-          Roll the dice picks random rules you can still change. A secret roll keeps them hidden: the dice are rolled when the game starts,
-          so nobody knows what is coming.
+          Roll the dice picks random rules you can still change. A secret roll stays hidden until the game starts.
         </InfoHint>
       </div>
       <fieldset disabled={secret} className={cn('flex min-w-0 flex-col gap-y-3', secret && 'opacity-45')}>
-        <SetupRow label="Rules">
+        <SetupRow
+          label="Rules"
+          hint={
+            <InfoHint title={VARIANT_COPY[mutators.variant].name} label={`What is ${VARIANT_COPY[mutators.variant].name}?`}>
+              {VARIANT_COPY[mutators.variant].text}
+            </InfoHint>
+          }
+        >
           <ToggleGroup
             type="single"
             aria-label="Rule roulette"
@@ -64,8 +70,21 @@ export function MutatorPicker({ format, value, onChange, fallback }: MutatorPick
             ))}
           </ToggleGroup>
         </SetupRow>
-        <p className="text-sm font-semibold text-muted-foreground sm:pl-24">{VARIANT_COPY[mutators.variant].text}</p>
-        <SetupRow label="Extras">
+        <SetupRow
+          label="Extras"
+          hint={
+            <InfoHint title="Extras" label="What are the extras?">
+              <span className="flex flex-col gap-1.5">
+                {SWITCHES.map((s) => (
+                  <span key={s}>
+                    <b className="text-foreground">{SWITCH_COPY[s].name}:</b> {SWITCH_COPY[s].text}
+                  </span>
+                ))}
+                {draftBlocked && <span>Draft does not mix with {VARIANT_COPY[mutators.variant].name}.</span>}
+              </span>
+            </InfoHint>
+          }
+        >
           <ToggleGroup
             type="multiple"
             aria-label="Extras"
@@ -88,14 +107,6 @@ export function MutatorPicker({ format, value, onChange, fallback }: MutatorPick
             ))}
           </ToggleGroup>
         </SetupRow>
-        <ul className="flex flex-col gap-1 text-sm font-semibold text-muted-foreground sm:pl-24">
-          {on.map((s) => (
-            <li key={s}>
-              <b className="text-foreground">{SWITCH_COPY[s].name}:</b> {SWITCH_COPY[s].text}
-            </li>
-          ))}
-          {draftBlocked && <li>Draft does not mix with {VARIANT_COPY[mutators.variant].name}.</li>}
-        </ul>
       </fieldset>
     </div>
   );

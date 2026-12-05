@@ -129,8 +129,6 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     engine,
     discord,
     secret: env.SESSION_SECRET,
-    publicUrl: env.PUBLIC_URL,
-    interactions: Boolean(env.DISCORD_PUBLIC_KEY),
   });
   return {
     env,
@@ -142,7 +140,7 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     users,
     games,
     chesscom,
-    share: new ShareService({ publicUrl: env.PUBLIC_URL, games, rooms, discord }),
+    share: new ShareService({ publicUrl: env.PUBLIC_URL, games, discord }),
     profile: new ProfileService({ db, users, chesscom }),
     engine,
     daily,

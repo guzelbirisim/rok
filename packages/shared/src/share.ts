@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import type { GameRecord, PlayerInfo, Termination, TimeControl } from './games';
-import { roomRefSchema } from './rooms';
 
 export function playerName(p: PlayerInfo): string {
   switch (p.kind) {
@@ -81,12 +80,9 @@ export function gameImagePath(id: string, flip = false): string {
   return `/api/games/${encodeURIComponent(id)}/image.png${flip ? '?flip=1' : ''}`;
 }
 
-/**
- * The bot posts the game into the Discord channel of `room`. The caller must currently be in
- * that room; the channel comes from the verified room, never from input.
- */
-export const sharePostGameInputSchema = z.object({
+/** A game's board picture for Discord's share dialog, uploaded with the player's own Discord access token. */
+export const shareGameMomentInputSchema = z.object({
   gameId: z.string().min(1).max(32),
-  room: roomRefSchema,
+  accessToken: z.string().min(1).max(512),
 });
-export type SharePostGameInput = z.infer<typeof sharePostGameInputSchema>;
+export type ShareGameMomentInput = z.infer<typeof shareGameMomentInputSchema>;

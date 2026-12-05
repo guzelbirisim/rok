@@ -13,7 +13,7 @@ import { PIECE_NAMES } from './Pocket';
 import { type PieceFlight, usePieceMotion } from './pieceFlight';
 import type { PieceKey } from './pieces';
 
-/** One player's capture tray, ready for `CapturedTray`. */
+/** One player's captured pieces, ready for a `CaptureRail`. */
 export interface TrayView {
   /** Marks the tray in the page so pieces can fly to and from it. */
   id: string;
@@ -28,6 +28,17 @@ export interface TrayView {
 
 export type TrayIds = Record<Side, string>;
 export type Trays = Record<Side, TrayView>;
+
+/** The two rails around a board: the far side's (`top`, by the opponent) and the near side's (`bottom`, by the viewer). */
+export interface Rails {
+  top: TrayView;
+  bottom: TrayView;
+}
+
+/** The rails for a board drawn with `bottom` at the bottom. */
+export function railsFor(trays: Trays, bottom: Side): Rails {
+  return { top: trays[otherSide(bottom)], bottom: trays[bottom] };
+}
 
 /** "Took 2 pawns, a knight, up 3", for screen readers. */
 export function trayLabel(counts: TrayCounts, lead: number): string {
@@ -84,7 +95,8 @@ export function flightsFor(events: readonly TrayEvent[], ids: TrayIds, nonce: nu
 /** The newest icon of `piece` in a tray, or the tray itself when it has none (the piece just left it). */
 function trayIcon(trayId: string, piece: TrayPiece): Element | null {
   const tray = document.querySelector(`[data-capture-tray="${trayId}"]`);
-  return tray?.querySelector(`[data-tray-piece="${piece}"]`)?.lastElementChild ?? tray;
+  const icons = tray?.querySelectorAll(`[data-tray-piece="${piece}"] [data-tray-icon]`);
+  return icons?.[icons.length - 1] ?? tray ?? null;
 }
 
 /** What a board shows: how many moves in, whether that is the live position, and which game it is. */

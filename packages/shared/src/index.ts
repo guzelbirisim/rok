@@ -1,6 +1,7 @@
 export * from './chesscom';
 export * from './daily';
 export * from './games';
+export * from './i18n';
 export * from './learn';
 export * from './lobby';
 export * from './modes/bughouse';

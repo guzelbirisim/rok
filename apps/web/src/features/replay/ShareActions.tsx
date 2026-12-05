@@ -1,18 +1,13 @@
 import { type GameRecord, gamePath, gameTitle, resultText } from '@rok/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { TRPCClientError } from '@trpc/client';
-import { ClipboardCopy, Download, Link2, Send, Share2 } from 'lucide-react';
-import { useState } from 'react';
+import { ClipboardCopy, Download, Image, Link2, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { useRoom } from '@/features/room/RoomProvider';
-import { isDiscord, loadDiscordSdk } from '@/lib/discord';
-import { openExternal } from '@/lib/external';
+import { canSharePictures, discordAccessToken, isDiscord, loadDiscordSdk } from '@/lib/discord';
+import { sharePicture } from '@/lib/sharePicture';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { useSession } from '@/stores/session';
 import { Button } from '@/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/ui/dialog';
 import { InfoHint } from '@/ui/kit';
-import { Illustration } from '@/ui/kit/Illustration';
 import { Tip } from '@/ui/tooltip';
 import { gamePgn, pgnFileName } from './replay';
 
@@ -34,7 +29,7 @@ function download(text: string, fileName: string): void {
   URL.revokeObjectURL(url);
 }
 
-/** Copy link, copy or download PGN; inside Discord also share to a chat and post to this channel. */
+/** Copy link, copy or download PGN; inside Discord also share the game, or a picture of the board, to a chat. */
 export function ShareActions({ game }: { game: GameRecord }) {
   const trpc = useTRPC();
   const info = useQuery(trpc.share.info.queryOptions());
@@ -60,7 +55,7 @@ export function ShareActions({ game }: { game: GameRecord }) {
         </Button>
       </Tip>
       {isDiscord && <DiscordShare game={game} />}
-      {isDiscord && <PostToChannel game={game} botInviteUrl={info.data?.botInviteUrl ?? null} />}
+      {canSharePictures && !game.meta?.chaos && <SharePicture game={game} />}
       <InfoHint title="Sharing">
         <ul className="flex flex-col gap-1.5">
           <li>
@@ -74,9 +69,11 @@ export function ShareActions({ game }: { game: GameRecord }) {
               <li>
                 <b>Share</b> sends the game to a Discord chat.
               </li>
-              <li>
-                <b>Post here</b>: our bot posts a picture of the board in this channel.
-              </li>
+              {canSharePictures && !game.meta?.chaos && (
+                <li>
+                  <b>Picture</b> posts a picture of the board to the Discord chats you pick.
+                </li>
+              )}
             </>
           )}
         </ul>
@@ -107,43 +104,26 @@ function DiscordShare({ game }: { game: GameRecord }) {
   );
 }
 
-function PostToChannel({ game, botInviteUrl }: { game: GameRecord; botInviteUrl: string | null }) {
+function SharePicture({ game }: { game: GameRecord }) {
   const trpc = useTRPC();
-  const { ref } = useRoom();
   const signedIn = useSession((s) => s.status === 'signedIn');
-  const [botMissing, setBotMissing] = useState(false);
-  const post = useMutation(
-    trpc.share.postGame.mutationOptions({
-      onSuccess: () => toast.success('Posted to the channel!'),
-      onError: (err) => {
-        if (err instanceof TRPCClientError && err.data?.code === 'PRECONDITION_FAILED') setBotMissing(true);
-        else toast.error(errorMessage(err));
-      },
-    }),
-  );
-  if (!signedIn || ref?.kind !== 'discord') return null;
+  const moment = useMutation(trpc.share.gameMoment.mutationOptions());
+  if (!signedIn) return null;
 
+  async function share() {
+    try {
+      await sharePicture(await loadDiscordSdk(), discordAccessToken(), (accessToken) =>
+        moment.mutateAsync({ gameId: game.id, accessToken }),
+      );
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
+  }
   return (
-    <>
-      <Tip label="Our bot posts the board in this channel">
-        <Button size="sm" variant="accent" disabled={post.isPending} onClick={() => post.mutate({ gameId: game.id, room: ref })}>
-          <Send /> {post.isPending ? 'Posting…' : 'Post here'}
-        </Button>
-      </Tip>
-      <Dialog open={botMissing} onOpenChange={setBotMissing}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader className="items-center text-center">
-            <Illustration name="robot" className="size-20" float />
-            <DialogTitle>The bot isn't here yet</DialogTitle>
-            <DialogDescription>A server admin can add the Rok bot so games can be posted. You can still use Share.</DialogDescription>
-          </DialogHeader>
-          {botInviteUrl && (
-            <Button onClick={() => openExternal(botInviteUrl)}>
-              <Illustration name="sparkles" className="size-6 drop-shadow-none" /> Add the bot
-            </Button>
-          )}
-        </DialogContent>
-      </Dialog>
-    </>
+    <Tip label="Post a picture of the board to a Discord chat">
+      <Button size="sm" variant="accent" disabled={moment.isPending} onClick={() => void share()}>
+        <Image /> Picture
+      </Button>
+    </Tip>
   );
 }
