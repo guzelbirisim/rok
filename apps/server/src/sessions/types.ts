@@ -101,6 +101,11 @@ export interface Mode<Config, State, Command, View> {
   readonly commandSchema: ZodType<Command>;
 
   seats(config: Config): SeatSpec[];
+  /**
+   * The seats as the game starts with them (table start, accepted challenge, rematch). Lets one player
+   * take several seats, e.g. a 2v1 solo player also taking their team's empty seat. Default: as seated.
+   */
+  fillSeats?(config: Config, seats: SeatAssignment[]): SeatAssignment[];
   /** Fewest occupied seats a table needs before the host can start. */
   minOccupied(config: Config): number;
   /** Why these occupied seats can't start a game (e.g. a team with nobody on it), or null. Checked with minOccupied. */
@@ -125,7 +130,7 @@ export interface Mode<Config, State, Command, View> {
 
   /** Clock keys that are ticking in this state. */
   runningClocks(state: State): string[];
-  /** A mode timer (e.g. a vote closing) as an absolute time, or null. */
+  /** A mode timer as an absolute time, or null. */
   deadline?(state: State): number | null;
   onDeadline?(state: State, ctx: ModeContext): Applied<State>;
   /** An occupant opened or closed the game; `ctx.connectedSeats` is already current. Null: nothing changes. */

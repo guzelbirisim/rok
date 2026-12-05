@@ -9,7 +9,6 @@ import {
   type LucideIcon,
   MegaphoneIcon,
   PlusIcon,
-  SquareCheckIcon,
   SwordsIcon,
   UsersIcon,
   UsersRoundIcon,
@@ -39,7 +38,6 @@ const MODE_ICONS: Record<ModeId, LucideIcon> = {
   fourplayer: LayoutGridIcon,
   handbrain: HandIcon,
   simul: UsersRoundIcon,
-  vote: SquareCheckIcon,
   chaos: DicesIcon,
   chaosffa: DicesIcon,
 };

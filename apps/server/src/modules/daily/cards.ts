@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, isNotNull, isNull } from 'drizzle-orm';
+import { and, desc, eq, gt, isNotNull, isNull, lte } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import { type AppMessage, type DiscordApi, DiscordApiError } from '../../platform/discord';
 import { metrics } from '../../platform/metrics';
@@ -17,6 +17,8 @@ export const CARD_EDIT_GAP_MS = 15_000;
  * 15 minutes; stopping a minute early leaves room for a slow render and a late debounced edit.
  */
 export const CARD_TOKEN_MS = 14 * 60_000;
+/** How often tokens past their card's time are wiped from the database (also once at start). */
+export const TOKEN_SWEEP_MS = 2 * 60_000;
 /** Discord's limits: message length and pinged users per message. */
 const MAX_CONTENT = 2000;
 const MAX_MENTIONS = 100;
@@ -140,6 +142,7 @@ export class DailyCards {
   /** Communities whose new card is being posted right now. */
   private readonly posting = new Set<string>();
   private readonly running = new Set<Promise<unknown>>();
+  private sweepTimer: unknown = null;
 
   constructor(deps: DailyCardsDeps) {
     this.db = deps.db;
@@ -147,6 +150,7 @@ export class DailyCards {
     this.rooms = deps.rooms;
     this.discord = deps.discord;
     this.time = deps.time;
+    this.sweep();
   }
 
   /** Someone launched Rok in a Discord chat and Discord has the answer: send that chat's follow-ups. */
@@ -187,8 +191,29 @@ export class DailyCards {
   }
 
   stop(): void {
+    this.time.clearTimeout(this.sweepTimer);
+    this.sweepTimer = null;
     for (const card of this.cards.values()) this.time.clearTimeout(card.timer);
     this.cards.clear();
+  }
+
+  /**
+   * Drops interaction tokens once their card stops being edited, so none stays in the database more
+   * than a sweep past its time. Runs now and then every TOKEN_SWEEP_MS until `stop`.
+   */
+  private sweep(): void {
+    this.sweepTimer = this.time.setTimeout(() => this.sweep(), TOKEN_SWEEP_MS);
+    try {
+      const now = this.time.now();
+      for (const card of this.cards.values()) if (card.expiresAt <= now) this.forget(card);
+      this.db
+        .update(dailyCards)
+        .set({ token: null })
+        .where(and(isNotNull(dailyCards.token), lte(dailyCards.expiresAt, now)))
+        .run();
+    } catch (err) {
+      warn('Daily card token sweep skipped', err);
+    }
   }
 
   /** Resolves once no Discord call or image render is in flight (tests). */

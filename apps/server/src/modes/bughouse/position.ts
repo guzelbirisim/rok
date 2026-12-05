@@ -109,6 +109,13 @@ export function pocketOf(pos: Crazyhouse, color: Color): Pocket {
   };
 }
 
+/** Both pockets crazyhouse style, white's pieces in capitals: `PNp`. */
+export function pocketString(pos: Crazyhouse): string {
+  const white = pocketOf(pos, 'white');
+  const black = pocketOf(pos, 'black');
+  return DROP_ROLES.map((r) => r.toUpperCase().repeat(white[r]) + r.repeat(black[r])).join('');
+}
+
 /** Plain FEN without pockets or promotion marks, as standard board renderers expect. */
 export function boardFen(pos: Crazyhouse): string {
   const setup = pos.toSetup();

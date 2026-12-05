@@ -16,8 +16,8 @@ Rok is one web app that runs as a Discord Activity (inside Discord's iframe) and
 | Web | Vite 8, React 19, TanStack Router (file routes), TanStack Query via `@trpc/tanstack-react-query`, Zustand for client-only state |
 | UI | Tailwind CSS v4, shadcn/ui-style components on Radix (`apps/web/src/ui`), lucide-react icons, motion, sonner toasts, canvas-confetti, howler sounds, Nunito + Fredoka fonts (self-hosted) |
 | Translations | Lingui 6 (MIT): English source text in the code via macros, ICU plurals, `.po` catalogs per language (`lingui.config.ts`), compiled on import by `@lingui/vite-plugin` with its native macro transform; the server reads its own `.po` files with `@lingui/core` |
-| Chess rules | chess.js (standard, hand & brain, vote), chessops crazyhouse (bughouse, server only: GPL), own engine for 4-player (`packages/rules`) |
-| Engine | Stockfish 19 WASM: Web Worker in the browser (play the computer, review); worker thread pool on the server (daily challenge, vote vs computer, bots) |
+| Chess rules | chess.js (standard, hand & brain), chessops crazyhouse (bughouse, server only: GPL), own engine for 4-player (`packages/rules`) |
+| Engine | Stockfish 19 WASM: Web Worker in the browser (play the computer, review); worker thread pool on the server (daily challenge, bots) |
 
 ## Layout
 
@@ -64,7 +64,7 @@ Dependency direction: `routes → features → ui/boards/lib → shared/rules`. 
 
 ## Live sessions (all realtime games)
 
-Every realtime game, from 1v1 to bughouse, is a **session** run by `sessions/`. A game mode is a plugin implementing `Mode` (see `sessions/types.ts`): it declares seats and teams, validates and applies commands, says which clocks run, and projects state per viewer (including legal moves). The engine handles everything else: seating, start, clocks and flags, deadlines (vote timers), persistence, spectators, reconnects, rematch, results, and the `session.finished` event that tournaments and stats consume.
+Every realtime game, from 1v1 to bughouse, is a **session** run by `sessions/`. A game mode is a plugin implementing `Mode` (see `sessions/types.ts`): it declares seats and teams, validates and applies commands, says which clocks run, and projects state per viewer (including legal moves). The engine handles everything else: seating, start, clocks and flags, deadlines (mode timers), persistence, spectators, reconnects, rematch, results, and the `session.finished` event that tournaments and stats consume.
 
 Adding a mode = one folder in `server/src/modes/`, its view types in `shared`, and one board/view component in `web/src/features/modes/<mode>`.
 

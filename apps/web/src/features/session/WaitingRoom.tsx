@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { SeatView, SessionView } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
@@ -17,6 +18,7 @@ import { Panel } from '@/ui/kit/Panel';
 import { type Tint, tintStyle } from '@/ui/kit/tints';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { Tip } from '@/ui/tooltip';
+import { withModeUi } from '../modes/registry';
 import { InviteButton } from '../room/InviteButton';
 import { useRoom } from '../room/RoomProvider';
 import { useWebRoom } from '../room/store';
@@ -41,6 +43,8 @@ export interface WaitingRoomProps {
 export function WaitingRoom({ session, label, describe, minPlayers, teamTint, groupByTeam, teamLabel, rules }: WaitingRoomProps) {
   const trpc = useTRPC();
   const me = useUser();
+  const { t } = useLingui();
+  const note = withModeUi(session, (ui, s) => ui.tableNote?.(s) ?? null);
   const onError = (err: unknown) => toast.error(errorMessage(err));
   const sit = useMutation(trpc.sessions.sit.mutationOptions({ onError }));
   const stand = useMutation(trpc.sessions.stand.mutationOptions({ onError }));
@@ -144,6 +148,7 @@ export function WaitingRoom({ session, label, describe, minPlayers, teamTint, gr
               up to leave your seat.
             </InfoHint>
           </span>
+          {note && <span className="text-sm font-bold text-accent">{t(note)}</span>}
         </div>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-3 max-sm:w-full max-sm:[&>*]:flex-1">
           {mine && (

@@ -1,12 +1,13 @@
 import { z } from 'zod';
-import type { Color } from '../games';
+import type { Color, GameReplay, TimeControl } from '../games';
 import { DEFAULT_BUGHOUSE_TIME_CONTROL } from './bughouseDefaults';
 
 export { DEFAULT_BUGHOUSE_TIME_CONTROL } from './bughouseDefaults';
 
 /**
  * Bughouse: two boards, two teams of two. Board A white and board B black are team 1; board A
- * black and board B white are team 2. Captures go to the partner's pocket.
+ * black and board B white are team 2. Captures go to the partner's pocket. With three players
+ * (2v1) the player alone on a team sits in both of its seats and plays both boards.
  */
 export const BUGHOUSE_BOARDS = ['a', 'b'] as const;
 export type BughouseBoardId = (typeof BUGHOUSE_BOARDS)[number];
@@ -90,14 +91,22 @@ export interface BughouseHintView {
   at: number;
 }
 
+/** What the viewer may play on one board right now; empty unless it's their turn there. */
+export interface BughouseLegal {
+  /** UCI moves. */
+  moves: string[];
+  /** Squares each pocket piece may be dropped on. */
+  drops: Record<DropRole, string[]>;
+}
+
 export interface BughouseView {
   boards: Record<BughouseBoardId, BughouseBoardView>;
-  /** The viewer's seat; null for spectators. */
-  you: { seat: BughouseSeat; board: BughouseBoardId; color: Color; team: BughouseTeam } | null;
-  /** UCI moves the viewer may play now; empty unless it's their turn. */
-  legalMoves: string[];
-  /** Squares each pocket piece may be dropped on now; empty unless it's their turn. */
-  legalDrops: Record<DropRole, string[]>;
+  /**
+   * The viewer's seat (their board A seat when they play both boards); null for spectators.
+   * `seats` holds every seat they play: two in a 2v1 for the player alone on a team.
+   */
+  you: { seat: BughouseSeat; board: BughouseBoardId; color: Color; team: BughouseTeam; seats: BughouseSeat[] } | null;
+  legal: Record<BughouseBoardId, BughouseLegal>;
   /** Recent quick-chat from the viewer's team, newest last. Spectators see none. */
   hints: BughouseHintView[];
   /** `winner` null: a draw (both teams' clocks ran out at once) or, with reason 'aborted', no game. */
@@ -105,6 +114,38 @@ export interface BughouseView {
 }
 
 export type BughouseTermination = 'checkmate' | 'resign' | 'timeout' | 'abandoned' | 'aborted';
+
+/** Replays: both boards start from the normal position, with this clock for every seat. */
+export interface BughouseReplayStart {
+  timeControl: TimeControl;
+  /** Plain FEN of the first position, the same on both boards. */
+  fen: string;
+}
+
+/**
+ * One move or drop in a stored Bughouse game, with both boards' pockets after it (a capture fills the
+ * other board's pocket), so a replay needs no crazyhouse rules. `by` is the seat that played it.
+ */
+export interface BughouseReplayMove {
+  board: BughouseBoardId;
+  /** UCI or drop notation (`N@f3`). */
+  uci: string;
+  san: string;
+  /** Plain FEN of `board` after the move. */
+  fen: string;
+  /** Each board's pockets after the move, crazyhouse style: white's pieces in capitals (`PNp`). */
+  pockets: Record<BughouseBoardId, string>;
+}
+
+export type BughouseReplay = GameReplay<BughouseReplayStart, BughouseReplayMove>;
+
+export const BUGHOUSE_REPLAY_VERSION = 1;
+
+declare module '../games' {
+  interface ModeReplays {
+    bughouse: BughouseReplay;
+  }
+}
 
 declare module '../sessions' {
   interface ModeConfigs {

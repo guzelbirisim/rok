@@ -7,6 +7,131 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: tr\n"
 
+#: apps/web/src/features/modes/fourplayer/FourPlayerReplay.tsx
+msgid "{army} claimed the win"
+msgstr "{army} galibiyeti aldı"
+
+#: apps/web/src/features/modes/fourplayer/FourPlayerReplay.tsx
+msgid "{army} left the game"
+msgstr "{army} oyundan ayrıldı"
+
+#: apps/web/src/features/modes/fourplayer/FourPlayerReplay.tsx
+msgid "{army} ran out of time"
+msgstr "{army} süresini bitirdi"
+
+#: apps/web/src/features/modes/fourplayer/FourPlayerReplay.tsx
+msgid "{army} resigned"
+msgstr "{army} terk etti"
+
+#: apps/web/src/features/modes/chaos/ChaosReplay.tsx
+msgid "{count} of 3 checks"
+msgstr "{count}/3 şah"
+
+#: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
+msgid "{fallen} has no legal move but isn't in check"
+msgstr "{fallen} şahta değil ama oynayacak hamlesi yok"
+
+#: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
+msgid "{fallen} is checkmated"
+msgstr "{fallen} mat oldu"
+
+#: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
+msgid "{fallen} left the game"
+msgstr "{fallen} oyundan ayrıldı"
+
+#: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
+msgid "{fallen} lost their king"
+msgstr "{fallen} şahını kaybetti"
+
+#: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
+msgid "{fallen} ran out of time"
+msgstr "{fallen} süresini bitirdi"
+
+#: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
+msgid "{fallen} resigned"
+msgstr "{fallen} terk etti"
+
+#: apps/web/src/features/modes/fourplayer/FourPlayerReplay.tsx
+msgid "{names} won"
+msgstr "{names} kazandı"
+
+#: apps/web/src/features/modes/fourplayer/FourPlayerReplay.tsx
+msgid "{points} pts"
+msgstr "{points} puan"
+
+#: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
+msgid "{side} · plays alone"
+msgstr "{side} · tek başına oynuyor"
+
+#: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
+msgid "{side} plays alone and is thinking"
+msgstr "{side} tek başına oynuyor ve düşünüyor"
+
+#: apps/web/src/features/modes/bughouse/BughouseReplay.tsx
+msgid "{smallName}, tap to make it big"
+msgstr "{smallName}, büyütmek için dokun"
+
+#: apps/web/src/features/modes/bughouse/BughouseGame.tsx
+msgid "{soloName} plays both boards"
+msgstr "{soloName} iki tahtada da oynuyor"
+
+#: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
+msgid "{team} win the game!"
+msgstr "{team} oyunu kazandı!"
+
+#: apps/web/src/features/modes/bughouse/BughouseReplay.tsx
+msgid "{winner} won"
+msgstr "{winner} kazandı"
+
+#: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
+msgid "{winners} claimed the win: nobody could catch up"
+msgstr "{winners} galibiyeti aldı: kimse yetişemezdi"
+
+#: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
+msgid "{winners} tie for first with {points} points!"
+msgstr "{winners} {points} puanla birinciliği paylaştı!"
+
+#: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
+msgid "{winners} wins with {points} points!"
+msgstr "{winners} {points} puanla kazandı!"
+
+#: apps/web/src/features/modes/fourplayer/FourPlayerSetup.tsx
+msgid "<0>1v1v1:</0> three players in Free for all. Nobody sits in the fourth seat, so its corner is empty and turns skip it."
+msgstr "<0>1v1v1:</0> Herkes kendi için oyununda üç oyuncu. Dördüncü koltukta kimse yok, bu yüzden o köşe boş kalır ve sıra onu atlar."
+
+#: apps/web/src/features/modes/bughouse/BughouseGame.tsx
+#: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
+msgid "2v1"
+msgstr "2'ye 1"
+
+#: apps/web/src/features/modes/handbrain/index.ts
+msgid "2v1: {name} plays Black alone, as brain and hand at once. To change who plays alone, sit on the other team."
+msgstr "2'ye 1: {name} Siyah'ı tek başına oynuyor, hem beyin hem el olarak. Kimin tek oynayacağını değiştirmek için diğer takıma otur."
+
+#: apps/web/src/features/modes/bughouse/index.ts
+msgid "2v1: {name} plays both boards for {team}, one clock on each. To change who plays alone, sit on the other team."
+msgstr "2'ye 1: {name}, {team} için iki tahtada da oynuyor, her birinde ayrı saat var. Kimin tek oynayacağını değiştirmek için diğer takıma otur."
+
+#: apps/web/src/features/modes/handbrain/index.ts
+msgid "2v1: {name} plays White alone, as brain and hand at once. To change who plays alone, sit on the other team."
+msgstr "2'ye 1: {name} Beyaz'ı tek başına oynuyor, hem beyin hem el olarak. Kimin tek oynayacağını değiştirmek için diğer takıma otur."
+
+#: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
+msgid "2v1: {soloName} plays alone and just moves."
+msgstr "2'ye 1: {soloName} tek başına oynuyor ve doğrudan hamle yapıyor."
+
+#: apps/web/src/features/modes/bughouse/BughouseGame.tsx
+msgid "2v1: {soloName} plays both boards alone, each with its own clock."
+msgstr "2'ye 1: {soloName} iki tahtayı da tek başına oynuyor, her birinin kendi saati var."
+
+#: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
+msgid "50 moves in a row without a capture or a pawn move"
+msgstr "Art arda 50 hamle ne taş alındı ne piyon oynandı"
+
+#: apps/web/src/features/modes/bughouse/teamEnding.ts
+msgid "A player left the other board. {team} wins."
+msgstr "Diğer tahtadan bir oyuncu ayrıldı. {team} kazandı."
+
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Anonymous usage data"
 msgstr "Anonim kullanım verileri"
@@ -19,13 +144,62 @@ msgstr "Otomatik"
 msgid "Auto uses your Discord or browser language."
 msgstr "Otomatik, Discord'unun ya da tarayıcının dilini kullanır."
 
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Back"
+msgstr "Geri"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Back one move (←)"
+msgstr "Bir hamle geri (←)"
+
+#: apps/web/src/features/modes/fourplayer/names.ts
+msgctxt "4 Player Chess army"
+msgid "Blue"
+msgstr "Mavi"
+
+#: apps/web/src/features/modes/fourplayer/names.ts
+msgid "Blue + Green"
+msgstr "Mavi + Yeşil"
+
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Board"
 msgstr "Tahta"
 
+#: apps/web/src/features/modes/bughouse/BughouseReplay.tsx
+msgid "Board 1"
+msgstr "1. tahta"
+
+#: apps/web/src/features/modes/bughouse/BughouseReplay.tsx
+msgid "Board 2"
+msgstr "2. tahta"
+
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Board colors"
 msgstr "Tahta renkleri"
+
+#: apps/web/src/features/modes/bughouse/BughouseGame.tsx
+msgid "Both of your boards lose this match."
+msgstr "İki tahtan da bu maçı kaybeder."
+
+#: apps/web/src/features/modes/handbrain/HandBrainReplay.tsx
+msgid "Brain called {piece}"
+msgstr "Beyin seçti: {piece}"
+
+#: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
+msgid "Call a piece ahead"
+msgstr "Önceden taş seç"
+
+#: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
+msgid "Call ahead"
+msgstr "Önceden seç"
+
+#: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
+msgid "Call your next piece now and it counts the moment they move, if it can move then. Your hand sees it and can queue a move with it."
+msgstr "Sıradaki taşını şimdi seç; rakip oynadığı anda, o taş hamle yapabiliyorsa geçerli olur. Elin bunu görür ve o taşla önceden hamle sıraya koyabilir."
+
+#: apps/web/src/features/modes/bughouse/teamEnding.ts
+msgid "Checkmate on the other board. {team} wins."
+msgstr "Diğer tahtada şah mat. {team} kazandı."
 
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Chessnut"
@@ -35,9 +209,67 @@ msgstr "Chessnut"
 msgid "Classic"
 msgstr "Klasik"
 
+#: apps/web/src/features/modes/bughouse/BughouseReplay.tsx
+#: apps/web/src/features/modes/fourplayer/FourPlayerReplay.tsx
+msgid "Draw"
+msgstr "Berabere"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "End"
+msgstr "Son"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Ended by {word}"
+msgstr "Bitiş: {word}"
+
+#: apps/web/src/features/modes/bughouse/BughouseGame.tsx
+msgid "Ended on the other board"
+msgstr "Diğer tahtada bitti"
+
+#: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
+msgid "Everyone ties on {points} points."
+msgstr "Herkes {points} puanla berabere."
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Flip board"
+msgstr "Tahtayı çevir"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Flip board (F)"
+msgstr "Tahtayı çevir (F)"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Go to the end (End)"
+msgstr "Sona git (End)"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Go to the start (Home)"
+msgstr "Başa git (Home)"
+
+#: apps/web/src/features/modes/fourplayer/names.ts
+msgctxt "4 Player Chess army"
+msgid "Green"
+msgstr "Yeşil"
+
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Helps us fix bugs and make Rok faster"
 msgstr "Hataları düzeltmemize ve Rok'u hızlandırmamıza yardım eder"
+
+#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
+msgid "How to win a 1v1v1"
+msgstr "1v1v1 nasıl kazanılır"
+
+#: apps/web/src/features/modes/bughouse/BughouseReplay.tsx
+msgid "It was played before Bughouse replays were kept."
+msgstr "Bu oyun, Bughouse tekrarları kaydedilmeden önce oynandı."
+
+#: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
+msgid "It's a draw."
+msgstr "Berabere bitti."
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Keys: ← and → step, Home and End jump, Space plays, + and - change the speed, F flips the board."
+msgstr "Tuşlar: ← ve → adım atar, Home ve End atlar, Boşluk oynatır, + ve - hızı değiştirir, F tahtayı çevirir."
 
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Language"
@@ -47,9 +279,42 @@ msgstr "Dil"
 msgid "Make it yours"
 msgstr "Kendine göre ayarla"
 
+#: apps/web/src/features/modes/fourplayer/FourPlayerSetup.tsx
+msgid "Most points wins. Play with 4, or with 3 for a 1v1v1: the empty seat's corner starts with no pieces."
+msgstr "En çok puan kazanır. 4 kişi oynayın ya da 3 kişiyle 1v1v1: boş koltuğun köşesi taşsız başlar."
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Move"
+msgstr "Hamle"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Move {shown} of {total}"
+msgstr "Hamle {shown} / {total}"
+
+#: apps/web/src/features/modes/bughouse/BughouseReplay.tsx
+#: apps/web/src/features/modes/fourplayer/FourPlayerReplay.tsx
+msgid "Moves"
+msgstr "Hamleler"
+
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Moves, captures, and the victory jingle"
 msgstr "Hamleler, taş almalar ve zafer müziği"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Next"
+msgstr "İleri"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Next move (→)"
+msgstr "Sonraki hamle (→)"
+
+#: apps/web/src/features/modes/bughouse/BughouseReplay.tsx
+msgid "No replay for this game"
+msgstr "Bu oyunun tekrarı yok"
+
+#: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
+msgid "Not enough pieces left to checkmate anyone"
+msgstr "Kimseyi mat edecek kadar taş kalmadı"
 
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Not signed in"
@@ -59,9 +324,53 @@ msgstr "Giriş yapılmadı"
 msgid "On big screens, the other games in your room show up small next to your board. Tap one to watch it big. Your game keeps going."
 msgstr "Büyük ekranlarda odandaki diğer oyunlar tahtanın yanında küçük görünür. Büyük izlemek için birine dokun. Senin oyunun sürer."
 
+#: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
+msgid "Only one player is left"
+msgstr "Tek bir oyuncu kaldı"
+
+#: apps/web/src/features/modes/bughouse/BughouseGame.tsx
+msgid "Open"
+msgstr "Boş"
+
+#: apps/web/src/features/review/ReviewPage.tsx
+msgid "Open the game"
+msgstr "Oyunu aç"
+
+#: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
+msgid "Optional. Tap again to take it back."
+msgstr "İsteğe bağlı. Geri almak için tekrar dokun."
+
+#: apps/web/src/features/modes/bughouse/BughouseGame.tsx
+msgid "Other board"
+msgstr "Diğer tahta"
+
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Other games"
 msgstr "Diğer oyunlar"
+
+#: apps/web/src/features/modes/bughouse/BughouseGame.tsx
+msgid "Out of time"
+msgstr "Süre bitti"
+
+#: apps/web/src/features/modes/bughouse/BughouseGame.tsx
+msgid "Partner"
+msgstr "Takım arkadaşı"
+
+#: apps/web/src/features/modes/bughouse/BughouseGame.tsx
+msgid "Partner board"
+msgstr "Takım arkadaşının tahtası"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Pause"
+msgstr "Duraklat"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Pause (Space)"
+msgstr "Duraklat (Boşluk)"
+
+#: apps/web/src/features/modes/bughouse/BughouseGame.tsx
+msgid "Paused"
+msgstr "Durduruldu"
 
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Piece animations"
@@ -75,6 +384,35 @@ msgstr "Taşlar"
 msgid "Pieces slide instead of jumping"
 msgstr "Taşlar zıplamak yerine kayar"
 
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Play"
+msgstr "Oynat"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Play speed (+ and -)"
+msgstr "Oynatma hızı (+ ve -)"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Play speed {speed}x, tap for {next}x"
+msgstr "Oynatma hızı {speed}x, {next}x için dokun"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Play the game (Space)"
+msgstr "Oyunu oynat (Boşluk)"
+
+#: apps/web/src/features/modes/handbrain/HandBrainReplay.tsx
+msgid "Played alone: {piece}"
+msgstr "Tek başına oynadı: {piece}"
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Premove"
+msgstr "Ön hamle"
+
+#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
+msgid "Premove set: it plays on your turn. Tap elsewhere to cancel."
+msgstr "Ön hamle hazır: sıran gelince oynanır. İptal için başka yere dokun."
+
+#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Premoves"
 msgstr "Ön hamleler"
@@ -83,9 +421,34 @@ msgstr "Ön hamleler"
 msgid "Queue a move while the other side thinks"
 msgstr "Rakip düşünürken hamleni sıraya koy"
 
+#: apps/web/src/features/modes/fourplayer/names.ts
+msgctxt "4 Player Chess army"
+msgid "Red"
+msgstr "Kırmızı"
+
+#: apps/web/src/features/modes/fourplayer/names.ts
+msgid "Red + Yellow"
+msgstr "Kırmızı + Sarı"
+
+#: apps/web/src/features/modes/fourplayer/FourPlayerSetup.tsx
+msgid "Red + Yellow vs Blue + Green. Needs all 4 seats; partners sit across from each other."
+msgstr "Kırmızı + Sarı, Mavi + Yeşil’e karşı. 4 koltuğun da dolu olması gerekir; takım arkadaşları karşılıklı oturur."
+
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Reset tips"
 msgstr "İpuçlarını sıfırla"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Review"
+msgstr "İncele"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "See the best moves and where it turned"
+msgstr "En iyi hamleleri ve oyunun nerede döndüğünü gör"
+
+#: apps/web/src/features/modes/bughouse/BughouseGame.tsx
+msgid "Sent to your partner"
+msgstr "Takım arkadaşına gönderildi"
 
 #: apps/web/src/app/shell/UserMenu.tsx
 #: apps/web/src/features/settings/SettingsPage.tsx
@@ -107,6 +470,11 @@ msgstr "Bir modu ilk denediğinde rehber göster. ? düğmeleri hep kalır."
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Show other games while I play"
 msgstr "Oynarken diğer oyunları göster"
+
+#: apps/web/src/features/modes/bughouse/BughouseGame.tsx
+#: apps/web/src/features/modes/bughouse/BughouseReplay.tsx
+msgid "Show this board big"
+msgstr "Bu tahtayı büyük göster"
 
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Sign in"
@@ -133,9 +501,61 @@ msgstr "Odadaki diğer oyunlar, seninkinin yanında küçük tahtalarda"
 msgid "Sounds"
 msgstr "Sesler"
 
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Start"
+msgstr "Başlangıç"
+
+#: apps/web/src/features/modes/fourplayer/FourPlayerReplay.tsx
+msgid "Start position"
+msgstr "Başlangıç konumu"
+
+#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
+msgid "Tap the piece again, tap anywhere else or right-click to cancel. You can turn premoves off in Settings."
+msgstr "İptal için taşa yeniden dokun, başka bir yere dokun ya da sağ tıkla. Ön hamleleri Ayarlar’dan kapatabilirsin."
+
+#: apps/web/src/features/review/ReviewPage.tsx
+msgid "The computer only knows normal chess. Open the game to replay it."
+msgstr "Bilgisayar yalnızca normal satrancı bilir. Tekrar izlemek için oyunu aç."
+
+#: apps/web/src/features/modes/bughouse/teamEnding.ts
+msgid "The other board resigned. {team} wins."
+msgstr "Diğer tahtada pes edildi. {team} kazandı."
+
+#: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
+msgid "The same position came up three times"
+msgstr "Aynı konum üç kez tekrarlandı"
+
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Things like which screens open, which modes get played, how games end, load times and errors. No names, no Discord ids, nothing you type, and nothing that ties it to you. Turn it off and this device sends none of it."
 msgstr "Hangi ekranların açıldığı, hangi modların oynandığı, oyunların nasıl bittiği, yüklenme süreleri ve hatalar gibi şeyler. İsim yok, Discord kimliği yok, yazdığın hiçbir şey yok, seni işaret eden hiçbir şey yok. Kapatırsan bu cihaz hiçbirini göndermez."
+
+#: apps/web/src/features/review/ReviewPage.tsx
+msgid "This game can't be reviewed"
+msgstr "Bu oyun incelenemez"
+
+#: apps/web/src/features/modes/handbrain/HandBrainReplay.tsx
+msgid "This game was played before the brains' calls were kept, so only the moves show."
+msgstr "Bu oyun, beyinlerin seçimleri kaydedilmeden önce oynandı, bu yüzden yalnızca hamleler görünüyor."
+
+#: apps/web/src/features/modes/fourplayer/FourPlayerReplay.tsx
+msgid "This game was saved before 4 Player Chess kept replays, so there are no moves to show."
+msgstr "Bu oyun, 4 Kişilik Satranç tekrarları kaydetmeye başlamadan önce kaydedildi, bu yüzden gösterilecek hamle yok."
+
+#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
+msgid "Three players, everyone for themselves. The empty corner is open ground. Checkmate a king for 20 points, capture pieces for more."
+msgstr "Üç oyuncu, herkes kendi için. Boş köşe açık alan. Bir şahı mat etmek 20 puan, taş almak daha fazla puan getirir."
+
+#: apps/web/src/features/modes/fourplayer/index.ts
+msgid "Three players: this is a 1v1v1. The empty seat's corner starts with no pieces."
+msgstr "Üç oyuncu: bu bir 1v1v1. Boş koltuğun köşesi taşsız başlar."
+
+#: apps/web/src/features/modes/bughouse/teamEnding.ts
+msgid "Time ran out on both boards. It's a draw."
+msgstr "İki tahtada da süre bitti. Berabere."
+
+#: apps/web/src/features/modes/bughouse/teamEnding.ts
+msgid "Time ran out on the other board. {team} wins."
+msgstr "Diğer tahtada süre bitti. {team} kazandı."
 
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Tips for beginners"
@@ -145,9 +565,83 @@ msgstr "Yeni başlayanlara ipuçları"
 msgid "Tips reset. You will see them again."
 msgstr "İpuçları sıfırlandı. Hepsini yeniden göreceksin."
 
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Use the buttons, drag the bar, or tap any move in the list to jump there. The speed button sets how fast Play goes."
+msgstr "Düğmeleri kullan, çubuğu sürükle ya da listedeki bir hamleye dokunup oraya atla. Hız düğmesi oynatmanın ne kadar hızlı gideceğini ayarlar."
+
+#: apps/web/src/features/modes/bughouse/BughouseGame.tsx
+msgid "Waiting for a piece"
+msgstr "Taş bekleniyor"
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgid "Watching a replay"
+msgstr "Tekrar izleme"
+
+#: apps/web/src/features/modes/bughouse/BughouseGame.tsx
+#: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
+msgid "What's 2v1?"
+msgstr "2'ye 1 nedir?"
+
+#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
+msgid "What's a premove?"
+msgstr "Ön hamle nedir?"
+
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "While it's your opponent's turn, pick a piece and a square anyway. The move is played the instant your turn comes, if it's still allowed. Tap the piece again, tap elsewhere or press Escape to cancel it."
 msgstr "Sıra rakibindeyken de bir taş ve bir kare seç. Sıra sana geldiği an, hâlâ kurallara uyuyorsa hamle oynanır. İptal etmek için taşa tekrar dokun, başka bir yere dokun ya da Escape'e bas."
+
+#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
+msgid "While the others play, tap one of your pieces and then a square to queue your next move. It plays the moment your turn comes, if it's still allowed."
+msgstr "Diğerleri oynarken taşlarından birine, sonra bir kareye dokunarak sonraki hamleni sıraya koy. Sıran geldiği an, hâlâ kuralına uygunsa oynanır."
+
+#: apps/web/src/features/modes/bughouse/BughouseGame.tsx
+msgid "While your opponent thinks, you can premove: queue one move or drop. It plays the moment it's your turn, if it's still allowed. Tap anywhere else to cancel it."
+msgstr "Rakibin düşünürken önceden hamle yapabilirsin: bir hamleyi ya da taş bırakmayı sıraya koy. Sıra sana geldiği anda, hâlâ geçerliyse oynanır. İptal etmek için başka bir yere dokun."
+
+#: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
+msgid "With three players, the one alone on a team is brain and hand at once, so they play normal chess against the pair."
+msgstr "Üç oyuncuyla, takımında tek kalan kişi hem beyin hem el olur ve ikiliye karşı normal satranç oynar."
+
+#: apps/web/src/features/modes/bughouse/BughouseGame.tsx
+msgid "With three players, the one alone on a team plays both of its boards, each with its own clock. Pieces they capture on one board land in their own pocket on the other board."
+msgstr "Üç oyuncuyla, takımında tek kalan kişi takımın iki tahtasında da oynar, her tahtanın kendi saati vardır. Bir tahtada aldığı taşlar, diğer tahtadaki kendi cebine düşer."
+
+#: apps/web/src/features/modes/chaos/ChaosReplay.tsx
+msgid "Won {reason}"
+msgstr "Kazandı: {reason}"
+
+#: apps/web/src/features/modes/fourplayer/names.ts
+msgctxt "4 Player Chess army"
+msgid "Yellow"
+msgstr "Sarı"
+
+#: apps/web/src/features/modes/bughouse/BughouseGame.tsx
+msgid "You"
+msgstr "Sen"
+
+#: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
+msgid "You play alone in this 2v1, so you're brain and hand at once: just move, like in normal chess."
+msgstr "Bu 2'ye 1 oyunda tek başınasın, yani hem beyin hem elsin: normal satrançtaki gibi doğrudan hamle yap."
+
+#: apps/web/src/features/modes/bughouse/BughouseGame.tsx
+msgid "You play both boards"
+msgstr "İki tahtada da sen oynuyorsun"
+
+#: apps/web/src/features/modes/bughouse/BughouseGame.tsx
+msgid "You play both boards alone, each with its own clock. Tap the small board to switch."
+msgstr "İki tahtayı da tek başına oynuyorsun, her birinin kendi saati var. Geçmek için küçük tahtaya dokun."
+
+#: apps/web/src/features/modes/bughouse/BughouseGame.tsx
+msgid "Your board"
+msgstr "Senin tahtan"
+
+#: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
+msgid "Your brain called {called}"
+msgstr "Beynin seçti: {called}"
+
+#: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
+msgid "Your brain called this piece ahead. You can premove: drag a {called} now and it plays the moment it's your turn, if it's still allowed."
+msgstr "Beynin bu taşı önceden seçti. Önceden hamle yapabilirsin: şimdi bir {called} sürükle; sıra sana geldiği anda, hâlâ geçerliyse oynanır."
 
 #: apps/web/src/app/shell/UserMenu.tsx
 msgid "Your menu"
@@ -156,3 +650,15 @@ msgstr "Menün"
 #: apps/web/src/app/shell/UserMenu.tsx
 msgid "Your menu: settings and sign out"
 msgstr "Menün: ayarlar ve çıkış"
+
+#: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
+msgid "Your move"
+msgstr "Sıra sende"
+
+#: apps/web/src/features/modes/bughouse/BughouseGame.tsx
+msgid "Your move here"
+msgstr "Burada sıra sende"
+
+#: apps/web/src/features/modes/bughouse/BughouseGame.tsx
+msgid "Your other board"
+msgstr "Diğer tahtan"

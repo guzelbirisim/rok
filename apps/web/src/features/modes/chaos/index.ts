@@ -1,3 +1,4 @@
+import { lazy } from 'react';
 import { CHAOS_RESULT_REASONS, DUEL_DEFAULT_MUTATORS, mutatorsLabel } from '../../chaos/labels';
 import { chaosActiveSeats, chaosDraftStatus } from '../../chaos/seats';
 import { describeTimeControl } from '../shared/timeControl';
@@ -49,5 +50,5 @@ export const chaosInfo: ModeInfo<'chaos'> = {
   statusText: chaosDraftStatus,
   // Winner stays picks the next pair itself; the server refuses rematches there.
   canRematch: (session) => !session.config.winnerStays,
-  replays: false,
+  ReplayView: lazy(() => import('./ChaosReplay').then((m) => ({ default: m.ChaosReplay }))),
 };

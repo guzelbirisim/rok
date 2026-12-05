@@ -8,7 +8,6 @@ import { handBrainInfo } from './handbrain';
 import { simulInfo } from './simul';
 import { standardInfo } from './standard';
 import type { ModeInfo, ModeUi, ModeViewSet } from './types';
-import { voteInfo } from './vote';
 
 interface ModeEntry<M extends ModeId> {
   info: ModeInfo<M>;
@@ -28,7 +27,6 @@ const MODES = {
   handbrain: { info: handBrainInfo, load: () => import('./handbrain/views') },
   simul: { info: simulInfo, load: () => import('./simul/views') },
   standard: { info: standardInfo, load: () => import('./standard/views') },
-  vote: { info: voteInfo, load: () => import('./vote/views') },
 } satisfies { [M in ModeId]: ModeEntry<M> };
 
 /** Display order for /play's picker: classic chess first, then the rest as registered. Chaos modes live in their own tab. */

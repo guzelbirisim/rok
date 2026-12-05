@@ -1,5 +1,6 @@
 import type { chaos } from '@rok/rules';
 import { z } from 'zod';
+import type { GameReplay } from '../games';
 import type { PublicUser } from '../users';
 import { standardConfigSchema } from './standard';
 
@@ -259,6 +260,25 @@ export interface ChaosQueueView {
   streak: { user: PublicUser; wins: number } | null;
   /** Why the last duel couldn't start, until one does. */
   notice: string | null;
+}
+
+/**
+ * What a Chaos game's replay starts from: the exact engine config and every army as drafted (null
+ * without Draft), so `chaos.newGame(config, placements)` rebuilds the first position.
+ */
+export interface ChaosReplayStart {
+  config: chaos.ChaosConfig;
+  placements: Partial<Record<ChaosArmy, chaos.Placed[]>> | null;
+}
+
+/** Version 1: `by` is the army, `move` the engine move id (`e2e4`, `N@f3`, `e1h1`). */
+export type ChaosReplay = GameReplay<ChaosReplayStart, string>;
+
+declare module '../games' {
+  interface ModeReplays {
+    chaos: ChaosReplay;
+    chaosffa: ChaosReplay;
+  }
 }
 
 declare module '../sessions' {

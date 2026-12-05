@@ -10,7 +10,6 @@ export * from './modes/fourplayer';
 export * from './modes/handbrain';
 export * from './modes/simul';
 export * from './modes/standard';
-export * from './modes/vote';
 export * from './quest';
 export * from './rooms';
 export * from './sessions';

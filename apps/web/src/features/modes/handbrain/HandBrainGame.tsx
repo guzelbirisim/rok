@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import { type MoveInput, moveToUci } from '@rok/rules';
 import {
   type Color,
@@ -10,12 +11,14 @@ import {
 import { Chess } from 'chess.js';
 import { BrainIcon, EqualIcon, FlagIcon, HandshakeIcon, XIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { type ComponentType, type CSSProperties, type ReactNode, useState } from 'react';
+import { type ComponentType, type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 import { Board8 } from '@/boards/Board8';
 import { LeadChip } from '@/boards/CaptureRail';
 import { railsFor, useCaptureTrays } from '@/boards/captureTrays';
 import { usePieces } from '@/boards/pieces';
+import { type PremoveControl, usePremove } from '@/boards/usePremove';
 import { cn } from '@/lib/utils';
+import { useSettings } from '@/stores/settings';
 import { Button } from '@/ui/button';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { Illustration } from '@/ui/kit/Illustration';
@@ -25,9 +28,11 @@ import { Tip } from '@/ui/tooltip';
 import { BoardEndMarks } from '../../session/FinalMarks';
 import { FlagOverlay } from '../../session/FlagOverlay';
 import { CompactResult } from '../../session/ResultPanel';
+import { soloPlayer } from '../bughouse/solo';
 import { ACTION_BUTTON, ActionRow, OfferBar, PAUSED_LABEL, RESIGN_BUTTON } from '../shared/GameActions';
 import { usePendingWrite } from '../shared/pendingWrite';
 import type { CompactViewProps, GameViewProps, SeatProps } from '../types';
+import { decideHandPremove, piecesOnBoard } from './premove';
 import { teamTitle } from './teamTitle';
 
 type Send = GameViewProps<'handbrain'>['send'];
@@ -74,31 +79,70 @@ function useOptimisticMove(game: HandBrainView, send: Send) {
   return { shown: pending, onMove };
 }
 
-/** A team as one card: both names, the shared clock, and which job the viewer has. */
+const DROP_FLASH_MS = 450;
+
+/**
+ * The hand's premove: one move queued during the other team's turn. It waits while the team's brain
+ * picks, plays as soon as the called piece allows it, and is dropped (short red flash) when the call
+ * was another piece or the move is no longer legal.
+ */
+function useHandPremove(game: HandBrainView, onMove: (move: MoveInput) => boolean, enabled: boolean): PremoveControl {
+  const premovesOn = useSettings((s) => s.premoves);
+  const color = premovesOn && enabled && game.you ? game.you.color : null;
+  const [current, setCurrent] = useState<PremoveControl['current']>(null);
+  const [dropped, setDropped] = useState<PremoveControl['dropped']>(null);
+  const onMoveRef = useRef(onMove);
+  onMoveRef.current = onMove;
+  if (color === null && current !== null) setCurrent(null);
+
+  const myTurn = game.turn === color;
+  const legal = game.legalMoves;
+  useEffect(() => {
+    if (!current || !myTurn) return;
+    const decision = decideHandPremove(legal, current);
+    if (decision.kind === 'wait') return;
+    setCurrent(null);
+    if (decision.kind === 'drop' || !onMoveRef.current(decision.move)) setDropped(current);
+  }, [current, myTurn, legal]);
+
+  useEffect(() => {
+    if (!dropped) return;
+    const timer = window.setTimeout(() => setDropped(null), DROP_FLASH_MS);
+    return () => window.clearTimeout(timer);
+  }, [dropped]);
+
+  return { color, current, dropped, set: setCurrent };
+}
+
+/** A team as one card: both names, the shared clock, and which job the viewer has. `alone`: one player plays both jobs (2v1). */
 function TeamCard({
   session,
   game,
   color,
+  alone,
   Seat,
   size,
 }: {
   session: Session;
   game: HandBrainView;
   color: Color;
+  alone: boolean;
   Seat: ComponentType<SeatProps>;
   size: 'md' | 'lg';
 }) {
+  const { t } = useLingui();
   const role: HandBrainRole | null = game.you?.color === color ? game.you.role : null;
   const name = (seat: string) => {
     const s = session.seats.find((x) => x.id === `${color}-${seat}`);
     return s?.user ? { name: s.user.name, you: session.yourSeats.includes(s.id) } : null;
   };
+  const side = color === 'white' ? 'White' : 'Black';
   return (
     <Seat
       seatId={role ? `${color}-${role}` : `${color}-hand`}
       size={size}
-      title={teamTitle(name('brain'), name('hand'))}
-      subtitle={`${color === 'white' ? 'White' : 'Black'}${role ? ` · you're the ${role}` : ' team'}`}
+      title={teamTitle(name('brain'), alone ? null : name('hand'))}
+      subtitle={alone ? t`${side} · plays alone` : `${side}${role ? ` · you're the ${role}` : ' team'}`}
     />
   );
 }
@@ -145,6 +189,46 @@ function PiecePicker({ game, color, send, columns }: { game: HandBrainView; colo
   );
 }
 
+/** During the other team's turn: the brain may call its next piece ahead. Tap again to take it back. */
+function PrePickPicker({ game, color, send, columns }: { game: HandBrainView; color: Color; send: Send; columns: 3 | 6 }) {
+  const { t } = useLingui();
+  const [sending, setSending] = useState(false);
+  const ply = game.moves.length;
+  const onBoard = piecesOnBoard(game.fen, color);
+  return (
+    <fieldset
+      className={cn('grid w-full gap-x-2 gap-y-3', columns === 3 ? 'grid-cols-3' : 'grid-cols-6 gap-1.5')}
+      aria-label={t`Call a piece ahead`}
+    >
+      {HAND_BRAIN_PIECES.map((piece) => {
+        const called = game.prePick === piece;
+        return (
+          <button
+            key={piece}
+            type="button"
+            disabled={sending || !onBoard.includes(piece)}
+            aria-label={PIECE_LABELS[piece]}
+            aria-pressed={called}
+            onClick={() => {
+              setSending(true);
+              void send({ type: 'prepick', piece: called ? null : piece, ply }).finally(() => setSending(false));
+            }}
+            className={cn(
+              'press-3d arcade-edge arcade-label flex flex-col items-center justify-center gap-1 rounded-[14px] bg-muted text-[10px] outline-none [--press-depth:4px] focus-visible:ring-4 focus-visible:ring-ring/60',
+              columns === 3 ? 'h-[74px]' : 'h-14',
+              'disabled:opacity-35',
+              called && 'bg-[rgb(155_108_255)] text-ink',
+            )}
+          >
+            <PieceArt piece={piece} color={color} className={columns === 3 ? 'size-9' : 'size-8'} />
+            {columns === 3 && PIECE_LABELS[piece]}
+          </button>
+        );
+      })}
+    </fieldset>
+  );
+}
+
 function StatusLine({ art, children, pulse, hint }: { art: ReactNode; children: ReactNode; pulse?: boolean; hint?: ReactNode }) {
   return (
     <motion.div
@@ -160,8 +244,21 @@ function StatusLine({ art, children, pulse, hint }: { art: ReactNode; children: 
   );
 }
 
-/** What the viewer should know or do right now: pick a piece, wait for one, or move it. */
-function Tray({ game, playing, send, wide }: { game: HandBrainView; playing: boolean; send: Send; wide: boolean }) {
+/** What the viewer should know or do right now: pick a piece, wait for one, or move it. `soloTeam` plays alone (2v1). */
+function Tray({
+  game,
+  playing,
+  send,
+  wide,
+  soloTeam,
+}: {
+  game: HandBrainView;
+  playing: boolean;
+  send: Send;
+  wide: boolean;
+  soloTeam: Color | null;
+}) {
+  const { t } = useLingui();
   if (game.outcome) return null;
   const you = game.you;
   const mine = you !== null && you.color === game.turn;
@@ -169,7 +266,31 @@ function Tray({ game, playing, send, wide }: { game: HandBrainView; playing: boo
   const pieceArt = piece && <PieceArt piece={piece} color={game.turn} className="size-9 shrink-0" />;
   const side = game.turn === 'white' ? 'White' : 'Black';
 
-  if (playing && mine && you.role === 'brain' && !piece) {
+  if (playing && !mine && you?.role === 'brain' && !you.solo) {
+    const picker = <PrePickPicker game={game} color={you.color} send={send} columns={wide ? 3 : 6} />;
+    const help = (
+      <Trans>
+        Call your next piece now and it counts the moment they move, if it can move then. Your hand sees it and can queue a move with it.
+      </Trans>
+    );
+    if (!wide) return picker;
+    return (
+      <Panel className="flex flex-col gap-3 p-4">
+        <span className="flex items-center gap-1.5">
+          <span className="arcade-label min-w-0 flex-1 text-sm text-accent">
+            <Trans>Call ahead</Trans>
+          </span>
+          <InfoHint title={t`Call ahead`}>{help}</InfoHint>
+        </span>
+        {picker}
+        <span className="text-xs font-bold text-muted-foreground">
+          <Trans>Optional. Tap again to take it back.</Trans>
+        </span>
+      </Panel>
+    );
+  }
+
+  if (playing && mine && you.role === 'brain' && !you.solo && !piece) {
     const picker = <PiecePicker game={game} color={game.turn} send={send} columns={wide ? 3 : 6} />;
     if (!wide) return picker;
     return (
@@ -183,7 +304,28 @@ function Tray({ game, playing, send, wide }: { game: HandBrainView; playing: boo
 
   let content: ReactNode;
   let key: string;
-  if (playing && mine && you.role === 'hand' && !piece) {
+  if (playing && mine && you.solo) {
+    key = 'solo-move';
+    content = (
+      <StatusLine
+        art={<Illustration name="crossedSwords" className="size-9 shrink-0" />}
+        hint={t`You play alone in this 2v1, so you're brain and hand at once: just move, like in normal chess.`}
+      >
+        <Trans>Your move</Trans>
+      </StatusLine>
+    );
+  } else if (playing && !mine && you?.role === 'hand' && !you.solo && game.prePick) {
+    const called = PIECE_LABELS[game.prePick].toLowerCase();
+    key = `prepick-${game.prePick}`;
+    content = (
+      <StatusLine
+        art={<PieceArt piece={game.prePick} color={you.color} className="size-9 shrink-0" />}
+        hint={t`Your brain called this piece ahead. You can premove: drag a ${called} now and it plays the moment it's your turn, if it's still allowed.`}
+      >
+        <Trans>Your brain called {called}</Trans>
+      </StatusLine>
+    );
+  } else if (playing && mine && you.role === 'hand' && !piece) {
     key = 'wait-brain';
     content = (
       <StatusLine
@@ -212,6 +354,13 @@ function Tray({ game, playing, send, wide }: { game: HandBrainView; playing: boo
     content = (
       <StatusLine art={pieceArt}>
         {side} called {PIECE_LABELS[piece].toLowerCase()}
+      </StatusLine>
+    );
+  } else if (soloTeam === game.turn) {
+    key = 'solo-thinking';
+    content = (
+      <StatusLine art={<Illustration name="crossedSwords" className="size-9 shrink-0 animate-float" />}>
+        <Trans>{side} plays alone and is thinking</Trans>
       </StatusLine>
     );
   } else {
@@ -321,25 +470,55 @@ function CalledBanner({ session, game }: { session: Session; game: HandBrainView
 
 /** Both teams as cards, the board with the called piece, the brain's picker or the hand's call, and team buttons. */
 export function HandBrainGame({ session, game, send, Seat, wide, frame }: GameViewProps<'handbrain'>) {
+  const { t } = useLingui();
   const { shown, onMove } = useOptimisticMove(game, send);
   const playing = game.you !== null && session.status === 'active';
+  const live = playing && session.flagPending === null;
   const bottom = game.you?.color ?? 'white';
   const handMoving = !shown && game.legalMoves.length > 0;
+  const solo = soloPlayer(session);
+  const soloTeam: Color | null = solo?.team === 'white' || solo?.team === 'black' ? solo.team : null;
+  // Premoves: the 2v1 solo player like in normal chess; a hand waits for the brain's call, then plays if it fits.
+  const soloPremove = usePremove({
+    fen: shown?.fen ?? game.fen,
+    myColor: game.you?.color ?? null,
+    onMove,
+    enabled: live && !!game.you?.solo,
+  });
+  const handPremove = useHandPremove(game, onMove, live && game.you?.role === 'hand' && !game.you.solo);
+  const premove = game.you?.solo ? soloPremove : game.you?.role === 'hand' ? handPremove : undefined;
   const ucis = game.moves.map((m) => m.uci);
   if (shown) ucis.push(shown.uci);
   const captures = useCaptureTrays(game.initialFen, ucis);
-  const team = (color: Color, size: 'md' | 'lg') => <TeamCard session={session} game={game} color={color} Seat={Seat} size={size} />;
+  const team = (color: Color, size: 'md' | 'lg') => (
+    <TeamCard session={session} game={game} color={color} alone={soloTeam === color} Seat={Seat} size={size} />
+  );
+  const soloName = solo?.user.name ?? '';
   const explain = (
-    <span className="flex items-center gap-2.5">
-      <BrainIcon className="size-5 shrink-0 text-pink" aria-hidden />
-      <span className="text-sm font-bold text-muted-foreground">The brain names a piece. The hand picks the move with that piece.</span>
-      <InfoHint title="Who does what" label="What do brain and hand do?">
-        The brain picks a kind of piece, like Knight. The hand then moves one piece of that kind, choosing which one and where.
-      </InfoHint>
+    <span className="flex flex-col gap-2">
+      <span className="flex items-center gap-2.5">
+        <BrainIcon className="size-5 shrink-0 text-pink" aria-hidden />
+        <span className="text-sm font-bold text-muted-foreground">The brain names a piece. The hand picks the move with that piece.</span>
+        <InfoHint title="Who does what" label="What do brain and hand do?">
+          The brain picks a kind of piece, like Knight. The hand then moves one piece of that kind, choosing which one and where.
+        </InfoHint>
+      </span>
+      {solo && (
+        <span className="flex items-center gap-2.5">
+          <span className="text-sm font-bold text-muted-foreground">
+            <Trans>2v1: {soloName} plays alone and just moves.</Trans>
+          </span>
+          <InfoHint title={t`2v1`} label={t`What's 2v1?`}>
+            <Trans>
+              With three players, the one alone on a team is brain and hand at once, so they play normal chess against the pair.
+            </Trans>
+          </InfoHint>
+        </span>
+      )}
     </span>
   );
   // While paused for a clock, the brain's picker rests too: the tray just says whose turn it is.
-  const tray = <Tray game={game} playing={playing && session.flagPending === null} send={send} wide={wide} />;
+  const tray = <Tray game={game} playing={live} send={send} wide={wide} soloTeam={soloTeam} />;
 
   return frame({
     board: (
@@ -350,6 +529,7 @@ export function HandBrainGame({ session, game, send, Seat, wide, frame }: GameVi
           movable={handMoving ? game.turn : null}
           legalMoves={handMoving ? game.legalMoves : undefined}
           onMove={onMove}
+          premove={premove}
           lastMove={shown ? { from: shown.from, to: shown.to } : game.lastMove}
           flights={captures.flights}
           squareStyles={shown || game.outcome ? undefined : calledSquares(game.fen, game.pick)}
@@ -386,8 +566,9 @@ export function HandBrainGame({ session, game, send, Seat, wide, frame }: GameVi
 }
 
 /** PiP: the board, both teams' seats and the called piece. */
-export function HandBrainCompact({ game, Seat }: CompactViewProps<'handbrain'>) {
+export function HandBrainCompact({ session, game, Seat }: CompactViewProps<'handbrain'>) {
   const bottom = game.you?.color ?? 'white';
+  const soloTeam = soloPlayer(session)?.team ?? null;
   const { trays } = useCaptureTrays(
     game.initialFen,
     game.moves.map((m) => m.uci),
@@ -395,7 +576,7 @@ export function HandBrainCompact({ game, Seat }: CompactViewProps<'handbrain'>) 
   const seats = (color: Color) => (
     <div className="flex items-center gap-1">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <Seat seatId={`${color}-brain`} size="sm" />
+        {soloTeam !== color && <Seat seatId={`${color}-brain`} size="sm" />}
         <Seat seatId={`${color}-hand`} size="sm" />
       </div>
       {trays[color].lead > 0 && <LeadChip lead={trays[color].lead} />}
@@ -420,7 +601,7 @@ export function HandBrainCompact({ game, Seat }: CompactViewProps<'handbrain'>) 
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-1 self-stretch py-1">
         {seats(other(bottom))}
-        {!game.outcome && (
+        {!game.outcome && (game.pick || soloTeam !== game.turn) && (
           <div className="arcade-label flex items-center justify-center gap-1 text-xs">
             {game.pick ? (
               <>

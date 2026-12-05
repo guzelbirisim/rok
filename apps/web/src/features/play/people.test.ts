@@ -23,9 +23,9 @@ describe('memberStatus', () => {
 
   it('prefers a game being played over a table being filled', () => {
     const live = [session('bughouse', ['kai', 'b', 'c', 'd'])];
-    const tables = [session('vote', ['kai', null])];
+    const tables = [session('handbrain', ['kai', null])];
     expect(memberStatus('kai', live, tables)).toEqual({ kind: 'playing', mode: 'bughouse' });
-    expect(memberStatus('kai', [], tables)).toEqual({ kind: 'table', mode: 'vote' });
+    expect(memberStatus('kai', [], tables)).toEqual({ kind: 'table', mode: 'handbrain' });
   });
 });
 

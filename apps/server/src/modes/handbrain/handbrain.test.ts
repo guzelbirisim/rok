@@ -141,6 +141,76 @@ describe('hand and brain rules', () => {
   });
 });
 
+describe('hand and brain premoves', () => {
+  it("lets the waiting team's brain call a piece ahead that becomes the pick once the other team moves", () => {
+    let s = play(fresh(), [['p', 'e2e4']]);
+    // Black to move: White's brain calls ahead; only White sees it.
+    expect(rejection(() => mode.apply(s, actors.whiteHand, { type: 'prepick', piece: 'n', ply: 1 }, ctx)).message).toBe(
+      'Only your brain picks the piece',
+    );
+    expect(rejection(() => mode.apply(s, actors.blackBrain, { type: 'prepick', piece: 'n', ply: 1 }, ctx)).reason).toBe('not_your_turn');
+    expect(rejection(() => mode.apply(s, actors.whiteBrain, { type: 'prepick', piece: 'n', ply: 0 }, ctx)).reason).toBe('stale');
+    s = mode.apply(s, actors.whiteBrain, { type: 'prepick', piece: 'n', ply: 1 }, ctx).state;
+    expect(mode.view(s, actors.whiteHand).prePick).toBe('n');
+    expect(mode.view(s, actors.blackBrain).prePick).toBeNull();
+    expect(mode.view(s, null).prePick).toBeNull();
+
+    s = play(s, [['p', 'e7e5']]);
+    // White's turn opens with the knight already called: the hand moves at once.
+    expect(mode.view(s, actors.whiteHand)).toMatchObject({
+      phase: 'move',
+      pick: 'n',
+      prePick: null,
+      legalMoves: ['b1a3', 'b1c3', 'g1e2', 'g1f3', 'g1h3'],
+    });
+    s = mode.apply(s, actors.whiteHand, { type: 'move', uci: 'g1f3', ply: 2 }, ctx).state;
+    expect(s.pieces).toEqual(['p', 'p', 'n']);
+  });
+
+  it('drops a call ahead that cannot move when the turn comes, and takes one back on request', () => {
+    // White's queen can't move yet, so a queen called ahead is dropped and the brain picks as usual.
+    let s = play(fresh(), [['p', 'g2g3']]);
+    s = mode.apply(s, actors.whiteBrain, { type: 'prepick', piece: 'q', ply: 1 }, ctx).state;
+    s = play(s, [['p', 'a7a6']]);
+    expect(mode.view(s, actors.whiteBrain)).toMatchObject({ phase: 'pick', pick: null, prePick: null, pickable: ['p', 'n', 'b'] });
+
+    // While White thinks, Black's brain calls a rook ahead and takes it back.
+    s = mode.apply(s, actors.blackBrain, { type: 'prepick', piece: 'r', ply: 2 }, ctx).state;
+    expect(mode.view(s, actors.blackHand).prePick).toBe('r');
+    s = mode.apply(s, actors.blackBrain, { type: 'prepick', piece: null, ply: 2 }, ctx).state;
+    expect(mode.view(s, actors.blackHand).prePick).toBeNull();
+    s = play(s, [['p', 'a2a3']]);
+    expect(mode.view(s, actors.blackHand)).toMatchObject({ phase: 'pick', pick: null });
+  });
+});
+
+describe('hand and brain 2v1', () => {
+  const soloWhite: Actor = { userId: 'wb', seatIds: ['white-brain', 'white-hand'] };
+
+  it('gives the player alone on a team both seats, and they move without a pick', () => {
+    const user = (id: string) => ({ id, name: id, avatarUrl: '' });
+    const seated = [
+      { seatId: 'white-brain', user: null, ready: false },
+      { seatId: 'white-hand', user: user('wh'), ready: true },
+      { seatId: 'black-brain', user: user('bb'), ready: true },
+      { seatId: 'black-hand', user: user('bh'), ready: true },
+    ];
+    expect(mode.minOccupied(untimed)).toBe(3);
+    expect(mode.fillSeats?.(untimed, seated).map((s) => s.user?.id ?? null)).toEqual(['wh', 'wh', 'bb', 'bh']);
+
+    let s = fresh();
+    expect(mode.view(s, soloWhite)).toMatchObject({ you: { color: 'white', solo: true }, pickable: [], phase: 'pick' });
+    expect(mode.view(s, soloWhite).legalMoves).toHaveLength(20);
+    s = mode.apply(s, soloWhite, { type: 'move', uci: 'g1f3', ply: 0 }, ctx).state;
+    expect(s.pieces).toEqual(['n']);
+    // The pair still plays hand and brain.
+    expect(rejection(() => mode.apply(s, actors.blackHand, { type: 'move', uci: 'e7e5', ply: 1 }, ctx)).message).toBe(
+      'Wait for your brain to pick a piece',
+    );
+    expect(mode.view(s, actors.blackHand).you).toEqual({ color: 'black', role: 'hand', solo: false });
+  });
+});
+
 // ---------- live sessions ----------
 
 let t: LiveTestContext;
@@ -248,6 +318,52 @@ describe('hand and brain sessions', () => {
       ['white-hand', 'cat'],
       ['black-brain', 'ben'],
       ['black-hand', 'ann'],
+    ]);
+  });
+});
+
+describe('hand and brain 2v1 sessions', () => {
+  it('starts with three, lets the solo player just move, and stores the picks in the replay', async () => {
+    const players = [t.signIn('1', 'ann'), t.signIn('3', 'cat'), t.signIn('4', 'dan')] as const;
+    for (const p of players) await p.join();
+    const [solo, bb, bh] = players;
+    const { id } = await solo.api.sessions.create({ room: ROOM, setup: { mode: 'handbrain', config: untimed } });
+    await bb.api.sessions.sit({ id, seatId: 'black-brain' });
+    await bb.api.sessions.ready({ id, ready: true });
+    await expect(solo.api.sessions.start({ id })).rejects.toMatchObject({ message: 'Waiting for more players' });
+    await bh.api.sessions.sit({ id, seatId: 'black-hand' });
+    await bh.api.sessions.ready({ id, ready: true });
+    await solo.api.sessions.start({ id });
+    for (const p of players) await p.watch(id);
+    expect(current(id).seats.map((s) => s.user?.name)).toEqual(['ann', 'ann', 'cat', 'dan']);
+
+    t.time.advance(1_000);
+    await send(solo, id, { type: 'move', uci: 'f2f3', ply: 0 });
+    t.time.advance(1_000);
+    await send(bb, id, { type: 'pick', piece: 'p', ply: 1 });
+    await send(bh, id, { type: 'move', uci: 'e7e5', ply: 1 });
+    // While White thinks, Black's brain calls the queen ahead.
+    await send(bb, id, { type: 'prepick', piece: 'q', ply: 2 });
+    t.time.advance(1_000);
+    await send(solo, id, { type: 'move', uci: 'g2g4', ply: 2 });
+    expect(board(current(id))).toMatchObject({ phase: 'move', pick: 'q' });
+    await send(bh, id, { type: 'move', uci: 'd8h4', ply: 3 });
+
+    const end = current(id);
+    expect(end).toMatchObject({ status: 'finished', result: { kind: 'win', winners: ['black'], reason: 'checkmate' } });
+    const game = t.services.games.get(end.gameIds[0]!);
+    expect(game).toMatchObject({
+      moves: ['f2f3', 'e7e5', 'g2g4', 'd8h4'],
+      white: { kind: 'team', name: 'ann', members: [solo.user] },
+      replay: { version: 1, start: { solo: 'white' } },
+    });
+    expect(game?.replay?.moves).toEqual([
+      { by: 'white-hand', at: 1_000, move: { kind: 'move', uci: 'f2f3', san: 'f3', piece: 'p' } },
+      { by: 'black-brain', at: 2_000, move: { kind: 'pick', piece: 'p' } },
+      { by: 'black-hand', at: 2_000, move: { kind: 'move', uci: 'e7e5', san: 'e5', piece: 'p' } },
+      { by: 'white-hand', at: 3_000, move: { kind: 'move', uci: 'g2g4', san: 'g4', piece: 'p' } },
+      { by: 'black-brain', at: 3_000, move: { kind: 'pick', piece: 'q' } },
+      { by: 'black-hand', at: 3_000, move: { kind: 'move', uci: 'd8h4', san: 'Qh4#', piece: 'q' } },
     ]);
   });
 });

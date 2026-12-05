@@ -14,7 +14,18 @@ import {
 } from '@rok/shared';
 import { type Actor, CommandRejected, type Mode, type SeatAssignment, type SeatSpec } from '../../sessions/types';
 import { boardClocks, CLOCK_START_PLY, type DrawState, drawAfter, drawAfterMove } from '../board';
-import { ABORTED, applyDraft, type ChaosCore, coreResult, coreView, finishDraft, playMove, resumeCore, startCore } from './core';
+import {
+  ABORTED,
+  applyDraft,
+  type ChaosCore,
+  coreReplay,
+  coreResult,
+  coreView,
+  finishDraft,
+  playMove,
+  resumeCore,
+  startCore,
+} from './core';
 
 export interface ChaosDuelState extends ChaosCore, DrawState {}
 
@@ -151,6 +162,7 @@ export const chaosMode: Mode<ChaosConfig, ChaosDuelState, ChaosCommand, ChaosDue
         guildId: ctx.guildId,
         createdAt: ctx.startedAt,
         endedAt: ctx.endedAt,
+        replay: coreReplay(state),
         meta: {
           chaos: {
             variant: mutators.variant,

@@ -2,7 +2,7 @@
 
 Working notes for anyone changing this repo, people and AI coding agents alike (Claude Code, Codex, Gemini, Copilot, Cursor). `CLAUDE.md` and `GEMINI.md` point here; keep this file the single source.
 
-Rok is playful chess for a group of friends: one web app that runs as a **Discord Activity** (inside Discord's iframe) and as a **website**. Modes: standard chess, 4 Player Chess, Bughouse, Hand and brain, Vote chess, Arena and Round robin tournaments, a Daily quest against Stockfish, play the computer with game review, replays and sharing, chess.com import.
+Rok is playful chess for a group of friends: one web app that runs as a **Discord Activity** (inside Discord's iframe) and as a **website**. Modes: standard chess, 4 Player Chess, Bughouse, Hand and brain, Arena and Round robin tournaments, a Daily quest against Stockfish, play the computer with game review, replays and sharing, chess.com import.
 
 ## Read first
 
@@ -66,7 +66,7 @@ Before you call a change done: `npm run check` and `npm test` pass, and UI chang
 - Every mode has a `howTo` in its `ModeInfo`.
 - Hover-only tooltips don't count, because phones can't hover.
 
-**Copy**: short, friendly, plain English, no em dashes. Use the same names everywhere: Bughouse, 4 Player Chess, Hand and brain, Vote chess, Arena, Round robin, Daily quest. Every piece of text a player sees is translatable: see "Translate text".
+**Copy**: short, friendly, plain English, no em dashes. Use the same names everywhere: Bughouse, 4 Player Chess, Hand and brain, Arena, Round robin, Daily quest. Every piece of text a player sees is translatable: see "Translate text".
 
 **Comments**: explain why something non-obvious is done, not what the code does. No TODOs; finish the job or open an issue.
 

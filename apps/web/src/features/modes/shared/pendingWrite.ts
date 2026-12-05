@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from 'react';
 export interface PendingEntry<V> {
   /** Identity of the write; only its own answer may retire it. */
   id: number;
-  /** The server state the write was made against (a ply, a rev, a vote round). */
+  /** The server state the write was made against (a ply, a rev). */
   basis: string | number;
   value: V;
 }

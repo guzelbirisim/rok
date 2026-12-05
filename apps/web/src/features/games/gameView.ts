@@ -1,5 +1,5 @@
 import { aiLevel, type Side } from '@rok/rules';
-import { fullMoves, type GameOrigin, type GameSummary, type PlayerInfo, timeControlText } from '@rok/shared';
+import { fullMoves, type GameOrigin, type GameSeat, type GameSummary, type PlayerInfo, timeControlText } from '@rok/shared';
 import type { IllustrationName } from '@/assets/illustrations';
 import type { Tint } from '@/ui/kit/tints';
 
@@ -21,7 +21,21 @@ export function sideOf(game: Sides, userId: string): Side | null {
   return null;
 }
 
-export function outcomeFor(game: Sides & Pick<GameSummary, 'result'>, userId: string): Outcome {
+/** The team `userId` sat on in a game stored with seats (more than two players); null when they didn't, undefined without seats. */
+function seatTeam(game: Partial<Pick<GameSummary, 'meta'>>, userId: string): string | null | undefined {
+  const seats = game.meta?.seats;
+  if (!seats) return undefined;
+  return seats.find((s) => isOnSide(s.player, userId))?.team ?? null;
+}
+
+export function outcomeFor(game: Sides & Pick<GameSummary, 'result'> & Partial<Pick<GameSummary, 'meta'>>, userId: string): Outcome {
+  const team = seatTeam(game, userId);
+  const winners = game.meta?.winners;
+  if (team !== undefined && winners) {
+    if (team === null) return 'none';
+    if (winners.length === 0) return 'draw';
+    return winners.includes(team) ? 'win' : 'loss';
+  }
   const side = sideOf(game, userId);
   if (!side || !game.result) return 'none';
   if (game.result === '1/2-1/2') return 'draw';
@@ -82,7 +96,8 @@ export function modeLabel(mode: string): string | null {
   return MODE_LABELS[mode] ?? null;
 }
 
-type RowGame = Pick<GameSummary, 'origin' | 'mode' | 'timeControl' | 'white' | 'black' | 'result' | 'termination' | 'moveCount'>;
+type RowGame = Pick<GameSummary, 'origin' | 'mode' | 'timeControl' | 'white' | 'black' | 'result' | 'termination' | 'moveCount'> &
+  Partial<Pick<GameSummary, 'meta'>>;
 
 /** The colored chip on a history row: "Quest", "Bot · Casual", "Bughouse", "Chaos · Atomic + Fog", "Classic 3+2". */
 export function rowChip(g: Pick<GameSummary, 'origin' | 'mode' | 'timeControl' | 'white' | 'black' | 'meta'>): string {
@@ -96,7 +111,8 @@ export function rowChip(g: Pick<GameSummary, 'origin' | 'mode' | 'timeControl' |
   return g.timeControl ? `Classic ${timeControlText(g.timeControl)}` : 'Classic';
 }
 
-const MODE_TINTS: Record<string, Tint> = { bughouse: 'bughouse', vote: 'vote', handbrain: 'handbrain', fourplayer: 'fourplayer' };
+// Vote chess is gone, but its stored games still show in history.
+const MODE_TINTS: Record<string, Tint> = { bughouse: 'bughouse', vote: 'pink', handbrain: 'handbrain', fourplayer: 'fourplayer' };
 
 /** The chip's color: lime quests, mode colors for friend games (mint for Chaos), blue bots. */
 export function rowTint(g: Pick<GameSummary, 'origin' | 'mode' | 'meta'>): Tint {
@@ -120,12 +136,23 @@ function playerName(p: PlayerInfo): string {
 
 /** "vs mira", "vs Casual bot", "with kai vs mira + lou"; both sides for games you only saved. */
 export function rowTitle(g: RowGame, userId: string): string {
-  const side = sideOf(g, userId);
-  if (!side) return `${playerName(g.white)} vs ${playerName(g.black)}`;
-  const mine = g[side];
-  const opponent = side === 'white' ? g.black : g.white;
-  const partners = mine.kind === 'team' ? mine.members.filter((m) => m.id !== userId).map((m) => m.name) : [];
-  return `${partners.length > 0 ? `with ${partners.join(' + ')} ` : ''}vs ${playerName(opponent)}`;
+  const team = seatTeam(g, userId);
+  const seats = g.meta?.seats;
+  let partners: string[];
+  let opponent: string;
+  if (seats && team) {
+    // Games with more than two players: everyone on your team, and everyone else.
+    const names = (keep: (s: GameSeat) => boolean) => [...new Set(seats.filter(keep).map((s) => playerName(s.player)))];
+    partners = names((s) => s.team === team && !isOnSide(s.player, userId));
+    opponent = names((s) => s.team !== team).join(', ');
+  } else {
+    const side = sideOf(g, userId);
+    if (!side) return `${playerName(g.white)} vs ${playerName(g.black)}`;
+    const mine = g[side];
+    opponent = playerName(side === 'white' ? g.black : g.white);
+    partners = mine.kind === 'team' ? mine.members.filter((m) => m.id !== userId).map((m) => m.name) : [];
+  }
+  return `${partners.length > 0 ? `with ${partners.join(' + ')} ` : ''}vs ${opponent}`;
 }
 
 const SCORES: Record<NonNullable<GameSummary['result']>, string> = { '1-0': '1-0', '0-1': '0-1', '1/2-1/2': '½-½' };

@@ -50,7 +50,7 @@ export interface Board8Props {
    * The board grows to fill the rest of the viewport height and never makes the page scroll.
    */
   reserve?: number;
-  /** Drawn over the 64 squares (not the bezel), e.g. drop targets or vote arrows. */
+  /** Drawn over the 64 squares (not the bezel), e.g. drop targets. */
   overlay?: ReactNode;
   /** Called with every tapped or clicked square, for "tap a square" answers. Moving still works as usual. */
   onSquareTap?: (square: string) => void;

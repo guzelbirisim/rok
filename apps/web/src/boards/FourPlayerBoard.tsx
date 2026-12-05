@@ -1,6 +1,6 @@
 import type { FourArmy, FourPiece, FourPieceType } from '@rok/shared';
 import { motion } from 'motion/react';
-import { type CSSProperties, type ReactNode, useMemo, useState } from 'react';
+import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useMemo, useState } from 'react';
 import { defaultPieces } from 'react-chessboard';
 import { useElementSize } from '@/lib/useElementSize';
 import { cn } from '@/lib/utils';
@@ -21,6 +21,22 @@ import { PromotionDialog, type PromotionPiece } from './PromotionDialog';
 import { MIN_CHESSNUT_SQUARE } from './pieces';
 import { BOARD_INK, BOARD_THEMES } from './themes';
 
+/** A move queued while other armies are on turn. */
+export interface FourPremove {
+  from: string;
+  to: string;
+}
+
+/** Everything the board needs to queue, show and cancel one premove (`useFourPremove`). */
+export interface FourPremoveControl {
+  /** Where each of the player's pieces could be premoved; empty while it's their turn or premoves are off. */
+  targets: readonly FourPremove[];
+  current: FourPremove | null;
+  /** A premove that was just dropped because it wasn't legal any more; shown as a short red flash. */
+  dropped: FourPremove | null;
+  set(premove: FourPremove | null): void;
+}
+
 export interface FourPlayerBoardProps {
   pieces: readonly FourPiece[];
   /** The army drawn at the bottom (the viewer's). */
@@ -28,9 +44,16 @@ export interface FourPlayerBoardProps {
   /** UCI moves the viewer may play now; pieces with none can't be picked up. */
   legalMoves?: readonly string[];
   onMove?: (uci: string) => void;
+  /**
+   * Premoves: while others are on turn the player can queue one move (purple squares and arrow). Tap the piece
+   * again, tap elsewhere, right-click or press Escape to cancel.
+   */
+  premove?: FourPremoveControl;
   lastMove?: { from: string; to: string } | null;
   /** Armies whose king glows red. */
   checked?: readonly FourArmy[];
+  /** The finished game drawn on the board: the fallen king red, the winners' kings gold. */
+  endMarks?: readonly FourEndMark[];
   /** Content for each army's cut-away corner (scores, status). */
   corners?: Partial<Record<FourArmy, ReactNode>>;
   /** Vertical pixels used by everything else on screen; the board fills the rest. Unset: inherit `--board-reserve`. */
@@ -38,11 +61,30 @@ export interface FourPlayerBoardProps {
   className?: string;
 }
 
+export interface FourEndMark {
+  square: string;
+  tone: 'loss' | 'win';
+}
+
 /** Shared empties: a new array each render would look like a new position and clear the selection forever. */
 export const NO_MOVES: readonly string[] = [];
 const NO_ARMIES: readonly FourArmy[] = [];
 const CHECK: CSSProperties = {
   background: 'radial-gradient(circle, rgb(255 70 90 / 0.95) 0%, rgb(255 70 90 / 0.55) 40%, transparent 72%)',
+};
+// The same marks as the 8x8 board: premoves in purple, a dropped one in red, the end glows of BoardEndMarks.
+const PREMOVE_TINT = 'rgb(155 108 255 / 0.55)';
+const PREMOVE_ARROW = 'rgb(155 108 255 / 0.85)';
+const DROPPED_TINT = 'rgb(255 95 109 / 0.55)';
+const END_GLOW: Record<FourEndMark['tone'], CSSProperties> = {
+  loss: {
+    background: 'radial-gradient(circle, rgb(255 59 107 / 0.85) 0%, rgb(255 59 107 / 0.45) 45%, transparent 75%)',
+    boxShadow: 'inset 0 0 0 3px rgb(255 59 107)',
+  },
+  win: {
+    background: 'radial-gradient(circle, rgb(255 225 77 / 0.8) 0%, rgb(255 225 77 / 0.35) 45%, transparent 75%)',
+    boxShadow: 'inset 0 0 0 3px rgb(255 225 77)',
+  },
 };
 const CORNER_CLASS: Record<Corner, string> = {
   'top-left': 'top-2 left-2',
@@ -96,8 +138,10 @@ export function FourPlayerBoard({
   bottom = 'red',
   legalMoves = NO_MOVES,
   onMove,
+  premove,
   lastMove,
   checked = NO_ARMIES,
+  endMarks,
   corners,
   reserve,
   className,
@@ -117,24 +161,55 @@ export function FourPlayerBoard({
     setPromotion(null);
   }
 
+  // Premoving: others are on turn and the player may queue a move by how the pieces move.
+  const premoveTargets = premove?.targets;
+  const premoving = !!onMove && !!premove && premove.targets.length > 0;
   const bySquare = useMemo(() => new Map(pieces.map((p) => [p.square, p])), [pieces]);
-  const moves = useMemo(() => legalMoves.flatMap((uci) => parseUci(uci) ?? []), [legalMoves]);
+  const moves = useMemo(
+    () =>
+      premoving && premoveTargets
+        ? premoveTargets.map((t) => ({ ...t, promotion: null }))
+        : legalMoves.flatMap((uci) => parseUci(uci) ?? []),
+    [premoving, premoveTargets, legalMoves],
+  );
   const targets = useMemo(() => new Set(selected ? moves.filter((m) => m.from === selected).map((m) => m.to) : []), [moves, selected]);
   const kingsInCheck = useMemo(
     () => new Set(pieces.filter((p) => p.type === 'k' && p.live && checked.includes(p.army)).map((p) => p.square)),
     [pieces, checked],
   );
+  const glows = useMemo(() => new Map(endMarks?.map((m) => [m.square, m.tone])), [endMarks]);
   const cells = useMemo(() => SQUARE_NAMES.map((square) => ({ square, cell: displayCell(square, bottom)! })), [bottom]);
   const sides = sidesFor(bottom);
   const lastFrom = lastMove ? displayCell(lastMove.from, bottom) : null;
   const lastTo = lastMove ? displayCell(lastMove.to, bottom) : null;
+  const queued = premove?.current ?? null;
+  const dropped = premove?.dropped ?? null;
+
+  useEffect(() => {
+    if (!queued || !premove) return;
+    const cancel = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') premove.set(null);
+    };
+    window.addEventListener('keydown', cancel);
+    return () => window.removeEventListener('keydown', cancel);
+  }, [queued, premove]);
 
   function tap(square: string) {
     if (promotion || !onMove) return;
+    if (queued && square === queued.from) {
+      premove?.set(null);
+      setSelected(null);
+      return;
+    }
     if (selected && targets.has(square)) {
+      setSelected(null);
+      if (premoving) {
+        // The piece stays where it is until the premove is played; a promotion becomes a queen.
+        premove?.set({ from: selected, to: square });
+        return;
+      }
       const options = moves.filter((m) => m.from === selected && m.to === square);
       const army = bySquare.get(selected)?.army;
-      setSelected(null);
       if (options.length > 1 && army) {
         const choices = PROMOTION_ORDER.filter((p) => options.some((m) => m.promotion === p));
         setPromotion({ from: selected, to: square, army, choices });
@@ -143,7 +218,26 @@ export function FourPlayerBoard({
       onMove(`${selected}${square}${options[0]?.promotion ?? ''}`);
       return;
     }
-    setSelected(square !== selected && moves.some((m) => m.from === square) ? square : null);
+    const pick = square !== selected && moves.some((m) => m.from === square);
+    setSelected(pick ? square : null);
+    // Tapping somewhere that isn't one of your pieces cancels a queued premove.
+    if (!pick && premoving) premove?.set(null);
+  }
+
+  function squareTint(square: string): string | null {
+    if (square === selected) return premoving ? PREMOVE_TINT : theme.selected;
+    if (queued && (square === queued.from || square === queued.to)) return PREMOVE_TINT;
+    if (dropped && (square === dropped.from || square === dropped.to)) return DROPPED_TINT;
+    if (square === lastMove?.from || square === lastMove?.to) return theme.lastMove;
+    return null;
+  }
+
+  /** Right-click cancels a queued premove (or a half-made one), like on the 8x8 board. */
+  function cancelPremove(e: MouseEvent) {
+    if (!queued && !(premoving && selected)) return;
+    e.preventDefault();
+    premove?.set(null);
+    setSelected(null);
   }
 
   return (
@@ -164,16 +258,14 @@ export function FourPlayerBoard({
       <div ref={gridRef} className="grid size-full grid-cols-14 grid-rows-14">
         {cells.map(({ square, cell }) => {
           const piece = bySquare.get(square);
-          const isLast = square === lastMove?.from || square === lastMove?.to;
+          const tint = squareTint(square);
+          const glow = glows.get(square);
           const style: CSSProperties = {
             gridRow: cell.row + 1,
             gridColumn: cell.col + 1,
             backgroundColor: isDark(square) ? theme.dark : theme.light,
-            // Selection and last move are overlays on the square color, over the tile's bottom shade.
-            boxShadow: [
-              square === selected ? `inset 0 0 0 999px ${theme.selected}` : isLast ? `inset 0 0 0 999px ${theme.lastMove}` : null,
-              `inset 0 -2px 0 ${isDark(square) ? theme.darkShade : theme.lightShade}`,
-            ]
+            // Selection, premove and last move are overlays on the square color, over the tile's bottom shade.
+            boxShadow: [tint ? `inset 0 0 0 999px ${tint}` : null, `inset 0 -2px 0 ${isDark(square) ? theme.darkShade : theme.lightShade}`]
               .filter(Boolean)
               .join(', '),
           };
@@ -191,8 +283,10 @@ export function FourPlayerBoard({
                 !onMove && 'cursor-default',
               )}
               onClick={() => tap(square)}
+              onContextMenu={cancelPremove}
             >
-              {kingsInCheck.has(square) && <span className="absolute inset-0 animate-pulse" style={CHECK} />}
+              {kingsInCheck.has(square) && !glow && <span className="absolute inset-0 animate-pulse" style={CHECK} />}
+              {glow && <span className="absolute inset-0 rounded-[4px]" style={END_GLOW[glow]} />}
               {piece && (
                 <motion.div
                   key={slide ? `${lastMove?.from}-${square}` : square}
@@ -219,6 +313,8 @@ export function FourPlayerBoard({
         })}
       </div>
 
+      {queued && <PremoveArrow premove={queued} bottom={bottom} />}
+
       {corners &&
         (Object.keys(sides) as Side[]).map((side) => {
           const army = sides[side];
@@ -242,5 +338,35 @@ export function FourPlayerBoard({
         onCancel={() => setPromotion(null)}
       />
     </div>
+  );
+}
+
+/** The queued premove as a purple arrow over the squares; it never takes pointer events. */
+function PremoveArrow({ premove, bottom }: { premove: FourPremove; bottom: FourArmy }) {
+  const from = displayCell(premove.from, bottom);
+  const to = displayCell(premove.to, bottom);
+  if (!from || !to) return null;
+  const [x1, y1, x2, y2] = [from.col + 0.5, from.row + 0.5, to.col + 0.5, to.row + 0.5];
+  const length = Math.hypot(x2 - x1, y2 - y1);
+  // Stop short of the target's center so the head sits on the square, not past it.
+  const end = Math.max(0, (length - 0.3) / length);
+  return (
+    <svg aria-hidden viewBox="0 0 14 14" className="pointer-events-none absolute inset-2 z-20 size-[calc(100%-16px)]">
+      <defs>
+        <marker id="four-premove-head" viewBox="0 0 4 4" refX="2" refY="2" markerWidth="2.4" markerHeight="2.4" orient="auto">
+          <path d="M0,0 L4,2 L0,4 z" fill={PREMOVE_ARROW} />
+        </marker>
+      </defs>
+      <line
+        x1={x1}
+        y1={y1}
+        x2={x1 + (x2 - x1) * end}
+        y2={y1 + (y2 - y1) * end}
+        stroke={PREMOVE_ARROW}
+        strokeWidth={0.22}
+        strokeLinecap="round"
+        markerEnd="url(#four-premove-head)"
+      />
+    </svg>
   );
 }

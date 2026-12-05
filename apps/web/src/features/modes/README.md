@@ -27,7 +27,7 @@ info plus lazy views (render views inside `Suspense`; the session screen and lob
 | `id`             | The ModeId.                                                                                                                                                              |
 | `label`, `blurb` | Name and a few words for tiles and pickers.                                                                                                                              |
 | `illustration`   | An `IllustrationName` (Fluent Emoji 3D).                                                                                                                                 |
-| `tint`           | Accent `Tint`, usually your `mode-*` token (`'fourplayer'`, `'bughouse'`, `'handbrain'`, `'vote'`).                                                                      |
+| `tint`           | Accent `Tint`, usually your `mode-*` token (`'fourplayer'`, `'bughouse'`, `'handbrain'`).                                                                                 |
 | `seatsLabel`     | Badge text: `'1v1'`, `'2v2'`, `'4 players'`, `'Teams'`.                                                                                                                  |
 | `start`          | `'challenge'` (exactly two seats, started from a challenge) or `'table'` (waiting table: people sit, host starts).                                                       |
 | `defaultConfig`  | Config the setup picker starts from. Must pass the server's `configSchema`.                                                                                              |
@@ -42,12 +42,15 @@ info plus lazy views (render views inside `Suspense`; the session screen and lob
 | `seatColor?`     | `(seatId) => 'white' \| 'black' \| undefined`: piece-color dot on seat cards.                                                                                            |
 | `teamTint?`      | `(team) => Tint`: accent for a team's seat cards. Default: a palette by team order.                                                                                      |
 | `teamLabel?`        | `(team) => string`: team display name. Default: the team id capitalized (`'white'` → `'White'`).                                                                   |
-| `groupSeatsByTeam?` | `true` when seats within a team are interchangeable (vote chess): the waiting room shows one card per team and "Join <team>" takes that team's first free seat. |
+| `groupSeatsByTeam?` | `true` when seats within a team are interchangeable (a simul's guests): the waiting room shows one card per team and "Join <team>" takes that team's first free seat. |
 | `home?`             | `'chaos'` for modes offered only in the Chaos tab (`/chaos`); default `'play'` lists the mode in `/play`'s picker. |
 | `reasons?`          | Result reasons the mode adds, as the words after "White wins" (`{ explosion: 'by blowing up the king' }`); the result panel uses them before the shared ones. |
 | `canRematch?`       | `(session) => boolean`: whether the result panel offers Rematch (default always; Winner stays duels say no). |
 | `replays?`          | `false` when the mode's stored games can't be replayed on a board: the result panel hides Replay and Review. |
+| `ReplayView?`       | The replay screen for the mode's stored games (`/games/$id`), as `lazy(() => import('./XReplay'))`. Props: `{ game, replay }`, where `replay` is the mode's `GameReplay` (typed through `ModeReplays` in shared `games.ts`; null for games stored before it). The server side stores it by returning `replay` from `records()`. Build it from `features/replay`: `useReplayCursor`, `ReplayControls` (play, step, scrub bar, speed; keys), `ReplayResultCard`, `ReplayPlayerRow`, `CompactReplay`, `ShareActions chess={false}`. With it the result panel and history show Replay but no Review. |
+| `reviews?`          | `true` with a `ReplayView` whose stored games are still plain chess (Hand and brain): Review stays offered. |
 | `statusText?`       | `(session, game) => string \| null`: the status chip's words instead of "Your move"/"Live" while the game is on (Chaos drafts: "Draft: pick your army"). |
+| `tableNote?`        | `(session) => MessageDescriptor \| null`: one line under a waiting table's status, written with ``msg`…` `` (Bughouse 2v1: who plays both boards). |
 
 ## GameView props
 
@@ -82,7 +85,7 @@ and `<CompactResult />` in the picture-in-picture column beside the board.
 - `ConfirmButton` now lives in `@/ui/kit/ConfirmButton`.
 - `usePendingWrite<V>(basis)` (`pendingWrite.ts`): optimistic command reconciliation. `run(value, () => send(cmd))`
   shows `value` at once; it is retired by its own answer (accepted or refused, so an older reply never
-  clears a newer write) or as soon as the server state moves past `basis` (a ply, a vote round). Standard
+  clears a newer write) or as soon as the server state moves past `basis` (a ply, a rev). Standard
   uses it for moves; use it for any optimistic command.
 
 `withModeUi(session, (ui, session) => ...)` renders a mode's components for a `SessionView` of any mode.

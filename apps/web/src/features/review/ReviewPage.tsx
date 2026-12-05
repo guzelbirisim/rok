@@ -1,7 +1,9 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { GameRecord } from '@rok/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useCallback } from 'react';
+import { canReview } from '@/features/replay/modeReplay';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { Button } from '@/ui/button';
 import { EmptyState } from '@/ui/kit/EmptyState';
@@ -17,6 +19,7 @@ import { useReview } from './useReview';
 export function ReviewPage({ id, search }: { id: string; search: ReviewSearch }) {
   const trpc = useTRPC();
   const query = useQuery(trpc.games.get.queryOptions({ id }));
+  const { t } = useLingui();
   if (query.isPending) return <ReviewSkeleton />;
   if (query.isError) {
     return (
@@ -32,16 +35,17 @@ export function ReviewPage({ id, search }: { id: string; search: ReviewSearch })
       />
     );
   }
-  if (query.data.meta?.chaos) {
+  // Modes with their own replay screen (Chaos, Bughouse, 4 Player Chess) aren't plain chess the engine can read.
+  if (!canReview(query.data.mode)) {
     return (
       <EmptyState
         illustration="dizzyFace"
-        title="Chaos games can't be reviewed yet"
-        description="The computer only knows normal chess. Open the game to see its moves."
+        title={t`This game can't be reviewed`}
+        description={<Trans>The computer only knows normal chess. Open the game to replay it.</Trans>}
         action={
           <Button asChild>
             <Link to="/games/$id" params={{ id }}>
-              Open the game
+              <Trans>Open the game</Trans>
             </Link>
           </Button>
         }

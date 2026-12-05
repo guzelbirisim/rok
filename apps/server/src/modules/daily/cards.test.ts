@@ -8,7 +8,7 @@ import { FakeEngine } from '../../engine/testing';
 import { type DiscordApi, DiscordApiError } from '../../platform/discord';
 import { FakeTime } from '../../sessions/testing';
 import { createTestContext, type TestContext, type TestUser } from '../../testing';
-import { CARD_EDIT_GAP_MS, CARD_TOKEN_MS, cardContent, summaryContent } from './cards';
+import { CARD_EDIT_GAP_MS, CARD_TOKEN_MS, cardContent, summaryContent, TOKEN_SWEEP_MS } from './cards';
 import { recapSvg } from './recap';
 import { EVAL_BUCKETS } from './schedule';
 import { dailyCards, dailyChannelCards, dailySummaries } from './schema';
@@ -241,6 +241,33 @@ describe("who's playing card", () => {
     time.advance(CARD_EDIT_GAP_MS);
     await settle();
     expect(calls[3]).toMatchObject({ method: 'PATCH', path: '/webhooks/100/tok-b/messages/m2' });
+  });
+
+  it('wipes a token from the database within a sweep after its card stops being edited, and at start', async () => {
+    const alice = t.signIn('111', 'alice');
+    await launch(alice, 'g1', 'c1', 'tok-a');
+    time.advance(CARD_TOKEN_MS - 1);
+    expect(cardRows('g1')[0]?.token).toBe('tok-a');
+    time.advance(TOKEN_SWEEP_MS + 1);
+    expect(cardRows('g1')[0]?.token).toBeNull();
+
+    // A token a stopped server left behind goes as soon as the next one starts.
+    t.services.db
+      .insert(dailyCards)
+      .values({
+        communityId: 'g2',
+        messageId: 'old',
+        day: 7,
+        token: 'tok-old',
+        expiresAt: time.now() - 1,
+        leadUserId: '111',
+        createdAt: 0,
+        updatedAt: 0,
+      })
+      .run();
+    t.services.daily.cards.stop();
+    await boot();
+    expect(cardRows('g2')[0]?.token).toBeNull();
   });
 
   it('finds the live card again after a restart', async () => {

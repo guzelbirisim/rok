@@ -5,7 +5,7 @@ import { inviteLink, parsePlaySearch, parseRoomCode, pickMode, randomRoomCode } 
 
 describe('play search', () => {
   it('keeps short string params only', () => {
-    expect(parsePlaySearch({ mode: 'vote', room: 'abcd', extra: 1 })).toEqual({ mode: 'vote', room: 'abcd' });
+    expect(parsePlaySearch({ mode: 'bughouse', room: 'abcd', extra: 1 })).toEqual({ mode: 'bughouse', room: 'abcd' });
     expect(parsePlaySearch({ mode: 3, room: 'x'.repeat(40) })).toEqual({});
   });
 

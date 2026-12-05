@@ -14,13 +14,13 @@ No new global CSS outside `src/app/theme.css` (the Rubik font face lives in `src
 | Actions      | `primary` (lime), `secondary` (panel), `accent` (cyan), `destructive` (#ff3b6b), `warning` (orange); each has `-foreground` (ink; white on secondary) and `-edge` (the solid bottom edge) |
 | Extras       | `star` (#ffe14d: stars), `pink` (#ff4fd8: live, bot health) |
 | Candy        | `candy-*` kept as tint names, all Arcade colors now: `pink`, `coral` (red), `orange`, `yellow` (star), `mint`, `green` (lime), `sky` (cyan), `blue`, `grape` |
-| Mode accents | `mode-play` lime, `mode-daily` star, `mode-computer` blue, `mode-fourplayer` star, `mode-bughouse` cyan, `mode-handbrain` orange, `mode-vote` pink, `mode-tournament` red, `mode-games` cyan |
+| Mode accents | `mode-play` lime, `mode-daily` star, `mode-computer` blue, `mode-fourplayer` star, `mode-bughouse` cyan, `mode-handbrain` orange, `mode-tournament` red, `mode-games` cyan |
 | Fonts        | `font-display` (Bungee, one weight: titles and big numbers, **18px and up only**), `font-sans` (Rubik Variable: everything else, default). `font-display` on `text-xs` to `text-base` falls back to Rubik 800 by itself |
 | Shadows      | the ink edge `shadow-[0_4px_0_var(--ink)]` for chunky things; `shadow-soft`, `shadow-pop` for floating ones |
 | Motion       | `animate-star-pop` (280ms; stagger 120ms with `animationDelay`), `animate-streak-bump` (400ms), `animate-board-shake` (240ms, 3px), `animate-title-slam` (300ms): each turns into a short fade under reduced motion. Also `animate-float`, `animate-wiggle`, `animate-low-time`, tw-animate-css `animate-in fade-in-0 zoom-in-95` etc. |
 | Utilities    | `arcade-panel` (panel color, 3px ink border, 18px radius, 6px ink bottom edge), `arcade-edge` (3px ink border; with `press-3d` the edge is outlined in ink too), `press-3d` (set `[--press-edge:...]`, optional `[--press-depth:3px]`, default 5px), `arcade-label` (Rubik 800, uppercase, 0.04em: labels under 18px), `arcade-title` (Bungee with a 3px ink drop shadow), `board-fit` (square that fits the viewport minus `--board-reserve`) |
 
-Kit components take a `tint` from `TINTS` (`@/ui/kit/tints`): any mode name (`play`, `daily`, `computer`, `fourplayer`, `bughouse`, `handbrain`, `vote`, `tournament`, `games`) or candy name (`green`, `pink`, `coral`, `orange`, `yellow`, `mint`, `sky`, `blue`, `grape`).
+Kit components take a `tint` from `TINTS` (`@/ui/kit/tints`): any mode name (`play`, `daily`, `computer`, `fourplayer`, `bughouse`, `handbrain`, `tournament`, `games`) or candy name (`green`, `pink`, `coral`, `orange`, `yellow`, `mint`, `sky`, `blue`, `grape`).
 `tintStyle(tint)` sets `--tint` on an element so children can use `bg-(--tint)` or `color-mix(...)` in arbitrary values.
 
 ## Primitives (`@/ui/<file>`)
@@ -29,7 +29,7 @@ Kit components take a `tint` from `TINTS` (`@/ui/kit/tints`): any mode name (`pl
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Button       | `<Button variant="primary\|secondary\|quiet\|danger\|accent\|warning\|discord\|ghost" size="sm\|md\|lg\|icon\|icon-sm">Play</Button>`; ink outline and edge, uppercase Rubik labels (`lg` is a Bungee call to action); `quiet` is outlined with no edge; `asChild` wraps a `<Link>`. Stacked chunky controls (columns, wrapping rows, multi-row grids) need `gap-y-3`, or `gap-y-4` when an `lg` button is in the stack, because the edge hangs below the box |
 | Card         | `<Card><CardHeader><CardTitle>Hi</CardTitle><CardDescription>…</CardDescription></CardHeader><CardContent/>…</Card>`                                                               |
-| Badge        | `<Badge variant="default\|primary\|accent\|danger\|warning\|outline\|tint" style={tintStyle('vote')}>Team</Badge>`                                                                 |
+| Badge        | `<Badge variant="default\|primary\|accent\|danger\|warning\|outline\|tint" style={tintStyle('bughouse')}>Team</Badge>`                                                             |
 | Avatar       | `<Avatar><AvatarImage src={u.avatarUrl} /><AvatarFallback>{initials(u.name)}</AvatarFallback></Avatar>` (prefer kit `UserAvatar`)                                                  |
 | Dialog       | `<Dialog><DialogTrigger asChild><Button/></DialogTrigger><DialogContent><DialogHeader><DialogTitle/>…</DialogHeader></DialogContent></Dialog>`                                     |
 | Drawer       | Bottom sheet for phones, same shape as Dialog: `<Drawer><DrawerTrigger/><DrawerContent><DrawerHeader><DrawerTitle/></DrawerHeader></DrawerContent></Drawer>`                       |
@@ -55,7 +55,7 @@ Kit components take a `tint` from `TINTS` (`@/ui/kit/tints`): any mode name (`pl
 | StreakChip    | `<StreakChip count={7} bump={justGrew} />` flame plus "x7", grey at 0; `bump` plays streak-bump |
 | MoveTiles     | `<MoveTiles moves={qualities} legend size="sm\|md" />` one tile per move (`MoveQuality \| null`, null = not checked yet): lime good, yellow `·` inaccuracy, orange `?` mistake, red `✕` blunder, so color is never the only signal. Screen readers hear "Move 3: Mistake". Pure mapping: `tileLook(q)`, `TILE_LEGEND` |
 | Meter         | `<Meter value={hp} max={100} tint="pink" label="Bot health" size="sm\|md" />` rounded ink track with a chunky fill: bot health, move budget, progress |
-| ModeTile      | Solid tint, ink outline and text: `<ModeTile href="/play?mode=vote" title="Vote chess" subtitle="The crowd picks" illustration="ballotBox" tint="vote" tag="Team" size="hero\|md\|sm" />` |
+| ModeTile      | Solid tint, ink outline and text: `<ModeTile href="/play?mode=bughouse" title="Bughouse" subtitle="Pass the pieces" illustration="people" tint="bughouse" tag="Team" size="hero\|md\|sm" />` |
 | HrefLink      | Router link from a plain string path: `<HrefLink href={\`/g/${id}\`}>…</HrefLink>`. Prefer typed `<Link to>` for registered routes                         |
 | UserAvatar    | `<UserAvatar user={u} size="xs\|sm\|md\|lg\|xl" connection="online\|away\|offline" />`                                                                     |
 | AvatarStack   | `<AvatarStack users={snapshot.members} max={5} size="sm" />` (names on hover)                                                                              |

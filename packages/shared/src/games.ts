@@ -47,7 +47,7 @@ export interface GameSource {
  */
 export interface GameRecord {
   id: string;
-  /** Session mode that produced it: 'standard', 'handbrain', 'vote'. */
+  /** Session mode that produced it: 'standard', 'handbrain', or a retired one like 'vote'. */
   mode: string;
   origin: GameOrigin;
   white: PlayerInfo;
@@ -68,6 +68,55 @@ export interface GameRecord {
   endedAt: number;
   /** Extra facts some modes keep (Chaos: its mutators); absent or null for most games. */
   meta?: GameMeta | null;
+  /**
+   * The mode's own replay data, for games `initialFen` + `moves` can't replay with chess.js
+   * (Chaos, Bughouse, 4 Player Chess). Absent on standard games and on games stored before replays existed.
+   */
+  replay?: GameReplay | null;
+}
+
+/**
+ * Replay data a mode stores with a finished game: where it started and every move, in its own shapes.
+ * Each mode types its payloads by augmenting `ModeReplays`, and reads them back in its web `ReplayView`.
+ */
+export interface GameReplay<Start extends ReplayValue = ReplayValue, Move extends ReplayValue = ReplayValue> {
+  /** The mode's format version. Bump it when `start` or `move` change shape, and keep reading the old ones. */
+  version: number;
+  /** Whatever sets up the first position (a config and armies, the boards' FENs). */
+  start: Start;
+  moves: ReplayMove<Move>[];
+}
+
+export interface ReplayMove<Move extends ReplayValue = ReplayValue> {
+  /** Who played it: a seat id of the mode (or a board's seat, an army). */
+  by: string;
+  move: Move;
+  /** Milliseconds since the first position was on the board. */
+  at: number;
+}
+
+/** What a replay payload can be. Never undefined, so a payload stays a required field across tRPC's JSON. */
+export type ReplayValue = object | string | number | boolean | null;
+
+/**
+ * Each mode's replay type, keyed by ModeId. A mode's shared file adds its own:
+ *
+ *   declare module '../games' {
+ *     interface ModeReplays { chaos: GameReplay<ChaosReplayStart, ChaosReplayMove> }
+ *   }
+ */
+// biome-ignore lint/suspicious/noEmptyInterface: augmented by modes
+export interface ModeReplays {}
+
+/** The replay a mode stores: its `ModeReplays` entry, or an untyped one for modes without. */
+export type ReplayOf<M extends string> = M extends keyof ModeReplays ? ModeReplays[M] : GameReplay;
+
+/** One seat of a game with more than two players, and who sat there. */
+export interface GameSeat {
+  seat: string;
+  /** Seats with the same team won or lost together. */
+  team: string;
+  player: PlayerInfo;
 }
 
 /**
@@ -85,6 +134,15 @@ export interface GameMeta {
     /** The session's result reason ('king-captured', 'explosion', ...); `termination` is the nearest classic one or 'unknown'. */
     reason: string;
   };
+  /**
+   * Games with more than two players (Bughouse, 4 Player Chess): every seat with its team and player.
+   * Everyone listed gets the game in their history. `white` and `black` then hold the two teams (or two of the players).
+   */
+  seats?: GameSeat[];
+  /** Teams that won (the session result's winners), empty for a draw: `result` only knows white and black. */
+  winners?: string[];
+  /** The session's result reason ('checkmate', 'timeout', ...) when `termination` can't say it. */
+  reason?: string;
 }
 
 export interface GameSummary {

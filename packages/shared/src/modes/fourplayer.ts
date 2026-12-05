@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { GameReplay, TimeControl } from '../games';
 import { standardConfigSchema } from './standard';
 
 /** The four armies in turn order: Red bottom, Blue left, Yellow top, Green right. Seat ids are the army names. */
@@ -89,7 +90,38 @@ export interface FourPlayerView {
   canClaim: boolean;
   /** Latest points and eliminations, oldest first. */
   events: FourEvent[];
-  outcome: { winners: FourArmy[]; reason: FourEndReason; draw: boolean } | null;
+  outcome: FourOutcomeView | null;
+}
+
+export interface FourOutcomeView {
+  /** FFA: the players with the most points. Teams: the winning pair. */
+  winners: FourArmy[];
+  reason: FourEndReason;
+  draw: boolean;
+  /** The army whose fall ended the game (mated, stalemated, king lost, resigned, flagged, left); null for draws by rule and claims. */
+  loser: FourArmy | null;
+}
+
+/** How a stored 4 Player Chess game starts: the game type, seats nobody took (1v1v1) and the clock. */
+export interface FourReplayStart {
+  variant: FourVariant;
+  empty: FourArmy[];
+  timeControl: TimeControl | null;
+}
+
+/** What one army did; the server applies a timeout or a player leaving as a resign with that reason. */
+export type FourReplayAction =
+  | { type: 'move'; uci: string }
+  | { type: 'resign'; reason: 'resigned' | 'timeout' | 'abandoned' }
+  | { type: 'claim' };
+
+/**
+ * One step of a stored game. Walking kings move at random after a step; `rolls` are the random numbers it
+ * drew, so replaying the steps with the 4 Player Chess rules gives back the same game, points and eliminations included.
+ */
+export interface FourReplayMove {
+  action: FourReplayAction;
+  rolls: number[];
 }
 
 declare module '../sessions' {
@@ -101,5 +133,11 @@ declare module '../sessions' {
   }
   interface ModeViews {
     fourplayer: FourPlayerView;
+  }
+}
+
+declare module '../games' {
+  interface ModeReplays {
+    fourplayer: GameReplay<FourReplayStart, FourReplayMove>;
   }
 }

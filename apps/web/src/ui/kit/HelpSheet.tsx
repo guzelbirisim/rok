@@ -12,6 +12,7 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/ui/draw
 import type { TermId } from './glossary';
 import { Illustration } from './Illustration';
 import { Term } from './InfoHint';
+import { useTipTurn } from './tipQueue';
 import { useFirstTime } from './useFirstTime';
 
 export interface HelpStep {
@@ -179,17 +180,22 @@ export interface TipBannerProps {
 const tipKey = (id: string) => `tip:${id}`;
 
 /**
- * Whether `<TipBanner id={id}>` is showing right now (tips on, not dismissed, not in PiP). For layouts
- * that make room for the banner, e.g. a board that shrinks while it's there.
+ * Whether `<TipBanner id={id}>` still wants to show (tips on, not dismissed, not in PiP). For layouts
+ * that make room for the banner, e.g. a board that shrinks while it's there. Banners take turns
+ * (`tipQueue`), so a second one may still be waiting for the first to be dismissed.
  */
 export function useTipVisible(id: string): boolean {
   return useFirstTime(tipKey(id)).first;
 }
 
-/** One-sentence tip for newcomers with a close button. Hidden when beginner tips are off and in picture-in-picture. */
+/**
+ * One-sentence tip for newcomers with a close button. Hidden when beginner tips are off and in picture-in-picture.
+ * Only one shows at a time: others wait in line until it's dismissed.
+ */
 export function TipBanner({ id, illustration = 'sparkles', className, children }: TipBannerProps) {
   const { first, done } = useFirstTime(tipKey(id));
-  if (!first) return null;
+  const turn = useTipTurn(id, first);
+  if (!turn) return null;
   return (
     <div
       role="note"

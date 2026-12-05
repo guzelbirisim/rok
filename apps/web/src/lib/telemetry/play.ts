@@ -47,8 +47,7 @@ export function pliesOf(game: unknown): number {
 
 export function gameStartProps(view: SessionView): TelemetryEventProps['game_start'] {
   const seats = view.seats.filter((s) => s.user).length;
-  const botLevel = view.mode === 'vote' && view.config.opponent === 'computer' ? view.config.engineLevel : undefined;
-  return { mode: view.mode, time: configTime(view.config), seats: Math.min(16, Math.max(1, seats)), botLevel };
+  return { mode: view.mode, time: configTime(view.config), seats: Math.min(16, Math.max(1, seats)) };
 }
 
 export function gameEndProps(view: SessionView, outcome: 'win' | 'loss' | 'draw' | 'aborted' | 'watched'): TelemetryEventProps['game_end'] {

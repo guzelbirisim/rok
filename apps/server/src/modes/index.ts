@@ -7,7 +7,6 @@ import { fourPlayerMode } from './fourplayer/mode';
 import { handBrainMode } from './handbrain/mode';
 import { simulMode } from './simul/mode';
 import { standardMode } from './standard/mode';
-import { voteMode } from './vote/mode';
 
 /** Every playable mode. A new mode adds one line; `satisfies` checks shared declares its types. */
 export const modes = {
@@ -18,5 +17,4 @@ export const modes = {
   handbrain: handBrainMode,
   simul: simulMode,
   standard: standardMode,
-  vote: voteMode,
 } satisfies Record<ModeId, AnyMode>;

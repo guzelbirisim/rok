@@ -56,6 +56,11 @@ export interface FourOutcome {
   winners: Army[];
   reason: EndReason;
   draw: boolean;
+  /**
+   * The army whose fall ended the game (mated, stalemated, lost its king, resigned, flagged or left),
+   * so everyone can see why it's over; null for draws by rule and claims. Absent in games stored before it existed.
+   */
+  loser?: Army | null;
 }
 
 export interface FourGame {
@@ -100,7 +105,10 @@ const END_FOR: Record<Exclude<OutReason, 'empty'>, EndReason> = {
 
 export const teamOf = (army: Army): 'red-yellow' | 'blue-green' => (army === 'red' || army === 'yellow' ? 'red-yellow' : 'blue-green');
 
-/** A new game. In FFA, `empty` armies sit frozen and grey from the first move, so three can play. */
+/**
+ * A new game. In FFA, `empty` armies (seats nobody took, three players: 1v1v1) start with no pieces and
+ * are skipped, so their corner of the board is simply open.
+ */
 export function newGame(variant: Variant, empty: readonly Army[] = []): FourGame {
   if (variant === 'teams' && empty.length > 0) throw new Error('Teams needs all four players');
   if (ARMIES.length - empty.length < 2) throw new Error('At least two armies have to play');
@@ -112,10 +120,13 @@ export function newGame(variant: Variant, empty: readonly Army[] = []): FourGame
   ) as Record<Army, PlayerState>;
   const game: FourGame = {
     variant,
-    board: startBoard(),
+    board: startBoard(empty),
     turn: ARMIES.find((army) => !empty.includes(army))!,
     players,
-    castling: Object.fromEntries(ARMIES.map((army) => [army, [...ROOK_STARTS[army]]])) as Record<Army, number[]>,
+    castling: Object.fromEntries(ARMIES.map((army) => [army, empty.includes(army) ? [] : [...ROOK_STARTS[army]]])) as Record<
+      Army,
+      number[]
+    >,
     enPassant: {},
     ply: 0,
     quiet: 0,
@@ -182,7 +193,7 @@ export function resign(game: FourGame, army: Army, reason: 'resigned' | 'timeout
   const g = draft(game);
   if (g.variant === 'teams') {
     const winner = ARMIES.find((a) => teamOf(a) !== teamOf(army))!;
-    g.outcome = { winners: [winner, partnerOf(winner)], reason: END_FOR[reason], draw: false };
+    g.outcome = { winners: [winner, partnerOf(winner)], reason: END_FOR[reason], draw: false, loser: army };
     return g;
   }
   leave(g, army, 'zombie', reason, null);
@@ -275,7 +286,7 @@ function applyMove(g: FourGame, mover: Army, move: Move): void {
     if (live) score(g, mover, captured.promoted && captured.type === 'q' ? 1 : CAPTURE_POINTS[captured.type], 'capture', victim);
     if (captured.type === 'k') {
       if (g.variant === 'teams') {
-        g.outcome = { winners: [mover, partnerOf(mover)], reason: 'king-captured', draw: false };
+        g.outcome = { winners: [mover, partnerOf(mover)], reason: 'king-captured', draw: false, loser: victim };
         return;
       }
       leave(g, victim, 'out', 'king-captured', mover);
@@ -337,8 +348,8 @@ function settle(g: FourGame, candidate: Army, random: () => number): void {
       if (g.variant === 'teams') {
         const enemy = ARMIES.find((a) => teamOf(a) !== teamOf(army))!;
         g.outcome = checked
-          ? { winners: [enemy, partnerOf(enemy)], reason: 'checkmate', draw: false }
-          : { winners: [], reason: 'stalemate', draw: true };
+          ? { winners: [enemy, partnerOf(enemy)], reason: 'checkmate', draw: false, loser: army }
+          : { winners: [], reason: 'stalemate', draw: true, loser: army };
         return;
       }
       if (checked) {
@@ -380,11 +391,11 @@ function drawReason(g: FourGame): 'threefold' | 'fifty-move' | 'insufficient' | 
 
 function finishDraw(g: FourGame, reason: 'threefold' | 'fifty-move' | 'insufficient'): void {
   if (g.variant === 'teams') {
-    g.outcome = { winners: [], reason, draw: true };
+    g.outcome = { winners: [], reason, draw: true, loser: null };
     return;
   }
   for (const army of activeArmies(g)) score(g, army, SHARED_POINTS, 'draw', null);
-  g.outcome = rankByPoints(g, reason);
+  g.outcome = rankByPoints(g, reason, null);
 }
 
 function finishFfa(g: FourGame): void {
@@ -395,15 +406,16 @@ function finishFfa(g: FourGame): void {
   }
   const lastOut = g.events.findLast((e) => e.kind === 'out');
   const reason = lastOut && lastOut.reason !== 'empty' ? END_FOR[lastOut.reason] : 'checkmate';
-  g.outcome = rankByPoints(g, reason);
+  const loser = lastOut && lastOut.reason !== 'empty' && lastOut.reason !== 'claimed' ? lastOut.army : null;
+  g.outcome = rankByPoints(g, reason, loser);
 }
 
-/** FFA winners: every player tied on the most points. Frozen empty seats never win. */
-function rankByPoints(g: FourGame, reason: EndReason): FourOutcome {
+/** FFA winners: every player tied on the most points. Empty seats never win. */
+function rankByPoints(g: FourGame, reason: EndReason, loser: Army | null): FourOutcome {
   const players = ARMIES.filter((a) => g.players[a].reason !== 'empty');
   const best = Math.max(...players.map((a) => g.players[a].points));
   const winners = players.filter((a) => g.players[a].points === best);
-  return { winners, reason, draw: winners.length === players.length };
+  return { winners, reason, draw: winners.length === players.length, loser };
 }
 
 /** FNV-1a over everything that makes two positions the same: pieces, turn, statuses, castling, en passant. */

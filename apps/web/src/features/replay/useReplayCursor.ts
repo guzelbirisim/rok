@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { replayKeyAction } from './replay';
+import { type ReplaySpeed, replayKeyAction, stepSpeed } from './replay';
 
+/** One move per this long at 1x. */
 const PLAY_STEP_MS = 900;
 
 export interface ReplayCursor {
@@ -8,8 +9,11 @@ export interface ReplayCursor {
   index: number;
   last: number;
   playing: boolean;
+  /** Autoplay speed: 0.5, 1, 2 or 4 moves per 0.9 s. */
+  speed: ReplaySpeed;
   go(index: number): void;
   togglePlay(): void;
+  setSpeed(speed: ReplaySpeed): void;
 }
 
 const INTERACTIVE =
@@ -20,13 +24,14 @@ function isTyping(target: EventTarget | null): boolean {
 }
 
 /**
- * Which move a replay shows, with autoplay and keyboard control
- * (arrows, Home/End, space to play, F to flip via `onFlip`).
+ * Which move a replay shows, with autoplay at a chosen speed and keyboard control
+ * (arrows, Home/End, space to play, F to flip via `onFlip`). Every mode's replay uses it.
  */
-export function useReplayCursor(moveCount: number, onFlip: () => void): ReplayCursor {
+export function useReplayCursor(moveCount: number, onFlip?: () => void): ReplayCursor {
   const last = moveCount - 1;
   const [index, setIndex] = useState(last);
   const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState<ReplaySpeed>(1);
 
   useEffect(() => {
     if (!playing) return;
@@ -34,9 +39,9 @@ export function useReplayCursor(moveCount: number, onFlip: () => void): ReplayCu
       setPlaying(false);
       return;
     }
-    const timer = setTimeout(() => setIndex((i) => Math.min(last, i + 1)), PLAY_STEP_MS);
+    const timer = setTimeout(() => setIndex((i) => Math.min(last, i + 1)), PLAY_STEP_MS / speed);
     return () => clearTimeout(timer);
-  }, [playing, index, last]);
+  }, [playing, index, last, speed]);
 
   function go(i: number) {
     setPlaying(false);
@@ -57,15 +62,16 @@ export function useReplayCursor(moveCount: number, onFlip: () => void): ReplayCu
         modified: e.altKey || e.ctrlKey || e.metaKey,
         handled: e.defaultPrevented,
       });
-      if (!action) return;
+      if (!action || (action.kind === 'flip' && !onFlip)) return;
       e.preventDefault();
       if (action.kind === 'toggle') togglePlay();
-      else if (action.kind === 'flip') onFlip();
+      else if (action.kind === 'flip') onFlip?.();
+      else if (action.kind === 'speed') setSpeed(stepSpeed(speed, action.step));
       else go(action.index);
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  return { index, last, playing, go, togglePlay };
+  return { index, last, playing, speed, go, togglePlay, setSpeed };
 }
