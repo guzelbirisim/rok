@@ -29,9 +29,22 @@ async function followDiscordLayout(): Promise<void> {
 
 if (isDiscord) followDiscordLayout().catch((err: unknown) => console.warn('Layout mode updates unavailable; using window size only', err));
 
+const layoutOf = (s: LayoutStore): LayoutMode => (s.sdkMode === 'focused' && s.shortWindow ? 'pip' : s.sdkMode);
+
 /** Current layout: Discord's reported mode, or 'pip' when the window is very short. */
 export function useLayoutMode(): LayoutMode {
-  return useLayoutStore((s) => (s.sdkMode === 'focused' && s.shortWindow ? 'pip' : s.sdkMode));
+  return useLayoutStore(layoutOf);
+}
+
+/** The layout outside React, and a listener for changes (telemetry). */
+export function currentLayoutMode(): LayoutMode {
+  return layoutOf(useLayoutStore.getState());
+}
+
+export function onLayoutModeChange(listener: (mode: LayoutMode) => void): () => void {
+  return useLayoutStore.subscribe((s, prev) => {
+    if (layoutOf(s) !== layoutOf(prev)) listener(layoutOf(s));
+  });
 }
 
 /** True in picture-in-picture, grid tiles and very short windows: show only the essentials. */

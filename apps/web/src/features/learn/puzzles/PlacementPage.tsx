@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Check, RotateCcw, X } from 'lucide-react';
 import { useState } from 'react';
 import { LoadError } from '@/features/games/LoadError';
+import { track } from '@/lib/telemetry';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
@@ -39,7 +40,10 @@ export function PlacementPage() {
       const next = [...outcomes, outcome];
       setOutcomes(next);
       const score = placementScore(next);
-      if (next.length >= total) submit.mutate({ solved: score.solved });
+      if (next.length >= total) {
+        track('placement', { solved: score.solved, passed: score.passed });
+        submit.mutate({ solved: score.solved });
+      }
     },
   });
   const { solved, passed } = placementScore(outcomes);

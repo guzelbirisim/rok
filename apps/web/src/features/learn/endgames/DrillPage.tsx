@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Lightbulb, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { Board8 } from '@/boards/Board8';
 import { LoadError } from '@/features/games/LoadError';
+import { track } from '@/lib/telemetry';
 import { useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
@@ -86,6 +87,7 @@ function DrillRun({ drill, onRetry }: { drill: EndgameDrillView; onRetry: () => 
   function onEnd(end: EndgameEnd, moves: number, hints: number) {
     const earned = !end.won ? 0 : drill.goal === 'hold' ? lessonStars(hints) : drillStars(true, moves, drill.par);
     setStars(earned);
+    track('endgame', { drill: drill.id, result: !end.won ? 'loss' : drill.goal === 'hold' ? 'draw' : 'win' });
     record.mutate({ item: `drill/${drill.id}`, outcome: end.won ? 'pass' : 'fail', stars: earned, ms: Date.now() - started });
   }
 

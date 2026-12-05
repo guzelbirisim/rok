@@ -7,6 +7,7 @@ import { LegalLinks } from '@/features/legal/LegalPage';
 import { ChesscomAccount } from '@/features/profile/ChesscomLink';
 import { isDiscord } from '@/lib/discord';
 import { playSound } from '@/lib/sound';
+import { track } from '@/lib/telemetry';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/stores/session';
 import { PIECE_SETS, type PieceSet, useSettings } from '@/stores/settings';
@@ -42,6 +43,7 @@ export function SettingsPage() {
               title="Post results in the channel"
               hint="Rok posts the daily recap by itself. Until then, tap Post recap on your quest result."
             />
+            <UsageDataSetting />
           </Panel>
           {signedIn && <ChesscomAccount />}
           <AccountRow />
@@ -103,6 +105,7 @@ function SoundSetting() {
       checked={sound}
       onCheckedChange={(on) => {
         set({ sound: on });
+        track('setting', { key: 'sound', value: on });
         if (on) playSound('click');
       }}
     />
@@ -123,7 +126,10 @@ function PremoveSetting() {
         </InfoHint>
       }
       checked={premoves}
-      onCheckedChange={(on) => set({ premoves: on })}
+      onCheckedChange={(on) => {
+        set({ premoves: on });
+        track('setting', { key: 'premoves', value: on });
+      }}
     />
   );
 }
@@ -141,7 +147,10 @@ function OtherGamesSetting() {
         </InfoHint>
       }
       checked={showOtherGames}
-      onCheckedChange={(on) => set({ showOtherGames: on })}
+      onCheckedChange={(on) => {
+        set({ showOtherGames: on });
+        track('setting', { key: 'showOtherGames', value: on });
+      }}
     />
   );
 }
@@ -154,7 +163,10 @@ function AnimationSetting() {
       title="Piece animations"
       hint="Pieces slide instead of jumping"
       checked={pieceAnimation}
-      onCheckedChange={(on) => set({ pieceAnimation: on })}
+      onCheckedChange={(on) => {
+        set({ pieceAnimation: on });
+        track('setting', { key: 'pieceAnimation', value: on });
+      }}
     />
   );
 }
@@ -168,7 +180,10 @@ function TipsSetting() {
       title="Tips for beginners"
       hint="Show guides the first time you try a mode. The ? buttons always stay."
       checked={beginnerTips}
-      onCheckedChange={(on) => set({ beginnerTips: on })}
+      onCheckedChange={(on) => {
+        set({ beginnerTips: on });
+        track('setting', { key: 'beginnerTips', value: on });
+      }}
     >
       <Button
         variant="quiet"
@@ -176,6 +191,7 @@ function TipsSetting() {
         className="self-start"
         onClick={() => {
           resetTips();
+          track('setting', { key: 'resetTips', value: true });
           toast('Tips reset. You will see them again.');
         }}
       >
@@ -203,6 +219,30 @@ function BotSetting({ title, hint }: { title: string; hint: string }) {
   );
 }
 
+/** Telemetry: anonymous counts and timings that help fix bugs and see what people play. */
+function UsageDataSetting() {
+  const usageData = useSettings((s) => s.usageData);
+  const set = useSettings((s) => s.set);
+  return (
+    <SwitchRow
+      title="Share anonymous usage data"
+      hint="Helps us fix bugs and make Rok faster"
+      info={
+        <InfoHint title="Anonymous usage data">
+          Things like which screens open, which modes get played, how games end, load times and errors. No names, no Discord ids, nothing
+          you type, and nothing that ties it to you. Turn it off and this device sends none of it.
+        </InfoHint>
+      }
+      checked={usageData}
+      // Made after the change, so turning it off sends nothing and turning it on is the first event.
+      onCheckedChange={(on) => {
+        set({ usageData: on });
+        track('setting', { key: 'telemetry', value: on });
+      }}
+    />
+  );
+}
+
 /** Picked tiles keep their panel color and get a lime ring, like the canvas settings screen. */
 const LOOK_ITEM =
   'h-auto flex-col gap-2 p-2 data-[state=on]:border-primary data-[state=on]:bg-secondary data-[state=on]:text-secondary-foreground data-[state=on]:[--press-edge:var(--secondary-edge)]';
@@ -222,7 +262,9 @@ function BoardLook() {
           value={boardTheme}
           // Radix sends '' when the active item is clicked again; keep the current choice then.
           onValueChange={(value) => {
-            if (value) set({ boardTheme: value as BoardThemeId });
+            if (!value) return;
+            set({ boardTheme: value as BoardThemeId });
+            track('setting', { key: 'boardTheme', value });
           }}
           className="grid grid-cols-3 sm:flex"
           aria-label="Board colors"
@@ -241,7 +283,9 @@ function BoardLook() {
           type="single"
           value={pieceSet}
           onValueChange={(value) => {
-            if (value) set({ pieceSet: value as PieceSet });
+            if (!value) return;
+            set({ pieceSet: value as PieceSet });
+            track('setting', { key: 'pieceSet', value });
           }}
           className="grid grid-cols-2 sm:flex"
           aria-label="Pieces"

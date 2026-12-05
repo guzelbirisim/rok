@@ -65,6 +65,8 @@ The server reads these environment variables at runtime:
 | `PUBLIC_URL` | origin players reach, for example `http://localhost:3001` locally |
 | `CHESSCOM_CONTACT` | optional, sent to chess.com's API |
 | `TABLEBASE_URL` | optional, e.g. `https://tablebase.lichess.org` for perfect rook ending defense; unset, the engine defends |
+| `METRICS_PORT` | optional; Prometheus metrics at `/metrics` on this port (all interfaces), never on the app port. Scrape it inside the cluster and keep it out of the ingress; unset, no metrics endpoint |
+| `TELEMETRY_STORE` | optional; where raw anonymous client events go for 90 days: `none` (default, metrics only) or `sqlite:/data/telemetry.db`, a separate SQLite file on the data volume, trimmed nightly |
 
 The image already sets `NODE_ENV=production`, `HOST=0.0.0.0`, `PORT=3001` and `DATA_DIR=/data`. Put the variables above in an env file outside the repo (not your development `.env`: its `DATA_DIR`, `PORT` and `NODE_ENV` would override the image's), then run it with a volume for the database:
 
@@ -73,6 +75,8 @@ docker run --rm -p 3001:3001 --env-file ../rok.env -v rok-data:/data rok
 ```
 
 Open `http://localhost:3001`. The database is `chessdc.db` in the `rok-data` volume and survives restarts; migrations run when the container starts. `DEV_LOGIN` doesn't work in the image because it runs in production mode.
+
+Grafana dashboards for these metrics (app health, realtime and engine, product usage, Discord) are in `docs/ops/grafana/`; each asks for a Prometheus datasource on import.
 
 ## Reporting bugs
 

@@ -1,6 +1,8 @@
 import { CircleHelp, Lightbulb, XIcon } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import type { IllustrationName } from '@/assets/illustrations';
+import { track } from '@/lib/telemetry';
+import { slugId } from '@/lib/telemetry/ids';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
@@ -149,7 +151,15 @@ export function HowToPlayButton({ firstTimeKey, label = 'How to play', size = 's
   if (compact) return null;
   return (
     <>
-      <Button variant="secondary" size={size} className={className} onClick={() => setOpen(true)}>
+      <Button
+        variant="secondary"
+        size={size}
+        className={className}
+        onClick={() => {
+          track('help_open', { kind: 'howTo', id: slugId(firstTimeKey ?? content.title) });
+          setOpen(true);
+        }}
+      >
         <CircleHelp /> {label}
       </Button>
       <HelpSheet open={open} onOpenChange={setOpen} {...content} />
@@ -190,7 +200,16 @@ export function TipBanner({ id, illustration = 'sparkles', className, children }
     >
       <Illustration name={illustration} className="size-9" />
       <p className="min-w-0 flex-1 text-sm leading-snug font-semibold">{children}</p>
-      <Button variant="ghost" size="icon-sm" aria-label="Got it, hide this tip" onClick={done} className="shrink-0">
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label="Got it, hide this tip"
+        onClick={() => {
+          track('tip_dismiss', { id: slugId(id) });
+          done();
+        }}
+        className="shrink-0"
+      >
         <XIcon />
       </Button>
     </div>

@@ -6,6 +6,7 @@ import { ArrowLeft, BookOpen, Check, Plus, RotateCcw } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { type Arrow, Board8 } from '@/boards/Board8';
 import { LoadError } from '@/features/games/LoadError';
+import { track } from '@/lib/telemetry';
 import { useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
@@ -110,6 +111,7 @@ function Trainer({ course }: { course: CourseView }) {
 
   function restart(next: TrainerMode) {
     setMode(next);
+    if (next === 'quiz') track('openings', { course: course.id, result: 'started' });
     setPly(0);
     setFeedback(null);
     setMistakes(0);
@@ -124,6 +126,7 @@ function Trainer({ course }: { course: CourseView }) {
     if (mode === 'quiz') {
       const earned = quizStars(mistakes);
       setStars(earned);
+      track('openings', { course: course.id, result: 'passed' });
       record.mutate({ item: `opening/${course.id}`, outcome: 'pass', stars: earned });
     }
   }

@@ -1,6 +1,7 @@
 import type { PublicUser } from '@rok/shared';
 import { initTRPC, TRPCError } from '@trpc/server';
 import { ZodError } from 'zod';
+import { metrics } from '../platform/metrics';
 import type { Services } from '../services';
 
 export interface Context {
@@ -22,10 +23,19 @@ const t = initTRPC.context<Context>().create({
 
 export const router = t.router;
 export const createCallerFactory = t.createCallerFactory;
-export const publicProcedure = t.procedure;
+
+/** Times every call for /metrics, by procedure and result code. */
+const timed = t.middleware(async ({ path, type, next }) => {
+  const start = performance.now();
+  const result = await next();
+  metrics.trpc(path, type, result.ok ? 'OK' : result.error.code, (performance.now() - start) / 1000);
+  return result;
+});
+
+export const publicProcedure = t.procedure.use(timed);
 
 /** Procedures that need a signed-in user; `ctx.user` is non-null inside. */
-export const authedProcedure = t.procedure.use(({ ctx, next }) => {
+export const authedProcedure = publicProcedure.use(({ ctx, next }) => {
   if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Sign in first' });
   return next({ ctx: { ...ctx, user: ctx.user } });
 });

@@ -1,5 +1,6 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { Env } from '../env';
+import { metrics } from './metrics';
 
 const API = 'https://discord.com/api/v10';
 
@@ -47,6 +48,7 @@ export class DiscordApi {
 
     for (let attempt = 0; ; attempt++) {
       const res = await fetch(`${API}${path}`, { ...init, headers });
+      metrics.discordCall(init.method ?? 'GET', path, res.status);
       if (res.status === 429 && attempt === 0) {
         const body = (await res.json().catch(() => ({}))) as { retry_after?: number };
         await sleep(Math.ceil((body.retry_after ?? 1) * 1000), undefined, { signal: init.signal ?? undefined });
@@ -75,6 +77,7 @@ export class DiscordApi {
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body,
     });
+    metrics.discordCall('POST', '/oauth2/token', res.status);
     if (!res.ok) throw new DiscordApiError(res.status, `Discord token exchange failed: ${res.status}`);
     return (await res.json()) as { access_token: string; scope: string };
   }

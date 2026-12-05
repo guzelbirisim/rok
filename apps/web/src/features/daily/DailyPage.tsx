@@ -1,9 +1,10 @@
-import type { DailyAttemptView, DailyMoveResult, DailyToday } from '@rok/shared';
+import { bucket, COUNT_EDGES, type DailyAttemptView, type DailyMoveResult, type DailyToday } from '@rok/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Check, RotateCcw, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Board8 } from '@/boards/Board8';
+import { track } from '@/lib/telemetry';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { useIsCompact } from '@/stores/layout';
 import { useSession } from '@/stores/session';
@@ -81,6 +82,7 @@ export function DailyPage() {
   const onStart = () =>
     start.mutate(undefined, {
       onSuccess: () => {
+        track('quest_start', {});
         void refresh();
         void refreshBoards();
       },
@@ -88,6 +90,7 @@ export function DailyPage() {
     });
   const onFinished = (a: DailyAttemptView | DailyMoveResult) => {
     setFinished({ attempt: a, streak: 'reply' in a ? a.streak : t.streak });
+    if (a.status !== 'playing') track('quest_end', { result: a.status, stars: a.stars, moves: bucket(a.playerMoves, COUNT_EDGES) });
     setResumeOld(false);
     void refresh();
     void refreshBoards();

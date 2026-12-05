@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react';
+import { bucket, COUNT_EDGES, SECONDS_EDGES } from '@rok/shared';
+import { useEffect, useRef, useState } from 'react';
 import { RobotAvatar } from '@/lib/engine/RobotAvatar';
+import { track } from '@/lib/telemetry';
+import { reasonSlug, timePreset } from '@/lib/telemetry/play';
 import { useIsCompact } from '@/stores/layout';
 import { ComputerGameView } from './ComputerGame';
 import { ComputerSetup } from './ComputerSetup';
-import { type ComputerGame, loadGame, loadSettings, newGame, storeGame, storeSettings } from './game';
+import { type ComputerGame, type ComputerSettings, loadGame, loadSettings, newGame, outcomeOf, storeGame, storeSettings } from './game';
 
 /** /computer: level picker, or the game in progress (kept in localStorage so a reload resumes it). */
 export function ComputerPage() {
@@ -11,6 +14,13 @@ export function ComputerPage() {
   const compact = useIsCompact();
 
   useEffect(() => storeGame(game), [game]);
+  useEndTelemetry(game);
+
+  const start = (settings: ComputerSettings) => {
+    const next = newGame(settings, Date.now());
+    track('game_start', { mode: 'computer', time: timePreset(next.clock ?? null), seats: 1, botLevel: next.level });
+    setGame(next);
+  };
 
   if (!game) {
     if (compact) {
@@ -28,7 +38,7 @@ export function ComputerPage() {
       <ComputerSetup
         onStart={(s) => {
           storeSettings(s);
-          setGame(newGame(s, Date.now()));
+          start(s);
         }}
       />
     );
@@ -40,7 +50,24 @@ export function ComputerPage() {
       game={game}
       setGame={setGame}
       onSetup={() => setGame(null)}
-      onRematch={() => setGame(newGame(loadSettings(), Date.now()))}
+      onRematch={() => start(loadSettings())}
     />
   );
+}
+
+/** game_end once per game, when it ends here (a game that was already over on load doesn't count). */
+function useEndTelemetry(game: ComputerGame | null): void {
+  const reported = useRef(game?.end ? game.id : null);
+  useEffect(() => {
+    const outcome = game && outcomeOf(game);
+    if (!game?.end || !outcome || reported.current === game.id) return;
+    reported.current = game.id;
+    track('game_end', {
+      mode: 'computer',
+      reason: reasonSlug(game.end.termination),
+      outcome,
+      duration: bucket((Date.now() - game.startedAt) / 1000, SECONDS_EDGES),
+      plies: bucket(game.moves.length, COUNT_EDGES),
+    });
+  }, [game]);
 }

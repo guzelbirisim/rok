@@ -1,4 +1,6 @@
 import { type FocusEvent, type MouseEvent, type PointerEvent, type ReactNode, useRef, useState } from 'react';
+import { track } from '@/lib/telemetry';
+import { slugId } from '@/lib/telemetry/ids';
 import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
 import { Popover, PopoverContent, PopoverTrigger } from '@/ui/popover';
@@ -16,14 +18,20 @@ type OpenedBy = 'hover' | 'pin' | null;
 function HintPopover({
   side = 'top',
   content,
+  help,
   renderTrigger,
 }: {
   side?: Side;
   content: ReactNode;
+  /** Telemetry: which hint a tap or keyboard focus opened (hovering doesn't count). */
+  help: { kind: 'infoHint' | 'term'; id: string };
   renderTrigger: (handlers: TriggerHandlers) => ReactNode;
 }) {
   const [opened, setOpened] = useState<OpenedBy>(null);
   const closeTimer = useRef<number | undefined>(undefined);
+  const pin = () => {
+    if (opened !== 'pin') track('help_open', help);
+  };
 
   const cancelClose = () => window.clearTimeout(closeTimer.current);
   const closeSoon = () => {
@@ -45,10 +53,13 @@ function HintPopover({
     onClick: (e) => {
       e.preventDefault();
       e.stopPropagation();
+      pin();
       setOpened((o) => (o === 'pin' ? null : 'pin'));
     },
     onFocus: (e) => {
-      if (e.currentTarget.matches(':focus-visible')) setOpened('pin');
+      if (!e.currentTarget.matches(':focus-visible')) return;
+      pin();
+      setOpened('pin');
     },
   };
 
@@ -101,6 +112,7 @@ export function InfoHint({ title, label = "What's this?", side, className, child
   return (
     <HintPopover
       side={side}
+      help={{ kind: 'infoHint', id: slugId(title ?? label) }}
       content={<HintBody title={title}>{children}</HintBody>}
       renderTrigger={(handlers) => (
         <button
@@ -128,6 +140,7 @@ export function Term({ id, children, className }: { id: TermId; children?: React
   return (
     <HintPopover
       content={<HintBody title={entry.title}>{entry.text}</HintBody>}
+      help={{ kind: 'term', id }}
       renderTrigger={(handlers) => (
         <button
           type="button"

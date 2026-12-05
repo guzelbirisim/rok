@@ -14,6 +14,7 @@ export * from './quest';
 export * from './rooms';
 export * from './sessions';
 export * from './share';
+export * from './telemetry';
 export * from './tournaments';
 export * from './users';
 export * from './watch';

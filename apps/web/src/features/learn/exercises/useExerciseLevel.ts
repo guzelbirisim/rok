@@ -1,8 +1,9 @@
 import { levelPassed } from '@rok/rules';
-import { type ExerciseSet, type ExerciseSkill, levelStars, skillItemId } from '@rok/shared';
+import { bucket, type ExerciseSet, type ExerciseSkill, levelStars, PERCENT_EDGES, skillItemId } from '@rok/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
+import { track } from '@/lib/telemetry';
 import { useTRPC } from '@/lib/trpc';
 
 export interface LevelOutcome {
@@ -56,6 +57,7 @@ export function useExerciseLevel<S extends ExerciseSkill>(skill: S, level: numbe
     const passed = levelPassed(score, total);
     const stars = levelStars(score, total);
     setOutcome({ score, total, stars, passed });
+    track('exercise', { skill, level, passed, score: bucket(total > 0 ? (score / total) * 100 : 0, PERCENT_EDGES) });
     record.mutate({
       item: skillItemId(skill, level),
       exercise,

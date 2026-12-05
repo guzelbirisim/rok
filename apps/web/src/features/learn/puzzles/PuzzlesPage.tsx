@@ -1,10 +1,20 @@
 import { levelBand } from '@rok/rules';
-import { PUZZLE_CHIPS, PUZZLE_THEMES, type PuzzleOutcome, type PuzzleProfileView, type PuzzleTheme, type PuzzleView } from '@rok/shared';
+import {
+  bucket,
+  PUZZLE_CHIPS,
+  PUZZLE_THEMES,
+  type PuzzleOutcome,
+  type PuzzleProfileView,
+  type PuzzleTheme,
+  type PuzzleView,
+  RATING_EDGES,
+} from '@rok/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { ArrowRight, Flame, Lightbulb } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { LoadError } from '@/features/games/LoadError';
+import { track } from '@/lib/telemetry';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
@@ -44,7 +54,9 @@ export function PuzzlesPage({ theme }: { theme: PuzzleTheme }) {
   const player = usePuzzlePlayer(puzzle, {
     reserve: RESERVE,
     onDone: (outcome: PuzzleOutcome) => {
-      if (puzzle) result.mutate({ id: puzzle.id, outcome, ms: Math.round(performance.now() - startedAt.current.at) });
+      if (!puzzle) return;
+      track('puzzle', { rating: bucket(puzzle.rating, RATING_EDGES), solved: outcome !== 'failed', hint: outcome === 'hint' });
+      result.mutate({ id: puzzle.id, outcome, ms: Math.round(performance.now() - startedAt.current.at) });
     },
   });
 

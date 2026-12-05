@@ -1,6 +1,8 @@
 import { type ErrorComponentProps, useRouter, useRouterState } from '@tanstack/react-router';
 import { RotateCcw } from 'lucide-react';
+import { useEffect } from 'react';
 import { openExternal } from '@/lib/external';
+import { reportError } from '@/lib/telemetry';
 import { Button } from '@/ui/button';
 import { errorCode, reportUrl } from './errorReport';
 
@@ -9,6 +11,7 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   const page = useRouterState({ select: (s) => s.location.pathname });
   const code = errorCode(error);
+  useEffect(() => reportError(error, 'boundary'), [error]);
   return (
     <div role="alert" className="flex min-h-[70dvh] flex-col items-center justify-center gap-4 px-4 py-8 text-center">
       <BrokenBot />

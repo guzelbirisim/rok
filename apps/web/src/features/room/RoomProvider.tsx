@@ -1,7 +1,7 @@
 import { type RoomRef, type RoomSnapshot, roomIdOf } from '@rok/shared';
 import { skipToken } from '@tanstack/react-query';
 import { useSubscription } from '@trpc/tanstack-react-query';
-import { createContext, type ReactNode, useContext, useMemo } from 'react';
+import { createContext, type ReactNode, useContext, useEffect, useMemo } from 'react';
 import { discordRoom } from '@/lib/discord';
 import { useTRPC } from '@/lib/trpc';
 import { useSession } from '@/stores/session';
@@ -42,6 +42,12 @@ export function RoomProvider({ children }: { children: ReactNode }) {
     const snapshot = ref && sub.data?.roomId === roomIdOf(ref) ? sub.data : null;
     return { ref, snapshot, status: roomStatus(ref, sub.status, snapshot), error: sub.error?.message ?? null, retry: sub.reset };
   }, [ref, sub.data, sub.status, sub.error, sub.reset]);
+
+  // Launch timing for telemetry: the first room snapshot of this page load.
+  const live = value.snapshot !== null;
+  useEffect(() => {
+    if (live && !performance.getEntriesByName('rok:snapshot').length) performance.mark('rok:snapshot');
+  }, [live]);
 
   return <RoomContext.Provider value={value}>{children}</RoomContext.Provider>;
 }

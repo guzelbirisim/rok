@@ -1,0 +1,391 @@
+import { createServer, type Server } from 'node:http';
+import { performance } from 'node:perf_hooks';
+import type { TelemetryEvent } from '@rok/shared';
+import type Sqlite from 'better-sqlite3';
+import type { FastifyInstance } from 'fastify';
+import { Counter, collectDefaultMetrics, Gauge, Histogram, Registry } from 'prom-client';
+
+/**
+ * Prometheus metrics, served on their own port (METRICS_PORT) and never by the public app.
+ * Labels are low-cardinality on purpose: route templates, procedure names, enum values. Never a raw
+ * URL, an id or a name.
+ */
+export const registry = new Registry();
+const registers = [registry];
+
+/** The engine pool's load right now. */
+export interface EngineStats {
+  queued: number;
+  busy: number;
+  workers: number;
+}
+
+/** Numbers that live elsewhere and are read when Prometheus scrapes. */
+export interface MetricSources {
+  websockets(): number;
+  rooms(): number;
+  sessions(): readonly { mode: string; status: string }[];
+  engine(): EngineStats | null;
+}
+const sources: Partial<MetricSources> = {};
+
+const SECONDS = [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10];
+
+// ---------- HTTP and tRPC ----------
+
+const httpDuration = new Histogram({
+  name: 'rok_http_request_duration_seconds',
+  help: 'HTTP requests by method, route template and status code',
+  labelNames: ['method', 'route', 'status'],
+  buckets: SECONDS,
+  registers,
+});
+const trpcDuration = new Histogram({
+  name: 'rok_trpc_duration_seconds',
+  help: 'tRPC calls by procedure, type and result code (OK or the tRPC error code); subscriptions time their setup only',
+  labelNames: ['procedure', 'type', 'code'],
+  buckets: SECONDS,
+  registers,
+});
+new Gauge({
+  name: 'rok_websockets_open',
+  help: 'Open WebSocket connections',
+  registers,
+  collect() {
+    this.set(sources.websockets?.() ?? 0);
+  },
+});
+
+// ---------- live play ----------
+
+new Gauge({
+  name: 'rok_sessions_live',
+  help: 'Live sessions (tables and games in memory) by mode and status',
+  labelNames: ['mode', 'status'],
+  registers,
+  collect() {
+    this.reset();
+    const counts = new Map<string, { mode: string; status: string; n: number }>();
+    for (const { mode, status } of sources.sessions?.() ?? []) {
+      const key = `${mode}:${status}`;
+      const entry = counts.get(key) ?? { mode, status, n: 0 };
+      entry.n++;
+      counts.set(key, entry);
+    }
+    for (const { mode, status, n } of counts.values()) this.set({ mode, status }, n);
+  },
+});
+new Gauge({
+  name: 'rok_rooms_open',
+  help: 'Open rooms (Discord Activity instances and website rooms)',
+  registers,
+  collect() {
+    this.set(sources.rooms?.() ?? 0);
+  },
+});
+
+// ---------- engine ----------
+
+const engineGauge = (name: string, help: string, pick: (s: EngineStats) => number) =>
+  new Gauge({
+    name,
+    help,
+    registers,
+    collect() {
+      const stats = sources.engine?.();
+      this.set(stats ? pick(stats) : 0);
+    },
+  });
+engineGauge('rok_engine_queue_length', 'Searches waiting for an engine', (s) => s.queued);
+engineGauge('rok_engine_busy_workers', 'Engine threads running a search', (s) => s.busy);
+engineGauge('rok_engine_workers', 'Engine threads started', (s) => s.workers);
+const engineSearch = new Histogram({
+  name: 'rok_engine_search_seconds',
+  help: 'Engine search time, from the engine starting the search to its answer',
+  buckets: [0.05, 0.1, 0.25, 0.5, 1, 2, 3, 5, 10, 30],
+  registers,
+});
+const engineWait = new Histogram({
+  name: 'rok_engine_wait_seconds',
+  help: 'Time a search waited in the queue for an engine',
+  buckets: [0.001, 0.01, 0.1, 0.5, 1, 2, 5, 10, 30],
+  registers,
+});
+const engineBusy = new Counter({ name: 'rok_engine_busy_total', help: 'Searches refused because the engine queue was full', registers });
+
+// ---------- SQLite ----------
+
+const sqliteQuery = new Histogram({
+  name: 'rok_sqlite_query_seconds',
+  help: 'Main database statement time by operation',
+  labelNames: ['op'],
+  buckets: [0.0001, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.5],
+  registers,
+});
+const timedDatabases = new WeakSet<object>();
+let statementsPatched = false;
+
+// ---------- Discord ----------
+
+const discordRequests = new Counter({
+  name: 'rok_discord_requests_total',
+  help: 'Discord API calls by route group, method and HTTP status',
+  labelNames: ['route', 'method', 'status'],
+  registers,
+});
+const discordRateLimited = new Counter({
+  name: 'rok_discord_rate_limited_total',
+  help: 'Discord API answers with 429 Too Many Requests, by route group',
+  labelNames: ['route'],
+  registers,
+});
+const interactions = new Counter({
+  name: 'rok_discord_interactions_total',
+  help: 'Discord interactions received, by type (invalid: bad signature)',
+  labelNames: ['type'],
+  registers,
+});
+const INTERACTION_TYPES: Record<number, string> = { 1: 'ping', 2: 'command', 3: 'component', 4: 'autocomplete', 5: 'modal' };
+const dailyCards = new Counter({
+  name: 'rok_daily_card_writes_total',
+  help: 'Daily quest messages: card posts and edits, next-day summaries, by result',
+  labelNames: ['action', 'result'],
+  registers,
+});
+
+// ---------- client telemetry ----------
+
+const clientEvents = new Counter({
+  name: 'rok_client_events_total',
+  help: 'Anonymous client events by name, surface, platform, layout, mode and step (the event’s action or outcome)',
+  labelNames: ['name', 'surface', 'platform', 'layout', 'mode', 'step'],
+  registers,
+});
+const clientDropped = new Counter({
+  name: 'rok_client_events_dropped_total',
+  help: 'Client events the server refused, by reason',
+  labelNames: ['reason'],
+  registers,
+});
+const telemetryBatches = new Counter({
+  name: 'rok_telemetry_batches_total',
+  help: 'POST /api/telemetry batches by result',
+  labelNames: ['result'],
+  registers,
+});
+const MS_BUCKETS = [0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1, 1.5, 2, 3, 5, 7.5, 10, 20, 30, 60];
+const clientVitals = new Histogram({
+  name: 'rok_client_web_vital_seconds',
+  help: 'Web Vitals reported by clients (LCP, INP, FCP, TTFB), bucketed by the client',
+  labelNames: ['metric', 'surface'],
+  buckets: MS_BUCKETS,
+  registers,
+});
+const clientCls = new Histogram({
+  name: 'rok_client_cls',
+  help: 'Cumulative Layout Shift reported by clients',
+  labelNames: ['surface'],
+  buckets: [0.01, 0.05, 0.1, 0.15, 0.25, 0.5, 1],
+  registers,
+});
+const clientLaunch = new Histogram({
+  name: 'rok_client_launch_seconds',
+  help: 'App launch phases from navigation start (firstPaint, lcp, ttfb, sdkReady, auth, firstSnapshot)',
+  labelNames: ['phase', 'surface'],
+  buckets: MS_BUCKETS,
+  registers,
+});
+const clientRtt = new Histogram({
+  name: 'rok_client_rtt_seconds',
+  help: 'Round trips measured by clients, one sample a minute',
+  labelNames: ['surface'],
+  buckets: [0.025, 0.05, 0.075, 0.1, 0.15, 0.2, 0.3, 0.5, 0.75, 1, 2, 5],
+  registers,
+});
+const LAUNCH_PHASES = ['firstPaint', 'lcp', 'ttfb', 'sdkReady', 'auth', 'firstSnapshot'] as const;
+
+// ---------- daily aggregates ----------
+
+/** Counted once a day from the main database; numbers only. */
+export interface DailyAggregates {
+  /** Distinct users with any activity in the last day and week. */
+  activeUsers: { day: number; week: number };
+  /** Distinct Discord servers with any activity in the last day and week. */
+  activeServers: { day: number; week: number };
+  /** Games started in the last day, by mode. */
+  gamesByMode: Record<string, number>;
+  /** Distinct Daily quest players in the last day. */
+  questPlayers: number;
+  /** Passed Learn items (school, skill, drill, opening) and solved puzzles in the last day. */
+  learnCompletions: Record<string, number>;
+}
+const activeUsers = new Gauge({
+  name: 'rok_active_users',
+  help: 'Distinct active users (DAU: window=1d, WAU: 7d)',
+  labelNames: ['window'],
+  registers,
+});
+const activeServers = new Gauge({ name: 'rok_active_servers', help: 'Distinct active Discord servers', labelNames: ['window'], registers });
+const dailyGames = new Gauge({
+  name: 'rok_games_started_1d',
+  help: 'Games started in the last day, by mode',
+  labelNames: ['mode'],
+  registers,
+});
+const questPlayers = new Gauge({ name: 'rok_quest_players_1d', help: 'Distinct Daily quest players in the last day', registers });
+const learnCompletions = new Gauge({
+  name: 'rok_learn_completions_1d',
+  help: 'Learn completions in the last day, by kind',
+  labelNames: ['kind'],
+  registers,
+});
+const aggregatedAt = new Gauge({
+  name: 'rok_aggregates_timestamp_seconds',
+  help: 'When the daily aggregates were last counted',
+  registers,
+});
+
+/** Every recording call the app makes. Each hook in the app is one line calling one of these. */
+export const metrics = {
+  /** Plugs in the numbers read at scrape time (the last registration wins; tests build many services). */
+  watch(more: Partial<MetricSources>): void {
+    Object.assign(sources, more);
+  },
+
+  /** Times every HTTP request by its route template (`/api/trpc/:path`), not its URL. WebSocket upgrades are skipped. */
+  instrumentHttp(app: FastifyInstance): void {
+    app.addHook('onResponse', async (req, reply) => {
+      if (req.ws) return;
+      const route = req.routeOptions.url ?? (req.url.startsWith('/api/') ? 'unmatched' : 'static');
+      httpDuration.observe({ method: req.method, route, status: reply.statusCode }, reply.elapsedTime / 1000);
+    });
+  },
+
+  trpc(procedure: string, type: string, code: string, seconds: number): void {
+    trpcDuration.observe({ procedure, type, code }, seconds);
+  },
+
+  /** Ends with the search; call when an engine starts it. */
+  engineSearch: () => engineSearch.startTimer(),
+  engineWait(ms: number): void {
+    engineWait.observe(ms / 1000);
+  },
+  engineBusy(): void {
+    engineBusy.inc();
+  },
+
+  /**
+   * Times statements on this database. better-sqlite3 has no hook, so the shared Statement
+   * prototype is wrapped once; statements of other databases (the telemetry store) pass straight through.
+   */
+  instrumentSqlite(sqlite: Sqlite.Database): void {
+    timedDatabases.add(sqlite);
+    if (statementsPatched) return;
+    statementsPatched = true;
+    const proto = Object.getPrototypeOf(sqlite.prepare('select 1')) as Record<'run' | 'get' | 'all', (...args: unknown[]) => unknown>;
+    for (const op of ['run', 'get', 'all'] as const) {
+      const original = proto[op];
+      proto[op] = function (this: Sqlite.Statement, ...args: unknown[]) {
+        if (!timedDatabases.has(this.database)) return original.apply(this, args);
+        const start = performance.now();
+        try {
+          return original.apply(this, args);
+        } finally {
+          sqliteQuery.observe({ op }, (performance.now() - start) / 1000);
+        }
+      };
+    }
+  },
+
+  discordCall(method: string, path: string, status: number): void {
+    const route = discordRoute(path);
+    discordRequests.inc({ route, method, status });
+    if (status === 429) discordRateLimited.inc({ route });
+  },
+  interaction(type: number | 'invalid'): void {
+    interactions.inc({ type: typeof type === 'number' ? (INTERACTION_TYPES[type] ?? 'other') : type });
+  },
+  dailyCard(action: 'post' | 'edit' | 'summary', result: 'ok' | 'missing' | 'forbidden' | 'error'): void {
+    dailyCards.inc({ action, result });
+  },
+
+  /** Counts one validated client event; only enum values become labels. */
+  clientEvent(event: TelemetryEvent): void {
+    const { surface } = event;
+    const mode = 'mode' in event ? (event.mode ?? '') : event.name === 'chaos' ? event.format : '';
+    clientEvents.inc({ name: event.name, surface, platform: event.platform, layout: event.layout, mode, step: stepOf(event) });
+    if (event.name === 'vital') {
+      if (event.metric === 'CLS') clientCls.observe({ surface }, event.value);
+      else clientVitals.observe({ metric: event.metric, surface }, event.value / 1000);
+    } else if (event.name === 'app_launch') {
+      for (const phase of LAUNCH_PHASES) {
+        const ms = event[phase];
+        if (ms !== undefined) clientLaunch.observe({ phase, surface }, ms / 1000);
+      }
+    } else if (event.name === 'rtt_sample') clientRtt.observe({ surface }, event.rtt / 1000);
+  },
+  clientDropped(reason: string): void {
+    clientDropped.inc({ reason });
+  },
+  telemetryBatch(result: 'accepted' | 'malformed' | 'rate_limited' | 'cross_site'): void {
+    telemetryBatches.inc({ result });
+  },
+
+  setDailyAggregates(a: DailyAggregates, at: number): void {
+    activeUsers.set({ window: '1d' }, a.activeUsers.day);
+    activeUsers.set({ window: '7d' }, a.activeUsers.week);
+    activeServers.set({ window: '1d' }, a.activeServers.day);
+    activeServers.set({ window: '7d' }, a.activeServers.week);
+    dailyGames.reset();
+    for (const [mode, n] of Object.entries(a.gamesByMode)) dailyGames.set({ mode }, n);
+    questPlayers.set(a.questPlayers);
+    learnCompletions.reset();
+    for (const [kind, n] of Object.entries(a.learnCompletions)) learnCompletions.set({ kind }, n);
+    aggregatedAt.set(at / 1000);
+  },
+};
+
+/** The funnel step of an event: its action, state, choice, role, outcome or result, if it has one. */
+function stepOf(event: TelemetryEvent): string {
+  for (const key of ['action', 'state', 'choice', 'role', 'outcome', 'result'] as const) {
+    if (key in event) {
+      const value = (event as Partial<Record<typeof key, unknown>>)[key];
+      if (typeof value === 'string') return value;
+    }
+  }
+  return '';
+}
+
+/**
+ * A Discord API path as a route group: ids, tokens and anything else variable become `:id`
+ * (`/channels/:id/messages/:id`), so labels never carry them.
+ */
+export function discordRoute(path: string): string {
+  const segments = path.split('?')[0]!.split('/');
+  return segments.map((s) => (/\d/.test(s) || s.length > 24 ? ':id' : s)).join('/');
+}
+
+/**
+ * Serves /metrics on its own port, bound to every interface (inside the pod Prometheus scrapes it;
+ * the Service exposes only the app port publicly). Starts the default process metrics too.
+ */
+export async function startMetricsServer(port: number): Promise<Server> {
+  collectDefaultMetrics({ register: registry });
+  const server = createServer((req, res) => {
+    if (req.method !== 'GET' || req.url?.split('?')[0] !== '/metrics') {
+      res.writeHead(404).end();
+      return;
+    }
+    registry.metrics().then(
+      (body) => res.writeHead(200, { 'Content-Type': registry.contentType }).end(body),
+      () => res.writeHead(500).end(),
+    );
+  });
+  const { promise, resolve, reject } = Promise.withResolvers<void>();
+  server.once('error', reject);
+  server.listen(port, '0.0.0.0', () => resolve());
+  await promise;
+  // Never keeps the process alive on its own.
+  server.unref();
+  return server;
+}

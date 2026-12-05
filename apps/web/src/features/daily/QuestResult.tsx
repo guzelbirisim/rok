@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { burstConfetti } from '@/lib/confetti';
 import { discordRoom } from '@/lib/discord';
 import { playSound } from '@/lib/sound';
+import { track } from '@/lib/telemetry';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/stores/session';
@@ -238,6 +239,7 @@ function RecapButton({ number }: { number: number }) {
                 { number, room },
                 {
                   onSuccess: () => {
+                    track('quest_recap_post', {});
                     toast('Posted to the channel!');
                     setOpen(false);
                   },

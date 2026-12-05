@@ -25,6 +25,16 @@ const schema = z.object({
    * Empty, the default: the engine defends and the panel says "Strong defense".
    */
   TABLEBASE_URL: z.union([z.literal(''), z.url()]).optional(),
+  /**
+   * Port of the Prometheus endpoint (/metrics, on all interfaces, never through the public app).
+   * Unset or empty: no metrics endpoint.
+   */
+  METRICS_PORT: z.union([z.literal(''), z.coerce.number().int().min(1).max(65_535)]).optional(),
+  /**
+   * Where raw anonymous client events are kept for 90 days: `none` (only metrics), or
+   * `sqlite:<path>` for a separate SQLite file (relative to apps/server), e.g. `sqlite:/data/telemetry.db`.
+   */
+  TELEMETRY_STORE: z.union([z.literal('none'), z.string().regex(/^sqlite:.+/, 'none or sqlite:<path>')]).default('none'),
 });
 
 export type Env = z.infer<typeof schema>;

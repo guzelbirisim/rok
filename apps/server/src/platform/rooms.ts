@@ -97,6 +97,11 @@ export class RoomService {
     };
   }
 
+  /** Rooms open right now, for metrics. */
+  get size(): number {
+    return this.live.size;
+  }
+
   get(roomId: string): Room | undefined {
     return this.live.get(roomId)?.room;
   }

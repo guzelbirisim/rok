@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { CheckIcon, SwordsIcon, UsersIcon, XIcon } from 'lucide-react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
+import { track } from '@/lib/telemetry';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
@@ -20,6 +21,7 @@ export function useAcceptChallenge(onDone?: () => void) {
     trpc.lobby.accept.mutationOptions({
       onSuccess: ({ sessionId }) => {
         onDone?.();
+        track('challenge', { action: 'accepted' });
         openSession(sessionId);
       },
       onError: (err) => toast.error(errorMessage(err)),
@@ -29,7 +31,15 @@ export function useAcceptChallenge(onDone?: () => void) {
 
 export function useDeclineChallenge(onDone?: () => void) {
   const trpc = useTRPC();
-  return useMutation(trpc.lobby.decline.mutationOptions({ onSuccess: () => onDone?.(), onError: (err) => toast.error(errorMessage(err)) }));
+  return useMutation(
+    trpc.lobby.decline.mutationOptions({
+      onSuccess: () => {
+        track('challenge', { action: 'declined' });
+        onDone?.();
+      },
+      onError: (err) => toast.error(errorMessage(err)),
+    }),
+  );
 }
 
 /** One challenge: who, which mode and settings, and the buttons that fit `direction`. */

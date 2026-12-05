@@ -2,6 +2,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Db } from '../../db/client';
 import { type DiscordApi, DiscordApiError } from '../../platform/discord';
+import { metrics } from '../../platform/metrics';
 import { communityOf, type RoomService } from '../../platform/rooms';
 import type { TimeSource } from '../../sessions/time';
 import { playButton } from '../interactions/launches';
@@ -249,7 +250,9 @@ export class DailyChannelCards {
       const payload = { content, allowed_mentions: { parse: [], users: mentions }, components: this.buttons() };
       try {
         await this.discord.request(`/channels/${channelId}/messages`, { method: 'POST', body: messageForm(payload, png) });
+        metrics.dailyCard('summary', 'ok');
       } catch (err) {
+        metrics.dailyCard('summary', err instanceof DiscordApiError && err.status === 403 ? 'forbidden' : 'error');
         // The bot lost access to the channel: nothing to retry.
         if (!(err instanceof DiscordApiError && err.status === 403)) throw err;
         warn(`Daily summary for #${day} in ${channelId} not allowed`, err);
@@ -307,6 +310,7 @@ export class DailyChannelCards {
           method: 'PATCH',
           body: messageForm(payload, png),
         });
+        metrics.dailyCard('edit', edited === null ? 'missing' : 'ok');
         // null is a 404: someone deleted the card. The next change posts a new one.
         this.db
           .update(dailyChannelCards)
@@ -318,6 +322,7 @@ export class DailyChannelCards {
       const sent = sentMessage.safeParse(
         await this.discord.request(`/channels/${card.channelId}/messages`, { method: 'POST', body: messageForm(payload, png) }),
       );
+      metrics.dailyCard('post', sent.success ? 'ok' : 'missing');
       // A 404 here means the bot can't see the channel at all.
       if (!sent.success) {
         this.block(card);
@@ -339,6 +344,10 @@ export class DailyChannelCards {
         })
         .run();
     } catch (err) {
+      metrics.dailyCard(
+        row?.messageId && row.channelId === card.channelId ? 'edit' : 'post',
+        err instanceof DiscordApiError && err.status === 403 ? 'forbidden' : 'error',
+      );
       if (err instanceof DiscordApiError && err.status === 403) {
         this.block(card);
         warn(`Daily card for #${card.day} in ${card.channelId} not allowed`, err);

@@ -578,6 +578,11 @@ export class SessionService {
     return view as SessionView;
   }
 
+  /** Mode and status of every live session, for metrics. */
+  liveSessions(): { mode: string; status: SessionStatus }[] {
+    return [...this.live.values()].map(({ data }) => ({ mode: data.mode, status: data.status }));
+  }
+
   /** Waiting and active sessions in a room, oldest first. */
   summaries(roomId: string): SessionSummary[] {
     const list: SessionSummary[] = [];

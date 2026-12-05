@@ -6,6 +6,7 @@ import { type ReactNode, Suspense, useCallback, useEffect, useRef } from 'react'
 import { toast } from 'sonner';
 import { GameFrame } from '@/boards/GameFrame';
 import { MoveList } from '@/boards/MoveList';
+import { track } from '@/lib/telemetry';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { cn } from '@/lib/utils';
@@ -38,6 +39,7 @@ import { defaultTeamTint, Seat, type SeatContextValue, SeatProvider } from './Se
 import { useLowTimeWarning, useRichPresence, useTimeGiftToast } from './sessionHooks';
 import { defaultTeamLabel } from './teams';
 import { type SessionFeed, useSessionFeed } from './useSessionFeed';
+import { useSessionTelemetry } from './useSessionTelemetry';
 import { WaitingRoom } from './WaitingRoom';
 
 /**
@@ -186,6 +188,7 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
   useLowTimeWarning(view, feed.receivedAt, feed.offset);
   useTimeGiftToast(view);
   useRichPresence(view, bits.label);
+  useSessionTelemetry(view);
 
   const seatContext: SeatContextValue = {
     session: view,
@@ -200,6 +203,7 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
   const showHowToTip = useHowToTip(view.mode) && playing && view.status === 'active';
   const toLobby = () => void navigate({ to: `/${bits.ui.home ?? 'play'}` });
   const leaveAndGo = () => {
+    if (view.status === 'waiting') track('table', { action: 'left', mode: view.mode });
     if (playing) leave.mutate({ id: view.id }, { onSettled: toLobby });
     else toLobby();
   };

@@ -1,8 +1,24 @@
+import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
+
+/**
+ * The app version telemetry reports: `ROK_VERSION` when the build sets it (images are built without
+ * .git), else the checkout's short git sha.
+ */
+function appVersion(): string {
+  if (process.env.ROK_VERSION) return process.env.ROK_VERSION;
+  try {
+    return execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString()
+      .trim();
+  } catch {
+    return 'dev';
+  }
+}
 
 export default defineConfig(({ mode }) => {
   // Ports come from the repo-root .env shared with the server, so two checkouts can run side by side.
@@ -10,6 +26,7 @@ export default defineConfig(({ mode }) => {
   return {
     // The router plugin must run before React so it can split route files first.
     plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react(), tailwindcss()],
+    define: { __APP_VERSION__: JSON.stringify(appVersion()) },
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
     // VITE_* variables come from the same .env.
     envDir: '../..',

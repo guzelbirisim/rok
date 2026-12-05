@@ -9,11 +9,26 @@ let authToken: string | null = null;
 
 const wsUrl = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/trpc`;
 
+export type SocketEvent = { state: 'open' } | { state: 'close'; code?: number };
+const socketListeners = new Set<(event: SocketEvent) => void>();
+
+/** Open and close events of the realtime socket (telemetry). Returns the unsubscribe. */
+export function onSocketEvent(listener: (event: SocketEvent) => void): () => void {
+  socketListeners.add(listener);
+  return () => socketListeners.delete(listener);
+}
+
 // Lazy: the socket opens with the first subscription and closes when none are left.
 const wsClient = createWSClient({
   url: wsUrl,
   connectionParams: () => (authToken ? { token: authToken } : {}),
   lazy: { enabled: true, closeMs: 5_000 },
+  onOpen: () => {
+    for (const listener of socketListeners) listener({ state: 'open' });
+  },
+  onClose: (cause) => {
+    for (const listener of socketListeners) listener({ state: 'close', code: cause?.code });
+  },
 });
 
 export const trpcClient = createTRPCClient<AppRouter>({
