@@ -20,6 +20,7 @@ import { Stars } from '@/ui/kit/Stars';
 import { StatPill } from '@/ui/kit/StatPill';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { Skeleton } from '@/ui/skeleton';
+import { Achievements } from './Achievements';
 import { ChesscomGames } from './ChesscomGames';
 import { ChesscomPlayerCard } from './ChesscomPlayerCard';
 import { winRate } from './chesscomView';
@@ -60,6 +61,7 @@ export function ProfilePage({ userId }: { userId: string }) {
         />
       )}
       <Records summary={s} />
+      {isMe && <Achievements />}
       <section className="flex flex-col gap-3">
         <h2 className="arcade-label text-sm text-accent">Chess.com</h2>
         {s.chesscom ? (

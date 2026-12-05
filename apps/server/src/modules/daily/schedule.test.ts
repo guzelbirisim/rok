@@ -1,3 +1,4 @@
+import { aiLevel } from '@rok/rules';
 import { describe, expect, it } from 'vitest';
 import {
   bucketOf,
@@ -43,15 +44,20 @@ describe('days', () => {
 });
 
 describe('WEEKDAY_RAMP', () => {
-  it('goes from a big edge and a weak computer on Monday to a small edge and a strong one on Sunday', () => {
+  it('goes from a big edge and a weak computer on Monday to a small edge and a stronger one on Sunday', () => {
     expect(WEEKDAY_RAMP.map((r) => r.weekday)).toEqual(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']);
     for (let i = 1; i < 7; i++) {
       const [prev, cur] = [WEEKDAY_RAMP[i - 1]!, WEEKDAY_RAMP[i]!];
-      expect(cur.level).toBeGreaterThan(prev.level);
+      expect(cur.level).toBeGreaterThanOrEqual(prev.level);
       expect(Math.max(...cur.buckets)).toBeLessThanOrEqual(Math.max(...prev.buckets));
       expect(Math.min(...cur.buckets)).toBeLessThanOrEqual(Math.min(...prev.buckets));
     }
     expect(Math.min(...WEEKDAY_RAMP[0]!.buckets)).toBeGreaterThan(Math.max(...WEEKDAY_RAMP[6]!.buckets));
+    expect(WEEKDAY_RAMP[6]!.level).toBeGreaterThan(WEEKDAY_RAMP[0]!.level);
+  });
+
+  it('only uses computer levels that sometimes play a weaker move, so a normal player can win', () => {
+    for (const ramp of WEEKDAY_RAMP) expect(aiLevel(ramp.level).multipv).toBeGreaterThan(1);
   });
 });
 

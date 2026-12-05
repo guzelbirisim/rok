@@ -12,7 +12,7 @@ describe('settings migration', () => {
   });
 
   it('drops unknown values so the defaults apply', () => {
-    expect(sanitizeSettings({ boardTheme: 'ocean', pieceSet: 'wood', sound: 'yes', seenTips: ['a', 3] })).toEqual({ seenTips: ['a'] });
+    expect(sanitizeSettings({ boardTheme: 'candy', pieceSet: 'wood', sound: 'yes', seenTips: ['a', 3] })).toEqual({ seenTips: ['a'] });
     expect(sanitizeSettings(null)).toEqual({});
   });
 

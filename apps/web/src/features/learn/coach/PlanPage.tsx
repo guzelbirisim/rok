@@ -137,7 +137,7 @@ function PlanPanel({ plan }: { plan: PlanView }) {
               </span>
               {item.done ? (
                 <span className="flex items-center gap-1 text-xs font-bold text-primary">
-                  <Check className="size-4" /> <Trans>Done</Trans>
+                  <Check className="size-4" /> <Trans context="completed">Done</Trans>
                 </span>
               ) : (
                 <Button asChild variant={style.button} size="sm">

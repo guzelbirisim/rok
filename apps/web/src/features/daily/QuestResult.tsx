@@ -94,6 +94,11 @@ export function QuestResult({ attempt, streak, board, nextAt, fresh }: Props) {
             {moves} · {formatDuration(attempt.timeMs)}
           </span>
         </div>
+        {won && attempt.safetyNetUsed && (
+          <p className="text-sm font-semibold text-muted-foreground">
+            <Trans>Your safety net caught one move, so 2 stars was the top today.</Trans>
+          </p>
+        )}
         {!won && ending && (
           <p className="font-semibold text-muted-foreground">
             <Trans>{ending}. Come back tomorrow!</Trans>

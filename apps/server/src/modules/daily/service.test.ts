@@ -71,7 +71,8 @@ beforeEach(async () => {
   t = await createTestContext();
   clock = MONDAY_NOON;
   engine = new FakeEngine(respond);
-  judgeScore = { cp: 0 };
+  // The computer agrees with Monday's seed eval (+6.8 for the player), so no move trips the safety net.
+  judgeScore = { cp: -680 };
   preferred = ['b7b6', 'b6b5', 'b5b4', 'b4b3'];
   useDaily(BACK_RANK);
 });
@@ -228,10 +229,11 @@ describe('computer resignation', () => {
 });
 
 describe('failing', () => {
-  it('fails on a draw', async () => {
+  it('fails on a draw once the safety net is spent', async () => {
     useDaily(STALEMATE_TRAP);
     const alice = t.signIn('1');
     await alice.api.daily.start();
+    expect(await play(alice, 'b6c7')).toMatchObject({ status: 'playing', caught: 'draw', moves: [] });
     const drawn = await play(alice, 'b6c7');
     expect(drawn).toMatchObject({ status: 'failed', ending: 'draw', termination: 'stalemate', streak: 0 });
     expect(await t.anon.games.get({ id: drawn.gameId! })).toMatchObject({ result: '1/2-1/2', termination: 'stalemate' });
@@ -272,6 +274,71 @@ describe('failing', () => {
     expect(out).toMatchObject({ status: 'failed', ending: 'move-limit', reply: null, playerMoves: 60 });
     expect(await t.anon.games.get({ id: out.gameId! })).toMatchObject({ result: null, termination: 'move-limit' });
     expect(await play(bob, 'a1a8')).toMatchObject({ status: 'won', playerMoves: 60 });
+  });
+});
+
+describe('safety net', () => {
+  it('stops one move that throws the win away; sent again, it is played, and a win gets 2 stars at most', async () => {
+    const alice = t.signIn('1');
+    await alice.api.daily.start();
+    clock += 4000;
+    judgeScore = { cp: 300 };
+    const caught = await play(alice, 'h2h3');
+    expect(caught).toMatchObject({ status: 'playing', caught: 'blunder', reply: null, moves: [], playerMoves: 0, safetyNetUsed: true });
+    // Nothing was played, so the computer never chose a move.
+    expect(engine.requests.filter((r) => r.movetime !== undefined)).toEqual([]);
+    clock += 1000;
+    const played = await play(alice, 'h2h3');
+    expect(played).toMatchObject({ caught: null, reply: 'b7b6', playerMoves: 1, timeMs: 5000 });
+    const won = await play(alice, 'a1a8');
+    expect(won).toMatchObject({ status: 'won', playerMoves: 2, stars: 2 });
+    // The games list shows the stored stars, not ones worked out from the move count.
+    expect((await t.anon.games.get({ id: won.gameId! })).meta).toEqual({ quest: { stars: 2, safetyNetUsed: true } });
+  });
+
+  it('catches a move that lets the computer force mate', async () => {
+    useDaily(BACK_RANK_AGAINST);
+    preferred = ['d8d1'];
+    judgeScore = { mate: 1 };
+    const alice = t.signIn('1');
+    await alice.api.daily.start();
+    expect(await play(alice, 'a5a6')).toMatchObject({ status: 'playing', caught: 'mate', moves: [] });
+    expect(await play(alice, 'a5a6')).toMatchObject({ status: 'failed', ending: 'checkmated', caught: null });
+  });
+
+  it('ranks a helped win below a 3-star win with more moves and counts its 2 stars on the boards', async () => {
+    const helped = t.signIn('1', 'helped');
+    const clean = t.signIn('2', 'clean');
+    await helped.api.daily.start();
+    judgeScore = { cp: 300 };
+    expect(await play(helped, 'h2h3')).toMatchObject({ caught: 'blunder' });
+    judgeScore = { cp: -680 };
+    expect(await play(helped, 'a1a8')).toMatchObject({ status: 'won', playerMoves: 1, stars: 2 });
+    await clean.api.daily.start();
+    await play(clean, 'h2h3', 'a1a8');
+
+    const board = await clean.api.daily.leaderboard({ scope: 'global' });
+    expect(board.entries.map((e) => [e.rank, e.user.name, e.result?.stars])).toEqual([
+      [1, 'clean', 3],
+      [2, 'helped', 2],
+    ]);
+    expect((await helped.api.daily.leaderboard({ scope: 'global' })).me).toMatchObject({ rank: 2 });
+    const stars = await clean.api.daily.starBoard({ scope: 'global', period: 'week' });
+    expect(stars.entries.map((e) => [e.user.name, e.stars])).toEqual([
+      ['clean', 3],
+      ['helped', 2],
+    ]);
+  });
+});
+
+describe('computer level', () => {
+  it("keeps a day's level for everyone once someone started it", async () => {
+    const alice = t.signIn('1');
+    await alice.api.daily.start();
+    // As if alice started before the weekly ramp changed.
+    t.services.db.update(dailyAttempts).set({ level: 6 }).run();
+    expect(await t.anon.daily.today()).toMatchObject({ level: 6 });
+    expect(await t.signIn('2').api.daily.start()).toMatchObject({ level: 6 });
   });
 });
 

@@ -7,6 +7,7 @@ import {
   type PublicUser,
   type SessionResult,
   type StandingRow,
+  type TournamentFormat,
   type TournamentSummary,
   type TournamentView,
   type TournamentYou,
@@ -14,6 +15,7 @@ import {
 import { and, desc, eq, gt, inArray, isNull, ne, sql } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import { i18nFor, UserError } from '../../i18n';
+import { captureError } from '../../platform/errors';
 import type { EventBus } from '../../platform/events';
 import { newId } from '../../platform/ids';
 import { communityOf, type Room, type RoomService } from '../../platform/rooms';
@@ -23,6 +25,22 @@ import { type ArenaCandidate, arenaStandings, history, pairArena } from './arena
 import { roundCount, roundRobinSchedule, roundRobinStandings, type ScheduledGame } from './roundRobin';
 import { tournamentPairings, tournamentPlayers, tournaments } from './schema';
 import type { Game } from './scoring';
+
+declare module '../../platform/events' {
+  interface AppEvents {
+    /** A tournament began (by its host, or an arena at its start time). */
+    'tournament.started': TournamentEvent;
+    /** A tournament is over; `winnerId` is first in the standings, null when no game counted. */
+    'tournament.finished': TournamentEvent & { winnerId: string | null };
+  }
+}
+
+export interface TournamentEvent {
+  tournamentId: string;
+  communityId: string;
+  format: TournamentFormat;
+  name: string;
+}
 
 export const tournamentTopic = (id: string) => `tournament:${id}`;
 
@@ -277,6 +295,7 @@ export class TournamentService {
       return;
     }
     this.db.update(tournaments).set({ status: 'running', startedAt: now }).where(eq(tournaments.id, id)).run();
+    this.events.emit('tournament.started', this.eventOf(t));
     this.afterResult(id);
   }
 
@@ -457,6 +476,7 @@ export class TournamentService {
   private beginArena(t: TournamentRow, now: number): TournamentRow {
     const patch = { status: 'running' as const, startedAt: now, endsAt: now + (t.durationMinutes ?? 0) * 60_000 };
     this.db.update(tournaments).set(patch).where(eq(tournaments.id, t.id)).run();
+    this.events.emit('tournament.started', this.eventOf(t));
     this.changed(t);
     return { ...t, ...patch };
   }
@@ -475,6 +495,7 @@ export class TournamentService {
       const done = !loaded.pairings.some(isOpen);
       const patch = done ? { status: 'finished' as const, endedAt: now } : { status: 'finishing' as const };
       this.db.update(tournaments).set(patch).where(eq(tournaments.id, id)).run();
+      if (done) this.announceFinished(loaded);
       this.changed(t);
       t = { ...t, ...patch };
     }
@@ -753,7 +774,20 @@ export class TournamentService {
   private finish(t: TournamentRow): void {
     this.db.update(tournaments).set({ status: 'finished', endedAt: this.time.now() }).where(eq(tournaments.id, t.id)).run();
     this.setTimer(t.id, null);
+    const loaded = this.load(t.id);
+    if (loaded) this.announceFinished(loaded);
     this.changed(t);
+  }
+
+  private eventOf(t: TournamentRow): TournamentEvent {
+    return { tournamentId: t.id, communityId: communityOfTournament(t), format: t.format, name: t.name };
+  }
+
+  /** Tells the rest of the server a tournament is over, with who came first. */
+  private announceFinished(loaded: Loaded): void {
+    const counted = loaded.pairings.some((p) => p.result !== null && p.result !== 'aborted');
+    const winnerId = counted ? (this.standings(loaded)[0]?.id ?? null) : null;
+    this.events.emit('tournament.finished', { ...this.eventOf(loaded.t), winnerId });
   }
 
   // ---------- internals: storage, timers ----------
@@ -833,7 +867,13 @@ export class TournamentService {
     const handle = this.time.setTimeout(
       () => {
         this.timers.delete(id);
-        this.advance(id);
+        try {
+          this.advance(id);
+        } catch (err) {
+          // Tagged here, then thrown on as before: the process-level handler skips an error already reported.
+          captureError(err, { job: 'tournament-timer', mode: 'arena' });
+          throw err;
+        }
       },
       Math.max(0, at - this.time.now()),
     );

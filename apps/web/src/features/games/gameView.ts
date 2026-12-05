@@ -1,10 +1,11 @@
 import type { I18n, MessageDescriptor } from '@lingui/core';
 import { msg, plural } from '@lingui/core/macro';
 import type { Side } from '@rok/rules';
-import { fullMoves, type GameOrigin, type GameSeat, type GameSummary, type PlayerInfo } from '@rok/shared';
+import { fullMoves, type GameOrigin, type GameSeat, type GameSummary, type PlayerInfo, type QuestStars, questStars } from '@rok/shared';
 import type { IllustrationName } from '@/assets/illustrations';
 import { levelName } from '@/lib/engine/levels';
 import type { Tint } from '@/ui/kit/tints';
+import { storedChaosLabel } from '../chaos/labels';
 import { timeControlLabel } from '../replay/gameText';
 
 /** How a game went for one player. 'none' = no result, or they didn't play in it. */
@@ -44,6 +45,14 @@ export function outcomeFor(game: Sides & Pick<GameSummary, 'result'> & Partial<P
   if (!side || !game.result) return 'none';
   if (game.result === '1/2-1/2') return 'draw';
   return (game.result === '1-0') === (side === 'white') ? 'win' : 'loss';
+}
+
+/**
+ * A Daily quest game's stars: the ones the server stored (a win the safety net helped gets 2 at most);
+ * games saved before stars were stored get them from the move count.
+ */
+export function questRowStars(game: Pick<GameSummary, 'moveCount' | 'meta'>, outcome: Outcome): QuestStars {
+  return game.meta?.quest?.stars ?? questStars(outcome === 'win' ? 'won' : 'failed', fullMoves(game.moveCount));
 }
 
 /** Who `userId` played against; for games they didn't play in, both sides matter, so null. */
@@ -100,7 +109,7 @@ type RowGame = Pick<GameSummary, 'origin' | 'mode' | 'timeControl' | 'white' | '
 
 /** The colored chip on a history row: "Quest", "Bot · Casual", "Bughouse", "Chaos · Atomic + Fog", "Classic 3+2". */
 export function rowChip(i18n: I18n, g: Pick<GameSummary, 'origin' | 'mode' | 'timeControl' | 'white' | 'black' | 'meta'>): string {
-  if (g.meta?.chaos) return g.meta.chaos.label;
+  if (g.meta?.chaos) return storedChaosLabel(i18n, g.meta.chaos);
   if (g.origin === 'daily') return i18n._(msg`Quest`);
   if (g.origin === 'import') return i18n._(msg`Imported`);
   const bot = g.white.kind === 'ai' ? g.white : g.black.kind === 'ai' ? g.black : null;

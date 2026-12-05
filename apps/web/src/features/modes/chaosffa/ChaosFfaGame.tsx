@@ -12,7 +12,6 @@ import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { InfoHint } from '@/ui/kit/InfoHint';
 import { Meter } from '@/ui/kit/Meter';
 import { Panel } from '@/ui/kit/Panel';
-import { ChaosRulesButton } from '../../chaos/ChaosRulesButton';
 import { ChaosViewBoard, DraftCompact } from '../../chaos/CompactParts';
 import { DraftPoolPanel, useDraftScreen } from '../../chaos/DraftScreen';
 import { ARMY_NAMES, mutatorsLabel } from '../../chaos/labels';
@@ -22,6 +21,7 @@ import { useChaosPlay } from '../../chaos/useChaosPlay';
 import { useCountdown } from '../../chaos/useCountdown';
 import { CenterEndBadge } from '../../session/FinalMarks';
 import { CompactResult } from '../../session/ResultPanel';
+import { PlayerLabel } from '../fourplayer/ArmyBadge';
 import { RESIGN_BUTTON } from '../shared/GameActions';
 import type { CompactViewProps, GameViewProps } from '../types';
 
@@ -100,14 +100,16 @@ function MoveTimer({ game }: { game: ChaosFfaView }) {
   return (
     <div className="flex min-w-0 items-center gap-2" style={{ '--army': colorOf(turn) } as CSSProperties}>
       <TimerIcon className="size-4 shrink-0 text-(--army)" aria-hidden />
-      <span className="arcade-label w-24 shrink-0 truncate text-xs">{turn === game.you ? t`Your move` : t`${army} to move`}</span>
+      <span className="arcade-label min-w-0 text-xs leading-tight text-balance">
+        {turn === game.you ? t`Your move` : t`${army} to move`}
+      </span>
       <Meter
         value={seconds}
         max={30}
         tint={seconds <= 5 ? 'danger' : 'star'}
         label={t`Seconds left for this move`}
         size="sm"
-        className="flex-1"
+        className="min-w-12 flex-1"
       />
       <span className="arcade-label w-7 shrink-0 text-right text-sm tabular-nums">{seconds}s</span>
       <InfoHint title={msg`30 seconds a move`} side="top">
@@ -117,9 +119,41 @@ function MoveTimer({ game }: { game: ChaosFfaView }) {
   );
 }
 
-/** A small badge in each army's cut corner: its color, and why it's out. */
-function ArmyCorner({ army, out, turn }: { army: ArmyId; out: OutReason | null; turn: boolean }) {
+/** A small badge in each army's cut corner: its color, who plays it ("You" for yours), and why it's out. */
+function ArmyCorner({
+  army,
+  out,
+  turn,
+  player,
+  you,
+}: {
+  army: ArmyId;
+  out: OutReason | null;
+  turn: boolean;
+  player?: string;
+  you: boolean;
+}) {
   const { t } = useLingui();
+  if (player !== undefined) {
+    return (
+      <div
+        style={{ '--army': colorOf(army) } as CSSProperties}
+        className={cn(
+          '@container grid size-full place-items-center rounded-xl border-3 border-ink bg-[color-mix(in_oklab,var(--army)_30%,var(--card))] py-[6%] text-center transition-shadow',
+          turn && 'border-(--army) shadow-[0_0_0_3px_var(--army),0_0_22px_-2px_var(--army)]',
+          out && 'bg-surface-3 opacity-80',
+        )}
+      >
+        <PlayerLabel army={t(ARMY_NAMES[army])} player={player} you={you} out={!!out} points={null} />
+        {out && (
+          <span className="arcade-label flex items-center gap-[4%] text-[max(8px,11cqw)] leading-tight">
+            <SkullIcon className="size-[1.2em]" aria-hidden />
+            {t(OUT_TEXT[out])}
+          </span>
+        )}
+      </div>
+    );
+  }
   return (
     <div
       style={{ '--army': colorOf(army) } as CSSProperties}
@@ -143,7 +177,7 @@ function ArmyCorner({ army, out, turn }: { army: ArmyId; out: OutReason | null; 
   );
 }
 
-function FfaPlay({ session, game, send, Seat, wide, frame }: GameViewProps<'chaosffa'>) {
+function FfaPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewProps<'chaosffa'>) {
   const { t } = useLingui();
   const bottom = bottomOf(game);
   const order = seatOrder(game);
@@ -161,7 +195,17 @@ function FfaPlay({ session, game, send, Seat, wide, frame }: GameViewProps<'chao
   };
 
   const corners = Object.fromEntries(
-    game.config.armies.map((army) => [army, <ArmyCorner key={army} army={army} out={outOf(army)} turn={game.board?.turn === army} />]),
+    game.config.armies.map((army) => [
+      army,
+      <ArmyCorner
+        key={army}
+        army={army}
+        out={outOf(army)}
+        turn={game.board?.turn === army}
+        player={session.seats.find((s) => s.id === army)?.user?.name ?? t`Open seat`}
+        you={game.you === army}
+      />,
+    ]),
   );
 
   const board = (
@@ -234,16 +278,15 @@ function FfaPlay({ session, game, send, Seat, wide, frame }: GameViewProps<'chao
 
   const chips = <MutatorChips mutators={game.config} rolled={game.rolled} />;
 
+  // Clocks by the board: each army's corner names its player, so the seat cards stay off.
+  const byBoard = clocks === 'board';
   if (wide) {
     return frame({
       board,
       left: (
         <>
           {chips}
-          <ChaosRulesButton mutators={game.config} />
-          {order.map((army) => (
-            <Seat key={army} seatId={army} size="md" bar subtitle={subtitle(army)} />
-          ))}
+          {!byBoard && order.map((army) => <Seat key={army} seatId={army} size="md" bar subtitle={subtitle(army)} />)}
         </>
       ),
       side: (
@@ -264,11 +307,13 @@ function FfaPlay({ session, game, send, Seat, wide, frame }: GameViewProps<'chao
     top: (
       <div className="flex flex-col gap-2">
         {chips}
-        <div className={cn('grid gap-2', order.length === 4 ? 'grid-cols-4' : 'grid-cols-3')}>
-          {order.map((army) => (
-            <Seat key={army} seatId={army} size="tile" />
-          ))}
-        </div>
+        {!byBoard && (
+          <div className={cn('grid gap-2', order.length === 4 ? 'grid-cols-4' : 'grid-cols-3')}>
+            {order.map((army) => (
+              <Seat key={army} seatId={army} size="tile" />
+            ))}
+          </div>
+        )}
       </div>
     ),
     bottom: (
@@ -297,7 +342,8 @@ function FfaPlay({ session, game, send, Seat, wide, frame }: GameViewProps<'chao
 /** PiP: the cross board beside the players in turn order. */
 export function ChaosFfaCompact({ session, game, Seat }: CompactViewProps<'chaosffa'>) {
   const order = seatOrder(game);
-  const seats = order.map((army) => <Seat key={army} seatId={army} size="sm" />);
+  // The bar in each army's color doubles as the legend for the tiny board.
+  const seats = order.map((army) => <Seat key={army} seatId={army} size="sm" bar />);
   if (game.phase === 'draft') {
     return (
       <DraftCompact deadlineAt={game.draft?.deadlineAt ?? null} label={mutatorsLabel(game.config)}>

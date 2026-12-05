@@ -39,6 +39,7 @@ All event names and properties come from one allowlist schema in `packages/share
 - `launch`:
   - normal, play-now (`custom_id`/launch path present) or link;
   - a boolean, not the path.
+- `exp`: the room's experiment variants (`{ clockPosition: 'panel' }`), only ids and variants from the registry in `packages/shared/src/experiments.ts`; absent outside rooms.
 
 **Events:**
 
@@ -82,6 +83,12 @@ All event names and properties come from one allowlist schema in `packages/share
   - `help_open` (howTo, InfoHint or Term id);
   - `setting` (key plus value, for booleans and enums only);
   - `tip_dismiss`.
+- **Achievements:**
+  - `achievement_unlock` (achievement id);
+  - `cosmetic_equip` (piece set or board theme id).
+- **Surveys:**
+  - `survey_answer` (survey id, one of that survey's fixed choices);
+  - `survey_dismiss` (survey id).
 
 **Server side:**
 - Prometheus metrics on a separate internal port:

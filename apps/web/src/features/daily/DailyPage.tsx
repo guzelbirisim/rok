@@ -1,5 +1,5 @@
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
-import { bucket, COUNT_EDGES, type DailyAttemptView, type DailyMoveResult, type DailyToday } from '@rok/shared';
+import type { DailyAttemptView, DailyMoveResult, DailyToday } from '@rok/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Check, RotateCcw, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -94,7 +94,6 @@ export function DailyPage() {
     });
   const onFinished = (a: DailyAttemptView | DailyMoveResult) => {
     setFinished({ attempt: a, streak: 'reply' in a ? a.streak : day.streak });
-    if (a.status !== 'playing') track('quest_end', { result: a.status, stars: a.stars, moves: bucket(a.playerMoves, COUNT_EDGES) });
     setResumeOld(false);
     void refresh();
     void refreshBoards();

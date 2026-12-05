@@ -97,7 +97,7 @@ export function ChaosReplay({ game, replay }: ReplayViewProps<'chaos'>) {
   const info = (
     <>
       <ReplayResultCard game={game} illustration="dizzyFace" ending={reason ? <Trans>Won {reason}</Trans> : endingLine(game)}>
-        <ChaosRulesButton mutators={config} />
+        <ChaosRulesButton mutators={config} className="h-auto min-h-9 max-w-full shrink py-1.5 whitespace-normal" />
       </ReplayResultCard>
       <Panel className={cn('p-1.5', wide && 'flex min-h-0 flex-1 flex-col')}>
         <MoveList sans={built.sans} current={cursor.index} onSelect={cursor.go} className={wide ? 'min-h-0' : 'max-h-56'} />

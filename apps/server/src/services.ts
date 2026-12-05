@@ -3,20 +3,24 @@ import type { ChessEngine } from './engine/engine';
 import { EnginePool } from './engine/pool';
 import { type Env, SERVER_ROOT } from './env';
 import { modes } from './modes';
+import { AchievementsService } from './modules/achievements/service';
 import { LoginHandoffs } from './modules/auth/handoff';
 import { ChaosQueueService } from './modules/chaos/service';
 import { ChesscomService } from './modules/chesscom/service';
 import { CoachService } from './modules/coach/service';
+import { CosmeticsService } from './modules/cosmetics/service';
 import { DailyService } from './modules/daily/service';
 import { EndgamesService } from './modules/endgames/service';
 import { ExercisesService } from './modules/exercises/service';
 import { GamesService } from './modules/games/service';
 import { LaunchIntents } from './modules/interactions/launches';
+import { CommunityPlays } from './modules/interactions/plays';
 import { LearnService } from './modules/learn/service';
 import { LobbyService } from './modules/lobby/service';
 import { OpeningsService } from './modules/openings/service';
 import { ProfileService } from './modules/profile/service';
 import { PuzzlesService } from './modules/puzzles/service';
+import { ReactionService } from './modules/reactions/service';
 import { RoomBoardsService } from './modules/rooms/service';
 import { SchoolService } from './modules/school/service';
 import { ShareService } from './modules/share/service';
@@ -60,6 +64,8 @@ export interface Services {
   handoffs: LoginHandoffs;
   /** Where Play now! presses in Discord should open the Activity (handed out at sign-in). */
   launches: LaunchIntents;
+  /** What each Discord community plays, for the launch card and the next-day summary. */
+  plays: CommunityPlays;
   learn: LearnService;
   school: SchoolService;
   puzzles: PuzzlesService;
@@ -67,6 +73,12 @@ export interface Services {
   openings: OpeningsService;
   endgames: EndgamesService;
   exercises: ExercisesService;
+  /** Emoji reactions in live games: relayed to the game's watchers, never stored. */
+  reactions: ReactionService;
+  /** Unlocks achievements from games, Learn, the Daily quest and tournaments. */
+  achievements: AchievementsService;
+  /** Owned (free and achievement) and equipped piece sets and boards. */
+  cosmetics: CosmeticsService;
   /** Anonymous client events and the daily aggregates (counts only). */
   telemetry: TelemetryService;
   /** The one shutdown path: stops tournament and session timers (checkpointing live clocks), then the engine. */
@@ -96,13 +108,14 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
   const tournaments = new TournamentService({ db, events, rooms, sessions, time: systemTime, random: Math.random });
   const roomBoards = new RoomBoardsService({ events, sessions, time: systemTime });
   const chaosQueue = new ChaosQueueService({ rooms, events, sessions, time: systemTime });
+  const plays = new CommunityPlays({ db, events, rooms, sessions, users, time: systemTime });
   metrics.watch({
     rooms: () => rooms.size,
     sessions: () => sessions.liveSessions(),
     engine: () => (engine instanceof EnginePool ? engine.stats() : null),
   });
   const telemetry = new TelemetryService({ db, sink: openSink(env.TELEMETRY_STORE, SERVER_ROOT, systemTime), time: systemTime });
-  const learn = new LearnService({ db, analyzedGames: (userId) => coach.analyzedGames(userId) });
+  const learn = new LearnService({ db, events, analyzedGames: (userId) => coach.analyzedGames(userId) });
   const openings = new OpeningsService({
     db,
     engine,
@@ -128,8 +141,11 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     rooms,
     engine,
     discord,
+    events,
+    plays,
     secret: env.SESSION_SECRET,
   });
+  const achievements = new AchievementsService({ db, events, modes, time: systemTime, learn, daily, games, tournaments });
   return {
     env,
     db,
@@ -151,6 +167,7 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     chaosQueue,
     handoffs: new LoginHandoffs(),
     launches: new LaunchIntents(),
+    plays,
     learn,
     school: new SchoolService({ puzzles }),
     puzzles,
@@ -158,7 +175,10 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     openings,
     endgames: new EndgamesService({ db, engine, tablebaseUrl: env.TABLEBASE_URL, publicUrl: env.PUBLIC_URL }),
     exercises: new ExercisesService(),
+    reactions: new ReactionService({ events, time: systemTime, seatOf: (id, user) => sessions.view(id, user).yourSeats[0] ?? null }),
     telemetry,
+    achievements,
+    cosmetics: new CosmeticsService({ db, time: systemTime, achievements }),
     async close() {
       // Tournaments first, so nothing starts new games while sessions settle and checkpoint.
       tournaments.stop();
@@ -167,6 +187,8 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
       chaosQueue.stop();
       sessions.stop();
       daily.cards.stop();
+      plays.stop();
+      achievements.stop();
       await Promise.all([engine.close(), telemetry.stop()]);
     },
   };

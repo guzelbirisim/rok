@@ -1,8 +1,7 @@
 import { i18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import type { SessionView } from '@rok/shared';
-import { useEffect, useRef } from 'react';
-import { toast } from 'sonner';
+import { useEffect } from 'react';
 import { isDiscord, loadDiscordSdk } from '@/lib/discord';
 import { playSound } from '@/lib/sound';
 import { clockAtReceipt } from './clockMath';
@@ -19,20 +18,6 @@ export function useLowTimeWarning(session: SessionView, receivedAt: number, offs
     const timer = setTimeout(() => playSound('tick'), ms - WARN_MS);
     return () => clearTimeout(timer);
   }, [ms]);
-}
-
-/** "+30 s from mira" for everyone in the game, once per gift; gifts made before the screen opened stay quiet. */
-export function useTimeGiftToast(session: SessionView): void {
-  const gift = session.timeGift;
-  const seen = useRef({ at: gift?.at ?? 0, id: gift?.id ?? 0 });
-  useEffect(() => {
-    // Ids restart with the server, times don't; two gifts can share a millisecond.
-    if (!gift || gift.at < seen.current.at || (gift.at === seen.current.at && gift.id === seen.current.id)) return;
-    seen.current = { at: gift.at, id: gift.id };
-    playSound('notify');
-    const name = gift.from.name;
-    toast(i18n._(msg`+30 s from ${name}`), { id: `gift-${session.id}-${gift.id}` });
-  }, [gift, session.id]);
 }
 
 /** Inside Discord, shows "Playing Chess, vs Bob" on the player's profile while a game is on. */

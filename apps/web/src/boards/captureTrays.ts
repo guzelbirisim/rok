@@ -1,3 +1,5 @@
+import type { I18n } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import {
   type CaptureSnapshot,
   captureTimeline,
@@ -9,7 +11,7 @@ import {
   type TrayPiece,
 } from '@rok/rules';
 import { useId, useMemo, useState } from 'react';
-import { PIECE_NAMES } from './Pocket';
+import { pieceCount } from './Pocket';
 import { type PieceFlight, usePieceMotion } from './pieceFlight';
 import type { PieceKey } from './pieces';
 
@@ -40,13 +42,12 @@ export function railsFor(trays: Trays, bottom: Side): Rails {
   return { top: trays[otherSide(bottom)], bottom: trays[bottom] };
 }
 
-/** "Took 2 pawns, a knight, up 3", for screen readers. */
-export function trayLabel(counts: TrayCounts, lead: number): string {
-  const parts = TRAY_ORDER.filter((t) => counts[t] > 0).map((t) =>
-    counts[t] === 1 ? `a ${PIECE_NAMES[t]}` : `${counts[t]} ${PIECE_NAMES[t]}s`,
-  );
-  const taken = parts.length === 0 ? 'Nothing taken' : `Took ${parts.join(', ')}`;
-  return lead > 0 ? `${taken}, up ${lead}` : taken;
+/** "Took 2 pawns and 1 knight, up 3", for screen readers. */
+export function trayLabel(i18n: I18n, counts: TrayCounts, lead: number): string {
+  const parts = TRAY_ORDER.filter((p) => counts[p] > 0).map((p) => pieceCount(i18n, p, counts[p]));
+  if (parts.length === 0) return i18n._(msg`Nothing taken`);
+  const pieces = new Intl.ListFormat(i18n.locale).format(parts);
+  return lead > 0 ? i18n._(msg`Took ${pieces}, up ${lead}`) : i18n._(msg`Took ${pieces}`);
 }
 
 /** Both trays at one point of the game; `events` are the move that just arrived live (its captures pop in). */

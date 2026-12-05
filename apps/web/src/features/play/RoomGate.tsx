@@ -26,7 +26,7 @@ export function RoomGate() {
         <Illustration name="crossedSwords" className="size-28" float />
       </motion.div>
       <div className="flex flex-col gap-2">
-        <h1 className="arcade-title text-4xl sm:text-5xl">
+        <h1 className="arcade-title text-[clamp(1.75rem,8vw,2.25rem)] sm:text-5xl">
           <Trans>Play with friends</Trans>
         </h1>
         <p className="font-semibold text-muted-foreground">

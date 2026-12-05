@@ -1,5 +1,5 @@
 import type { Messages } from '@lingui/core';
-import type { Locale } from '@rok/shared';
+import { LOCALES, type Locale } from '@rok/shared';
 
 export type CatalogImporters = Record<Exclude<Locale, 'en'>, () => Promise<{ messages: Messages }>>;
 
@@ -24,7 +24,7 @@ export function catalogLoader(importers: CatalogImporters): (locale: Locale) => 
 /** Every area's catalog (`locales/<area>/<lang>.po`), each a small chunk compiled by the Lingui Vite plugin. */
 const AREA_CATALOGS = import.meta.glob<{ messages: Messages }>(['../../locales/*/*.po', '!../../locales/*/en.po']);
 
-/** A language's messages from all areas, downloaded together. */
+/** A language's messages from all areas, downloaded together into one map: `npm run i18n:check` fails when two areas translate a message differently. */
 function allAreas(locale: Exclude<Locale, 'en'>): () => Promise<{ messages: Messages }> {
   const files = Object.entries(AREA_CATALOGS).filter(([path]) => path.endsWith(`/${locale}.po`));
   return async () => {
@@ -33,4 +33,5 @@ function allAreas(locale: Exclude<Locale, 'en'>): () => Promise<{ messages: Mess
   };
 }
 
-export const loadCatalog = catalogLoader({ tr: allAreas('tr') });
+const translated = LOCALES.filter((locale): locale is Exclude<Locale, 'en'> => locale !== 'en');
+export const loadCatalog = catalogLoader(Object.fromEntries(translated.map((locale) => [locale, allAreas(locale)])) as CatalogImporters);

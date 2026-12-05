@@ -1,6 +1,6 @@
 import type { PublicUser } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
-import { resolveStartupSession, type StartupDeps } from './startupSession';
+import { resolveStartupSession, type StartupDeps, signInUntilReachable } from './startupSession';
 
 const alice: PublicUser = { id: '1', name: 'Alice', avatarUrl: '/a.png' };
 const rejected = new Error('UNAUTHORIZED');
@@ -59,5 +59,66 @@ describe('resolveStartupSession', () => {
     const denied = new Error('User denied');
     const result = await resolveStartupSession(deps({ isDiscord: true, signInWithDiscord: () => Promise.reject(denied) }));
     expect(result).toEqual({ status: 'error', error: denied });
+  });
+});
+
+describe('signInUntilReachable', () => {
+  const offline = new TypeError('Failed to fetch');
+
+  /** A server that's down (restarting) for the first `downFor` sign-ins, then answers. */
+  function restartingServer(downFor: number) {
+    let calls = 0;
+    return {
+      deps: deps({
+        readStoredToken: () => 't1',
+        loadUser: () => (++calls <= downFor ? Promise.reject(offline) : Promise.resolve(alice)),
+      }),
+      calls: () => calls,
+    };
+  }
+
+  it('signs in by itself once a restarting server answers again', async () => {
+    const server = restartingServer(2);
+    const sleeps: number[] = [];
+    const reports: string[] = [];
+    await signInUntilReachable(
+      server.deps,
+      { isUnreachable: (e) => e === offline, isCurrent: () => true, sleep: async (ms) => void sleeps.push(ms) },
+      (result) => reports.push(result.status),
+    );
+    expect(reports).toEqual(['error', 'error', 'signedIn']);
+    expect(sleeps).toEqual([1000, 2000]);
+  });
+
+  it('stops when a newer sign-in takes over while waiting', async () => {
+    const server = restartingServer(5);
+    let current = true;
+    const reports: string[] = [];
+    await signInUntilReachable(
+      server.deps,
+      {
+        isUnreachable: (e) => e === offline,
+        isCurrent: () => current,
+        sleep: async () => {
+          current = false;
+        },
+      },
+      (result) => reports.push(result.status),
+    );
+    expect(reports).toEqual(['error']);
+    expect(server.calls()).toBe(1);
+  });
+
+  it("doesn't retry a failure Rok answered, like a refused Discord sign-in", async () => {
+    const denied = new Error('User denied');
+    const sleeps: number[] = [];
+    const reports: unknown[] = [];
+    await signInUntilReachable(
+      deps({ isDiscord: true, signInWithDiscord: () => Promise.reject(denied) }),
+      { isUnreachable: (e) => e === offline, isCurrent: () => true, sleep: async (ms) => void sleeps.push(ms) },
+      (result) => reports.push(result),
+    );
+    expect(reports).toEqual([{ status: 'error', error: denied }]);
+    expect(sleeps).toEqual([]);
   });
 });

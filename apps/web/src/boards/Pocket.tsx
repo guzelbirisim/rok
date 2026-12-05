@@ -1,3 +1,6 @@
+import type { I18n } from '@lingui/core';
+import { msg, plural } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import type { Side } from '@rok/rules';
 import type { DropRole, Pocket as PocketCounts } from '@rok/shared';
 import { type CSSProperties, type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from 'react';
@@ -8,7 +11,21 @@ import { usePieces } from './pieces';
 
 export const POCKET_ROLES: readonly DropRole[] = ['p', 'n', 'b', 'r', 'q'];
 
-export const PIECE_NAMES: Record<DropRole, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen' };
+/** "2 pawns": how many of one piece type there are, for screen readers. */
+export function pieceCount(i18n: I18n, role: DropRole, count: number): string {
+  switch (role) {
+    case 'p':
+      return i18n._(msg`${plural(count, { one: '# pawn', other: '# pawns' })}`);
+    case 'n':
+      return i18n._(msg`${plural(count, { one: '# knight', other: '# knights' })}`);
+    case 'b':
+      return i18n._(msg`${plural(count, { one: '# bishop', other: '# bishops' })}`);
+    case 'r':
+      return i18n._(msg`${plural(count, { one: '# rook', other: '# rooks' })}`);
+    case 'q':
+      return i18n._(msg`${plural(count, { one: '# queen', other: '# queens' })}`);
+  }
+}
 
 /** A piece in the chosen set. `px` is its drawn size: under 30px it uses the classic set, which reads better small. */
 export function PieceArt({ role, color, px, className }: { role: DropRole; color: Side; px?: number; className?: string }) {
@@ -134,10 +151,11 @@ const SLOT_PIECE_PX = { sm: 20, md: 28 };
 
 /** A player's pocket: one slot per piece type with its count. Tap or drag a piece to drop it. */
 export function Pocket({ pocket, color, control, droppable, size = 'md', className }: PocketProps) {
+  const { t, i18n } = useLingui();
   return (
     <div
       role="toolbar"
-      aria-label={`${color === 'white' ? 'White' : 'Black'} pocket`}
+      aria-label={color === 'white' ? t`White pocket` : t`Black pocket`}
       className={cn('flex items-center gap-2 pt-1.5 pr-1.5', className)}
     >
       {POCKET_ROLES.map((role) => {
@@ -150,7 +168,7 @@ export function Pocket({ pocket, color, control, droppable, size = 'md', classNa
             type="button"
             disabled={!usable}
             aria-pressed={usable ? selected : undefined}
-            aria-label={`${count} ${PIECE_NAMES[role]}${count === 1 ? '' : 's'}`}
+            aria-label={pieceCount(i18n, role, count)}
             onPointerDown={usable ? (e) => control.pick(role, e) : undefined}
             onClick={usable ? (e) => e.detail === 0 && control.toggle(role) : undefined}
             className={cn(
@@ -182,6 +200,7 @@ const DOT: CSSProperties = { background: 'radial-gradient(circle, rgb(20 26 46 /
  * where it may land and takes the tap or the drag release.
  */
 export function DropLayer({ control, squares, orientation }: { control: DropControl; squares: string[]; orientation: Side }) {
+  const { t } = useLingui();
   if (!control.selected) return null;
   const files = orientation === 'white' ? 'abcdefgh' : 'hgfedcba';
   const ranks = orientation === 'white' ? '87654321' : '12345678';
@@ -197,7 +216,7 @@ export function DropLayer({ control, squares, orientation }: { control: DropCont
               type="button"
               tabIndex={legal ? 0 : -1}
               data-drop-square={square}
-              aria-label={legal ? `Drop on ${square}` : undefined}
+              aria-label={legal ? t`Drop on ${square}` : undefined}
               aria-hidden={legal ? undefined : true}
               onClick={() => (legal ? control.dropOn(square) : control.cancel())}
               style={legal ? DOT : undefined}

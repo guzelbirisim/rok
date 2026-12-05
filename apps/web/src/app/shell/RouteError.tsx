@@ -1,18 +1,25 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { type ErrorComponentProps, useRouter, useRouterState } from '@tanstack/react-router';
 import { RotateCcw } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { openExternal } from '@/lib/external';
+import { isStaleChunkError, reloadForStaleChunk } from '@/lib/staleChunks';
 import { reportError } from '@/lib/telemetry';
 import { Button } from '@/ui/button';
 import { errorCode, reportUrl } from './errorReport';
+import { Splash } from './Splash';
 
 /** "Something broke": friendly screen for errors thrown while loading or rendering a route. */
 export function RouteError({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   const page = useRouterState({ select: (s) => s.location.pathname });
+  // Code of an older build that a deploy removed isn't a crash: load the new build once the server answers.
+  const [updating] = useState(() => isStaleChunkError(error) && reloadForStaleChunk());
   const code = errorCode(error);
-  useEffect(() => reportError(error, 'boundary'), [error]);
+  useEffect(() => {
+    if (!updating) reportError(error, 'boundary');
+  }, [error, updating]);
+  if (updating) return <Splash />;
   return (
     <div role="alert" className="flex min-h-[70dvh] flex-col items-center justify-center gap-4 px-4 py-8 text-center">
       <BrokenBot />

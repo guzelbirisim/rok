@@ -1,19 +1,28 @@
 import { type Messages, setupI18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
+import { isReadyLocale, LOCALES } from '@rok/shared';
 import { describe, expect, it, vi } from 'vitest';
-import { catalogLoader, loadCatalog } from './catalogs';
+import { type CatalogImporters, catalogLoader, loadCatalog } from './catalogs';
 import { cachedCompiler, compileSource } from './compile';
+import { i18nIn } from './testing';
+
+/** Importers where only Turkish is expected to load. */
+function onlyTurkish(tr: CatalogImporters['tr']): CatalogImporters {
+  const importers = {} as CatalogImporters;
+  for (const locale of LOCALES) if (locale !== 'en') importers[locale] = () => Promise.reject(new Error('unexpected language'));
+  return { ...importers, tr };
+}
 
 describe('catalogLoader', () => {
   it('never downloads English', async () => {
     const tr = vi.fn(async () => ({ messages: {} }));
-    expect(await catalogLoader({ tr })('en')).toEqual({});
+    expect(await catalogLoader(onlyTurkish(tr))('en')).toEqual({});
     expect(tr).not.toHaveBeenCalled();
   });
 
   it('downloads a language once', async () => {
     const tr = vi.fn(async () => ({ messages: { a: ['A'] } }));
-    const load = catalogLoader({ tr });
+    const load = catalogLoader(onlyTurkish(tr));
     expect(await Promise.all([load('tr'), load('tr')])).toEqual([{ a: ['A'] }, { a: ['A'] }]);
     expect(await load('tr')).toEqual({ a: ['A'] });
     expect(tr).toHaveBeenCalledTimes(1);
@@ -24,7 +33,7 @@ describe('catalogLoader', () => {
       .fn()
       .mockRejectedValueOnce(new Error('offline'))
       .mockResolvedValue({ messages: { a: ['A'] } });
-    const load = catalogLoader({ tr });
+    const load = catalogLoader(onlyTurkish(tr));
     await expect(load('tr')).rejects.toThrow('offline');
     expect(await load('tr')).toEqual({ a: ['A'] });
     expect(tr).toHaveBeenCalledTimes(2);
@@ -53,5 +62,16 @@ describe('the Turkish catalog', () => {
     const i18n = i18nWith('tr', await loadCatalog('tr'));
     const count = 3;
     expect(i18n._(msg`Not in any catalog: ${count} moves`)).toBe('Not in any catalog: 3 moves');
+  });
+});
+
+describe('languages still being translated', () => {
+  it('show English, never blank, where an entry has no translation yet', async () => {
+    for (const locale of LOCALES.filter((l) => !isReadyLocale(l))) {
+      const i18n = await i18nIn(locale);
+      expect(i18n._(msg`Settings`), locale).toBe('Settings');
+      // A learndata entry (packages/shared/src/learn): an explicit id, with its English as the message.
+      expect(i18n._('Checkpoint'), locale).toBe('Checkpoint');
+    }
   });
 });

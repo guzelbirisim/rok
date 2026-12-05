@@ -1,9 +1,11 @@
 import { msg } from '@lingui/core/macro';
 import { lazy } from 'react';
 import { tableSolo } from '../bughouse/solo';
+import { drawOffer } from '../shared/offers';
 import { describeTimeControl } from '../shared/timeControl';
-import type { ModeInfo } from '../types';
+import type { ModeInfo, ModeOffer } from '../types';
 import { handBrainHowTo } from './howTo';
+import { PIECE_LABELS, PIECE_NAMES } from './pieces';
 
 export const handBrainInfo: ModeInfo<'handbrain'> = {
   id: 'handbrain',
@@ -31,6 +33,25 @@ export const handBrainInfo: ModeInfo<'handbrain'> = {
   seatColor: (seatId) => (seatId.startsWith('white') ? 'white' : 'black'),
   teamTint: (team) => (team === 'white' ? 'sky' : 'coral'),
   howTo: handBrainHowTo,
+  // The other team's draw offer, and for a hand the brain's call: the piece to move now, or the one called ahead.
+  offers: (session, game, i18n) => {
+    const you = game.you;
+    if (you === null || session.status !== 'active' || session.flagPending !== null || game.outcome) return [];
+    const offers: ModeOffer<'handbrain'>[] = [];
+    if (game.drawOffer !== null && game.drawOffer !== you.color)
+      offers.push(drawOffer(game.drawOfferId, i18n._(msg`The other team offers a draw`)));
+    if (you.role === 'hand' && !you.solo) {
+      const ply = game.moves.length;
+      if (game.turn === you.color && game.pick) {
+        const piece = i18n._(PIECE_LABELS[game.pick]);
+        offers.push({ key: `pick-${ply}`, kind: 'team', text: i18n._(msg`Your brain says: ${piece}`) });
+      } else if (game.turn !== you.color && game.prePick) {
+        const called = i18n._(PIECE_NAMES[game.prePick]);
+        offers.push({ key: `prepick-${ply}-${game.prePick}`, kind: 'team', text: i18n._(msg`Your brain called ${called}`) });
+      }
+    }
+    return offers;
+  },
   ReplayView: lazy(() => import('./HandBrainReplay').then((m) => ({ default: m.HandBrainReplay }))),
   // Its games are plain chess, so the engine review still works.
   reviews: true,

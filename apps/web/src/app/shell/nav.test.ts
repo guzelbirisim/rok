@@ -6,6 +6,12 @@ import { isNavActive, NAV_ITEMS } from './nav';
 const active = (pathname: string, home: NavHome | null = null) =>
   NAV_ITEMS.filter((item) => isNavActive(item, pathname, home)).map((item) => inEnglish(item.label));
 
+describe('NAV_ITEMS', () => {
+  it('keeps Quest next to You, after the play tabs', () => {
+    expect(NAV_ITEMS.map((item) => inEnglish(item.label))).toEqual(['Play', 'Chaos', 'Learn', 'Quest', 'You']);
+  });
+});
+
 describe('isNavActive', () => {
   it('lights exactly one item for each section', () => {
     expect(active('/daily')).toEqual(['Quest']);

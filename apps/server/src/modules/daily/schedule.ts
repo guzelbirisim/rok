@@ -56,17 +56,18 @@ export interface WeekdayRamp {
 }
 
 /**
- * Monday: a big edge against a weak computer. Sunday: a small edge against a strong one.
- * Each weekday has its own eval bucket; the level climbs one step a day.
+ * Monday: a big edge against a weak computer. Sunday: a small edge against a stronger one.
+ * Each weekday has its own eval bucket; the level climbs every other day and stays within the
+ * levels that sometimes play a weaker move (1-4), because from level 5 up hardly anyone won.
  */
 export const WEEKDAY_RAMP: readonly WeekdayRamp[] = [
   { weekday: 'Monday', buckets: [6], level: 1 },
-  { weekday: 'Tuesday', buckets: [5], level: 2 },
-  { weekday: 'Wednesday', buckets: [4], level: 3 },
-  { weekday: 'Thursday', buckets: [3], level: 4 },
-  { weekday: 'Friday', buckets: [2], level: 5 },
-  { weekday: 'Saturday', buckets: [1], level: 6 },
-  { weekday: 'Sunday', buckets: [0], level: 7 },
+  { weekday: 'Tuesday', buckets: [5], level: 1 },
+  { weekday: 'Wednesday', buckets: [4], level: 2 },
+  { weekday: 'Thursday', buckets: [3], level: 2 },
+  { weekday: 'Friday', buckets: [2], level: 3 },
+  { weekday: 'Saturday', buckets: [1], level: 3 },
+  { weekday: 'Sunday', buckets: [0], level: 4 },
 ];
 
 export interface DailyPosition {

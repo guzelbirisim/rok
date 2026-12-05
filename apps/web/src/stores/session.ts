@@ -3,8 +3,8 @@ import { TRPCClientError } from '@trpc/client';
 import { create } from 'zustand';
 import { isDiscord, signInWithDiscordActivity } from '@/lib/discord';
 import { localStore } from '@/lib/storage';
-import { errorMessage, queryClient, setAuthToken, trpcClient } from '@/lib/trpc';
-import { resolveStartupSession } from './startupSession';
+import { isUnreachable, queryClient, setAuthToken, trpcClient } from '@/lib/trpc';
+import { signInUntilReachable } from './startupSession';
 
 export type SessionStatus = 'loading' | 'signedOut' | 'signedIn' | 'error';
 
@@ -12,7 +12,8 @@ interface SessionStore {
   status: SessionStatus;
   user: PublicUser | null;
   token: string | null;
-  error: string | null;
+  /** Why signing in failed, null when it didn't. Kept as the error and put into words (`errorMessage`) while rendering, in the player's language. */
+  error: unknown;
   /** Website: redirect to Discord sign-in, coming back to `returnTo` (default: the current page). */
   signIn(returnTo?: string): void;
   /** Website: forget the session on this device. */
@@ -73,17 +74,29 @@ export const useSession = create<SessionStore>()((set) => {
   async function bootstrap(): Promise<void> {
     const attempt = ++epoch;
     set({ status: 'loading', error: null });
-    const result = await resolveStartupSession({
-      isDiscord,
-      signInWithDiscord: signInWithDiscordActivity,
-      readStoredToken: () => localStore.get(TOKEN_KEY),
-      loadUser,
-      isRejectedToken,
-    });
-    if (attempt !== epoch) return;
-    if (result.status === 'signedIn') signedIn(result.token, result.user);
-    else if (result.status === 'signedOut') signedOut();
-    else set({ status: 'error', error: errorMessage(result.error) });
+    await signInUntilReachable(
+      {
+        isDiscord,
+        signInWithDiscord: signInWithDiscordActivity,
+        readStoredToken: () => localStore.get(TOKEN_KEY),
+        loadUser,
+        isRejectedToken,
+      },
+      {
+        isUnreachable,
+        isCurrent: () => attempt === epoch,
+        sleep: (ms) => {
+          const { promise, resolve } = Promise.withResolvers<void>();
+          setTimeout(resolve, ms);
+          return promise;
+        },
+      },
+      (result) => {
+        if (result.status === 'signedIn') signedIn(result.token, result.user);
+        else if (result.status === 'signedOut') signedOut();
+        else set({ status: 'error', error: result.error });
+      },
+    );
   }
 
   return {
@@ -116,7 +129,7 @@ export const useSession = create<SessionStore>()((set) => {
         signedIn(token, user);
         return true;
       } catch (error) {
-        if (attempt === epoch) set({ status: 'error', error: errorMessage(error) });
+        if (attempt === epoch) set({ status: 'error', error });
         return false;
       }
     },

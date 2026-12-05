@@ -34,7 +34,7 @@ apps/server/
     db/                  client.ts, schema.ts (re-exports every module's tables), test helpers
     trpc/                init.ts (procedures, context, error formatter), router.ts (AppRouter = all module routers)
     i18n/                i18nFor(locale), UserError, Discord locales (discord.ts), locales/<area>/<lang>.po for server text
-    platform/            discord API client, auth (sessions/JWT), event bus, rooms + presence
+    platform/            discord API client, auth (sessions/JWT), event bus, rooms + presence, metrics, error reports
     sessions/            generic live session engine: seats, clocks, deadlines, persistence, projections
     modes/<mode>/        one folder per game mode, implementing the Mode contract
     modules/<module>/    product features: router.ts, service.ts, schema.ts, *.test.ts
@@ -60,6 +60,7 @@ Dependency direction: `routes → features → ui/boards/lib → shared/rules`. 
 - **Realtime** uses tRPC subscriptions (async generators). Events go through the typed event bus (`platform/events.ts`); subscriptions filter by topic and yield full snapshots, never diffs, so reconnects are trivial.
 - **Identity** comes from ctx.user only. Guild/channel ids come from verified rooms (Discord activity-instance API), never from input.
 - **Raw Fastify routes** only for things tRPC can't do: OAuth redirects, binary images, OG HTML, health.
+- **Error reports**: with `SENTRY_DSN` set, `platform/errors.ts` sends unexpected server errors (5xx, tRPC and WebSocket failures, background jobs, uncaught errors) to GlitchTip, errors only. Call `captureError(err, tags)` where an error is caught and swallowed; UserError and other 4xx are skipped. Tags are templates and enums (route, procedure, mode, job), never Discord ids, names or tokens.
 - **Database**: add tables in your module's schema.ts and export them from `db/schema.ts`. Tests use an in-memory database created from the schema (`createTestDb()`) and the dev server syncs its file to the schema, so you don't need migration files while developing; generate one before merging (existing migrations are never edited).
 
 ## Live sessions (all realtime games)

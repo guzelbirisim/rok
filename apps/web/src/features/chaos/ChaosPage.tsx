@@ -16,12 +16,13 @@ import {
   UsersIcon,
 } from 'lucide-react';
 import { MotionConfig } from 'motion/react';
-import { type ReactNode, useEffect, useState } from 'react';
+import { lazy, type ReactNode, Suspense, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { isDiscord } from '@/lib/discord';
 import { playSound } from '@/lib/sound';
 import { track } from '@/lib/telemetry';
 import { errorMessage, useTRPC } from '@/lib/trpc';
+import { useMediaQuery } from '@/lib/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { useUser } from '@/stores/session';
 import { Button } from '@/ui/button';
@@ -67,6 +68,8 @@ const msgSurprise = msg`Secret rules, rolled when the game starts. Could be anyt
 const msgSecret = msg`Secret rules, rolled when the game starts.`;
 const msgHowChaosWorks = msg`How Chaos works`;
 const EMPTY_LOBBY: LobbySection = { challenges: [], tables: [], live: [] };
+// The preview's scripted boards load after the lobby.
+const ChaosPreview = lazy(() => import('./ChaosPreview').then((m) => ({ default: m.ChaosPreview })));
 
 /** /chaos: experimental games. Duels with mutators, a free-for-all table and a winner-stays line. */
 export function ChaosPage({ roomCode }: { roomCode?: string }) {
@@ -133,33 +136,43 @@ function ChaosLobby({
   const outgoing = lobby.challenges.filter((c) => isChaos(c.setup) && c.from.id === me.id);
   const [pick, setPick] = useState<ChaosPick>(queue?.line.some((u) => u.id === me.id) ? 'stays' : 'surprise');
   const [sheet, setSheet] = useState<'duel' | 'ffa' | null>(null);
+  // Wide screens show the preview in the right column, the rest under the tiles.
+  const wide = useMediaQuery('(min-width: 1024px)');
+  const preview = (
+    <Suspense fallback={<Skeleton className={wide ? 'h-96' : 'h-36'} />}>
+      <ChaosPreview pick={pick} wide={wide} onCustomize={() => setSheet('duel')} />
+    </Suspense>
+  );
 
   const tiles = (
-    <MotionConfig reducedMotion="user">
-      <ToggleGroup
-        type="single"
-        aria-label={t`What to play`}
-        value={pick}
-        onValueChange={(value) => {
-          // Custom always opens its sheet, even when it's already picked (Radix sends '' then).
-          if (value === 'custom' || (value === '' && pick === 'custom')) return setSheet('duel');
-          const next = CHAOS_PICKS.find((p) => p === value);
-          if (next) setPick(next);
-        }}
-        className="grid grid-cols-3 gap-x-2.5 gap-y-3 sm:gap-x-3 sm:gap-y-4"
-      >
-        {CHAOS_PICKS.map((p) => (
-          <ToggleGroupItem
-            key={p}
-            value={p}
-            className="min-h-24 min-w-0 flex-col gap-1.5 px-1 pt-2.5 pb-2 text-[11px] min-[400px]:text-xs sm:text-sm [&_svg]:size-full"
-          >
-            <PickArt pick={p} />
-            <span className="max-w-full truncate">{t(PICK_LABELS[p])}</span>
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
-    </MotionConfig>
+    <>
+      <MotionConfig reducedMotion="user">
+        <ToggleGroup
+          type="single"
+          aria-label={t`What to play`}
+          value={pick}
+          onValueChange={(value) => {
+            // Custom always opens its sheet, even when it's already picked (Radix sends '' then).
+            if (value === 'custom' || (value === '' && pick === 'custom')) return setSheet('duel');
+            const next = CHAOS_PICKS.find((p) => p === value);
+            if (next) setPick(next);
+          }}
+          className="grid grid-cols-3 gap-x-2.5 gap-y-3 sm:gap-x-3 sm:gap-y-4"
+        >
+          {CHAOS_PICKS.map((p) => (
+            <ToggleGroupItem
+              key={p}
+              value={p}
+              className="min-h-24 min-w-0 flex-col gap-1.5 px-1 pt-2.5 pb-2 text-[11px] min-[400px]:text-xs sm:text-sm [&_svg]:size-full"
+            >
+              <PickArt pick={p} />
+              <span className="max-w-full text-center leading-tight text-balance break-words">{t(PICK_LABELS[p])}</span>
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      </MotionConfig>
+      {!wide && preview}
+    </>
   );
 
   return (
@@ -212,6 +225,7 @@ function ChaosLobby({
           {pick === 'stays' && <WinnerStaysPanel room={room} queue={queue} tiles={tiles} />}
         </div>
         <div className="flex flex-col gap-4">
+          {wide && preview}
           {outgoing.length > 0 && (
             <Panel className="flex flex-col gap-2.5 p-4">
               <h2 className="arcade-label text-sm text-accent">

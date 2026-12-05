@@ -1,10 +1,22 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg, plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { type MoveInput, moveToUci, replayMoves } from '@rok/rules';
-import { DAILY_MAX_MOVES, type DailyAttemptView, type DailyLeaderboard, type DailyMoveResult, starsOnTrack } from '@rok/shared';
+import {
+  bucket,
+  COUNT_EDGES,
+  DAILY_MAX_MOVES,
+  type DailyAttemptView,
+  type DailyLeaderboard,
+  type DailyMoveResult,
+  type DailySafetyCatch,
+  type QuestStars,
+  starsOnTrack,
+} from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { TRPCClientError } from '@trpc/client';
 import { Chess } from 'chess.js';
-import { Flag } from 'lucide-react';
+import { Flag, LifeBuoy } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { useGameScreen } from '@/app/shell/chrome';
@@ -13,11 +25,13 @@ import { GameFrame } from '@/boards/GameFrame';
 import { usePremove } from '@/boards/usePremove';
 import { levelStrength } from '@/lib/engine/levels';
 import { RobotAvatar } from '@/lib/engine/RobotAvatar';
+import { track } from '@/lib/telemetry';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
 import { useSession } from '@/stores/session';
+import { Button } from '@/ui/button';
 import { InfoHint } from '@/ui/kit';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { Meter } from '@/ui/kit/Meter';
@@ -42,12 +56,24 @@ const MIN_REPLY_MS = 450;
 /** How long the "Great move!" sticker stays. */
 const STICKER_MS = 1600;
 
+const CATCHES: Record<DailySafetyCatch, MessageDescriptor> = {
+  mate: msg`That move lets the bot checkmate you.`,
+  blunder: msg`That move throws away your lead.`,
+  draw: msg`That move ends in a draw, and a draw counts as a loss.`,
+};
+
 interface Pending {
   fen: string;
   from: string;
   to: string;
   /** When the move was made: the timer stops there while the bot answers. */
   at: number;
+}
+
+/** A move the safety net stopped, kept so "Play it anyway" can send it again. */
+interface Caught {
+  kind: DailySafetyCatch;
+  move: MoveInput;
 }
 
 interface Props {
@@ -79,6 +105,7 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
   const [attempt, setAttempt] = useState(initial);
   const [pending, setPending] = useState<Pending | null>(null);
   const [sticker, setSticker] = useState(0);
+  const [caught, setCaught] = useState<Caught | null>(null);
   const move = useMutation(trpc.daily.move.mutationOptions());
   const resign = useMutation(trpc.daily.resign.mutationOptions());
   const now = useNow();
@@ -100,7 +127,7 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
   const thinking = pending !== null;
   const playing = attempt.status === 'playing';
   const timeMs = questTime({ timeMs: attempt.timeMs, playing, turnStarted, now, movedAt: pending?.at ?? null });
-  const track = starsOnTrack(attempt.playerMoves);
+  const onTrack = starsOnTrack(attempt.playerMoves, attempt.safetyNetUsed);
   const lastBotMove = attempt.moves.length >= 2 && attempt.moves.length % 2 === 0 ? steps.at(-1)?.san : undefined;
   const botLine = thinking ? t`Thinking...` : lastBotMove ? t`played ${lastBotMove}` : t(levelStrength(attempt.level));
   const rows = board ? partyRows(board, me?.id ?? null) : [];
@@ -118,13 +145,26 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
     if (attempt.botHealth - result.botHealth >= GREAT_MOVE_DROP && result.status === 'playing') setSticker(Date.now());
     setAttempt(result);
     setTurnStarted(Date.now());
-    if (result.status === 'playing') onSync();
-    else if (result.termination && isBoardReason(result.termination)) setEnded(result);
+    if (result.status === 'playing') {
+      onSync();
+      return;
+    }
+    // Counted when the server says it's over, so leaving during the final pause still reports it.
+    track('quest_end', { result: result.status, stars: result.stars, moves: bucket(result.playerMoves, COUNT_EDGES) });
+    if (result.termination && isBoardReason(result.termination)) setEnded(result);
     else onFinished(result);
+  }
+
+  /** The safety net stopped the move: the board snaps back and the player's clock keeps running. */
+  function caughtBy(result: DailyMoveResult, kind: DailySafetyCatch, m: MoveInput) {
+    setPending(null);
+    setAttempt(result);
+    setCaught({ kind, move: m });
   }
 
   function onMove(m: MoveInput): boolean {
     if (thinking || attempt.status !== 'playing') return false;
+    setCaught(null);
     const chess = new Chess(attempt.fen);
     chess.move(m);
     const sentAt = Date.now();
@@ -133,7 +173,10 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
       { number: attempt.number, uci: moveToUci(m), ply: attempt.moves.length },
       {
         onSuccess: (result) => {
-          window.setTimeout(() => finish(result), Math.max(0, MIN_REPLY_MS - (Date.now() - sentAt)));
+          window.setTimeout(
+            () => (result.caught ? caughtBy(result, result.caught, m) : finish(result)),
+            Math.max(0, MIN_REPLY_MS - (Date.now() - sentAt)),
+          );
         },
         onError: (err) => {
           setPending(null);
@@ -207,6 +250,11 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
       <Flag /> <Trans>Give up</Trans>
     </ConfirmButton>
   );
+  // Shown in place of Give up, beside or under the board, so it never hides a piece.
+  const catchPanel = caught && playing && !thinking && (
+    <SafetyNetCatch kind={caught.kind} best={onTrack.stars} onDismiss={() => setCaught(null)} onPlayAnyway={() => onMove(caught.move)} />
+  );
+  const controls = catchPanel || giveUp;
 
   if (compact) {
     const number = attempt.number;
@@ -223,9 +271,18 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
           </div>
           <MovesCount used={attempt.playerMoves} />
           <MoveBudget used={attempt.playerMoves} className="h-3.5" />
-          <Stars value={track.stars} size="sm" />
+          <Stars value={onTrack.stars} size="sm" />
           <span className="truncate text-xs font-bold text-muted-foreground">
-            {!playing ? <Trans>Game over</Trans> : thinking ? <Trans>Bot is thinking...</Trans> : <Trans>Your move</Trans>} · {time}
+            {caught && playing && !thinking ? (
+              <Trans>Safety net! Try another move.</Trans>
+            ) : !playing ? (
+              <Trans>Game over</Trans>
+            ) : thinking ? (
+              <Trans>Bot is thinking...</Trans>
+            ) : (
+              <Trans>Your move</Trans>
+            )}{' '}
+            · {time}
           </span>
         </div>
       </div>
@@ -250,8 +307,9 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
       <PanelLabel className="text-muted-foreground">
         <Trans>Stars on track</Trans>
       </PanelLabel>
-      <Stars value={track.stars} size="md" />
-      <span className="text-xs font-bold text-muted-foreground">{starsOnTrackText(i18n, track)}</span>
+      <Stars value={onTrack.stars} size="md" />
+      <span className="text-xs font-bold text-muted-foreground">{starsOnTrackText(i18n, onTrack)}</span>
+      <SafetyNetState used={attempt.safetyNetUsed} />
     </Panel>
   );
   const botCard = <BotCard level={attempt.level} line={botLine} health={attempt.botHealth} thinking={thinking} />;
@@ -279,7 +337,7 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
           <>
             {botCard}
             {timePanel}
-            {giveUp}
+            {controls}
           </>
         }
       />
@@ -300,11 +358,12 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
               </div>
               <MoveBudget used={attempt.playerMoves} />
               <div className="flex items-center gap-2">
-                <Stars value={track.stars} size="sm" />
-                <span className="truncate text-xs font-bold text-muted-foreground">{starsOnTrackText(i18n, track)}</span>
+                <Stars value={onTrack.stars} size="sm" />
+                <span className="truncate text-xs font-bold text-muted-foreground">{starsOnTrackText(i18n, onTrack)}</span>
               </div>
+              <SafetyNetState used={attempt.safetyNetUsed} />
             </Panel>
-            {giveUp}
+            {controls}
           </>
         }
       />
@@ -321,7 +380,7 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
               <MovesCount used={attempt.playerMoves} />
             </Stat>
             <Stat label={t`Stars`}>
-              <Stars value={track.stars} size="sm" />
+              <Stars value={onTrack.stars} size="sm" />
             </Stat>
             <Stat label={t`Time`}>
               <span className="font-display text-xl tabular-nums">{formatDuration(timeMs)}</span>
@@ -337,10 +396,13 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
       bottom={
         <div className="flex flex-col gap-2">
           <MoveBudget used={attempt.playerMoves} className="h-4" />
-          <PartyChips rows={rows} />
+          <div className="flex items-center justify-between gap-3">
+            <PartyChips rows={rows} />
+            <SafetyNetState used={attempt.safetyNetUsed} className="ml-auto shrink-0" />
+          </div>
         </div>
       }
-      controls={giveUp}
+      controls={controls}
     />
   );
 }
@@ -360,5 +422,58 @@ function Stat({ label, children }: { label: string; children: ReactNode }) {
       <span className="arcade-label text-[11px] text-muted-foreground">{label}</span>
       {children}
     </Panel>
+  );
+}
+
+/** The safety net stopped a losing move: say why and what a win can still earn, then let the player pick again or insist. */
+function SafetyNetCatch({
+  kind,
+  best,
+  onDismiss,
+  onPlayAnyway,
+}: {
+  kind: DailySafetyCatch;
+  /** The most stars a win can still earn, now that the net is used. */
+  best: QuestStars;
+  onDismiss: () => void;
+  onPlayAnyway: () => void;
+}) {
+  const { t } = useLingui();
+  return (
+    <Panel role="alert" glow="orange" className="flex animate-title-slam flex-col gap-2 p-3">
+      <p className="flex items-start gap-2 text-sm font-bold">
+        <LifeBuoy aria-hidden className="mt-0.5 size-5 shrink-0 text-warning" />
+        <span>
+          <Trans>Careful!</Trans> {t(CATCHES[kind])}{' '}
+          {t`${plural(best, {
+            one: 'Your safety net caught it, so # star is the best now.',
+            other: 'Your safety net caught it, so # stars is the best now.',
+          })}`}
+        </span>
+      </p>
+      <div className="flex flex-wrap gap-2 gap-y-3">
+        <Button size="sm" onClick={onDismiss}>
+          <Trans>Pick another move</Trans>
+        </Button>
+        <Button size="sm" variant="quiet" onClick={onPlayAnyway}>
+          <Trans>Play it anyway</Trans>
+        </Button>
+      </div>
+    </Panel>
+  );
+}
+
+/** Whether the once-per-quest safety net is still there. */
+function SafetyNetState({ used, className }: { used: boolean; className?: string }) {
+  return (
+    <span className={cn('flex items-center gap-1.5 text-xs font-bold', used ? 'text-muted-foreground' : 'text-foreground', className)}>
+      <LifeBuoy aria-hidden className={cn('size-4 shrink-0', !used && 'text-warning')} />
+      {used ? <Trans>Safety net used</Trans> : <Trans>Safety net ready</Trans>}
+      <InfoHint title={msg`Safety net`}>
+        <Trans>
+          Once per quest, if a move would throw the win away, the game stops it so you can pick another. Using it means 2 stars at most.
+        </Trans>
+      </InfoHint>
+    </span>
   );
 }

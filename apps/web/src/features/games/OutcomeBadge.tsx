@@ -7,7 +7,12 @@ import { Tip } from '@/ui/tooltip';
 import type { Outcome } from './gameView';
 
 const STYLES: Record<Outcome, { label: MessageDescriptor; hint: MessageDescriptor; icon: typeof Trophy; className: string }> = {
-  win: { label: msg`Win`, hint: msg`You won this game`, icon: Trophy, className: 'bg-primary text-ink' },
+  win: {
+    label: msg({ message: 'Win', context: 'game result' }),
+    hint: msg`You won this game`,
+    icon: Trophy,
+    className: 'bg-primary text-ink',
+  },
   loss: { label: msg`Loss`, hint: msg`You lost this game`, icon: X, className: 'bg-warning text-ink' },
   draw: {
     label: msg({ message: 'Draw', context: 'game result' }),

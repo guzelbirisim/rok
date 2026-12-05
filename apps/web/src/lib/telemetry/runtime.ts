@@ -72,6 +72,7 @@ export function startRuntime(deps: RuntimeDeps): Runtime {
         language: navigator.language,
         reducedMotion: reducedMotion.matches,
         launch: launch(),
+        exp: moment.exp,
       }),
     hidden: () => document.visibilityState === 'hidden',
     canSend: () => platformKnown && navigator.onLine,

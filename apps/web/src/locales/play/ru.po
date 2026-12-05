@@ -1,0 +1,2203 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-05 23:23+0300\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: ru\n"
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "\"When I say\" waits for you to press Start. Otherwise it starts by itself after the countdown."
+msgstr ""
+
+#: apps/web/src/features/modes/shared/timeControl.ts
+msgid "{base}+{increment}"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/index.ts
+msgid "{clock}, host x2"
+msgstr ""
+
+#: apps/web/src/features/watch/GamesRail.tsx
+msgid "{count, plural, one {# other game} other {# other games}}"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "{countdown} left"
+msgstr ""
+
+#: apps/web/src/features/session/flagPending.ts
+msgid "{deciders} can let you keep playing."
+msgstr ""
+
+#: apps/web/src/features/play/people.ts
+msgid "{free, plural, one {# seat left} other {# seats left}}"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/index.ts
+msgid "{hostName} offers a draw"
+msgstr ""
+
+#: apps/web/src/features/session/teams.ts
+msgid "{hostName} opened a table · {describe}"
+msgstr ""
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "{hours} h"
+msgstr ""
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "{label} table"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "{leader} leads"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "{left, plural, one {# on} other {# on}}"
+msgstr ""
+
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "{live, plural, one {# live} other {# live}}"
+msgstr ""
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "{m} min"
+msgstr ""
+
+#: apps/web/src/features/play/ExpiryRing.tsx
+msgid "{minutes}m"
+msgstr ""
+
+#: apps/web/src/features/watch/GameMini.tsx
+msgid "{modeName}: {names}. Open it big"
+msgstr ""
+
+#: apps/web/src/features/watch/GameMini.tsx
+msgid "{modeName}: open seats. Open it big"
+msgstr ""
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "{myName}'s Arena"
+msgstr ""
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "{myName}'s Round Robin"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "{name} offers a draw"
+msgstr ""
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "{name} stepped away"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "{name} wants to undo"
+msgstr ""
+
+#: apps/web/src/features/session/offers.ts
+msgid "{names} asked for a rematch"
+msgstr ""
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "{names} won"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "{round} of {totalRounds}"
+msgstr ""
+
+#: apps/web/src/features/tournaments/format.ts
+msgid "{score} pt"
+msgstr ""
+
+#: apps/web/src/features/tournaments/format.ts
+msgid "{score} pts"
+msgstr ""
+
+#: apps/web/src/features/session/FlagOverlay.tsx
+msgid "{seconds} seconds left"
+msgstr ""
+
+#: apps/web/src/features/session/seatLine.ts
+msgid "{side} · away"
+msgstr ""
+
+#: apps/web/src/features/session/seatLine.ts
+msgid "{side} · to move"
+msgstr ""
+
+#: apps/web/src/features/session/seatLine.ts
+msgid "{side} · your move"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "{waiting, plural, one {# waiting} other {# waiting}}"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "{winner} wins!"
+msgstr ""
+
+#: apps/web/src/features/tournaments/Standings.tsx
+msgid "{wins}W {draws}D {losses}L · SB {sonnebornBerger}"
+msgstr ""
+
+#: apps/web/src/features/watch/GamesRail.tsx
+msgid "+{hidden} more"
+msgstr ""
+
+#: apps/web/src/features/session/OfferBanner.tsx
+msgid "+30 s"
+msgstr ""
+
+#: apps/web/src/features/session/offers.ts
+msgid "+30 s from {name}"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "1 v 1"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/index.ts
+msgid "1 v many"
+msgstr ""
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "50-move draw"
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "8 levels, from First steps to Master"
+msgstr ""
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "A clock ran out. The other side can take the win, or give 2:00 and keep playing. If they don't answer in 30 seconds, they win."
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "A race against the clock: play as many games as you can before the Arena ends."
+msgstr ""
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+msgid "A table is a game waiting for players. You sit down first, friends pick the free seats, everyone taps Ready, and then you (the host) press Start."
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "A win is 1 point and a draw ½. When every board is over, the side with more points wins."
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "A win is 1 point, a draw ½, a loss 0. After the last round, most points wins."
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "A win is 2 points, a draw 1, a loss 0. Aborted games don't count."
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+msgid "Abort"
+msgstr ""
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Aborted"
+msgstr ""
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "About {lower}"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "After you move, the next board that waits for you opens by itself."
+msgstr ""
+
+#. Underlined inside "by agreement"; must match that translation
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "agreement"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "All boards"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "All done"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "All done!"
+msgstr ""
+
+#: apps/web/src/features/watch/GamesRail.tsx
+msgid "All games"
+msgstr ""
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "All set!"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "All tournaments"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "All your games are done"
+msgstr ""
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Almost there"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "An Arena is a fast free-for-all; a Round robin has everyone play everyone. Host one and see who comes out on top."
+msgstr ""
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+msgid "An open challenge is a game offer anyone in this room can accept. To play someone specific, tap Challenge next to their name: only they get the invite. It expires after 2 minutes."
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "And that is you. Champion!"
+msgstr ""
+
+#: apps/web/src/features/play/ChallengeCard.tsx
+msgid "Anyone"
+msgstr ""
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+msgid "Anyone here can take it, or challenge a friend"
+msgstr ""
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+#: apps/web/src/features/tournaments/format.ts
+msgid "Arena"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/UndoControls.tsx
+msgid "Ask to take back your last move"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/UndoControls.tsx
+msgid "Asked"
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "At a {statusMode} table"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Attack the other king so it can't escape. That's checkmate, and the game is yours."
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Auto next"
+msgstr ""
+
+#: apps/web/src/features/session/ClockBar.tsx
+#: apps/web/src/features/session/seatLine.ts
+msgid "Away"
+msgstr ""
+
+#: apps/web/src/features/play/LiveGames.tsx
+msgid "Back in"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+msgid "Back to live"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+msgid "Back to the end"
+msgstr ""
+
+#: apps/web/src/features/session/SessionScreen.tsx
+#: apps/web/src/features/session/WaitingRoom.tsx
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "Back to the lobby"
+msgstr ""
+
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "Back to the tournament"
+msgstr ""
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "Back to tournament"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Be the first to join!"
+msgstr ""
+
+#. Underlined: the whole "before it really started"
+#: apps/web/src/features/session/outcome.ts
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "before it really started"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Before you move, check what your opponent's last move attacks."
+msgstr ""
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+#: apps/web/src/features/session/seatLine.ts
+#: apps/web/src/features/session/teams.ts
+msgid "Black"
+msgstr ""
+
+#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+msgid "Blitz"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Board {boardNumber}"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Board {number}"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Board {number} goes to your friend. The other boards play on."
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Board {number}: {friend}"
+msgstr ""
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Boom!"
+msgstr ""
+
+#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+msgid "Bullet"
+msgstr ""
+
+#: apps/web/src/features/session/outcome.ts
+msgid "by abandonment"
+msgstr ""
+
+#: apps/web/src/features/session/outcome.ts
+msgid "by agreement"
+msgstr ""
+
+#: apps/web/src/features/session/outcome.ts
+msgid "by checkmate"
+msgstr ""
+
+#: apps/web/src/features/session/outcome.ts
+msgid "by insufficient material"
+msgstr ""
+
+#: apps/web/src/features/session/outcome.ts
+msgid "by repetition"
+msgstr ""
+
+#: apps/web/src/features/session/outcome.ts
+msgid "by resignation"
+msgstr ""
+
+#: apps/web/src/features/session/outcome.ts
+msgid "by stalemate"
+msgstr ""
+
+#: apps/web/src/features/session/outcome.ts
+msgid "by the 50-move rule"
+msgstr ""
+
+#: apps/web/src/features/play/ChallengeCard.tsx
+msgid "Cancel challenge"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+msgid "Cancel the game before it gets going. Nobody wins or loses."
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Cancel this board before it gets going. Nobody wins or loses."
+msgstr ""
+
+#: apps/web/src/features/modes/standard/UndoControls.tsx
+msgid "Cancel your request"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Castle early: the king steps two squares toward a rook and the rook hops over, so your king hides behind pawns."
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Challenge"
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Challenge {name}"
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Challenge a friend"
+msgstr ""
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+msgid "Challenge is up! Anyone here can take it."
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Challenge sent to {name}"
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Challenge sent to the room"
+msgstr ""
+
+#: apps/web/src/features/play/PlayWatcher.tsx
+msgid "challenges you · {game}"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Check, draws and time"
+msgstr ""
+
+#. Underlined inside "by checkmate"; must match that translation
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "checkmate"
+msgstr ""
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Checkmate"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Checkmate wins"
+msgstr ""
+
+#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+msgid "Chill"
+msgstr ""
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Claimed"
+msgstr ""
+
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Clap"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Classic"
+msgstr ""
+
+#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+#: apps/web/src/features/modes/simul/SimulSetup.tsx
+msgid "Clock"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "Clocks"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulSetup.tsx
+msgid "Colors"
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Colors are balanced: everyone gets about as many whites as blacks."
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Copy invite link"
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Copy invite link for room {code}"
+msgstr ""
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Couldn't load this game"
+msgstr ""
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Create arena"
+msgstr ""
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Create round robin"
+msgstr ""
+
+#: apps/web/src/features/play/ChallengeCard.tsx
+#: apps/web/src/features/play/PlayWatcher.tsx
+msgid "Decline"
+msgstr ""
+
+#: apps/web/src/features/play/PlayWatcher.tsx
+msgid "Dismiss"
+msgstr ""
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Draw"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+msgctxt "button"
+msgid "Draw"
+msgstr ""
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Draw agreed"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/index.ts
+msgid "Draw on board {number}?"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+#: apps/web/src/features/session/OfferBanner.tsx
+msgid "Draw?"
+msgstr ""
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Duration"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "Each board ends on its own: checkmate, resign, out of time or a draw. A win is 1 point, a draw ½. When every board is done, the side with more points wins."
+msgstr ""
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "Each friend plays their own board as usual. You can peek at the other boards while you wait."
+msgstr ""
+
+#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+msgid "Each player gets their own time. \"3+2\" means 3 minutes each, plus 2 seconds added after every move. If your time runs out, you lose. 1 and 2 minutes are Bullet (super fast), 3 and 5 are Blitz (fast), 10 and 15 are Rapid (time to think), and No clock lets you take as long as you like."
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Each round, every player gets one game. With an odd number of players, one person sits out (a bye)."
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulSetup.tsx
+msgid "Every board has its own two clocks. \"5+3\" gives each friend 5 minutes plus 3 seconds per move. The host gets twice the time on each board, and their clock there only runs while it's their move on that board."
+msgstr ""
+
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "Every game in this room, live. Tap a board to watch it big; the others stay on the side. You can see every move but you can't play in them."
+msgstr ""
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Everyone is ready. Press Start!"
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Everyone plays everyone exactly once, so the best player really comes out on top."
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Everyone plays everyone once, one round at a time. Win 1, draw ½. Most points wins."
+msgstr ""
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Everyone plays everyone once, round by round."
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "Everyone plays everyone once. {playerCount, plural, one {# player} other {# players}}, {rounds, plural, one {# round} other {# rounds}}."
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Everyone with this code plays in the same lobby. Tap the code to copy an invite link and send it to friends."
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Everyone you pick plays everyone else once. Pick 3 to 10 people who are in this room."
+msgstr ""
+
+#: apps/web/src/features/play/ExpiryRing.tsx
+msgid "Expires in {seconds, plural, one {# second} other {# seconds}}"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Fight for the middle of the board with your pawns and knights."
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Finding your next opponent"
+msgstr ""
+
+#: apps/web/src/features/tournaments/format.ts
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "Finished"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+msgid "Flip a coin"
+msgstr ""
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Format"
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Free"
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Friend games need someone else in this room. Invite a friend, or play while you wait."
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Friend games need someone else with Rok open in this channel. Invite a friend, or play while you wait."
+msgstr ""
+
+#: apps/web/src/features/modes/simul/index.ts
+msgid "Friends"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "Friends play one game"
+msgstr ""
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+msgid "Friends take seats, then you start"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "Friends: use the time while the host is away to plan your next move."
+msgstr ""
+
+#: apps/web/src/features/play/people.ts
+msgid "full"
+msgstr ""
+
+#: apps/web/src/features/play/TableList.tsx
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Full"
+msgstr ""
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "Game aborted"
+msgstr ""
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Game not found"
+msgstr ""
+
+#: apps/web/src/features/session/finalPosition.ts
+#: apps/web/src/features/session/ResultPanel.tsx
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Game over"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Games"
+msgstr ""
+
+#: apps/web/src/features/play/LiveGames.tsx
+msgid "Games being played in this room right now. Tap Watch to follow one live, or Watch all to see every board at once. You can see every move but you can't play in them."
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Games start by themselves"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Games start by themselves when the timer runs out."
+msgstr ""
+
+#: apps/web/src/features/play/TableList.tsx
+msgid "Games waiting for players. Tap Join to take a free seat; the host starts once everyone is ready."
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Get on fire"
+msgstr ""
+
+#: apps/web/src/features/session/GiveTimeButton.tsx
+msgid "Give them 30 more seconds"
+msgstr ""
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Give them 30 s"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Give up this board"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+msgid "Give up this game. Your opponent wins."
+msgstr ""
+
+#: apps/web/src/features/session/GiveTimeButton.tsx
+msgid "Give your opponent 30 more seconds"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Go to its room"
+msgstr ""
+
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Good game"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Good old chess, one on one"
+msgstr ""
+
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Great move"
+msgstr ""
+
+#: apps/web/src/features/session/sessionHooks.ts
+msgid "Hanging out"
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Here now"
+msgstr ""
+
+#: apps/web/src/features/session/OfferBanner.tsx
+msgid "Hide"
+msgstr ""
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Horde wiped out"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/index.ts
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Host"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/index.ts
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Host {host} – {friends}"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulSetup.tsx
+msgid "Host colors"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulSetup.tsx
+msgid "Host is White"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "Host one"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "Host: play solid openings you know well, so each move is quick."
+msgstr ""
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "Host: while a friend thinks, you can already pick your next move on their board (a premove). It plays the moment they reply."
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "How a Round robin works"
+msgstr ""
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "How a table works"
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "How an Arena works"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "How far along"
+msgstr ""
+
+#: apps/web/src/features/tournaments/FormatHowTo.tsx
+msgid "How it works"
+msgstr ""
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "How long"
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "How long new games keep starting. Games still going when time is up still count."
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "How points work"
+msgstr ""
+
+#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+msgid "How the clock works"
+msgstr ""
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "How to play {name}"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "How to read this table"
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "If you leave after it starts, your game now and every game left count as losses."
+msgstr ""
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "If your king is attacked (check), you must save it. No legal move but not in check is a draw (stalemate). With a clock, running out of time loses."
+msgstr ""
+
+#: apps/web/src/features/tournaments/format.ts
+msgid "In {countdown}"
+msgstr ""
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "In {m} min"
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "In {statusMode}"
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "In this room"
+msgstr ""
+
+#. Underlined inside "by insufficient material"; must match that translation
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "insufficient material"
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Invite"
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Invite friends"
+msgstr ""
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "It's a draw"
+msgstr ""
+
+#: apps/web/src/features/watch/TournamentWatch.tsx
+msgid "Its games show up here once you're in it."
+msgstr ""
+
+#: apps/web/src/features/play/TableList.tsx
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Join"
+msgstr ""
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Join {label}"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Join again"
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Join late? No problem, you can jump in until the timer ends."
+msgstr ""
+
+#: apps/web/src/features/play/RoomGate.tsx
+msgid "Join room"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "Join the arena"
+msgstr ""
+
+#: apps/web/src/features/watch/TournamentWatch.tsx
+msgid "Join the tournament's room"
+msgstr ""
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Joining {seatName}"
+msgstr ""
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Joining…"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Jump to the next board after I move"
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Just you in here"
+msgstr ""
+
+#: apps/web/src/features/session/FlagOverlay.tsx
+msgid "Keep"
+msgstr ""
+
+#: apps/web/src/features/session/FlagOverlay.tsx
+msgid "Keep playing"
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Keep the tournament open so you never miss your next game."
+msgstr ""
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "King and queen"
+msgstr ""
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "King of the hill"
+msgstr ""
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "King taken"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "King: one square in any direction. Queen: as far as she likes in a straight line or diagonally."
+msgstr ""
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Knight and pawn"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Knight: an L shape (two squares, then one to the side) and it can jump over pieces. Pawn: one square forward (two on its first move), captures one square diagonally, and turns into a queen (or any piece you pick) on the far side."
+msgstr ""
+
+#: apps/web/src/features/tournaments/format.ts
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Last games"
+msgstr ""
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Last one standing"
+msgstr ""
+
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Laugh"
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Learn"
+msgstr ""
+
+#: apps/web/src/features/session/SessionScreen.tsx
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Leave"
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Leave room"
+msgstr ""
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Leave the game"
+msgstr ""
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Leave the game (counts as giving up)"
+msgstr ""
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Leave the game?"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Leave the tournament?"
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Leaving"
+msgstr ""
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Leaving counts as giving up."
+msgstr ""
+
+#: apps/web/src/features/tournaments/Standings.tsx
+msgctxt "left the tournament"
+msgid "left"
+msgstr ""
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Left the game"
+msgstr ""
+
+#: apps/web/src/features/tournaments/Crosstable.tsx
+msgid "live"
+msgstr ""
+
+#: apps/web/src/features/session/SessionScreen.tsx
+#: apps/web/src/features/tournaments/format.ts
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "Live"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "Live · round {round}/{totalRounds}"
+msgstr ""
+
+#: apps/web/src/features/watch/TournamentWatch.tsx
+msgid "Live games"
+msgstr ""
+
+#: apps/web/src/features/play/LiveGames.tsx
+msgid "Live now"
+msgstr ""
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Loading…"
+msgstr ""
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "Lobby"
+msgstr ""
+
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Love it"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Misclicked? Tap Undo to ask your friend for a takeback. They can say yes or no."
+msgstr ""
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+msgid "Mode"
+msgstr ""
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Move here"
+msgstr ""
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Move to {seatName}"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+#: apps/web/src/features/session/MoveStrip.tsx
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Moves"
+msgstr ""
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Name (optional)"
+msgstr ""
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Need {missing} more"
+msgstr ""
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+msgid "New game"
+msgstr ""
+
+#: apps/web/src/features/play/RoomGate.tsx
+msgid "New room"
+msgstr ""
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "New tournament"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Next"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Next ({waiting})"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Next board that waits for you (N)"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Next game"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Next round"
+msgstr ""
+
+#: apps/web/src/features/session/OfferBanner.tsx
+msgid "No"
+msgstr ""
+
+#: apps/web/src/features/modes/shared/timeControl.ts
+#: apps/web/src/features/modes/simul/index.ts
+msgid "No clock"
+msgstr ""
+
+#: apps/web/src/features/watch/TournamentWatch.tsx
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "No games right now"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "No games were played."
+msgstr ""
+
+#: apps/web/src/features/tournaments/Standings.tsx
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "No games yet"
+msgstr ""
+
+#: apps/web/src/features/session/MoveStrip.tsx
+msgid "No moves yet"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "No one leads yet"
+msgstr ""
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "No pieces left"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "No tournaments yet"
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Nobody else yet. Invite a friend!"
+msgstr ""
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "Nobody yet"
+msgstr ""
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Nonstop games against the clock. Win streaks score double!"
+msgstr ""
+
+#: apps/web/src/features/session/OfferBanner.tsx
+msgid "Not now"
+msgstr ""
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Not ready"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/simulNav.ts
+msgctxt "aborted board"
+msgid "Off"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Offer a draw on this board"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+msgid "Offer a draw: if they agree, nobody wins"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+msgid "Offered"
+msgstr ""
+
+#: apps/web/src/features/reactions/emotes.ts
+#: apps/web/src/features/tournaments/Standings.tsx
+msgid "On fire"
+msgstr ""
+
+#: apps/web/src/features/tournaments/Standings.tsx
+msgid "On fire: wins count double"
+msgstr ""
+
+#: apps/web/src/features/session/outcome.ts
+msgid "on time"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "One host plays 2 to 6 friends at the same time, one board per friend. Each board is a normal game of chess."
+msgstr ""
+
+#: apps/web/src/features/modes/simul/index.ts
+msgid "One player takes on everyone at once"
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "One position for the whole server"
+msgstr ""
+
+#: apps/web/src/features/play/TableList.tsx
+msgid "Open"
+msgstr ""
+
+#: apps/web/src/features/session/Seat.tsx
+msgctxt "empty seat"
+msgid "Open"
+msgstr ""
+
+#: apps/web/src/features/play/RoomGate.tsx
+msgid "Open a room and send the link around."
+msgstr ""
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+msgid "Open challenge"
+msgstr ""
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+msgid "Open challenge or a friend?"
+msgstr ""
+
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "Open or join a room in the lobby to see its games."
+msgstr ""
+
+#: apps/web/src/features/session/Seat.tsx
+#: apps/web/src/features/watch/watchGames.ts
+msgid "Open seat"
+msgstr ""
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+msgid "Open table"
+msgstr ""
+
+#: apps/web/src/features/play/TableList.tsx
+msgid "Open tables"
+msgstr ""
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Open this table from its Activity to sit down."
+msgstr ""
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Opponent stepped away"
+msgstr ""
+
+#: apps/web/src/features/play/RoomGate.tsx
+msgid "or join one"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Other boards"
+msgstr ""
+
+#: apps/web/src/features/watch/OtherGames.tsx
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "Other games"
+msgstr ""
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Out of moves"
+msgstr ""
+
+#: apps/web/src/features/session/finalPosition.ts
+#: apps/web/src/features/session/flagPending.ts
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Out of time"
+msgstr ""
+
+#: apps/web/src/features/watch/watchGames.ts
+msgctxt "game result"
+msgid "Over"
+msgstr ""
+
+#: apps/web/src/features/session/OfferBanner.tsx
+msgid "Partner"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Pause"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Pause or leave?"
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Pause to stop getting new games, and resume when you are ready. Leave to stop for good; you keep your points."
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Pause: no new games until you resume. Leave: stop playing. In an Arena you keep your points and can join again."
+msgstr ""
+
+#: apps/web/src/features/session/SessionScreen.tsx
+#: apps/web/src/features/tournaments/Standings.tsx
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Paused"
+msgstr ""
+
+#: apps/web/src/features/session/FlagOverlay.tsx
+msgid "Paused {seconds}s"
+msgstr ""
+
+#: apps/web/src/features/modes/shared/GameActions.tsx
+msgid "Paused: waiting for the answer about the clock"
+msgstr ""
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Pick {rrMin} to {rrMax} players. More friends can join the room first."
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Pick a game below, then tap Challenge next to a friend or open it for anyone here."
+msgstr ""
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Pick how you want to play."
+msgstr ""
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Pieces are worth about: pawn 1, knight 3, bishop 3, rook 5, queen 9."
+msgstr ""
+
+#: apps/web/src/features/play/ChallengeCard.tsx
+#: apps/web/src/features/play/PlayWatcher.tsx
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Play"
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Play a bot"
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Play as many games as you can before the timer ends. Win 2, draw 1. Two wins in a row and your games count double!"
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Play chess on Rok"
+msgstr ""
+
+#: apps/web/src/features/session/FlagOverlay.tsx
+msgid "Play on"
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Play solo"
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+#: apps/web/src/features/play/RoomGate.tsx
+msgid "Play with friends"
+msgstr ""
+
+#: apps/web/src/features/tournaments/Crosstable.tsx
+msgid "Player"
+msgstr ""
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Players ({rrCount}/{rrMax})"
+msgstr ""
+
+#: apps/web/src/features/session/sessionHooks.ts
+msgid "Playing {modeLabel}"
+msgstr ""
+
+#: apps/web/src/features/session/ClockBar.tsx
+msgid "plays Black"
+msgstr ""
+
+#: apps/web/src/features/session/ClockBar.tsx
+msgid "plays White"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Premove"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "Press N to jump to the next board that waits for you."
+msgstr ""
+
+#: apps/web/src/features/tournaments/Crosstable.tsx
+msgid "Pts"
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Quick wins keep you on fire, so don't drag out a won game."
+msgstr ""
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+msgid "Random"
+msgstr ""
+
+#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+msgid "Rapid"
+msgstr ""
+
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Reactions"
+msgstr ""
+
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Reactions are off. Turn them on to see and send them."
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Read across a row: that player's result against each opponent. A blue dot is a game being played now. F means it was decided without playing."
+msgstr ""
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Ready"
+msgstr ""
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Ready?"
+msgstr ""
+
+#: apps/web/src/features/session/Reconnecting.tsx
+msgid "Reconnecting…"
+msgstr ""
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "Rematch"
+msgstr ""
+
+#: apps/web/src/features/session/OfferBanner.tsx
+msgid "Rematch?"
+msgstr ""
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "Rematch? Yes!"
+msgstr ""
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Repetition"
+msgstr ""
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "Replay"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+msgid "Resign"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Resign this board?"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+msgid "Resign?"
+msgstr ""
+
+#. Underlined inside "by resignation"; must match that translation
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "resignation"
+msgstr ""
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Resigned"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Resume"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Resume when you want your next game."
+msgstr ""
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "Review"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Rook and bishop"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Rook: as far as it likes, straight up, down or sideways. Bishop: as far as it likes diagonally, so it stays on one color."
+msgstr ""
+
+#: apps/web/src/features/play/RoomGate.tsx
+msgid "Room code or invite link"
+msgstr ""
+
+#: apps/web/src/features/play/RoomGate.tsx
+msgid "Room code or link"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Round"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Round {round}: {opponent}"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Round {round}: a bye"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Round {round}/{totalRounds}"
+msgstr ""
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+#: apps/web/src/features/tournaments/format.ts
+msgid "Round robin"
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Rounds"
+msgstr ""
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Rules"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/howTo.ts
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Score"
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Score points"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "See results"
+msgstr ""
+
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Send a reaction"
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Sent"
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Set up a game anyway"
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Short lessons, one idea at a time"
+msgstr ""
+
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Show reactions"
+msgstr ""
+
+#: apps/web/src/features/session/FinalMarks.tsx
+msgid "Show result"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/index.ts
+msgid "Simul"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulSetup.tsx
+msgid "Simul clocks"
+msgstr ""
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Sit at {seatName}"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "Sit down"
+msgstr ""
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Sit here"
+msgstr ""
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "So close!"
+msgstr ""
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+msgid "Solo"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "Soon"
+msgstr ""
+
+#. Underlined inside "by stalemate"; must match that translation
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "stalemate"
+msgstr ""
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Stalemate"
+msgstr ""
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Stand up"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Standings"
+msgstr ""
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Start"
+msgstr ""
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Start lights up once enough players are seated and ready."
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Start now"
+msgstr ""
+
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "Start one in the lobby!"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Start the next round?"
+msgstr ""
+
+#: apps/web/src/features/tournaments/format.ts
+msgid "Starting soon"
+msgstr ""
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Starts"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Starts in"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Status"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Stay here, your game opens by itself."
+msgstr ""
+
+#: apps/web/src/features/play/TableList.tsx
+msgid "Tables"
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Take a break"
+msgstr ""
+
+#: apps/web/src/features/session/FlagOverlay.tsx
+msgid "Take the win"
+msgstr ""
+
+#: apps/web/src/features/session/flagPending.ts
+msgid "Take the win, or give them 2:00 and keep playing."
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulSetup.tsx
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Take turns"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulSetup.tsx
+msgid "Take turns: the host is White on boards 1, 3 and 5 and Black on 2, 4 and 6."
+msgstr ""
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Taking you to the lobby."
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Tap a board to watch it big."
+msgstr ""
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Tap a free seat to join."
+msgstr ""
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Tap a free seat to sit down. Everyone seated taps Ready, then the host (the person who opened the table) presses Start. Stand up to leave your seat."
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Tap Challenge next to a friend to send them a game with your settings. They get a pop-up to accept."
+msgstr ""
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "Tap Ready when you are."
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Thanks for watching!"
+msgstr ""
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "That game isn't around anymore"
+msgstr ""
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "That table closed"
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "The finish"
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "The host can start the next round early if a game is stuck. Keep your game open so it counts for you."
+msgstr ""
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "The host moves on one board, then jumps to the next board that waits for them. Boards that wait for the host glow."
+msgstr ""
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "The host opens a Simul table and friends take a board. The host starts once at least 2 friends sit."
+msgstr ""
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "The host walks round"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "The host wins your board."
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "The host won your board."
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "The next round starts when every game of this round is done. Your next game opens on its own."
+msgstr ""
+
+#: apps/web/src/features/session/flagPending.ts
+msgid "The other side can let you keep playing."
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "The people who have Rok open in this channel, voice or text."
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "The simul goes on until every board is over."
+msgstr ""
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "They closed the game. If they don't come back within 2 minutes, you win (or the game is cancelled if it had barely started)."
+msgstr ""
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "They left"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+#: apps/web/src/features/watch/TournamentWatch.tsx
+msgid "They show up here as they start."
+msgstr ""
+
+#: apps/web/src/features/session/finalPosition.ts
+msgid "Third check"
+msgstr ""
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+msgid "This table is full. You can watch once it starts."
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "This tournament belongs to another server or chat. Open Rok there to play."
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "This tournament lives in another room."
+msgstr ""
+
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Throw a tomato"
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Tied players are split by who beat the stronger players (Sonneborn-Berger), then by the game they played each other."
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Ties"
+msgstr ""
+
+#. Underlined inside "on time"; must match that translation
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "time"
+msgstr ""
+
+#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+msgid "Time control"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Time is up"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "Time left"
+msgstr ""
+
+#: apps/web/src/features/session/flagPending.ts
+msgid "Time's up for {flagged}"
+msgstr ""
+
+#: apps/web/src/features/session/seatLine.ts
+msgid "To move"
+msgstr ""
+
+#: apps/web/src/features/session/SessionScreen.tsx
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "To the lobby"
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Today's quest"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Tournament not found"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "Tournaments"
+msgstr ""
+
+#: apps/web/src/features/session/Reconnecting.tsx
+msgid "Try now"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Two players, 16 pieces each. Trap the other king so it has no way out, and you win."
+msgstr ""
+
+#: apps/web/src/features/modes/standard/UndoControls.tsx
+msgid "Undo"
+msgstr ""
+
+#: apps/web/src/features/session/OfferBanner.tsx
+msgid "Undo?"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Unfinished games end now. Whoever doesn't have their game open loses it; if both are there it's a draw."
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Up for a game?"
+msgstr ""
+
+#: apps/web/src/features/play/LiveGames.tsx
+msgid "vs"
+msgstr ""
+
+#: apps/web/src/features/tournaments/Crosstable.tsx
+msgid "vs {opponent}"
+msgstr ""
+
+#: apps/web/src/features/session/sessionHooks.ts
+msgid "vs {opponents}"
+msgstr ""
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+msgid "Vs computer"
+msgstr ""
+
+#: apps/web/src/features/tournaments/Crosstable.tsx
+msgid "vs you"
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Wait for the round"
+msgstr ""
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Waiting"
+msgstr ""
+
+#: apps/web/src/features/session/flagPending.ts
+msgid "Waiting for {deciders}."
+msgstr ""
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Waiting for players"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Waiting for the host"
+msgstr ""
+
+#: apps/web/src/features/session/WaitingRoom.tsx
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Waiting for the host to start."
+msgstr ""
+
+#: apps/web/src/features/session/flagPending.ts
+msgid "Waiting for the other side."
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Waiting for the others to finish."
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+msgid "Waiting for their answer"
+msgstr ""
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "Waiting…"
+msgstr ""
+
+#: apps/web/src/features/play/PlayWatcher.tsx
+msgid "wants a game · {game}"
+msgstr ""
+
+#: apps/web/src/features/play/LiveGames.tsx
+#: apps/web/src/features/tournaments/Standings.tsx
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "Watch"
+msgstr ""
+
+#: apps/web/src/features/tournaments/Standings.tsx
+msgid "Watch {name}"
+msgstr ""
+
+#: apps/web/src/features/tournaments/Crosstable.tsx
+msgid "Watch {player} against {opponent}"
+msgstr ""
+
+#: apps/web/src/features/play/LiveGames.tsx
+#: apps/web/src/features/watch/TournamentWatch.tsx
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "Watch all"
+msgstr ""
+
+#: apps/web/src/features/play/LiveGames.tsx
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Watching"
+msgstr ""
+
+#: apps/web/src/features/play/NewGamePanel.tsx
+msgid "What's a table?"
+msgstr ""
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "When I say"
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "When the timer runs out no new games start. Games still going finish and count, then the podium appears."
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "When you are free, you get paired with someone free who has a similar score. Your game opens on its own."
+msgstr ""
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+#: apps/web/src/features/session/seatLine.ts
+#: apps/web/src/features/session/teams.ts
+msgid "White"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "White moves first, then you take turns. Tap a piece to see its moves as dots, then tap a dot. Land on an enemy piece to capture it."
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Who beat who"
+msgstr ""
+
+#: apps/web/src/features/session/FlagOverlay.tsx
+msgid "Win"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Win 1 · draw ½ · SB breaks ties"
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Win 1, draw ½, loss 0. SB (Sonneborn-Berger) breaks ties: you get your opponents' scores for every win and half for every draw, so beating strong players counts more."
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Win 2 · draw 1 · on fire after two wins in a row, then wins score 4"
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Win 2, draw 1, loss 0. After two wins in a row you are on fire (flame) and games count double until you don't win. The small numbers are each game's score, newest last."
+msgstr ""
+
+#: apps/web/src/features/tournaments/howTo.ts
+msgid "Win two games in a row and you catch fire: every game after that counts double until you don't win."
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "Winner: {winner}"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/howTo.ts
+msgid "With a clock, every board has two. The host's clock on a board only runs while it's the host's move there, and starts with twice the time."
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "With this room"
+msgstr ""
+
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Wow"
+msgstr ""
+
+#: apps/web/src/features/session/OfferBanner.tsx
+msgid "Yes"
+msgstr ""
+
+#: apps/web/src/features/play/LiveGames.tsx
+#: apps/web/src/features/play/TableList.tsx
+msgid "you"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+#: apps/web/src/features/reactions/ReactionBoard.tsx
+#: apps/web/src/features/session/Seat.tsx
+#: apps/web/src/features/session/WaitingRoom.tsx
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+#: apps/web/src/features/tournaments/Crosstable.tsx
+#: apps/web/src/features/tournaments/Standings.tsx
+#: apps/web/src/features/watch/GameMini.tsx
+#: apps/web/src/features/watch/watchGames.ts
+msgid "You"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "You finished #{rank} with {points}."
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "You keep your points and can join again later. A game in progress still counts."
+msgstr ""
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "You left"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+msgid "You move first"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+msgid "You move second"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "You play black. Starts when this round is done."
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "You play white. Starts when this round is done."
+msgstr ""
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "You see every move live, but you can't play in this game. Head back to the lobby to start your own."
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "You sit that round out."
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "You won your board!"
+msgstr ""
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "You won!"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "You'll be taken off the list."
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "You're in!"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "You're in. Open"
+msgstr ""
+
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "You're not in a room"
+msgstr ""
+
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "You're watching"
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Your board is a draw."
+msgstr ""
+
+#: apps/web/src/features/modes/simul/SimulGame.tsx
+msgid "Your board was called off."
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Your challenges"
+msgstr ""
+
+#: apps/web/src/features/session/Reconnecting.tsx
+msgid "Your clock"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+msgid "Your color"
+msgstr ""
+
+#: apps/web/src/features/session/Reconnecting.tsx
+msgid "Your connection dropped. The game is safe on the server, but <0>your clock is still running</0>."
+msgstr ""
+
+#: apps/web/src/features/session/Reconnecting.tsx
+msgid "Your connection dropped. The game is safe on the server."
+msgstr ""
+
+#: apps/web/src/features/tournaments/Standings.tsx
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Your game"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Your game is on!"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "Your game now and every game left count as losses."
+msgstr ""
+
+#: apps/web/src/features/session/seatLine.ts
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Your move"
+msgstr ""
+
+#: apps/web/src/features/session/offers.ts
+msgid "Your opponent"
+msgstr ""
+
+#: apps/web/src/features/modes/standard/StandardGame.tsx
+msgid "Your opponent wins this one."
+msgstr ""
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Your room"
+msgstr ""
+
+#: apps/web/src/features/session/teams.ts
+msgid "Your table · {describe}"
+msgstr ""

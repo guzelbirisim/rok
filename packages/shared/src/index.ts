@@ -1,5 +1,8 @@
+export * from './achievements';
 export * from './chesscom';
+export * from './cosmetics';
 export * from './daily';
+export * from './experiments';
 export * from './games';
 export * from './i18n';
 export * from './learn';
@@ -11,6 +14,7 @@ export * from './modes/handbrain';
 export * from './modes/simul';
 export * from './modes/standard';
 export * from './quest';
+export * from './reactions';
 export * from './rooms';
 export * from './sessions';
 export * from './share';

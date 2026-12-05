@@ -1,5 +1,6 @@
 // Part of the lazy telemetry runtime (see ./runtime).
 import {
+  type ExperimentVariants,
   type TelemetryEnvelope,
   type TelemetryEvent,
   type TelemetryEventName,
@@ -26,6 +27,8 @@ export interface EnvelopeInput {
   language: string;
   reducedMotion: boolean;
   launch: TelemetryLaunch;
+  /** The current room's experiment variants, if in a room. */
+  exp?: ExperimentVariants;
 }
 
 export function buildEnvelope(input: EnvelopeInput): EnvelopeBase {
@@ -40,6 +43,7 @@ export function buildEnvelope(input: EnvelopeInput): EnvelopeBase {
     lang: languagePart(input.language),
     reducedMotion: input.reducedMotion,
     launch: input.launch,
+    ...(input.exp && Object.keys(input.exp).length > 0 && { exp: input.exp }),
   };
 }
 
@@ -49,6 +53,7 @@ export interface Moment {
   layout: EnvelopeInput['layout'];
   width: number;
   height: number;
+  exp?: ExperimentVariants;
 }
 
 export interface TelemetryDeps {

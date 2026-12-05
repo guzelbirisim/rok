@@ -21,6 +21,7 @@ import { HrefLink } from '@/ui/kit/HrefLink';
 import { Illustration } from '@/ui/kit/Illustration';
 import { Term } from '@/ui/kit/InfoHint';
 import { Panel } from '@/ui/kit/Panel';
+import { SurveySlot } from '../experiments/SurveySlot';
 import { modeInfo, withModeUi } from '../modes/registry';
 import { FinalPauseContext } from './finalPause';
 import { type ModeReasons, outcomeFor, reasonText, type ViewerOutcome } from './outcome';
@@ -90,6 +91,12 @@ function RematchButton({ session, size }: { session: SessionView; size: ActionSi
   );
 }
 
+/**
+ * A short phone keeps the result in one row of buttons, so the final position above stays big: the
+ * secondary ones show just their icon there (screen readers still hear the word).
+ */
+const SHORT_PHONE_ICON_ONLY = '[@media(max-height:700px)_and_(max-width:639px)]:sr-only';
+
 function ResultActions({ session, onLeave, size = 'md' }: { session: SessionView; onLeave: () => void; size?: ActionSize }) {
   const ui = modeInfo(session.mode);
   const gameId = ui.replays === false ? undefined : session.gameIds[0];
@@ -108,21 +115,30 @@ function ResultActions({ session, onLeave, size = 'md' }: { session: SessionView
         <>
           <Button asChild variant="secondary" size={size}>
             <HrefLink href={`/games/${gameId}`}>
-              <FilmIcon /> <Trans>Replay</Trans>
+              <FilmIcon />{' '}
+              <span className={SHORT_PHONE_ICON_ONLY}>
+                <Trans>Replay</Trans>
+              </span>
             </HrefLink>
           </Button>
           {/* The engine review reads plain chess: modes with their own replay screen have none, unless their records stay chess. */}
           {(!ui.ReplayView || ui.reviews) && (
             <Button asChild variant="secondary" size={size}>
               <HrefLink href={`/games/${gameId}/review`}>
-                <SearchIcon /> <Trans>Review</Trans>
+                <SearchIcon />{' '}
+                <span className={SHORT_PHONE_ICON_ONLY}>
+                  <Trans>Review</Trans>
+                </span>
               </HrefLink>
             </Button>
           )}
         </>
       )}
       <Button variant="quiet" size={size} onClick={onLeave}>
-        <DoorOpenIcon /> <Trans>Lobby</Trans>
+        <DoorOpenIcon />{' '}
+        <span className={SHORT_PHONE_ICON_ONLY}>
+          <Trans>Lobby</Trans>
+        </span>
       </Button>
     </div>
   );
@@ -157,16 +173,19 @@ export function ResultPanel({ session, justEnded, onLeave }: ResultPanelProps) {
       animate={{ scale: 1, y: 0, opacity: 1 }}
       transition={{ type: 'spring', stiffness: 320, damping: 20 }}
     >
-      <Panel glow={justEnded && outcome === 'win' ? 'primary' : undefined} className="flex w-full flex-col items-center gap-2.5 p-3">
+      <Panel
+        glow={justEnded && outcome === 'win' ? 'primary' : undefined}
+        className="flex w-full flex-col items-center gap-2.5 p-3 [@media(max-height:700px)]:gap-1.5 [@media(max-height:700px)]:p-2"
+      >
         <span className="flex items-center gap-2.5 self-stretch">
           <motion.span
             className="shrink-0"
             animate={moment && outcome !== 'win' ? { rotate: [0, -8, 8, -4, 0] } : undefined}
             transition={{ duration: 1.2, delay: 0.2 }}
           >
-            <Illustration name={HEADLINES[outcome].illustration} className="size-10" />
+            <Illustration name={HEADLINES[outcome].illustration} className="size-10 [@media(max-height:700px)]:size-8" />
           </motion.span>
-          <span className="flex min-w-0 flex-col">
+          <span className="flex min-w-0 flex-col [@media(max-height:700px)]:flex-row [@media(max-height:700px)]:flex-wrap [@media(max-height:700px)]:items-baseline [@media(max-height:700px)]:gap-x-2">
             <span className={cn('arcade-title truncate text-xl leading-tight', justEnded && 'animate-title-slam')}>
               {headline(session, outcome, i18n)}
             </span>
@@ -180,6 +199,7 @@ export function ResultPanel({ session, justEnded, onLeave }: ResultPanelProps) {
           </span>
         </span>
         <ResultActions session={session} onLeave={onLeave} size="sm" />
+        {justEnded && outcome !== 'aborted' && outcome !== 'watched' && <SurveySlot after="game" occasion={session.id} />}
       </Panel>
     </motion.div>
   );

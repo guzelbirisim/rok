@@ -1,5 +1,6 @@
 import { captureTimeline, START_FEN, type TrayCounts } from '@rok/rules';
 import { describe, expect, it } from 'vitest';
+import { english, i18nIn } from '@/lib/i18n/testing';
 import { flightsFor, type LiveTrack, type Shown, trackMoves, trayLabel, traysAt } from './captureTrays';
 
 const ids = { white: 'w', black: 'b' };
@@ -8,9 +9,13 @@ const shown = (plies: number, live = true, source = ''): Shown => ({ plies, live
 
 describe('trayLabel', () => {
   it('names the pieces from pawns up and adds the lead', () => {
-    expect(trayLabel(counts({ p: 2, n: 1 }), 3)).toBe('Took 2 pawns, a knight, up 3');
-    expect(trayLabel(counts({ q: 1, r: 2 }), 0)).toBe('Took 2 rooks, a queen');
-    expect(trayLabel(counts({}), 0)).toBe('Nothing taken');
+    expect(trayLabel(english, counts({ p: 2, n: 1 }), 3)).toBe('Took 2 pawns and 1 knight, up 3');
+    expect(trayLabel(english, counts({ q: 1, r: 2 }), 0)).toBe('Took 2 rooks and 1 queen');
+    expect(trayLabel(english, counts({}), 0)).toBe('Nothing taken');
+  });
+
+  it('speaks the player language', async () => {
+    expect(trayLabel(await i18nIn('tr'), counts({ p: 2, n: 1 }), 3)).toBe('2 piyon ve 1 at aldı, 3 önde');
   });
 });
 

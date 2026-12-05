@@ -51,7 +51,14 @@ export function PlayWatcher() {
       if (left <= 0) continue;
       playSound('notify');
       // The server drops it when it expires and the dismissal below closes the toast; the duration is a fallback.
-      toast.custom((t) => <ChallengeToast challenge={c} go={go} close={() => toast.dismiss(t)} />, { id: c.id, duration: left });
+      // pointer-events-auto: an open dialog or sheet (a first-time help sheet) turns pointer events off on <body>,
+      // which would leave the pop-up visible but dead. Tapping it counts as outside the dialog, so the dialog closes
+      // as the tap goes through; keyboard focus stays trapped in the dialog as before.
+      toast.custom((t) => <ChallengeToast challenge={c} go={go} close={() => toast.dismiss(t)} />, {
+        id: c.id,
+        duration: left,
+        className: 'pointer-events-auto',
+      });
     }
     const open = new Set(lobby.challenges.map((c) => c.id));
     for (const id of before?.challenges ?? []) if (!open.has(id)) toast.dismiss(id);
@@ -109,26 +116,27 @@ function ChallengeToast({ challenge, go, close }: { challenge: ChallengeView; go
         <UserAvatar user={challenge.from} size="lg" />
         <Illustration name={ui.illustration} className="absolute -right-2 -bottom-2 size-7" />
       </span>
+      {/* The answers sit under the text: beside it, a 360px pop-up left the game itself cut off. */}
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate font-display text-lg leading-tight font-semibold">{challenge.from.name}</span>
         <span className="line-clamp-2 text-sm leading-tight font-semibold text-muted-foreground">
           {challenge.to ? t`challenges you · ${game}` : t`wants a game · ${game}`}
         </span>
-      </div>
-      <ExpiryRing challenge={challenge} />
-      <div className="flex gap-1.5">
-        <Button
-          size="icon-sm"
-          variant="secondary"
-          aria-label={challenge.to ? t`Decline` : t`Dismiss`}
-          disabled={decline.isPending}
-          onClick={() => (challenge.to ? decline.mutate({ id: challenge.id }) : close())}
-        >
-          <XIcon />
-        </Button>
-        <Button size="sm" disabled={accept.isPending} onClick={() => accept.mutate({ id: challenge.id })}>
-          {challenge.to ? <CheckIcon /> : <SwordsIcon />} <Trans>Play</Trans>
-        </Button>
+        <div className="mt-2 flex items-center justify-end gap-1.5">
+          <ExpiryRing challenge={challenge} />
+          <Button
+            size="icon-sm"
+            variant="secondary"
+            aria-label={challenge.to ? t`Decline` : t`Dismiss`}
+            disabled={decline.isPending}
+            onClick={() => (challenge.to ? decline.mutate({ id: challenge.id }) : close())}
+          >
+            <XIcon />
+          </Button>
+          <Button size="sm" disabled={accept.isPending} onClick={() => accept.mutate({ id: challenge.id })}>
+            {challenge.to ? <CheckIcon /> : <SwordsIcon />} <Trans>Play</Trans>
+          </Button>
+        </div>
       </div>
     </div>
   );

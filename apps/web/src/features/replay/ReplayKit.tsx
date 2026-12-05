@@ -66,7 +66,7 @@ export function ReplayControls({
             <Button
               size={size}
               variant="secondary"
-              aria-label={t`Start`}
+              aria-label={t({ message: 'Start', context: 'replay' })}
               disabled={atStart}
               onClick={() => cursor.go(-1)}
               className="max-[419px]:hidden"
@@ -84,7 +84,7 @@ export function ReplayControls({
           <Button
             size={size}
             variant="primary"
-            aria-label={cursor.playing ? t`Pause` : t`Play`}
+            aria-label={cursor.playing ? t({ message: 'Pause', context: 'replay' }) : t({ message: 'Play', context: 'replay' })}
             disabled={cursor.last < 0}
             onClick={cursor.togglePlay}
           >
@@ -92,7 +92,13 @@ export function ReplayControls({
           </Button>
         </Tip>
         <Tip label={t`Next move (→)`}>
-          <Button size={size} variant="secondary" aria-label={t`Next`} disabled={atEnd} onClick={() => cursor.go(cursor.index + 1)}>
+          <Button
+            size={size}
+            variant="secondary"
+            aria-label={t({ message: 'Next', context: 'replay' })}
+            disabled={atEnd}
+            onClick={() => cursor.go(cursor.index + 1)}
+          >
             <ChevronRight />
           </Button>
         </Tip>
@@ -263,11 +269,12 @@ export function ReplayResultCard({
 }) {
   const { i18n } = useLingui();
   return (
-    <Panel className="flex flex-col gap-3 p-4">
-      <div className="flex items-center gap-3">
-        <Illustration name={illustration ?? resultIllustration(game)} className="size-14 shrink-0" float />
+    <Panel className="@container flex flex-col gap-3 p-4">
+      {/* In a narrow side column the picture goes above the title, which shrinks (never under Bungee's 18px), so a long word stays whole. */}
+      <div className="flex flex-col items-start gap-2 @[14rem]:flex-row @[14rem]:items-center @[14rem]:gap-3">
+        <Illustration name={illustration ?? resultIllustration(game)} className="size-12 shrink-0 @[14rem]:size-14" float />
         <div className="flex min-w-0 flex-col">
-          <h1 className="font-display text-xl leading-tight">{title ?? resultLine(i18n, game)}</h1>
+          <h1 className="font-display text-[clamp(18px,9cqw,20px)] leading-tight">{title ?? resultLine(i18n, game)}</h1>
           <span className="text-sm font-semibold text-muted-foreground">{formatGameDate(i18n, game.endedAt, Date.now())}</span>
           {ending && <span className="text-sm font-semibold text-muted-foreground">{ending}</span>}
         </div>

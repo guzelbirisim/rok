@@ -1,6 +1,8 @@
 import { msg } from '@lingui/core/macro';
+import { othersName } from '../../session/offers';
+import { drawOffer } from '../shared/offers';
 import { describeTimeControl } from '../shared/timeControl';
-import type { ModeInfo } from '../types';
+import type { ModeInfo, ModeOffer } from '../types';
 
 export const standardInfo: ModeInfo<'standard'> = {
   id: 'standard',
@@ -60,4 +62,23 @@ export const standardInfo: ModeInfo<'standard'> = {
   },
   activeSeats: (session, game) => (session.status === 'active' ? [game.turn] : []),
   seatColor: (seatId) => (seatId === 'white' || seatId === 'black' ? seatId : undefined),
+  offers: (session, game, i18n) => {
+    // While a clock that ran out waits for its answer, nothing else counts.
+    if (game.you === null || session.status !== 'active' || session.flagPending !== null) return [];
+    const name = othersName(session, i18n);
+    const offers: ModeOffer<'standard'>[] = [];
+    if (game.drawOffer !== null && game.drawOffer !== game.you)
+      offers.push(drawOffer(game.drawOfferId, i18n._(msg`${name} offers a draw`)));
+    if (game.undoOffer !== null && game.undoOffer !== game.you) {
+      const offerId = game.undoOfferId ?? undefined;
+      offers.push({
+        key: `undo-${game.undoOfferId}`,
+        kind: 'undo',
+        text: i18n._(msg`${name} wants to undo`),
+        accept: { type: 'undo', action: 'accept', offerId },
+        decline: { type: 'undo', action: 'decline', offerId },
+      });
+    }
+    return offers;
+  },
 };

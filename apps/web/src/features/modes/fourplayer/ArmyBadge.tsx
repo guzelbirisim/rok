@@ -4,7 +4,7 @@ import { useLingui } from '@lingui/react/macro';
 import type { FourArmy, FourOutReason, FourPlayerState, FourVariant } from '@rok/shared';
 import { CrownIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 import { FourPieceArt } from '@/boards/FourPlayerBoard';
 import { ARMY_COLORS } from '@/boards/fourPlayerGeometry';
 import { cn } from '@/lib/utils';
@@ -19,6 +19,12 @@ export interface ArmyBadgeProps {
   leading: boolean;
   /** Teams: this army's fall ended the game (its pieces stay in color, so the final position still reads). */
   fallen?: FourOutReason;
+  /** The live game: who plays this army, so every corner says whose it is. */
+  name?: string;
+  /** The viewer plays this army. */
+  you?: boolean;
+  /** The army's clock (live timed games). */
+  clock?: ReactNode;
 }
 
 /** One or two short words: they sit in a small corner tile. */
@@ -30,11 +36,11 @@ const STATUS_TEXT: Record<FourOutReason, MessageDescriptor> = {
   timeout: msg({ message: 'Flagged', context: '4 Player Chess army status' }),
   abandoned: msg({ message: 'Left', context: '4 Player Chess army status' }),
   claimed: msg({ message: 'Claimed', context: '4 Player Chess army status' }),
-  empty: msg({ message: 'Empty', context: '4 Player Chess army status' }),
+  empty: msg({ message: 'Open ground', context: '4 Player Chess army status' }),
 };
 
 /** The army's tile in its cut-away corner: king, points with a "+N" pop, turn glow and status. */
-export function ArmyBadge({ army, player, variant, isTurn, leading, fallen }: ArmyBadgeProps) {
+export function ArmyBadge({ army, player, variant, isTurn, leading, fallen, name: playerName, you, clock }: ArmyBadgeProps) {
   const { t } = useLingui();
   const out = player.status !== 'active';
   const gained = useGain(player.points);
@@ -42,11 +48,9 @@ export function ArmyBadge({ army, player, variant, isTurn, leading, fallen }: Ar
   // A seat nobody took (1v1v1): its corner has no army at all.
   if (player.reason === 'empty')
     return (
-      <div className="@container grid size-full place-items-center rounded-[18%] border-2 border-dashed border-muted-foreground/40 opacity-70">
+      <div className="@container grid size-full place-items-center rounded-[18%] bg-muted/60 text-center text-muted-foreground">
         <span className="sr-only">{name}</span>
-        <span className="rounded-full bg-background/80 px-[8%] font-display text-[13cqw] leading-snug font-semibold whitespace-nowrap">
-          {t(STATUS_TEXT.empty)}
-        </span>
+        <span className="px-[8%] font-display text-[13cqw] leading-tight font-semibold">{t(STATUS_TEXT.empty)}</span>
       </div>
     );
   const status = fallen ?? (out ? player.reason : null);
@@ -66,11 +70,25 @@ export function ArmyBadge({ army, player, variant, isTurn, leading, fallen }: Ar
       {leading && variant === 'ffa' && !out && (
         <CrownIcon className="absolute -top-[14%] size-[30%] rotate-[-12deg] fill-candy-yellow text-candy-yellow drop-shadow" aria-hidden />
       )}
-      <span className={status ? 'size-[34%]' : 'size-[44%]'} aria-hidden>
-        <FourPieceArt army={army} type="k" live={!out} />
-      </span>
-      <span className="sr-only">{name}</span>
-      {variant === 'ffa' ? (
+      {playerName !== undefined ? (
+        <PlayerLabel
+          army={name}
+          player={playerName}
+          you={!!you}
+          // Teams: the army whose fall ended the game has a stopped clock that no longer means anything.
+          out={out || !!fallen}
+          clock={clock}
+          points={variant === 'ffa' ? player.points : null}
+        />
+      ) : (
+        <>
+          <span className={status ? 'size-[34%]' : 'size-[44%]'} aria-hidden>
+            <FourPieceArt army={army} type="k" live={!out} />
+          </span>
+          <span className="sr-only">{name}</span>
+        </>
+      )}
+      {playerName !== undefined ? null : variant === 'ffa' ? (
         <span className="font-display text-[26cqw] leading-none font-bold tabular-nums">{player.points}</span>
       ) : (
         !status && <span className="font-display text-[16cqw] leading-tight font-semibold">{name}</span>
@@ -78,7 +96,8 @@ export function ArmyBadge({ army, player, variant, isTurn, leading, fallen }: Ar
       {status && (
         <span
           className={cn(
-            'mt-[4%] max-w-[96%] truncate rounded-full px-[6%] font-display text-[13cqw] leading-snug font-semibold whitespace-nowrap',
+            // Two lines rather than cut off: some languages need a longer word ("Süresi bitti").
+            'mt-[4%] max-w-[96%] rounded-[0.6em] px-[6%] text-center font-display text-[13cqw] leading-tight font-semibold text-balance',
             fallen ? 'bg-destructive text-white' : 'bg-background/80',
           )}
         >
@@ -100,6 +119,46 @@ export function ArmyBadge({ army, player, variant, isTurn, leading, fallen }: Ar
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+/**
+ * Who plays the army, in its corner: "You" or the name, the army's color word, its clock (or points).
+ * Sized in container units, so it reads on a phone's small corner and a big screen's.
+ */
+export function PlayerLabel({
+  army,
+  player,
+  you,
+  out,
+  clock,
+  points,
+}: {
+  army: string;
+  player: string;
+  you: boolean;
+  out: boolean;
+  clock?: ReactNode;
+  points: number | null;
+}) {
+  const { t } = useLingui();
+  return (
+    // Container units fit the corner, with a floor so a phone's small corner stays readable.
+    <span className="flex w-full min-w-0 flex-col items-center gap-[3%] px-[6%] text-center">
+      <span
+        className={cn(
+          'max-w-full shrink-0 truncate rounded-full px-[8%] font-display text-[length:max(9px,14cqw)] leading-tight font-semibold',
+          you && 'bg-(--army) text-zinc-900',
+        )}
+      >
+        {you ? t`You` : player}
+      </span>
+      <span className="max-w-full shrink-0 truncate font-display text-[length:max(8px,11cqw)] leading-tight font-semibold text-(--army) [filter:brightness(1.25)]">
+        {army}
+      </span>
+      {!out && clock}
+      {points !== null && <span className="font-display text-[length:max(10px,18cqw)] leading-none font-bold tabular-nums">{points}</span>}
+    </span>
   );
 }
 

@@ -4,7 +4,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import type { Side } from '@rok/rules';
 import type { BughouseBoardId, BughouseBoardView, BughouseHint, BughouseLegal, BughouseView, SessionViewOf } from '@rok/shared';
 import { ArrowLeftRightIcon, FlagIcon, HourglassIcon, TrophyIcon } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import { type ComponentType, type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Board8 } from '@/boards/Board8';
@@ -14,7 +14,6 @@ import { useElementSize } from '@/lib/useElementSize';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
-import { TipBanner } from '@/ui/kit/HelpSheet';
 import { InfoHint } from '@/ui/kit/InfoHint';
 import { Panel } from '@/ui/kit/Panel';
 import { Tip } from '@/ui/tooltip';
@@ -24,7 +23,7 @@ import { GiveTimeButton } from '../../session/GiveTimeButton';
 import { CompactResult } from '../../session/ResultPanel';
 import { PAUSED_LABEL, RESIGN_BUTTON } from '../shared/GameActions';
 import type { CompactViewProps, GameViewProps, SeatProps } from '../types';
-import { HintArt, HintChips, hintText } from './hints';
+import { HintChips } from './hints';
 import { bughouseTeamLabel } from './index';
 import { soloPlayer } from './solo';
 import { boardEndOutcome, otherBoardNote } from './teamEnding';
@@ -37,9 +36,10 @@ const otherBoard = (id: BughouseBoardId): BughouseBoardId => (id === 'a' ? 'b' :
 const teamLabel = (team: string) => i18n._(bughouseTeamLabel(team));
 
 const PROMOTED: CSSProperties = { boxShadow: 'inset 0 0 0 3px rgb(255 225 77 / 0.85)' };
-// Same purple as Board8's premoves, so a queued drop reads like a queued move.
-const QUEUED: CSSProperties = { background: 'rgb(155 108 255 / 0.55)' };
-const REFUSED: CSSProperties = { background: 'rgb(255 59 107 / 0.6)' };
+// Same purple as Board8's premoves, so a queued drop reads like a queued move. backgroundImage, like Board8's marks:
+// squares already set backgroundColor, and React warns when the background shorthand is mixed with it.
+const QUEUED: CSSProperties = { backgroundImage: 'linear-gradient(rgb(155 108 255 / 0.55), rgb(155 108 255 / 0.55))' };
+const REFUSED: CSSProperties = { backgroundImage: 'linear-gradient(rgb(255 59 107 / 0.6), rgb(255 59 107 / 0.6))' };
 
 function squareStyles(board: BughouseBoardView, play: BoardPlay | null): Record<string, CSSProperties> {
   const styles: Record<string, CSSProperties> = Object.fromEntries(board.promoted.map((sq) => [sq, PROMOTED]));
@@ -57,7 +57,7 @@ function colorOn(game: BughouseView, id: BughouseBoardId): Side | null {
 }
 
 /** Plays a sound when someone drops a piece on the shown board (Board8 only knows normal moves). */
-function useDropSounds(board: BughouseBoardView) {
+function useDropSounds(board: BughouseBoardView, enabled = true) {
   const last = board.moves.at(-1)?.uci;
   const seen = useRef({ id: board.id, last });
   useEffect(() => {
@@ -65,30 +65,8 @@ function useDropSounds(board: BughouseBoardView) {
     if (before.id === board.id && before.last === last) return;
     seen.current = { id: board.id, last };
     // Swapping boards isn't a move.
-    if (before.id === board.id && last?.includes('@')) playSound(board.check ? 'check' : 'move');
-  }, [board.id, last, board.check]);
-}
-
-/** Toasts and briefly shows the partner's newest quick-chat line. */
-function usePartnerHint(game: BughouseView, partnerSeat: string | null, partnerName: string) {
-  const latest = game.hints.findLast((h) => h.seat === partnerSeat) ?? null;
-  const seenId = useRef(latest?.id ?? 0);
-  const [fresh, setFresh] = useState<typeof latest>(null);
-  // Every snapshot rebuilds the hint objects, so only a new id counts as a new hint.
-  useEffect(() => {
-    if (!latest || latest.id <= seenId.current) return;
-    seenId.current = latest.id;
-    setFresh(latest);
-    playSound('notify');
-    toast(`${partnerName}: ${i18n._(hintText(latest.hint))}`);
-  }, [latest, partnerName]);
-  const freshId = fresh?.id;
-  useEffect(() => {
-    if (freshId === undefined) return;
-    const timer = setTimeout(() => setFresh(null), 6_000);
-    return () => clearTimeout(timer);
-  }, [freshId]);
-  return fresh;
+    if (enabled && before.id === board.id && last?.includes('@')) playSound(board.check ? 'check' : 'move');
+  }, [board.id, last, board.check, enabled]);
 }
 
 /** A pocket above or below a board, with the player's name in front where no seat card says it (wide screens). */
@@ -319,7 +297,7 @@ function MiniBoard({
 }
 
 /** Both boards, all four seats and pockets, drops, premoves, partner chat and resign. In a 2v1 the solo player plays both boards. */
-export function BughouseGame({ session, game, send, Seat, wide, frame }: GameViewProps<'bughouse'>) {
+export function BughouseGame({ session, game, send, Seat, wide, clocks, frame }: GameViewProps<'bughouse'>) {
   const { t } = useLingui();
   const you = game.you;
   const solo = soloPlayer(session);
@@ -351,10 +329,9 @@ export function BughouseGame({ session, game, send, Seat, wide, frame }: GameVie
   const smallPlay = plays[smallId];
   const smallOrientation = orientationOf(smallId);
   useDropSounds(big);
+  // A 2v1's solo player also plays the board beside the big one (wide screens): they hear it too.
+  useDropSounds(small, wide && smallPlay.color !== null);
 
-  const partnerSeat = you && !soloMe ? game.boards[otherBoard(homeId)].seats[other(homeColor)] : null;
-  const partnerName = session.seats.find((s) => s.id === partnerSeat)?.user?.name ?? t`Partner`;
-  const partnerHint = usePartnerHint(game, partnerSeat, partnerName);
   const [hintCooldown, setHintCooldown] = useState(false);
 
   function sendHint(hint: BughouseHint) {
@@ -370,12 +347,11 @@ export function BughouseGame({ session, game, send, Seat, wide, frame }: GameVie
     return { ...board.pockets, [play.color]: { ...board.pockets[play.color], [drop]: board.pockets[play.color][drop] - 1 } };
   };
   const bigPockets = pocketsOf(big, bigPlay);
-  const hasPieces = bigPlay.color !== null && Object.values(bigPockets[bigPlay.color]).some((n) => n > 0);
 
   const nameOf = (board: BughouseBoardView, color: Side) => {
     const seat = session.seats.find((s) => s.id === board.seats[color]);
     if (seat && session.yourSeats.includes(seat.id)) return t`You`;
-    return seat?.user?.name ?? t`Open`;
+    return seat?.user?.name ?? t({ message: 'Open', context: 'empty seat' });
   };
   const seatLine = (board: BughouseBoardView, color: Side) => {
     const seat = session.seats.find((s) => s.id === board.seats[color]);
@@ -383,28 +359,6 @@ export function BughouseGame({ session, game, send, Seat, wide, frame }: GameVie
     return color === 'white' ? t`White · ${team}` : t`Black · ${team}`;
   };
   const smallLabel = soloMe ? t`Other board` : smallId === homeId ? t`Your board` : t`Partner`;
-
-  const bubble = (
-    <AnimatePresence>
-      {partnerHint && (
-        <motion.div
-          key={partnerHint.id}
-          initial={{ scale: 0.6, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0.6, opacity: 0 }}
-          className={cn(
-            'arcade-label flex items-center gap-2 rounded-[12px] border-3 border-ink bg-primary py-1 pr-3 pl-1.5 text-sm text-ink shadow-[0_4px_0_var(--ink)]',
-            !wide && 'pointer-events-none absolute top-2 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap',
-          )}
-        >
-          <span className="grid size-7 place-items-center rounded-lg bg-white/60">
-            <HintArt hint={partnerHint.hint} color={other(homeColor)} />
-          </span>
-          {partnerName}: {t(hintText(partnerHint.hint))}
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
 
   const twoVOneHint = solo && (
     <InfoHint title={msg`2v1`} label={msg`What's 2v1?`}>
@@ -459,16 +413,15 @@ export function BughouseGame({ session, game, send, Seat, wide, frame }: GameVie
     </InfoHint>
   );
 
+  // The partner's calls show over the board (the screen's offer banner).
   const board = (
-    <div className="relative size-full">
-      <PlayBoard session={session} game={game} board={big} play={bigPlay} legal={game.legal[bigId]} orientation={bigOrientation} flags />
-      {!wide && bubble}
-    </div>
+    <PlayBoard session={session} game={game} board={big} play={bigPlay} legal={game.legal[bigId]} orientation={bigOrientation} flags />
   );
+  const byBoard = clocks === 'board';
   // Wide screens name the pocket's owner beside it (the seat cards sit in another column); phones have the strip right there.
   const topPocket = (
     <PocketRow
-      name={wide ? nameOf(big, other(bigOrientation)) : undefined}
+      name={wide && !byBoard ? nameOf(big, other(bigOrientation)) : undefined}
       pocket={bigPockets[other(bigOrientation)]}
       color={other(bigOrientation)}
       play={bigPlay}
@@ -476,7 +429,7 @@ export function BughouseGame({ session, game, send, Seat, wide, frame }: GameVie
   );
   const bottomPocket = (
     <PocketRow
-      name={wide ? nameOf(big, bigOrientation) : undefined}
+      name={wide && !byBoard ? nameOf(big, bigOrientation) : undefined}
       pocket={bigPockets[bigOrientation]}
       color={bigOrientation}
       play={bigPlay}
@@ -484,38 +437,28 @@ export function BughouseGame({ session, game, send, Seat, wide, frame }: GameVie
     />
   );
 
-  // Tips take turns (TipBanner queues them): what 2v1 means, then how to drop.
   const soloName = solo?.user.name ?? '';
-  const tip = (
-    <>
-      {solo && (
-        <TipBanner id="bughouse-2v1" illustration="people">
-          {soloMe ? (
-            <Trans>You play both boards alone, each with its own clock. Tap the small board to switch.</Trans>
-          ) : (
-            <Trans>2v1: {soloName} plays both boards alone, each with its own clock.</Trans>
-          )}
-        </TipBanner>
-      )}
-      {playing && hasPieces && (
-        <TipBanner id="bughouse-drops">
-          <Trans>New piece! Tap it in your pocket, then an empty square to drop it.</Trans>
-        </TipBanner>
-      )}
-    </>
-  );
 
   if (wide) {
     // Short windows (1260x555 with a tip open) get the smaller cards, so Resign never scrolls out of the column.
     const seatSize = short ? 'md' : 'lg';
     return frame({
       board,
-      top: topPocket,
-      bottom: (
+      top: byBoard ? (
+        <div className="flex flex-col gap-2">
+          <Seat seatId={big.seats[other(bigOrientation)]} size="bar" subtitle={seatLine(big, other(bigOrientation))} />
+          {topPocket}
+        </div>
+      ) : (
+        topPocket
+      ),
+      bottom: byBoard ? (
         <div className="flex flex-col gap-2">
           {bottomPocket}
-          {tip}
+          <Seat seatId={big.seats[bigOrientation]} size="bar" subtitle={seatLine(big, bigOrientation)} />
         </div>
+      ) : (
+        bottomPocket
       ),
       left: (
         <SmallBoardPanel
@@ -528,14 +471,16 @@ export function BughouseGame({ session, game, send, Seat, wide, frame }: GameVie
           onSwap={swap}
           Seat={Seat}
           line={seatLine}
-        >
-          {bubble}
-        </SmallBoardPanel>
+        />
       ),
       side: (
         <div className={cn('flex flex-1 flex-col justify-center', short ? 'gap-3' : 'gap-4')}>
-          <Seat seatId={big.seats[other(bigOrientation)]} size={seatSize} subtitle={seatLine(big, other(bigOrientation))} />
-          <Seat seatId={big.seats[bigOrientation]} size={seatSize} subtitle={seatLine(big, bigOrientation)} />
+          {!byBoard && (
+            <>
+              <Seat seatId={big.seats[other(bigOrientation)]} size={seatSize} subtitle={seatLine(big, other(bigOrientation))} />
+              <Seat seatId={big.seats[bigOrientation]} size={seatSize} subtitle={seatLine(big, bigOrientation)} />
+            </>
+          )}
           {chips && (
             <Panel className="flex flex-col gap-2 p-3">
               <span className="flex items-center gap-1.5">
@@ -566,7 +511,6 @@ export function BughouseGame({ session, game, send, Seat, wide, frame }: GameVie
     board,
     top: (
       <div className="flex flex-col gap-2">
-        {tip}
         <div className="flex items-end gap-2">
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
             <PlayerStrip session={session} seatId={big.seats[other(bigOrientation)]} Seat={Seat} />
@@ -617,7 +561,6 @@ function SmallBoardPanel({
   onSwap,
   Seat,
   line,
-  children,
 }: {
   session: Session;
   game: BughouseView;
@@ -628,7 +571,6 @@ function SmallBoardPanel({
   onSwap: () => void;
   Seat: ComponentType<SeatProps>;
   line: (board: BughouseBoardView, color: Side) => string;
-  children: ReactNode;
 }) {
   const { t } = useLingui();
   // The board takes whatever height the column has left, and the pockets give way on short screens
@@ -681,7 +623,7 @@ function SmallBoardPanel({
                 play={play}
                 legal={game.legal[board.id]}
                 orientation={orientation}
-                sounds={false}
+                sounds
               />
             ) : (
               <ViewBoard session={session} game={game} board={board} orientation={orientation} onSwap={onSwap} />
@@ -691,7 +633,6 @@ function SmallBoardPanel({
       </div>
       {roomy && pockets(orientation)}
       <Seat seatId={board.seats[orientation]} size="sm" subtitle={line(board, orientation)} />
-      {children}
     </div>
   );
 }

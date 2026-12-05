@@ -1,5 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { fullMoves, type GameSummary, questStars } from '@rok/shared';
+import type { GameSummary } from '@rok/shared';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { ChevronDown, Sparkles, Undo2 } from 'lucide-react';
@@ -16,7 +16,17 @@ import { Stars } from '@/ui/kit/Stars';
 import { Skeleton } from '@/ui/skeleton';
 import { Tip } from '@/ui/tooltip';
 import { canReview } from '../replay/modeReplay';
-import { formatGameDate, GAME_FILTERS, type GamesFilter, outcomeFor, rowChip, rowResult, rowTint, rowTitle } from './gameView';
+import {
+  formatGameDate,
+  GAME_FILTERS,
+  type GamesFilter,
+  outcomeFor,
+  questRowStars,
+  rowChip,
+  rowResult,
+  rowTint,
+  rowTitle,
+} from './gameView';
 
 const PAGE_SIZE = 20;
 
@@ -167,9 +177,7 @@ function GameRow({ game, myId, now }: { game: GameSummary; myId: string; now: nu
       </Link>
       <span className="flex min-w-0 items-center gap-2.5 [grid-area:result]">
         <span className={cn('font-extrabold leading-tight', RESULT_COLORS[outcome])}>{rowResult(i18n, game, myId)}</span>
-        {game.origin === 'daily' && outcome !== 'none' && (
-          <Stars value={questStars(outcome === 'win' ? 'won' : 'failed', fullMoves(game.moveCount))} size="sm" />
-        )}
+        {game.origin === 'daily' && outcome !== 'none' && <Stars value={questRowStars(game, outcome)} size="sm" />}
       </span>
       <span className="text-right text-xs font-bold text-muted-foreground [grid-area:date] md:text-left">
         {formatGameDate(i18n, game.endedAt, now)}

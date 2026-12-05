@@ -62,6 +62,29 @@ function chirp(out, at, { from, to, length, gain = 0.5 }) {
   }
 }
 
+/** Filtered noise whose low-pass closes from `open` to `close` (0 to 1) as it decays: dust, fire, rumble. */
+function noise(out, at, { length, open = 0.5, close = 0.02, decay = 0.08, attack = 0.002, gain = 1, seed = 1 }) {
+  const rand = mulberry32(seed);
+  const start = Math.floor(at * RATE);
+  let low = 0;
+  for (let i = 0; start + i < out.length && i < RATE * length; i++) {
+    const t = i / RATE;
+    low += (open + (close - open) * (t / length)) * (rand() * 2 - 1 - low);
+    out[start + i] += gain * low * Math.min(1, t / attack) * Math.exp(-t / decay);
+  }
+}
+
+/** A low sine that drops in pitch as it fades: the body of a bang. */
+function thump(out, at, { from, to, length, decay = 0.08, gain = 1 }) {
+  const start = Math.floor(at * RATE);
+  let phase = 0;
+  for (let i = 0; start + i < out.length && i < RATE * length; i++) {
+    const t = i / RATE;
+    phase += (2 * Math.PI * (to + (from - to) * Math.exp(-t / (length / 4)))) / RATE;
+    out[start + i] += gain * Math.min(1, t / 0.002) * Math.exp(-t / decay) * Math.sin(phase);
+  }
+}
+
 function normalize(samples, peak) {
   let max = 0;
   for (const s of samples) max = Math.max(max, Math.abs(s));
@@ -186,6 +209,51 @@ const sounds = {
       out[i] += env * (Math.sin(phase) + 0.25 * Math.sin(2 * phase));
     }
     return normalize(out, 0.45);
+  },
+  // Captures by what was taken: a pawn pops like a little TNT puff, a knight or bishop goes bang,
+  // a rook lands a heavy hit, a queen gets a zap from the sky and a deep boom.
+  puff() {
+    const out = buffer(0.22);
+    knock(out, 0, { pitch: 260, bright: 1.4, gain: 0.6, seed: 11 });
+    noise(out, 0.005, { length: 0.2, open: 0.45, close: 0.03, decay: 0.05, gain: 1.3, seed: 12 });
+    thump(out, 0, { from: 220, to: 110, length: 0.12, decay: 0.035, gain: 0.5 });
+    return normalize(out, 0.85);
+  },
+  blast() {
+    const out = buffer(0.4);
+    knock(out, 0, { pitch: 230, bright: 1.6, gain: 0.5, seed: 13 });
+    noise(out, 0.004, { length: 0.38, open: 0.6, close: 0.015, decay: 0.09, gain: 1.6, seed: 14 });
+    thump(out, 0, { from: 160, to: 55, length: 0.3, decay: 0.07, gain: 0.9 });
+    return normalize(out, 0.9);
+  },
+  crash() {
+    const out = buffer(0.55);
+    knock(out, 0, { pitch: 170, bright: 2, gain: 0.7, seed: 15 });
+    thump(out, 0, { from: 120, to: 38, length: 0.5, decay: 0.12, gain: 1.2 });
+    noise(out, 0.003, { length: 0.5, open: 0.5, close: 0.01, decay: 0.13, gain: 1.4, seed: 16 });
+    // Debris falling back down.
+    for (const at of [0.12, 0.17, 0.23, 0.3])
+      knock(out, at, { pitch: 500 + at * 900, bright: 0.5, gain: 0.18, seed: Math.floor(at * 100) + 20 });
+    return normalize(out, 0.92);
+  },
+  orbital() {
+    const out = buffer(0.8);
+    // The beam: a bright zap sweeping down from the sky.
+    chirp(out, 0, { from: 2600, to: 700, length: 0.16, gain: 0.35 });
+    chirp(out, 0.01, { from: 3900, to: 1050, length: 0.14, gain: 0.15 });
+    thump(out, 0.13, { from: 140, to: 32, length: 0.65, decay: 0.2, gain: 1.3 });
+    noise(out, 0.13, { length: 0.66, open: 0.7, close: 0.008, decay: 0.16, gain: 1.6, seed: 17 });
+    knock(out, 0.13, { pitch: 150, bright: 2.2, gain: 0.8, seed: 18 });
+    return normalize(out, 0.95);
+  },
+  // A promoted piece landing: a soft whoosh up and two sweet chimes.
+  promote() {
+    const out = buffer(0.42);
+    chirp(out, 0, { from: 500, to: 1300, length: 0.12, gain: 0.2 });
+    knock(out, 0.1, { pitch: 230, gain: 0.5, seed: 19 });
+    bell(out, 0.1, { freq: 1318.5, length: 0.3, gain: 0.4, decay: 0.09 });
+    bell(out, 0.17, { freq: 1975.5, length: 0.25, gain: 0.3, decay: 0.08 });
+    return normalize(out, 0.6);
   },
 };
 

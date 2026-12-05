@@ -3,7 +3,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import type { Side } from '@rok/rules';
 import type { BughouseBoardId, BughouseSeat, GameRecord } from '@rok/shared';
 import { ArrowLeftRightIcon } from 'lucide-react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Board8 } from '@/boards/Board8';
 import { GameFrame } from '@/boards/GameFrame';
 import { Pocket } from '@/boards/Pocket';
@@ -11,6 +11,7 @@ import { playerVisual } from '@/features/games/players';
 import { CompactReplay, endingLine, ReplayControls, ReplayResultCard } from '@/features/replay/ReplayKit';
 import { ShareActions } from '@/features/replay/ShareActions';
 import { useReplayCursor } from '@/features/replay/useReplayCursor';
+import { playSound } from '@/lib/sound';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
@@ -49,6 +50,17 @@ function PlayerRow({ game, frame, board, color }: { game: GameRecord; frame: Bug
   );
 }
 
+/** Board8 only knows normal moves, so one step forward onto a drop on the big board plays the move sound here, like live. */
+function useDropSound(replay: ReplayViewProps<'bughouse'>['replay'], index: number, bigId: BughouseBoardId) {
+  const seen = useRef(index);
+  useEffect(() => {
+    const before = seen.current;
+    seen.current = index;
+    const move = replay?.moves[index]?.move;
+    if (index === before + 1 && move?.board === bigId && move.uci.includes('@')) playSound('move');
+  }, [replay, index, bigId]);
+}
+
 /**
  * A stored Bughouse match, both boards in step: every move and drop in the order they were played,
  * the pockets and all four clocks as they were. Tap the small board to make it big.
@@ -65,6 +77,7 @@ export function BughouseReplay({ game, replay }: ReplayViewProps<'bughouse'>) {
   const cursor = useReplayCursor(replay?.moves.length ?? 0, flip);
   const compact = useIsCompact();
   const wide = useMediaQuery(WIDE);
+  useDropSound(replay, cursor.index, bigId);
 
   if (!replay) {
     return (

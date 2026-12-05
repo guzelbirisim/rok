@@ -1,5 +1,5 @@
-/** Where `/` sends you: today's quest. */
-export const HOME_PATH = '/daily';
+/** Where `/` and a plain Discord launch send you: the Play tab. */
+export const HOME_PATH = '/play';
 
 export interface MatchAccess {
   status: string;

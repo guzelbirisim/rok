@@ -7,6 +7,7 @@ import { Clock } from '@/ui/kit/Clock';
 import { type PieceColor, PlayerCard } from '@/ui/kit/PlayerChip';
 import { TINTS, type Tint } from '@/ui/kit/tints';
 import type { SeatProps } from '../modes/types';
+import { ClockBar } from './ClockBar';
 import { clockAtReceipt } from './clockMath';
 import { GiveTimeButton } from './GiveTimeButton';
 import { seatLine } from './seatLine';
@@ -19,6 +20,8 @@ export interface SeatContextValue {
   active: string[];
   seatColor?: (seatId: string) => PieceColor | undefined;
   teamTint: (team: string) => Tint;
+  /** "+30 s" sits by the opponent's clock; false when the wide screen's button column has it instead. */
+  giveTimeInSeat: boolean;
 }
 
 const SeatContext = createContext<SeatContextValue | null>(null);
@@ -60,13 +63,16 @@ export function useSeatClock(seatId: string): { ms: number; running: boolean; si
 const CLOCK_SIZES = {
   sm: 'h-6 min-w-0 rounded-lg border-2 px-1.5 text-sm [&>svg]:hidden',
   md: '[&>svg]:hidden',
-  lg: 'h-14 min-w-24 px-2.5 text-[32px] [&>svg]:hidden',
+  // Beside the board the column is too narrow for a name and the big clock in one row: the clock takes its own row.
+  lg: 'h-14 min-w-24 px-2.5 text-[32px] [&>svg]:hidden @max-[22rem]:w-full @max-[22rem]:basis-full @max-[22rem]:justify-center',
+  // The bar draws its own clock (ClockBar).
+  bar: '',
   // Plain digits on the tile; the tile itself turns the team color while it runs.
   tile: 'h-auto min-w-0 border-0 bg-transparent px-0 text-lg data-running:bg-transparent data-running:text-ink [&>svg]:hidden',
 } as const;
 
 /** One seat: avatar, name, clock (server-time corrected), turn glow, connection and team accent. */
-export function Seat({ seatId, size = 'md', title, subtitle, bar, className }: SeatProps) {
+export function Seat({ seatId, size = 'md', title, subtitle, bar, noClock, className }: SeatProps) {
   const { t, i18n } = useLingui();
   const ctx = useSeatContext();
   const clockReading = useSeatClock(seatId);
@@ -77,16 +83,18 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, className }: S
   const isActive = active.includes(seatId);
   const isYou = session.yourSeats.includes(seatId);
   const style = { '--tint': TINTS[tint], '--glow': bar ? TINTS[tint] : 'var(--primary)' } as CSSProperties;
-  const clock = clockReading ? (
-    <Clock
-      ms={clockReading.ms}
-      running={clockReading.running}
-      since={clockReading.since}
-      lowMs={LOW_MS}
-      size={size === 'sm' || size === 'tile' ? 'sm' : 'md'}
-      className={CLOCK_SIZES[size]}
-    />
-  ) : null;
+  const giveTime = ctx.giveTimeInSeat && session.giveTimeTo === seat.clock && !!clockReading;
+  const clock =
+    clockReading && !noClock ? (
+      <Clock
+        ms={clockReading.ms}
+        running={clockReading.running}
+        since={clockReading.since}
+        lowMs={LOW_MS}
+        size={size === 'sm' || size === 'tile' ? 'sm' : 'md'}
+        className={CLOCK_SIZES[size]}
+      />
+    ) : null;
   const name = title ?? (isYou ? t`You` : (seat.user?.name ?? seat.label));
   const line =
     subtitle ??
@@ -94,6 +102,24 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, className }: S
       { color: ctx.seatColor?.(seatId), active: isActive, you: isYou, connected: !seat.user || seat.connected, label: seat.label },
       i18n,
     );
+
+  if (size === 'bar') {
+    return (
+      <ClockBar
+        name={seat.user ? name : t`Open seat`}
+        color={ctx.seatColor?.(seatId)}
+        clock={clockReading ?? null}
+        lowMs={LOW_MS}
+        active={isActive}
+        away={!!seat.user && !seat.connected}
+        // Spectators get the side in words too ("White · to move"): they have no "You" to go by.
+        subtitle={subtitle ?? (session.yourSeats.length === 0 ? line : undefined)}
+        extra={giveTime && <GiveTimeButton sessionId={session.id} className="h-8" />}
+        style={style}
+        className={cn(bar && 'border-l-8 border-l-(--tint)', !seat.user && 'border-dashed opacity-70', className)}
+      />
+    );
+  }
 
   if (size === 'tile') {
     return (
@@ -108,8 +134,10 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, className }: S
           className,
         )}
       >
-        <span className="arcade-label w-full truncate text-center text-[11px] leading-tight">{seat.user ? name : t`Open`}</span>
-        {clock ?? <span className="font-display text-lg leading-none">-</span>}
+        <span className="arcade-label w-full truncate text-center text-[11px] leading-tight">
+          {seat.user ? name : t({ message: 'Open', context: 'empty seat' })}
+        </span>
+        {!noClock && (clock ?? <span className="font-display text-lg leading-none">-</span>)}
         <span className="h-2 w-8 rounded-full border-2 border-ink bg-(--tint)" aria-hidden />
       </div>
     );
@@ -141,7 +169,10 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, className }: S
         data-active={isActive || undefined}
         title={seat.user.name}
         className={cn(
-          'flex h-8 min-w-0 items-center gap-1.5 rounded-[10px] border-2 border-ink bg-card py-1 pr-1 pl-1 whitespace-nowrap data-active:shadow-[0_0_0_2px_var(--glow)]',
+          // The turn ring is drawn inside the border: picture-in-picture's column clips anything outside it.
+          'flex h-8 min-w-0 items-center gap-1 rounded-[10px] border-2 border-ink bg-card py-1 pr-1 pl-1 whitespace-nowrap',
+          'data-active:border-t-(--glow) data-active:border-r-(--glow) data-active:border-b-(--glow) data-active:shadow-[inset_0_0_0_1px_var(--glow)]',
+          !bar && 'data-active:border-l-(--glow)',
           bar && 'border-l-6 border-l-(--tint)',
           className,
         )}
@@ -153,7 +184,7 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, className }: S
   }
 
   return (
-    <div style={style} className={cn('relative min-w-0', className)}>
+    <div style={style} className={cn('relative min-w-0', size === 'lg' && '@container', className)}>
       <PlayerCard
         user={{ name, avatarUrl: seat.user.avatarUrl }}
         connection={connection}
@@ -161,8 +192,8 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, className }: S
         clock={
           // Pinned to the clock's top edge: the second line keeps its room for the color and whose move it is,
           // and the card stays the same height, so the board never pays for it. md and lg only: PiP and partner boards use sm.
-          session.giveTimeTo === seat.clock && clock ? (
-            <span className="relative shrink-0">
+          giveTime && clock ? (
+            <span className={cn('relative shrink-0', size === 'lg' && '@max-[22rem]:basis-full')}>
               {clock}
               <GiveTimeButton sessionId={session.id} className="absolute -top-4 right-0 z-10 h-6 rounded-lg px-1.5 text-[11px]" />
             </span>
@@ -173,7 +204,7 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, className }: S
         subtitle={line}
         className={cn(
           'shadow-[0_6px_0_var(--ink)] data-active:shadow-[0_6px_0_var(--ink),0_0_0_3px_var(--glow),0_0_30px_color-mix(in_oklab,var(--glow)_30%,transparent)]',
-          size === 'lg' && 'px-3.5 py-3',
+          size === 'lg' && 'px-3.5 py-3 @max-[22rem]:flex-wrap',
           bar && 'border-l-[10px] border-l-(--tint)',
         )}
       />

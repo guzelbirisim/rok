@@ -10,7 +10,7 @@ import {
   type SessionViewOf,
 } from '@rok/shared';
 import { Chess } from 'chess.js';
-import { BrainIcon, EqualIcon, FlagIcon, HandshakeIcon, XIcon } from 'lucide-react';
+import { EqualIcon, FlagIcon, XIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { type ComponentType, type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 import { Board8 } from '@/boards/Board8';
@@ -31,7 +31,7 @@ import { BoardEndMarks } from '../../session/FinalMarks';
 import { FlagOverlay } from '../../session/FlagOverlay';
 import { CompactResult } from '../../session/ResultPanel';
 import { soloPlayer } from '../bughouse/solo';
-import { ACTION_BUTTON, ActionRow, OfferBar, PAUSED_LABEL, RESIGN_BUTTON } from '../shared/GameActions';
+import { ACTION_BUTTON, ActionRow, PAUSED_LABEL, RESIGN_BUTTON } from '../shared/GameActions';
 import { usePendingWrite } from '../shared/pendingWrite';
 import type { CompactViewProps, GameViewProps, SeatProps } from '../types';
 import { PIECE_LABELS, PIECE_NAMES } from './pieces';
@@ -129,7 +129,7 @@ function TeamCard({
   color: Color;
   alone: boolean;
   Seat: ComponentType<SeatProps>;
-  size: 'sm' | 'md' | 'lg';
+  size: 'bar' | 'sm' | 'md' | 'lg';
 }) {
   const { t } = useLingui();
   const role: HandBrainRole | null = game.you?.color === color ? game.you.role : null;
@@ -158,7 +158,7 @@ function TeamCard({
     <Seat
       seatId={role ? `${color}-${role}` : `${color}-hand`}
       size={size}
-      bar={size === 'sm'}
+      bar={size === 'sm' || size === 'bar'}
       title={teamTitle(name('brain'), alone ? null : name('hand'), { you: t`you`, empty: t`Open seats` })}
       subtitle={subtitle}
     />
@@ -267,12 +267,13 @@ function StatusLine({
       animate={{ scale: 1, opacity: 1 }}
       exit={{ scale: 0.9, opacity: 0 }}
       className={cn(
-        'flex w-full items-center gap-3 rounded-[14px] border-3 border-ink bg-card px-3 shadow-[0_4px_0_var(--ink)]',
-        small ? 'h-11 [&>:first-child]:size-7' : 'h-14',
+        'flex w-full items-center gap-3 rounded-[14px] border-3 border-ink bg-card px-3 py-1 shadow-[0_4px_0_var(--ink)]',
+        small ? 'min-h-11 [&>:first-child]:size-7' : 'min-h-14',
       )}
     >
       {art}
-      <span className={cn('arcade-label min-w-0 flex-1 truncate text-sm', pulse && 'animate-pulse')}>{children}</span>
+      {/* Two lines rather than cut off: other languages run longer than English. */}
+      <span className={cn('arcade-label min-w-0 flex-1 text-sm leading-tight text-balance', pulse && 'animate-pulse')}>{children}</span>
       {hint && <InfoHint>{hint}</InfoHint>}
     </motion.div>
   );
@@ -451,35 +452,12 @@ function PickerRow({ label, help, accent, picker }: { label: string; help?: Reac
   );
 }
 
-/** Draw and resign for the team; they rest while the game is `paused` for a clock that ran out. Phones get one short row. */
+/** Draw and resign for the team; they rest while the game is `paused` for a clock that ran out. Phones get one short row. The other team's offer shows over the board. */
 function Controls({ game, send, paused, wide }: { game: HandBrainView; send: Send; paused: boolean; wide: boolean }) {
   const { t } = useLingui();
   const you = game.you?.color ?? null;
   // A row of icon-and-word buttons on phones: the board gets the height.
   const row = !wide && 'h-10 flex-row gap-1.5 text-xs [&_svg]:size-4';
-  if (!paused && game.drawOffer !== null && game.drawOffer !== you) {
-    return (
-      <OfferBar
-        icon={<HandshakeIcon className="text-star" aria-hidden />}
-        actions={
-          <>
-            <Button size="sm" onClick={() => void send({ type: 'draw', action: 'accept', offerId: game.drawOfferId ?? undefined })}>
-              <Trans>Yes</Trans>
-            </Button>
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => void send({ type: 'draw', action: 'decline', offerId: game.drawOfferId ?? undefined })}
-            >
-              <Trans>No</Trans>
-            </Button>
-          </>
-        }
-      >
-        <Trans>Draw?</Trans>
-      </OfferBar>
-    );
-  }
   return (
     <ActionRow>
       {game.canAbort && (
@@ -496,7 +474,7 @@ function Controls({ game, send, paused, wide }: { game: HandBrainView; send: Sen
           disabled={paused || game.drawOffer === you}
           onClick={() => void send({ type: 'draw', action: 'offer' })}
         >
-          <EqualIcon /> {game.drawOffer === you ? <Trans>Offered</Trans> : <Trans>Draw</Trans>}
+          <EqualIcon /> {game.drawOffer === you ? <Trans>Offered</Trans> : <Trans context="button">Draw</Trans>}
         </Button>
       </Tip>
       <ConfirmButton
@@ -516,12 +494,13 @@ function Controls({ game, send, paused, wide }: { game: HandBrainView; send: Sen
 }
 
 /** Both teams as cards, the board with the called piece's squares glowing, the brain's picker or the hand's call, and team buttons. */
-export function HandBrainGame({ session, game, send, Seat, wide, frame }: GameViewProps<'handbrain'>) {
+export function HandBrainGame({ session, game, send, Seat, wide, clocks, frame }: GameViewProps<'handbrain'>) {
   const { shown, onMove } = useOptimisticMove(game, send);
   const playing = game.you !== null && session.status === 'active';
   const short = useMediaQuery('(max-height: 700px)');
   // Short phones (360x640): your own team as a slim line, since the tray right under it already says your job.
-  const ownSize = !wide && playing && short ? 'sm' : 'md';
+  const byBoard = clocks === 'board';
+  const ownSize = !wide && playing && short ? 'sm' : byBoard ? 'bar' : 'md';
   const live = playing && session.flagPending === null;
   const bottom = game.you?.color ?? 'white';
   const handMoving = !shown && game.legalMoves.length > 0;
@@ -539,36 +518,8 @@ export function HandBrainGame({ session, game, send, Seat, wide, frame }: GameVi
   const ucis = game.moves.map((m) => m.uci);
   if (shown) ucis.push(shown.uci);
   const captures = useCaptureTrays(game.initialFen, ucis);
-  const team = (color: Color, size: 'sm' | 'md' | 'lg') => (
+  const team = (color: Color, size: 'bar' | 'sm' | 'md' | 'lg') => (
     <TeamCard session={session} game={game} color={color} alone={soloTeam === color} Seat={Seat} size={size} />
-  );
-  const soloName = solo?.user.name ?? '';
-  const explain = (
-    <span className="flex flex-col gap-2">
-      <span className="flex items-center gap-2.5">
-        <BrainIcon className="size-5 shrink-0 text-pink" aria-hidden />
-        <span className="text-sm font-bold text-muted-foreground">
-          <Trans>The brain names a piece. The hand picks the move with that piece.</Trans>
-        </span>
-        <InfoHint title={msg`Who does what`} label={msg`What do brain and hand do?`}>
-          <Trans>
-            The brain picks a kind of piece, like Knight. The hand then moves one piece of that kind, choosing which one and where.
-          </Trans>
-        </InfoHint>
-      </span>
-      {solo && (
-        <span className="flex items-center gap-2.5">
-          <span className="text-sm font-bold text-muted-foreground">
-            <Trans>2v1: {soloName} plays alone and just moves.</Trans>
-          </span>
-          <InfoHint title={msg`2v1`} label={msg`What's 2v1?`}>
-            <Trans>
-              With three players, the one alone on a team is brain and hand at once, so they play normal chess against the pair.
-            </Trans>
-          </InfoHint>
-        </span>
-      )}
-    </span>
   );
   // While paused for a clock, the brain's picker rests too: the tray just says whose turn it is.
   const tray = <Tray game={game} playing={live} send={send} wide={wide} soloTeam={soloTeam} />;
@@ -597,18 +548,20 @@ export function HandBrainGame({ session, game, send, Seat, wide, frame }: GameVi
       />
     ),
     rails: railsFor(captures.trays, bottom),
-    top: !wide && team(other(bottom), 'md'),
-    bottom: !wide && (
+    top: wide ? byBoard && team(other(bottom), 'bar') : team(other(bottom), byBoard ? 'bar' : 'md'),
+    bottom: wide ? (
+      byBoard && team(bottom, 'bar')
+    ) : (
       <div className="flex flex-col gap-2">
         {team(bottom, ownSize)}
         {tray}
       </div>
     ),
-    left: (
+    // The big cards: in this narrow column their clock takes its own row, so team names and jobs aren't cut off.
+    left: !byBoard && (
       <>
-        {team(other(bottom), 'md')}
-        {team(bottom, 'md')}
-        <Panel className="px-4 py-3">{explain}</Panel>
+        {team(other(bottom), 'lg')}
+        {team(bottom, 'lg')}
       </>
     ),
     side: <div className="flex flex-1 flex-col justify-center">{tray}</div>,

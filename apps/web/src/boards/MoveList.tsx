@@ -1,3 +1,4 @@
+import { Trans } from '@lingui/react/macro';
 import { type ReactNode, useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -45,7 +46,12 @@ export function MoveList({ sans, current, onSelect, blackFirst = false, firstMov
     else if (moveBox.bottom > listBox.bottom) list.scrollTop += moveBox.bottom - listBox.bottom;
   }, [current]);
 
-  if (sans.length === 0) return <p className={cn('p-3 text-center text-muted-foreground', className)}>No moves yet</p>;
+  if (sans.length === 0)
+    return (
+      <p className={cn('p-3 text-center text-muted-foreground', className)}>
+        <Trans>No moves yet</Trans>
+      </p>
+    );
 
   const cell = (index: number | null) =>
     index === null ? (

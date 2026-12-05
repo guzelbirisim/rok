@@ -1,0 +1,129 @@
+import { REACTION_LIMITS, type ReactionView, type StandardConfig } from '@rok/shared';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createLiveTestContext, type LiveTestContext, type Player, ROOM, tick } from '../../sessions/testing';
+import { createCallerFactory } from '../../trpc/init';
+import { appRouter } from '../../trpc/router';
+
+const createCaller = createCallerFactory(appRouter);
+const untimed: StandardConfig = { timeControl: null, color: 'white' };
+
+let t: LiveTestContext;
+const feeds: (() => Promise<void>)[] = [];
+
+beforeEach(async () => {
+  t = await createLiveTestContext();
+});
+
+afterEach(async () => {
+  for (const close of feeds.splice(0)) await close();
+  await t.close();
+});
+
+/** Alice (white) and Bob (black) playing a game in the room. */
+async function startGame() {
+  const alice = t.signIn('1', 'alice');
+  const bob = t.signIn('2', 'bob');
+  await alice.join();
+  await bob.join();
+  const challenge = await alice.api.lobby.challenge({ room: ROOM, to: bob.id, setup: { mode: 'standard', config: untimed } });
+  const { sessionId } = await bob.api.lobby.accept({ id: challenge.id });
+  return { alice, bob, sessionId };
+}
+
+/** Opens `player`'s reaction feed for a game, like the game screen does. */
+async function openFeed(player: Player, sessionId: string) {
+  const controller = new AbortController();
+  const api = createCaller({ user: player.user, services: t.services }, { signal: controller.signal });
+  const it = (await api.reactions.watch({ sessionId }))[Symbol.asyncIterator]();
+  // The server pulls right away; here the first pull is what opens the feed.
+  let pending = it.next();
+  await tick();
+  // Like the WebSocket server: abort, then keep pulling until the generator has run its `finally`.
+  const close = async () => {
+    controller.abort();
+    for (let r = await pending; !r.done; r = await it.next());
+  };
+  feeds.push(close);
+  return {
+    async next(): Promise<ReactionView> {
+      const r = await pending;
+      if (r.done) throw new Error('Feed ended');
+      pending = it.next();
+      return r.value;
+    },
+    close,
+  };
+}
+
+describe('reactions', () => {
+  it('reach everyone watching the game, with the sender’s seat and no position', async () => {
+    const { alice, bob, sessionId } = await startGame();
+    const carol = t.signIn('3', 'carol');
+    const aliceFeed = await openFeed(alice, sessionId);
+    const bobFeed = await openFeed(bob, sessionId);
+    const carolFeed = await openFeed(carol, sessionId);
+
+    await carol.api.reactions.send({ sessionId, emote: 'tomato' });
+    await alice.api.reactions.send({ sessionId, emote: 'gg' });
+
+    const fromCarol = await bobFeed.next();
+    expect(fromCarol).toEqual({ id: expect.any(String), emote: 'tomato', name: 'carol', seatId: null, mine: false });
+    expect(await bobFeed.next()).toMatchObject({ emote: 'gg', name: 'alice', seatId: 'white', mine: false });
+    expect(await aliceFeed.next()).toMatchObject({ emote: 'tomato', mine: false });
+    expect(await aliceFeed.next()).toMatchObject({ emote: 'gg', mine: true });
+    expect(await carolFeed.next()).toMatchObject({ emote: 'tomato', mine: true });
+  });
+
+  it('stay in their own game', async () => {
+    const { alice, bob, sessionId } = await startGame();
+    const carol = t.signIn('3', 'carol');
+    const dave = t.signIn('4', 'dave');
+    await carol.join();
+    await dave.join();
+    const challenge = await carol.api.lobby.challenge({ room: ROOM, to: dave.id, setup: { mode: 'standard', config: untimed } });
+    const { sessionId: other } = await dave.api.lobby.accept({ id: challenge.id });
+    const bobFeed = await openFeed(bob, sessionId);
+    await openFeed(carol, other);
+    await openFeed(alice, sessionId);
+
+    await carol.api.reactions.send({ sessionId: other, emote: 'fire' });
+    await alice.api.reactions.send({ sessionId, emote: 'heart' });
+    expect(await bobFeed.next()).toMatchObject({ emote: 'heart', name: 'alice' });
+  });
+
+  it('can only be sent with the game open', async () => {
+    const { alice, sessionId } = await startGame();
+    await expect(alice.api.reactions.send({ sessionId, emote: 'clap' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+
+    const feed = await openFeed(alice, sessionId);
+    await alice.api.reactions.send({ sessionId, emote: 'clap' });
+    await feed.close();
+    await expect(alice.api.reactions.send({ sessionId, emote: 'clap' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
+
+  it('are rate limited per sender: a burst, then one every 1.5 s, at most 20 a minute', async () => {
+    const { alice, bob, sessionId } = await startGame();
+    await openFeed(alice, sessionId);
+    await openFeed(bob, sessionId);
+    const send = () => alice.api.reactions.send({ sessionId, emote: 'laugh' });
+
+    for (let i = 0; i < REACTION_LIMITS.burst; i++) await send();
+    await expect(send()).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' });
+    // Someone else's budget is their own.
+    await bob.api.reactions.send({ sessionId, emote: 'wow' });
+
+    t.time.advance(REACTION_LIMITS.refillMs);
+    await send();
+    await expect(send()).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' });
+
+    // Sending at the refill pace hits the per-minute cap: 20 within the first minute.
+    let sent = REACTION_LIMITS.burst + 1;
+    while (sent < REACTION_LIMITS.perMinute) {
+      t.time.advance(REACTION_LIMITS.refillMs);
+      await send();
+      sent += 1;
+    }
+    t.time.advance(REACTION_LIMITS.refillMs);
+    await expect(send()).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' });
+  });
+});

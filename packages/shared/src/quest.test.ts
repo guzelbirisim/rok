@@ -16,6 +16,13 @@ describe('questStars', () => {
     expect(questStars('failed', 10)).toBe(0);
     expect(questStars('playing', 10)).toBe(0);
   });
+
+  it('caps a win with the safety net used at 2 stars', () => {
+    expect(questStars('won', 10, true)).toBe(2);
+    expect(questStars('won', 40, true)).toBe(2);
+    expect(questStars('won', 41, true)).toBe(1);
+    expect(questStars('failed', 10, true)).toBe(0);
+  });
 });
 
 describe('starsOnTrack', () => {
@@ -27,6 +34,11 @@ describe('starsOnTrack', () => {
     expect(starsOnTrack(40)).toEqual({ stars: 1, movesLeft: 20 });
     expect(starsOnTrack(59)).toEqual({ stars: 1, movesLeft: 1 });
     expect(starsOnTrack(60)).toEqual({ stars: 0, movesLeft: 0 });
+  });
+
+  it('starts at 2 stars, kept up to move 40, once the safety net was used', () => {
+    expect(starsOnTrack(5, true)).toEqual({ stars: 2, movesLeft: 35 });
+    expect(starsOnTrack(40, true)).toEqual({ stars: 1, movesLeft: 20 });
   });
 });
 

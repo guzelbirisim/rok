@@ -35,6 +35,10 @@ msgstr "{deciders} can let you keep playing."
 msgid "{free, plural, one {# seat left} other {# seats left}}"
 msgstr "{free, plural, one {# seat left} other {# seats left}}"
 
+#: apps/web/src/features/modes/simul/index.ts
+msgid "{hostName} offers a draw"
+msgstr "{hostName} offers a draw"
+
 #: apps/web/src/features/session/teams.ts
 msgid "{hostName} opened a table · {describe}"
 msgstr "{hostName} opened a table · {describe}"
@@ -83,17 +87,21 @@ msgstr "{myName}'s Arena"
 msgid "{myName}'s Round Robin"
 msgstr "{myName}'s Round Robin"
 
+#: apps/web/src/features/modes/standard/index.ts
+msgid "{name} offers a draw"
+msgstr "{name} offers a draw"
+
 #: apps/web/src/features/session/SessionScreen.tsx
 msgid "{name} stepped away"
 msgstr "{name} stepped away"
 
-#: apps/web/src/features/modes/standard/UndoControls.tsx
+#: apps/web/src/features/modes/standard/index.ts
 msgid "{name} wants to undo"
 msgstr "{name} wants to undo"
 
-#: apps/web/src/features/modes/standard/UndoControls.tsx
-msgid "{name} wants to undo their last move"
-msgstr "{name} wants to undo their last move"
+#: apps/web/src/features/session/offers.ts
+msgid "{names} asked for a rematch"
+msgstr "{names} asked for a rematch"
 
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "{names} won"
@@ -143,7 +151,11 @@ msgstr "{wins}W {draws}D {losses}L · SB {sonnebornBerger}"
 msgid "+{hidden} more"
 msgstr "+{hidden} more"
 
-#: apps/web/src/features/session/sessionHooks.ts
+#: apps/web/src/features/session/OfferBanner.tsx
+msgid "+30 s"
+msgstr "+30 s"
+
+#: apps/web/src/features/session/offers.ts
 msgid "+30 s from {name}"
 msgstr "+30 s from {name}"
 
@@ -199,11 +211,6 @@ msgstr "Aborted"
 #: apps/web/src/features/tournaments/CreateTournament.tsx
 msgid "About {lower}"
 msgstr "About {lower}"
-
-#: apps/web/src/features/modes/simul/SimulGame.tsx
-#: apps/web/src/features/modes/standard/StandardGame.tsx
-msgid "Accept a draw?"
-msgstr "Accept a draw?"
 
 #: apps/web/src/features/modes/simul/SimulGame.tsx
 msgid "After you move, the next board that waits for you opens by itself."
@@ -291,6 +298,7 @@ msgstr "Attack the other king so it can't escape. That's checkmate, and the game
 msgid "Auto next"
 msgstr "Auto next"
 
+#: apps/web/src/features/session/ClockBar.tsx
 #: apps/web/src/features/session/seatLine.ts
 msgid "Away"
 msgstr "Away"
@@ -474,6 +482,10 @@ msgstr "Chill"
 msgid "Claimed"
 msgstr "Claimed"
 
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Clap"
+msgstr "Clap"
+
 #: apps/web/src/features/modes/standard/index.ts
 msgid "Classic"
 msgstr "Classic"
@@ -538,11 +550,12 @@ msgstr "Draw"
 msgid "Draw agreed"
 msgstr "Draw agreed"
 
-#: apps/web/src/features/modes/simul/SimulGame.tsx
+#: apps/web/src/features/modes/simul/index.ts
 msgid "Draw on board {number}?"
 msgstr "Draw on board {number}?"
 
 #: apps/web/src/features/modes/simul/SimulGame.tsx
+#: apps/web/src/features/session/OfferBanner.tsx
 msgid "Draw?"
 msgstr "Draw?"
 
@@ -605,10 +618,6 @@ msgstr "Everyone you pick plays everyone else once. Pick 3 to 10 people who are 
 #: apps/web/src/features/play/ExpiryRing.tsx
 msgid "Expires in {seconds, plural, one {# second} other {# seconds}}"
 msgstr "Expires in {seconds, plural, one {# second} other {# seconds}}"
-
-#: apps/web/src/features/session/SessionScreen.tsx
-msgid "Feeling generous? Tap +30 s by your opponent's clock to give them more time."
-msgstr "Feeling generous? Tap +30 s by your opponent's clock to give them more time."
 
 #: apps/web/src/features/modes/standard/index.ts
 msgid "Fight for the middle of the board with your pawns and knights."
@@ -710,6 +719,10 @@ msgstr "Get on fire"
 msgid "Give them 30 more seconds"
 msgstr "Give them 30 more seconds"
 
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Give them 30 s"
+msgstr "Give them 30 s"
+
 #: apps/web/src/features/modes/simul/SimulGame.tsx
 msgid "Give up this board"
 msgstr "Give up this board"
@@ -726,9 +739,17 @@ msgstr "Give your opponent 30 more seconds"
 msgid "Go to its room"
 msgstr "Go to its room"
 
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Good game"
+msgstr "Good game"
+
 #: apps/web/src/features/modes/standard/index.ts
 msgid "Good old chess, one on one"
 msgstr "Good old chess, one on one"
+
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Great move"
+msgstr "Great move"
 
 #: apps/web/src/features/session/sessionHooks.ts
 msgid "Hanging out"
@@ -737,6 +758,10 @@ msgstr "Hanging out"
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Here now"
 msgstr "Here now"
+
+#: apps/web/src/features/session/OfferBanner.tsx
+msgid "Hide"
+msgstr "Hide"
 
 #: apps/web/src/features/session/finalPosition.ts
 msgid "Horde wiped out"
@@ -953,6 +978,10 @@ msgstr "Last games"
 msgid "Last one standing"
 msgstr "Last one standing"
 
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Laugh"
+msgstr "Laugh"
+
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Learn"
 msgstr "Learn"
@@ -1030,6 +1059,10 @@ msgstr "Loading…"
 msgid "Lobby"
 msgstr "Lobby"
 
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Love it"
+msgstr "Love it"
+
 #: apps/web/src/features/modes/standard/index.ts
 msgid "Misclicked? Tap Undo to ask your friend for a takeback. They can say yes or no."
 msgstr "Misclicked? Tap Undo to ask your friend for a takeback. They can say yes or no."
@@ -1068,10 +1101,6 @@ msgstr "New game"
 msgid "New room"
 msgstr "New room"
 
-#: apps/web/src/features/session/SessionScreen.tsx
-msgid "New to {name}?"
-msgstr "New to {name}?"
-
 #: apps/web/src/features/tournaments/CreateTournament.tsx
 msgid "New tournament"
 msgstr "New tournament"
@@ -1096,9 +1125,7 @@ msgstr "Next game"
 msgid "Next round"
 msgstr "Next round"
 
-#: apps/web/src/features/modes/simul/SimulGame.tsx
-#: apps/web/src/features/modes/standard/StandardGame.tsx
-#: apps/web/src/features/modes/standard/UndoControls.tsx
+#: apps/web/src/features/session/OfferBanner.tsx
 msgid "No"
 msgstr "No"
 
@@ -1151,6 +1178,10 @@ msgstr "Nobody yet"
 msgid "Nonstop games against the clock. Win streaks score double!"
 msgstr "Nonstop games against the clock. Win streaks score double!"
 
+#: apps/web/src/features/session/OfferBanner.tsx
+msgid "Not now"
+msgstr "Not now"
+
 #: apps/web/src/features/session/WaitingRoom.tsx
 msgid "Not ready"
 msgstr "Not ready"
@@ -1173,6 +1204,7 @@ msgstr "Offer a draw: if they agree, nobody wins"
 msgid "Offered"
 msgstr "Offered"
 
+#: apps/web/src/features/reactions/emotes.ts
 #: apps/web/src/features/tournaments/Standings.tsx
 msgid "On fire"
 msgstr "On fire"
@@ -1198,7 +1230,11 @@ msgid "One position for the whole server"
 msgstr "One position for the whole server"
 
 #: apps/web/src/features/play/TableList.tsx
+msgid "Open"
+msgstr "Open"
+
 #: apps/web/src/features/session/Seat.tsx
+msgctxt "empty seat"
 msgid "Open"
 msgstr "Open"
 
@@ -1266,6 +1302,10 @@ msgstr "Out of time"
 msgctxt "game result"
 msgid "Over"
 msgstr "Over"
+
+#: apps/web/src/features/session/OfferBanner.tsx
+msgid "Partner"
+msgstr "Partner"
 
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Pause"
@@ -1356,6 +1396,14 @@ msgstr "Players ({rrCount}/{rrMax})"
 msgid "Playing {modeLabel}"
 msgstr "Playing {modeLabel}"
 
+#: apps/web/src/features/session/ClockBar.tsx
+msgid "plays Black"
+msgstr "plays Black"
+
+#: apps/web/src/features/session/ClockBar.tsx
+msgid "plays White"
+msgstr "plays White"
+
 #: apps/web/src/features/modes/simul/SimulGame.tsx
 msgid "Premove"
 msgstr "Premove"
@@ -1380,6 +1428,14 @@ msgstr "Random"
 msgid "Rapid"
 msgstr "Rapid"
 
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Reactions"
+msgstr "Reactions"
+
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Reactions are off. Turn them on to see and send them."
+msgstr "Reactions are off. Turn them on to see and send them."
+
 #: apps/web/src/features/tournaments/howTo.ts
 msgid "Read across a row: that player's result against each opponent. A blue dot is a game being played now. F means it was decided without playing."
 msgstr "Read across a row: that player's result against each opponent. A blue dot is a game being played now. F means it was decided without playing."
@@ -1399,6 +1455,10 @@ msgstr "Reconnecting…"
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "Rematch"
 msgstr "Rematch"
+
+#: apps/web/src/features/session/OfferBanner.tsx
+msgid "Rematch?"
+msgstr "Rematch?"
 
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "Rematch? Yes!"
@@ -1504,6 +1564,10 @@ msgstr "Score points"
 msgid "See results"
 msgstr "See results"
 
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Send a reaction"
+msgstr "Send a reaction"
+
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Sent"
 msgstr "Sent"
@@ -1515,6 +1579,10 @@ msgstr "Set up a game anyway"
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Short lessons, one idea at a time"
 msgstr "Short lessons, one idea at a time"
+
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Show reactions"
+msgstr "Show reactions"
 
 #: apps/web/src/features/session/FinalMarks.tsx
 msgid "Show result"
@@ -1745,6 +1813,10 @@ msgstr "This tournament belongs to another server or chat. Open Rok there to pla
 msgid "This tournament lives in another room."
 msgstr "This tournament lives in another room."
 
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Throw a tomato"
+msgstr "Throw a tomato"
+
 #: apps/web/src/features/tournaments/howTo.ts
 msgid "Tied players are split by who beat the stronger players (Sonneborn-Berger), then by the game they played each other."
 msgstr "Tied players are split by who beat the stronger players (Sonneborn-Berger), then by the game they played each other."
@@ -1807,6 +1879,10 @@ msgstr "Two players, 16 pieces each. Trap the other king so it has no way out, a
 #: apps/web/src/features/modes/standard/UndoControls.tsx
 msgid "Undo"
 msgstr "Undo"
+
+#: apps/web/src/features/session/OfferBanner.tsx
+msgid "Undo?"
+msgstr "Undo?"
 
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Unfinished games end now. Whoever doesn't have their game open loses it; if both are there it's a draw."
@@ -1974,9 +2050,11 @@ msgstr "With a clock, every board has two. The host's clock on a board only runs
 msgid "With this room"
 msgstr "With this room"
 
-#: apps/web/src/features/modes/simul/SimulGame.tsx
-#: apps/web/src/features/modes/standard/StandardGame.tsx
-#: apps/web/src/features/modes/standard/UndoControls.tsx
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Wow"
+msgstr "Wow"
+
+#: apps/web/src/features/session/OfferBanner.tsx
 msgid "Yes"
 msgstr "Yes"
 
@@ -1986,6 +2064,7 @@ msgid "you"
 msgstr "you"
 
 #: apps/web/src/features/modes/simul/SimulGame.tsx
+#: apps/web/src/features/reactions/ReactionBoard.tsx
 #: apps/web/src/features/session/Seat.tsx
 #: apps/web/src/features/session/WaitingRoom.tsx
 #: apps/web/src/features/tournaments/CreateTournament.tsx
@@ -2107,7 +2186,7 @@ msgstr "Your game now and every game left count as losses."
 msgid "Your move"
 msgstr "Your move"
 
-#: apps/web/src/features/modes/standard/StandardGame.tsx
+#: apps/web/src/features/session/offers.ts
 msgid "Your opponent"
 msgstr "Your opponent"
 

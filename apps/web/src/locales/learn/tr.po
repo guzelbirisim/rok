@@ -469,7 +469,7 @@ msgstr "Siyah [[{move}]] oynadı."
 
 #: apps/web/src/features/learn/openings/ReviewPage.tsx
 msgid "Black to move"
-msgstr "Hamle siyahta"
+msgstr "Sıra siyahta"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "Black to move · what do you play?"
@@ -605,10 +605,14 @@ msgstr "Siyahla savun"
 msgid "Dismiss"
 msgstr "Kapat"
 
-#: apps/web/src/features/learn/coach/PlanPage.tsx
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 msgid "Done"
-msgstr "Bitti"
+msgstr "Tamam"
+
+#: apps/web/src/features/learn/coach/PlanPage.tsx
+msgctxt "completed"
+msgid "Done"
+msgstr "Tamamlandı"
 
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgctxt "game result"
@@ -1609,7 +1613,7 @@ msgstr "Yıldızlar"
 
 #: apps/web/src/features/learn/coach/planView.ts
 msgid "Start"
-msgstr "Başla"
+msgstr "Başlat"
 
 #: apps/web/src/features/learn/home/UnitNode.tsx
 #: apps/web/src/features/learn/home/UnitSheet.tsx
@@ -1915,7 +1919,7 @@ msgstr "{botName} bota karşı"
 
 #: apps/web/src/features/learn/openings/AddFromGame.tsx
 msgid "vs {opponent}"
-msgstr "{opponent} karşısında"
+msgstr "Rakip: {opponent}"
 
 #: apps/web/src/features/learn/puzzles/copy.ts
 msgid "Watch their move first."
@@ -1971,7 +1975,7 @@ msgstr "Beyaz [[{move}]] oynadı."
 
 #: apps/web/src/features/learn/openings/ReviewPage.tsx
 msgid "White to move"
-msgstr "Hamle beyazda"
+msgstr "Sıra beyazda"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "White to move · what do you play?"

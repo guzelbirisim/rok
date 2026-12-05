@@ -61,12 +61,16 @@ describe('attemptOutcome', () => {
 
 describe('shareLine', () => {
   it('formats wins with stars, time and streak, and fails by how they ended', () => {
-    const base = { number: 4, playerMoves: 23, timeMs: 252_000 };
-    expect(shareLine(en, { ...base, status: 'won', ending: 'checkmate' }, 3)).toBe(
+    const base = { number: 4, playerMoves: 23, timeMs: 252_000, stars: 0 as const };
+    expect(shareLine(en, { ...base, status: 'won', ending: 'checkmate', stars: 3 }, 3)).toBe(
       'Rok daily quest #4 ⭐⭐⭐ Cleared in 23 moves · 4:12 🔥3',
     );
-    expect(shareLine(en, { ...base, playerMoves: 41, status: 'won', ending: 'computer-resigned' }, 0)).toBe(
+    expect(shareLine(en, { ...base, playerMoves: 41, status: 'won', ending: 'computer-resigned', stars: 1 }, 0)).toBe(
       'Rok daily quest #4 ⭐☆☆ Cleared in 41 moves · 4:12',
+    );
+    // A win the safety net helped shows the stars it earned, not the ones its move count would.
+    expect(shareLine(en, { ...base, playerMoves: 12, status: 'won', ending: 'checkmate', stars: 2 }, 0)).toBe(
+      'Rok daily quest #4 ⭐⭐☆ Cleared in 12 moves · 4:12',
     );
     expect(shareLine(en, { ...base, playerMoves: 1, status: 'failed', ending: 'checkmated' }, 3)).toBe(
       'Rok daily quest #4 ❌ Lost in 1 move',

@@ -103,21 +103,19 @@ export class DiscordApi {
   /**
    * Sends a follow-up message on an interaction (`POST /webhooks/{app}/{token}`). It needs only the
    * interaction token, never the bot, so it works where Rok is user-installed or installed without a
-   * bot, and in DMs and group DMs. Returns the message id, or null when Discord no longer knows the
-   * interaction (404).
+   * bot, and in DMs and group DMs. Null when Discord no longer knows the interaction (404).
    */
-  async followUp(token: string, message: AppMessage): Promise<string | null> {
-    const sent = await this.request<unknown>(this.webhookPath(token), { method: 'POST', body: appMessageForm(message) }, null);
-    return sentMessage.safeParse(sent).data?.id ?? null;
+  async followUp(token: string, message: AppMessage): Promise<SentMessage | null> {
+    return sentOf(await this.request<unknown>(this.webhookPath(token), { method: 'POST', body: appMessageForm(message) }, null));
   }
 
   /**
    * Edits a follow-up sent with the same interaction token (only that token may edit it, and only
-   * while it is valid: 15 minutes). False when the message is gone (404).
+   * while it is valid: 15 minutes). Null when the message is gone (404).
    */
-  async editFollowUp(token: string, messageId: string, message: AppMessage): Promise<boolean> {
+  async editFollowUp(token: string, messageId: string, message: AppMessage): Promise<SentMessage | null> {
     const path = `${this.webhookPath(token)}/messages/${encodeURIComponent(messageId)}`;
-    return (await this.request<unknown>(path, { method: 'PATCH', body: appMessageForm(message) }, null)) !== null;
+    return sentOf(await this.request<unknown>(path, { method: 'PATCH', body: appMessageForm(message) }, null));
   }
 
   /**
@@ -143,29 +141,44 @@ export class DiscordApi {
   }
 }
 
-/** A message the app sends through an interaction token: text, buttons and at most one PNG. */
+/**
+ * A message the app sends through an interaction token: text, buttons and at most one PNG. Mentions in
+ * the text show as clickable names but never notify anyone (no users, roles or @everyone).
+ */
 export interface AppMessage {
   content: string;
-  /** Discord user ids the message may ping; nobody else (no roles, no @everyone) ever is. */
-  pings?: readonly string[];
   components?: readonly object[];
+  /** A new picture, replacing any the message had. */
   image?: { png: Buffer; filename: string };
+  /** Without a new `image`: the id of the picture already on the message, kept as it is. */
+  keepAttachmentId?: string;
 }
 
-const sentMessage = z.object({ id: z.string() });
+/** A message Discord took: its id, and the id of its picture if it has one (to keep it on later edits). */
+export interface SentMessage {
+  id: string;
+  attachmentId: string | null;
+}
+
+const sentMessage = z.object({ id: z.string(), attachments: z.array(z.object({ id: z.string() })).optional() });
 const attachmentSchema = z.object({ attachment: z.object({ url: z.url() }) });
 
+function sentOf(body: unknown): SentMessage | null {
+  const sent = sentMessage.safeParse(body).data;
+  return sent ? { id: sent.id, attachmentId: sent.attachments?.[0]?.id ?? null } : null;
+}
+
 /**
- * The multipart body Discord takes for a message with a file. On edits the listed attachments are the
- * ones kept, so a new picture replaces the old one.
+ * The multipart body Discord takes for a message with a file. On edits only the listed attachments are
+ * kept: a new picture replaces the old one, `keepAttachmentId` keeps it, and neither removes it.
  */
 export function appMessageForm(message: AppMessage): FormData {
-  const { image } = message;
+  const { image, keepAttachmentId } = message;
   const payload = {
     content: message.content,
-    allowed_mentions: { parse: [], users: message.pings ?? [] },
+    allowed_mentions: { parse: [] },
     components: message.components ?? [],
-    attachments: image ? [{ id: 0, filename: image.filename }] : [],
+    attachments: image ? [{ id: 0, filename: image.filename }] : keepAttachmentId ? [{ id: keepAttachmentId }] : [],
   };
   const form = new FormData();
   form.set('payload_json', JSON.stringify(payload));

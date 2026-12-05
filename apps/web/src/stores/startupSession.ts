@@ -1,4 +1,5 @@
 import type { PublicUser } from '@rok/shared';
+import { retryDelayMs } from '@/lib/retry';
 
 export type StartupSession =
   | { status: 'signedIn'; token: string; user: PublicUser }
@@ -35,5 +36,33 @@ export async function resolveStartupSession(deps: StartupDeps): Promise<StartupS
     }
   } catch (error) {
     return { status: 'error', error };
+  }
+}
+
+export interface StartupRetry {
+  /** Rok never answered (offline, the server restarting or being deployed), so trying again can work. */
+  isUnreachable(error: unknown): boolean;
+  /** False once a newer sign-in (Try again, sign out) took over: this one stops quietly. */
+  isCurrent(): boolean;
+  sleep(ms: number): Promise<void>;
+}
+
+/**
+ * resolveStartupSession, tried again by itself while Rok can't be reached. A page opened or reloaded while the
+ * server restarts then signs in and picks its game up once the server answers, instead of waiting on Try again.
+ * `report` hears every outcome, so the error screen shows in between.
+ */
+export async function signInUntilReachable(
+  deps: StartupDeps,
+  retry: StartupRetry,
+  report: (result: StartupSession) => void,
+): Promise<void> {
+  for (let failures = 1; ; failures++) {
+    const result = await resolveStartupSession(deps);
+    if (!retry.isCurrent()) return;
+    report(result);
+    if (result.status !== 'error' || !retry.isUnreachable(result.error)) return;
+    await retry.sleep(retryDelayMs(failures));
+    if (!retry.isCurrent()) return;
   }
 }

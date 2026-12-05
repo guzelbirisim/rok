@@ -9,6 +9,7 @@ import { playerVisual } from '@/features/games/players';
 import { CompactReplay, ReplayControls, ReplayResultCard } from '@/features/replay/ReplayKit';
 import { ShareActions } from '@/features/replay/ShareActions';
 import { useReplayCursor } from '@/features/replay/useReplayCursor';
+import { playSound } from '@/lib/sound';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
@@ -20,6 +21,7 @@ import type { ReplayViewProps } from '../types';
 import { FourEndBanner } from './FourEndBanner';
 import { cornerBadges, eventText } from './FourPlayerGame';
 import { endMarksOf } from './fourEnd';
+import { fourMoveSound, fourSoundState } from './moveSound';
 import { ARMY_NAMES, TEAM_NAMES } from './names';
 import { buildFourReplay, type FourFrame } from './replayFrames';
 
@@ -53,6 +55,20 @@ function NoReplay({ game }: { game: GameRecord }) {
   );
 }
 
+const soundStateOf = (index: number, frame: FourFrame) => fourSoundState({ ply: index, pieces: frame.pieces, players: frame.players });
+
+/** One step forward plays the move or check sound, like the live game (the board plays captures); jumps stay quiet. */
+function useStepSound(index: number, frame: FourFrame) {
+  const previous = useRef({ index, state: soundStateOf(index, frame) });
+  useEffect(() => {
+    const before = previous.current;
+    previous.current = { index, state: soundStateOf(index, frame) };
+    if (index !== before.index + 1 || frame.step?.action.type !== 'move') return;
+    const sound = fourMoveSound(before.state, previous.current.state);
+    if (sound) playSound(sound);
+  }, [index, frame]);
+}
+
 function Replay({ game, replay, frames }: { game: GameRecord; replay: ReplayOf<'fourplayer'>; frames: FourFrame[] }) {
   const { t, i18n } = useLingui();
   const me = useSession((s) => s.user);
@@ -65,6 +81,7 @@ function Replay({ game, replay, frames }: { game: GameRecord; replay: ReplayOf<'
   const wide = useMediaQuery(WIDE);
   const { variant } = replay.start;
   const endMarks = useMemo(() => endMarksOf(frame.pieces, frame.outcome, frame.lastMove), [frame]);
+  useStepSound(cursor.index, frame);
 
   // The result card's title: who won the whole game, whichever step is shown.
   const final = frames.at(-1)!.outcome;

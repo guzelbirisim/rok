@@ -1,11 +1,13 @@
 import { defineConfig } from '@lingui/cli';
 import { formatter } from '@lingui/format-po';
+import { LOCALES } from './packages/shared/src/i18n.ts';
 
 /**
  * Translations (see AGENTS.md, "Translate text"). English is the source language: the English text in the
  * code is the message, so English needs no catalog. Each area has its own catalog, one .po file per language,
  * so people working on different areas never edit the same file. `npm run i18n:extract -- <area>` updates
- * one area (it sets LINGUI_AREA); without an area, and for `npm run i18n:check`, every area.
+ * one area (it sets LINGUI_AREA); without an area, and for `npm run i18n:check`, every area. Every language
+ * in `LOCALES` gets a catalog; `npm run i18n:check` wants every translation only for `READY_LOCALES`.
  */
 
 const WEB = 'apps/web/src';
@@ -18,6 +20,7 @@ const WEB_AREAS: Record<string, string[]> = {
     'features/session',
     'features/watch',
     'features/tournaments',
+    'features/reactions',
     'features/modes/standard',
     'features/modes/simul',
     'features/modes/shared',
@@ -82,7 +85,7 @@ if (area && !(area in AREAS)) throw new Error(`Unknown translation area "${area}
 
 export default defineConfig({
   sourceLocale: 'en',
-  locales: ['en', 'tr'],
+  locales: [...LOCALES],
   catalogs: area ? [AREAS[area as keyof typeof AREAS]] : Object.values(AREAS),
   // Line numbers churn on every edit; file names are enough to find a message.
   format: formatter({ lineNumbers: false }),

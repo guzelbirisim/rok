@@ -7,9 +7,29 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
+#: apps/web/src/boards/Pocket.tsx
+msgid "{count, plural, one {# bishop} other {# bishops}}"
+msgstr "{count, plural, one {# bishop} other {# bishops}}"
+
 #: apps/web/src/ui/kit/StreakChip.tsx
 msgid "{count, plural, one {# day streak} other {# day streak}}"
 msgstr "{count, plural, one {# day streak} other {# day streak}}"
+
+#: apps/web/src/boards/Pocket.tsx
+msgid "{count, plural, one {# knight} other {# knights}}"
+msgstr "{count, plural, one {# knight} other {# knights}}"
+
+#: apps/web/src/boards/Pocket.tsx
+msgid "{count, plural, one {# pawn} other {# pawns}}"
+msgstr "{count, plural, one {# pawn} other {# pawns}}"
+
+#: apps/web/src/boards/Pocket.tsx
+msgid "{count, plural, one {# queen} other {# queens}}"
+msgstr "{count, plural, one {# queen} other {# queens}}"
+
+#: apps/web/src/boards/Pocket.tsx
+msgid "{count, plural, one {# rook} other {# rooks}}"
+msgstr "{count, plural, one {# rook} other {# rooks}}"
 
 #: apps/web/src/app/shell/CompactSummary.tsx
 msgid "{count, plural, one {Just you} other {# here}}"
@@ -144,13 +164,25 @@ msgctxt "piece in a sentence"
 msgid "bishop"
 msgstr "bishop"
 
+#: apps/web/src/boards/Pocket.tsx
+msgid "Black pocket"
+msgstr "Black pocket"
+
 #: apps/web/src/ui/kit/move-tiles.ts
 msgid "Blunder"
 msgstr "Blunder"
 
+#: apps/web/src/boards/MiniBoard.tsx
+msgid "Board"
+msgstr "Board"
+
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Bonus seconds added to your clock after every move you make. \"3+2\" means 3 minutes plus 2 seconds per move."
 msgstr "Bonus seconds added to your clock after every move you make. \"3+2\" means 3 minutes plus 2 seconds per move."
+
+#: apps/web/src/lib/trpc.ts
+msgid "Can't reach Rok right now. Check your connection and try again."
+msgstr "Can't reach Rok right now. Check your connection and try again."
 
 #: apps/web/src/app/shell/TopBar.tsx
 msgid "Can't reach the room"
@@ -196,6 +228,10 @@ msgstr "Club player"
 msgid "Computer level {level}, {name}"
 msgstr "Computer level {level}, {name}"
 
+#: apps/web/src/features/experiments/SurveySlot.tsx
+msgid "Confusing"
+msgstr "Confusing"
+
 #: apps/web/src/app/shell/AppShell.tsx
 msgid "Couldn't connect"
 msgstr "Couldn't connect"
@@ -212,6 +248,10 @@ msgstr "Daily quest"
 msgid "Dark squares, lime glow"
 msgstr "Dark squares, lime glow"
 
+#: apps/web/src/boards/themes.ts
+msgid "Deep space with tiny stars"
+msgstr "Deep space with tiny stars"
+
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Draughts king"
 msgstr "Draughts king"
@@ -227,6 +267,10 @@ msgstr "Draw"
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Drop"
 msgstr "Drop"
+
+#: apps/web/src/boards/Pocket.tsx
+msgid "Drop on {square}"
+msgstr "Drop on {square}"
 
 #: apps/web/src/lib/i18n/dnd.ts
 msgid "Dropped on {square}."
@@ -268,6 +312,10 @@ msgstr "Follow a game live without playing in it."
 msgid "Fork"
 msgstr "Fork"
 
+#: apps/web/src/boards/themes.ts
+msgid "Frosted glass, icy blue"
+msgstr "Frosted glass, icy blue"
+
 #: apps/web/src/app/shell/FullscreenButton.tsx
 msgid "Full screen"
 msgstr "Full screen"
@@ -292,6 +340,10 @@ msgstr "Got it, hide this tip"
 msgid "Got it!"
 msgstr "Got it!"
 
+#: apps/web/src/features/experiments/SurveySlot.tsx
+msgid "Great"
+msgstr "Great"
+
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Grey stone"
 msgstr "Grey stone"
@@ -307,6 +359,10 @@ msgstr "How {name} works"
 #: apps/web/src/ui/kit/glossary.ts
 msgid "How close your moves were to the computer's best moves, from 0 to 100."
 msgstr "How close your moves were to the computer's best moves, from 0 to 100."
+
+#: apps/web/src/features/experiments/SurveySlot.tsx
+msgid "How did that game feel?"
+msgstr "How did that game feel?"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "How much time each player gets for the whole game, like \"5+3\": 5 minutes each, plus 3 seconds per move."
@@ -378,6 +434,10 @@ msgstr "Level {level}"
 msgid "Main"
 msgstr "Main"
 
+#: apps/web/src/boards/themes.ts
+msgid "Maple and walnut wood grain"
+msgstr "Maple and walnut wood grain"
+
 #: apps/web/src/lib/engine/levels.ts
 msgid "Master"
 msgstr "Master"
@@ -398,6 +458,10 @@ msgstr "Move {move}: {quality}"
 msgid "Move cancelled. The piece is back on {square}."
 msgstr "Move cancelled. The piece is back on {square}."
 
+#: apps/web/src/boards/MoveList.tsx
+msgid "No moves yet"
+msgstr "No moves yet"
+
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Nobody wins: both players agree to stop, or the position makes winning impossible."
 msgstr "Nobody wins: both players agree to stop, or the position makes winning impossible."
@@ -405,6 +469,10 @@ msgstr "Nobody wins: both players agree to stop, or the position makes winning i
 #: apps/web/src/ui/kit/move-tiles.ts
 msgid "Not checked yet"
 msgstr "Not checked yet"
+
+#: apps/web/src/features/experiments/SurveySlot.tsx
+msgid "Not now"
+msgstr "Not now"
 
 #: apps/web/src/lib/i18n/dnd.ts
 msgid "Not over a square."
@@ -414,9 +482,18 @@ msgstr "Not over a square."
 msgid "Nothing here"
 msgstr "Nothing here"
 
+#: apps/web/src/boards/captureTrays.ts
+msgid "Nothing taken"
+msgstr "Nothing taken"
+
 #: apps/web/src/ui/kit/UserAvatar.tsx
 msgid "offline"
 msgstr "offline"
+
+#: apps/web/src/features/experiments/SurveySlot.tsx
+msgctxt "survey answer: the game was fine"
+msgid "OK"
+msgstr "OK"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "One new winning position each day, the same for everyone. Win it in as few moves as you can."
@@ -462,6 +539,10 @@ msgstr "Pac-Man"
 msgctxt "piece in a sentence"
 msgid "pawn"
 msgstr "pawn"
+
+#: apps/web/src/boards/themes.ts
+msgid "Peach and coral, berry bezel"
+msgstr "Peach and coral, berry bezel"
 
 #: apps/web/src/lib/i18n/dnd.ts
 msgid "Picked up the piece on {square}."
@@ -586,12 +667,20 @@ msgid "Skewer"
 msgstr "Skewer"
 
 #: apps/web/src/boards/themes.ts
+msgid "Sky and sea blue, navy bezel"
+msgstr "Sky and sea blue, navy bezel"
+
+#: apps/web/src/boards/themes.ts
 msgid "Soft candy squares"
 msgstr "Soft candy squares"
 
 #: apps/web/src/app/shell/RouteError.tsx
 msgid "Something broke"
 msgstr "Something broke"
+
+#: apps/web/src/lib/trpc.ts
+msgid "Something went wrong"
+msgstr "Something went wrong"
 
 #: apps/web/src/app/shell/AppShell.tsx
 msgid "Something went wrong while signing in."
@@ -612,6 +701,10 @@ msgstr "Table"
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Takeback"
 msgstr "Takeback"
+
+#: apps/web/src/features/experiments/SurveySlot.tsx
+msgid "Thanks! That helps us make Rok better."
+msgstr "Thanks! That helps us make Rok better."
 
 #: apps/web/src/app/shell/RouteError.tsx
 msgid "That one's on us. Your streak and games are safe. Try again, and if it keeps happening, tell us what you were doing."
@@ -661,9 +754,25 @@ msgstr "Tips"
 msgid "To pick up a piece, press the space bar. Use the arrow keys to move it. Press space again to drop it, or Escape to cancel."
 msgstr "To pick up a piece, press the space bar. Use the arrow keys to move it. Press space again to drop it, or Escape to cancel."
 
+#: apps/web/src/features/experiments/SurveySlot.tsx
+msgid "Too slow"
+msgstr "Too slow"
+
+#: apps/web/src/boards/captureTrays.ts
+msgid "Took {pieces}"
+msgstr "Took {pieces}"
+
+#: apps/web/src/boards/captureTrays.ts
+msgid "Took {pieces}, up {lead}"
+msgstr "Took {pieces}, up {lead}"
+
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Top lines"
 msgstr "Top lines"
+
+#: apps/web/src/boards/themes.ts
+msgid "Tournament green cloth"
+msgstr "Tournament green cloth"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Training level"
@@ -681,6 +790,14 @@ msgstr "Watch"
 #: apps/web/src/ui/kit/InfoHint.tsx
 msgid "What's this?"
 msgstr "What's this?"
+
+#: apps/web/src/boards/themes.ts
+msgid "White and jade stone"
+msgstr "White and jade stone"
+
+#: apps/web/src/boards/Pocket.tsx
+msgid "White pocket"
+msgstr "White pocket"
 
 #: apps/web/src/app/shell/nav.ts
 msgctxt "nav tab for your profile"

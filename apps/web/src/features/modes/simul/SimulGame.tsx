@@ -4,7 +4,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { type MoveInput, moveToUci, START_FEN } from '@rok/rules';
 import { formatPoints, type SimulBoardView, type SimulView, waitsForHost } from '@rok/shared';
 import { Chess } from 'chess.js';
-import { EqualIcon, FlagIcon, HandshakeIcon, LayoutGridIcon, SkipForwardIcon, XIcon } from 'lucide-react';
+import { EqualIcon, FlagIcon, LayoutGridIcon, SkipForwardIcon, XIcon } from 'lucide-react';
 import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Board8 } from '@/boards/Board8';
 import { type Rails, railsFor, useCaptureTrays } from '@/boards/captureTrays';
@@ -24,13 +24,14 @@ import { Panel } from '@/ui/kit/Panel';
 import { PlayerCard } from '@/ui/kit/PlayerChip';
 import { Switch } from '@/ui/switch';
 import { Tip } from '@/ui/tooltip';
+import { ClockBar } from '../../session/ClockBar';
 import { clockAtReceipt } from '../../session/clockMath';
 import { BoardEndMarks } from '../../session/FinalMarks';
 import { MoveStrip } from '../../session/MoveStrip';
 import { CompactResult } from '../../session/ResultPanel';
 import { LOW_MS, type SeatContextValue, useSeatContext } from '../../session/Seat';
 import { seatLine } from '../../session/seatLine';
-import { ACTION_BUTTON, ActionRow, OfferBar, RESIGN_BUTTON } from '../shared/GameActions';
+import { ACTION_BUTTON, ActionRow, RESIGN_BUTTON } from '../shared/GameActions';
 import { usePendingWrite } from '../shared/pendingWrite';
 import type { CompactViewProps, GameViewProps } from '../types';
 import { useSimulBoards } from './boardStore';
@@ -69,11 +70,14 @@ function nameOn(ctx: SeatContextValue, board: SimulBoardView, side: Side): strin
 
 function miniPlayer(ctx: SeatContextValue, board: SimulBoardView, side: Side): MiniPlayer {
   const clock = readClock(ctx, side === 'host' ? board.hostClock : board.friendClock);
-  return { name: nameOn(ctx, board, side), clock, active: board.outcome === null && board.turn === colorOf(board, side) };
+  const color = colorOf(board, side);
+  return { name: nameOn(ctx, board, side), color, clock, active: board.outcome === null && board.turn === color };
 }
 
+type SeatSize = 'bar' | 'md' | 'sm';
+
 /** One side of one board: the host's card shows the host's clock on this board, not a session-wide one. */
-function BoardSeat({ board, side, size = 'md' }: { board: SimulBoardView; side: Side; size?: 'md' | 'sm' }) {
+function BoardSeat({ board, side, size = 'md' }: { board: SimulBoardView; side: Side; size?: SeatSize }) {
   const { t, i18n } = useLingui();
   const boardNumber = board.number;
   const ctx = useSeatContext();
@@ -85,12 +89,25 @@ function BoardSeat({ board, side, size = 'md' }: { board: SimulBoardView; side: 
   const active = ctx.session.status === 'active' && board.outcome === null && board.turn === color;
   const you = ctx.session.yourSeats.includes(seatId);
   const name = you ? t`You` : seat.user.name;
+  if (size === 'bar') {
+    return (
+      <ClockBar
+        name={name}
+        color={color}
+        clock={clock}
+        lowMs={LOW_MS}
+        active={active}
+        away={!seat.connected}
+        subtitle={side === 'host' ? t`Host` : t`Board ${boardNumber}`}
+      />
+    );
+  }
   if (size === 'sm') {
     return (
       <div
         data-active={active || undefined}
         title={seat.user.name}
-        className="flex h-8 min-w-0 items-center gap-1.5 rounded-[10px] border-2 border-ink bg-card py-1 pr-1 pl-2 whitespace-nowrap data-active:shadow-[0_0_0_2px_var(--primary)]"
+        className="flex h-8 min-w-0 items-center gap-1.5 rounded-[10px] border-2 border-ink bg-card py-1 pr-1 pl-2 whitespace-nowrap data-active:border-primary data-active:shadow-[inset_0_0_0_1px_var(--primary)]"
       >
         <span
           aria-hidden
@@ -137,7 +154,7 @@ interface PendingMove {
 /** What `BoardPlay` hands its layout: the big board, either side's seat, and the pieces each side has taken on this board. */
 interface BoardParts {
   big: ReactNode;
-  seat: (of: Side, size?: 'md' | 'sm') => ReactNode;
+  seat: (of: Side, size?: SeatSize) => ReactNode;
   rails: Rails;
 }
 
@@ -290,36 +307,12 @@ function ScoreLine({ game, className }: { game: SimulView; className?: string })
   );
 }
 
-/** Draw, abort and resign for one board, or the answer to a draw offer there. */
+/** Draw, abort and resign for one board. The other side's draw offer shows over the board (the screen's offer banner). */
 function BoardActions({ board, side, send, lead }: { board: SimulBoardView; side: Side; send: Send; lead?: ReactNode }) {
   const { t } = useLingui();
   const number = board.number;
   const color = colorOf(board, side);
   if (board.outcome) return lead ? <ActionRow>{lead}</ActionRow> : null;
-  const offerId = board.drawOfferId ?? undefined;
-  if (board.drawOffer !== null && board.drawOffer !== color) {
-    return (
-      <OfferBar
-        icon={<HandshakeIcon className="text-star" aria-hidden />}
-        actions={
-          <>
-            <Button size="sm" onClick={() => void send({ type: 'draw', board: board.seat, action: 'accept', offerId })}>
-              <Trans>Yes</Trans>
-            </Button>
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => void send({ type: 'draw', board: board.seat, action: 'decline', offerId })}
-            >
-              <Trans>No</Trans>
-            </Button>
-          </>
-        }
-      >
-        {side === 'host' ? <Trans>Draw on board {number}?</Trans> : <Trans>Accept a draw?</Trans>}
-      </OfferBar>
-    );
-  }
   const offered = board.drawOffer === color;
   return (
     <ActionRow>
@@ -462,7 +455,7 @@ function useHostPremoves(boards: SimulBoardView[], enabled: boolean, play: (boar
 }
 
 /** The host's screen: the current board big, every board as a mini, Next board and N to jump on. */
-function HostView({ session, game, send, wide, frame }: GameViewProps<'simul'>) {
+function HostView({ session, game, send, wide, clocks, frame }: GameViewProps<'simul'>) {
   const { t } = useLingui();
   const [picked, setCurrent] = usePickedBoard(session.id);
   const board = shownBoard(game, picked);
@@ -504,6 +497,7 @@ function HostView({ session, game, send, wide, frame }: GameViewProps<'simul'>) 
     </Tip>
   );
   const controls = playing && <BoardActions board={board} side="host" send={send} lead={nextButton} />;
+  const byBoard = clocks === 'board';
   const title = (
     <span className="arcade-label text-sm text-accent">
       <BoardLabel number={board.number} />
@@ -528,13 +522,19 @@ function HostView({ session, game, send, wide, frame }: GameViewProps<'simul'>) 
           ? frame({
               board: big,
               rails,
+              top: byBoard && seat('friend', 'bar'),
+              bottom: byBoard && seat('host', 'bar'),
               left: (
                 <>
                   <ScoreLine game={game} />
                   {playing && <AutoJumpSwitch on={autoJump} onChange={setAutoJump} />}
                   {title}
-                  {seat('friend')}
-                  {seat('host')}
+                  {!byBoard && (
+                    <>
+                      {seat('friend')}
+                      {seat('host')}
+                    </>
+                  )}
                 </>
               ),
               side: (
@@ -603,7 +603,7 @@ function YourBoardDone({ board }: { board: SimulBoardView }) {
 }
 
 /** A friend's screen: their board as in a normal game, the other boards in a small rail on wide screens. */
-function FriendView({ session, game, send, wide, frame }: GameViewProps<'simul'>) {
+function FriendView({ session, game, send, wide, clocks, frame }: GameViewProps<'simul'>) {
   const board = game.boards.find((b) => b.seat === game.yourBoard);
   if (!board) return null;
   const others = game.boards.filter((b) => b.seat !== board.seat);
@@ -614,6 +614,7 @@ function FriendView({ session, game, send, wide, frame }: GameViewProps<'simul'>
     onSelect: () => {},
   };
   const controls = playing && (board.outcome ? <YourBoardDone board={board} /> : <BoardActions board={board} side="friend" send={send} />);
+  const byBoard = clocks === 'board';
 
   return (
     <BoardPlay board={board} side="friend" send={send} premoves={playing}>
@@ -622,11 +623,17 @@ function FriendView({ session, game, send, wide, frame }: GameViewProps<'simul'>
           ? frame({
               board: big,
               rails,
+              top: byBoard && seat('host', 'bar'),
+              bottom: byBoard && seat('friend', 'bar'),
               left: (
                 <>
                   <ScoreLine game={game} />
-                  {seat('host')}
-                  {seat('friend')}
+                  {!byBoard && (
+                    <>
+                      {seat('host')}
+                      {seat('friend')}
+                    </>
+                  )}
                   <Panel className="flex min-h-0 flex-1 flex-col gap-1 p-2.5">
                     <span className="arcade-label px-1.5 pt-1 text-sm text-accent">
                       <Trans>Moves</Trans>
@@ -648,10 +655,10 @@ function FriendView({ session, game, send, wide, frame }: GameViewProps<'simul'>
           : frame({
               board: big,
               rails,
-              top: seat('host'),
+              top: seat('host', byBoard ? 'bar' : 'md'),
               bottom: (
                 <div className="flex flex-col gap-2.5">
-                  {seat('friend')}
+                  {seat('friend', byBoard ? 'bar' : 'md')}
                   <MoveStrip {...moves} />
                 </div>
               ),
@@ -663,7 +670,7 @@ function FriendView({ session, game, send, wide, frame }: GameViewProps<'simul'>
 }
 
 /** Spectators: every board in a grid; tap one to see it big with the others beside it. */
-function SpectatorView({ session, game, send, wide, frame }: GameViewProps<'simul'>) {
+function SpectatorView({ session, game, send, wide, clocks, frame }: GameViewProps<'simul'>) {
   const [focus, setFocus] = usePickedBoard(session.id);
   const board = game.boards.find((b) => b.seat === focus);
   const back = (
@@ -698,14 +705,20 @@ function SpectatorView({ session, game, send, wide, frame }: GameViewProps<'simu
               board: big,
               rails,
               controls: back,
+              top: clocks === 'board' && seat('friend', 'bar'),
+              bottom: clocks === 'board' && seat('host', 'bar'),
               left: (
                 <>
                   <ScoreLine game={game} />
                   <span className="arcade-label text-sm text-accent">
                     <BoardLabel number={board.number} />
                   </span>
-                  {seat('friend')}
-                  {seat('host')}
+                  {clocks !== 'board' && (
+                    <>
+                      {seat('friend')}
+                      {seat('host')}
+                    </>
+                  )}
                 </>
               ),
               side: (

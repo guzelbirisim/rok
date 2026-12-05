@@ -6,11 +6,14 @@ export const QUEST_STAR_MOVES = [25, 40, 60] as const;
 
 export type QuestStars = 0 | 1 | 2 | 3;
 
-/** Stars for an attempt: 3 for a win in 25 moves or fewer, 2 in 40, 1 in 60; 0 for anything else. */
-export function questStars(status: 'won' | 'failed' | 'playing', playerMoves: number): QuestStars {
+/**
+ * Stars for an attempt: 3 for a win in 25 moves or fewer, 2 in 40, 1 in 60; 0 for anything else.
+ * `helped` (the safety net was used) caps a win at 2 stars.
+ */
+export function questStars(status: 'won' | 'failed' | 'playing', playerMoves: number, helped = false): QuestStars {
   if (status !== 'won') return 0;
   const [three, two, one] = QUEST_STAR_MOVES;
-  if (playerMoves <= three) return 3;
+  if (playerMoves <= three && !helped) return 3;
   if (playerMoves <= two) return 2;
   if (playerMoves <= one) return 1;
   return 0;
@@ -24,8 +27,8 @@ export interface StarsOnTrack {
 }
 
 /** What is still possible after `playerMoves` moves: "11 moves left for 3 stars". */
-export function starsOnTrack(playerMoves: number): StarsOnTrack {
-  const stars = questStars('won', playerMoves + 1);
+export function starsOnTrack(playerMoves: number, helped = false): StarsOnTrack {
+  const stars = questStars('won', playerMoves + 1, helped);
   if (stars === 0) return { stars, movesLeft: 0 };
   return { stars, movesLeft: QUEST_STAR_MOVES[3 - stars]! - playerMoves };
 }

@@ -35,6 +35,10 @@ msgstr "{intro} Each move has 30 seconds."
 msgid "{name} (you)"
 msgstr "{name} (you)"
 
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "{name} offers a draw"
+msgstr "{name} offers a draw"
+
 #: apps/web/src/features/chaos/ChaosPocket.tsx
 msgid "{name}: {count}"
 msgstr "{name}: {count}"
@@ -83,10 +87,18 @@ msgstr "1 v 1"
 msgid "3 or 4"
 msgstr "3 or 4"
 
+#: apps/web/src/features/chaos/ChaosPreview.tsx
+msgid "3 or 4 armies, everyone for themselves. The last king standing wins."
+msgstr "3 or 4 armies, everyone for themselves. The last king standing wins."
+
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 #: apps/web/src/features/modes/chaosffa/index.ts
 msgid "30 seconds a move"
 msgstr "30 seconds a move"
+
+#: apps/web/src/features/chaos/ChaosPreview.tsx
+msgid "A capture blows up every piece next to it, except pawns."
+msgstr "A capture blows up every piece next to it, except pawns."
 
 #: apps/web/src/features/modes/chaosffa/index.ts
 msgid "A player who is out, resigns or has no move leaves their pieces behind as grey stones. They block the way and can be taken, but never move."
@@ -95,10 +107,6 @@ msgstr "A player who is out, resigns or has no move leaves their pieces behind a
 #: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
 msgid "Abort"
 msgstr "Abort"
-
-#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
-msgid "Accept a draw?"
-msgstr "Accept a draw?"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Amazon"
@@ -141,6 +149,7 @@ msgstr "Beta"
 msgid "Bishop"
 msgstr "Bishop"
 
+#: apps/web/src/features/chaos/ChaosPreview.tsx
 #: apps/web/src/features/chaos/labels.ts
 #: apps/web/src/features/modes/chaos/ChaosSetup.tsx
 msgid "Black"
@@ -227,12 +236,17 @@ msgid "Challenge sent to {name}"
 msgstr "Challenge sent to {name}"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
+#: apps/web/src/features/chaos/ChaosPreview.tsx
 msgid "Change rules"
 msgstr "Change rules"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "Chaos"
 msgstr "Chaos"
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Chaos · {rules}"
+msgstr "Chaos · {rules}"
 
 #: apps/web/src/features/modes/chaos/index.ts
 msgid "Chaos Duel"
@@ -397,6 +411,10 @@ msgstr "Grey stones"
 msgid "Guard your king from every side. Anyone can reach it."
 msgstr "Guard your king from every side. Anyone can reach it."
 
+#: apps/web/src/features/chaos/ChaosPreview.tsx
+msgid "Guest pieces join in. Pac-Man slides off one edge and back on the other!"
+msgstr "Guest pieces join in. Pac-Man slides off one edge and back on the other!"
+
 #: apps/web/src/features/chaos/labels.ts
 #: apps/web/src/features/chaos/presets.ts
 #: apps/web/src/features/modes/chaos/index.ts
@@ -501,10 +519,6 @@ msgstr "New rules we are trying out. Things may change. Tell us what is fun!"
 msgid "Next: {upNext} in {seconds}s"
 msgstr "Next: {upNext} in {seconds}s"
 
-#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
-msgid "No"
-msgstr "No"
-
 #: apps/web/src/features/modes/chaosffa/index.ts
 msgid "No check"
 msgstr "No check"
@@ -544,6 +558,10 @@ msgstr "Offered"
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "On turn"
 msgstr "On turn"
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Open seat"
+msgstr "Open seat"
 
 #: apps/web/src/features/chaos/presets.ts
 msgid "Open table"
@@ -601,6 +619,10 @@ msgstr "Pieces you capture join your army. Drag one from your pocket onto the bo
 msgid "Pieces you capture join your army. On your turn, drop one onto an empty square instead of moving."
 msgstr "Pieces you capture join your army. On your turn, drop one onto an empty square instead of moving."
 
+#: apps/web/src/features/chaos/ChaosPreview.tsx
+msgid "Pieces you take join your army. Drop them back in!"
+msgstr "Pieces you take join your army. Drop them back in!"
+
 #: apps/web/src/features/chaos/presets.ts
 msgid "Play Atomic"
 msgstr "Play Atomic"
@@ -653,6 +675,7 @@ msgstr "Points you don't spend are spent for you when you tap Ready or the time 
 msgid "Queen"
 msgstr "Queen"
 
+#: apps/web/src/features/chaos/ChaosPreview.tsx
 #: apps/web/src/features/modes/chaos/ChaosSetup.tsx
 msgid "Random"
 msgstr "Random"
@@ -756,6 +779,10 @@ msgstr "Sent"
 msgid "Spend 39 points in 60 seconds on an army and set it up. Your king is free. The other army stays secret."
 msgstr "Spend 39 points in 60 seconds on an army and set it up. Your king is free. The other army stays secret."
 
+#: apps/web/src/features/chaos/ChaosPreview.tsx
+msgid "Spend 39 points on your own army. The other one stays secret."
+msgstr "Spend 39 points on your own army. The other one stays secret."
+
 #: apps/web/src/features/chaos/labels.ts
 msgid "Standard"
 msgstr "Standard"
@@ -816,6 +843,14 @@ msgstr "The rules decide: checkmate, a blown up king, three checks and more."
 #: apps/web/src/features/chaos/ChaosRulesButton.tsx
 msgid "The rules for this game. Each one is explained below."
 msgstr "The rules for this game. Each one is explained below."
+
+#: apps/web/src/features/chaos/ChaosPreview.tsx
+msgid "The rules stay a secret until the game starts."
+msgstr "The rules stay a secret until the game starts."
+
+#: apps/web/src/features/chaos/ChaosPreview.tsx
+msgid "The winner stays on. The loser goes to the back of the line."
+msgstr "The winner stays on. The loser goes to the back of the line."
 
 #: apps/web/src/features/chaos/ChaosRulesButton.tsx
 msgid "This game's rules"
@@ -878,6 +913,7 @@ msgstr "What is {variantName}?"
 msgid "What to play"
 msgstr "What to play"
 
+#: apps/web/src/features/chaos/ChaosPreview.tsx
 #: apps/web/src/features/chaos/labels.ts
 #: apps/web/src/features/modes/chaos/ChaosSetup.tsx
 msgid "White"
@@ -907,13 +943,13 @@ msgstr "Won {reason}"
 msgid "Yellow"
 msgstr "Yellow"
 
-#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
-msgid "Yes"
-msgstr "Yes"
-
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "you"
 msgstr "you"
+
+#: apps/web/src/features/chaos/ChaosPreview.tsx
+msgid "You only see the squares your pieces can reach."
+msgstr "You only see the squares your pieces can reach."
 
 #: apps/web/src/features/chaos/copy.ts
 msgid "You only see what your pieces can reach. No check: take the enemy king to win."
@@ -942,6 +978,14 @@ msgstr "Your challenges"
 #: apps/web/src/features/modes/chaos/ChaosSetup.tsx
 msgid "Your color"
 msgstr "Your color"
+
+#: apps/web/src/features/chaos/ChaosPreview.tsx
+msgid "Your color: {color}"
+msgstr "Your color: {color}"
+
+#: apps/web/src/features/chaos/ChaosPreview.tsx
+msgid "Your mix for the next duel."
+msgstr "Your mix for the next duel."
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "Your move"

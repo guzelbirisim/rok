@@ -1,0 +1,534 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-05 23:07+0300\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: es\n"
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Checkpoint"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Six puzzles on what this unit taught. Solve four to pass."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "How pieces move"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The rook"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The rook moves in straight lines."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The bishop"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The bishop slides on diagonals."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The knight"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The knight jumps in an L."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The queen"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The queen moves like a rook and a bishop."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The king"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The king takes one step at a time."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Pawns"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Pawns march forward and promote."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Captures and check"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Taking pieces"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Land on an enemy piece to capture it."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Piece values"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Pawn 1, knight 3, bishop 3, rook 5, queen 9."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Check"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Three ways out: move, block or capture."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Don't hang your pieces"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Attacked and not defended means lost."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Castling and en passant"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Two special moves every player needs."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Checkmate patterns"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Checkmate or stalemate?"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Tell a win from a draw."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+#: packages/shared/src/learn/puzzles.ts
+msgid "Back-rank mate"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "A king stuck behind its own pawns."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Queen and king mate"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Push the king to the edge together."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The rook ladder"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Two rooks walk the king off the board."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+#: packages/shared/src/learn/puzzles.ts
+msgid "Smothered mate"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "A knight mates a king boxed in by its own pieces."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+#: packages/shared/src/learn/coach.ts
+#: packages/shared/src/learn/puzzles.ts
+msgid "Forks"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Double attack"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "One move, two threats."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Pawn forks"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The smallest piece makes the cheapest fork."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Queen forks"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The queen hits in eight directions."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The knight fork"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "One knight, two targets."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The royal fork"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Fork the king and the queen."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Pins and skewers"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "What a pin is"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "A piece that cannot move without losing something behind it."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Pile up on a pin"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Attack a pinned piece again and again."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Get out of a pin"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Break the pin before it costs you."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Skewers"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "A pin in reverse: the big piece is in front."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Discovered attacks"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Move one piece to unleash another."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Opening basics"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Control the center"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Pawns and pieces aim at the middle."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Develop your pieces"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Knights and bishops out first."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Castle early"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Tuck the king away and connect the rooks."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Don't rush the queen"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Why bringing the queen out early backfires."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Your first opening"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "The Italian Game, move by move."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Visualize the board"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Count the captures"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Guess the move"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Calculate 3 moves deep"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Pawn structures"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Good and bad pieces"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "What do they want?"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Making a plan"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Key squares"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Opposition"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Rook endings"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Bishop vs knight"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Your repertoire"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Opening traps"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Typical middlegames"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/catalog.ts
+msgid "Gambits"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/coach.ts
+msgid "Back-rank mates"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/coach.ts
+#: packages/shared/src/learn/puzzles.ts
+msgid "Endgames"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/coach.ts
+#: packages/shared/src/learn/puzzles.ts
+msgid "Pins"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/coach.ts
+msgid "Openings"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/coach.ts
+msgid "Using your clock"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/puzzles.ts
+msgid "Mate in 1"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/puzzles.ts
+msgid "Mate in 2"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/puzzles.ts
+msgid "Hanging pieces"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/puzzles.ts
+msgid "Mix"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/puzzles.ts
+msgid "Fork"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/puzzles.ts
+msgid "Pin"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/puzzles.ts
+msgid "Skewer"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/puzzles.ts
+msgid "Discovered attack"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/puzzles.ts
+msgid "Hanging piece"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/puzzles.ts
+msgid "Endgame"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/puzzles.ts
+msgid "Opening"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/puzzles.ts
+msgid "Trapped piece"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/shared/src/learn/puzzles.ts
+msgid "Mixed"
+msgstr ""

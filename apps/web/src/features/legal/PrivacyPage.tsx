@@ -165,6 +165,30 @@ export function PrivacyPage() {
         </p>
       </LegalSection>
 
+      <LegalSection title={t`Surveys and experiments`}>
+        <p>
+          <Trans>
+            Sometimes we try two versions of a small design choice, like where the clocks sit, to see which works better. Each room (one
+            Discord Activity, or one website room) gets one version, so everyone playing together sees the same screen. Only looks and words
+            change, never the rules, clocks, matchmaking, ratings or scores. If you pick something yourself in Settings, your choice wins.
+          </Trans>
+        </p>
+        <p>
+          <Trans>
+            The usage notes above also say which version your room got, like "clocks on the board". That label is the same for everyone in
+            the room and says nothing about you.
+          </Trans>
+        </p>
+        <p>
+          <Trans>
+            Now and then, after a game or a lesson, Rok may ask one quick question with a few fixed answers, like "How did that game feel?".
+            There's no text box. Only the answer you tap goes out, as an anonymous usage note, never with your name or id. Close it and we
+            only note that it was closed. A device gets at most one question a week (the time of the last one is saved as{' '}
+            <code>chessdc.survey.asked</code>), and none at all while <strong>Share anonymous usage data</strong> is off.
+          </Trans>
+        </p>
+      </LegalSection>
+
       <LegalSection title={t`What stays in your browser`}>
         <p>
           <Trans>

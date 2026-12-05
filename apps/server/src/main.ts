@@ -2,10 +2,12 @@ import path from 'node:path';
 import { buildApp } from './app';
 import { type Database, migrateDatabase, openDatabase } from './db/client';
 import { loadEnv, SERVER_ROOT } from './env';
+import { closeErrorTracking, initErrorTracking } from './platform/errors';
 import { metrics, startMetricsServer } from './platform/metrics';
 import { createServices } from './services';
 
 const env = loadEnv();
+initErrorTracking(env);
 const dbFile = path.resolve(SERVER_ROOT, env.DATA_DIR, 'chessdc.db');
 
 async function openAppDatabase(): Promise<Database> {
@@ -24,6 +26,8 @@ const app = await buildApp(services);
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, async () => {
+    // First, so failures of things shutting down aren't reported.
+    await closeErrorTracking();
     await app.close();
     database.sqlite.close();
     process.exit(0);

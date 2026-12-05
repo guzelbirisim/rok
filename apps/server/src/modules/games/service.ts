@@ -131,6 +131,17 @@ export class GamesService {
     return { games: list, nextCursor: list.length === limit && last ? `${last.endedAt}:${last.id}` : null };
   }
 
+  /** Finished games a player saved against the in-browser computer, and how many they won. */
+  computerRecord(userId: string): { games: number; wins: number } {
+    const won = sql<number>`coalesce(sum(case when (json_extract(${games.white}, '$.user.id') = ${userId} and ${games.result} = '1-0') or (json_extract(${games.black}, '$.user.id') = ${userId} and ${games.result} = '0-1') then 1 else 0 end), 0)`;
+    const [row] = this.db
+      .select({ games: sql<number>`count(*)`, wins: won })
+      .from(games)
+      .where(and(eq(games.ownerId, userId), eq(games.origin, 'computer'), sql`${games.result} is not null`))
+      .all();
+    return { games: row?.games ?? 0, wins: row?.wins ?? 0 };
+  }
+
   /** Stores a game played outside the server (in-browser computer, PGN import). */
   saveFromPgn(me: PublicUser, input: SaveGameInput): GameRecord {
     const player = (p: SaveGameInput['white']): PlayerInfo => (p.kind === 'me' ? { kind: 'user', user: me } : p);

@@ -1,6 +1,6 @@
 import type { I18n, MessageDescriptor } from '@lingui/core';
 import { msg, plural } from '@lingui/core/macro';
-import { DAILY_MAX_MOVES, type DailyAttemptView, type DailyEnding, type GameResult, questStars, starsText } from '@rok/shared';
+import { DAILY_MAX_MOVES, type DailyAttemptView, type DailyEnding, type GameResult, starsText } from '@rok/shared';
 
 /** 4:12, or 1:02:03 from an hour up. */
 export function formatDuration(ms: number): string {
@@ -64,7 +64,7 @@ export function attemptOutcome(
  */
 export function shareLine(
   i18n: I18n,
-  attempt: Pick<DailyAttemptView, 'number' | 'status' | 'ending' | 'playerMoves' | 'timeMs'>,
+  attempt: Pick<DailyAttemptView, 'number' | 'status' | 'ending' | 'playerMoves' | 'timeMs' | 'stars'>,
   streak: number,
 ): string | null {
   const { ending } = attempt;
@@ -86,5 +86,5 @@ export function shareLine(
   }
   const cleared = i18n._(msg`${plural(moves, { one: 'Cleared in # move', other: 'Cleared in # moves' })}`);
   const fire = streak > 0 ? ` 🔥${streak}` : '';
-  return `${head} ${starsText(questStars('won', moves))} ${cleared} · ${formatDuration(attempt.timeMs)}${fire}`;
+  return `${head} ${starsText(attempt.stars)} ${cleared} · ${formatDuration(attempt.timeMs)}${fire}`;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { materialEdge } from './material';
-import { bestStreakOf, botHealthOf, isLostFor, scoreCp, serverRunOf, streakOf } from './scoring';
+import { bestStreakOf, botHealthOf, isLostFor, safetyCatch, scoreCp, serverRunOf, streakOf } from './scoring';
 
 describe('isLostFor', () => {
   it('counts -10 or worse and any mate against the computer', () => {
@@ -60,6 +60,23 @@ describe('bot health', () => {
     expect(botHealthOf(0)).toBe(50);
     expect(botHealthOf(-10_000)).toBe(2);
     expect(botHealthOf(-500)).toBeLessThan(20);
+  });
+});
+
+describe('safetyCatch', () => {
+  it('catches a new forced mate for the computer or a blunder-sized jump in its chances', () => {
+    expect(safetyCatch(-600, { mate: 4 })).toBe('mate');
+    expect(safetyCatch(-600, { cp: 100 })).toBe('blunder');
+    expect(safetyCatch(-300, { cp: 300 })).toBe('blunder');
+  });
+
+  it('lets smaller slips, still-winning trades and lost causes through', () => {
+    // Down a piece but still far ahead (bot -1200 to -800).
+    expect(safetyCatch(-1200, { cp: -800 })).toBeNull();
+    expect(safetyCatch(-600, { cp: -350 })).toBeNull();
+    expect(safetyCatch(-600, { cp: -700 })).toBeNull();
+    // The computer already had its mate.
+    expect(safetyCatch(10_000, { mate: 2 })).toBeNull();
   });
 });
 

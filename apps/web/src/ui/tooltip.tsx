@@ -38,7 +38,16 @@ export function TooltipContent({ className, sideOffset = 6, children, ...props }
 export function Tip({ label, children, side }: { label: string; children: ReactElement; side?: 'top' | 'right' | 'bottom' | 'left' }) {
   return (
     <Tooltip>
-      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipTrigger
+        asChild
+        // Keyboard focus shows the tip; focus handed back after a tap (a menu or dialog closing) doesn't,
+        // or the tip would stay up on phones with nothing to hover away from. Radix skips its handler once prevented.
+        onFocus={(e) => {
+          if (!e.currentTarget.matches(':focus-visible')) e.preventDefault();
+        }}
+      >
+        {children}
+      </TooltipTrigger>
       <TooltipContent side={side}>{label}</TooltipContent>
     </Tooltip>
   );

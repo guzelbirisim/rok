@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { memo, type ReactNode, useState, useSyncExternalStore } from 'react';
 import { cn } from '@/lib/utils';
 import { useSettings } from '@/stores/settings';
@@ -17,6 +18,8 @@ export interface MiniPlayer {
   clock?: { ms: number; running: boolean; since?: number } | null;
   /** Their turn: bold name and a dot. */
   active?: boolean;
+  /** The color they play: a small disc before the name, so spectators see who is White and who is Black. */
+  color?: 'white' | 'black';
 }
 
 export interface MiniBoardProps {
@@ -89,12 +92,13 @@ const BoardSvg = memo(function BoardSvg({
   lastMove = null,
   check = null,
 }: Pick<MiniBoardProps, 'fen' | 'orientation' | 'lastMove' | 'check'>) {
+  const { t } = useLingui();
   const theme = BOARD_THEMES[useSettings((s) => s.boardTheme)];
   const pieces = piecesOf(fen, orientation);
   const moved = [squareCell(lastMove?.from, orientation), squareCell(lastMove?.to, orientation)];
   const king = check ? kingCell(pieces, check) : null;
   return (
-    <svg viewBox="0 0 8 8" className="block aspect-square w-full rounded-[4px]" role="img" aria-label="Board">
+    <svg viewBox="0 0 8 8" className="block aspect-square w-full rounded-[4px]" role="img" aria-label={t`Board`}>
       <rect width="8" height="8" fill={theme.light} />
       <path d={DARK_SQUARES_PATH} fill={theme.dark} />
       {moved.map((c) => c && <rect key={`${c.row}${c.col}`} x={c.col} y={c.row} width="1" height="1" fill={theme.lastMove} />)}
@@ -110,6 +114,12 @@ function MiniRow({ player }: { player: MiniPlayer }) {
   return (
     <span className="flex min-w-0 items-center gap-1 text-xs leading-tight">
       <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', player.active ? 'bg-primary' : 'bg-transparent')} />
+      {player.color && (
+        <span
+          aria-hidden
+          className={cn('size-2.5 shrink-0 rounded-full ring-2', player.color === 'white' ? 'bg-white ring-ink' : 'bg-ink ring-white/60')}
+        />
+      )}
       <span className={cn('min-w-0 flex-1 truncate', player.active ? 'font-extrabold' : 'font-semibold text-muted-foreground')}>
         {player.name}
       </span>

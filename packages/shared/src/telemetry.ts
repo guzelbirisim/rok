@@ -1,8 +1,12 @@
 import { z } from 'zod';
+import { ACHIEVEMENT_IDS } from './achievements';
+import { COSMETIC_IDS } from './cosmetics';
+import { EXPERIMENT_IDS, type ExperimentVariants, SURVEY_IDS, SURVEYS, type SurveyChoice, variantsOf } from './experiments';
 import { DRILL_IDS, OPENING_COURSE_IDS, parseLearnItem } from './learn/catalog';
 import { ENDGAME_SKILL_IDS } from './learn/endgames';
 import { EXERCISE_SKILLS } from './learn/exercises';
 import { CHAOS_VARIANTS } from './modes/chaos';
+import { REACTION_EMOTES } from './reactions';
 import type { ModeId } from './sessions';
 
 /**
@@ -143,10 +147,19 @@ export const TELEMETRY_SETTING_KEYS = [
   'resetTips',
   'telemetry',
   'language',
+  'clockPosition',
+  'reactions',
 ] as const;
 export const TELEMETRY_VITALS = ['LCP', 'INP', 'CLS', 'FCP', 'TTFB'] as const;
 
 const layout = z.enum(TELEMETRY_LAYOUTS);
+
+/** The room's experiment variants (`{ clockPosition: 'panel' }`): registry ids and variants only. */
+const experimentVariants = z.strictObject(
+  Object.fromEntries(EXPERIMENT_IDS.map((id) => [id, z.enum(variantsOf(id)).optional()])),
+) as unknown as z.ZodType<ExperimentVariants>;
+
+const SURVEY_CHOICES = [...new Set(SURVEY_IDS.flatMap((id): readonly string[] => SURVEYS[id].choices))] as SurveyChoice[];
 
 /** Fields on every event. */
 const envelopeShape = {
@@ -169,6 +182,8 @@ const envelopeShape = {
   reducedMotion: z.boolean(),
   /** play-now: opened from a Play now! button (launch path present); link: from a shared link. */
   launch: z.enum(TELEMETRY_LAUNCHES),
+  /** Experiment variants of the room the event happened in; absent outside rooms. */
+  exp: experimentVariants.optional(),
 };
 
 const event = <N extends string, P extends z.ZodRawShape>(name: N, props: P) =>
@@ -256,6 +271,8 @@ export const telemetryEventSchema = z.discriminatedUnion('name', [
   event('rematch', { action: z.enum(['offered', 'accepted', 'declined']), mode: mode.optional() }),
   event('watch_all', { action: z.enum(['opened', 'focused']) }),
   event('simul', { role: z.enum(['host', 'friend']), boards: z.number().int().min(1).max(16) }),
+  /** An emoji reaction sent in a game: which emote only, to count what people use. */
+  event('reaction', { emote: z.enum(REACTION_EMOTES) }),
   event('chaos', {
     format: z.enum(['duel', 'ffa', 'queue']),
     variant: z.enum(CHAOS_VARIANTS),
@@ -303,11 +320,20 @@ export const telemetryEventSchema = z.discriminatedUnion('name', [
   /** Booleans and enum values only. */
   event('setting', { key: z.enum(TELEMETRY_SETTING_KEYS), value: z.union([z.boolean(), slug]) }),
   event('tip_dismiss', { id: slug }),
+  // Achievements and cosmetics: registry ids only.
+  event('achievement_unlock', { achievement: z.enum(ACHIEVEMENT_IDS) }),
+  event('cosmetic_equip', { item: z.enum(COSMETIC_IDS) }),
+  // Surveys: one of the survey's fixed choices, never free text.
+  event('survey_answer', { survey: z.enum(SURVEY_IDS), choice: z.enum(SURVEY_CHOICES) }).refine(
+    (e) => (SURVEYS[e.survey].choices as readonly string[]).includes(e.choice),
+    { message: 'not a choice of this survey' },
+  ),
+  event('survey_dismiss', { survey: z.enum(SURVEY_IDS) }),
 ]);
 
 export type TelemetryEvent = z.infer<typeof telemetryEventSchema>;
 export type TelemetryEventName = TelemetryEvent['name'];
-export type TelemetryEnvelope = { [K in keyof typeof envelopeShape]: z.infer<(typeof envelopeShape)[K]> };
+export type TelemetryEnvelope = z.infer<z.ZodObject<typeof envelopeShape>>;
 /** Each event's own properties, keyed by name: what `track(name, props)` takes. */
 export type TelemetryEventProps = {
   [N in TelemetryEventName]: Omit<Extract<TelemetryEvent, { name: N }>, 'name' | keyof TelemetryEnvelope>;

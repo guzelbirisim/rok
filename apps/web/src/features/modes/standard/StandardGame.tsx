@@ -2,7 +2,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { type MoveInput, moveToUci } from '@rok/rules';
 import type { StandardView } from '@rok/shared';
 import { Chess } from 'chess.js';
-import { EqualIcon, FlagIcon, HandshakeIcon, RadioIcon, XIcon } from 'lucide-react';
+import { EqualIcon, FlagIcon, RadioIcon, XIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Board8 } from '@/boards/Board8';
 import { railsFor, useCaptureTrays } from '@/boards/captureTrays';
@@ -14,10 +14,10 @@ import { Tip } from '@/ui/tooltip';
 import { BoardEndMarks } from '../../session/FinalMarks';
 import { FlagOverlay } from '../../session/FlagOverlay';
 import { CompactResult } from '../../session/ResultPanel';
-import { ACTION_BUTTON, ActionRow, OfferBar, PAUSED_LABEL, RESIGN_BUTTON } from '../shared/GameActions';
+import { ACTION_BUTTON, ActionRow, PAUSED_LABEL, RESIGN_BUTTON } from '../shared/GameActions';
 import { usePendingWrite } from '../shared/pendingWrite';
 import type { CompactViewProps, GameViewProps } from '../types';
-import { UndoButton, UndoOfferBar, useUndoNotice } from './UndoControls';
+import { UndoButton } from './UndoControls';
 
 /** A move shown before the server confirms it. */
 interface PendingMove {
@@ -81,10 +81,6 @@ export function StandardGame({ session, game, send, frame }: GameViewProps<'stan
   const premove = usePremove({ fen: shown?.fen ?? game.fen, myColor: game.you, onMove, enabled: playing });
   // A clock ran out: nothing but the answer to it counts until the game goes on.
   const paused = session.flagPending !== null;
-  const theirOffer = playing && !paused && game.drawOffer !== null && game.drawOffer !== game.you;
-  const theirUndo = playing && !paused && game.undoOffer !== null && game.undoOffer !== game.you;
-  const opponentName = session.seats.find((s) => s.id !== game.you && s.user)?.user?.name ?? t`Your opponent`;
-  useUndoNotice(game, opponentName);
   const ucis = game.moves.map((m) => m.uci);
   if (shown) ucis.push(shown.uci);
   const captures = useCaptureTrays(game.initialFen, ucis, { shownPly: viewer.position ? viewer.moves.current : null });
@@ -128,30 +124,7 @@ export function StandardGame({ session, game, send, frame }: GameViewProps<'stan
         </Button>
       </ActionRow>
     ) : (
-      playing &&
-      (theirUndo ? (
-        <UndoOfferBar game={game} send={send} name={opponentName} />
-      ) : theirOffer ? (
-        <OfferBar
-          icon={<HandshakeIcon className="text-star" aria-hidden />}
-          actions={
-            <>
-              <Button size="sm" onClick={() => void send({ type: 'draw', action: 'accept', offerId: game.drawOfferId ?? undefined })}>
-                <Trans>Yes</Trans>
-              </Button>
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => void send({ type: 'draw', action: 'decline', offerId: game.drawOfferId ?? undefined })}
-              >
-                <Trans>No</Trans>
-              </Button>
-            </>
-          }
-        >
-          <Trans>Accept a draw?</Trans>
-        </OfferBar>
-      ) : (
+      playing && (
         <ActionRow>
           {game.canAbort && (
             <Tip label={t`Cancel the game before it gets going. Nobody wins or loses.`}>
@@ -194,7 +167,7 @@ export function StandardGame({ session, game, send, frame }: GameViewProps<'stan
             </ConfirmButton>
           </Tip>
         </ActionRow>
-      ))
+      )
     ),
   });
 }

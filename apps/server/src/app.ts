@@ -12,6 +12,7 @@ import { registerInteractionRoutes } from './modules/interactions/routes';
 import { registerShareRoutes } from './modules/share/routes';
 import { registerTelemetryRoutes } from './modules/telemetry/routes';
 import { registerUserRoutes } from './modules/users/routes';
+import { captureError } from './platform/errors';
 import { metrics } from './platform/metrics';
 import type { Services } from './services';
 import { createContextFactory } from './trpc/context';
@@ -33,6 +34,10 @@ export async function buildApp(services: Services): Promise<FastifyInstance> {
     routerOptions: { maxParamLength: 5000 },
   });
   metrics.instrumentHttp(app);
+  // Raw routes; 4xx (validation, Fastify's own) are skipped by captureError.
+  app.addHook('onError', async (req, _reply, error) => {
+    captureError(error, { transport: 'http', route: req.routeOptions.url ?? 'unmatched' });
+  });
   // Session and tournament timers checkpoint and stop, then the engine threads, with the app.
   app.addHook('onClose', () => services.close());
 
@@ -46,8 +51,10 @@ export async function buildApp(services: Services): Promise<FastifyInstance> {
       createContext: createContextFactory(services),
       // Discord's proxy drops idle sockets; pings keep them open and detect dead ones.
       keepAlive: { enabled: true, pingMs: 25_000, pongWaitMs: 5_000 },
-      onError({ path, error }) {
+      // HTTP calls and WebSocket messages both end here; the procedure path and call type are the only tags.
+      onError({ path, type, error, req }) {
         if (error.code === 'INTERNAL_SERVER_ERROR') app.log.error({ path, err: error }, 'tRPC procedure failed');
+        captureError(error, { transport: 'raw' in req ? 'http' : 'ws', procedure: path ?? 'unknown', type });
       },
     },
   });
@@ -60,7 +67,8 @@ export async function buildApp(services: Services): Promise<FastifyInstance> {
   registerShareRoutes(app, services);
   registerTelemetryRoutes(app, services);
   registerUserRoutes(app, services);
-  app.get('/api/health', async () => ({ ok: true }));
+  // Kubelet probes hit this every few seconds: keep them out of the request log.
+  app.get('/api/health', { logLevel: 'silent' }, async () => ({ ok: true }));
 
   // Production: serve the built web app; unknown non-API GETs fall back to the SPA.
   if (fs.existsSync(WEB_DIST)) {

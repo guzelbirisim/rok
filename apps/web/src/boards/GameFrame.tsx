@@ -61,26 +61,52 @@ function StackedFrame({ board, top, bottom, controls, side, left, rails, classNa
     (h): h is number => typeof h === 'number',
   );
   const height = heightLeft(column.height, rows, ROW_GAP);
-  const fit: RailFit | null = column.width > 0 && rails ? fitBoardWithRails(column.width, height, left && side ? (lg ? 20 : 10) : 0) : null;
+  const overhang = left && side ? (lg ? 20 : 10) : 0;
+  const fit: RailFit | null = column.width > 0 && rails ? fitBoardWithRails(column.width, height, overhang) : null;
   const size = fit ? fit.size : column.width > 0 ? boardSizeFor(column.width, height, false) : 0;
   // Rows line up with the board and its side rails, but never get too narrow for a name and a clock.
   const across = fit?.axis === 'side' ? Math.min(column.width, size + 2 * (fit.thickness + RAIL_GAP)) : size;
   const rowStyle = { maxWidth: size > 0 ? Math.max(across, ROW_MIN_WIDTH) : undefined };
+  // With columns beside it, the board's column is only as wide as the tallest board (and rails) the height
+  // allows, and the three columns center together: spare width goes outside them, not between board and columns.
+  // The board's column takes its width first (side columns keep just their minimum until it is full), so a
+  // short wide screen never trades board size for wider side columns.
+  const center = (left || side) && column.height > 0 ? Math.max(ROW_MIN_WIDTH, heightBoundWidth(height, !!rails) - 2 * overhang) : null;
+  const leftTrack = left ? { min: '13rem', max: '19rem' } : null;
+  const sideTrack = side ? (left ? { min: '13rem', max: '19rem' } : { min: '14rem', max: '18.75rem' }) : null;
+  const others = [leftTrack, sideTrack].filter((t) => t !== null);
+  const gap = lg ? '1.75rem' : '1rem';
+  const centerTrack = `min(${center}px, calc(100% - ${others.map((t) => t.min).join(' - ')} - ${others.length} * ${gap}))`;
+  const tracks = center && [
+    leftTrack && `minmax(${leftTrack.min},${leftTrack.max})`,
+    centerTrack,
+    sideTrack && `minmax(${sideTrack.min},${sideTrack.max})`,
+  ];
 
   return (
     <div
       ref={frameRef}
-      style={{ '--frame-top': `${offsetTop}px` } as CSSProperties}
+      style={
+        {
+          '--frame-top': `${offsetTop}px`,
+          ...(tracks ? { gridTemplateColumns: tracks.filter(Boolean).join(' ') } : {}),
+        } as CSSProperties
+      }
       className={cn(
-        'grid h-[max(16rem,calc(100dvh-var(--frame-top)-var(--shell-bottom)))] grid-cols-1 gap-4 lg:gap-7',
-        side && !left && 'grid-cols-[minmax(0,1fr)_minmax(14rem,22rem)]',
+        'grid h-[max(16rem,calc(100dvh-var(--frame-top)-var(--shell-bottom)))] grid-cols-1 justify-center gap-4 lg:gap-7',
+        side && !left && 'grid-cols-[minmax(0,1fr)_minmax(14rem,18.75rem)]',
         left && !side && 'grid-cols-[minmax(13rem,19rem)_minmax(0,1fr)]',
         left && side && 'grid-cols-[minmax(13rem,19rem)_minmax(0,1fr)_minmax(13rem,19rem)]',
         className,
       )}
     >
       {left && <aside className={cn(COLUMN, 'justify-center-safe')}>{left}</aside>}
-      <div ref={columnRef} className="flex min-h-0 min-w-0 flex-col items-center justify-center gap-3">
+      {/* One column (phones): the game starts right under the screen's title and any spare height goes below it,
+          not into a gap above the first row. Beside columns it stays centered with them. */}
+      <div
+        ref={columnRef}
+        className={cn('flex min-h-0 min-w-0 flex-col items-center gap-3', left || side ? 'justify-center' : 'justify-start')}
+      >
         {top && (
           <div ref={topRef} className="w-full" style={rowStyle}>
             {top}
@@ -108,6 +134,13 @@ function StackedFrame({ board, top, bottom, controls, side, left, rails, classNa
       {side && <aside className={COLUMN}>{side}</aside>}
     </div>
   );
+}
+
+/** How wide the board's column needs to be for the biggest board `height` allows, with its side rails if it has any. */
+function heightBoundWidth(height: number, rails: boolean): number {
+  if (!rails) return boardSizeFor(Number.MAX_SAFE_INTEGER, height, false);
+  const fit = fitBoardWithRails(Number.MAX_SAFE_INTEGER, height);
+  return fit.size + 2 * (fit.thickness + RAIL_GAP);
 }
 
 /**

@@ -65,11 +65,11 @@ export function MutatorPicker({ format, value, onChange, fallback }: MutatorPick
               // Draft can't mix with some variants: picking one of those turns Draft off.
               if (picked) onChange({ ...mutators, variant: picked, draft: mutators.draft && !NO_DRAFT_VARIANTS.includes(picked) });
             }}
-            className={cn('grid gap-x-2 gap-y-3', format === 'ffa' ? 'grid-cols-2' : 'grid-cols-2 min-[420px]:grid-cols-4')}
+            className={cn('grid gap-x-2 gap-y-3', format === 'ffa' ? 'grid-cols-2' : 'grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))]')}
           >
             {variants.map((v) => (
               <ToggleGroupItem key={v} value={v} className={cn(SETUP_CHOICE, 'min-w-0 px-2 text-xs')}>
-                <span className="truncate">{t(VARIANT_COPY[v].name)}</span>
+                <span className="text-center leading-tight text-balance">{t(VARIANT_COPY[v].name)}</span>
               </ToggleGroupItem>
             ))}
           </ToggleGroup>

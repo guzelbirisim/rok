@@ -4,6 +4,7 @@ import {
   type BoardCell,
   frameOf,
   type Geometry,
+  PIECES,
   type PieceKind,
   type PieceOwner,
   squareAt,
@@ -31,9 +32,11 @@ import { canPickUp, type Selection, type TapResult, type Target, tap, targetsFor
 import { useElementSize } from '@/lib/useElementSize';
 import { cn } from '@/lib/utils';
 import { useSettings } from '@/stores/settings';
+import { type ChaosChange, chaosChange } from './boardFx';
 import { ChaosPieceArt } from './ChaosBoardPieces';
 import { followPointer } from './followPointer';
-import { BOARD_INK, BOARD_THEMES } from './themes';
+import { BOARD_INK, BOARD_THEMES, squareLook } from './themes';
+import { useChangeFx } from './useChangeFx';
 
 /** A pocket piece picked for a drop (Crazyhouse): where it may land and what happens there. */
 export interface DropTargets {
@@ -171,6 +174,14 @@ export function ChaosBoard({
   const theme = BOARD_THEMES[useSettings((s) => s.boardTheme)];
   const animate = useSettings((s) => s.pieceAnimation);
   const [frameRef, frameBox] = useElementSize<HTMLDivElement>();
+  const rootEl = useRef<HTMLDivElement | null>(null);
+  const rootRef = useCallback(
+    (el: HTMLDivElement | null) => {
+      rootEl.current = el;
+      frameRef(el);
+    },
+    [frameRef],
+  );
   const [measureGrid, grid] = useElementSize<HTMLDivElement>();
   const gridEl = useRef<HTMLDivElement | null>(null);
   const gridRef = useCallback(
@@ -207,6 +218,26 @@ export function ChaosBoard({
     setSelection(null);
     setPromotion(null);
   }
+
+  // A new board that is exactly `lastMove` played (live, or one step forward in a replay) gets its capture blasts
+  // (one big one for an Atomic explosion), capture sound and promotion arc.
+  const [shownCells, setShownCells] = useState<{ cells: readonly BoardCell[]; change: ChaosChange | null; nonce: number }>({
+    cells,
+    change: null,
+    nonce: 0,
+  });
+  if (shownCells.cells !== cells) {
+    const change = lastMove ? chaosChange(shownCells.cells, cells, lastMove, (kind) => PIECES[kind].value) : null;
+    setShownCells({ cells, change, nonce: shownCells.nonce + 1 });
+  }
+  const fx = useChangeFx(shownCells.nonce, shownCells.change, {
+    squareEl: (square) => gridEl.current?.querySelector(`[data-square="${square}"]`) ?? null,
+    board: () => rootEl.current,
+    art: ({ piece }) => ({
+      piece: <ChaosPieceArt kind={piece.kind} owner={piece.owner} px={squarePx} />,
+      pawn: <ChaosPieceArt kind={piece.kind === 'd' ? 'm' : 'p'} owner={piece.owner} px={squarePx} />,
+    }),
+  });
 
   const arranging = !!arrange;
   const arrangeSet = useMemo(() => new Set(arrange?.squares ?? NONE), [arrange]);
@@ -379,7 +410,7 @@ export function ChaosBoard({
         const style: CSSProperties = {
           gridRow: cell.row + 1,
           gridColumn: cell.col + 1,
-          backgroundColor: dark ? theme.dark : theme.light,
+          ...squareLook(theme, dark),
           boxShadow: [
             queuedSet.has(square) && PREMOVE_RING,
             overlayTint && `inset 0 0 0 999px ${overlayTint}`,
@@ -420,7 +451,11 @@ export function ChaosBoard({
             {piece && !hidden && (
               <motion.div
                 key={slide ? `${lastFrom}-${square}` : square}
-                className={cn('pointer-events-none relative size-full', drag?.from === square && 'opacity-30')}
+                className={cn(
+                  'pointer-events-none relative size-full',
+                  drag?.from === square && 'opacity-30',
+                  fx.arriving.has(String(square)) && 'opacity-0',
+                )}
                 initial={slide ? { x: `${(slideFrom.col - slideTo.col) * 100}%`, y: `${(slideFrom.row - slideTo.row) * 100}%` } : false}
                 animate={{ x: 0, y: 0 }}
                 transition={{ duration: 0.2, ease: 'easeOut' }}
@@ -455,6 +490,7 @@ export function ChaosBoard({
         );
       })}
       {drag && <DragGhost drag={drag} cell={cells[drag.from]} px={squarePx} />}
+      {fx.layer}
       {overlay}
     </div>
   );
@@ -483,6 +519,7 @@ export function ChaosBoard({
           } as CSSProperties
         }
         tabIndex={-1}
+        ref={rootRef}
         className={cn('board-fit relative mx-auto aspect-square touch-none select-none rounded-[22px] p-2 outline-none', className)}
       >
         {squares}
@@ -511,7 +548,7 @@ export function ChaosBoard({
 
   return (
     <div
-      ref={frameRef}
+      ref={rootRef}
       style={
         {
           ...(reserve === undefined ? {} : { '--board-reserve': `${reserve}px` }),
