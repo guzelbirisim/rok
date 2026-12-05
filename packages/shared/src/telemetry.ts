@@ -1,0 +1,328 @@
+import { z } from 'zod';
+import { DRILL_IDS, OPENING_COURSE_IDS, parseLearnItem } from './learn/catalog';
+import { ENDGAME_SKILL_IDS } from './learn/endgames';
+import { EXERCISE_SKILLS } from './learn/exercises';
+import { CHAOS_VARIANTS } from './modes/chaos';
+import type { ModeId } from './sessions';
+
+/**
+ * Anonymous usage telemetry: the one allowlist of what the client may send (see
+ * docs/superpowers/specs/2026-12-05-rok-telemetry-design.md). Every object is strict and every
+ * property is an enum, a boolean, a bucketed number or a narrow id pattern, so Discord ids, names,
+ * chess.com usernames, IP addresses and anything a person typed have nowhere to go. The server
+ * validates each event on its own and drops the ones that don't fit.
+ */
+
+export const TELEMETRY_LIMITS = {
+  /** Events per batch; the client flushes when it has this many. */
+  batchEvents: 50,
+  /** Bytes per batch body (the server's body limit). */
+  batchBytes: 32 * 1024,
+  /** Events the client keeps in memory; the oldest go first when it's full. */
+  queueEvents: 500,
+  /** The client flushes at least this often while events wait (ms). */
+  flushMs: 10_000,
+  /** Viewport sizes are rounded down to this many pixels. */
+  viewportStep: 40,
+  /** Longest masked error message. */
+  messageChars: 200,
+  /** Stack frames kept per client error. */
+  stackFrames: 5,
+} as const;
+
+// Bucket edges: a bucketed number is the largest edge at or below the measurement (`bucket`).
+
+/** Timings in milliseconds (launch phases, Web Vitals, RTT). */
+export const MS_EDGES = [
+  0, 25, 50, 75, 100, 150, 200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000, 7500, 10_000, 15_000, 20_000, 30_000, 60_000,
+] as const;
+/** Durations in seconds (time hidden or visible, game length). */
+export const SECONDS_EDGES = [0, 5, 10, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200] as const;
+/** Counts (plies, moves, mistakes, long tasks, reconnect attempts). */
+export const COUNT_EDGES = [0, 1, 2, 3, 5, 10, 20, 30, 40, 60, 80, 100, 150, 200] as const;
+/** Puzzle ratings. */
+export const RATING_EDGES = [0, 400, 600, 800, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2400, 2600, 2800, 3000] as const;
+/** Scores in percent. */
+export const PERCENT_EDGES = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100] as const;
+/** Cumulative Layout Shift (unitless). */
+export const CLS_EDGES = [0, 0.01, 0.05, 0.1, 0.15, 0.25, 0.5, 1] as const;
+
+/** The largest edge at or below `n` (edges ascending); anything below the first edge or not a number gets the first edge. */
+export function bucket<E extends readonly number[]>(n: number, edges: E): E[number] {
+  let out: number = edges[0]!;
+  for (const edge of edges) {
+    if (n >= edge) out = edge;
+    else break;
+  }
+  return out;
+}
+
+/** A viewport side rounded down to the 40 px step. */
+export const viewportBucket = (px: number): number =>
+  Math.max(0, Math.min(VIEWPORT_MAX, Math.floor(px / TELEMETRY_LIMITS.viewportStep) * TELEMETRY_LIMITS.viewportStep));
+const VIEWPORT_MAX = 8000;
+
+/**
+ * An error message safe to send: URLs, emails, quoted text, anything with a digit (ids, numbers,
+ * hashes) masked, whitespace collapsed, cut to 200 characters. Masking a masked message changes nothing,
+ * which is how the server checks it.
+ */
+export function maskMessage(message: string): string {
+  return message
+    .replace(/[a-z][a-z0-9+.-]*:\/\/\S*/gi, '<url>')
+    .replace(/[^\s@<>]+@[^\s@<>]+/g, '<email>')
+    .replace(/"[^"]*"|'[^']*'|`[^`]*`/g, '<str>')
+    .replace(/[\w$-]*\d[\w$-]*/g, (word) => (/^\d+$/.test(word) ? '<n>' : '<id>'))
+    .replace(/[\p{Cc}\s]+/gu, ' ')
+    .trim()
+    .slice(0, TELEMETRY_LIMITS.messageChars)
+    .trim();
+}
+
+// Building blocks.
+
+const edges = <E extends readonly [number, ...number[]]>(values: E) => z.literal(values);
+const ms = edges(MS_EDGES);
+const seconds = edges(SECONDS_EDGES);
+const count = edges(COUNT_EDGES);
+const rating = edges(RATING_EDGES);
+const percent = edges(PERCENT_EDGES);
+
+/** Six digits in a row look like a Discord id or a timestamp, never like a slug of ours. */
+const noLongNumbers = (s: string) => !/\d{6}/.test(s);
+/** A short code-defined id (glossary term, tip key, setting value); not free text. */
+const slug = z
+  .string()
+  .regex(/^[a-z][a-zA-Z0-9]*(?:[:._/-][a-zA-Z0-9]+)*$/)
+  .max(48)
+  .refine(noLongNumbers);
+/** A route id like `/learn/school/$unit/$lesson`: params stay `$names`, never values. */
+const routeId = z
+  .string()
+  .regex(/^\/(?:[a-z0-9_.-]+|\$[a-zA-Z]+|_[a-zA-Z]+)?(?:\/(?:[a-z0-9_.-]+|\$[a-zA-Z]*|_[a-zA-Z]+))*\/?$/)
+  .max(80)
+  .refine(noLongNumbers);
+
+/** Game modes as telemetry names them: every session mode plus the ones that run elsewhere. */
+export const TELEMETRY_MODES = [
+  'standard',
+  'fourplayer',
+  'bughouse',
+  'handbrain',
+  'vote',
+  'simul',
+  'chaos',
+  'chaosffa',
+  'computer',
+  'daily',
+  'arena',
+  'roundRobin',
+] as const;
+export type TelemetryMode = (typeof TELEMETRY_MODES)[number];
+// A new session mode must be added above (compile error otherwise).
+const everySessionMode: Exclude<ModeId, TelemetryMode> extends never ? true : false = true;
+void everySessionMode;
+const mode = z.enum(TELEMETRY_MODES);
+
+/** `1+0`, `15+10`, `untimed` or `custom` (any other clock). */
+const timePreset = z.string().regex(/^(?:\d{1,2}\+\d{1,2}|untimed|custom)$/);
+
+export const TELEMETRY_SURFACES = ['discord', 'web'] as const;
+/** Discord's platform inside Discord, the browser family on the web. */
+export const TELEMETRY_PLATFORMS = ['desktop', 'mobile', 'chrome', 'safari', 'firefox', 'edge', 'samsung', 'opera', 'other'] as const;
+export const TELEMETRY_LAYOUTS = ['focused', 'pip', 'grid', 'web'] as const;
+export const TELEMETRY_LAUNCHES = ['normal', 'play-now', 'link'] as const;
+export const TELEMETRY_SETTING_KEYS = [
+  'sound',
+  'boardTheme',
+  'pieceSet',
+  'pieceAnimation',
+  'premoves',
+  'showOtherGames',
+  'beginnerTips',
+  'resetTips',
+  'telemetry',
+] as const;
+export const TELEMETRY_VITALS = ['LCP', 'INP', 'CLS', 'FCP', 'TTFB'] as const;
+
+const layout = z.enum(TELEMETRY_LAYOUTS);
+
+/** Fields on every event. */
+const envelopeShape = {
+  /** Client time, ms since the epoch. */
+  t: z.number().int().nonnegative(),
+  /** Event number within the launch, from 0. */
+  seq: z.number().int().nonnegative(),
+  /** Random per launch, memory only. */
+  sid: z.string().regex(/^[A-Za-z0-9_-]{16,32}$/),
+  /** App version: the git sha baked in at build time, or `dev`. */
+  v: z.string().regex(/^(?:[0-9a-f]{7,40}|dev)$/),
+  surface: z.enum(TELEMETRY_SURFACES),
+  platform: z.enum(TELEMETRY_PLATFORMS),
+  layout,
+  /** Viewport width and height, rounded down to 40 px (`viewportBucket`). */
+  vw: z.number().int().min(0).max(VIEWPORT_MAX).multipleOf(TELEMETRY_LIMITS.viewportStep),
+  vh: z.number().int().min(0).max(VIEWPORT_MAX).multipleOf(TELEMETRY_LIMITS.viewportStep),
+  /** Language part only (`en`, not `en-US`). */
+  lang: z.string().regex(/^[a-z]{2,3}$/),
+  reducedMotion: z.boolean(),
+  /** play-now: opened from a Play now! button (launch path present); link: from a shared link. */
+  launch: z.enum(TELEMETRY_LAUNCHES),
+};
+
+const event = <N extends string, P extends z.ZodRawShape>(name: N, props: P) =>
+  z.strictObject({ name: z.literal(name), ...envelopeShape, ...props });
+
+/** `file:line` or `file:line:column`, file a path without origin (`/assets/index-abc.js`). */
+const stackFrame = z
+  .string()
+  .regex(/^[\w./@-]{1,100}:\d{1,7}(?::\d{1,7})?$/)
+  .refine((f) => !f.includes('//'));
+
+const vitalValue = z.union([ms, edges(CLS_EDGES)]);
+
+export const telemetryEventSchema = z.discriminatedUnion('name', [
+  // App
+  event('app_launch', {
+    /** Navigation start to first paint, LCP and TTFB. */
+    firstPaint: ms.optional(),
+    lcp: ms.optional(),
+    ttfb: ms.optional(),
+    /** Discord SDK ready, sign-in done, first room snapshot (from navigation start). */
+    sdkReady: ms.optional(),
+    auth: ms.optional(),
+    firstSnapshot: ms.optional(),
+  }),
+  event('screen_view', { route: routeId }),
+  /** `duration`: how long the app was visible before it was hidden. */
+  event('app_hidden', { duration: seconds }),
+  /** `duration`: how long the app was hidden. */
+  event('app_visible', { duration: seconds }),
+  event('layout_change', { from: layout }),
+  event('fullscreen', { on: z.boolean() }),
+  // Health
+  event('client_error', {
+    kind: z.enum(['error', 'rejection', 'boundary']),
+    error: z.string().regex(/^[A-Za-z][A-Za-z0-9_$]{0,39}$/),
+    message: z
+      .string()
+      .max(TELEMETRY_LIMITS.messageChars)
+      .refine((m) => maskMessage(m) === m, 'not masked'),
+    stackHash: z.string().regex(/^[0-9a-f]{8,16}$/),
+    frames: z.array(stackFrame).max(TELEMETRY_LIMITS.stackFrames),
+    route: routeId,
+  }),
+  event('ws_state', {
+    state: z.enum(['open', 'close']),
+    /** WebSocket close code. */
+    code: z.number().int().min(1000).max(4999).optional(),
+    attempt: count,
+  }),
+  event('rtt_sample', { rtt: ms }),
+  event('long_tasks', { count }),
+  event('vital', {
+    metric: z.enum(TELEMETRY_VITALS),
+    /** ms on `MS_EDGES`; CLS on `CLS_EDGES`. */
+    value: vitalValue,
+    rating: z.enum(['good', 'needs-improvement', 'poor']),
+  }).refine((e) => (e.metric === 'CLS' ? (CLS_EDGES as readonly number[]) : (MS_EDGES as readonly number[])).includes(e.value), {
+    message: 'value off the metric’s bucket edges',
+  }),
+  // Play
+  event('mode_pick', { mode }),
+  event('setup_change', {
+    mode,
+    time: timePreset.optional(),
+    color: z.enum(['white', 'black', 'random']).optional(),
+  }),
+  event('challenge', { action: z.enum(['sent', 'accepted', 'declined', 'expired']), mode: mode.optional() }),
+  event('table', { action: z.enum(['opened', 'started', 'left']), mode: mode.optional() }),
+  event('game_start', {
+    mode,
+    time: timePreset.optional(),
+    seats: z.number().int().min(1).max(16),
+    botLevel: z.number().int().min(1).max(20).optional(),
+  }),
+  event('game_end', {
+    mode,
+    reason: slug,
+    outcome: z.enum(['win', 'loss', 'draw', 'aborted', 'watching']),
+    duration: seconds,
+    plies: count,
+  }),
+  event('keep_playing', { choice: z.enum(['keep', 'take']), timeout: z.boolean() }),
+  event('give_time', { mode: mode.optional() }),
+  event('rematch', { action: z.enum(['offered', 'accepted', 'declined']), mode: mode.optional() }),
+  event('watch_all', { action: z.enum(['opened', 'focused']) }),
+  event('simul', { role: z.enum(['host', 'friend']), boards: z.number().int().min(1).max(16) }),
+  event('chaos', {
+    format: z.enum(['duel', 'ffa', 'queue']),
+    variant: z.enum(CHAOS_VARIANTS),
+    guests: z.boolean(),
+    fog: z.boolean(),
+    draft: z.boolean(),
+    rolled: z.boolean(),
+  }),
+  // Daily quest
+  event('quest_start', {}),
+  event('quest_end', {
+    result: z.enum(['won', 'failed']),
+    stars: z.number().int().min(0).max(3),
+    moves: count,
+  }),
+  event('quest_recap_post', {}),
+  event('quest_play_now', {}),
+  // Learn
+  event('lesson', {
+    /** A School progress id, `school/<unit>/<lesson>`. */
+    id: z
+      .string()
+      .max(64)
+      .refine((id) => parseLearnItem(id)?.kind === 'school', 'not a School lesson'),
+    action: z.enum(['started', 'finished']),
+    stars: z.number().int().min(0).max(3).optional(),
+    mistakes: count.optional(),
+  }),
+  event('puzzle', { rating, solved: z.boolean(), hint: z.boolean() }),
+  /** The placement check: puzzles solved out of 6, and whether that passed. */
+  event('placement', { solved: z.number().int().min(0).max(6), passed: z.boolean() }),
+  event('exercise', {
+    skill: z.enum(EXERCISE_SKILLS),
+    level: z.number().int().min(1).max(10),
+    passed: z.boolean(),
+    score: percent,
+  }),
+  event('openings', { course: z.enum(OPENING_COURSE_IDS), result: z.enum(['started', 'passed', 'failed']) }),
+  event('endgame', {
+    drill: z.enum([...DRILL_IDS, ...ENDGAME_SKILL_IDS]),
+    result: z.enum(['win', 'draw', 'loss', 'quit']),
+  }),
+  // UI
+  event('help_open', { kind: z.enum(['howTo', 'infoHint', 'term']), id: slug }),
+  /** Booleans and enum values only. */
+  event('setting', { key: z.enum(TELEMETRY_SETTING_KEYS), value: z.union([z.boolean(), slug]) }),
+  event('tip_dismiss', { id: slug }),
+]);
+
+export type TelemetryEvent = z.infer<typeof telemetryEventSchema>;
+export type TelemetryEventName = TelemetryEvent['name'];
+export type TelemetryEnvelope = { [K in keyof typeof envelopeShape]: z.infer<(typeof envelopeShape)[K]> };
+/** Each event's own properties, keyed by name: what `track(name, props)` takes. */
+export type TelemetryEventProps = {
+  [N in TelemetryEventName]: Omit<Extract<TelemetryEvent, { name: N }>, 'name' | keyof TelemetryEnvelope>;
+};
+export type TelemetrySurface = TelemetryEnvelope['surface'];
+export type TelemetryPlatform = TelemetryEnvelope['platform'];
+export type TelemetryLayout = TelemetryEnvelope['layout'];
+export type TelemetryLaunch = TelemetryEnvelope['launch'];
+
+/**
+ * The body of `POST /api/telemetry`: the envelope travels on every event. Events are checked one by
+ * one (`telemetryEventSchema`), so the batch itself only bounds the list.
+ */
+export const telemetryBatchSchema = z.strictObject({
+  events: z.array(z.unknown()).min(1).max(TELEMETRY_LIMITS.batchEvents),
+});
+export interface TelemetryBatch {
+  events: TelemetryEvent[];
+}

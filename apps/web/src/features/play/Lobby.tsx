@@ -7,6 +7,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { isDiscord } from '@/lib/discord';
 import { playSound } from '@/lib/sound';
+import { track } from '@/lib/telemetry';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useUser } from '@/stores/session';
@@ -185,6 +186,7 @@ function PeopleHere({
     trpc.lobby.challenge.mutationOptions({
       onSuccess: (c) => {
         playSound('click');
+        track('challenge', { action: 'sent', mode: c.setup.mode });
         toast.success(`Challenge sent to ${c.to?.name ?? 'the room'}`);
       },
       onError: (err) => toast.error(errorMessage(err)),

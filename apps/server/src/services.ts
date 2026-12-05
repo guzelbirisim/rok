@@ -1,7 +1,7 @@
 import type { Database, Db } from './db/client';
 import type { ChessEngine } from './engine/engine';
 import { EnginePool } from './engine/pool';
-import type { Env } from './env';
+import { type Env, SERVER_ROOT } from './env';
 import { modes } from './modes';
 import { LoginHandoffs } from './modules/auth/handoff';
 import { ChaosQueueService } from './modules/chaos/service';
@@ -20,10 +20,13 @@ import { PuzzlesService } from './modules/puzzles/service';
 import { RoomBoardsService } from './modules/rooms/service';
 import { SchoolService } from './modules/school/service';
 import { ShareService } from './modules/share/service';
+import { TelemetryService } from './modules/telemetry/service';
+import { openSink } from './modules/telemetry/sink';
 import { TournamentService } from './modules/tournaments/service';
 import { UsersService } from './modules/users/service';
 import { DiscordApi } from './platform/discord';
 import { EventBus } from './platform/events';
+import { metrics } from './platform/metrics';
 import { RoomService } from './platform/rooms';
 import { SessionTokens } from './platform/tokens';
 import { SessionService } from './sessions/service';
@@ -64,6 +67,8 @@ export interface Services {
   openings: OpeningsService;
   endgames: EndgamesService;
   exercises: ExercisesService;
+  /** Anonymous client events and the daily aggregates (counts only). */
+  telemetry: TelemetryService;
   /** The one shutdown path: stops tournament and session timers (checkpointing live clocks), then the engine. */
   close(): Promise<void>;
 }
@@ -91,6 +96,12 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
   const tournaments = new TournamentService({ db, events, rooms, sessions, time: systemTime, random: Math.random });
   const roomBoards = new RoomBoardsService({ events, sessions, time: systemTime });
   const chaosQueue = new ChaosQueueService({ rooms, events, sessions, time: systemTime });
+  metrics.watch({
+    rooms: () => rooms.size,
+    sessions: () => sessions.liveSessions(),
+    engine: () => (engine instanceof EnginePool ? engine.stats() : null),
+  });
+  const telemetry = new TelemetryService({ db, sink: openSink(env.TELEMETRY_STORE, SERVER_ROOT, systemTime), time: systemTime });
   const learn = new LearnService({ db, analyzedGames: (userId) => coach.analyzedGames(userId) });
   const openings = new OpeningsService({
     db,
@@ -149,6 +160,7 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     openings,
     endgames: new EndgamesService({ db, engine, tablebaseUrl: env.TABLEBASE_URL, publicUrl: env.PUBLIC_URL }),
     exercises: new ExercisesService(),
+    telemetry,
     async close() {
       // Tournaments first, so nothing starts new games while sessions settle and checkpoint.
       tournaments.stop();
@@ -157,7 +169,7 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
       chaosQueue.stop();
       sessions.stop();
       daily.cards.stop();
-      await engine.close();
+      await Promise.all([engine.close(), telemetry.stop()]);
     },
   };
 }

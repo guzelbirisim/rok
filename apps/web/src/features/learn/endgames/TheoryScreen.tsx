@@ -5,6 +5,7 @@ import { ArrowRight, Lightbulb, RotateCcw } from 'lucide-react';
 import { type ReactNode, useRef, useState } from 'react';
 import { Board8 } from '@/boards/Board8';
 import { LoadError } from '@/features/games/LoadError';
+import { track } from '@/lib/telemetry';
 import { useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
@@ -43,6 +44,7 @@ export function TheoryScreen({ skill, level }: { skill: EndgameSkillId; level: n
     setResults(next);
     if (next.length === ENDGAME_EXERCISES) {
       const score = next.filter(Boolean).length;
+      track('endgame', { drill: skill, result: levelPassed(score, ENDGAME_EXERCISES) ? 'win' : 'loss' });
       record.mutate({
         item: skillItemId(skill, level),
         outcome: levelPassed(score, ENDGAME_EXERCISES) ? 'pass' : 'fail',

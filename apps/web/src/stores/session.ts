@@ -59,6 +59,8 @@ export const useSession = create<SessionStore>()((set) => {
   function signedIn(token: string, user: PublicUser): void {
     setAuthToken(token);
     set({ status: 'signedIn', token, user, error: null });
+    // Launch timing for telemetry: the first sign-in of this page load.
+    if (!performance.getEntriesByName('rok:auth').length) performance.mark('rok:auth');
   }
 
   function signedOut(): void {

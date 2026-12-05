@@ -21,6 +21,9 @@ COPY . .
 # Public Discord application id, inlined into the web bundle by Vite. Not a secret.
 ARG VITE_DISCORD_CLIENT_ID
 ENV VITE_DISCORD_CLIENT_ID=${VITE_DISCORD_CLIENT_ID}
+# The version telemetry reports (the build's git sha); images are built without .git.
+ARG ROK_VERSION=dev
+ENV ROK_VERSION=${ROK_VERSION}
 RUN npm run build
 
 # Production dependencies of the server only (tsx included: it runs the TypeScript sources).

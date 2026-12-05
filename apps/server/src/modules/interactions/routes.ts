@@ -1,6 +1,7 @@
 import { createPublicKey, type KeyObject, verify } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { metrics } from '../../platform/metrics';
 import type { Services } from '../../services';
 import { parsePlayCustomId } from './launches';
 
@@ -51,6 +52,7 @@ export function registerInteractionRoutes(app: FastifyInstance, { env, launches 
     scope.post('/api/discord/interactions', async (req, reply) => {
       const body = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
       if (!verifyInteraction(key, req.headers['x-signature-ed25519'], req.headers['x-signature-timestamp'], body)) {
+        metrics.interaction('invalid');
         return reply.status(401).send({ error: 'invalid_signature' });
       }
       let json: unknown;
@@ -61,6 +63,7 @@ export function registerInteractionRoutes(app: FastifyInstance, { env, launches 
       }
       const parsed = interactionSchema.safeParse(json);
       if (!parsed.success) return reply.status(400).send({ error: 'bad_request' });
+      metrics.interaction(parsed.data.type);
       const interaction = parsed.data;
 
       if (interaction.type === PING) return { type: RESPONSE.PONG };

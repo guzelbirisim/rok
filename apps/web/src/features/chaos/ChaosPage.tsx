@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { GuestPieceArt } from '@/boards/ChaosBoardPieces';
 import { isDiscord } from '@/lib/discord';
 import { playSound } from '@/lib/sound';
+import { track } from '@/lib/telemetry';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { useUser } from '@/stores/session';
 import { Button } from '@/ui/button';
@@ -170,6 +171,7 @@ function DuelPanel({ room, lobby, members, outgoing }: { room: RoomRef; lobby: L
     trpc.lobby.challenge.mutationOptions({
       onSuccess: (c) => {
         playSound('click');
+        track('challenge', { action: 'sent', mode: c.setup.mode });
         toast.success(c.to ? `Challenge sent to ${c.to.name}` : 'Challenge is up! Anyone here can take it.');
       },
       onError,
@@ -230,7 +232,13 @@ function FfaPanel({ room, tables }: { room: RoomRef; tables: SessionSummary[] })
   const openSession = useOpenSession();
   const { configs, setConfig } = useSetup();
   const table = useMutation(
-    trpc.sessions.create.mutationOptions({ onSuccess: ({ id }) => openSession(id), onError: (err) => toast.error(errorMessage(err)) }),
+    trpc.sessions.create.mutationOptions({
+      onSuccess: ({ id }) => {
+        track('table', { action: 'opened', mode: 'chaosffa' });
+        openSession(id);
+      },
+      onError: (err) => toast.error(errorMessage(err)),
+    }),
   );
   return (
     <>

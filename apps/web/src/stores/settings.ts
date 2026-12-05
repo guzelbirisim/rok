@@ -20,6 +20,8 @@ export interface Settings {
   beginnerTips: boolean;
   /** Keys of first-time tips this device has already seen or dismissed. */
   seenTips: string[];
+  /** Share anonymous usage data (telemetry). Off stops every client event. */
+  usageData: boolean;
 }
 
 interface SettingsStore extends Settings {
@@ -39,6 +41,7 @@ const DEFAULTS: Settings = {
   showOtherGames: true,
   beginnerTips: true,
   seenTips: [],
+  usageData: true,
 };
 /** Keeps the stored list bounded even if keys are ever generated per game. */
 const MAX_SEEN_TIPS = 200;
@@ -56,7 +59,7 @@ export const useSettings = create<SettingsStore>()(
       name: 'chessdc.settings',
       version: 2,
       migrate: migrateSettings,
-      partialize: ({ sound, boardTheme, pieceSet, pieceAnimation, premoves, showOtherGames, beginnerTips, seenTips }) => ({
+      partialize: ({ sound, boardTheme, pieceSet, pieceAnimation, premoves, showOtherGames, beginnerTips, seenTips, usageData }) => ({
         sound,
         boardTheme,
         pieceSet,
@@ -65,6 +68,7 @@ export const useSettings = create<SettingsStore>()(
         showOtherGames,
         beginnerTips,
         seenTips,
+        usageData,
       }),
       // Stored values may come from an older build: drop anything that's no longer valid.
       merge: (persisted, current) => ({ ...current, ...sanitizeSettings(persisted) }),
@@ -94,6 +98,7 @@ export function sanitizeSettings(value: unknown): Partial<Settings> {
   if (typeof v.premoves === 'boolean') out.premoves = v.premoves;
   if (typeof v.showOtherGames === 'boolean') out.showOtherGames = v.showOtherGames;
   if (typeof v.beginnerTips === 'boolean') out.beginnerTips = v.beginnerTips;
+  if (typeof v.usageData === 'boolean') out.usageData = v.usageData;
   if (Array.isArray(v.seenTips)) out.seenTips = v.seenTips.filter((k): k is string => typeof k === 'string').slice(-MAX_SEEN_TIPS);
   if (typeof v.boardTheme === 'string' && (BOARD_THEME_IDS as readonly string[]).includes(v.boardTheme))
     out.boardTheme = v.boardTheme as BoardThemeId;

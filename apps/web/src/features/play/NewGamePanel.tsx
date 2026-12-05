@@ -17,6 +17,8 @@ import {
 import { type ReactNode, Suspense, useState } from 'react';
 import { toast } from 'sonner';
 import { playSound } from '@/lib/sound';
+import { track } from '@/lib/telemetry';
+import { setupProps } from '@/lib/telemetry/play';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
@@ -57,6 +59,7 @@ export function NewGamePanel({ room, mode, withAction }: { room: RoomRef; mode: 
   const [picked, setPicked] = useState<ModeId | null>(null);
   const setMode = (id: ModeId) => {
     setPicked(id);
+    track('mode_pick', { mode: id });
     void navigate({ to: '/play', search: (s) => ({ ...s, mode: id }), replace: true });
   };
   const ui = modeInfo(mode);
@@ -93,6 +96,7 @@ export function NewGamePanel({ room, mode, withAction }: { room: RoomRef; mode: 
         })}
         <HrefLink
           href="/computer"
+          onClick={() => track('mode_pick', { mode: 'computer' })}
           style={tintStyle('computer')}
           className={cn(
             'press-3d arcade-edge flex bg-(--tint) outline-none [--press-edge:color-mix(in_oklab,var(--tint)_50%,var(--ink))] focus-visible:ring-4 focus-visible:ring-ring/60',
@@ -105,7 +109,14 @@ export function NewGamePanel({ room, mode, withAction }: { room: RoomRef; mode: 
       </ToggleGroup>
 
       <Suspense fallback={<Skeleton className="h-24" />}>
-        <SetupFormFor mode={mode} value={configFor(configs, mode)} onChange={(config) => setConfig(mode, config)} />
+        <SetupFormFor
+          mode={mode}
+          value={configFor(configs, mode)}
+          onChange={(config) => {
+            setConfig(mode, config);
+            track('setup_change', setupProps(currentSetup(mode)));
+          }}
+        />
       </Suspense>
       <HowToPlayButton
         title={`How to play ${ui.label}`}
@@ -130,11 +141,20 @@ export function OpenGameButton({ room, mode }: { room: RoomRef; mode: ModeId }) 
       onSuccess: () => {
         playSound('click');
         toast.success('Challenge is up! Anyone here can take it.');
+        track('challenge', { action: 'sent', mode });
       },
       onError,
     }),
   );
-  const table = useMutation(trpc.sessions.create.mutationOptions({ onSuccess: ({ id }) => openSession(id), onError }));
+  const table = useMutation(
+    trpc.sessions.create.mutationOptions({
+      onSuccess: ({ id }) => {
+        track('table', { action: 'opened', mode });
+        openSession(id);
+      },
+      onError,
+    }),
+  );
 
   return (
     <div className="flex flex-col gap-3">

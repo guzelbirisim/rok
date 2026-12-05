@@ -65,6 +65,7 @@ export async function loadDiscordModule(): Promise<DiscordModule> {
 export async function signInWithDiscordActivity(): Promise<ActivityAuthResult> {
   const sdk = await loadDiscordSdk();
   await sdk.ready();
+  performance.mark('rok:sdk-ready');
   const { code } = await sdk.commands.authorize({
     client_id: import.meta.env.VITE_DISCORD_CLIENT_ID,
     response_type: 'code',

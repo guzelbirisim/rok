@@ -2,6 +2,7 @@ import { createBrowserHistory, createMemoryHistory, createRouter } from '@tansta
 import { NotFound } from '@/app/shell/NotFound';
 import { RouteError } from '@/app/shell/RouteError';
 import { isDiscord, launchPath, onLaunchPath } from '@/lib/discord';
+import { markPlayNowLaunch, track } from '@/lib/telemetry';
 import { queryClient, trpc } from '@/lib/trpc';
 import { routeTree } from './routeTree.gen';
 
@@ -27,7 +28,11 @@ export const router = createRouter({
 });
 
 // A Play now! button in a Discord message: open where it pointed once the Activity has signed in.
-onLaunchPath((path) => router.history.push(path));
+onLaunchPath((path) => {
+  markPlayNowLaunch();
+  if (path.startsWith('/daily')) track('quest_play_now', {});
+  router.history.push(path);
+});
 
 declare module '@tanstack/react-router' {
   interface Register {

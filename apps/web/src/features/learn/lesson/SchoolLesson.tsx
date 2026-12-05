@@ -1,7 +1,9 @@
-import { SCHOOL, schoolItemId, type UnitId } from '@rok/shared';
+import { bucket, COUNT_EDGES, SCHOOL, schoolItemId, type UnitId } from '@rok/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react';
+import { useEffect } from 'react';
 import { LoadError } from '@/features/games/LoadError';
+import { track } from '@/lib/telemetry';
 import { useTRPC } from '@/lib/trpc';
 import { Button } from '@/ui/button';
 import { EmptyState } from '@/ui/kit/EmptyState';
@@ -42,6 +44,10 @@ export function SchoolLesson({ unit, lesson }: { unit: string; lesson: string })
       onSuccess: (data) => queryClient.setQueryData(trpc.learn.overview.queryKey(), data),
     }),
   );
+  const loaded = !!entry && content.isSuccess;
+  useEffect(() => {
+    if (loaded) track('lesson', { id: schoolItemId(unit as UnitId, lesson), action: 'started' });
+  }, [loaded, unit, lesson]);
 
   const back = (
     <Button asChild variant="secondary">
@@ -69,6 +75,12 @@ export function SchoolLesson({ unit, lesson }: { unit: string; lesson: string })
   const next = nextLessonHref(unit, lesson);
 
   function onFinish(result: LessonResult) {
+    track('lesson', {
+      id: schoolItemId(unit as UnitId, lesson),
+      action: 'finished',
+      stars: result.stars,
+      mistakes: bucket(result.mistakes, COUNT_EDGES),
+    });
     record.mutate({
       item: schoolItemId(unit as UnitId, lesson),
       outcome: result.stars > 0 ? 'pass' : 'fail',

@@ -30,7 +30,9 @@ jobs:
           context: .
           load: true
           tags: ${{ env.IMAGE }}
-          build-args: VITE_DISCORD_CLIENT_ID=000000000000000000
+          build-args: |
+            VITE_DISCORD_CLIENT_ID=000000000000000000
+            ROK_VERSION=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 

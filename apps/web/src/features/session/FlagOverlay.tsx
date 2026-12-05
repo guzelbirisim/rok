@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { HourglassIcon, PlayIcon, TrophyIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { track } from '@/lib/telemetry';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { Button } from '@/ui/button';
 import { Chip } from '@/ui/kit/Chip';
@@ -36,7 +37,10 @@ export function FlagOverlay({ compact = false }: { compact?: boolean }) {
   const decide = useMutation(trpc.sessions.decideFlag.mutationOptions({ onError: (err) => toast.error(errorMessage(err)) }));
   const role = flagRole(session);
   if (!role || seconds === null || session.status !== 'active') return null;
-  const answer = (keep: boolean) => decide.mutate({ id: session.id, keep });
+  const answer = (keep: boolean) => {
+    track('keep_playing', { choice: keep ? 'keep' : 'take', timeout: false });
+    decide.mutate({ id: session.id, keep });
+  };
 
   if (compact) {
     return (

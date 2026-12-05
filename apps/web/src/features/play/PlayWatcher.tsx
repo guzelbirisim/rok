@@ -5,6 +5,7 @@ import { CheckIcon, SwordsIcon, XIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import { playSound } from '@/lib/sound';
+import { track } from '@/lib/telemetry';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { useSession } from '@/stores/session';
 import { Button } from '@/ui/button';
@@ -74,12 +75,21 @@ function ChallengeToast({ challenge, go, close }: { challenge: ChallengeView; go
     trpc.lobby.accept.mutationOptions({
       onSuccess: ({ sessionId }) => {
         close();
+        track('challenge', { action: 'accepted', mode: challenge.setup.mode });
         go(sessionId);
       },
       onError,
     }),
   );
-  const decline = useMutation(trpc.lobby.decline.mutationOptions({ onSuccess: close, onError }));
+  const decline = useMutation(
+    trpc.lobby.decline.mutationOptions({
+      onSuccess: () => {
+        track('challenge', { action: 'declined', mode: challenge.setup.mode });
+        close();
+      },
+      onError,
+    }),
+  );
 
   return (
     <div

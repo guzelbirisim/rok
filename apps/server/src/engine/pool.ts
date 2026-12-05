@@ -1,5 +1,6 @@
 import { Worker } from 'node:worker_threads';
 import { createSearchCollector, type SearchRequest, type SearchResult, searchCommands } from '@rok/rules';
+import { type EngineStats, metrics } from '../platform/metrics';
 import { type ChessEngine, type ChooseMoveOptions, chooseMoveWith, EngineBusyError, type SearchOptions } from './engine';
 
 const STOCKFISH_WORKER = new URL('./worker.ts', import.meta.url);
@@ -172,6 +173,7 @@ export class EnginePool implements ChessEngine {
     const owner = options.owner ?? `anonymous:${++this.anonymous}`;
     const waiting = this.queues.get(owner);
     if (this.queued >= this.maxQueued || (waiting?.length ?? 0) >= this.maxQueuedPerOwner) {
+      metrics.engineBusy();
       return Promise.reject(new EngineBusyError());
     }
     const { promise, resolve, reject } = Promise.withResolvers<SearchResult>();
@@ -199,7 +201,9 @@ export class EnginePool implements ChessEngine {
     };
     signal?.addEventListener('abort', onAbort, { once: true });
     job.waitTimer = setTimeout(() => {
-      if (this.unqueue(job)) job.reject(new EngineBusyError());
+      if (!this.unqueue(job)) return;
+      metrics.engineBusy();
+      job.reject(new EngineBusyError());
     }, this.maxWaitMs);
     if (waiting) waiting.push(job);
     else this.queues.set(owner, [job]);
@@ -210,6 +214,11 @@ export class EnginePool implements ChessEngine {
 
   chooseMove(fen: string, level: number, options: ChooseMoveOptions = {}): Promise<string | null> {
     return chooseMoveWith(this, fen, level, options, this.random);
+  }
+
+  /** Load right now, for metrics. */
+  stats(): EngineStats {
+    return { queued: this.queued, busy: this.threads.filter((t) => t.busy).length, workers: this.threads.length };
   }
 
   /** Rejects queued and running searches and stops every engine. */
@@ -274,6 +283,7 @@ export class EnginePool implements ChessEngine {
       if (!thread) return;
       const job = this.nextJob()!;
       clearTimeout(job.waitTimer);
+      metrics.engineWait(this.now() - job.queuedAt);
       void this.run(thread, job);
     }
   }
@@ -301,7 +311,9 @@ export class EnginePool implements ChessEngine {
       await thread.ready;
       // Aborted while the engine was starting: the job was already rejected.
       if (job.signal?.aborted) return;
+      const searched = metrics.engineSearch();
       job.resolve(await thread.search(job.req, this.searchGraceMs));
+      searched();
     } catch (err) {
       job.reject(err);
     } finally {

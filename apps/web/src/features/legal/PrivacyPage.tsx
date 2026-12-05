@@ -4,7 +4,7 @@ export function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      intro="Rok keeps only what it needs to run your games, quests and lessons. No ads, no selling, no tracking."
+      intro="Rok keeps only what it needs to run your games, quests and lessons. No ads, no selling, and nothing that follows you as a person."
     >
       <LegalSection title="Who we are">
         <p>
@@ -54,6 +54,54 @@ export function PrivacyPage() {
         </ul>
       </LegalSection>
 
+      <LegalSection title="Usage data">
+        <p>
+          To fix bugs and see what people enjoy, the app sends our own server small anonymous notes about how it's used. They go to the same
+          address as the app itself. No outside analytics service sees them, and no cookies are used.
+        </p>
+        <p>Every note says:</p>
+        <ul>
+          <li>what happened and when;</li>
+          <li>
+            a random id for this visit, so notes from one visit can be read together. It lives only in memory, is new every time you open
+            Rok, and is never linked to your account;
+          </li>
+          <li>the app version, and whether it runs in Discord or on the website;</li>
+          <li>Discord desktop or mobile inside Discord, or your browser family (like Chrome or Firefox) on the website;</li>
+          <li>the layout (full view, picture-in-picture or grid) and the window size, rounded to 40 pixels;</li>
+          <li>your language (just "en", not your region) and whether you asked your device for reduced motion;</li>
+          <li>whether Rok opened normally, from a shared link, or from a Play now! button.</li>
+        </ul>
+        <p>And what the note is about:</p>
+        <ul>
+          <li>which screens you open (like "a lesson page", never which game or person), and how long the app was open or hidden;</li>
+          <li>
+            how fast it loads and responds, connection drops, and errors (the kind of error, its message with numbers, ids and links
+            removed, and the code location);
+          </li>
+          <li>
+            modes and game settings you pick, challenges, tables, rematches and gifts of time, and how games end: the mode, the reason, your
+            result, and the rough length;
+          </li>
+          <li>Daily quest starts and results (stars and a rough move count);</li>
+          <li>lessons, puzzles, drills and opening courses you play, with stars or a rough score;</li>
+          <li>which help buttons and words you open, tips you close, and settings you change.</li>
+        </ul>
+        <p>
+          These notes never contain your Discord id, name or avatar, server, channel or message ids, your chess.com username, your IP
+          address, or anything you type. Numbers like game length are rounded into ranges.
+        </p>
+        <p>
+          When the notes are stored, they are kept for up to 90 days. Totals worked out from them (like how many games were played per mode)
+          are just numbers and may be kept longer.
+        </p>
+        <p>
+          Don't want to share? Turn off <strong>Share anonymous usage data</strong> in Settings and this device stops sending them. We may
+          still count things from the data we already keep to run Rok, like games per mode or active servers per day. Those leave our
+          database only as totals.
+        </p>
+      </LegalSection>
+
       <LegalSection title="What stays in your browser">
         <p>
           Some things are saved only on your device, in your browser's local storage, under keys that start with <code>chessdc.</code>:
@@ -63,7 +111,7 @@ export function PrivacyPage() {
             <code>chessdc.token</code>: your sign-in token. It expires after 30 days, and signing out removes it.
           </li>
           <li>
-            <code>chessdc.settings</code>: board, pieces, sounds and tips settings. We don't keep settings on our server.
+            <code>chessdc.settings</code>: board, pieces, sounds, tips and usage data settings. We don't keep settings on our server.
           </li>
           <li>
             Games against the computer and coach training in progress (<code>chessdc.computer.*</code>, <code>chessdc.learn.*</code>),
@@ -89,7 +137,7 @@ export function PrivacyPage() {
         <ul>
           <li>No ads.</li>
           <li>We don't sell your personal data or share it with anyone for their own use.</li>
-          <li>No analytics or tracking scripts.</li>
+          <li>No outside analytics or tracking scripts. Our own anonymous usage data is described above.</li>
           <li>The chess engine (Stockfish) runs in your browser or on our own server.</li>
         </ul>
       </LegalSection>

@@ -6,6 +6,7 @@ import { useContext, useEffect } from 'react';
 import { toast } from 'sonner';
 import type { IllustrationName } from '@/assets/illustrations';
 import { playSound } from '@/lib/sound';
+import { track } from '@/lib/telemetry';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { useUser } from '@/stores/session';
@@ -73,7 +74,10 @@ function RematchButton({ session, size }: { session: SessionView; size: ActionSi
       variant={theyAsked ? 'primary' : 'accent'}
       className={theyAsked ? 'animate-wiggle' : undefined}
       disabled={rematch.isPending}
-      onClick={() => rematch.mutate({ id: session.id })}
+      onClick={() => {
+        track('rematch', { action: theyAsked ? 'accepted' : 'offered', mode: session.mode });
+        rematch.mutate({ id: session.id });
+      }}
     >
       <RotateCcwIcon /> {theyAsked ? 'Rematch? Yes!' : 'Rematch'}
     </Button>

@@ -10,7 +10,9 @@ import { registerChesscomRoutes } from './modules/chesscom/routes';
 import { registerDailyRoutes } from './modules/daily/routes';
 import { registerInteractionRoutes } from './modules/interactions/routes';
 import { registerShareRoutes } from './modules/share/routes';
+import { registerTelemetryRoutes } from './modules/telemetry/routes';
 import { registerUserRoutes } from './modules/users/routes';
+import { metrics } from './platform/metrics';
 import type { Services } from './services';
 import { createContextFactory } from './trpc/context';
 import { type AppRouter, appRouter } from './trpc/router';
@@ -30,10 +32,12 @@ export async function buildApp(services: Services): Promise<FastifyInstance> {
     // tRPC batches several calls into one GET URL.
     routerOptions: { maxParamLength: 5000 },
   });
+  metrics.instrumentHttp(app);
   // Session and tournament timers checkpoint and stop, then the engine threads, with the app.
   app.addHook('onClose', () => services.close());
 
   await app.register(websocket);
+  metrics.watch({ websockets: () => app.websocketServer.clients.size });
   await app.register(fastifyTRPCPlugin<AppRouter>, {
     prefix: '/api/trpc',
     useWSS: true,
@@ -54,6 +58,7 @@ export async function buildApp(services: Services): Promise<FastifyInstance> {
   registerDailyRoutes(app, services);
   registerInteractionRoutes(app, services);
   registerShareRoutes(app, services);
+  registerTelemetryRoutes(app, services);
   registerUserRoutes(app, services);
   app.get('/api/health', async () => ({ ok: true }));
 

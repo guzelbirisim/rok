@@ -1,7 +1,8 @@
 import type { WatchGame } from '@rok/shared';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { ArrowLeftIcon } from 'lucide-react';
-import { type ReactNode, useMemo } from 'react';
+import { type ReactNode, useEffect, useMemo } from 'react';
+import { track } from '@/lib/telemetry';
 import { useElementSize } from '@/lib/useElementSize';
 import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
@@ -46,10 +47,14 @@ export function WatchPage({ focus, tournament, room }: { focus?: string; tournam
       ),
     [feed.boards, tournament, me.id, members],
   );
+  useEffect(() => track('watch_all', { action: 'opened' }), []);
   const toGrid = () => void navigate({ to: '/watch', search: watchSearch(roomRef, tournament ? { tournament } : {}) });
   const select = (game: WatchGame) => {
     if (game.seats.some((s) => s.user?.id === me.id)) void navigate({ to: '/s/$id', params: { id: game.id } });
-    else void navigate({ to: '/watch', search: watchSearch(roomRef, { focus: game.id, ...(tournament && { tournament }) }) });
+    else {
+      track('watch_all', { action: 'focused' });
+      void navigate({ to: '/watch', search: watchSearch(roomRef, { focus: game.id, ...(tournament && { tournament }) }) });
+    }
   };
 
   // Picture-in-picture: just one game, the focused one or else the first.

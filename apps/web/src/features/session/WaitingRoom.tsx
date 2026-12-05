@@ -6,6 +6,7 @@ import { motion } from 'motion/react';
 import { type ReactNode, useEffect } from 'react';
 import { toast } from 'sonner';
 import { isDiscord } from '@/lib/discord';
+import { track } from '@/lib/telemetry';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { useUser } from '@/stores/session';
@@ -44,7 +45,9 @@ export function WaitingRoom({ session, label, describe, minPlayers, teamTint, gr
   const sit = useMutation(trpc.sessions.sit.mutationOptions({ onError }));
   const stand = useMutation(trpc.sessions.stand.mutationOptions({ onError }));
   const ready = useMutation(trpc.sessions.ready.mutationOptions({ onError }));
-  const start = useMutation(trpc.sessions.start.mutationOptions({ onError }));
+  const start = useMutation(
+    trpc.sessions.start.mutationOptions({ onSuccess: () => track('table', { action: 'started', mode: session.mode }), onError }),
+  );
 
   // Sitting needs presence in the table's room. Opened from a link, the tab may not be in it yet:
   // enter it (website rooms) and keep Sit disabled until the room says we're there.

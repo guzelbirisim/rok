@@ -18,6 +18,7 @@ export const testEnv: Env = {
   DISCORD_CLIENT_SECRET: 'secret',
   DISCORD_BOT_TOKEN: 'bot',
   CHESSCOM_CONTACT: 'tests',
+  TELEMETRY_STORE: 'none',
 };
 
 /** Discord stand-in: activity instances are whatever the test puts in `instances`; other calls return null. */

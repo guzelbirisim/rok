@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { track } from '@/lib/telemetry';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
@@ -28,6 +29,7 @@ export function GiveTimeButton({ sessionId, className }: { sessionId: string; cl
         disabled={resting || give.isPending}
         onClick={() => {
           setResting(true);
+          track('give_time', {});
           give.mutate({ id: sessionId });
         }}
         className={cn('w-auto shrink-0 px-2 text-xs whitespace-nowrap', className)}
