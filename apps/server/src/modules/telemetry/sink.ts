@@ -7,7 +7,7 @@ import type { TimeSource } from '../../sessions/time';
 /**
  * Where raw client events go (TELEMETRY_STORE). Events arrive validated, anonymous and flat
  * (plain JSON, the shape of `telemetryEventSchema`), so any store can take them as they are.
- * Shipped: `none` and `sqlite:<path>`. Another destination (an HTTP ingest, for example) implements
+ * Shipped: `none`, `stdout` and `sqlite:<path>`. Another destination (an HTTP ingest, for example) implements
  * this interface, buffering `write` itself, and gets a `<kind>:<target>` value in env.ts and a branch
  * in `openSink`.
  */
@@ -29,11 +29,53 @@ const noSink: EventSink = {
   close: async () => {},
 };
 
-/** Opens the store named by TELEMETRY_STORE (`none` or `sqlite:<path>`, relative paths from `root`). */
+/** Opens the store named by TELEMETRY_STORE (`none`, `stdout` or `sqlite:<path>`, relative paths from `root`). */
 export function openSink(store: string, root: string, time: TimeSource): EventSink {
   if (store === 'none') return noSink;
+  if (store === 'stdout') return new StdoutSink((line) => process.stdout.write(line), time);
   if (store.startsWith('sqlite:')) return new SqliteSink(path.resolve(root, store.slice('sqlite:'.length)), time);
   throw new Error(`Unknown TELEMETRY_STORE: ${store}`);
+}
+
+/** One stored event as a JSON line: `stream` marks it for the log shipper, `ts` is when the server got it. */
+export function eventLine(receivedAt: number, event: TelemetryEvent): string {
+  return `${JSON.stringify({ stream: 'telemetry', ts: new Date(receivedAt).toISOString(), ...event })}\n`;
+}
+
+/** Every event of a TELEMETRY_STORE=sqlite file as the lines `StdoutSink` writes, oldest first (read-only). */
+export function* storedLines(file: string): Generator<string> {
+  const sqlite = new Sqlite(file, { readonly: true, fileMustExist: true });
+  try {
+    const rows = sqlite.prepare('select received_at as receivedAt, data from events order by id').iterate() as Iterable<{
+      receivedAt: number;
+      data: string;
+    }>;
+    for (const row of rows) yield eventLine(row.receivedAt, JSON.parse(row.data) as TelemetryEvent);
+  } finally {
+    sqlite.close();
+  }
+}
+
+/**
+ * TELEMETRY_STORE=stdout: every event as its own JSON line on standard output, next to the app's
+ * logs. The log shipper routes lines with `"stream":"telemetry"` to their own store, which keeps them
+ * for 90 days. One write per line keeps lines whole (they stay well under the pipe's atomic size).
+ */
+export class StdoutSink implements EventSink {
+  private readonly out: (line: string) => unknown;
+  private readonly time: TimeSource;
+
+  constructor(out: (line: string) => unknown, time: TimeSource) {
+    this.out = out;
+    this.time = time;
+  }
+
+  write(events: readonly TelemetryEvent[]): void {
+    const at = this.time.now();
+    for (const event of events) this.out(eventLine(at, event));
+  }
+
+  async close(): Promise<void> {}
 }
 
 /** Buffered events are written at least this often. */

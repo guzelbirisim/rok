@@ -31,10 +31,13 @@ const schema = z.object({
    */
   METRICS_PORT: z.union([z.literal(''), z.coerce.number().int().min(1).max(65_535)]).optional(),
   /**
-   * Where raw anonymous client events are kept for 90 days: `none` (only metrics), or
-   * `sqlite:<path>` for a separate SQLite file (relative to apps/server), e.g. `sqlite:/data/telemetry.db`.
+   * Where raw anonymous client events go: `none` (only metrics), `stdout` (one JSON line per event,
+   * `"stream":"telemetry"`, for the log shipper and its 90-day store), or `sqlite:<path>` for a separate
+   * SQLite file kept 90 days (relative to apps/server), e.g. `sqlite:/data/telemetry.db`.
    */
-  TELEMETRY_STORE: z.union([z.literal('none'), z.string().regex(/^sqlite:.+/, 'none or sqlite:<path>')]).default('none'),
+  TELEMETRY_STORE: z
+    .union([z.literal('none'), z.literal('stdout'), z.string().regex(/^sqlite:.+/, 'none, stdout or sqlite:<path>')])
+    .default('none'),
 });
 
 export type Env = z.infer<typeof schema>;
