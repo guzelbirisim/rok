@@ -98,6 +98,8 @@ export async function createTestContext(overrides: Pick<ServiceOverrides, 'engin
       return { user, api: createCaller({ user, services }), connect: (signal) => createCaller({ user, services }, { signal }) };
     },
     close(): void {
+      // Session timers (the heartbeat) write to the database: they stop before it closes.
+      services.sessions.stop();
       database.sqlite.close();
     },
   };
