@@ -12,7 +12,8 @@ import type { AchievementId } from './achievements';
  */
 export type CosmeticSource = { type: 'free' } | { type: 'achievement'; achievementId: AchievementId } | { type: 'paid'; sku: string };
 
-export type CosmeticKind = 'pieces' | 'board';
+/** `effects`: capture effect packs (blasts sized by the piece taken, with their own sounds), played on your boards only. */
+export type CosmeticKind = 'pieces' | 'board' | 'effects';
 
 export interface Cosmetic {
   id: string;
@@ -23,18 +24,28 @@ export interface Cosmetic {
 const free = { type: 'free' } as const;
 const unlock = (achievementId: AchievementId) => ({ type: 'achievement', achievementId }) as const;
 
-/** The registry. Piece sets first, then boards; the picker shows them in this order. */
+/** The registry. Piece sets first, then boards, then effect packs; the picker shows them in this order. */
 export const COSMETICS = [
   { id: 'chessnut', kind: 'pieces', source: free },
   { id: 'classic', kind: 'pieces', source: free },
   { id: 'gold', kind: 'pieces', source: unlock('wins-10') },
   { id: 'glow', kind: 'pieces', source: unlock('modes-3') },
+  { id: 'toy', kind: 'pieces', source: unlock('first-win') },
+  { id: 'kiwen', kind: 'pieces', source: unlock('team-game') },
+  { id: 'firi', kind: 'pieces', source: unlock('discord-friends') },
+  { id: 'fantasy', kind: 'pieces', source: unlock('wins-50') },
   { id: 'grape', kind: 'board', source: free },
   { id: 'neon', kind: 'board', source: free },
   { id: 'mint', kind: 'board', source: free },
+  // Walnut is drawn as wood grain now; the id stays, so whoever equipped it keeps it.
   { id: 'walnut', kind: 'board', source: unlock('school-unit') },
+  { id: 'felt', kind: 'board', source: unlock('first-game') },
+  { id: 'marble', kind: 'board', source: unlock('quest-win') },
+  { id: 'ice', kind: 'board', source: unlock('simul-host') },
+  { id: 'starfield', kind: 'board', source: unlock('school-done') },
   { id: 'ocean', kind: 'board', source: unlock('quest-streak-3') },
   { id: 'sunset', kind: 'board', source: unlock('tournament-win') },
+  { id: 'arcadeBlast', kind: 'effects', source: { type: 'paid', sku: 'effects-arcade-blast' } },
 ] as const satisfies readonly Cosmetic[];
 
 /** One registry entry, with its literal id and kind. */
@@ -43,10 +54,14 @@ type Registry = CosmeticItem;
 export type CosmeticId = Registry['id'];
 export type PieceSetId = Extract<Registry, { kind: 'pieces' }>['id'];
 export type BoardThemeCosmeticId = Extract<Registry, { kind: 'board' }>['id'];
+export type EffectsPackId = Extract<Registry, { kind: 'effects' }>['id'];
+/** A piece set or a board: the items an achievement can unlock and the look picker shows. */
+export type LookItem = Extract<Registry, { kind: 'pieces' | 'board' }>;
 
 export const COSMETIC_IDS = COSMETICS.map((c) => c.id) as CosmeticId[];
 export const PIECE_SET_IDS = COSMETICS.flatMap((c) => (c.kind === 'pieces' ? [c.id] : [])) as PieceSetId[];
 export const BOARD_COSMETIC_IDS = COSMETICS.flatMap((c) => (c.kind === 'board' ? [c.id] : [])) as BoardThemeCosmeticId[];
+export const EFFECTS_PACK_IDS = COSMETICS.flatMap((c) => (c.kind === 'effects' ? [c.id] : [])) as EffectsPackId[];
 
 export interface EquippedCosmetics {
   pieces: PieceSetId;
@@ -77,9 +92,11 @@ export function ownedCosmetics(unlocked: Iterable<AchievementId>): CosmeticId[] 
   return COSMETICS.filter((c) => ownsCosmetic(c, set)).map((c) => c.id);
 }
 
-/** The cosmetics an achievement unlocks (shown with its unlock). */
-export function rewardsOf(achievementId: AchievementId): CosmeticItem[] {
-  return COSMETICS.filter((c) => c.source.type === 'achievement' && c.source.achievementId === achievementId);
+/** The cosmetics an achievement unlocks (shown with its unlock): piece sets and boards; effect packs are sold, never earned. */
+export function rewardsOf(achievementId: AchievementId): LookItem[] {
+  return COSMETICS.filter(
+    (c): c is LookItem => c.kind !== 'effects' && c.source.type === 'achievement' && c.source.achievementId === achievementId,
+  );
 }
 
 /** What a player owns and has equipped (`cosmetics.mine`). */

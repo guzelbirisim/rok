@@ -14,6 +14,7 @@ import { type GameRecord, type LibraryTheme, type OpeningCourseId, type PlayerIn
 import { and, eq } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import { type ChessEngine, EngineBusyError } from '../../engine/engine';
+import { captureError } from '../../platform/errors';
 import type { EventBus } from '../../platform/events';
 import type { GamesService } from '../games/service';
 import { REVIEW_VERSION, reviewGame, type Tactic } from './review';
@@ -209,6 +210,7 @@ export class CoachAnalysis {
         // The engine shutting down or a broken game: skip it; the next visit queues it again.
         this.queued.delete(key);
         console.warn(`Coach review skipped ${key}:`, err instanceof Error ? err.message : err);
+        captureError(err, { job: 'coach-review' });
       }
     }
   }

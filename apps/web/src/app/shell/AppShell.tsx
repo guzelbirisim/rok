@@ -1,8 +1,9 @@
 import { msg } from '@lingui/core/macro';
-import { Trans } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { useMatches } from '@tanstack/react-router';
 import { RotateCcw } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { errorMessage } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
 import { useSession } from '@/stores/session';
@@ -55,12 +56,14 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 function SessionError() {
   const { error, retry } = useSession();
+  // Rerenders once the language's catalog arrives, so the error text follows it too.
+  const { t } = useLingui();
   return (
     <div className="grid min-h-dvh place-items-center">
       <EmptyState
         illustration="dizzyFace"
         title={msg`Couldn't connect`}
-        description={error ?? msg`Something went wrong while signing in.`}
+        description={error ? errorMessage(error) : t`Something went wrong while signing in.`}
         action={
           <Button onClick={retry}>
             <RotateCcw /> <Trans>Try again</Trans>

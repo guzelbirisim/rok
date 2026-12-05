@@ -5,6 +5,7 @@ import { fullMoves, type GameOrigin, type GameSeat, type GameSummary, type Playe
 import type { IllustrationName } from '@/assets/illustrations';
 import { levelName } from '@/lib/engine/levels';
 import type { Tint } from '@/ui/kit/tints';
+import { storedChaosLabel } from '../chaos/labels';
 import { timeControlLabel } from '../replay/gameText';
 
 /** How a game went for one player. 'none' = no result, or they didn't play in it. */
@@ -108,7 +109,7 @@ type RowGame = Pick<GameSummary, 'origin' | 'mode' | 'timeControl' | 'white' | '
 
 /** The colored chip on a history row: "Quest", "Bot · Casual", "Bughouse", "Chaos · Atomic + Fog", "Classic 3+2". */
 export function rowChip(i18n: I18n, g: Pick<GameSummary, 'origin' | 'mode' | 'timeControl' | 'white' | 'black' | 'meta'>): string {
-  if (g.meta?.chaos) return g.meta.chaos.label;
+  if (g.meta?.chaos) return storedChaosLabel(i18n, g.meta.chaos);
   if (g.origin === 'daily') return i18n._(msg`Quest`);
   if (g.origin === 'import') return i18n._(msg`Imported`);
   const bot = g.white.kind === 'ai' ? g.white : g.black.kind === 'ai' ? g.black : null;

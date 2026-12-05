@@ -195,10 +195,12 @@ function Header({ view }: { view: TournamentView }) {
       </Button>
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="arcade-label flex flex-wrap items-center gap-x-1.5 text-sm text-accent">
-          <span>{t(FORMAT_LABEL[view.format])}</span>·<span className="tabular-nums">{t(describeTimeControl(view.timeControl))}</span>·
-          <span>{live ? t`Live` : t(STATUS_LABEL[view.status])}</span>·
+          {/* Each dot leads its item, so a wrapped line never ends on a dangling dot. */}
+          <span>{t(FORMAT_LABEL[view.format])}</span>
+          <span className="tabular-nums">· {t(describeTimeControl(view.timeControl))}</span>
+          <span>· {live ? t`Live` : t(STATUS_LABEL[view.status])}</span>
           <span className="inline-flex items-center gap-1">
-            <UsersIcon className="size-3.5" /> {players}
+            · <UsersIcon className="size-3.5" /> {players}
           </span>
         </span>
         <h1 className="arcade-title text-2xl break-words sm:text-4xl">{view.name}</h1>

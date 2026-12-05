@@ -15,6 +15,7 @@ import {
 import { and, desc, eq, gt, inArray, isNull, ne, sql } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import { i18nFor, UserError } from '../../i18n';
+import { captureError } from '../../platform/errors';
 import type { EventBus } from '../../platform/events';
 import { newId } from '../../platform/ids';
 import { communityOf, type Room, type RoomService } from '../../platform/rooms';
@@ -866,7 +867,13 @@ export class TournamentService {
     const handle = this.time.setTimeout(
       () => {
         this.timers.delete(id);
-        this.advance(id);
+        try {
+          this.advance(id);
+        } catch (err) {
+          // Tagged here, then thrown on as before: the process-level handler skips an error already reported.
+          captureError(err, { job: 'tournament-timer', mode: 'arena' });
+          throw err;
+        }
       },
       Math.max(0, at - this.time.now()),
     );

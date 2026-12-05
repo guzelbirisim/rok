@@ -1,7 +1,7 @@
 import type { BoardCell, PieceKind } from '@rok/rules/chaos';
-import type { FourPiece } from '@rok/shared';
+import { type FourPiece, ownedCosmetics } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
-import { chaosChange, fourChange, promotionStart, tierOfValue } from './boardFx';
+import { chaosChange, effectsPackOn, fourChange, promotionStart, tierOfValue } from './boardFx';
 
 const VALUES: Record<PieceKind, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0, a: 12, c: 5, w: 5, m: 1, d: 3 };
 const value = (kind: PieceKind) => VALUES[kind];
@@ -15,6 +15,22 @@ function board(pieces: Record<number, string>): BoardCell[] {
   }
   return cells;
 }
+
+describe('effectsPackOn', () => {
+  it('keeps captures plain unless the viewer owns and equips a pack', () => {
+    // Nobody owns the paid pack today, whatever this device has picked.
+    const everyone = ownedCosmetics(['wins-10', 'modes-3']);
+    expect(effectsPackOn(null, everyone)).toBe(false);
+    expect(effectsPackOn('arcadeBlast', everyone)).toBe(false);
+    expect(effectsPackOn('arcadeBlast', null)).toBe(false);
+  });
+
+  it('plays an owned pack once it is equipped', () => {
+    const owner = [...ownedCosmetics([]), 'arcadeBlast' as const];
+    expect(effectsPackOn(null, owner)).toBe(false);
+    expect(effectsPackOn('arcadeBlast', owner)).toBe(true);
+  });
+});
 
 describe('tierOfValue', () => {
   it('grows from a pawn puff to an orbital strike for a queen or a king', () => {

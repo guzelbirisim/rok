@@ -166,7 +166,7 @@ function ChaosLobby({
               className="min-h-24 min-w-0 flex-col gap-1.5 px-1 pt-2.5 pb-2 text-[11px] min-[400px]:text-xs sm:text-sm [&_svg]:size-full"
             >
               <PickArt pick={p} />
-              <span className="max-w-full truncate">{t(PICK_LABELS[p])}</span>
+              <span className="max-w-full text-center leading-tight text-balance break-words">{t(PICK_LABELS[p])}</span>
             </ToggleGroupItem>
           ))}
         </ToggleGroup>

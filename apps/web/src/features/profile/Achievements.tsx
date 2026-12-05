@@ -1,5 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { type AchievementView, type CosmeticItem, rewardsOf } from '@rok/shared';
+import { type AchievementView, type LookItem, rewardsOf } from '@rok/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Check, Gift, Lock } from 'lucide-react';
@@ -92,26 +92,48 @@ function AchievementTile({ achievement }: { achievement: AchievementView }) {
   );
 }
 
-function RewardLine({ reward, unlocked }: { reward: CosmeticItem; unlocked: boolean }) {
-  const name = useCosmeticName(reward);
+function RewardLine({ reward, unlocked }: { reward: LookItem; unlocked: boolean }) {
+  const { name, lang } = useCosmeticName(reward);
   return (
     <span className="mt-1 flex items-center gap-1.5 text-xs font-bold text-star">
       <Gift className="size-3.5 shrink-0" aria-hidden />
       {unlocked ? (
         <Link to="/settings" className="underline underline-offset-2">
-          {reward.kind === 'pieces' ? <Trans>{name} pieces are yours</Trans> : <Trans>{name} board is yours</Trans>}
+          {reward.kind === 'pieces' ? (
+            <Trans>
+              <span lang={lang}>{name}</span> pieces are yours
+            </Trans>
+          ) : (
+            <Trans>
+              <span lang={lang}>{name}</span> board is yours
+            </Trans>
+          )}
         </Link>
-      ) : reward.kind === 'pieces' ? (
-        <Trans>Unlocks {name} pieces</Trans>
       ) : (
-        <Trans>Unlocks the {name} board</Trans>
+        // One flex item, so the sentence wraps as text instead of splitting around the name.
+        <span>
+          {reward.kind === 'pieces' ? (
+            <Trans>
+              Unlocks <span lang={lang}>{name}</span> pieces
+            </Trans>
+          ) : (
+            <Trans>
+              Unlocks the <span lang={lang}>{name}</span> board
+            </Trans>
+          )}
+        </span>
       )}
     </span>
   );
 }
 
-/** A cosmetic's name: piece sets are translated, board names stay English (like Chessnut). */
-export function useCosmeticName(item: CosmeticItem): string {
+/**
+ * A cosmetic's name and its language: board names and named sets stay English (`lang` 'en', so Turkish capitals keep
+ * a plain I), translated set names follow the page. Put it in sentences as <span lang={lang}>{name}</span>.
+ */
+export function useCosmeticName(item: LookItem): { name: string; lang: 'en' | undefined } {
   const { t } = useLingui();
-  return item.kind === 'pieces' ? t(PIECE_SET_NAMES[item.id]) : BOARD_THEMES[item.id].label;
+  if (item.kind === 'board') return { name: BOARD_THEMES[item.id].label, lang: 'en' };
+  const name = PIECE_SET_NAMES[item.id];
+  return typeof name === 'string' ? { name, lang: 'en' } : { name: t(name), lang: undefined };
 }

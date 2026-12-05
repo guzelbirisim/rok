@@ -120,6 +120,10 @@ msgid "{name}, on turn"
 msgstr "{name}, sıra onda"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
+msgid "{name}, open ground"
+msgstr "{name}, boş alan"
+
+#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "{name}, out"
 msgstr "{name}, oyun dışı"
 
@@ -134,7 +138,7 @@ msgstr "{name}: {words}"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerReplay.tsx
 msgid "{names} won"
-msgstr "{names} kazandı"
+msgstr "Kazanan: {names}"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerReplay.tsx
 msgid "{points} pts"
@@ -390,6 +394,7 @@ msgid "Don't pick a fight with one player: the other two get free shots at you b
 msgstr "Tek bir oyuncuyla kapışma: diğer ikisi ikinize de rahatça saldırır."
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
+msgctxt "button"
 msgid "Draw"
 msgstr "Berabere"
 
@@ -397,7 +402,7 @@ msgstr "Berabere"
 #: apps/web/src/features/modes/fourplayer/FourPlayerReplay.tsx
 msgctxt "game result"
 msgid "Draw"
-msgstr "Berabere"
+msgstr "Beraberlik"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Draw offered"
@@ -496,7 +501,7 @@ msgstr "Nasıl biter"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "How points work"
-msgstr "Puanlar nasıl işler"
+msgstr "Puanlar nasıl hesaplanır"
 
 #: apps/web/src/features/modes/bughouse/hintTexts.ts
 msgid "I need a bishop"
@@ -604,7 +609,7 @@ msgstr "Takımın adına beraberlik öner"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Offered"
-msgstr "Önerildi"
+msgstr "Teklif edildi"
 
 #: apps/web/src/features/modes/handbrain/howTo.ts
 msgid "On your team's turn, the brain taps a piece type, like Knight. Only pieces that can move light up."
@@ -635,6 +640,7 @@ msgid "Only pieces with a legal move light up."
 msgstr "Sadece yasal hamlesi olan taşlar yanar."
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
+msgctxt "empty seat"
 msgid "Open"
 msgstr "Boş"
 
@@ -802,7 +808,7 @@ msgstr "Takımın adına pes mi ediyorsun?"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Resign?"
-msgstr "Pes mi ediyorsun?"
+msgstr "Pes ediyor musun?"
 
 #: apps/web/src/features/modes/fourplayer/ArmyBadge.tsx
 msgctxt "4 Player Chess army status"

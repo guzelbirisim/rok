@@ -75,7 +75,8 @@ export function ArmyBadge({ army, player, variant, isTurn, leading, fallen, name
           army={name}
           player={playerName}
           you={!!you}
-          out={out}
+          // Teams: the army whose fall ended the game has a stopped clock that no longer means anything.
+          out={out || !!fallen}
           clock={clock}
           points={variant === 'ffa' ? player.points : null}
         />
@@ -95,7 +96,8 @@ export function ArmyBadge({ army, player, variant, isTurn, leading, fallen, name
       {status && (
         <span
           className={cn(
-            'mt-[4%] max-w-[96%] truncate rounded-full px-[6%] font-display text-[13cqw] leading-snug font-semibold whitespace-nowrap',
+            // Two lines rather than cut off: some languages need a longer word ("Süresi bitti").
+            'mt-[4%] max-w-[96%] rounded-[0.6em] px-[6%] text-center font-display text-[13cqw] leading-tight font-semibold text-balance',
             fallen ? 'bg-destructive text-white' : 'bg-background/80',
           )}
         >
@@ -141,20 +143,21 @@ export function PlayerLabel({
 }) {
   const { t } = useLingui();
   return (
+    // Container units fit the corner, with a floor so a phone's small corner stays readable.
     <span className="flex w-full min-w-0 flex-col items-center gap-[3%] px-[6%] text-center">
       <span
         className={cn(
-          'max-w-full truncate rounded-full px-[8%] font-display text-[14cqw] leading-tight font-semibold',
+          'max-w-full shrink-0 truncate rounded-full px-[8%] font-display text-[length:max(9px,14cqw)] leading-tight font-semibold',
           you && 'bg-(--army) text-zinc-900',
         )}
       >
         {you ? t`You` : player}
       </span>
-      <span className="max-w-full truncate font-display text-[11cqw] leading-none font-semibold text-(--army) [filter:brightness(1.25)]">
+      <span className="max-w-full shrink-0 truncate font-display text-[length:max(8px,11cqw)] leading-tight font-semibold text-(--army) [filter:brightness(1.25)]">
         {army}
       </span>
       {!out && clock}
-      {points !== null && <span className="font-display text-[18cqw] leading-none font-bold tabular-nums">{points}</span>}
+      {points !== null && <span className="font-display text-[length:max(10px,18cqw)] leading-none font-bold tabular-nums">{points}</span>}
     </span>
   );
 }

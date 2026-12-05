@@ -23,6 +23,10 @@ export type CommunityPlay =
       winners: string[];
       /** Everyone else who played. */
       others: string[];
+      /** How it ended, the session's result reason ('checkmate', 'timeout'); absent on older plays. */
+      reason?: string;
+      /** The stored game, for modes that keep one board (the launch card draws its final position). */
+      gameId?: string;
     }
   | {
       kind: 'tournament';

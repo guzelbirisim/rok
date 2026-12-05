@@ -26,14 +26,19 @@ function svgPieces(set: Exclude<PieceSet, 'classic'>): PieceRenderObject {
 }
 
 /**
- * Chessnut by Alexis Luengas (Apache 2.0, see assets/CREDITS.md); Gold and Glow are recolors of it
- * (`scripts/recolor-pieces.mjs`), unlocked with achievements. Classic is react-chessboard's own (MIT).
+ * Chessnut by Alexis Luengas (Apache 2.0); Gold and Glow are recolors of it (`scripts/recolor-pieces.mjs`).
+ * Toy (RhosGFX), Fantasy, Firi and Kiwen come from lichess's free sets; licenses in assets/CREDITS.md. All but
+ * Chessnut and Classic unlock with achievements. Classic is react-chessboard's own (MIT).
  */
 export const PIECE_SETS_ART: Record<PieceSet, PieceRenderObject> = {
   chessnut: svgPieces('chessnut'),
   classic: defaultPieces,
   gold: svgPieces('gold'),
   glow: svgPieces('glow'),
+  toy: svgPieces('toy'),
+  kiwen: svgPieces('kiwen'),
+  firi: svgPieces('firi'),
+  fantasy: svgPieces('fantasy'),
 };
 
 /** The piece art picked in Settings. Pass `squarePx` where pieces can get small to fall back to classic. */

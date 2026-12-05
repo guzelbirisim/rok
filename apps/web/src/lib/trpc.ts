@@ -1,9 +1,12 @@
+import { i18n } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import type { AppRouter } from '@rok/server/router';
 import { QueryClient } from '@tanstack/react-query';
 import { createTRPCClient, createWSClient, httpBatchLink, splitLink, TRPCClientError, wsLink } from '@trpc/client';
 import { createTRPCContext, createTRPCOptionsProxy } from '@trpc/tanstack-react-query';
 import { useSyncExternalStore } from 'react';
 import { activeLocale } from './i18n/current';
+import { createBackoff } from './retry';
 
 /** Rok session token used for every request; owned by the session store. */
 let authToken: string | null = null;
@@ -19,9 +22,25 @@ export function onSocketEvent(listener: (event: SocketEvent) => void): () => voi
   return () => socketListeners.delete(listener);
 }
 
+/**
+ * Waits between socket attempts. tRPC's own backoff grows to 30 s and can't be cut short, so a game could sit behind
+ * "Reconnecting…" for half a minute after the server is back; this one caps at 5 s and "Try now" ends it.
+ */
+const socketBackoff = createBackoff();
+/** When the socket last became ready. One that served for a while starts afresh; one closed right away keeps backing off. */
+let readyAt: number | null = null;
+const STABLE_MS = 2_000;
+
 // Lazy: the socket opens with the first subscription and closes when none are left.
 const wsClient = createWSClient({
-  url: wsUrl,
+  // Read before every attempt, so the wait between attempts happens here.
+  url: async () => {
+    if (readyAt !== null && Date.now() - readyAt > STABLE_MS) socketBackoff.reset();
+    readyAt = null;
+    await socketBackoff.wait();
+    return wsUrl;
+  },
+  retryDelayMs: () => 0,
   // Server text (errors, cards) follows the page language; a socket keeps the language it opened with.
   connectionParams: () => ({ locale: activeLocale(), ...(authToken ? { token: authToken } : {}) }),
   lazy: { enabled: true, closeMs: 5_000 },
@@ -30,6 +49,12 @@ const wsClient = createWSClient({
   },
   onClose: (cause) => {
     for (const listener of socketListeners) listener({ state: 'close', code: cause?.code });
+  },
+});
+
+wsClient.connectionState.subscribe({
+  next: (state) => {
+    if (state.state === 'pending') readyAt = Date.now();
   },
 });
 
@@ -93,9 +118,26 @@ export function useConnectionState(): ConnectionState {
   return useSyncExternalStore(subscribeConnectionState, readConnectionState);
 }
 
-/** User-readable message for any error thrown by a tRPC call. */
+/**
+ * "Try now" while reconnecting: the next socket attempt starts at once instead of after its wait, and data that
+ * failed to load while Rok was away loads again. Live views come back by themselves once the socket is up.
+ */
+export function reconnectNow(): void {
+  socketBackoff.now();
+  void queryClient.refetchQueries({ type: 'active', predicate: (query) => query.state.status === 'error' });
+}
+
+/** True when Rok never answered (offline, the server down or restarting, a broken reply), as opposed to Rok saying no. */
+export function isUnreachable(error: unknown): boolean {
+  return error instanceof TRPCClientError && !error.shape;
+}
+
+/**
+ * User-readable message for any error thrown by a tRPC call. A call that never got Rok's answer carries only the
+ * browser's technical text, so players get a plain line instead.
+ */
 export function errorMessage(error: unknown): string {
-  if (error instanceof TRPCClientError) return error.message;
+  if (isUnreachable(error)) return i18n._(msg`Can't reach Rok right now. Check your connection and try again.`);
   if (error instanceof Error) return error.message;
-  return 'Something went wrong';
+  return i18n._(msg`Something went wrong`);
 }

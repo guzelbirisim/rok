@@ -47,7 +47,46 @@ MIT License text: https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE
 
 Synthesized for Rok by `apps/web/scripts/synth-sounds.mjs` (pure math, no samples). Released under CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
 
-## Chess pieces (`pieces/chessnut/*.svg`)
+## Chess pieces (`pieces/*/*.svg`)
+
+All sets are the 12 SVGs of a lichess set ([`public/piece/<set>`](https://github.com/lichess-org/lila/tree/master/public/piece), authors and licenses as in its `COPYING.md`), or derived from Chessnut here:
+
+| Folder | Set | Author | License | Changes |
+| --- | --- | --- | --- | --- |
+| `chessnut` | Chessnut | [Alexis Luengas](https://github.com/LexLuengas/chessnut-pieces) | Apache 2.0 (text below) | none |
+| `gold`, `glow` | Chessnut recolors | Alexis Luengas, recolored for Rok | Apache 2.0 | made by `apps/web/scripts/recolor-pieces.mjs`: Gold swaps the fill and line colors, Glow adds a colored outline |
+| `toy` | rhosgfx | [RhosGFX](https://rhosgfx.itch.io/) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
+| `fantasy` | fantasy | [Maurizio Monge](https://github.com/maurimo/chess-art) | [MIT](https://github.com/maurimo/chess-art/blob/main/LICENSE) | none |
+| `firi` | Firi | [James Faure](https://github.com/jfaure/Firi-pieceset) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | none |
+| `kiwen` | kiwen-suwi | [neverRare](https://github.com/neverRare) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | a `viewBox` on every piece, and a light outline around the black pieces so they show on dark squares |
+
+MIT License text for `fantasy` (https://github.com/maurimo/chess-art/blob/main/LICENSE):
+
+```text
+MIT License
+
+Copyright (c) Maurizio Monge
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### Chessnut
 
 The Chessnut piece set by [Alexis Luengas](https://github.com/LexLuengas/chessnut-pieces), Apache License 2.0.
 The 12 SVGs are unmodified copies of [lichess `public/piece/chessnut`](https://github.com/lichess-org/lila/tree/master/public/piece/chessnut), which lists the same author and license in its `COPYING.md`.

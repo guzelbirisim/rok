@@ -10,7 +10,8 @@ function instance(locale: Locale, messages: Messages): I18n {
   return i18n;
 }
 
-const english = instance('en', {});
+/** English without a catalog, for helpers that take an `I18n` (they render several messages into one). */
+export const english = instance('en', {});
 
 /** A descriptor (from `msg` or a helper returning one) as English text: `expect(english(label)).toBe('Classic')`. */
 export function inEnglish(descriptor: MessageDescriptor): string {

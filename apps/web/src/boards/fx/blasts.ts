@@ -7,8 +7,6 @@ import type { CaptureTier } from '../boardFx';
  */
 
 export interface BlastOptions {
-  /** Small: a compact version that stays around the square, without the beam, debris or shake. */
-  small: boolean;
   /** Atomic: one big blast covering the square and its neighbours. */
   atomic?: boolean;
   /** Shaken by the heavy hits: the board. */
@@ -244,7 +242,7 @@ function shake(target: Element | null | undefined, amp: number, ms: number, dela
   );
 }
 
-/** Squares smaller than this (px) always get the small version: a big blast would swamp a mini board. */
+/** Squares smaller than this (px) get a compact blast without beam, debris or shake: a big one would swamp a mini board. */
 const MIN_BIG_SQUARE = 24;
 
 /** Plays one capture on `square` (its rect in the viewport), sized by `tier`. Big ones end within 1 s, a pawn's in about 300 ms. */
@@ -253,7 +251,7 @@ export function playBlast(square: DOMRect, tier: CaptureTier, options: BlastOpti
   const x = square.left + square.width / 2;
   const y = square.top + square.height / 2;
   const b = new Burst(x, y);
-  const small = options.small || s < MIN_BIG_SQUARE;
+  const small = s < MIN_BIG_SQUARE;
 
   // Drawn back to front: the bang goes last so it sits on top of the particles it throws.
   if (small) {
@@ -325,10 +323,11 @@ export function playBlast(square: DOMRect, tier: CaptureTier, options: BlastOpti
 }
 
 /** A promoted piece landing: a star ring and a few twinkles. */
-export function playSparkle(square: DOMRect, small: boolean): void {
+export function playSparkle(square: DOMRect): void {
   const s = Math.max(square.width, 8);
   const b = new Burst(square.left + square.width / 2, square.top + square.height / 2);
-  const k = small || s < MIN_BIG_SQUARE ? 0.65 : 1;
+  const small = s < MIN_BIG_SQUARE;
+  const k = small ? 0.65 : 1;
   flash(b, s * 1.3 * k, 300, STAR);
   ring(b, s * 1.8 * k, 420, STAR, 3);
   for (const a of directions(small ? 4 : 7)) {

@@ -7,8 +7,28 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: pt-BR\n"
 
+#: apps/web/src/boards/Pocket.tsx
+msgid "{count, plural, one {# bishop} other {# bishops}}"
+msgstr ""
+
 #: apps/web/src/ui/kit/StreakChip.tsx
 msgid "{count, plural, one {# day streak} other {# day streak}}"
+msgstr ""
+
+#: apps/web/src/boards/Pocket.tsx
+msgid "{count, plural, one {# knight} other {# knights}}"
+msgstr ""
+
+#: apps/web/src/boards/Pocket.tsx
+msgid "{count, plural, one {# pawn} other {# pawns}}"
+msgstr ""
+
+#: apps/web/src/boards/Pocket.tsx
+msgid "{count, plural, one {# queen} other {# queens}}"
+msgstr ""
+
+#: apps/web/src/boards/Pocket.tsx
+msgid "{count, plural, one {# rook} other {# rooks}}"
 msgstr ""
 
 #: apps/web/src/app/shell/CompactSummary.tsx
@@ -144,12 +164,24 @@ msgctxt "piece in a sentence"
 msgid "bishop"
 msgstr ""
 
+#: apps/web/src/boards/Pocket.tsx
+msgid "Black pocket"
+msgstr ""
+
 #: apps/web/src/ui/kit/move-tiles.ts
 msgid "Blunder"
 msgstr ""
 
+#: apps/web/src/boards/MiniBoard.tsx
+msgid "Board"
+msgstr ""
+
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Bonus seconds added to your clock after every move you make. \"3+2\" means 3 minutes plus 2 seconds per move."
+msgstr ""
+
+#: apps/web/src/lib/trpc.ts
+msgid "Can't reach Rok right now. Check your connection and try again."
 msgstr ""
 
 #: apps/web/src/app/shell/TopBar.tsx
@@ -184,10 +216,6 @@ msgstr ""
 msgid "Checkmate"
 msgstr ""
 
-#: apps/web/src/boards/themes.ts
-msgid "Classic wood, brown bezel"
-msgstr ""
-
 #: apps/web/src/ui/dialog.tsx
 msgid "Close"
 msgstr ""
@@ -220,6 +248,10 @@ msgstr ""
 msgid "Dark squares, lime glow"
 msgstr ""
 
+#: apps/web/src/boards/themes.ts
+msgid "Deep space with tiny stars"
+msgstr ""
+
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Draughts king"
 msgstr ""
@@ -234,6 +266,10 @@ msgstr ""
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Drop"
+msgstr ""
+
+#: apps/web/src/boards/Pocket.tsx
+msgid "Drop on {square}"
 msgstr ""
 
 #: apps/web/src/lib/i18n/dnd.ts
@@ -274,6 +310,10 @@ msgstr ""
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Fork"
+msgstr ""
+
+#: apps/web/src/boards/themes.ts
+msgid "Frosted glass, icy blue"
 msgstr ""
 
 #: apps/web/src/app/shell/FullscreenButton.tsx
@@ -394,6 +434,10 @@ msgstr ""
 msgid "Main"
 msgstr ""
 
+#: apps/web/src/boards/themes.ts
+msgid "Maple and walnut wood grain"
+msgstr ""
+
 #: apps/web/src/lib/engine/levels.ts
 msgid "Master"
 msgstr ""
@@ -414,6 +458,10 @@ msgstr ""
 msgid "Move cancelled. The piece is back on {square}."
 msgstr ""
 
+#: apps/web/src/boards/MoveList.tsx
+msgid "No moves yet"
+msgstr ""
+
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Nobody wins: both players agree to stop, or the position makes winning impossible."
 msgstr ""
@@ -432,6 +480,10 @@ msgstr ""
 
 #: apps/web/src/app/shell/NotFound.tsx
 msgid "Nothing here"
+msgstr ""
+
+#: apps/web/src/boards/captureTrays.ts
+msgid "Nothing taken"
 msgstr ""
 
 #: apps/web/src/ui/kit/UserAvatar.tsx
@@ -626,6 +678,10 @@ msgstr ""
 msgid "Something broke"
 msgstr ""
 
+#: apps/web/src/lib/trpc.ts
+msgid "Something went wrong"
+msgstr ""
+
 #: apps/web/src/app/shell/AppShell.tsx
 msgid "Something went wrong while signing in."
 msgstr ""
@@ -702,8 +758,20 @@ msgstr ""
 msgid "Too slow"
 msgstr ""
 
+#: apps/web/src/boards/captureTrays.ts
+msgid "Took {pieces}"
+msgstr ""
+
+#: apps/web/src/boards/captureTrays.ts
+msgid "Took {pieces}, up {lead}"
+msgstr ""
+
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Top lines"
+msgstr ""
+
+#: apps/web/src/boards/themes.ts
+msgid "Tournament green cloth"
 msgstr ""
 
 #: apps/web/src/ui/kit/glossary.ts
@@ -721,6 +789,14 @@ msgstr ""
 
 #: apps/web/src/ui/kit/InfoHint.tsx
 msgid "What's this?"
+msgstr ""
+
+#: apps/web/src/boards/themes.ts
+msgid "White and jade stone"
+msgstr ""
+
+#: apps/web/src/boards/Pocket.tsx
+msgid "White pocket"
 msgstr ""
 
 #: apps/web/src/app/shell/nav.ts

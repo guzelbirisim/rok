@@ -1,5 +1,6 @@
 import { type TelemetryEvent, telemetryEventSchema } from '@rok/shared';
 import type { Db } from '../../db/client';
+import { captureError } from '../../platform/errors';
 import { metrics } from '../../platform/metrics';
 import type { TimeSource } from '../../sessions/time';
 import { computeDailyAggregates } from './aggregates';
@@ -80,6 +81,7 @@ export class TelemetryService {
       this.sink.trim?.(this.time.now() - RETENTION_MS);
     } catch (err) {
       console.warn('Nightly telemetry job failed:', err instanceof Error ? err.message : err);
+      captureError(err, { job: 'telemetry-nightly' });
     }
     this.scheduleNightly();
   }

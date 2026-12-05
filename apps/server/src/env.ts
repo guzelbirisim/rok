@@ -38,6 +38,10 @@ const schema = z.object({
   TELEMETRY_STORE: z
     .union([z.literal('none'), z.literal('stdout'), z.string().regex(/^sqlite:.+/, 'none, stdout or sqlite:<path>')])
     .default('none'),
+  /** GlitchTip (Sentry protocol) DSN for server error reports. Unset or empty: nothing is reported. */
+  SENTRY_DSN: z.union([z.literal(''), z.url()]).optional(),
+  /** Version of this build (the image sets it), sent as the release of error reports. */
+  ROK_VERSION: z.string().optional(),
 });
 
 export type Env = z.infer<typeof schema>;

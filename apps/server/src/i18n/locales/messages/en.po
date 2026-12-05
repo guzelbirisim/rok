@@ -413,6 +413,51 @@ msgstr "Simul"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
+msgid "by checkmate"
+msgstr "by checkmate"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "on time"
+msgstr "on time"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "by resignation"
+msgstr "by resignation"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "by abandonment"
+msgstr "by abandonment"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "by agreement"
+msgstr "by agreement"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "by stalemate"
+msgstr "by stalemate"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "by insufficient material"
+msgstr "by insufficient material"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "by repetition"
+msgstr "by repetition"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "by the 50-move rule"
+msgstr "by the 50-move rule"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
 msgid "{players} drew"
 msgstr "{players} drew"
 
@@ -495,6 +540,61 @@ msgstr "Move times must match the number of moves"
 #: apps/server/src/modules/daily/boards.ts
 msgid "Open Rok in a Discord server to see its board"
 msgstr "Open Rok in a Discord server to see its board"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "Latest game · {game}"
+msgstr "Latest game · {game}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "won"
+msgstr "won"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "Draw"
+msgstr "Draw"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "{moves, plural, one {# move} other {# moves}}"
+msgstr "{moves, plural, one {# move} other {# moves}}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "Last move"
+msgstr "Last move"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "Rok · Yesterday · {date}"
+msgstr "Rok · Yesterday · {date}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "{games, plural, one {# game} other {# games}} · {players, plural, one {# player} other {# players}}"
+msgstr "{games, plural, one {# game} other {# games}} · {players, plural, one {# player} other {# players}}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "{wins, plural, one {# win} other {# wins}}"
+msgstr "{wins, plural, one {# win} other {# wins}}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "in a row"
+msgstr "in a row"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "Arena champion"
+msgstr "Arena champion"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "Round robin champion"
+msgstr "Round robin champion"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts

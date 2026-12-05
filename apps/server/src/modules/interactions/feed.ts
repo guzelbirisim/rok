@@ -70,7 +70,43 @@ export function gameName(i18n: I18n, mode: string, clock: PlayClock | null): str
   return clock ? `${name} ${clockText(clock)}` : name;
 }
 
-/** "♟️ **Alice** beat **Bob** · Classic 3+2", "🤝 **Alice** and **Bob** drew · Bughouse 3+0". */
+/**
+ * How a game ended, worded like the app's result screen: "by checkmate", "on time". Null for reasons
+ * with no words here (a mode's own reasons, older plays that kept none).
+ */
+export function reasonText(i18n: I18n, reason: string | undefined): string | null {
+  switch (reason) {
+    case 'checkmate':
+      return i18n._('by checkmate');
+    case 'timeout':
+      return i18n._('on time');
+    case 'resign':
+    case 'resigned':
+      return i18n._('by resignation');
+    case 'abandoned':
+    case 'forfeit':
+      return i18n._('by abandonment');
+    case 'agreement':
+      return i18n._('by agreement');
+    case 'stalemate':
+      return i18n._('by stalemate');
+    case 'insufficient':
+      return i18n._('by insufficient material');
+    case 'threefold':
+      return i18n._('by repetition');
+    case 'fifty-move':
+      return i18n._('by the 50-move rule');
+    default:
+      return null;
+  }
+}
+
+/** Discord's relative timestamp ("5 minutes ago"): each reader sees it in their own language, kept current by Discord. */
+export function relativeTime(at: number): string {
+  return `<t:${Math.floor(at / 1000)}:R>`;
+}
+
+/** "♟️ **Alice** beat **Bob** · by checkmate · Classic 3+2", "🤝 **Alice** and **Bob** drew · Bughouse 3+0". */
 export function gameLine(i18n: I18n, play: GamePlay, name: NameOf): string {
   const names = (ids: readonly string[]) => listOf(i18n, ids.map(name));
   let text: string;
@@ -79,7 +115,8 @@ export function gameLine(i18n: I18n, play: GamePlay, name: NameOf): string {
     text = i18n._('{winners} beat {losers}', { winners: names(play.winners), losers: names(play.others) });
   else if (play.winners.length > 0) text = i18n._('{winners} won', { winners: names(play.winners) });
   else text = i18n._('{losers} lost', { losers: names(play.others) });
-  return `${play.result === 'draw' ? '🤝' : '♟️'} ${text} · ${gameName(i18n, play.mode, play.clock)}`;
+  const how = reasonText(i18n, play.reason);
+  return `${play.result === 'draw' ? '🤝' : '♟️'} ${text}${how ? ` · ${how}` : ''} · ${gameName(i18n, play.mode, play.clock)}`;
 }
 
 /** "🏁 The arena **Friday** started", "🏆 **Alice** won the round robin **Club night**". */
@@ -146,4 +183,23 @@ export function dayStats(plays: readonly CommunityPlay[]): DayStats {
   // A stable sort keeps first-win order among ties.
   const top = [...wins].map(([id, n]) => ({ id, wins: n })).sort((a, b) => b.wins - a.wins);
   return { games, players: players.size, winners: top.slice(0, 3), streak, finished };
+}
+
+/** What the next-day summary's podium picture shows. */
+export interface Podium {
+  games: number;
+  players: number;
+  /** The day's top winners in order; equal wins share a rank (4, 4, 2 wins: ranks 1, 1, 3). */
+  places: { id: string; wins: number; rank: number }[];
+  streak: DayStats['streak'];
+  /** The last finished tournament that had a winner. */
+  champion: TournamentPlay | null;
+}
+
+/** The podium of a day, or null when nobody won a game (draws and games against the computer only). */
+export function podiumOf(stats: DayStats): Podium | null {
+  if (stats.winners.length === 0) return null;
+  const places = stats.winners.map((w) => ({ ...w, rank: stats.winners.findIndex((o) => o.wins === w.wins) + 1 }));
+  const champion = stats.finished.findLast((t) => t.winnerId !== null) ?? null;
+  return { games: stats.games, players: stats.players, places, streak: stats.streak, champion };
 }

@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { i18nFor } from '../../i18n';
-import { clockOf, dayStats, type GamePlay, gameLine, liveLine, type TournamentPlay, tournamentLine } from './feed';
+import {
+  clockOf,
+  dayStats,
+  type GamePlay,
+  gameLine,
+  liveLine,
+  podiumOf,
+  reasonText,
+  relativeTime,
+  type TournamentPlay,
+  tournamentLine,
+} from './feed';
 
 const en = i18nFor('en');
 const tr = i18nFor('tr');
@@ -30,6 +41,29 @@ describe('play lines', () => {
     expect(gameLine(en, game([], ['a', 'b'], { result: 'draw', mode: 'chaos' }), name)).toBe('🤝 **a** and **b** drew · Chaos Duel 3+2');
     expect(gameLine(en, game(['a'], [], { mode: 'fourplayer', clock: null }), name)).toBe('♟️ **a** won · 4 Player Chess');
     expect(gameLine(en, game([], ['a']), name)).toBe('♟️ **a** lost · Classic 3+2');
+  });
+
+  it('tells how a game ended, in the channel language', () => {
+    expect(gameLine(en, game(['alice'], ['bob'], { reason: 'checkmate' }), name)).toBe(
+      '♟️ **alice** beat **bob** · by checkmate · Classic 3+2',
+    );
+    expect(gameLine(en, game(['alice'], ['bob'], { reason: 'timeout' }), name)).toBe('♟️ **alice** beat **bob** · on time · Classic 3+2');
+    expect(gameLine(en, game([], ['a', 'b'], { result: 'draw', reason: 'threefold' }), name)).toBe(
+      '🤝 **a** and **b** drew · by repetition · Classic 3+2',
+    );
+    expect(gameLine(tr, game(['alice'], ['bob'], { reason: 'checkmate' }), name)).toBe(
+      '♟️ **alice**, **bob** karşısında kazandı · şah matla · Klasik 3+2',
+    );
+    expect(['resign', 'abandoned', 'timeout', 'agreement'].map((r) => reasonText(tr, r))).toEqual([
+      'terk ederek',
+      'oyunu bıraktığı için',
+      'süre bitince',
+      'anlaşmayla',
+    ]);
+    // A mode's own reasons, and older plays that kept none, say nothing.
+    expect(reasonText(en, 'king-captured')).toBeNull();
+    expect(reasonText(en, undefined)).toBeNull();
+    expect(relativeTime(1_765_000_000_999)).toBe('<t:1765000000:R>');
   });
 
   it('speaks Turkish', () => {
@@ -101,5 +135,39 @@ describe('day stats', () => {
       finished: [{ name: 'Fri', winnerId: 'bob' }],
     });
     expect(dayStats([game(['a'], ['b']), game(['b'], ['a'])]).streak).toBeNull();
+  });
+});
+
+describe('podium', () => {
+  it('ranks the top winners, ties sharing a place, with the streak and the last tournament champion', () => {
+    const podium = podiumOf(
+      dayStats([
+        game(['bob'], ['carol']),
+        game(['alice'], ['bob']),
+        game(['alice'], ['carol']),
+        game(['bob'], ['dan']),
+        game(['dan'], ['erin']),
+        { kind: 'tournament', event: 'finished', format: 'arena', name: 'Fri', winnerId: 'bob' },
+        { kind: 'tournament', event: 'finished', format: 'roundRobin', name: 'Club', winnerId: 'alice' },
+        { kind: 'tournament', event: 'finished', format: 'arena', name: 'Empty', winnerId: null },
+      ]),
+    );
+    expect(podium).toEqual({
+      games: 5,
+      players: 5,
+      // bob and alice both won twice: both first, bob ahead for getting there first; dan third.
+      places: [
+        { id: 'bob', wins: 2, rank: 1 },
+        { id: 'alice', wins: 2, rank: 1 },
+        { id: 'dan', wins: 1, rank: 3 },
+      ],
+      streak: { id: 'alice', wins: 2 },
+      champion: { kind: 'tournament', event: 'finished', format: 'roundRobin', name: 'Club', winnerId: 'alice' },
+    });
+  });
+
+  it('has no podium when nobody won a game', () => {
+    expect(podiumOf(dayStats([game([], ['a', 'b'], { result: 'draw' }), game([], ['c'])]))).toBeNull();
+    expect(podiumOf(dayStats([]))).toBeNull();
   });
 });

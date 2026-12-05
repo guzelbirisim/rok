@@ -410,7 +410,7 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
           top={owns ? slots.top : topSeats.length > 0 && seatColumn(topSeats, 'bar')}
           bottom={owns ? slots.bottom : seatColumn(bottomSeats, 'bar')}
           left={
-            <div className="flex flex-1 flex-col gap-3">
+            <div className="flex min-h-0 flex-1 flex-col gap-3">
               {title}
               {controls && (
                 <ActionsColumn>
@@ -438,9 +438,9 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
           top={owns && slots.top}
           bottom={owns && slots.bottom}
           left={
-            <div className="flex flex-1 flex-col gap-3">
+            <div className="flex min-h-0 flex-1 flex-col gap-3">
               {title}
-              <div className="my-auto flex flex-col gap-3">
+              <div className="flex min-h-0 flex-1 flex-col justify-center gap-3">
                 {owns ? (
                   slots.left
                 ) : (
@@ -474,7 +474,12 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
           ) : (
             <div className="flex flex-col gap-2.5">
               {seatColumn(bottomSeats, size)}
-              {slots.moves && <MoveStrip {...slots.moves} />}
+              {/* Once over, a short phone gives the strip's row to the board: the result's Replay has every move. */}
+              {slots.moves && (
+                <div className={cn(result && '[@media(max-height:700px)]:hidden')}>
+                  <MoveStrip {...slots.moves} />
+                </div>
+              )}
             </div>
           )
         }
@@ -529,21 +534,21 @@ function SessionTitle({
   return (
     <header className={cn('flex min-w-0 gap-2', stacked ? 'flex-col' : 'h-12 items-center')}>
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        <h1 className="arcade-title min-w-0 truncate text-xl leading-tight max-[380px]:text-lg">
+        {/* The side column is narrow: there a long mode name ("Chaos Duel Surprise · 10+0") wraps, a step smaller, instead of cutting off. */}
+        <h1 className={cn('arcade-title min-w-0 leading-tight max-[380px]:text-lg', stacked ? 'text-lg break-words' : 'truncate text-xl')}>
           {label} <span className="text-accent">{describe}</span>
         </h1>
-        {stacked && <span className="ml-auto flex shrink-0 items-center gap-1.5">{actions}</span>}
       </div>
       <div className="flex min-w-0 items-center gap-2">
         {status && (banner.kind === 'your-turn' || banner.kind === 'their-turn') ? (
-          <Chip role="status" tint="star" className="min-w-0 shrink">
-            <span className="truncate">{status}</span>
+          <Chip role="status" tint="star" className={WRAPPING_CHIP}>
+            <span className="line-clamp-2">{status}</span>
           </Chip>
         ) : (
           <StatusChip banner={banner} />
         )}
         <StatusHint banner={banner} />
-        {!stacked && <span className="flex shrink-0 items-center gap-1.5">{actions}</span>}
+        <span className={cn('flex shrink-0 items-center gap-1.5', stacked && 'ml-auto')}>{actions}</span>
       </div>
     </header>
   );
@@ -555,6 +560,9 @@ function useJustEnded(view: SessionView): boolean {
   if (view.status === 'active') sawPlay.current = true;
   return sawPlay.current && (view.status === 'finished' || view.status === 'aborted');
 }
+
+/** A status chip with a sentence in it ("Draft: pick your piece"): it wraps onto a second line rather than cutting off. */
+const WRAPPING_CHIP = 'min-w-0 shrink whitespace-normal leading-tight';
 
 /** The status chip beside the title: whose move, someone away, watching, or over. */
 function StatusChip({ banner }: { banner: SessionBanner }) {
@@ -574,8 +582,8 @@ function StatusChip({ banner }: { banner: SessionBanner }) {
     case 'opponent-away': {
       const name = banner.name;
       return (
-        <Chip role="status" tint="warning" className="min-w-0 shrink">
-          <span className="truncate">
+        <Chip role="status" tint="warning" className={WRAPPING_CHIP}>
+          <span className="line-clamp-2">
             <Trans>{name} stepped away</Trans>
           </span>
         </Chip>

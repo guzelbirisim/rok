@@ -101,7 +101,12 @@ function StackedFrame({ board, top, bottom, controls, side, left, rails, classNa
       )}
     >
       {left && <aside className={cn(COLUMN, 'justify-center-safe')}>{left}</aside>}
-      <div ref={columnRef} className="flex min-h-0 min-w-0 flex-col items-center justify-center gap-3">
+      {/* One column (phones): the game starts right under the screen's title and any spare height goes below it,
+          not into a gap above the first row. Beside columns it stays centered with them. */}
+      <div
+        ref={columnRef}
+        className={cn('flex min-h-0 min-w-0 flex-col items-center gap-3', left || side ? 'justify-center' : 'justify-start')}
+      >
         {top && (
           <div ref={topRef} className="w-full" style={rowStyle}>
             {top}

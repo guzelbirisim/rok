@@ -1,5 +1,13 @@
 import type { BoardCell, Piece, PieceKind, PieceOwner } from '@rok/rules/chaos';
-import type { FourArmy, FourPiece, FourPieceType } from '@rok/shared';
+import type { CosmeticId, EffectsPackId, FourArmy, FourPiece, FourPieceType } from '@rok/shared';
+
+/**
+ * Whether a board plays an effects pack: only one the viewer has equipped on this device and their account owns
+ * (`owned` from `cosmetics.mine`, null when signed out or not loaded). Every pack is paid, so signed out it never plays.
+ */
+export function effectsPackOn(equipped: EffectsPackId | null, owned: readonly CosmeticId[] | null): boolean {
+  return equipped !== null && !!owned?.includes(equipped);
+}
 
 /**
  * How big a capture goes off, by what was taken: a pawn pops like a little TNT puff, a knight or

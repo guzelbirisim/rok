@@ -53,11 +53,11 @@ export function verifyRecap(key: Buffer, number: number, scope: string, sig: str
 
 // resvg reads TrueType files (not WOFF), and the server can't use the web's font packages, so the
 // module keeps Bungee as TTF (unwrapped from Fontsource's WOFF; OFL, see fonts/OFL.txt).
-const FONT_FILES = ['bungee-latin.ttf', 'bungee-latin-ext.ttf'].map((f) => fileURLToPath(new URL(`./fonts/${f}`, import.meta.url)));
+export const FONT_FILES = ['bungee-latin.ttf', 'bungee-latin-ext.ttf'].map((f) => fileURLToPath(new URL(`./fonts/${f}`, import.meta.url)));
 
-// ---- drawing ---------------------------------------------------------------------------------------
+// ---- drawing (shared with the Discord card pictures in card-images.ts) ------------------------------
 
-const C = {
+export const C = {
   bg: '#160c31',
   panel: '#24154d',
   well: '#1d1142',
@@ -72,7 +72,7 @@ const C = {
   pink: '#ff4fd8',
   dim: '#3a2a6e',
 };
-const AVATAR = [C.lime, C.cyan, C.star, C.orange, C.pink];
+export const AVATAR = [C.lime, C.cyan, C.star, C.orange, C.pink];
 const TILE: Record<'good' | 'inaccuracy' | 'mistake' | 'blunder', string> = {
   good: C.lime,
   inaccuracy: C.star,
@@ -80,12 +80,20 @@ const TILE: Record<'good' | 'inaccuracy' | 'mistake' | 'blunder', string> = {
   blunder: C.red,
 };
 const STAR_PATH = 'M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z';
-const FLAME_PATH = 'M12 2c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z';
+export const FLAME_PATH = 'M12 2c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-function text(x: number, y: number, size: number, fill: string, body: string, extra = ''): string {
-  return `<text x="${x}" y="${y}" font-family="Bungee" font-size="${size}" fill="${fill}" ${extra}>${esc(body)}</text>`;
+/** A function that draws Bungee text in this language; see `textIn`. */
+export type DrawText = (x: number, y: number, size: number, fill: string, body: string, extra?: string) => string;
+
+/**
+ * Draws Bungee text uppercased by the language's own rules. Bungee has capitals only and draws "i" as
+ * "I", so Turkish "Klasik" must become "KLASİK" before it reaches the font.
+ */
+export function textIn(locale: string): DrawText {
+  return (x, y, size, fill, body, extra = '') =>
+    `<text x="${x}" y="${y}" font-family="Bungee" font-size="${size}" fill="${fill}" ${extra}>${esc(body.toLocaleUpperCase(locale))}</text>`;
 }
 
 /** The headline: who cleared it fastest, or that nobody has yet. */
@@ -101,11 +109,12 @@ function scopeLabel(i18n: I18n, scope: RecapData['scope']): string {
 }
 
 /** Shortens text to about `max` characters (Bungee is wide, so names get a tight budget). */
-function clip(s: string, max: number): string {
+export function clip(s: string, max: number): string {
   return s.length > max ? `${s.slice(0, max - 1)}…` : s;
 }
 
 export function recapSvg(data: RecapData, i18n: I18n): string {
+  const text = textIn(i18n.locale);
   const p: string[] = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${RECAP_WIDTH}" height="${RECAP_HEIGHT}" viewBox="0 0 ${RECAP_WIDTH} ${RECAP_HEIGHT}">`,
     `<rect width="${RECAP_WIDTH}" height="${RECAP_HEIGHT}" fill="${C.bg}"/>`,
@@ -141,8 +150,8 @@ export function recapSvg(data: RecapData, i18n: I18n): string {
     p.push(text(40, mid + 6, 15, i === 0 && won ? C.lime : C.muted, row.rank === null ? '-' : String(row.rank)));
     p.push(
       `<rect x="72" y="${mid - 12}" width="24" height="24" rx="7" fill="${AVATAR[i % AVATAR.length]}" stroke="${C.ink}" stroke-width="2"/>`,
-      text(84, mid + 5, 12, C.ink, (row.name[0] ?? '?').toUpperCase(), 'text-anchor="middle"'),
-      text(108, mid + 5, 13, C.text, clip(row.name.toLowerCase(), 11)),
+      text(84, mid + 5, 12, C.ink, row.name[0] ?? '?', 'text-anchor="middle"'),
+      text(108, mid + 5, 13, C.text, clip(row.name, 11)),
     );
     for (let s = 0; s < 3; s++) {
       p.push(

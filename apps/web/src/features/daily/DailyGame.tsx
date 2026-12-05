@@ -1,5 +1,5 @@
 import type { MessageDescriptor } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
+import { msg, plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { type MoveInput, moveToUci, replayMoves } from '@rok/rules';
 import {
@@ -10,6 +10,7 @@ import {
   type DailyLeaderboard,
   type DailyMoveResult,
   type DailySafetyCatch,
+  type QuestStars,
   starsOnTrack,
 } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
@@ -251,7 +252,7 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
   );
   // Shown in place of Give up, beside or under the board, so it never hides a piece.
   const catchPanel = caught && playing && !thinking && (
-    <SafetyNetCatch kind={caught.kind} onDismiss={() => setCaught(null)} onPlayAnyway={() => onMove(caught.move)} />
+    <SafetyNetCatch kind={caught.kind} best={onTrack.stars} onDismiss={() => setCaught(null)} onPlayAnyway={() => onMove(caught.move)} />
   );
   const controls = catchPanel || giveUp;
 
@@ -395,7 +396,10 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
       bottom={
         <div className="flex flex-col gap-2">
           <MoveBudget used={attempt.playerMoves} className="h-4" />
-          <PartyChips rows={rows} />
+          <div className="flex items-center justify-between gap-3">
+            <PartyChips rows={rows} />
+            <SafetyNetState used={attempt.safetyNetUsed} className="ml-auto shrink-0" />
+          </div>
         </div>
       }
       controls={controls}
@@ -421,15 +425,30 @@ function Stat({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/** The safety net stopped a losing move: say why, then let the player pick again or insist. */
-function SafetyNetCatch({ kind, onDismiss, onPlayAnyway }: { kind: DailySafetyCatch; onDismiss: () => void; onPlayAnyway: () => void }) {
+/** The safety net stopped a losing move: say why and what a win can still earn, then let the player pick again or insist. */
+function SafetyNetCatch({
+  kind,
+  best,
+  onDismiss,
+  onPlayAnyway,
+}: {
+  kind: DailySafetyCatch;
+  /** The most stars a win can still earn, now that the net is used. */
+  best: QuestStars;
+  onDismiss: () => void;
+  onPlayAnyway: () => void;
+}) {
   const { t } = useLingui();
   return (
     <Panel role="alert" glow="orange" className="flex animate-title-slam flex-col gap-2 p-3">
       <p className="flex items-start gap-2 text-sm font-bold">
         <LifeBuoy aria-hidden className="mt-0.5 size-5 shrink-0 text-warning" />
         <span>
-          <Trans>Careful!</Trans> {t(CATCHES[kind])} <Trans>Your safety net caught it, so 2 stars is the best now.</Trans>
+          <Trans>Careful!</Trans> {t(CATCHES[kind])}{' '}
+          {t`${plural(best, {
+            one: 'Your safety net caught it, so # star is the best now.',
+            other: 'Your safety net caught it, so # stars is the best now.',
+          })}`}
         </span>
       </p>
       <div className="flex flex-wrap gap-2 gap-y-3">
@@ -445,9 +464,9 @@ function SafetyNetCatch({ kind, onDismiss, onPlayAnyway }: { kind: DailySafetyCa
 }
 
 /** Whether the once-per-quest safety net is still there. */
-function SafetyNetState({ used }: { used: boolean }) {
+function SafetyNetState({ used, className }: { used: boolean; className?: string }) {
   return (
-    <span className={cn('flex items-center gap-1.5 text-xs font-bold', used ? 'text-muted-foreground' : 'text-foreground')}>
+    <span className={cn('flex items-center gap-1.5 text-xs font-bold', used ? 'text-muted-foreground' : 'text-foreground', className)}>
       <LifeBuoy aria-hidden className={cn('size-4 shrink-0', !used && 'text-warning')} />
       {used ? <Trans>Safety net used</Trans> : <Trans>Safety net ready</Trans>}
       <InfoHint title={msg`Safety net`}>

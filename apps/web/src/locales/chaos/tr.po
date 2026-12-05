@@ -112,7 +112,7 @@ msgstr "Elenen, terk eden ya da hamlesi kalmayan oyuncunun taşları gri taş ol
 
 #: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
 msgid "Abort"
-msgstr "İptal et"
+msgstr "İptal"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Amazon"
@@ -207,7 +207,7 @@ msgstr "Vazgeç"
 
 #: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
 msgid "Cancel the game before it gets going. Nobody wins or loses."
-msgstr "Oyun başlamadan iptal et. Kimse kazanmaz, kimse kaybetmez."
+msgstr "Oyunu başlamadan iptal et. Kimse kazanmaz, kimse kaybetmez."
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Cannon"
@@ -227,11 +227,11 @@ msgstr "Meydan oku"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "Challenge {name}"
-msgstr "{name} kişisine meydan oku"
+msgstr "{name} adlı oyuncuya meydan oku"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "Challenge a friend"
-msgstr "Bir arkadaşına meydan oku"
+msgstr "Arkadaşına meydan oku"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "Challenge is up! Anyone here can take it."
@@ -239,7 +239,7 @@ msgstr "Meydan okuma hazır! Buradaki herkes kabul edebilir."
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "Challenge sent to {name}"
-msgstr "Meydan okuma {name} kişisine gitti"
+msgstr "Meydan okuma gönderildi: {name}"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 #: apps/web/src/features/chaos/ChaosPreview.tsx
@@ -249,6 +249,10 @@ msgstr "Kuralları değiştir"
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "Chaos"
 msgstr "Kaos"
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Chaos · {rules}"
+msgstr "Kaos · {rules}"
 
 #: apps/web/src/features/modes/chaos/index.ts
 msgid "Chaos Duel"
@@ -320,7 +324,7 @@ msgstr "Draft: ordunu seç"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Draughts king"
-msgstr "Dama şahı"
+msgstr "Dama"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Draughts man"
@@ -387,7 +391,7 @@ msgstr "Kazanmak için şahını ortadaki dört kareden birine götür. Şah mat
 
 #: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
 msgid "Give up this game. Your opponent wins."
-msgstr "Bu oyunu bırak. Rakibin kazanır."
+msgstr "Bu oyundan vazgeç. Rakibin kazanır."
 
 #: apps/web/src/features/chaos/boardText.ts
 msgid "Go to {square}"
@@ -454,7 +458,7 @@ msgstr "Tepenin Şahı"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "King taken"
-msgstr "Şahı alındı"
+msgstr "Şah alındı"
 
 #: apps/web/src/features/modes/chaosffa/index.ts
 msgid "Kings can walk into danger and nobody has to escape check. Take a king and that player is out. Pawns become queens on the middle row."
@@ -478,7 +482,7 @@ msgstr "Sıradan çık"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "Left the game"
-msgstr "Oyundan çıktı"
+msgstr "Oyundan ayrıldı"
 
 #: apps/web/src/features/chaos/copy.ts
 msgid "Lose all your pieces to win. If you can capture, you must. No check: the king is a normal piece."
@@ -575,7 +579,7 @@ msgstr "Elendi · {why}"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "Out of time"
-msgstr "Süresi bitti"
+msgstr "Süre bitti"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Pac-Man"
@@ -698,16 +702,16 @@ msgstr "Kırmızı"
 #: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "Resign"
-msgstr "Terk et"
+msgstr "Pes et"
 
 #: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "Resign?"
-msgstr "Terk ediyor musun?"
+msgstr "Pes ediyor musun?"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "Resigned"
-msgstr "Terk etti"
+msgstr "Pes etti"
 
 #: apps/web/src/features/chaos/MutatorPicker.tsx
 msgid "Roll the dice"

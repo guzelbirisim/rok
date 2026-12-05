@@ -63,7 +63,8 @@ export function useSeatClock(seatId: string): { ms: number; running: boolean; si
 const CLOCK_SIZES = {
   sm: 'h-6 min-w-0 rounded-lg border-2 px-1.5 text-sm [&>svg]:hidden',
   md: '[&>svg]:hidden',
-  lg: 'h-14 min-w-24 px-2.5 text-[32px] [&>svg]:hidden',
+  // Beside the board the column is too narrow for a name and the big clock in one row: the clock takes its own row.
+  lg: 'h-14 min-w-24 px-2.5 text-[32px] [&>svg]:hidden @max-[22rem]:w-full @max-[22rem]:basis-full @max-[22rem]:justify-center',
   // The bar draws its own clock (ClockBar).
   bar: '',
   // Plain digits on the tile; the tile itself turns the team color while it runs.
@@ -71,7 +72,7 @@ const CLOCK_SIZES = {
 } as const;
 
 /** One seat: avatar, name, clock (server-time corrected), turn glow, connection and team accent. */
-export function Seat({ seatId, size = 'md', title, subtitle, bar, className }: SeatProps) {
+export function Seat({ seatId, size = 'md', title, subtitle, bar, noClock, className }: SeatProps) {
   const { t, i18n } = useLingui();
   const ctx = useSeatContext();
   const clockReading = useSeatClock(seatId);
@@ -83,16 +84,17 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, className }: S
   const isYou = session.yourSeats.includes(seatId);
   const style = { '--tint': TINTS[tint], '--glow': bar ? TINTS[tint] : 'var(--primary)' } as CSSProperties;
   const giveTime = ctx.giveTimeInSeat && session.giveTimeTo === seat.clock && !!clockReading;
-  const clock = clockReading ? (
-    <Clock
-      ms={clockReading.ms}
-      running={clockReading.running}
-      since={clockReading.since}
-      lowMs={LOW_MS}
-      size={size === 'sm' || size === 'tile' ? 'sm' : 'md'}
-      className={CLOCK_SIZES[size]}
-    />
-  ) : null;
+  const clock =
+    clockReading && !noClock ? (
+      <Clock
+        ms={clockReading.ms}
+        running={clockReading.running}
+        since={clockReading.since}
+        lowMs={LOW_MS}
+        size={size === 'sm' || size === 'tile' ? 'sm' : 'md'}
+        className={CLOCK_SIZES[size]}
+      />
+    ) : null;
   const name = title ?? (isYou ? t`You` : (seat.user?.name ?? seat.label));
   const line =
     subtitle ??
@@ -132,8 +134,10 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, className }: S
           className,
         )}
       >
-        <span className="arcade-label w-full truncate text-center text-[11px] leading-tight">{seat.user ? name : t`Open`}</span>
-        {clock ?? <span className="font-display text-lg leading-none">-</span>}
+        <span className="arcade-label w-full truncate text-center text-[11px] leading-tight">
+          {seat.user ? name : t({ message: 'Open', context: 'empty seat' })}
+        </span>
+        {!noClock && (clock ?? <span className="font-display text-lg leading-none">-</span>)}
         <span className="h-2 w-8 rounded-full border-2 border-ink bg-(--tint)" aria-hidden />
       </div>
     );
@@ -180,7 +184,7 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, className }: S
   }
 
   return (
-    <div style={style} className={cn('relative min-w-0', className)}>
+    <div style={style} className={cn('relative min-w-0', size === 'lg' && '@container', className)}>
       <PlayerCard
         user={{ name, avatarUrl: seat.user.avatarUrl }}
         connection={connection}
@@ -189,7 +193,7 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, className }: S
           // Pinned to the clock's top edge: the second line keeps its room for the color and whose move it is,
           // and the card stays the same height, so the board never pays for it. md and lg only: PiP and partner boards use sm.
           giveTime && clock ? (
-            <span className="relative shrink-0">
+            <span className={cn('relative shrink-0', size === 'lg' && '@max-[22rem]:basis-full')}>
               {clock}
               <GiveTimeButton sessionId={session.id} className="absolute -top-4 right-0 z-10 h-6 rounded-lg px-1.5 text-[11px]" />
             </span>
@@ -200,7 +204,7 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, className }: S
         subtitle={line}
         className={cn(
           'shadow-[0_6px_0_var(--ink)] data-active:shadow-[0_6px_0_var(--ink),0_0_0_3px_var(--glow),0_0_30px_color-mix(in_oklab,var(--glow)_30%,transparent)]',
-          size === 'lg' && 'px-3.5 py-3',
+          size === 'lg' && 'px-3.5 py-3 @max-[22rem]:flex-wrap',
           bar && 'border-l-[10px] border-l-(--tint)',
         )}
       />

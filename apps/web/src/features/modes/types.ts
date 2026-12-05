@@ -32,6 +32,8 @@ export interface SeatProps {
   subtitle?: ReactNode;
   /** A bar in the team color at the left, and the turn glow in that color (4 Player Chess). */
   bar?: boolean;
+  /** Leaves the clock out: the mode shows it elsewhere (4 Player Chess, in each army's corner). */
+  noClock?: boolean;
   className?: string;
 }
 

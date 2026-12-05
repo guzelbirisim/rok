@@ -129,8 +129,8 @@ function CountingRun({ items, level, ex }: { items: CountingItem[]; level: numbe
             )}
             {/* Phones fold the answered question away: the short line says how it went, and Next needs the room. */}
             <Panel className={cn('flex flex-col gap-2 p-3', picked !== null && 'max-lg:hidden')}>
-              {/* normal-case: headings uppercase by default, and the capture is chess notation (Bxc5). */}
-              <h2 className="text-sm font-extrabold normal-case">
+              {/* normal-case and font-sans: headings are uppercase Bungee (caps-only) by default, and the capture is chess notation (Bxc5). */}
+              <h2 className="font-sans text-sm font-extrabold normal-case">
                 <Trans>Is {san} safe?</Trans>
               </h2>
               <Options options={item.options.map((o) => o.text)} states={states} onPick={pick} />

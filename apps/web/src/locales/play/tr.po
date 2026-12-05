@@ -299,7 +299,7 @@ msgstr "Yok"
 
 #: apps/web/src/features/play/LiveGames.tsx
 msgid "Back in"
-msgstr "Geri dön"
+msgstr "Oyuna dön"
 
 #: apps/web/src/features/modes/standard/StandardGame.tsx
 msgid "Back to live"
@@ -636,7 +636,7 @@ msgstr "Format"
 
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Free"
-msgstr "Boşta"
+msgstr "Müsait"
 
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Friend games need someone else in this room. Invite a friend, or play while you wait."
@@ -1224,9 +1224,13 @@ msgid "One position for the whole server"
 msgstr "Bütün sunucu için tek pozisyon"
 
 #: apps/web/src/features/play/TableList.tsx
-#: apps/web/src/features/session/Seat.tsx
 msgid "Open"
 msgstr "Aç"
+
+#: apps/web/src/features/session/Seat.tsx
+msgctxt "empty seat"
+msgid "Open"
+msgstr "Boş"
 
 #: apps/web/src/features/play/RoomGate.tsx
 msgid "Open a room and send the link around."
@@ -1295,7 +1299,7 @@ msgstr "Bitti"
 
 #: apps/web/src/features/session/OfferBanner.tsx
 msgid "Partner"
-msgstr "Takım"
+msgstr "Takım arkadaşı"
 
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Pause"
@@ -1317,7 +1321,7 @@ msgstr "Mola: devam edene kadar yeni oyun yok. Ayrıl: oynamayı bırak. Arena'd
 #: apps/web/src/features/tournaments/Standings.tsx
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Paused"
-msgstr "Durdu"
+msgstr "Durduruldu"
 
 #: apps/web/src/features/session/FlagOverlay.tsx
 msgid "Paused {seconds}s"
@@ -1482,7 +1486,7 @@ msgstr "terk"
 
 #: apps/web/src/features/session/finalPosition.ts
 msgid "Resigned"
-msgstr "Terk etti"
+msgstr "Pes etti"
 
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Resume"
@@ -1888,7 +1892,7 @@ msgstr "vs"
 
 #: apps/web/src/features/tournaments/Crosstable.tsx
 msgid "vs {opponent}"
-msgstr "{opponent} ile"
+msgstr "Rakip: {opponent}"
 
 #: apps/web/src/features/session/sessionHooks.ts
 msgid "vs {opponents}"
@@ -2182,7 +2186,7 @@ msgstr "Rakibin"
 
 #: apps/web/src/features/modes/standard/StandardGame.tsx
 msgid "Your opponent wins this one."
-msgstr "Bunu rakibin kazanır."
+msgstr "Bu oyunu rakibin kazanır."
 
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Your room"

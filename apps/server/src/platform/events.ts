@@ -1,4 +1,5 @@
 import { EventEmitter, on } from 'node:events';
+import { captureError } from './errors';
 
 /**
  * Typed in-process events between modules (low volume: things that happened). Modules add
@@ -93,6 +94,7 @@ export class EventBus {
         listener(payload);
       } catch (err) {
         console.error(`Listener for ${type} failed`, err);
+        captureError(err, { job: 'event-listener', event: type });
       }
     };
     this.emitter.on(type, safe);

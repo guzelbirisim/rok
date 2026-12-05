@@ -10,6 +10,9 @@ import type { UsersService } from '../users/service';
 import { clockOf, type LiveGame } from './feed';
 import { type CommunityPlay, communityPlays } from './schema';
 
+/** A play and when it was written down (the game's or tournament's end, or a tournament's start). */
+export type DayPlay = CommunityPlay & { at: number };
+
 declare module '../../platform/events' {
   interface AppEvents {
     /** Something a community's Discord posts tell changed: a game started or ended, a tournament started or ended. */
@@ -68,15 +71,15 @@ export class CommunityPlays {
     for (const off of this.unsubscribe) off();
   }
 
-  /** `day`'s plays in a community, oldest first. */
-  ofDay(communityId: string, day: number): CommunityPlay[] {
+  /** `day`'s plays in a community with when each happened, oldest first. */
+  ofDay(communityId: string, day: number): DayPlay[] {
     return this.db
-      .select({ play: communityPlays.play })
+      .select({ play: communityPlays.play, at: communityPlays.at })
       .from(communityPlays)
       .where(and(eq(communityPlays.communityId, communityId), eq(communityPlays.day, day)))
       .orderBy(asc(communityPlays.at), asc(communityPlays.id))
       .all()
-      .map((r) => r.play);
+      .map((r) => ({ ...r.play, at: r.at }));
   }
 
   /** Games being played in the community's open rooms right now, oldest first. */
@@ -116,6 +119,8 @@ export class CommunityPlays {
       result: event.result.kind,
       winners: ids(true),
       others: ids(false),
+      reason: event.result.reason,
+      ...(event.gameIds.length === 1 ? { gameId: event.gameIds[0] } : {}),
     });
   }
 

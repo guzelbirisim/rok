@@ -68,7 +68,7 @@ export function StepView({ model, ply, go }: Props) {
   const number = (i: number) => moveNumber(i, model.firstMover, model.firstMoveNumber);
   const moveAt = number(index);
   const moves = number(last - 1);
-  const where = ply === 0 ? t`Start` : t`Move ${moveAt} of ${moves}`;
+  const where = ply === 0 ? t({ message: 'Start', context: 'replay' }) : t`Move ${moveAt} of ${moves}`;
 
   const arrows: Arrow[] = [];
   if (error && step) {

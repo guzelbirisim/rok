@@ -25,9 +25,12 @@ export type AchievementId = (typeof ACHIEVEMENT_IDS)[number];
 
 /** What a player has done, as counts. Achievements compare one of these with a goal. */
 export interface AchievementFacts {
-  /** Finished live games (aborted ones don't count). */
+  /** Finished games of any kind: live games, games against the computer and Daily quests (aborted ones don't count). */
   games: number;
+  /** Games of any kind won, like `games`: the first win can come from the bot. */
   wins: number;
+  /** Live games won: games against people, not the computer or the Daily quest. */
+  peopleWins: number;
   /** Different modes won in (Chaos duels and Chaos free-for-all count as one). */
   winModes: number;
   /** Games with a teammate (Bughouse, Hand and brain, team 4 Player Chess). */
@@ -49,6 +52,7 @@ export interface AchievementFacts {
 export const NO_FACTS: AchievementFacts = {
   games: 0,
   wins: 0,
+  peopleWins: 0,
   winModes: 0,
   teamGames: 0,
   chaosSurvived: 0,
@@ -64,8 +68,8 @@ export const NO_FACTS: AchievementFacts = {
 export const ACHIEVEMENT_GOALS: Record<AchievementId, { fact: keyof AchievementFacts; goal: number }> = {
   'first-game': { fact: 'games', goal: 1 },
   'first-win': { fact: 'wins', goal: 1 },
-  'wins-10': { fact: 'wins', goal: 10 },
-  'wins-50': { fact: 'wins', goal: 50 },
+  'wins-10': { fact: 'peopleWins', goal: 10 },
+  'wins-50': { fact: 'peopleWins', goal: 50 },
   'modes-3': { fact: 'winModes', goal: 3 },
   'team-game': { fact: 'teamGames', goal: 1 },
   'chaos-survivor': { fact: 'chaosSurvived', goal: 1 },

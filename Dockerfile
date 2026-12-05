@@ -33,7 +33,12 @@ RUN --mount=type=cache,target=/root/.npm \
     # The server runs only the lite single-threaded Stockfish; the other builds are ~200 MB.
     && find node_modules/stockfish/bin -type f ! -name 'stockfish-*-lite-single.*' -delete \
     # TypeScript arrives as a peer of @trpc/server but nothing loads it at runtime.
-    && rm -rf node_modules/typescript node_modules/@typescript
+    && rm -rf node_modules/typescript node_modules/@typescript \
+    # @sentry/node depends on its bundler plugins (Sentry CLI, oxc parser: ~25 MB) for source-map
+    # upload at build time; the SDK's runtime entry never loads them. Its own source maps (~18 MB) only
+    # map the SDK's internals.
+    && rm -rf node_modules/@sentry/bundler-plugins node_modules/sentry node_modules/oxc-parser node_modules/@oxc-parser node_modules/dotenv \
+    && find node_modules/@sentry -name '*.map' -delete
 
 FROM ${NODE_IMAGE} AS runtime
 # tini as PID 1 forwards SIGTERM to node and reaps zombies.

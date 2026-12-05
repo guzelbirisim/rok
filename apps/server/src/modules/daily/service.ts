@@ -166,6 +166,7 @@ export class DailyService {
       discord: deps.discord,
       events: deps.events,
       plays: deps.plays,
+      games: deps.games,
       time: { ...time, now: this.now },
     });
     // Restart recovery: attempts that finished before the check ran get it now.
@@ -515,14 +516,18 @@ export class DailyService {
     return streakOf(days, dayNumberAt(this.now()));
   }
 
-  /** Quests won, and the longest run of them on days in a row (achievements). */
-  questRecord(userId: string): { wins: number; bestStreak: number } {
+  /** Quests finished and won, and the longest run of wins on days in a row (achievements). */
+  questRecord(userId: string): { finished: number; wins: number; bestStreak: number } {
     const days = this.db
       .select({ day: dailyAttempts.day, status: dailyAttempts.status })
       .from(dailyAttempts)
       .where(eq(dailyAttempts.userId, userId))
       .all();
-    return { wins: days.filter((d) => d.status === 'won').length, bestStreak: bestStreakOf(days) };
+    return {
+      finished: days.filter((d) => d.status !== 'playing').length,
+      wins: days.filter((d) => d.status === 'won').length,
+      bestStreak: bestStreakOf(days),
+    };
   }
 
   private view(row: AttemptRow): DailyAttemptView {

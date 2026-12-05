@@ -14,6 +14,7 @@ import { eq } from 'drizzle-orm';
 import type { Db } from '../db/client';
 import type { ChessEngine } from '../engine/engine';
 import { i18nFor, UserError } from '../i18n';
+import { captureError } from '../platform/errors';
 import type { EventBus } from '../platform/events';
 import { newId } from '../platform/ids';
 import type { Room, RoomService } from '../platform/rooms';
@@ -1051,7 +1052,9 @@ export class SessionService {
     task.run({ signal, engine: this.engine, sessionId: live.data.id }).then(
       (command) => this.taskDone(live, current, command),
       (err: unknown) => {
-        if (!signal.aborted) console.error(`Session ${live.data.id}: task ${current.key} failed`, err);
+        if (signal.aborted) return;
+        console.error(`Session ${live.data.id}: task ${current.key} failed`, err);
+        captureError(err, { job: 'session-task', mode: live.data.mode });
       },
     );
   }
@@ -1070,6 +1073,7 @@ export class SessionService {
     } catch (err) {
       // The key stays marked as done, so a buggy task can't loop.
       console.error(`Session ${id}: the mode refused its own task ${current.key}`, err);
+      captureError(err, { job: 'session-task', mode: live.data.mode });
       return;
     }
     this.transition(live, applied, now);
@@ -1079,8 +1083,14 @@ export class SessionService {
     const live = this.live.get(id);
     if (!live) return;
     live.timer = null;
-    this.settle(live, this.time.now());
-    if (this.live.get(id) === live) this.schedule(live);
+    try {
+      this.settle(live, this.time.now());
+      if (this.live.get(id) === live) this.schedule(live);
+    } catch (err) {
+      // Tagged here, then thrown on as before: the process-level handler skips an error already reported.
+      captureError(err, { job: 'session-clock', mode: live.data.mode });
+      throw err;
+    }
   }
 
   private clearTimer(live: LiveSession): void {

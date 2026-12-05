@@ -100,14 +100,16 @@ function MoveTimer({ game }: { game: ChaosFfaView }) {
   return (
     <div className="flex min-w-0 items-center gap-2" style={{ '--army': colorOf(turn) } as CSSProperties}>
       <TimerIcon className="size-4 shrink-0 text-(--army)" aria-hidden />
-      <span className="arcade-label w-24 shrink-0 truncate text-xs">{turn === game.you ? t`Your move` : t`${army} to move`}</span>
+      <span className="arcade-label min-w-0 text-xs leading-tight text-balance">
+        {turn === game.you ? t`Your move` : t`${army} to move`}
+      </span>
       <Meter
         value={seconds}
         max={30}
         tint={seconds <= 5 ? 'danger' : 'star'}
         label={t`Seconds left for this move`}
         size="sm"
-        className="flex-1"
+        className="min-w-12 flex-1"
       />
       <span className="arcade-label w-7 shrink-0 text-right text-sm tabular-nums">{seconds}s</span>
       <InfoHint title={msg`30 seconds a move`} side="top">
@@ -144,7 +146,7 @@ function ArmyCorner({
       >
         <PlayerLabel army={t(ARMY_NAMES[army])} player={player} you={you} out={!!out} points={null} />
         {out && (
-          <span className="arcade-label flex items-center gap-[4%] text-[11cqw] leading-tight">
+          <span className="arcade-label flex items-center gap-[4%] text-[max(8px,11cqw)] leading-tight">
             <SkullIcon className="size-[1.2em]" aria-hidden />
             {t(OUT_TEXT[out])}
           </span>

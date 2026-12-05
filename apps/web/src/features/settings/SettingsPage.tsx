@@ -12,9 +12,8 @@ import { isDiscord } from '@/lib/discord';
 import { isLanguageSetting, LOCALE_NAMES } from '@/lib/i18n/locale';
 import { playSound } from '@/lib/sound';
 import { track } from '@/lib/telemetry';
-import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useSession } from '@/stores/session';
-import { CLOCK_POSITIONS, type ClockPosition, EFFECT_LEVELS, type EffectLevel, useSettings } from '@/stores/settings';
+import { CLOCK_POSITIONS, type ClockPosition, useSettings } from '@/stores/settings';
 import { Button } from '@/ui/button';
 import { InfoHint } from '@/ui/kit/InfoHint';
 import { Panel } from '@/ui/kit/Panel';
@@ -49,7 +48,6 @@ export function SettingsPage() {
             <ReactionsSetting />
             <ClockSetting />
             <AnimationSetting />
-            <EffectsSetting />
             <TipsSetting />
             <UsageDataSetting />
           </Panel>
@@ -240,54 +238,6 @@ function AnimationSetting() {
         track('setting', { key: 'pieceAnimation', value: on });
       }}
     />
-  );
-}
-
-const EFFECT_LABELS: Record<EffectLevel, MessageDescriptor> = {
-  big: msg({ message: 'Big', context: 'effects setting' }),
-  small: msg({ message: 'Small', context: 'effects setting' }),
-  off: msg({ message: 'Off', context: 'effects setting' }),
-};
-
-/** Capture blasts and the promotion arc: Big, Small or Off. Reduced motion keeps them still; sounds follow the Sounds switch. */
-function EffectsSetting() {
-  const effects = useSettings((s) => s.effects);
-  const set = useSettings((s) => s.set);
-  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
-  const { t } = useLingui();
-  return (
-    <div className="flex flex-col gap-2 border-ink border-b-2 py-3 last:border-b-0">
-      <div className="flex min-w-0 flex-col">
-        <span className="font-extrabold">
-          <Trans>Effects</Trans>
-        </span>
-        <span className="text-xs font-semibold text-muted-foreground">
-          {reduced ? (
-            <Trans>Your device asks for less motion, so effects stay still. Their sounds still play.</Trans>
-          ) : (
-            <Trans>Blasts when a piece is taken, and a little flight when a pawn promotes</Trans>
-          )}
-        </span>
-      </div>
-      <ToggleGroup
-        type="single"
-        value={effects}
-        // Radix sends '' when the active item is clicked again; keep the current choice then.
-        onValueChange={(value) => {
-          if (!(EFFECT_LEVELS as readonly string[]).includes(value)) return;
-          set({ effects: value as EffectLevel });
-          track('setting', { key: 'effects', value });
-        }}
-        className="grid grid-cols-3"
-        aria-label={t`Effects`}
-      >
-        {EFFECT_LEVELS.map((level) => (
-          <ToggleGroupItem key={level} value={level} className="px-2">
-            {t(EFFECT_LABELS[level])}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
-    </div>
   );
 }
 

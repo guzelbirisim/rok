@@ -375,7 +375,7 @@ msgstr "Tahtayı gözünde canlandır"
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Count the captures"
-msgstr "Alışverişleri say"
+msgstr "Almaları say"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
@@ -517,7 +517,7 @@ msgstr "Açarak saldırı"
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/puzzles.ts
 msgid "Hanging piece"
-msgstr "Savunmasız taş"
+msgstr "Korumasız taş"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/puzzles.ts

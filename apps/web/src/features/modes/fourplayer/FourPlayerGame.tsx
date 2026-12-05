@@ -22,6 +22,7 @@ import type { CompactViewProps, GameViewProps } from '../types';
 import { ArmyBadge } from './ArmyBadge';
 import { FourEndBanner } from './FourEndBanner';
 import { endMarksOf, FALL_OF } from './fourEnd';
+import { fourMoveSound, fourSoundState } from './moveSound';
 import { ARMY_NAMES } from './names';
 import { useFourPremove } from './useFourPremove';
 
@@ -63,15 +64,13 @@ function useOptimisticMove(game: FourPlayerView, send: GameViewProps<'fourplayer
 
 /** Move and check sounds as the game moves on (any army's move); the board plays each capture's own sound. */
 function useMoveSounds(game: FourPlayerView) {
-  const previous = useRef({ ply: game.ply, count: game.pieces.length });
+  const previous = useRef(fourSoundState(game));
   useEffect(() => {
     const before = previous.current;
-    previous.current = { ply: game.ply, count: game.pieces.length };
-    if (game.ply <= before.ply) return;
-    const check = FOUR_ARMIES.some((a) => game.players[a].inCheck && game.players[a].status !== 'out');
-    if (check) playSound('check');
-    else if (game.pieces.length >= before.count) playSound('move');
-  }, [game.ply, game.pieces.length, game.players]);
+    previous.current = fourSoundState(game);
+    const sound = fourMoveSound(before, previous.current);
+    if (sound) playSound(sound);
+  }, [game]);
 }
 
 function leaderOf(game: Pick<FourPlayerView, 'variant' | 'players'>): FourArmy | null {
@@ -158,7 +157,8 @@ function EventTicker({ game }: { game: FourPlayerView }) {
   const { t } = useLingui();
   const event = game.events.findLast((e) => e.reason !== 'empty' && e.ply >= game.ply - 3);
   return (
-    <div className="flex min-w-0 flex-1 items-center" aria-live="polite">
+    // Wide enough to read: on a narrow row it goes under "You're Blue" and Points instead of shrinking away.
+    <div className="flex min-w-32 flex-1 items-center" aria-live="polite">
       <AnimatePresence mode="popLayout">
         {event && (
           <motion.span
@@ -224,7 +224,7 @@ function CornerClock({ seatId }: { seatId: string }) {
       since={reading.since}
       lowMs={LOW_MS}
       size="sm"
-      className="h-auto min-w-0 rounded-[0.4em] border-0 px-[0.3em] py-[0.1em] text-[17cqw] [&>svg]:hidden"
+      className="h-auto min-w-0 rounded-[0.4em] border-0 px-[0.3em] py-[0.15em] text-[length:max(10px,17cqw)] leading-none [&>svg]:hidden"
     />
   );
 }
@@ -254,10 +254,19 @@ function TurnOrder({ game }: { game: FourPlayerView }) {
         {FOUR_ARMIES.map((army) => {
           const out = game.players[army].status !== 'active';
           const name = t(ARMY_NAMES[army]);
+          // A 1v1v1's empty seat never played, so it isn't "out": it's the open corner.
+          const label =
+            game.turn === army
+              ? t`${name}, on turn`
+              : game.players[army].reason === 'empty'
+                ? t`${name}, open ground`
+                : out
+                  ? t`${name}, out`
+                  : name;
           return (
             <li
               key={army}
-              aria-label={game.turn === army ? t`${name}, on turn` : out ? t`${name}, out` : name}
+              aria-label={label}
               aria-current={game.turn === army || undefined}
               style={{ background: out ? 'var(--surface-3)' : ARMY_COLORS[army] }}
               className="h-4 rounded-md border-3 border-ink aria-[current]:outline-3 aria-[current]:outline-offset-1 aria-[current]:outline-white"
@@ -331,7 +340,7 @@ export function FourPlayerGame({ session, game, send, Seat, wide, clocks, frame 
     }),
   );
   const ticker = (
-    <div className="flex min-h-9 min-w-0 items-center gap-2">
+    <div className="flex min-h-9 min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
       {game.you && byBoard && <YouAre army={game.you} />}
       {game.variant === 'ffa' && (
         <span className="arcade-label flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
@@ -365,7 +374,7 @@ export function FourPlayerGame({ session, game, send, Seat, wide, clocks, frame 
     top: !wide && !byBoard && (
       <div className={cn('grid gap-2', threePlayers ? 'grid-cols-3' : 'grid-cols-4')}>
         {order.map((army) => (
-          <Seat key={army} seatId={army} size="tile" />
+          <Seat key={army} seatId={army} size="tile" noClock />
         ))}
       </div>
     ),
@@ -373,7 +382,8 @@ export function FourPlayerGame({ session, game, send, Seat, wide, clocks, frame 
     left: byBoard ? (
       <TurnOrder game={game} />
     ) : (
-      order.map((army) => <Seat key={army} seatId={army} size="md" bar subtitle={subtitle(army)} />)
+      // Each corner already shows its army's clock.
+      order.map((army) => <Seat key={army} seatId={army} size="md" bar noClock subtitle={subtitle(army)} />)
     ),
     side: (
       <div className="flex flex-1 flex-col justify-center gap-3">
@@ -412,6 +422,7 @@ export function FourPlayerGame({ session, game, send, Seat, wide, clocks, frame 
 /** PiP: the board beside the players in turn order, and why it ended once it's over. */
 export function FourPlayerCompact({ session, game, Seat }: CompactViewProps<'fourplayer'>) {
   const bottom = game.you ?? 'red';
+  useMoveSounds(game);
   const endMarks = useMemo(() => endMarksOf(game.pieces, game.outcome, game.lastMove), [game.pieces, game.outcome, game.lastMove]);
   const armies = FOUR_ARMIES.filter((army) => game.players[army].reason !== 'empty');
   return (

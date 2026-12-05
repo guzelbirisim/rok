@@ -145,7 +145,7 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     plays,
     secret: env.SESSION_SECRET,
   });
-  const achievements = new AchievementsService({ db, events, modes, time: systemTime, learn, daily, tournaments });
+  const achievements = new AchievementsService({ db, events, modes, time: systemTime, learn, daily, games, tournaments });
   return {
     env,
     db,

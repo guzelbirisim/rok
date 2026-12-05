@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Lock } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { PIECE_SETS_ART } from '@/boards/pieces';
-import { BOARD_THEMES } from '@/boards/themes';
+import { BOARD_THEMES, squareLook } from '@/boards/themes';
 import { ACHIEVEMENTS, PIECE_SET_NAMES } from '@/features/profile/achievementCatalog';
 import { useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
@@ -67,7 +67,13 @@ export function CosmeticsPicker() {
               {PIECE_SETS_ART[id].wN?.()}
               {PIECE_SETS_ART[id].bQ?.()}
             </span>
-            <span className="text-xs">{t(PIECE_SET_NAMES[id])}</span>
+            {typeof PIECE_SET_NAMES[id] === 'string' ? (
+              <span lang="en" className="text-xs">
+                {PIECE_SET_NAMES[id]}
+              </span>
+            ) : (
+              <span className="text-xs">{t(PIECE_SET_NAMES[id])}</span>
+            )}
           </>
         )}
       />
@@ -131,14 +137,17 @@ function LookPanel<K extends CosmeticKind>({
   );
 }
 
+/** A 4x4 corner of the board, texture included. */
 function ThemeSwatch({ id }: { id: keyof typeof BOARD_THEMES }) {
-  const { light, dark } = BOARD_THEMES[id];
+  const theme = BOARD_THEMES[id];
   return (
-    <span
-      aria-hidden
-      className="block size-[4.5rem] rounded-lg border-2 border-ink"
-      // A 4x4 checkerboard: each 50% tile holds 2x2 squares.
-      style={{ background: `repeating-conic-gradient(${dark} 0 25%, ${light} 0 50%) 0 0 / 50% 50%` }}
-    />
+    <span aria-hidden className="grid size-[4.5rem] grid-cols-4 overflow-hidden rounded-lg border-2 border-ink">
+      {SWATCH_SQUARES.map((dark, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: a fixed pattern of 16 squares.
+        <span key={i} style={squareLook(theme, dark)} />
+      ))}
+    </span>
   );
 }
+
+const SWATCH_SQUARES = Array.from({ length: 16 }, (_, i) => (i + Math.floor(i / 4)) % 2 === 1);

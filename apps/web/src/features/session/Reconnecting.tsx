@@ -2,7 +2,7 @@ import { Trans } from '@lingui/react/macro';
 import type { SessionView } from '@rok/shared';
 import { RefreshCwIcon, WifiIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useConnectionState } from '@/lib/trpc';
+import { reconnectNow, useConnectionState } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
 import { Clock } from '@/ui/kit/Clock';
@@ -29,7 +29,7 @@ function useHeld(on: boolean, ms: number): boolean {
 /**
  * Over the game while the realtime socket is down and retrying: the game lives on the server, but the
  * player's clock keeps running, so say so and show it. The socket reconnects by itself; "Try now"
- * reloads the page, which reconnects at once and picks the game up again.
+ * tries at once instead of waiting. It never reloads: while the server is down a reload would get no page at all.
  */
 export function ReconnectingOverlay({ session, compact = false }: { session: SessionView; compact?: boolean }) {
   const show = useHeld(useConnectionState() === 'reconnecting', SHOW_AFTER_MS);
@@ -66,7 +66,7 @@ export function ReconnectingOverlay({ session, compact = false }: { session: Ses
         )}
         {mine && <YourClock seatId={mine.id} />}
         {!compact && (
-          <Button variant="secondary" className="mt-1" onClick={() => location.reload()}>
+          <Button variant="secondary" className="mt-1" onClick={reconnectNow}>
             <RefreshCwIcon /> <Trans>Try now</Trans>
           </Button>
         )}

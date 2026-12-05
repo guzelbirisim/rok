@@ -9,14 +9,21 @@ import { syncedLook } from '@/features/settings/cosmetics';
 import { playSound } from '@/lib/sound';
 import { track } from '@/lib/telemetry';
 import { useTRPC } from '@/lib/trpc';
+import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useSession } from '@/stores/session';
 import { useSettings } from '@/stores/settings';
 import { Button } from '@/ui/button';
 import { Illustration } from '@/ui/kit/Illustration';
+import { Toaster } from '@/ui/sonner';
 import { ACHIEVEMENTS } from './achievementCatalog';
 
 // Its own chunk: the celebration pulls in motion and confetti, needed only once someone taps a toast.
 const UnlockCelebration = lazy(() => import('./UnlockCelebration'));
+
+/** Unlock toasts get their own toaster: the app's toasts sit top center, over the menu. */
+const TOASTER = 'achievements';
+/** How long an unlock toast stays. */
+const TOAST_MS = 5000;
 
 /**
  * Mounted once in the root layout (a lazy chunk). Keeps this device's board and pieces in line with the
@@ -61,17 +68,39 @@ export default function AchievementWatcher() {
               }}
             />
           ),
-          { duration: 8000 },
+          { duration: TOAST_MS, toasterId: TOASTER },
         );
       },
     }),
   );
 
-  if (!shown) return null;
   return (
-    <Suspense fallback={null}>
-      <UnlockCelebration id={shown.id} open={shown.open} onClose={() => setShown({ ...shown, open: false })} />
-    </Suspense>
+    <>
+      <UnlockToaster />
+      {shown && (
+        <Suspense fallback={null}>
+          <UnlockCelebration id={shown.id} open={shown.open} onClose={() => setShown({ ...shown, open: false })} />
+        </Suspense>
+      )}
+    </>
+  );
+}
+
+/**
+ * Where unlock toasts show, clear of the navigation: top right under the top bar on wide screens, bottom center
+ * above the tab bar on phones (the shell's --shell-top and --shell-bottom, read from the root).
+ */
+function UnlockToaster() {
+  const wide = useMediaQuery('(min-width: 48rem)');
+  return wide ? (
+    <Toaster id={TOASTER} position="top-right" offset={{ top: 'calc(var(--shell-top) + 8px)', right: 16 }} />
+  ) : (
+    <Toaster
+      id={TOASTER}
+      position="bottom-center"
+      offset={{ bottom: 'calc(var(--shell-bottom) + 8px)' }}
+      mobileOffset={{ bottom: 'calc(var(--shell-bottom) + 8px)', left: 16, right: 16 }}
+    />
   );
 }
 

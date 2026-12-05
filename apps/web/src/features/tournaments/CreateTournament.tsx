@@ -248,7 +248,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   return (
     <div className="flex flex-col gap-2">
       <span className="flex items-center gap-1.5">
-        <span className="font-display text-sm font-semibold text-muted-foreground">{label}</span>
+        <span className="arcade-label text-xs text-muted-foreground">{label}</span>
         {hint && <InfoHint label={t`About ${lower}`}>{hint}</InfoHint>}
       </span>
       {children}

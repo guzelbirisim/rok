@@ -267,12 +267,13 @@ function StatusLine({
       animate={{ scale: 1, opacity: 1 }}
       exit={{ scale: 0.9, opacity: 0 }}
       className={cn(
-        'flex w-full items-center gap-3 rounded-[14px] border-3 border-ink bg-card px-3 shadow-[0_4px_0_var(--ink)]',
-        small ? 'h-11 [&>:first-child]:size-7' : 'h-14',
+        'flex w-full items-center gap-3 rounded-[14px] border-3 border-ink bg-card px-3 py-1 shadow-[0_4px_0_var(--ink)]',
+        small ? 'min-h-11 [&>:first-child]:size-7' : 'min-h-14',
       )}
     >
       {art}
-      <span className={cn('arcade-label min-w-0 flex-1 truncate text-sm', pulse && 'animate-pulse')}>{children}</span>
+      {/* Two lines rather than cut off: other languages run longer than English. */}
+      <span className={cn('arcade-label min-w-0 flex-1 text-sm leading-tight text-balance', pulse && 'animate-pulse')}>{children}</span>
       {hint && <InfoHint>{hint}</InfoHint>}
     </motion.div>
   );
@@ -473,7 +474,7 @@ function Controls({ game, send, paused, wide }: { game: HandBrainView; send: Sen
           disabled={paused || game.drawOffer === you}
           onClick={() => void send({ type: 'draw', action: 'offer' })}
         >
-          <EqualIcon /> {game.drawOffer === you ? <Trans>Offered</Trans> : <Trans>Draw</Trans>}
+          <EqualIcon /> {game.drawOffer === you ? <Trans>Offered</Trans> : <Trans context="button">Draw</Trans>}
         </Button>
       </Tip>
       <ConfirmButton
@@ -556,10 +557,11 @@ export function HandBrainGame({ session, game, send, Seat, wide, clocks, frame }
         {tray}
       </div>
     ),
+    // The big cards: in this narrow column their clock takes its own row, so team names and jobs aren't cut off.
     left: !byBoard && (
       <>
-        {team(other(bottom), 'md')}
-        {team(bottom, 'md')}
+        {team(other(bottom), 'lg')}
+        {team(bottom, 'lg')}
       </>
     ),
     side: <div className="flex flex-1 flex-col justify-center">{tray}</div>,

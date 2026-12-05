@@ -35,7 +35,7 @@ import { useSettings } from '@/stores/settings';
 import { type ChaosChange, chaosChange } from './boardFx';
 import { ChaosPieceArt } from './ChaosBoardPieces';
 import { followPointer } from './followPointer';
-import { BOARD_INK, BOARD_THEMES } from './themes';
+import { BOARD_INK, BOARD_THEMES, squareLook } from './themes';
 import { useChangeFx } from './useChangeFx';
 
 /** A pocket piece picked for a drop (Crazyhouse): where it may land and what happens there. */
@@ -410,7 +410,7 @@ export function ChaosBoard({
         const style: CSSProperties = {
           gridRow: cell.row + 1,
           gridColumn: cell.col + 1,
-          backgroundColor: dark ? theme.dark : theme.light,
+          ...squareLook(theme, dark),
           boxShadow: [
             queuedSet.has(square) && PREMOVE_RING,
             overlayTint && `inset 0 0 0 999px ${overlayTint}`,

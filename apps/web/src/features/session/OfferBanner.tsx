@@ -4,6 +4,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { HandshakeIcon, HourglassIcon, type LucideIcon, MessageCircleIcon, RotateCcwIcon, Undo2Icon, XIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { playSound } from '@/lib/sound';
+import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
 import type { OfferKind } from '../modes/types';
 import { type ShownOffer, visibleOffers } from './offers';
@@ -105,9 +106,13 @@ export function OfferLayer({ alerts }: { alerts: OfferAlerts }) {
         />
       )}
       {offer && (
-        // Across the board's top edge, half over the opponent's clock bar: the far rank stays in sight while it waits.
-        <div className="pointer-events-none absolute inset-x-2 top-0 z-30 flex -translate-y-[60%] justify-center">
-          <OfferCard key={offer.key} offer={offer} more={alerts.shown.length - 1} onDismiss={() => alerts.dismiss(offer.key)} />
+        // Across the board's top edge, half over the opponent's clock bar but short of its clock (which sits at the
+        // bar's right end): the far rank and the time stay in sight while it waits. A narrow board has no room
+        // beside the clock, so there it drops onto the board's top rows instead.
+        <div className="@container pointer-events-none absolute inset-x-2 top-0 z-30">
+          <div className="flex -translate-y-[60%] justify-start @max-[24rem]:translate-y-1 @max-[24rem]:justify-center">
+            <OfferCard key={offer.key} offer={offer} more={alerts.shown.length - 1} onDismiss={() => alerts.dismiss(offer.key)} />
+          </div>
         </div>
       )}
     </>
@@ -126,18 +131,24 @@ function OfferCard({ offer, more, onDismiss }: { offer: ShownOffer; more: number
   return (
     <div
       role="alert"
-      className="pointer-events-auto flex w-full max-w-md min-w-0 items-center gap-2 rounded-[14px] border-3 border-ink bg-star py-1.5 pr-1.5 pl-2 text-ink shadow-[0_4px_0_var(--ink)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-6 motion-safe:duration-300"
+      className="pointer-events-auto flex w-full max-w-md min-w-[min(18rem,calc(100vw-2rem))] flex-wrap items-center gap-2 rounded-[14px] border-3 border-ink bg-star py-1.5 pr-1.5 pl-2 text-ink shadow-[0_4px_0_var(--ink)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-6 motion-safe:duration-300 @min-[24rem]:max-w-[min(28rem,calc(100%-7rem))]"
     >
       <span className="relative grid size-9 shrink-0 place-items-center rounded-full bg-ink text-star">
         <span aria-hidden className="absolute inset-0 rounded-full bg-ink/50 motion-safe:animate-ping" />
         <Icon className="relative size-5" aria-hidden />
       </span>
-      <span className="arcade-label line-clamp-2 min-w-0 flex-1 text-sm leading-tight max-[400px]:text-xs">
+      <span
+        className={cn(
+          'arcade-label line-clamp-2 min-w-0 flex-1 text-sm leading-tight max-[400px]:text-xs',
+          // A narrow board has no room for the question and both answers in one row: the answers go below it.
+          offer.accept && '@max-[24rem]:basis-[calc(100%-2.75rem)]',
+        )}
+      >
         {offer.text}
         {more > 0 && <span className="ml-1.5 text-xs opacity-70">+{more}</span>}
       </span>
       {offer.accept && (
-        <Button size="sm" className="max-[400px]:px-2.5" disabled={busy} onClick={() => answer(offer.accept!)}>
+        <Button size="sm" className="max-[400px]:px-2.5 @max-[24rem]:ml-auto" disabled={busy} onClick={() => answer(offer.accept!)}>
           <Trans>Yes</Trans>
         </Button>
       )}

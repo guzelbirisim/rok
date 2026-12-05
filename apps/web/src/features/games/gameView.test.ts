@@ -135,6 +135,11 @@ describe('history rows', () => {
     expect(rowTint(row({ mode: 'vote' }))).toBe('pink');
   });
 
+  it('names a Chaos game in the page language, not the English label the server stored', async () => {
+    const chaos = { variant: 'atomic', guests: false, fog: true, draft: false, label: 'Chaos · Atomic + Fog', reason: 'explosion' };
+    expect(rowChip(await i18nIn('tr'), row({ mode: 'chaos', meta: { chaos } }))).toBe('Kaos · Atom + Sis');
+  });
+
   it('names the opponent, teammates and bots', () => {
     expect(rowTitle(en, row({}), 'a')).toBe('vs Bob');
     expect(rowTitle(en, row({ black: { kind: 'ai', level: 3 } }), 'a')).toBe('vs Casual bot');

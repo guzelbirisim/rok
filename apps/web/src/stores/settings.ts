@@ -1,14 +1,14 @@
+import type { EffectsPackId } from '@rok/shared';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { BOARD_THEME_IDS, type BoardThemeId, DEFAULT_BOARD_THEME } from '../boards/themes';
 import { isLanguageSetting, type LanguageSetting } from '../lib/i18n/locale';
 
-/** Chessnut and Classic are free; Gold and Glow unlock with achievements (`COSMETICS` in @rok/shared). */
-export const PIECE_SETS = ['chessnut', 'classic', 'gold', 'glow'] as const;
+/** Chessnut and Classic are free; the rest unlock with achievements (`COSMETICS` in @rok/shared). */
+export const PIECE_SETS = ['chessnut', 'classic', 'gold', 'glow', 'toy', 'kiwen', 'firi', 'fantasy'] as const;
 export type PieceSet = (typeof PIECE_SETS)[number];
-/** How loud capture and promotion effects look: Big (default), Small, or Off. */
-export const EFFECT_LEVELS = ['big', 'small', 'off'] as const;
-export type EffectLevel = (typeof EFFECT_LEVELS)[number];
+/** Capture effect packs (`COSMETICS` kind 'effects'). All are paid and nobody owns one yet. */
+export const EFFECTS_PACKS = ['arcadeBlast'] as const satisfies readonly EffectsPackId[];
 /** Where the game screen puts the clocks: slim bars right above and below the board, or the big seat cards in a side panel. */
 export const CLOCK_POSITIONS = ['board', 'panel'] as const;
 export type ClockPosition = (typeof CLOCK_POSITIONS)[number];
@@ -21,8 +21,8 @@ export interface Settings {
   pieceSet: PieceSet;
   /** Slide pieces between squares instead of jumping. */
   pieceAnimation: boolean;
-  /** Capture blasts and the promotion arc. Reduced motion turns the motion off whatever this says. */
-  effects: EffectLevel;
+  /** The capture effects pack this device shows; played only while the account owns it (`useBoardFx`). Null: plain captures. */
+  effectsPack: EffectsPackId | null;
   /** Where the clocks go; null follows the default (`useDefaultClockPosition` in features/session/clockPosition). */
   clockPosition: ClockPosition | null;
   /** Queue a move while it's the opponent's turn (played as soon as the turn comes back). */
@@ -54,7 +54,7 @@ const DEFAULTS: Settings = {
   boardTheme: DEFAULT_BOARD_THEME,
   pieceSet: 'chessnut',
   pieceAnimation: true,
-  effects: 'big',
+  effectsPack: null,
   clockPosition: null,
   premoves: true,
   showOtherGames: true,
@@ -85,7 +85,7 @@ export const useSettings = create<SettingsStore>()(
         boardTheme,
         pieceSet,
         pieceAnimation,
-        effects,
+        effectsPack,
         clockPosition,
         premoves,
         showOtherGames,
@@ -99,7 +99,7 @@ export const useSettings = create<SettingsStore>()(
         boardTheme,
         pieceSet,
         pieceAnimation,
-        effects,
+        effectsPack,
         clockPosition,
         premoves,
         showOtherGames,
@@ -134,7 +134,8 @@ export function sanitizeSettings(value: unknown): Partial<Settings> {
   const out: Partial<Settings> = {};
   if (typeof v.sound === 'boolean') out.sound = v.sound;
   if (typeof v.pieceAnimation === 'boolean') out.pieceAnimation = v.pieceAnimation;
-  if (typeof v.effects === 'string' && (EFFECT_LEVELS as readonly string[]).includes(v.effects)) out.effects = v.effects as EffectLevel;
+  if (v.effectsPack === null || (typeof v.effectsPack === 'string' && (EFFECTS_PACKS as readonly string[]).includes(v.effectsPack)))
+    out.effectsPack = v.effectsPack as EffectsPackId | null;
   if (v.clockPosition === null || (typeof v.clockPosition === 'string' && (CLOCK_POSITIONS as readonly string[]).includes(v.clockPosition)))
     out.clockPosition = v.clockPosition as ClockPosition | null;
   if (typeof v.premoves === 'boolean') out.premoves = v.premoves;

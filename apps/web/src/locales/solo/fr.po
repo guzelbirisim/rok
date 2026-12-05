@@ -120,6 +120,10 @@ msgstr ""
 msgid "{band, select, winning {You were winning.} better {You were a bit better.} worse {You were a bit worse.} other {You were losing.}}"
 msgstr ""
 
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "{best, plural, one {Your safety net caught it, so # star is the best now.} other {Your safety net caught it, so # stars is the best now.}}"
+msgstr ""
+
 #: apps/web/src/features/review/explainText.ts
 msgid "{best} was checkmate on the back rank."
 msgstr ""
@@ -217,18 +221,10 @@ msgstr ""
 msgid "{n, plural, one {a rook} other {# rooks}}"
 msgstr ""
 
-#: apps/web/src/features/profile/Achievements.tsx
-msgid "{name} board is yours"
-msgstr ""
-
 #: apps/web/src/features/daily/QuestBefore.tsx
 #: apps/web/src/features/daily/QuestParts.tsx
 #: apps/web/src/features/games/gameView.ts
 msgid "{name} bot"
-msgstr ""
-
-#: apps/web/src/features/profile/Achievements.tsx
-msgid "{name} pieces are yours"
 msgstr ""
 
 #: apps/web/src/features/computer/ComputerGame.tsx
@@ -442,6 +438,14 @@ msgstr ""
 #: apps/web/src/features/games/gameView.ts
 #: apps/web/src/features/replay/gameText.ts
 msgid "{white} vs {black}"
+msgstr ""
+
+#: apps/web/src/features/profile/Achievements.tsx
+msgid "<0>{name}</0> board is yours"
+msgstr ""
+
+#: apps/web/src/features/profile/Achievements.tsx
+msgid "<0>{name}</0> pieces are yours"
 msgstr ""
 
 #: apps/web/src/features/profile/ChesscomPlayerCard.tsx
@@ -833,11 +837,6 @@ msgstr ""
 msgid "Better was {best}."
 msgstr ""
 
-#: apps/web/src/features/settings/SettingsPage.tsx
-msgctxt "effects setting"
-msgid "Big"
-msgstr ""
-
 #: apps/web/src/features/computer/ComputerSetup.tsx
 msgid "Black"
 msgstr ""
@@ -852,10 +851,6 @@ msgstr ""
 
 #: apps/web/src/features/review/RetryView.tsx
 msgid "Black to move."
-msgstr ""
-
-#: apps/web/src/features/settings/SettingsPage.tsx
-msgid "Blasts when a piece is taken, and a little flight when a pawn promotes"
 msgstr ""
 
 #: apps/web/src/features/profile/chesscomView.ts
@@ -1028,10 +1023,6 @@ msgstr ""
 
 #: apps/web/src/features/profile/ProfilePage.tsx
 msgid "chess.com username to look up"
-msgstr ""
-
-#: apps/web/src/features/profile/achievementCatalog.ts
-msgid "Chessnut"
 msgstr ""
 
 #: apps/web/src/features/games/gameView.ts
@@ -1277,10 +1268,6 @@ msgid "Each square is a day: the number is your stars, ✕ is a quest you didn't
 msgstr ""
 
 #: apps/web/src/features/settings/SettingsPage.tsx
-msgid "Effects"
-msgstr ""
-
-#: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Emojis players and watchers throw during a game"
 msgstr ""
 
@@ -1367,6 +1354,10 @@ msgstr ""
 msgid "Exploring · not part of the game"
 msgstr ""
 
+#: apps/web/src/features/profile/achievementCatalog.ts
+msgid "Fantasy"
+msgstr ""
+
 #: apps/web/src/features/review/RetryView.tsx
 msgid "Find a better move"
 msgstr ""
@@ -1380,11 +1371,11 @@ msgid "Finish a Chaos game without losing"
 msgstr ""
 
 #: apps/web/src/features/profile/achievementCatalog.ts
-msgid "Finish a game"
+msgid "Finish a School unit"
 msgstr ""
 
 #: apps/web/src/features/profile/achievementCatalog.ts
-msgid "Finish a School unit"
+msgid "Finish any game, even against the bot"
 msgstr ""
 
 #: apps/web/src/features/profile/achievementCatalog.ts
@@ -1952,8 +1943,12 @@ msgid "New one in <0>{countdown}</0>"
 msgstr ""
 
 #: apps/web/src/features/profile/ChesscomLink.tsx
-#: apps/web/src/features/replay/ReplayKit.tsx
 #: apps/web/src/features/review/RetryView.tsx
+msgid "Next"
+msgstr ""
+
+#: apps/web/src/features/replay/ReplayKit.tsx
+msgctxt "replay"
 msgid "Next"
 msgstr ""
 
@@ -2120,11 +2115,6 @@ msgstr ""
 msgid "Now and then, after a game or a lesson, Rok may ask one quick question with a few fixed answers, like \"How did that game feel?\". There's no text box. Only the answer you tap goes out, as an anonymous usage note, never with your name or id. Close it and we only note that it was closed. A device gets at most one question a week (the time of the last one is saved as <0>chessdc.survey.asked</0>), and none at all while <1>Share anonymous usage data</1> is off."
 msgstr ""
 
-#: apps/web/src/features/settings/SettingsPage.tsx
-msgctxt "effects setting"
-msgid "Off"
-msgstr ""
-
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "Offer a draw"
 msgstr ""
@@ -2218,6 +2208,7 @@ msgid "Paste it in Location on chess.com, then save"
 msgstr ""
 
 #: apps/web/src/features/replay/ReplayKit.tsx
+msgctxt "replay"
 msgid "Pause"
 msgstr ""
 
@@ -2267,7 +2258,11 @@ msgid "Pieces slide instead of jumping"
 msgstr ""
 
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Play"
+msgstr ""
+
 #: apps/web/src/features/replay/ReplayKit.tsx
+msgctxt "replay"
 msgid "Play"
 msgstr ""
 
@@ -2744,11 +2739,6 @@ msgid "Slim clocks right above and below the board, or big player cards beside i
 msgstr ""
 
 #: apps/web/src/features/settings/SettingsPage.tsx
-msgctxt "effects setting"
-msgid "Small"
-msgstr ""
-
-#: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Small boards of the room's other games beside yours"
 msgstr ""
 
@@ -2817,6 +2807,7 @@ msgstr ""
 #: apps/web/src/features/replay/ReplayKit.tsx
 #: apps/web/src/features/review/parts.tsx
 #: apps/web/src/features/review/StepView.tsx
+msgctxt "replay"
 msgid "Start"
 msgstr ""
 
@@ -3299,6 +3290,10 @@ msgstr ""
 msgid "Tournament strength. Calculates deep lines."
 msgstr ""
 
+#: apps/web/src/features/profile/achievementCatalog.ts
+msgid "Toy"
+msgstr ""
+
 #: apps/web/src/features/review/RetryView.tsx
 msgid "Tries"
 msgstr ""
@@ -3370,11 +3365,11 @@ msgid "Unlocked"
 msgstr ""
 
 #: apps/web/src/features/profile/Achievements.tsx
-msgid "Unlocks {name} pieces"
+msgid "Unlocks <0>{name}</0> pieces"
 msgstr ""
 
 #: apps/web/src/features/profile/Achievements.tsx
-msgid "Unlocks the {name} board"
+msgid "Unlocks the <0>{name}</0> board"
 msgstr ""
 
 #: apps/web/src/features/profile/achievementCatalog.ts
@@ -3402,11 +3397,11 @@ msgid "Use another account"
 msgstr ""
 
 #: apps/web/src/features/profile/UnlockCelebration.tsx
-msgid "Use the {name} board"
+msgid "Use the <0>{name}</0> board"
 msgstr ""
 
 #: apps/web/src/features/profile/UnlockCelebration.tsx
-msgid "Use the {name} pieces"
+msgid "Use the <0>{name}</0> pieces"
 msgstr ""
 
 #: apps/web/src/features/replay/ReplayKit.tsx
@@ -3595,15 +3590,16 @@ msgid "Whoa, check! Let me think."
 msgstr ""
 
 #: apps/web/src/features/games/OutcomeBadge.tsx
+msgctxt "game result"
 msgid "Win"
 msgstr ""
 
 #: apps/web/src/features/profile/achievementCatalog.ts
-msgid "Win 10 games"
+msgid "Win 10 games against people"
 msgstr ""
 
 #: apps/web/src/features/profile/achievementCatalog.ts
-msgid "Win 50 games"
+msgid "Win 50 games against people"
 msgstr ""
 
 #: apps/web/src/features/profile/achievementCatalog.ts
@@ -3611,19 +3607,19 @@ msgid "Win a Daily quest"
 msgstr ""
 
 #: apps/web/src/features/profile/achievementCatalog.ts
-msgid "Win a game"
+msgid "Win against people in 3 different modes"
 msgstr ""
 
 #: apps/web/src/features/profile/achievementCatalog.ts
 msgid "Win an Arena or Round robin"
 msgstr ""
 
-#: apps/web/src/features/daily/QuestParts.tsx
-msgid "Win in {moves} or fewer"
+#: apps/web/src/features/profile/achievementCatalog.ts
+msgid "Win any game, even against the bot"
 msgstr ""
 
-#: apps/web/src/features/profile/achievementCatalog.ts
-msgid "Win in 3 different modes"
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "Win in {moves} or fewer"
 msgstr ""
 
 #: apps/web/src/features/daily/QuestWelcome.tsx
@@ -3753,10 +3749,6 @@ msgstr ""
 msgid "Your data is stored on our own servers. We keep it while you use Rok."
 msgstr ""
 
-#: apps/web/src/features/settings/SettingsPage.tsx
-msgid "Your device asks for less motion, so effects stay still. Their sounds still play."
-msgstr ""
-
 #: apps/web/src/features/games/GamesPage.tsx
 msgid "Your first game is one tap away"
 msgstr ""
@@ -3807,10 +3799,6 @@ msgstr ""
 
 #: apps/web/src/features/profile/ProfilePage.tsx
 msgid "Your quests show up here."
-msgstr ""
-
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "Your safety net caught it, so 2 stars is the best now."
 msgstr ""
 
 #: apps/web/src/features/daily/QuestResult.tsx

@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { memo, type ReactNode, useState, useSyncExternalStore } from 'react';
 import { cn } from '@/lib/utils';
 import { useSettings } from '@/stores/settings';
@@ -91,12 +92,13 @@ const BoardSvg = memo(function BoardSvg({
   lastMove = null,
   check = null,
 }: Pick<MiniBoardProps, 'fen' | 'orientation' | 'lastMove' | 'check'>) {
+  const { t } = useLingui();
   const theme = BOARD_THEMES[useSettings((s) => s.boardTheme)];
   const pieces = piecesOf(fen, orientation);
   const moved = [squareCell(lastMove?.from, orientation), squareCell(lastMove?.to, orientation)];
   const king = check ? kingCell(pieces, check) : null;
   return (
-    <svg viewBox="0 0 8 8" className="block aspect-square w-full rounded-[4px]" role="img" aria-label="Board">
+    <svg viewBox="0 0 8 8" className="block aspect-square w-full rounded-[4px]" role="img" aria-label={t`Board`}>
       <rect width="8" height="8" fill={theme.light} />
       <path d={DARK_SQUARES_PATH} fill={theme.dark} />
       {moved.map((c) => c && <rect key={`${c.row}${c.col}`} x={c.col} y={c.row} width="1" height="1" fill={theme.lastMove} />)}

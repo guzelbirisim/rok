@@ -116,6 +116,10 @@ msgid "{name}, on turn"
 msgstr "{name}, on turn"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
+msgid "{name}, open ground"
+msgstr "{name}, open ground"
+
+#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "{name}, out"
 msgstr "{name}, out"
 
@@ -386,6 +390,7 @@ msgid "Don't pick a fight with one player: the other two get free shots at you b
 msgstr "Don't pick a fight with one player: the other two get free shots at you both."
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
+msgctxt "button"
 msgid "Draw"
 msgstr "Draw"
 
@@ -631,6 +636,7 @@ msgid "Only pieces with a legal move light up."
 msgstr "Only pieces with a legal move light up."
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
+msgctxt "empty seat"
 msgid "Open"
 msgstr "Open"
 

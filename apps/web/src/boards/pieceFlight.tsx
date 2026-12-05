@@ -11,8 +11,6 @@ import type { PieceKey } from './pieces';
 export const FLIGHT_MS = 420;
 /** A promoted piece that wasn't on a rail arcs in from beside the board: slow enough to enjoy. */
 export const ARRIVAL_MS = 1000;
-/** The same arc with Effects on Small. */
-export const SMALL_ARRIVAL_MS = 600;
 
 /** A piece flying between a board square and something off the board (a capture rail, or beside the board). */
 export interface PieceFlight {

@@ -191,7 +191,7 @@ function DuelPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewPr
     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
       <MutatorChips mutators={game.config} rolled={game.rolled} />
       {wide && board?.fogged && (
-        <Chip>
+        <Chip className="max-w-full shrink whitespace-normal leading-tight">
           <Trans>Fog: you see what your pieces reach</Trans>
         </Chip>
       )}

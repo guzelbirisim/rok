@@ -413,6 +413,51 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
+msgid "by checkmate"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "on time"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "by resignation"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "by abandonment"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "by agreement"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "by stalemate"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "by insufficient material"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "by repetition"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "by the 50-move rule"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
 msgid "{players} drew"
 msgstr ""
 
@@ -494,6 +539,61 @@ msgstr ""
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/boards.ts
 msgid "Open Rok in a Discord server to see its board"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "Latest game · {game}"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "won"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "Draw"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "{moves, plural, one {# move} other {# moves}}"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "Last move"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "Rok · Yesterday · {date}"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "{games, plural, one {# game} other {# games}} · {players, plural, one {# player} other {# players}}"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "{wins, plural, one {# win} other {# wins}}"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "in a row"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "Arena champion"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "Round robin champion"
 msgstr ""
 
 #. js-lingui-explicit-id

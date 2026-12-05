@@ -1,5 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { type AchievementId, type CosmeticItem, rewardsOf } from '@rok/shared';
+import { type AchievementId, type LookItem, rewardsOf } from '@rok/shared';
 import { useNavigate } from '@tanstack/react-router';
 import { useEquip } from '@/features/settings/useEquip';
 import { Button } from '@/ui/button';
@@ -39,9 +39,9 @@ export default function UnlockCelebration({ id, open, onClose }: { id: Achieveme
   );
 }
 
-function EquipReward({ reward, done }: { reward: CosmeticItem; done: () => void }) {
+function EquipReward({ reward, done }: { reward: LookItem; done: () => void }) {
   const equip = useEquip();
-  const name = useCosmeticName(reward);
+  const { name, lang } = useCosmeticName(reward);
   return (
     <Button
       variant="primary"
@@ -50,7 +50,18 @@ function EquipReward({ reward, done }: { reward: CosmeticItem; done: () => void 
         done();
       }}
     >
-      {reward.kind === 'pieces' ? <Trans>Use the {name} pieces</Trans> : <Trans>Use the {name} board</Trans>}
+      {/* One child: the button is a flex row with a gap, which would pad the name's span on both sides. */}
+      <span>
+        {reward.kind === 'pieces' ? (
+          <Trans>
+            Use the <span lang={lang}>{name}</span> pieces
+          </Trans>
+        ) : (
+          <Trans>
+            Use the <span lang={lang}>{name}</span> board
+          </Trans>
+        )}
+      </span>
     </Button>
   );
 }

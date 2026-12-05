@@ -208,11 +208,26 @@ describe('AchievementsService', () => {
       name: 'Friday',
       winnerId: alice.user.id,
     });
-    expect(unlockedIds(alice.user.id)).toEqual(['school-unit', 'quest-win', 'quest-streak-3', 'tournament-win']);
+    // Daily quests count as games, so the first game and the first win come with them.
+    expect(unlockedIds(alice.user.id)).toEqual(['first-game', 'first-win', 'school-unit', 'quest-win', 'quest-streak-3', 'tournament-win']);
+    expect(t.services.achievements.list(alice.user.id).find((a) => a.id === 'wins-10')?.progress).toBe(0);
     expect(t.services.achievements.list(alice.user.id).find((a) => a.id === 'school-done')).toMatchObject({
       progress: 1,
       goal: SCHOOL.length,
     });
+  });
+
+  it('counts games against the computer for the first game and win, but not for wins against people', async () => {
+    const alice = t.signIn('alice');
+    const vsBot = { origin: 'computer', white: { kind: 'me' }, black: { kind: 'ai', level: 1 } } as const;
+    await alice.api.games.save({ ...vsBot, pgn: '1. e4 e5 2. Nf3 Nc6 *' });
+    expect(unlockedIds(alice.user.id)).toEqual([]);
+    await alice.api.games.save({ ...vsBot, pgn: '[Result "0-1"]\n\n1. f3 e5 2. g4 Qh4# 0-1' });
+    expect(unlockedIds(alice.user.id)).toEqual(['first-game']);
+    // Fool's mate the other way round: alice is black and wins.
+    await alice.api.games.save({ ...vsBot, white: { kind: 'ai', level: 1 }, black: { kind: 'me' }, pgn: '1. f3 e5 2. g4 Qh4# 0-1' });
+    expect(unlockedIds(alice.user.id)).toEqual(['first-game', 'first-win']);
+    expect(t.services.achievements.list(alice.user.id).find((a) => a.id === 'wins-10')?.progress).toBe(0);
   });
 });
 

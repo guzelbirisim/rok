@@ -24,7 +24,7 @@ import {
 } from './fourPlayerGeometry';
 import { PromotionDialog, type PromotionPiece } from './PromotionDialog';
 import { MIN_CHESSNUT_SQUARE } from './pieces';
-import { BOARD_INK, BOARD_THEMES } from './themes';
+import { BOARD_INK, BOARD_THEMES, squareLook } from './themes';
 import { useChangeFx } from './useChangeFx';
 
 /** A move queued while other armies are on turn. */
@@ -122,9 +122,9 @@ function chessnutDataUrl(type: FourPieceType, fill: string): string {
 }
 
 /**
- * One piece filled with its army color, or grey once the army is out. Uses Chessnut's shapes when a Chessnut set
- * (Chessnut, Gold, Glow: armies keep their own colors) is picked in Settings, unless `px` (the drawn size) is under
- * 30px: then react-chessboard's classic (MIT) art, which reads better small.
+ * One piece filled with its army color, or grey once the army is out. Four armies need recolorable art, so every
+ * set but Classic draws Chessnut's shapes here (other sets only have two colors), unless `px` (the drawn size) is
+ * under 30px: then react-chessboard's classic (MIT) art, which reads better small.
  */
 export function FourPieceArt({ army, type, live = true, px }: { army: FourArmy; type: FourPieceType; live?: boolean; px?: number }) {
   const set = useSettings((s) => s.pieceSet);
@@ -305,7 +305,7 @@ export function FourPlayerBoard({
           const style: CSSProperties = {
             gridRow: cell.row + 1,
             gridColumn: cell.col + 1,
-            backgroundColor: isDark(square) ? theme.dark : theme.light,
+            ...squareLook(theme, isDark(square)),
             // Selection, premove and last move are overlays on the square color, over the tile's bottom shade.
             boxShadow: [tint ? `inset 0 0 0 999px ${tint}` : null, `inset 0 -2px 0 ${isDark(square) ? theme.darkShade : theme.lightShade}`]
               .filter(Boolean)

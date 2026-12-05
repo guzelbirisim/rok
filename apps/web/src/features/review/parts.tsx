@@ -97,7 +97,7 @@ export function StepButtons({
   const icon = size === 'sm' ? 'icon-sm' : 'icon';
   return (
     <>
-      <Tip label={t`Start`}>
+      <Tip label={t({ message: 'Start', context: 'replay' })}>
         <Button size={icon} variant="secondary" onClick={() => go(0)} disabled={ply === 0} aria-label={t`First move`}>
           <ChevronFirst />
         </Button>

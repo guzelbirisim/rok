@@ -40,10 +40,12 @@ function GuestParade() {
 }
 
 /**
- * A tiny looping picture for each lobby tile, so a tile reads without words. `motion` honors the
- * player's reduced-motion setting through the MotionConfig the lobby wraps them in.
+ * A tiny looping picture for each lobby tile, so a tile reads without words. With reduced motion the
+ * lobby's MotionConfig stills the moves, but opacity loops would keep blinking and pieces that pop up
+ * from nothing would stay hidden, so those hold still here.
  */
 export function PickArt({ pick }: { pick: ChaosPick }) {
+  const still = useReducedMotion() ?? false;
   return (
     <span aria-hidden className="relative block size-12 shrink-0">
       {pick === 'surprise' && (
@@ -58,7 +60,7 @@ export function PickArt({ pick }: { pick: ChaosPick }) {
       {pick === 'guests' && <GuestParade />}
       {pick === 'fog' && (
         <>
-          <motion.span className="absolute inset-1" animate={{ opacity: [1, 0.15, 1] }} transition={forever(2.6)}>
+          <motion.span className="absolute inset-1" animate={still ? undefined : { opacity: [1, 0.15, 1] }} transition={forever(2.6)}>
             <ChaosPieceArt kind="n" owner="white" px={40} />
           </motion.span>
           <motion.span
@@ -75,14 +77,16 @@ export function PickArt({ pick }: { pick: ChaosPick }) {
       )}
       {pick === 'atomic' && (
         <>
-          <motion.span
-            className="absolute inset-0 rounded-full border-4 border-warning"
-            animate={{ scale: [0.3, 1.25], opacity: [0.95, 0] }}
-            transition={{ duration: 1.1, repeat: Infinity, repeatDelay: 0.7, ease: 'easeOut' }}
-          />
+          {!still && (
+            <motion.span
+              className="absolute inset-0 rounded-full border-4 border-warning"
+              animate={{ scale: [0.3, 1.25], opacity: [0.95, 0] }}
+              transition={{ duration: 1.1, repeat: Infinity, repeatDelay: 0.7, ease: 'easeOut' }}
+            />
+          )}
           <motion.span
             className="absolute inset-1.5"
-            animate={{ scale: [1, 1, 0.6, 1], opacity: [1, 1, 0, 1] }}
+            animate={still ? undefined : { scale: [1, 1, 0.6, 1], opacity: [1, 1, 0, 1] }}
             transition={{ duration: 1.8, repeat: Infinity, times: [0, 0.05, 0.3, 1] }}
           >
             <ChaosPieceArt kind="q" owner="black" px={36} />
@@ -94,7 +98,7 @@ export function PickArt({ pick }: { pick: ChaosPick }) {
           <span className="absolute inset-x-1.5 bottom-0 h-3.5 rounded-[5px] border-2 border-ink bg-[#c5b6ff]" />
           <motion.span
             className="absolute inset-x-2 top-0 bottom-1.5"
-            animate={{ y: [-14, 0, -3, 0, 0], opacity: [0, 1, 1, 1, 0] }}
+            animate={still ? undefined : { y: [-14, 0, -3, 0, 0], opacity: [0, 1, 1, 1, 0] }}
             transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 0.3, times: [0, 0.35, 0.5, 0.65, 1] }}
           >
             <ChaosPieceArt kind="n" owner="white" px={32} />
@@ -107,7 +111,7 @@ export function PickArt({ pick }: { pick: ChaosPick }) {
             key={kind}
             className="absolute bottom-1 size-6"
             style={{ left: `${i * 32 - 4}%` }}
-            animate={{ scale: [0, 1.15, 1, 1, 0] }}
+            animate={still ? undefined : { scale: [0, 1.15, 1, 1, 0] }}
             transition={{ duration: 2.4, repeat: Infinity, delay: i * 0.25, times: [0, 0.15, 0.25, 0.85, 1] }}
           >
             <ChaosPieceArt kind={kind} owner="white" px={24} />

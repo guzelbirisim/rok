@@ -36,9 +36,10 @@ const otherBoard = (id: BughouseBoardId): BughouseBoardId => (id === 'a' ? 'b' :
 const teamLabel = (team: string) => i18n._(bughouseTeamLabel(team));
 
 const PROMOTED: CSSProperties = { boxShadow: 'inset 0 0 0 3px rgb(255 225 77 / 0.85)' };
-// Same purple as Board8's premoves, so a queued drop reads like a queued move.
-const QUEUED: CSSProperties = { background: 'rgb(155 108 255 / 0.55)' };
-const REFUSED: CSSProperties = { background: 'rgb(255 59 107 / 0.6)' };
+// Same purple as Board8's premoves, so a queued drop reads like a queued move. backgroundImage, like Board8's marks:
+// squares already set backgroundColor, and React warns when the background shorthand is mixed with it.
+const QUEUED: CSSProperties = { backgroundImage: 'linear-gradient(rgb(155 108 255 / 0.55), rgb(155 108 255 / 0.55))' };
+const REFUSED: CSSProperties = { backgroundImage: 'linear-gradient(rgb(255 59 107 / 0.6), rgb(255 59 107 / 0.6))' };
 
 function squareStyles(board: BughouseBoardView, play: BoardPlay | null): Record<string, CSSProperties> {
   const styles: Record<string, CSSProperties> = Object.fromEntries(board.promoted.map((sq) => [sq, PROMOTED]));
@@ -56,7 +57,7 @@ function colorOn(game: BughouseView, id: BughouseBoardId): Side | null {
 }
 
 /** Plays a sound when someone drops a piece on the shown board (Board8 only knows normal moves). */
-function useDropSounds(board: BughouseBoardView) {
+function useDropSounds(board: BughouseBoardView, enabled = true) {
   const last = board.moves.at(-1)?.uci;
   const seen = useRef({ id: board.id, last });
   useEffect(() => {
@@ -64,8 +65,8 @@ function useDropSounds(board: BughouseBoardView) {
     if (before.id === board.id && before.last === last) return;
     seen.current = { id: board.id, last };
     // Swapping boards isn't a move.
-    if (before.id === board.id && last?.includes('@')) playSound(board.check ? 'check' : 'move');
-  }, [board.id, last, board.check]);
+    if (enabled && before.id === board.id && last?.includes('@')) playSound(board.check ? 'check' : 'move');
+  }, [board.id, last, board.check, enabled]);
 }
 
 /** A pocket above or below a board, with the player's name in front where no seat card says it (wide screens). */
@@ -328,6 +329,8 @@ export function BughouseGame({ session, game, send, Seat, wide, clocks, frame }:
   const smallPlay = plays[smallId];
   const smallOrientation = orientationOf(smallId);
   useDropSounds(big);
+  // A 2v1's solo player also plays the board beside the big one (wide screens): they hear it too.
+  useDropSounds(small, wide && smallPlay.color !== null);
 
   const [hintCooldown, setHintCooldown] = useState(false);
 
@@ -348,7 +351,7 @@ export function BughouseGame({ session, game, send, Seat, wide, clocks, frame }:
   const nameOf = (board: BughouseBoardView, color: Side) => {
     const seat = session.seats.find((s) => s.id === board.seats[color]);
     if (seat && session.yourSeats.includes(seat.id)) return t`You`;
-    return seat?.user?.name ?? t`Open`;
+    return seat?.user?.name ?? t({ message: 'Open', context: 'empty seat' });
   };
   const seatLine = (board: BughouseBoardView, color: Side) => {
     const seat = session.seats.find((s) => s.id === board.seats[color]);
@@ -620,7 +623,7 @@ function SmallBoardPanel({
                 play={play}
                 legal={game.legal[board.id]}
                 orientation={orientation}
-                sounds={false}
+                sounds
               />
             ) : (
               <ViewBoard session={session} game={game} board={board} orientation={orientation} onSwap={onSwap} />

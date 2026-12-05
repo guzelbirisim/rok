@@ -599,8 +599,12 @@ msgstr "Defend as Black"
 msgid "Dismiss"
 msgstr "Dismiss"
 
-#: apps/web/src/features/learn/coach/PlanPage.tsx
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
+msgid "Done"
+msgstr "Done"
+
+#: apps/web/src/features/learn/coach/PlanPage.tsx
+msgctxt "completed"
 msgid "Done"
 msgstr "Done"
 

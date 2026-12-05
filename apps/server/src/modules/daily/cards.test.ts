@@ -1,5 +1,6 @@
 import { generateKeyPairSync, type KeyObject, sign } from 'node:crypto';
 import { setImmediate as nextTurn } from 'node:timers/promises';
+import { START_FEN } from '@rok/rules';
 import { eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,9 +10,11 @@ import { i18nFor } from '../../i18n';
 import { type DiscordApi, DiscordApiError } from '../../platform/discord';
 import { FakeTime } from '../../sessions/testing';
 import { createTestContext, type TestContext, type TestUser } from '../../testing';
-import { CommunityPlays } from '../interactions/plays';
+import { gameName, reasonText } from '../interactions/feed';
+import { CommunityPlays, type DayPlay } from '../interactions/plays';
 import type { CommunityPlay } from '../interactions/schema';
-import { CARD_EDIT_GAP_MS, CARD_TOKEN_MS, cardContent, summaryContent, TOKEN_SWEEP_MS } from './cards';
+import { gameCardSvg, podiumSvg } from './card-images';
+import { CARD_EDIT_GAP_MS, CARD_TOKEN_MS, cardContent, drawnGame, summaryContent, TOKEN_SWEEP_MS } from './cards';
 import { recapSvg } from './recap';
 import { EVAL_BUCKETS } from './schedule';
 import { dailyCards, dailySummaries } from './schema';
@@ -192,6 +195,20 @@ function finished(
 const cardRows = (communityId: string) =>
   t.services.db.select().from(dailyCards).where(eq(dailyCards.communityId, communityId)).orderBy(dailyCards.createdAt).all();
 const summaries = () => calls.filter((c) => /^(📊|Here are yesterday's results:)/.test(c.payload.content ?? ''));
+/** Discord's relative time of a play written down at `ms`. */
+const stamp = (ms: number) => `<t:${Math.floor(ms / 1000)}:R>`;
+
+/** alice and bob start a Classic game in g1's channel c1; returns its session id. */
+function classicGame(alice: TestUser, bob: TestUser): string {
+  return t.services.sessions.startMatch({
+    mode: 'standard',
+    config: BLITZ,
+    players: [alice.user, bob.user],
+    roomId: 'd:inst-c1',
+    guildId: 'g1',
+    origin: { kind: 'table' },
+  });
+}
 
 describe('launch card', () => {
   it('answers a launch with LAUNCH_ACTIVITY, posts the card as its follow-up and keeps it up to date', async () => {
@@ -219,14 +236,7 @@ describe('launch card', () => {
     // Edits wait out the gap after the post; the last change lands.
     await inChannel('g1', 'c1', alice, bob);
     await alice.api.daily.start();
-    const id = t.services.sessions.startMatch({
-      mode: 'standard',
-      config: BLITZ,
-      players: [alice.user, bob.user],
-      roomId: 'd:inst-c1',
-      guildId: 'g1',
-      origin: { kind: 'table' },
-    });
+    const id = classicGame(alice, bob);
     await settle();
     expect(calls).toHaveLength(1);
     time.advance(CARD_EDIT_GAP_MS);
@@ -245,20 +255,90 @@ describe('launch card', () => {
       },
     });
 
-    // bob resigns: the game moves from "playing" to the day's results.
+    // bob resigns: the game moves from "playing" to the day's results, and its final position shows.
+    const endedAt = time.now();
     await bob.api.sessions.command({ id, rev: 0, command: { type: 'resign' } });
     time.advance(CARD_EDIT_GAP_MS);
     await settle();
     expect(calls.map((c) => c.method)).toEqual(['POST', 'PATCH', 'PATCH']);
-    expect(calls[2]!.payload.content).toBe(
-      ['**alice** opened Rok.', '♟️ **alice** beat **bob** · Classic 3+2', '-# 📅 **alice** is playing the Daily quest'].join('\n'),
-    );
+    expect(calls[2]).toMatchObject({
+      file: 'game.png',
+      payload: {
+        content: [
+          '**alice** opened Rok.',
+          `♟️ **alice** beat **bob** · by resignation · Classic 3+2 · ${stamp(endedAt)}`,
+          '-# 📅 **alice** is playing the Daily quest',
+        ].join('\n'),
+        attachments: [{ id: 0, filename: 'game.png' }],
+      },
+    });
 
     // Another launch while the card is live: still one card.
     expect((await launch(bob, 'g1', 'c2', 'tok-b')).json()).toEqual({ type: 12 });
     await settle();
     expect(calls.filter((c) => c.method === 'POST')).toHaveLength(1);
     expect(cardRows('g1')).toHaveLength(1);
+  });
+
+  it("keeps the latest game's picture through text-only edits, and draws only Classic games", async () => {
+    const alice = t.signIn('111', 'alice');
+    const bob = t.signIn('222', 'bob');
+    let attachments = 0;
+    // Discord answers posts and edits with the message, its picture included.
+    reply = (call) => ({
+      id: call.method === 'POST' ? 'm1' : 'edited',
+      ...(call.file ? { attachments: [{ id: `att${++attachments}` }] } : {}),
+    });
+    await launch(alice, 'g1', 'c1', 'tok-a');
+    await inChannel('g1', 'c1', alice, bob);
+    const id = classicGame(alice, bob);
+    await alice.api.sessions.command({ id, rev: 0, command: { type: 'resign' } });
+    time.advance(CARD_EDIT_GAP_MS);
+    await settle();
+    expect(calls[1]).toMatchObject({ method: 'PATCH', file: 'game.png', payload: { attachments: [{ id: 0, filename: 'game.png' }] } });
+
+    // Only the text changes: the edit lists the picture already there, so Discord keeps it.
+    await alice.api.daily.start();
+    time.advance(CARD_EDIT_GAP_MS);
+    await settle();
+    expect(calls[2]).toMatchObject({ method: 'PATCH', file: null, payload: { attachments: [{ id: 'att1' }] } });
+    expect(calls[2]!.payload.content).toContain('**alice** is playing the Daily quest');
+
+    // A Bughouse game ends last: the card has no board to draw and goes back to text only.
+    finished('g1', [alice], [bob], { mode: 'bughouse' });
+    time.advance(CARD_EDIT_GAP_MS);
+    await settle();
+    expect(calls[3]).toMatchObject({ method: 'PATCH', file: null, payload: { attachments: [] } });
+
+    // The next Classic game to end brings a new picture.
+    const next = classicGame(alice, bob);
+    await bob.api.sessions.command({ id: next, rev: 0, command: { type: 'resign' } });
+    time.advance(CARD_EDIT_GAP_MS);
+    await settle();
+    expect(calls[4]).toMatchObject({ method: 'PATCH', file: 'game.png', payload: { attachments: [{ id: 0, filename: 'game.png' }] } });
+    expect(calls).toHaveLength(5);
+  });
+
+  it('picks the latest non-tournament game, and only when it was played on a standard board', () => {
+    const game = (mode: string, extra: Partial<Extract<CommunityPlay, { kind: 'game' }>> = {}): CommunityPlay => ({
+      kind: 'game',
+      mode,
+      clock: null,
+      tournament: false,
+      result: 'win',
+      winners: ['a'],
+      others: ['b'],
+      gameId: `g-${mode}`,
+      ...extra,
+    });
+    expect(drawnGame([game('bughouse'), game('standard')])).toMatchObject({ gameId: 'g-standard' });
+    expect(drawnGame([game('standard'), game('chaos')])).toBeNull();
+    expect(drawnGame([game('standard'), game('fourplayer', { gameId: undefined })])).toBeNull();
+    // Tournament games aren't on the card's lines, so the picture skips them too.
+    expect(drawnGame([game('standard'), game('standard', { tournament: true, gameId: 'g-t' })])).toMatchObject({ gameId: 'g-standard' });
+    // Older plays kept no game id.
+    expect(drawnGame([game('standard', { gameId: undefined })])).toBeNull();
+    expect(drawnGame([])).toBeNull();
   });
 
   it('tells finished games, draws, team games and tournaments newest first, and only in its own server', async () => {
@@ -281,14 +361,15 @@ describe('launch card', () => {
     time.advance(CARD_EDIT_GAP_MS);
     await settle();
     expect(calls.map((x) => x.method)).toEqual(['POST', 'PATCH']);
+    const s = stamp(MONDAY_NOON);
     expect(calls[1]!.payload.content).toBe(
       [
         '**p1** opened Rok.',
-        '🏆 **p1** won the arena **Friday**',
-        '♟️ **p1** and **p2** beat **p3** and **p4** · Bughouse 3+2',
-        '🏁 The arena **Friday** started',
-        '🤝 **p3** and **p4** drew · Chaos Duel 3+2',
-        '♟️ **p1** beat **p2** · Classic 3+2',
+        `🏆 **p1** won the arena **Friday** · ${s}`,
+        `♟️ **p1** and **p2** beat **p3** and **p4** · by resignation · Bughouse 3+2 · ${s}`,
+        `🏁 The arena **Friday** started · ${s}`,
+        `🤝 **p3** and **p4** drew · by agreement · Chaos Duel 3+2 · ${s}`,
+        `♟️ **p1** beat **p2** · by resignation · Classic 3+2 · ${s}`,
         "-# 📅 Today's Daily quest is waiting!",
       ].join('\n'),
     );
@@ -323,8 +404,8 @@ describe('launch card', () => {
       payload: {
         content: [
           '**bob** opened Rok.',
-          '♟️ **bob** beat **alice** · Classic 3+2',
-          '♟️ **alice** beat **bob** · Classic 3+2',
+          `♟️ **bob** beat **alice** · by resignation · Classic 3+2 · ${stamp(MONDAY_NOON + CARD_TOKEN_MS - 5_000 + CARD_EDIT_GAP_MS)}`,
+          `♟️ **alice** beat **bob** · by resignation · Classic 3+2 · ${stamp(MONDAY_NOON + CARD_TOKEN_MS - 5_000)}`,
           '-# 📅 **bob** and 1 other are playing the Daily quest',
         ].join('\n'),
       },
@@ -403,7 +484,9 @@ describe('launch card', () => {
     await settle();
     expect(calls.at(-1)).toMatchObject({
       method: 'PATCH',
-      payload: { content: '♟️ **alice**, **bob** karşısında kazandı · Klasik 3+2\n-# 📅 **alice** Günlük görevi oynuyor' },
+      payload: {
+        content: `♟️ **alice**, **bob** karşısında kazandı · terk ederek · Klasik 3+2 · ${stamp(MONDAY_NOON)}\n-# 📅 **alice** Günlük görevi oynuyor`,
+      },
     });
   });
 
@@ -473,7 +556,7 @@ describe('launch card', () => {
 
   it('stays within Discord limits on a busy day, and names the Daily player who played last', () => {
     const name = (id: string) => `**${'x'.repeat(30)}${id}**`;
-    const plays: CommunityPlay[] = Array.from({ length: 40 }, (_, i) => ({
+    const plays: DayPlay[] = Array.from({ length: 40 }, (_, i) => ({
       kind: 'game',
       mode: 'bughouse',
       clock: null,
@@ -481,6 +564,8 @@ describe('launch card', () => {
       result: 'win',
       winners: [`${i}a`, `${i}b`],
       others: [`${i}c`, `${i}d`],
+      reason: 'checkmate',
+      at: MONDAY_NOON,
     }));
     const live = Array.from({ length: 5 }, (_, i) => ({ mode: 'standard', clock: null, userIds: [`l${i}`, `m${i}`] }));
     const player = (id: string, status: 'won' | 'playing') => ({ user: { id, name: `n${id}`, avatarUrl: '' }, status, stars: 3 as const });
@@ -545,7 +630,7 @@ describe('next-day summary', () => {
       {
         method: 'POST',
         path: '/webhooks/100/tok-9',
-        file: null,
+        file: 'podium.png',
         auth: null,
         payload: {
           content: [
@@ -557,7 +642,7 @@ describe('next-day summary', () => {
           ].join('\n'),
           allowed_mentions: { parse: [] },
           components: PLAY_NOW,
-          attachments: [],
+          attachments: [{ id: 0, filename: 'podium.png' }],
         },
       },
       {
@@ -624,6 +709,29 @@ describe('next-day summary', () => {
     expect(t.services.db.select().from(dailySummaries).all()).toMatchObject([{ communityId: 'dm1', day: 7, messageId: 'm6' }]);
   });
 
+  it('sends no picture for a day of draws only, and the podium in Turkish when someone won', async () => {
+    const alice = t.signIn('111', 'alice');
+    const bob = t.signIn('222', 'bob');
+    await launch(alice, 'g1', 'c1');
+    finished('g1', [], [alice, bob], { draw: true });
+    time.advance(DAY);
+    await launch(alice, 'g1', 'c1', 'tok-2', 'tr');
+    finished('g1', [bob], [alice]);
+    time.advance(DAY);
+    await launch(alice, 'g1', 'c1', 'tok-3', 'tr');
+    expect(
+      summaries().map((c) => ({ path: c.path, file: c.file, attachments: c.payload.attachments, content: c.payload.content })),
+    ).toEqual([
+      { path: '/webhooks/100/tok-2', file: null, attachments: [], content: "📊 Dün Rok'ta: 1 oyun, 2 oyuncu" },
+      {
+        path: '/webhooks/100/tok-3',
+        file: 'podium.png',
+        attachments: [{ id: 0, filename: 'podium.png' }],
+        content: "📊 Dün Rok'ta: 1 oyun, 2 oyuncu\n🏆 En çok kazananlar: <@222> (1 galibiyet)",
+      },
+    ]);
+  });
+
   it('posts nothing for a day nobody played', async () => {
     const alice = t.signIn('111', 'alice');
     await launch(alice, 'g1', 'c1');
@@ -681,7 +789,37 @@ describe('recap image', () => {
     ]);
     expect(data.more).toBe(0);
     const svg = recapSvg(data, en);
-    expect(svg).toContain('>playing<');
-    expect(svg).not.toContain('h2h3');
+    expect(svg).toContain('>PLAYING<');
+    expect(svg).not.toContain('H2H3');
+    // Bungee draws "i" as "I": Turkish text is uppercased by Turkish rules first.
+    expect(recapSvg(data, tr)).toContain('>OYNUYOR<');
+  });
+
+  it('uppercases card picture text by the channel language, keeping the Turkish dotted İ', () => {
+    const game = {
+      game: gameName(tr, 'standard', { initialMs: 60_000, incrementMs: 0 }),
+      white: 'Ece',
+      black: 'Gökhan',
+      winner: 'black' as const,
+      how: reasonText(tr, 'checkmate'),
+      initialFen: START_FEN,
+      moves: ['f2f3', 'e7e5', 'g2g4', 'd8h4'],
+    };
+    const latest = gameCardSvg(game, tr);
+    expect(latest).toContain('>SON OYUN · KLASİK 1+0<');
+    expect(latest).toContain('>KAZANDI<');
+    const podium = {
+      day: 7,
+      games: 2,
+      players: 3,
+      places: [{ name: 'alice', wins: 2, rank: 1 }],
+      streak: { name: 'alice', wins: 2 },
+      champion: { name: 'alice', tournament: 'Cuma', format: 'roundRobin' as const },
+    };
+    const turkish = podiumSvg(podium, tr);
+    expect(turkish).toContain('>2 GALİBİYET<');
+    expect(turkish).toContain('>ROUND ROBİN ŞAMPİYONU<');
+    expect(podiumSvg(podium, en)).toContain('>2 WINS<');
+    expect(gameCardSvg(game, en)).toContain('>WON<');
   });
 });

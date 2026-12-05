@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { TRAY_ORDER, type TrayPiece } from '@rok/rules';
 import { type CSSProperties, useLayoutEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
@@ -39,6 +40,7 @@ const LEAD_MARGIN = { row: 'marginLeft', 'row-reverse': 'marginRight', column: '
  * A piece that just flew in makes room smoothly and pops as it lands.
  */
 export function CaptureRail({ tray, vertical, fromEnd, piece, length, className, style }: CaptureRailProps) {
+  const { i18n } = useLingui();
   const { id, color, counts, lead, pop } = tray;
   const direction: Direction = vertical ? (fromEnd ? 'column-reverse' : 'column') : fromEnd ? 'row-reverse' : 'row';
   const kinds = TRAY_ORDER.filter((t) => counts[t] > 0);
@@ -55,7 +57,7 @@ export function CaptureRail({ tray, vertical, fromEnd, piece, length, className,
   return (
     <div
       role="img"
-      aria-label={trayLabel(counts, lead)}
+      aria-label={trayLabel(i18n, counts, lead)}
       data-capture-tray={id}
       className={cn(
         'flex shrink-0 items-center rounded-[10px] transition-[background-color,box-shadow] duration-300',

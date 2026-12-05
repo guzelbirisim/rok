@@ -114,6 +114,7 @@ Website (macros from `@lingui/react/macro` and `@lingui/core/macro`):
 - Kit text props (`InfoHint` title and label, `EmptyState`, `ConfirmButton`, `Celebration`) take a `msg` descriptor or text you already translated (`Text`/`Label` in `@/lib/i18n/text`). Prefer the descriptor for InfoHint titles: telemetry ids come from its English.
 - Tests: `inEnglish(descriptor)` and `await i18nIn('tr')` from `@/lib/i18n/testing`.
 - A short word with two meanings: `msg({ message: 'Draw', context: 'game result' })`.
+- Every area's catalog loads into one map (the website's, and the server's), so a message must read the same in every area: reuse the existing translation, or give a different meaning a context. `npm run i18n:check` lists messages translated two ways.
 - Numbers and dates: `i18n.number(n)`, `i18n.date(d, { dateStyle: 'medium' })` (from `useLingui()`), or `{n, number}` inside a message. Clocks, chess notation (e4, Nf3), user names and ids stay as they are.
 - Words that stay English (Chessnut, board theme names) get `lang="en"` when a style uppercases them, so Turkish rules don't turn the i into İ.
 

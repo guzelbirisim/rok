@@ -4,6 +4,7 @@ import { MOVE_QUALITIES, type MoveQuality } from '@rok/shared';
 import { and, eq, isNull, ne } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import { type ChessEngine, EngineBusyError } from '../../engine/engine';
+import { captureError } from '../../platform/errors';
 import { dailyAttempts } from './schema';
 
 /** Engine queue owner of the background checks, so they share one round-robin turn. */
@@ -111,6 +112,7 @@ export class DailyQualityTagger {
         // It keeps no quality, so the next start's resume() tries it again.
         this.queued.delete(`${key.userId}:${key.day}`);
         console.warn(`Daily move quality skipped ${key.userId}:${key.day}:`, err instanceof Error ? err.message : err);
+        captureError(err, { job: 'daily-quality' });
       }
     }
   }

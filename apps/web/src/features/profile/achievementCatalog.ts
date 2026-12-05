@@ -11,11 +11,11 @@ export interface AchievementInfo {
 }
 
 export const ACHIEVEMENTS: Record<AchievementId, AchievementInfo> = {
-  'first-game': { title: msg`First move`, how: msg`Finish a game`, illustration: 'chessPawn' },
-  'first-win': { title: msg`First win`, how: msg`Win a game`, illustration: 'trophy' },
-  'wins-10': { title: msg`On a roll`, how: msg`Win 10 games`, illustration: 'fire' },
-  'wins-50': { title: msg`Unstoppable`, how: msg`Win 50 games`, illustration: 'partyPopper' },
-  'modes-3': { title: msg`All-rounder`, how: msg`Win in 3 different modes`, illustration: 'sparkles' },
+  'first-game': { title: msg`First move`, how: msg`Finish any game, even against the bot`, illustration: 'chessPawn' },
+  'first-win': { title: msg`First win`, how: msg`Win any game, even against the bot`, illustration: 'trophy' },
+  'wins-10': { title: msg`On a roll`, how: msg`Win 10 games against people`, illustration: 'fire' },
+  'wins-50': { title: msg`Unstoppable`, how: msg`Win 50 games against people`, illustration: 'partyPopper' },
+  'modes-3': { title: msg`All-rounder`, how: msg`Win against people in 3 different modes`, illustration: 'sparkles' },
   'team-game': { title: msg`Team player`, how: msg`Play Bughouse or Hand and brain with a teammate`, illustration: 'handshake' },
   'chaos-survivor': { title: msg`Chaos survivor`, how: msg`Finish a Chaos game without losing`, illustration: 'dizzyFace' },
   'discord-friends': { title: msg`Game night`, how: msg`Play a game with a friend in Discord`, illustration: 'people' },
@@ -27,10 +27,17 @@ export const ACHIEVEMENTS: Record<AchievementId, AchievementInfo> = {
   'tournament-win': { title: msg`Champion`, how: msg`Win an Arena or Round robin`, illustration: 'crown' },
 };
 
-/** Cosmetic names. Board names stay English like Chessnut (see BOARD_THEMES); piece set names are translated. */
-export const PIECE_SET_NAMES: Record<PieceSetId, MessageDescriptor> = {
-  chessnut: msg`Chessnut`,
+/**
+ * Piece set names: words are translated, names (a plain string) stay English everywhere, like board names; show
+ * those with lang="en" so Turkish capitals keep a plain I.
+ */
+export const PIECE_SET_NAMES: Record<PieceSetId, MessageDescriptor | string> = {
+  chessnut: 'Chessnut',
   classic: msg`Classic`,
   gold: msg`Gold`,
   glow: msg`Glow`,
+  toy: msg`Toy`,
+  kiwen: 'Kiwen',
+  firi: 'Firi',
+  fantasy: msg`Fantasy`,
 };

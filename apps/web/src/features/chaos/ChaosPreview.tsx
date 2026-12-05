@@ -8,7 +8,7 @@ import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/
 import { type CSSProperties, useEffect, useState } from 'react';
 import type { IllustrationName } from '@/assets/illustrations';
 import { ChaosPieceArt } from '@/boards/ChaosBoardPieces';
-import { BOARD_THEMES } from '@/boards/themes';
+import { BOARD_THEMES, squareLook } from '@/boards/themes';
 import { cn } from '@/lib/utils';
 import { useSettings } from '@/stores/settings';
 import { Button } from '@/ui/button';
@@ -402,7 +402,7 @@ function SceneView({ scene, still, px }: { scene: Scene; still: boolean; px: num
               className="absolute"
               style={{
                 ...box([col, row]),
-                backgroundColor: dark ? theme.dark : theme.light,
+                ...squareLook(theme, dark),
                 boxShadow: `inset 0 -2px 0 ${dark ? theme.darkShade : theme.lightShade}`,
               }}
             />

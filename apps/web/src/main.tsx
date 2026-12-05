@@ -5,6 +5,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Providers } from './app/providers';
 import { startI18n } from './lib/i18n';
+import { watchStaleChunks } from './lib/staleChunks';
 import { startTelemetry } from './lib/telemetry';
 import { router } from './router';
 import { startSession } from './stores/session';
@@ -13,6 +14,7 @@ import { startSession } from './stores/session';
 startI18n();
 startSession();
 startTelemetry(router);
+watchStaleChunks();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

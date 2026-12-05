@@ -273,7 +273,7 @@ function JustYou({ room, me, onSetUp }: { room: RoomRef; me: PublicUser; onSetUp
     else void inviteToRoom(room);
   };
   return (
-    <div className="grid min-h-[calc(100dvh-var(--shell-top)-var(--shell-bottom)-1rem)] items-center gap-8 py-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-12">
+    <div className="grid min-h-[calc(100dvh-var(--shell-top)-var(--shell-bottom)-1rem)] grid-cols-[minmax(0,1fr)] items-center gap-8 py-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-12">
       <section className="flex flex-col items-start gap-5">
         <div className="flex items-center gap-3" aria-hidden>
           <UserAvatar user={me} size="lg" className="rounded-[14px]" />
@@ -299,12 +299,17 @@ function JustYou({ room, me, onSetUp }: { room: RoomRef; me: PublicUser; onSetUp
         </p>
         <div className="flex flex-wrap gap-x-3 gap-y-4">
           {(isDiscord || share) && (
-            <Button size="lg" onClick={invite}>
+            <Button size="lg" onClick={invite} className="h-auto min-h-14 max-w-full whitespace-normal py-2">
               <UserPlusIcon /> <Trans>Invite friends</Trans>
             </Button>
           )}
           {web && (
-            <Button size="lg" variant={share ? 'secondary' : 'primary'} onClick={() => void inviteToRoom(room)}>
+            <Button
+              size="lg"
+              variant={share ? 'secondary' : 'primary'}
+              onClick={() => void inviteToRoom(room)}
+              className="h-auto min-h-14 max-w-full whitespace-normal py-2"
+            >
               <LinkIcon /> <Trans>Copy invite link</Trans>
             </Button>
           )}

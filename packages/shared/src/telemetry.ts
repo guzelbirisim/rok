@@ -147,7 +147,6 @@ export const TELEMETRY_SETTING_KEYS = [
   'resetTips',
   'telemetry',
   'language',
-  'effects',
   'clockPosition',
   'reactions',
 ] as const;

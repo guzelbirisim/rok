@@ -1,18 +1,34 @@
 import type { I18n } from '@lingui/core';
-import { DEFAULT_LOCALE, type Locale, matchLocale } from '@rok/shared';
+import { DEFAULT_LOCALE, type Locale, matchLocale, type PlayerInfo } from '@rok/shared';
 import { and, desc, eq, gt, isNotNull, lte } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import { i18nFor } from '../../i18n';
-import { type AppMessage, type DiscordApi, DiscordApiError } from '../../platform/discord';
+import { type AppMessage, type DiscordApi, DiscordApiError, type SentMessage } from '../../platform/discord';
+import { captureError } from '../../platform/errors';
 import type { EventBus } from '../../platform/events';
 import { metrics } from '../../platform/metrics';
 import { communityOf, type RoomService } from '../../platform/rooms';
 import type { TimeSource } from '../../sessions/time';
-import { bold, dayStats, type LiveGame, liveLine, type NameOf, playLine, tournamentLine } from '../interactions/feed';
+import type { GamesService } from '../games/service';
+import {
+  bold,
+  dayStats,
+  type GamePlay,
+  gameName,
+  type LiveGame,
+  liveLine,
+  type NameOf,
+  playLine,
+  podiumOf,
+  reasonText,
+  relativeTime,
+  tournamentLine,
+} from '../interactions/feed';
 import { type Launch, playNowRow } from '../interactions/launches';
-import type { CommunityPlays } from '../interactions/plays';
+import type { CommunityPlays, DayPlay } from '../interactions/plays';
 import type { CommunityPlay } from '../interactions/schema';
 import type { DailyBoards, DailyDayPlayer } from './boards';
+import { gameCardPng, podiumPng } from './card-images';
 import { recapPng } from './recap';
 import { dayNumberAt } from './schedule';
 import { dailyCards, dailySummaries } from './schema';
@@ -32,6 +48,8 @@ const MAX_CONTENT = 2000;
 const MAX_LIVE = 3;
 const MAX_FEED = 8;
 const MAX_TOURNAMENTS = 3;
+/** Latest-game pictures kept rendered, by game and language (a game's picture never changes). */
+const GAME_IMAGE_CACHE = 16;
 
 /** A community's live card: a follow-up of one launch, edited with that launch's token. */
 interface Card {
@@ -51,7 +69,15 @@ interface Card {
   dirty: boolean;
   timer: unknown;
   lastWriteAt: number;
+  /**
+   * The latest game's picture on the message: its game id, and Discord's id for the attachment (null
+   * when Discord didn't say, so the next edit uploads it again). Edits keep only listed attachments.
+   */
+  image: { gameId: string; attachmentId: string | null } | null;
 }
+
+/** What a card's text and picture are made from. */
+type CardDraft = Pick<Card, 'communityId' | 'day' | 'leadUserId' | 'leadName' | 'locale' | 'image'>;
 
 export interface DailyCardsDeps {
   db: Db;
@@ -61,6 +87,7 @@ export interface DailyCardsDeps {
   time: TimeSource;
   events: EventBus;
   plays: CommunityPlays;
+  games: GamesService;
 }
 
 /** "**Alice** and 2 others are playing the Daily quest", Wordle style. */
@@ -108,7 +135,7 @@ export interface CardInput {
   /** Games being played right now, oldest first. */
   live: readonly LiveGame[];
   /** The day's plays, oldest first. */
-  plays: readonly CommunityPlay[];
+  plays: readonly DayPlay[];
   /** The day's Daily quest players, best first. */
   daily: readonly DailyDayPlayer[];
   /** Whose Daily quest changed last. */
@@ -125,7 +152,7 @@ export function cardContent(i18n: I18n, input: CardInput, name: NameOf): string 
   const lines = input.launcher ? [i18n._('{name} opened Rok.', { name: bold(input.launcher) })] : [];
   const feed = input.plays
     .filter((p) => p.kind !== 'game' || !p.tournament)
-    .map((p) => playLine(i18n, p, name))
+    .map((p) => `${playLine(i18n, p, name)} · ${relativeTime(p.at)}`)
     .reverse();
   if (input.live.length === 0 && feed.length === 0) lines.push(i18n._('No games yet today. Come play!'));
   const room = MAX_CONTENT - daily.length - 1;
@@ -139,6 +166,15 @@ export function cardContent(i18n: I18n, input: CardInput, name: NameOf): string 
   addLines(lines, feed, MAX_FEED, room, (left) => i18n._('and {left} more today', { left }));
   lines.push(daily);
   return lines.join('\n');
+}
+
+/**
+ * The game the launch card draws: the day's latest finished game (tournament games aside, as in the
+ * card's text), when it was played on one standard board. Null otherwise: other modes get text only.
+ */
+export function drawnGame(plays: readonly CommunityPlay[]): (GamePlay & { gameId: string }) | null {
+  const latest = plays.findLast((p): p is GamePlay => p.kind === 'game' && !p.tournament);
+  return latest?.mode === 'standard' && latest.gameId ? { ...latest, gameId: latest.gameId } : null;
 }
 
 /** What the next-day summary tells; see `summaryContent`. */
@@ -207,6 +243,9 @@ export class DailyCards {
   private readonly discord: DiscordApi;
   private readonly time: TimeSource;
   private readonly plays: CommunityPlays;
+  private readonly games: GamesService;
+  /** Rendered latest-game pictures by `gameId:locale`, oldest first (null: the game can't be drawn). */
+  private readonly gameImages = new Map<string, Promise<Buffer | null>>();
   /** Live cards by community, one each; a newer card replaces the older one. */
   private readonly cards = new Map<string, Card>();
   /** Communities whose new card is being posted right now. */
@@ -222,6 +261,7 @@ export class DailyCards {
     this.discord = deps.discord;
     this.time = deps.time;
     this.plays = deps.plays;
+    this.games = deps.games;
     this.unsubscribe = deps.events.on('community.played', ({ communityId }) => this.changed(communityId));
     this.sweep();
   }
@@ -360,13 +400,20 @@ export class DailyCards {
         dirty: false,
         timer: null,
         lastWriteAt: row.updatedAt,
+        // Not stored: the first edit after a restart uploads the picture again.
+        image: null,
       };
       this.cards.set(communityId, card);
     }
     return card.day === day ? card : null;
   }
 
-  private cardMessage(card: Pick<Card, 'communityId' | 'day' | 'leadUserId' | 'leadName' | 'locale'>): AppMessage {
+  /**
+   * The card's text and picture. The latest game's picture already on the message is kept by its
+   * attachment id; a new latest game (or an unknown id) uploads a fresh one, and a latest game that
+   * can't be drawn leaves the card with text only.
+   */
+  private async cardMessage(card: CardDraft): Promise<{ message: AppMessage; gameId: string | null }> {
     const i18n = i18nFor(card.locale);
     const plays = this.plays.ofDay(card.communityId, card.day);
     const live = this.plays.live(card.communityId);
@@ -378,23 +425,74 @@ export class DailyCards {
       daily: this.boards.dayPlayers(card.day, card.communityId),
       dailyLeadId: card.leadUserId,
     };
-    return {
+    const message: AppMessage = {
       content: cardContent(i18n, input, (id) => bold(names.get(id) ?? i18n._('Someone'))),
       components: [playNowRow(card.locale)],
     };
+    const game = drawnGame(plays);
+    if (!game) return { message, gameId: null };
+    const kept = card.image?.gameId === game.gameId ? card.image.attachmentId : null;
+    if (kept) return { message: { ...message, keepAttachmentId: kept }, gameId: game.gameId };
+    const png = await this.gameImage(game, card.locale, names);
+    return png ? { message: { ...message, image: { png, filename: 'game.png' } }, gameId: game.gameId } : { message, gameId: null };
+  }
+
+  /** The latest-game picture, rendered once per game and language while it stays among the recent ones. */
+  private gameImage(play: GamePlay & { gameId: string }, locale: Locale, names: Map<string, string>): Promise<Buffer | null> {
+    const key = `${play.gameId}:${locale}`;
+    let png = this.gameImages.get(key);
+    if (png) this.gameImages.delete(key);
+    else {
+      png = this.renderGame(play, locale, names).catch((err: unknown) => {
+        warn('Latest game picture skipped', err);
+        return null;
+      });
+      const oldest = this.gameImages.size >= GAME_IMAGE_CACHE ? this.gameImages.keys().next().value : undefined;
+      if (oldest !== undefined) this.gameImages.delete(oldest);
+    }
+    this.gameImages.set(key, png);
+    return png;
+  }
+
+  private async renderGame(play: GamePlay & { gameId: string }, locale: Locale, names: Map<string, string>): Promise<Buffer | null> {
+    const game = this.games.get(play.gameId);
+    if (!game || game.replay || game.meta?.chaos) return null;
+    const i18n = i18nFor(locale);
+    const name = (p: PlayerInfo) => (p.kind === 'user' ? (names.get(p.user.id) ?? p.user.name) : p.kind === 'ai' ? '?' : p.name);
+    const data = {
+      game: gameName(i18n, play.mode, play.clock),
+      white: name(game.white),
+      black: name(game.black),
+      winner: game.result === '1-0' ? ('white' as const) : game.result === '0-1' ? ('black' as const) : null,
+      how: reasonText(i18n, play.reason),
+      initialFen: game.initialFen,
+      moves: game.moves,
+    };
+    return gameCardPng(data, i18n);
   }
 
   private async postCard(launch: Launch, communityId: string, day: number, launchedAt: number): Promise<void> {
-    const draft = { communityId, day, leadUserId: launch.userId, leadName: launch.name, locale: launch.channelLocale };
-    let messageId: string | null;
+    const draft: CardDraft = {
+      communityId,
+      day,
+      leadUserId: launch.userId,
+      leadName: launch.name,
+      locale: launch.channelLocale,
+      image: null,
+    };
+    let sent: SentMessage | null;
+    let gameId: string | null;
     try {
-      messageId = await this.discord.followUp(launch.token, this.cardMessage(draft));
+      const next = await this.cardMessage(draft);
+      gameId = next.gameId;
+      sent = await this.discord.followUp(launch.token, next.message);
     } catch (err) {
       metrics.dailyCard('post', failure(err));
       throw err;
     }
-    metrics.dailyCard('post', messageId ? 'ok' : 'missing');
-    if (!messageId) return;
+    metrics.dailyCard('post', sent ? 'ok' : 'missing');
+    if (!sent) return;
+    const messageId = sent.id;
     const now = this.time.now();
     const card: Card = {
       ...draft,
@@ -405,6 +503,7 @@ export class DailyCards {
       dirty: false,
       timer: null,
       lastWriteAt: now,
+      image: gameId ? { gameId, attachmentId: sent.attachmentId } : null,
     };
     const older = this.cards.get(communityId);
     if (older) this.forget(older);
@@ -433,8 +532,9 @@ export class DailyCards {
 
   /**
    * Posts `day`'s summary as a follow-up of this launch, once per community and only if someone played
-   * there that day. The row is claimed first, and given back if the post fails. A day with only the
-   * Daily quest gets its recap picture.
+   * there that day. The row is claimed first, and given back if the post fails. The picture is the
+   * day's podium when someone won a game, else the Daily quest recap on a day with only the Daily
+   * quest, else none.
    */
   private async postSummary(launch: Launch, communityId: string, day: number): Promise<void> {
     const plays = this.plays.ofDay(communityId, day);
@@ -447,28 +547,40 @@ export class DailyCards {
       .run().changes;
     if (claimed === 0) return;
     const where = and(eq(dailySummaries.communityId, communityId), eq(dailySummaries.day, day));
-    let messageId: string | null;
+    let sent: SentMessage | null;
     try {
       const locale = launch.channelLocale;
       const i18n = i18nFor(locale);
       const names = this.plays.names(plays.flatMap(playerIds));
+      const nameOf = (id: string) => names.get(id) ?? i18n._('Someone');
       const input = { plays, daily, streakDays: this.boards.serverStreak(communityId).days };
-      const content = summaryContent(i18n, input, (id) => names.get(id) ?? i18n._('Someone'));
+      const content = summaryContent(i18n, input, nameOf);
+      const podium = podiumOf(dayStats(plays));
       const scope = launch.guildId ? 'server' : 'chat';
-      const png = plays.length === 0 ? await recapPng(this.boards.recapData(day, communityId, scope), locale) : null;
-      messageId = await this.discord.followUp(launch.token, {
-        content,
-        components: [playNowRow(locale)],
-        ...(png ? { image: { png, filename: 'recap.png' } } : {}),
-      });
+      let image: AppMessage['image'];
+      if (podium) {
+        const { places, streak, champion } = podium;
+        const data = {
+          day,
+          games: podium.games,
+          players: podium.players,
+          places: places.map((p) => ({ name: nameOf(p.id), wins: p.wins, rank: p.rank })),
+          streak: streak && { name: nameOf(streak.id), wins: streak.wins },
+          champion: champion?.winnerId ? { name: nameOf(champion.winnerId), tournament: champion.name, format: champion.format } : null,
+        };
+        image = { png: await podiumPng(data, i18n), filename: 'podium.png' };
+      } else if (plays.length === 0) {
+        image = { png: await recapPng(this.boards.recapData(day, communityId, scope), locale), filename: 'recap.png' };
+      }
+      sent = await this.discord.followUp(launch.token, { content, components: [playNowRow(locale)], ...(image ? { image } : {}) });
     } catch (err) {
       metrics.dailyCard('summary', failure(err));
       this.db.delete(dailySummaries).where(where).run();
       throw err;
     }
-    metrics.dailyCard('summary', messageId ? 'ok' : 'missing');
+    metrics.dailyCard('summary', sent ? 'ok' : 'missing');
     // Discord no longer knows this launch: the next one tries again.
-    if (messageId) this.db.update(dailySummaries).set({ messageId }).where(where).run();
+    if (sent) this.db.update(dailySummaries).set({ messageId: sent.id }).where(where).run();
     else this.db.delete(dailySummaries).where(where).run();
   }
 
@@ -506,9 +618,12 @@ export class DailyCards {
       this.forget(card);
       return;
     }
-    let edited: boolean;
+    let sent: SentMessage | null;
+    let gameId: string | null;
     try {
-      edited = await this.discord.editFollowUp(card.token, card.messageId, this.cardMessage(card));
+      const next = await this.cardMessage(card);
+      gameId = next.gameId;
+      sent = await this.discord.editFollowUp(card.token, card.messageId, next.message);
     } catch (err) {
       metrics.dailyCard('edit', failure(err));
       // 401: the token is no good any more; 403: Rok may no longer post there.
@@ -519,12 +634,13 @@ export class DailyCards {
       }
       throw err;
     }
-    metrics.dailyCard('edit', edited ? 'ok' : 'missing');
+    metrics.dailyCard('edit', sent ? 'ok' : 'missing');
     // Not found: someone deleted the card. The next launch posts a new one.
-    if (!edited) {
+    if (!sent) {
       this.retire(card);
       return;
     }
+    card.image = gameId ? { gameId, attachmentId: sent.attachmentId } : null;
     this.db
       .update(dailyCards)
       .set({ leadUserId: card.leadUserId, updatedAt: this.time.now() })
@@ -555,4 +671,6 @@ function failure(err: unknown): 'forbidden' | 'error' {
 
 function warn(what: string, err: unknown): void {
   console.warn(`${what}:`, err instanceof Error ? err.message : err);
+  // A dead token or lost access (the card retires) is routine; anything else is a bug or an outage.
+  if (failure(err) === 'error') captureError(err, { job: 'daily-cards' });
 }

@@ -407,6 +407,51 @@ msgstr "Simultane"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
+msgid "by checkmate"
+msgstr "şah matla"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "on time"
+msgstr "süre bitince"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "by resignation"
+msgstr "terk ederek"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "by abandonment"
+msgstr "oyunu bıraktığı için"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "by agreement"
+msgstr "anlaşmayla"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "by stalemate"
+msgstr "pat ile"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "by insufficient material"
+msgstr "yetersiz taşla"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "by repetition"
+msgstr "tekrarla"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "by the 50-move rule"
+msgstr "50 hamle kuralıyla"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
 msgid "{players} drew"
 msgstr "{players} berabere kaldı"
 
@@ -489,6 +534,61 @@ msgstr "Hamle süreleri hamle sayısıyla aynı olmalı"
 #: apps/server/src/modules/daily/boards.ts
 msgid "Open Rok in a Discord server to see its board"
 msgstr "Tablosunu görmek için Rok'u bir Discord sunucusunda aç"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "Latest game · {game}"
+msgstr "Son oyun · {game}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "won"
+msgstr "kazandı"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "Draw"
+msgstr "Berabere"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "{moves, plural, one {# move} other {# moves}}"
+msgstr "{moves, plural, one {# hamle} other {# hamle}}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "Last move"
+msgstr "Son hamle"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "Rok · Yesterday · {date}"
+msgstr "Rok · Dün · {date}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "{games, plural, one {# game} other {# games}} · {players, plural, one {# player} other {# players}}"
+msgstr "{games, plural, one {# oyun} other {# oyun}} · {players, plural, one {# oyuncu} other {# oyuncu}}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "{wins, plural, one {# win} other {# wins}}"
+msgstr "{wins, plural, one {# galibiyet} other {# galibiyet}}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "in a row"
+msgstr "üst üste"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "Arena champion"
+msgstr "Arena şampiyonu"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/card-images.ts
+msgid "Round robin champion"
+msgstr "Round robin şampiyonu"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts

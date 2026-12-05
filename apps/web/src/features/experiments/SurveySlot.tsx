@@ -2,11 +2,13 @@ import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { SURVEYS, type SurveyChoice, type SurveyId, type SurveyMoment } from '@rok/shared';
-import { XIcon } from 'lucide-react';
+import { ChevronDownIcon, XIcon } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import { useRoom } from '@/features/room/RoomProvider';
 import { localStore } from '@/lib/storage';
 import { track } from '@/lib/telemetry';
+import { useMediaQuery } from '@/lib/useMediaQuery';
+import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
 import { useSettings } from '@/stores/settings';
 import { Button } from '@/ui/button';
@@ -48,6 +50,8 @@ export function SurveySlot({ after, occasion }: SurveySlotProps) {
   const compact = useIsCompact();
   const [state, setState] = useState<{ survey: SurveyId; answered: boolean } | null>(null);
   const [closed, setClosed] = useState(false);
+  const short = useMediaQuery('(max-height: 820px)');
+  const [unfolded, setUnfolded] = useState(false);
 
   useEffect(() => {
     if (state || closed || !sharing || compact) return;
@@ -72,19 +76,37 @@ export function SurveySlot({ after, occasion }: SurveySlotProps) {
     );
 
   const { survey } = state;
+  const folded = short && !unfolded;
   const copy = COPY[survey];
   const choices = SURVEYS[survey].choices as readonly SurveyChoice[];
   return (
-    <fieldset aria-labelledby={labelId} className="flex w-full min-w-0 flex-col gap-2 border-t-3 border-ink/50 pt-2">
+    <fieldset
+      aria-labelledby={labelId}
+      className={cn('flex w-full min-w-0 flex-col gap-2 border-t-3 border-ink/50 pt-2', folded && 'gap-1 pt-1')}
+    >
       <div className="flex items-center gap-2">
-        <span id={labelId} className="min-w-0 flex-1 text-sm font-bold">
-          {t(copy.question)}
-        </span>
+        {folded ? (
+          // Short screens: one row until tapped, so the board above keeps its size.
+          <button
+            type="button"
+            id={labelId}
+            aria-expanded={false}
+            onClick={() => setUnfolded(true)}
+            className="flex min-w-0 flex-1 items-center gap-1.5 rounded-lg text-left text-sm font-bold outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span className="min-w-0 truncate">{t(copy.question)}</span>
+            <ChevronDownIcon className="size-4 shrink-0 text-accent" aria-hidden />
+          </button>
+        ) : (
+          <span id={labelId} className="min-w-0 flex-1 text-sm font-bold">
+            {t(copy.question)}
+          </span>
+        )}
         <Button
           variant="ghost"
           size="icon-sm"
           aria-label={t`Not now`}
-          className="shrink-0"
+          className={cn('shrink-0', folded && 'size-7')}
           onClick={() => {
             track('survey_dismiss', { survey });
             open = null;
@@ -94,22 +116,24 @@ export function SurveySlot({ after, occasion }: SurveySlotProps) {
           <XIcon />
         </Button>
       </div>
-      <div className="grid grid-cols-2 gap-x-2 gap-y-3">
-        {choices.map((choice) => (
-          <Button
-            key={choice}
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              track('survey_answer', { survey, choice });
-              open = null;
-              setState({ survey, answered: true });
-            }}
-          >
-            {t((copy.choices as Record<SurveyChoice, MessageDescriptor>)[choice])}
-          </Button>
-        ))}
-      </div>
+      {!folded && (
+        <div className="grid grid-cols-2 gap-x-2 gap-y-3">
+          {choices.map((choice) => (
+            <Button
+              key={choice}
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                track('survey_answer', { survey, choice });
+                open = null;
+                setState({ survey, answered: true });
+              }}
+            >
+              {t((copy.choices as Record<SurveyChoice, MessageDescriptor>)[choice])}
+            </Button>
+          ))}
+        </div>
+      )}
     </fieldset>
   );
 }

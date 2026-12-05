@@ -10,10 +10,10 @@ import { promotionStart } from './boardFx';
 import { allSquares, type BoardMarks, boxEdges, squareXY } from './boardMarks';
 import { type PlayedMove, playedBetween } from './moveSound';
 import { PromotionDialog, type PromotionPiece } from './PromotionDialog';
-import { ARRIVAL_MS, type PieceFlight, SMALL_ARRIVAL_MS, useFlights, usePieceMotion } from './pieceFlight';
+import { ARRIVAL_MS, type PieceFlight, useFlights, usePieceMotion } from './pieceFlight';
 import { type PieceKey, usePieces } from './pieces';
 import { premoveTargets } from './premove';
-import { BOARD_INK, BOARD_THEMES, type BoardTheme } from './themes';
+import { BOARD_INK, BOARD_THEMES, type BoardTheme, squareLook } from './themes';
 import { type BoardFx, useBoardFx } from './useBoardFx';
 import type { PremoveControl } from './usePremove';
 
@@ -68,12 +68,14 @@ export interface Board8Props {
   className?: string;
 }
 
+// backgroundImage, not the background shorthand: squares already set backgroundColor, and mixing the
+// two in one style object makes React warn and can drop the square color on rerender.
 const CHECK: CSSProperties = {
-  background: 'radial-gradient(circle, rgb(255 70 90 / 0.95) 0%, rgb(255 70 90 / 0.55) 40%, transparent 72%)',
+  backgroundImage: 'radial-gradient(circle, rgb(255 70 90 / 0.95) 0%, rgb(255 70 90 / 0.55) 40%, transparent 72%)',
 };
-const target = (dot: string): CSSProperties => ({ background: `radial-gradient(circle closest-side, ${dot} 30%, transparent 32%)` });
+const target = (dot: string): CSSProperties => ({ backgroundImage: `radial-gradient(circle closest-side, ${dot} 30%, transparent 32%)` });
 const captureTarget = (dot: string): CSSProperties => ({
-  background: `radial-gradient(circle closest-side, transparent 70%, ${dot} 72%, ${dot} 88%, transparent 90%)`,
+  backgroundImage: `radial-gradient(circle closest-side, transparent 70%, ${dot} 72%, ${dot} 88%, transparent 90%)`,
 });
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const RANKS = ['8', '7', '6', '5', '4', '3', '2', '1'];
@@ -144,9 +146,8 @@ export function Board8({
 
   // A promoted piece that isn't coming back off a capture rail arcs in from beside the board.
   const promoted = shown.played?.promotion ?? null;
-  const arrivalMs = fx.level === 'small' ? SMALL_ARRIVAL_MS : ARRIVAL_MS;
   const allFlights = useMemo(() => {
-    if (!promoted || !fx.arcs || flights?.some((f) => f.direction === 'in' && f.square === promoted.square)) return flights;
+    if (!promoted || !motion || flights?.some((f) => f.direction === 'in' && f.square === promoted.square)) return flights;
     const color = promoted.piece.side === 'white' ? 'w' : 'b';
     const arrival: PieceFlight = {
       id: `promotion-${shown.nonce}`,
@@ -159,11 +160,11 @@ export function Board8({
         return square && board ? promotionStart(square.getBoundingClientRect(), board.getBoundingClientRect()) : null;
       },
       replaces: { piece: `${color}P`, from: promoted.from },
-      ms: arrivalMs,
+      ms: ARRIVAL_MS,
       twirl: true,
     };
     return [...(flights ?? []), arrival];
-  }, [flights, promoted, fx.arcs, shown.nonce, id, arrivalMs]);
+  }, [flights, promoted, motion, shown.nonce, id]);
 
   const flying = useFlights(allFlights, id, usePieces(), (flight) => {
     // A soft clack as a taken piece lands on its rail; a twinkle as a promoted piece lands on its square.
@@ -334,8 +335,8 @@ export function Board8({
               onSquareRightClick: () => premove?.set(null),
               squareStyles: styles,
               arrows: shownArrows,
-              darkSquareStyle: { backgroundColor: theme.dark, boxShadow: `inset 0 -3px 0 ${theme.darkShade}` },
-              lightSquareStyle: { backgroundColor: theme.light, boxShadow: `inset 0 -3px 0 ${theme.lightShade}` },
+              darkSquareStyle: { ...squareLook(theme, true), boxShadow: `inset 0 -3px 0 ${theme.darkShade}` },
+              lightSquareStyle: { ...squareLook(theme, false), boxShadow: `inset 0 -3px 0 ${theme.lightShade}` },
               showNotation: false,
               dropSquareStyle: { boxShadow: 'inset 0 0 0 4px rgb(255 255 255 / 0.75)' },
               showAnimations: animate,
@@ -450,8 +451,8 @@ function usePlayedFx(
     const tier = played.blasts[0]?.tier;
     if (sounds) {
       if (played.sound !== 'capture') playSound(played.sound);
-      // With Effects off a check that takes keeps just the check sound, as before.
-      if (tier && (played.sound === 'capture' || fx.level !== 'off')) playSound(fx.captureSound(tier));
+      // Without a pack a check that takes keeps just the check sound.
+      if (tier && (played.sound === 'capture' || fx.pack)) playSound(fx.captureSound(tier));
     }
     for (const blast of played.blasts) fx.blast(squareEl(blast.square), blast.tier, { shake: shake.current });
     if (played.promotion && !motion) fx.promoted(squareEl(played.promotion.square), sounds);

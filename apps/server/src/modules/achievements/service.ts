@@ -34,7 +34,9 @@ export interface AchievementsServiceDeps {
   modes: ModeRegistry;
   time: TimeSource;
   learn: { bestStars(userId: string, prefix: string): Record<string, number> };
-  daily: { questRecord(userId: string): { wins: number; bestStreak: number } };
+  daily: { questRecord(userId: string): { finished: number; wins: number; bestStreak: number } };
+  /** Saved games against the in-browser computer: they count for the first game and the first win. */
+  games: { computerRecord(userId: string): { games: number; wins: number } };
   tournaments: { view(id: string, viewer: null): { standings: { user: { id: string }; games: number }[] } };
 }
 
@@ -114,9 +116,11 @@ export class AchievementsService {
   private facts(userId: string): AchievementFacts {
     const stats = this.stored(userId) ?? this.backfill(userId);
     const quests = this.deps.daily.questRecord(userId);
+    const computer = this.deps.games.computerRecord(userId);
     return {
-      games: stats.games,
-      wins: stats.wins,
+      games: stats.games + computer.games + quests.finished,
+      wins: stats.wins + computer.wins + quests.wins,
+      peopleWins: stats.wins,
       winModes: stats.winModes.length,
       teamGames: stats.teamGames,
       chaosSurvived: stats.chaosSurvived,

@@ -1,14 +1,14 @@
 import { type ReactNode, useLayoutEffect, useRef } from 'react';
 import { playSound } from '@/lib/sound';
 import { type BoardChange, biggerTier, type Promotion } from './boardFx';
-import { ARRIVAL_MS, SMALL_ARRIVAL_MS, useArrivals } from './pieceFlight';
+import { ARRIVAL_MS, useArrivals, usePieceMotion } from './pieceFlight';
 import { useBoardFx } from './useBoardFx';
 
 /**
- * Sound and effects for boards that draw their own pieces (4 Player, Chaos): each capture of the move goes off on
- * its square with the biggest tier's sound, and a promoted piece arcs in from beside the board. `nonce` changes with
- * every new position and `change` is what the move into it did (null when it wasn't one move). Hide the piece on
- * every square in `arriving` and render `layer` anywhere.
+ * Sound and effects for boards that draw their own pieces (4 Player, Chaos): a capture plays the capture sound
+ * (with an owned effects pack, each capture goes off on its square with the biggest tier's sound), and a promoted
+ * piece arcs in from beside the board. `nonce` changes with every new position and `change` is what the move into
+ * it did (null when it wasn't one move). Hide the piece on every square in `arriving` and render `layer` anywhere.
  */
 export function useChangeFx<S extends string | number, P>(
   nonce: number,
@@ -26,6 +26,7 @@ export function useChangeFx<S extends string | number, P>(
   },
 ): { arriving: ReadonlySet<string>; layer: ReactNode } {
   const fx = useBoardFx();
+  const motion = usePieceMotion();
   const arrivals = useArrivals((square) => fx.promoted(square, true));
   const handled = useRef(nonce);
 
@@ -41,14 +42,14 @@ export function useChangeFx<S extends string | number, P>(
     const promotion = change.promotion;
     if (!promotion) return;
     const square = squareEl(promotion.square);
-    if (fx.arcs && square && frame) {
+    if (motion && square && frame) {
       arrivals.start({
         id: `promotion-${nonce}`,
         key: String(promotion.square),
         square,
         board: frame,
         ...art(promotion),
-        ms: fx.level === 'small' ? SMALL_ARRIVAL_MS : ARRIVAL_MS,
+        ms: ARRIVAL_MS,
       });
     } else fx.promoted(square, true);
   });

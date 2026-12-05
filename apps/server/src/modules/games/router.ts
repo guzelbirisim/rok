@@ -32,6 +32,8 @@ export const gamesRouter = router({
   /** Store a game played outside the server (in-browser computer, PGN import). */
   save: authedProcedure.input(saveGameInputSchema).mutation(({ ctx, input }) => {
     const game = ctx.services.games.saveFromPgn(ctx.user, input);
+    // A finished game against the computer counts for the first game and the first win.
+    if (input.origin === 'computer') ctx.services.achievements.evaluate(ctx.user.id);
     return { id: game.id };
   }),
 });
