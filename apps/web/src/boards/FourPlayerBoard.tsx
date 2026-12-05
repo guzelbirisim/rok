@@ -3,12 +3,13 @@ import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import type { FourArmy, FourPiece, FourPieceType } from '@rok/shared';
 import { motion } from 'motion/react';
-import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useMemo, useState } from 'react';
+import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { defaultPieces } from 'react-chessboard';
 import { ARMY_NAMES } from '@/features/modes/fourplayer/names';
 import { useElementSize } from '@/lib/useElementSize';
 import { cn } from '@/lib/utils';
 import { useSettings } from '@/stores/settings';
+import { type FourChange, fourChange } from './boardFx';
 import {
   ARMY_COLORS,
   CORNER_OF_SIDE,
@@ -24,6 +25,7 @@ import {
 import { PromotionDialog, type PromotionPiece } from './PromotionDialog';
 import { MIN_CHESSNUT_SQUARE } from './pieces';
 import { BOARD_INK, BOARD_THEMES } from './themes';
+import { useChangeFx } from './useChangeFx';
 
 /** A move queued while other armies are on turn. */
 export interface FourPremove {
@@ -120,13 +122,14 @@ function chessnutDataUrl(type: FourPieceType, fill: string): string {
 }
 
 /**
- * One piece filled with its army color, or grey once the army is out. Uses the Chessnut set when it is picked in
- * Settings, unless `px` (the drawn size) is under 30px: then react-chessboard's classic (MIT) art, which reads better small.
+ * One piece filled with its army color, or grey once the army is out. Uses Chessnut's shapes when a Chessnut set
+ * (Chessnut, Gold, Glow: armies keep their own colors) is picked in Settings, unless `px` (the drawn size) is under
+ * 30px: then react-chessboard's classic (MIT) art, which reads better small.
  */
 export function FourPieceArt({ army, type, live = true, px }: { army: FourArmy; type: FourPieceType; live?: boolean; px?: number }) {
   const set = useSettings((s) => s.pieceSet);
   const fill = live ? ARMY_COLORS[army] : DEAD_COLOR;
-  if (set === 'chessnut' && !(px !== undefined && px > 0 && px < MIN_CHESSNUT_SQUARE))
+  if (set !== 'classic' && !(px !== undefined && px > 0 && px < MIN_CHESSNUT_SQUARE))
     return <img src={chessnutDataUrl(type, fill)} alt="" draggable={false} className="block size-full" />;
   return defaultPieces[`w${type.toUpperCase()}`]?.({ fill, svgStyle: { display: 'block' } });
 }
@@ -165,6 +168,7 @@ export function FourPlayerBoard({
     return t`${name} ${piece} on ${square}`;
   };
   const animate = useSettings((s) => s.pieceAnimation);
+  const rootRef = useRef<HTMLDivElement>(null);
   const [gridRef, grid] = useElementSize<HTMLDivElement>();
   const squarePx = grid.width / 14;
   const [selected, setSelected] = useState<string | null>(null);
@@ -177,6 +181,26 @@ export function FourPlayerBoard({
     setSelected(null);
     setPromotion(null);
   }
+
+  // A new position that is exactly `lastMove` played (live, or one step forward in a replay) gets its capture blast,
+  // capture sound and promotion arc.
+  const [shownPieces, setShownPieces] = useState<{ pieces: readonly FourPiece[]; change: FourChange | null; nonce: number }>({
+    pieces,
+    change: null,
+    nonce: 0,
+  });
+  if (shownPieces.pieces !== pieces) {
+    const change = lastMove ? fourChange(shownPieces.pieces, pieces, lastMove) : null;
+    setShownPieces({ pieces, change, nonce: shownPieces.nonce + 1 });
+  }
+  const fx = useChangeFx(shownPieces.nonce, shownPieces.change, {
+    squareEl: (square) => rootRef.current?.querySelector(`[data-square="${square}"]`) ?? null,
+    board: () => rootRef.current,
+    art: ({ piece }) => ({
+      piece: <FourPieceArt army={piece.army} type={piece.type} px={squarePx} />,
+      pawn: <FourPieceArt army={piece.army} type="p" px={squarePx} />,
+    }),
+  });
 
   // Premoving: others are on turn and the player may queue a move by how the pieces move.
   const premoveTargets = premove?.targets;
@@ -270,6 +294,7 @@ export function FourPlayerBoard({
       }
       // Where the promotion dialog returns focus when nothing else had it.
       tabIndex={-1}
+      ref={rootRef}
       className={cn('board-fit relative mx-auto aspect-square touch-none select-none rounded-[22px] p-2 outline-none', className)}
     >
       <div ref={gridRef} className="grid size-full grid-cols-14 grid-rows-14">
@@ -292,6 +317,7 @@ export function FourPlayerBoard({
             <button
               key={square}
               type="button"
+              data-square={square}
               tabIndex={onMove ? 0 : -1}
               aria-label={piece ? squareLabel(piece.army, piece.type, square) : square}
               style={style}
@@ -307,7 +333,7 @@ export function FourPlayerBoard({
               {piece && (
                 <motion.div
                   key={slide ? `${lastMove?.from}-${square}` : square}
-                  className={cn('relative size-full', !piece.live && 'opacity-70')}
+                  className={cn('relative size-full', !piece.live && 'opacity-70', fx.arriving.has(square) && 'opacity-0')}
                   initial={slide ? { x: `${(lastFrom.col - lastTo.col) * 100}%`, y: `${(lastFrom.row - lastTo.row) * 100}%` } : false}
                   animate={{ x: 0, y: 0 }}
                   transition={{ duration: 0.2, ease: 'easeOut' }}
@@ -331,6 +357,7 @@ export function FourPlayerBoard({
       </div>
 
       {queued && <PremoveArrow premove={queued} bottom={bottom} />}
+      {fx.layer}
 
       {corners &&
         (Object.keys(sides) as Side[]).map((side) => {

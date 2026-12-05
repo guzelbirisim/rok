@@ -190,6 +190,10 @@ msgstr "Şah"
 msgid "Checkmate"
 msgstr "Şah mat"
 
+#: apps/web/src/boards/themes.ts
+msgid "Classic wood, brown bezel"
+msgstr "Klasik ahşap, kahverengi çerçeve"
+
 #: apps/web/src/ui/dialog.tsx
 msgid "Close"
 msgstr "Kapat"
@@ -201,6 +205,10 @@ msgstr "Kulüp oyuncusu"
 #: apps/web/src/lib/engine/RobotAvatar.tsx
 msgid "Computer level {level}, {name}"
 msgstr "Bilgisayar seviye {level}, {name}"
+
+#: apps/web/src/features/experiments/SurveySlot.tsx
+msgid "Confusing"
+msgstr "Kafa karıştırıcı"
 
 #: apps/web/src/app/shell/AppShell.tsx
 msgid "Couldn't connect"
@@ -298,6 +306,10 @@ msgstr "Anladım, bu ipucunu gizle"
 msgid "Got it!"
 msgstr "Anladım!"
 
+#: apps/web/src/features/experiments/SurveySlot.tsx
+msgid "Great"
+msgstr "Harika"
+
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Grey stone"
 msgstr "Gri taş"
@@ -313,6 +325,10 @@ msgstr "{name} nasıl işler"
 #: apps/web/src/ui/kit/glossary.ts
 msgid "How close your moves were to the computer's best moves, from 0 to 100."
 msgstr "Hamlelerinin bilgisayarın en iyi hamlelerine ne kadar yakın olduğu, 0 ile 100 arası."
+
+#: apps/web/src/features/experiments/SurveySlot.tsx
+msgid "How did that game feel?"
+msgstr "Bu oyun nasıldı?"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "How much time each player gets for the whole game, like \"5+3\": 5 minutes each, plus 3 seconds per move."
@@ -412,6 +428,10 @@ msgstr "Kimse kazanmaz: iki oyuncu da bitirmeye razı olur ya da pozisyonda kaza
 msgid "Not checked yet"
 msgstr "Henüz bakılmadı"
 
+#: apps/web/src/features/experiments/SurveySlot.tsx
+msgid "Not now"
+msgstr "Şimdi değil"
+
 #: apps/web/src/lib/i18n/dnd.ts
 msgid "Not over a square."
 msgstr "Bir karenin üzerinde değil."
@@ -423,6 +443,11 @@ msgstr "Burada bir şey yok"
 #: apps/web/src/ui/kit/UserAvatar.tsx
 msgid "offline"
 msgstr "çevrimdışı"
+
+#: apps/web/src/features/experiments/SurveySlot.tsx
+msgctxt "survey answer: the game was fine"
+msgid "OK"
+msgstr "İdare eder"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "One new winning position each day, the same for everyone. Win it in as few moves as you can."
@@ -468,6 +493,10 @@ msgstr "Pac-Man"
 msgctxt "piece in a sentence"
 msgid "pawn"
 msgstr "piyon"
+
+#: apps/web/src/boards/themes.ts
+msgid "Peach and coral, berry bezel"
+msgstr "Şeftali ve mercan, mürdüm çerçeve"
 
 #: apps/web/src/lib/i18n/dnd.ts
 msgid "Picked up the piece on {square}."
@@ -592,6 +621,10 @@ msgid "Skewer"
 msgstr "Şiş"
 
 #: apps/web/src/boards/themes.ts
+msgid "Sky and sea blue, navy bezel"
+msgstr "Gök ve deniz mavisi, lacivert çerçeve"
+
+#: apps/web/src/boards/themes.ts
 msgid "Soft candy squares"
 msgstr "Yumuşak şeker kareler"
 
@@ -618,6 +651,10 @@ msgstr "Masa"
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Takeback"
 msgstr "Geri alma"
+
+#: apps/web/src/features/experiments/SurveySlot.tsx
+msgid "Thanks! That helps us make Rok better."
+msgstr "Sağ ol! Bu, Rok'u daha iyi yapmamıza yardım ediyor."
 
 #: apps/web/src/app/shell/RouteError.tsx
 msgid "That one's on us. Your streak and games are safe. Try again, and if it keeps happening, tell us what you were doing."
@@ -666,6 +703,10 @@ msgstr "İpuçları"
 #: apps/web/src/lib/i18n/dnd.ts
 msgid "To pick up a piece, press the space bar. Use the arrow keys to move it. Press space again to drop it, or Escape to cancel."
 msgstr "Bir taşı almak için boşluk tuşuna bas. Ok tuşlarıyla götür. Bırakmak için tekrar boşluğa, iptal için Escape'e bas."
+
+#: apps/web/src/features/experiments/SurveySlot.tsx
+msgid "Too slow"
+msgstr "Çok yavaş"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Top lines"

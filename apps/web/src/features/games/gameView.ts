@@ -1,7 +1,7 @@
 import type { I18n, MessageDescriptor } from '@lingui/core';
 import { msg, plural } from '@lingui/core/macro';
 import type { Side } from '@rok/rules';
-import { fullMoves, type GameOrigin, type GameSeat, type GameSummary, type PlayerInfo } from '@rok/shared';
+import { fullMoves, type GameOrigin, type GameSeat, type GameSummary, type PlayerInfo, type QuestStars, questStars } from '@rok/shared';
 import type { IllustrationName } from '@/assets/illustrations';
 import { levelName } from '@/lib/engine/levels';
 import type { Tint } from '@/ui/kit/tints';
@@ -44,6 +44,14 @@ export function outcomeFor(game: Sides & Pick<GameSummary, 'result'> & Partial<P
   if (!side || !game.result) return 'none';
   if (game.result === '1/2-1/2') return 'draw';
   return (game.result === '1-0') === (side === 'white') ? 'win' : 'loss';
+}
+
+/**
+ * A Daily quest game's stars: the ones the server stored (a win the safety net helped gets 2 at most);
+ * games saved before stars were stored get them from the move count.
+ */
+export function questRowStars(game: Pick<GameSummary, 'moveCount' | 'meta'>, outcome: Outcome): QuestStars {
+  return game.meta?.quest?.stars ?? questStars(outcome === 'win' ? 'won' : 'failed', fullMoves(game.moveCount));
 }
 
 /** Who `userId` played against; for games they didn't play in, both sides matter, so null. */

@@ -1,4 +1,5 @@
 import { createRootRouteWithContext, Outlet } from '@tanstack/react-router';
+import { lazy, Suspense } from 'react';
 import { AppShell } from '@/app/shell/AppShell';
 import { NotFound } from '@/app/shell/NotFound';
 import { PlayWatcher } from '@/features/play/PlayWatcher';
@@ -9,6 +10,9 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   notFoundComponent: NotFound,
 });
 
+// Lazy: achievement toasts and the look sync load after the first screen.
+const AchievementWatcher = lazy(() => import('@/features/profile/AchievementWatcher'));
+
 function RootLayout() {
   return (
     <>
@@ -16,6 +20,9 @@ function RootLayout() {
         <Outlet />
       </AppShell>
       <PlayWatcher />
+      <Suspense fallback={null}>
+        <AchievementWatcher />
+      </Suspense>
     </>
   );
 }

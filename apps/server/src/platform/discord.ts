@@ -143,11 +143,12 @@ export class DiscordApi {
   }
 }
 
-/** A message the app sends through an interaction token: text, buttons and at most one PNG. */
+/**
+ * A message the app sends through an interaction token: text, buttons and at most one PNG. Mentions in
+ * the text show as clickable names but never notify anyone (no users, roles or @everyone).
+ */
 export interface AppMessage {
   content: string;
-  /** Discord user ids the message may ping; nobody else (no roles, no @everyone) ever is. */
-  pings?: readonly string[];
   components?: readonly object[];
   image?: { png: Buffer; filename: string };
 }
@@ -163,7 +164,7 @@ export function appMessageForm(message: AppMessage): FormData {
   const { image } = message;
   const payload = {
     content: message.content,
-    allowed_mentions: { parse: [], users: message.pings ?? [] },
+    allowed_mentions: { parse: [] },
     components: message.components ?? [],
     attachments: image ? [{ id: 0, filename: image.filename }] : [],
   };

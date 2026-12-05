@@ -72,6 +72,19 @@
   --shell-bottom: calc(5rem + env(safe-area-inset-bottom));
   /* Height of the top bar (TopBar uses it; layouts that size boards from the viewport subtract it). */
   --shell-top: 4rem;
+
+  /* Titles and big numbers: Bungee (one weight). See the Russian override below. */
+  --display-font: "Bungee", "Rubik Variable", Impact, system-ui, sans-serif;
+  --display-weight: 400;
+}
+
+/*
+ * Bungee has no Cyrillic. Letter-by-letter fallback would mix Bungee and thin Rubik in one title, so
+ * Russian (and any other Cyrillic language added later) sets all display text in Rubik 800 instead.
+ */
+:root:lang(ru) {
+  --display-font: "Rubik Variable", system-ui, sans-serif;
+  --display-weight: 800;
 }
 
 @media (min-width: 48rem) {
@@ -90,7 +103,7 @@
 
 @theme inline {
   --font-sans: "Rubik Variable", system-ui, sans-serif;
-  --font-display: "Bungee", "Rubik Variable", Impact, system-ui, sans-serif;
+  --font-display: var(--display-font);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -327,7 +340,7 @@
  */
 @utility arcade-title {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: var(--display-weight);
   line-height: 0.95;
   text-transform: uppercase;
   text-shadow: 3px 3px 0 var(--ink);
@@ -339,6 +352,7 @@
  */
 @layer utilities {
   .font-display:not(:where(.text-xs, .text-sm, .text-base, .text-\[10px\], .text-\[11px\], .text-\[12px\], .text-\[13px\])) {
+    font-weight: var(--display-weight);
     text-transform: uppercase;
   }
   .font-display:is(.text-xs, .text-sm, .text-base, .text-\[10px\], .text-\[11px\], .text-\[12px\], .text-\[13px\]) {
@@ -380,7 +394,7 @@
   h2,
   h3 {
     @apply font-display;
-    font-weight: 400;
+    font-weight: var(--display-weight);
     /* Bungee is caps-only: uppercase in CSS so the page language picks the capitals (see arcade-title). */
     text-transform: uppercase;
   }

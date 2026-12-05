@@ -302,6 +302,16 @@ msgid "You just shared a game. Try again in a few seconds."
 msgstr "You just shared a game. Try again in a few seconds."
 
 #. js-lingui-explicit-id
+#: apps/server/src/modules/reactions/service.ts
+msgid "Open the game to send reactions"
+msgstr "Open the game to send reactions"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/reactions/service.ts
+msgid "Easy there! Wait a moment before the next one."
+msgstr "Easy there! Wait a moment before the next one."
+
+#. js-lingui-explicit-id
 #: apps/server/src/modules/profile/router.ts
 msgid "User not found"
 msgstr "User not found"
@@ -367,6 +377,96 @@ msgid "You can't cancel someone else's challenge"
 msgstr "You can't cancel someone else's challenge"
 
 #. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "Classic"
+msgstr "Classic"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "Bughouse"
+msgstr "Bughouse"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "Chaos Duel"
+msgstr "Chaos Duel"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "Chaos Free-for-all"
+msgstr "Chaos Free-for-all"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "4 Player Chess"
+msgstr "4 Player Chess"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "Hand and brain"
+msgstr "Hand and brain"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "Simul"
+msgstr "Simul"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "{players} drew"
+msgstr "{players} drew"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "{winners} beat {losers}"
+msgstr "{winners} beat {losers}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "{winners} won"
+msgstr "{winners} won"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "{losers} lost"
+msgstr "{losers} lost"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "The arena {name} started"
+msgstr "The arena {name} started"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "The round robin {name} started"
+msgstr "The round robin {name} started"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "{winner} won the arena {name}"
+msgstr "{winner} won the arena {name}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "{winner} won the round robin {name}"
+msgstr "{winner} won the round robin {name}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "The arena {name} is over"
+msgstr "The arena {name} is over"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "The round robin {name} is over"
+msgstr "The round robin {name} is over"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "{count, plural, one {{players} is playing} other {{players} are playing}}"
+msgstr "{count, plural, one {{players} is playing} other {{players} are playing}}"
+
+#. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/launches.ts
 msgid "Play now!"
 msgstr "Play now!"
@@ -428,38 +528,68 @@ msgstr "{name} opened Rok."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
+msgid "No games yet today. Come play!"
+msgstr "No games yet today. Come play!"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+msgid "{left, plural, one {and # more game going on} other {and # more games going on}}"
+msgstr "{left, plural, one {and # more game going on} other {and # more games going on}}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+msgid "and {left} more today"
+msgstr "and {left} more today"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+msgid "Yesterday in Rok: {games, plural, one {# game} other {# games}}, {players, plural, one {# player} other {# players}}"
+msgstr "Yesterday in Rok: {games, plural, one {# game} other {# games}}, {players, plural, one {# player} other {# players}}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
 msgid "Here are yesterday's results:"
 msgstr "Here are yesterday's results:"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
-msgid "Your server is on a {days} day streak! 🔥 Here are yesterday's results:"
-msgstr "Your server is on a {days} day streak! 🔥 Here are yesterday's results:"
+msgid "{name} ({wins, plural, one {# win} other {# wins}})"
+msgstr "{name} ({wins, plural, one {# win} other {# wins}})"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
-msgid "Your chat is on a {days} day streak! 🔥 Here are yesterday's results:"
-msgstr "Your chat is on a {days} day streak! 🔥 Here are yesterday's results:"
+msgid "Top winners: {names}"
+msgstr "Top winners: {names}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
-msgid "Cleared:"
-msgstr "Cleared:"
+msgid "Longest streak: {name}, {wins} wins in a row"
+msgstr "Longest streak: {name}, {wins} wins in a row"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
-msgid "Missed:"
-msgstr "Missed:"
+msgid "{left, plural, one {and # more tournament} other {and # more tournaments}}"
+msgstr "{left, plural, one {and # more tournament} other {and # more tournaments}}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
-msgid "Still playing:"
-msgstr "Still playing:"
+msgid "Daily quest: {count} played"
+msgstr "Daily quest: {count} played"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
-msgid "and {left} more"
-msgstr "and {left} more"
+msgid "best: {name}"
+msgstr "best: {name}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+msgid "{days} day streak 🔥"
+msgstr "{days} day streak 🔥"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+msgid "Someone"
+msgstr "Someone"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts
@@ -584,6 +714,11 @@ msgstr "Start quest #{number} first"
 #: apps/server/src/modules/daily/service.ts
 msgid "Quest #{number} is already over"
 msgstr "Quest #{number} is already over"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/cosmetics/service.ts
+msgid "That one is still locked."
+msgstr "That one is still locked."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/client.ts

@@ -8,6 +8,7 @@ import {
   type DailyMoveResult,
   type DailyRecapMomentInput,
   type DailyRules,
+  type DailySafetyCatch,
   type DailyStatus,
   type DailyToday,
   DEFAULT_LOCALE,
@@ -19,14 +20,16 @@ import {
   type Termination,
 } from '@rok/shared';
 import type { Chess } from 'chess.js';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import { type ChessEngine, EngineBusyError } from '../../engine/engine';
 import { UserError } from '../../i18n';
 import { type DiscordApi, shareMomentUrl } from '../../platform/discord';
+import type { EventBus } from '../../platform/events';
 import type { RoomService } from '../../platform/rooms';
 import { systemTime, type TimeSource } from '../../sessions/time';
 import type { GamesService } from '../games/service';
+import type { CommunityPlays } from '../interactions/plays';
 import type { UsersService } from '../users/service';
 import { DailyBoards } from './boards';
 import { DailyCards } from './cards';
@@ -34,7 +37,14 @@ import { DailyQualityTagger, decodeQuality } from './quality';
 import { recapKey, recapPng, signRecap, verifyRecap } from './recap';
 import { type DailyChallenge, type DailyPosition, DailySchedule, dayNumberAt, dayStartMs, loadDailySeed, utcDate } from './schedule';
 import { dailyAttempts } from './schema';
-import { botHealthOf, isLostFor, scoreCp, streakOf } from './scoring';
+import { bestStreakOf, botHealthOf, isLostFor, safetyCatch, scoreCp, streakOf } from './scoring';
+
+declare module '../../platform/events' {
+  interface AppEvents {
+    /** A Daily quest attempt ended (won or failed). */
+    'daily.ended': { userId: string; day: number; status: DailyStatus };
+  }
+}
 
 /** Depth of the computer's honest look at its own position for the resignation rule, whatever its level. */
 const RESIGN_CHECK_DEPTH = 10;
@@ -50,6 +60,7 @@ export const DAILY_RULES: DailyRules = {
     'Checkmate the computer, or get so far ahead that it gives up.',
     `You have ${DAILY_MAX_MOVES} moves. A draw counts as a loss.`,
     'One try a day. Win in 25 moves or fewer for three stars.',
+    'One safety net: if a move throws the win away, you get to pick another, for 2 stars at most.',
   ],
 };
 
@@ -63,6 +74,9 @@ export interface DailyServiceDeps {
   engine: ChessEngine;
   /** Uploads recap pictures for Discord's share dialog and sends the Daily quest's launch follow-ups. */
   discord: DiscordApi;
+  /** What communities play, and when it changes: the launch cards tell it (`DailyCards`). */
+  events: EventBus;
+  plays: CommunityPlays;
   /** Server secret; recap image URLs are signed with a key derived from it. */
   secret: string;
   /** Clock (ms); injectable for tests. Defaults to `time.now`. */
@@ -92,6 +106,11 @@ interface TurnOutcome {
   ended: Ended | null;
 }
 
+/** The safety net stopped the player's move: nothing was played. */
+interface Caught {
+  caught: DailySafetyCatch;
+}
+
 /** Everything that changes on an attempt in one request. */
 interface AttemptChange {
   added: { uci: string; ms: number }[];
@@ -119,6 +138,7 @@ export class DailyService {
   private readonly games: GamesService;
   private readonly engine: ChessEngine;
   private readonly discord: DiscordApi;
+  private readonly events: EventBus;
   private readonly recapKey: Buffer;
   private readonly now: () => number;
   private readonly positions: readonly DailyPosition[] | undefined;
@@ -132,6 +152,7 @@ export class DailyService {
     this.games = deps.games;
     this.engine = deps.engine;
     this.discord = deps.discord;
+    this.events = deps.events;
     this.recapKey = recapKey(deps.secret);
     const time = deps.time ?? systemTime;
     this.now = deps.now ?? time.now;
@@ -143,6 +164,8 @@ export class DailyService {
       boards: this.boards,
       rooms: deps.rooms,
       discord: deps.discord,
+      events: deps.events,
+      plays: deps.plays,
       time: { ...time, now: this.now },
     });
     // Restart recovery: attempts that finished before the check ran get it now.
@@ -158,11 +181,26 @@ export class DailyService {
     return this.schedule.forDay(day);
   }
 
+  /**
+   * The computer level everyone faces on `day`: the one its first attempt got, so a retune of the
+   * weekly ramp mid-day never splits a day; the schedule's before anyone started.
+   */
+  private dayLevel(day: number): number {
+    const first = this.db
+      .select({ level: dailyAttempts.level })
+      .from(dailyAttempts)
+      .where(eq(dailyAttempts.day, day))
+      .orderBy(asc(dailyAttempts.startedAt))
+      .limit(1)
+      .get();
+    return first?.level ?? this.challengeOf(day).level;
+  }
+
   today(user: PublicUser | null): DailyToday {
     const now = this.now();
     const day = dayNumberAt(now);
     const challenge = this.challengeOf(day);
-    const level = aiLevel(challenge.level);
+    const level = aiLevel(this.dayLevel(day));
     const mine = user ? this.attemptsOf(user.id) : [];
     if (user) this.boards.noteGuilds(user.id, now);
     const todays = mine.find((a) => a.day === day);
@@ -201,7 +239,7 @@ export class DailyService {
         positionId: challenge.position.id,
         initialFen: challenge.position.fen,
         color: challenge.position.color,
-        level: challenge.level,
+        level: this.dayLevel(day),
         moves: '',
         moveTimes: [],
         status: 'playing',
@@ -216,6 +254,7 @@ export class DailyService {
         endedAt: null,
         quality: null,
         botCp: null,
+        safetyNetUsed: false,
       };
       this.db.insert(dailyAttempts).values(row).run();
       this.cards.touch(user.id, day);
@@ -239,10 +278,20 @@ export class DailyService {
       const thinkMs = Math.max(0, this.now() - attempt.turnStartedAt);
       const playerMoves = attempt.playerMoves + 1;
       const turn = await this.computerTurn(attempt, chess, [...moves, played], playerMoves);
+      if ('caught' in turn) {
+        // Nothing is played: the board stays, the clock keeps running, and the net is spent.
+        const row = { ...attempt, safetyNetUsed: true };
+        this.db
+          .update(dailyAttempts)
+          .set({ safetyNetUsed: true })
+          .where(and(eq(dailyAttempts.userId, row.userId), eq(dailyAttempts.day, row.day)))
+          .run();
+        return { ...this.view(row), reply: null, caught: turn.caught, streak: this.streak(user.id) };
+      }
       const added = [{ uci: played, ms: thinkMs }, ...(turn.reply ? [turn.reply] : [])];
       const row = this.save(user, attempt, { ...turn, added, playerMoves, timeMs: attempt.timeMs + thinkMs });
       const streak = this.streak(user.id);
-      return { ...this.view(row), reply: turn.reply?.uci ?? null, streak };
+      return { ...this.view(row), reply: turn.reply?.uci ?? null, caught: null, streak };
     });
   }
 
@@ -313,13 +362,15 @@ export class DailyService {
 
   /**
    * The computer's turn after the player's move, unless that move ended the game. `chess` is the
-   * position after the player's move and advances with the reply.
+   * position after the player's move and advances with the reply. While the attempt's safety net is
+   * unused, a move that draws or throws the win away (`safetyCatch`) is caught instead, before the reply.
    */
-  private async computerTurn(attempt: AttemptRow, chess: Chess, moves: string[], playerMoves: number): Promise<TurnOutcome> {
+  private async computerTurn(attempt: AttemptRow, chess: Chess, moves: string[], playerMoves: number): Promise<TurnOutcome | Caught> {
     const outcome = positionOutcome(chess);
     const { losingTurns: before } = attempt;
     if (outcome?.termination === 'checkmate')
       return { reply: null, losingTurns: before, botCp: null, ended: { status: 'won', ending: 'checkmate', termination: 'checkmate' } };
+    if (outcome && !attempt.safetyNetUsed) return { caught: 'draw' };
     if (outcome) return { reply: null, losingTurns: before, botCp: null, ended: drawEnding(outcome) };
 
     const started = this.now();
@@ -331,6 +382,11 @@ export class DailyService {
     );
     const score = judged.lines[0]?.score;
     const botCp = score ? scoreCp(score) : null;
+    if (score && !attempt.safetyNetUsed) {
+      // Before the computer's first look, the seed's eval (player's side) stands in.
+      const caught = safetyCatch(attempt.botCp ?? -this.challengeOf(attempt.day).position.eval, score);
+      if (caught) return { caught };
+    }
     const losingTurns = isLostFor(score) ? before + 1 : 0;
     if (losingTurns >= DAILY_RESIGN_TURNS)
       return { reply: null, losingTurns, botCp, ended: { status: 'won', ending: 'computer-resigned', termination: 'resign' } };
@@ -385,7 +441,10 @@ export class DailyService {
         .run();
     };
     this.db.transaction(update);
-    if (ended) this.quality.add({ userId: row.userId, day: row.day });
+    if (ended) {
+      this.quality.add({ userId: row.userId, day: row.day });
+      this.events.emit('daily.ended', { userId: row.userId, day: row.day, status: ended.status });
+    }
     this.cards.touch(row.userId, row.day);
     return row;
   }
@@ -414,6 +473,7 @@ export class DailyService {
       createdAt: row.startedAt,
       endedAt: row.endedAt ?? this.now(),
       ownerId: user.id,
+      meta: { quest: { stars: questStars(row.status, row.playerMoves, row.safetyNetUsed), safetyNetUsed: row.safetyNetUsed } },
     });
   }
 
@@ -455,6 +515,16 @@ export class DailyService {
     return streakOf(days, dayNumberAt(this.now()));
   }
 
+  /** Quests won, and the longest run of them on days in a row (achievements). */
+  questRecord(userId: string): { wins: number; bestStreak: number } {
+    const days = this.db
+      .select({ day: dailyAttempts.day, status: dailyAttempts.status })
+      .from(dailyAttempts)
+      .where(eq(dailyAttempts.userId, userId))
+      .all();
+    return { wins: days.filter((d) => d.status === 'won').length, bestStreak: bestStreakOf(days) };
+  }
+
   private view(row: AttemptRow): DailyAttemptView {
     const moves = splitMoves(row.moves);
     return {
@@ -474,10 +544,11 @@ export class DailyService {
       startedAt: row.startedAt,
       endedAt: row.endedAt,
       gameId: row.gameId,
-      stars: questStars(row.status, row.playerMoves),
+      stars: questStars(row.status, row.playerMoves, row.safetyNetUsed),
       quality: decodeQuality(row.quality),
       // A won game leaves the bot with nothing; before its first look, the seed's eval (player's side) stands in.
       botHealth: row.status === 'won' ? 0 : botHealthOf(row.botCp ?? -this.challengeOf(row.day).position.eval),
+      safetyNetUsed: row.safetyNetUsed,
     };
   }
 

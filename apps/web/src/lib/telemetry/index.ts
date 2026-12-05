@@ -1,7 +1,7 @@
 // Anonymous usage telemetry (docs/superpowers/specs/2026-12-05-rok-telemetry-design.md). This file is in
 // the first load, so it only holds events: the transport, envelope and watchers live in ./runtime,
 // loaded after the first paint, which then sends what was held here.
-import type { TelemetryEventName, TelemetryEventProps } from '@rok/shared';
+import type { ExperimentVariants, TelemetryEventName, TelemetryEventProps } from '@rok/shared';
 import type { AnyRouter } from '@tanstack/react-router';
 import { isDiscord, launchPath, loadDiscordSdk } from '@/lib/discord';
 import { onSocketEvent } from '@/lib/trpc';
@@ -17,7 +17,14 @@ const testRun = import.meta.env.MODE === 'test';
 const MAX_HELD = 200;
 
 const on = () => !testRun && useSettings.getState().usageData;
-const moment = (): Moment => ({ t: Date.now(), layout: currentLayoutMode(), width: innerWidth, height: innerHeight });
+/** The current room's experiment variants, set by the room provider; every event carries them. */
+let experiments: ExperimentVariants | undefined;
+const moment = (): Moment => ({ t: Date.now(), layout: currentLayoutMode(), width: innerWidth, height: innerHeight, exp: experiments });
+
+/** The room changed: events from now on carry its experiment variants (or none outside rooms). */
+export function setTelemetryExperiments(variants: ExperimentVariants | undefined): void {
+  experiments = variants;
+}
 
 let runtime: Runtime | null = null;
 /** Events made before the runtime loaded, each replayed with the moment it was made. */

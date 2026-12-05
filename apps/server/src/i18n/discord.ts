@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, type Locale, matchLocale } from '@rok/shared';
+import { DEFAULT_LOCALE, detectLocale, type Locale } from '@rok/shared';
 
 /**
  * The two languages a Discord interaction carries: `locale` is the language the user picked in their
@@ -12,7 +12,7 @@ export interface InteractionLocales {
 
 /** For text only this user sees (ephemeral replies, DMs): their Discord language, else the server's, else English. */
 export function userLocale(interaction: InteractionLocales): Locale {
-  return matchLocale(interaction.locale) ?? matchLocale(interaction.guild_locale) ?? DEFAULT_LOCALE;
+  return detectLocale(interaction.locale) ?? detectLocale(interaction.guild_locale) ?? DEFAULT_LOCALE;
 }
 
 /**
@@ -20,5 +20,5 @@ export function userLocale(interaction: InteractionLocales): Locale {
  * language of the person who launched (DMs and group DMs have no server), else English.
  */
 export function channelLocale(interaction: InteractionLocales): Locale {
-  return matchLocale(interaction.guild_locale) ?? matchLocale(interaction.locale) ?? DEFAULT_LOCALE;
+  return detectLocale(interaction.guild_locale) ?? detectLocale(interaction.locale) ?? DEFAULT_LOCALE;
 }

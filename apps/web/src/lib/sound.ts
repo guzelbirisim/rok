@@ -1,13 +1,18 @@
 import type { Howl } from 'howler';
 // `?no-inline`: always separate files, so the entry chunk doesn't carry base64 audio.
+import blast from '@/assets/sounds/blast.wav?no-inline';
 import capture from '@/assets/sounds/capture.wav?no-inline';
 import castle from '@/assets/sounds/castle.wav?no-inline';
 import check from '@/assets/sounds/check.wav?no-inline';
 import click from '@/assets/sounds/click.wav?no-inline';
+import crash from '@/assets/sounds/crash.wav?no-inline';
 import lose from '@/assets/sounds/lose.wav?no-inline';
 import move from '@/assets/sounds/move.wav?no-inline';
 import notify from '@/assets/sounds/notify.wav?no-inline';
 import oops from '@/assets/sounds/oops.wav?no-inline';
+import orbital from '@/assets/sounds/orbital.wav?no-inline';
+import promote from '@/assets/sounds/promote.wav?no-inline';
+import puff from '@/assets/sounds/puff.wav?no-inline';
 import star from '@/assets/sounds/star.wav?no-inline';
 import streak from '@/assets/sounds/streak.wav?no-inline';
 import tick from '@/assets/sounds/tick.wav?no-inline';
@@ -28,6 +33,12 @@ const SOUNDS = {
   star: { src: star, volume: 0.45 },
   streak: { src: streak, volume: 0.45 },
   oops: { src: oops, volume: 0.4 },
+  // Captures by what was taken (pawn, knight or bishop, rook, queen), and a promoted piece landing.
+  puff: { src: puff, volume: 0.8 },
+  blast: { src: blast, volume: 0.8 },
+  crash: { src: crash, volume: 0.8 },
+  orbital: { src: orbital, volume: 0.75 },
+  promote: { src: promote, volume: 0.6 },
 } as const;
 
 export type SoundName = keyof typeof SOUNDS;

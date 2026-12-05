@@ -1,26 +1,27 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { LOCALES } from '@rok/shared';
+import { READY_LOCALES } from '@rok/shared';
 import { Languages, LogIn, LogOut, RotateCcw } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 import { toast } from 'sonner';
-import { PIECE_SETS_ART } from '@/boards/pieces';
-import { BOARD_THEME_IDS, BOARD_THEMES, type BoardThemeId } from '@/boards/themes';
 import { LegalLinks } from '@/features/legal/LegalPage';
 import { ChesscomAccount } from '@/features/profile/ChesscomLink';
+import { useClockPosition } from '@/features/session/clockPosition';
 import { isDiscord } from '@/lib/discord';
 import { isLanguageSetting, LOCALE_NAMES } from '@/lib/i18n/locale';
 import { playSound } from '@/lib/sound';
 import { track } from '@/lib/telemetry';
+import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useSession } from '@/stores/session';
-import { PIECE_SETS, type PieceSet, useSettings } from '@/stores/settings';
+import { CLOCK_POSITIONS, type ClockPosition, EFFECT_LEVELS, type EffectLevel, useSettings } from '@/stores/settings';
 import { Button } from '@/ui/button';
 import { InfoHint } from '@/ui/kit/InfoHint';
 import { Panel } from '@/ui/kit/Panel';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { Switch } from '@/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
+import { CosmeticsPicker } from './CosmeticsPicker';
 
 /** Settings: language and board look on the left, switches and accounts on the right. */
 export function SettingsPage() {
@@ -38,14 +39,17 @@ export function SettingsPage() {
       <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <div className="flex min-w-0 flex-col gap-5">
           <LanguageSetting />
-          <BoardLook />
+          <CosmeticsPicker />
         </div>
         <div className="flex min-w-0 flex-col gap-5">
           <Panel className="flex flex-col px-4 py-1">
             <SoundSetting />
             <PremoveSetting />
             <OtherGamesSetting />
+            <ReactionsSetting />
+            <ClockSetting />
             <AnimationSetting />
+            <EffectsSetting />
             <TipsSetting />
             <UsageDataSetting />
           </Panel>
@@ -58,7 +62,10 @@ export function SettingsPage() {
   );
 }
 
-/** Auto, then each language by its own name. Placed first so someone who can't read the page still finds it. */
+/**
+ * Auto, then each ready language by its own name (`READY_LOCALES`; one that isn't translated yet stays
+ * hidden). Placed first so someone who can't read the page still finds it.
+ */
 function LanguageSetting() {
   const language = useSettings((s) => s.language);
   const set = useSettings((s) => s.set);
@@ -78,15 +85,16 @@ function LanguageSetting() {
           set({ language: value });
           track('setting', { key: 'language', value });
         }}
-        className="grid grid-cols-3"
+        // Auto and two languages fit one row on a phone; with more, long names (Português (Brasil)) need two columns there.
+        className={`grid ${READY_LOCALES.length > 2 ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-3'}`}
         aria-label={t`Language`}
       >
         <ToggleGroupItem value="auto" className="px-2">
           <Trans>Auto</Trans>
         </ToggleGroupItem>
-        {LOCALES.map((locale) => (
+        {READY_LOCALES.map((locale) => (
           // `lang` keeps each name's capitals right (Türkçe in uppercase needs Turkish rules).
-          <ToggleGroupItem key={locale} value={locale} lang={locale} className="px-2">
+          <ToggleGroupItem key={locale} value={locale} lang={locale} className="px-2 text-center">
             {LOCALE_NAMES[locale]}
           </ToggleGroupItem>
         ))}
@@ -203,6 +211,22 @@ function OtherGamesSetting() {
   );
 }
 
+function ReactionsSetting() {
+  const reactions = useSettings((s) => s.reactions);
+  const set = useSettings((s) => s.set);
+  return (
+    <SwitchRow
+      title={<Trans>Reactions</Trans>}
+      hint={<Trans>Emojis players and watchers throw during a game</Trans>}
+      checked={reactions}
+      onCheckedChange={(on) => {
+        set({ reactions: on });
+        track('setting', { key: 'reactions', value: on });
+      }}
+    />
+  );
+}
+
 function AnimationSetting() {
   const pieceAnimation = useSettings((s) => s.pieceAnimation);
   const set = useSettings((s) => s.set);
@@ -216,6 +240,96 @@ function AnimationSetting() {
         track('setting', { key: 'pieceAnimation', value: on });
       }}
     />
+  );
+}
+
+const EFFECT_LABELS: Record<EffectLevel, MessageDescriptor> = {
+  big: msg({ message: 'Big', context: 'effects setting' }),
+  small: msg({ message: 'Small', context: 'effects setting' }),
+  off: msg({ message: 'Off', context: 'effects setting' }),
+};
+
+/** Capture blasts and the promotion arc: Big, Small or Off. Reduced motion keeps them still; sounds follow the Sounds switch. */
+function EffectsSetting() {
+  const effects = useSettings((s) => s.effects);
+  const set = useSettings((s) => s.set);
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const { t } = useLingui();
+  return (
+    <div className="flex flex-col gap-2 border-ink border-b-2 py-3 last:border-b-0">
+      <div className="flex min-w-0 flex-col">
+        <span className="font-extrabold">
+          <Trans>Effects</Trans>
+        </span>
+        <span className="text-xs font-semibold text-muted-foreground">
+          {reduced ? (
+            <Trans>Your device asks for less motion, so effects stay still. Their sounds still play.</Trans>
+          ) : (
+            <Trans>Blasts when a piece is taken, and a little flight when a pawn promotes</Trans>
+          )}
+        </span>
+      </div>
+      <ToggleGroup
+        type="single"
+        value={effects}
+        // Radix sends '' when the active item is clicked again; keep the current choice then.
+        onValueChange={(value) => {
+          if (!(EFFECT_LEVELS as readonly string[]).includes(value)) return;
+          set({ effects: value as EffectLevel });
+          track('setting', { key: 'effects', value });
+        }}
+        className="grid grid-cols-3"
+        aria-label={t`Effects`}
+      >
+        {EFFECT_LEVELS.map((level) => (
+          <ToggleGroupItem key={level} value={level} className="px-2">
+            {t(EFFECT_LABELS[level])}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    </div>
+  );
+}
+
+const CLOCK_LABELS: Record<ClockPosition, MessageDescriptor> = {
+  board: msg`Next to the board`,
+  panel: msg`Side panel`,
+};
+
+/** Where the game screen puts the clocks; until someone picks, the default (which may come from an experiment) applies. */
+function ClockSetting() {
+  const position = useClockPosition();
+  const set = useSettings((s) => s.set);
+  const { t } = useLingui();
+  return (
+    <div className="flex flex-col gap-2 border-ink border-b-2 py-3 last:border-b-0">
+      <div className="flex min-w-0 flex-col">
+        <span className="font-extrabold">
+          <Trans>Clock position</Trans>
+        </span>
+        <span className="text-xs font-semibold text-muted-foreground">
+          <Trans>Slim clocks right above and below the board, or big player cards beside it on wide screens</Trans>
+        </span>
+      </div>
+      <ToggleGroup
+        type="single"
+        value={position}
+        // Radix sends '' when the active item is clicked again; keep the current choice then.
+        onValueChange={(value) => {
+          if (!(CLOCK_POSITIONS as readonly string[]).includes(value)) return;
+          set({ clockPosition: value as ClockPosition });
+          track('setting', { key: 'clockPosition', value });
+        }}
+        className="grid grid-cols-2"
+        aria-label={t`Clock position`}
+      >
+        {CLOCK_POSITIONS.map((option) => (
+          <ToggleGroupItem key={option} value={option} className="px-2">
+            {t(CLOCK_LABELS[option])}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    </div>
   );
 }
 
@@ -273,88 +387,6 @@ function UsageDataSetting() {
         set({ usageData: on });
         track('setting', { key: 'telemetry', value: on });
       }}
-    />
-  );
-}
-
-/** Picked tiles keep their panel color and get a lime ring, like the canvas settings screen. */
-const LOOK_ITEM =
-  'h-auto flex-col gap-2 p-2 data-[state=on]:border-primary data-[state=on]:bg-secondary data-[state=on]:text-secondary-foreground data-[state=on]:[--press-edge:var(--secondary-edge)]';
-
-const PIECE_SET_LABELS: Record<PieceSet, MessageDescriptor> = { chessnut: msg`Chessnut`, classic: msg`Classic` };
-
-function BoardLook() {
-  const boardTheme = useSettings((s) => s.boardTheme);
-  const pieceSet = useSettings((s) => s.pieceSet);
-  const set = useSettings((s) => s.set);
-  const { t } = useLingui();
-  return (
-    <>
-      <Panel className="flex flex-col gap-3 p-4">
-        <h2 className="arcade-label text-sm text-accent">
-          <Trans>Board</Trans>
-        </h2>
-        <ToggleGroup
-          type="single"
-          value={boardTheme}
-          // Radix sends '' when the active item is clicked again; keep the current choice then.
-          onValueChange={(value) => {
-            if (!value) return;
-            set({ boardTheme: value as BoardThemeId });
-            track('setting', { key: 'boardTheme', value });
-          }}
-          className="grid grid-cols-3 sm:flex"
-          aria-label={t`Board colors`}
-        >
-          {BOARD_THEME_IDS.map((id) => (
-            <ToggleGroupItem key={id} value={id} className={LOOK_ITEM} title={t(BOARD_THEMES[id].blurb)}>
-              <ThemeSwatch id={id} />
-              {/* Theme names are names, like Chessnut: they stay English, so they keep English capitals. */}
-              <span lang="en" className="text-xs">
-                {BOARD_THEMES[id].label}
-              </span>
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      </Panel>
-      <Panel className="flex flex-col gap-3 p-4">
-        <h2 className="arcade-label text-sm text-accent">
-          <Trans>Pieces</Trans>
-        </h2>
-        <ToggleGroup
-          type="single"
-          value={pieceSet}
-          onValueChange={(value) => {
-            if (!value) return;
-            set({ pieceSet: value as PieceSet });
-            track('setting', { key: 'pieceSet', value });
-          }}
-          className="grid grid-cols-2 sm:flex"
-          aria-label={t`Pieces`}
-        >
-          {PIECE_SETS.map((id) => (
-            <ToggleGroupItem key={id} value={id} className={LOOK_ITEM}>
-              <span aria-hidden className="flex h-11 items-center gap-0.5 rounded-lg bg-[#f1ecff] px-1.5 [&>*]:size-9 [&_svg]:size-9">
-                {PIECE_SETS_ART[id].wN?.()}
-                {PIECE_SETS_ART[id].bQ?.()}
-              </span>
-              <span className="text-xs">{t(PIECE_SET_LABELS[id])}</span>
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      </Panel>
-    </>
-  );
-}
-
-function ThemeSwatch({ id }: { id: BoardThemeId }) {
-  const { light, dark } = BOARD_THEMES[id];
-  return (
-    <span
-      aria-hidden
-      className="block size-[4.5rem] rounded-lg border-2 border-ink"
-      // A 4x4 checkerboard: each 50% tile holds 2x2 squares.
-      style={{ background: `repeating-conic-gradient(${dark} 0 25%, ${light} 0 50%) 0 0 / 50% 50%` }}
     />
   );
 }

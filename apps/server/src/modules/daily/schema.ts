@@ -37,6 +37,8 @@ export const dailyAttempts = sqliteTable(
     quality: text('quality'),
     /** The computer's last resign-check score, centipawns from its side (mates as +-10000). Null before its first look. */
     botCp: integer('bot_cp'),
+    /** The once-per-quest safety net caught a losing move (the player got to pick again); caps the stars at 2. */
+    safetyNetUsed: integer('safety_net_used', { mode: 'boolean' }).notNull().default(false),
   },
   (t) => [
     primaryKey({ columns: [t.userId, t.day] }),

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { QuestStars } from './quest';
 import type { PublicUser } from './users';
 
 export type Color = 'white' | 'black';
@@ -143,6 +144,8 @@ export interface GameMeta {
   winners?: string[];
   /** The session's result reason ('checkmate', 'timeout', ...) when `termination` can't say it. */
   reason?: string;
+  /** Daily quest games: the stars the attempt earned (`questStars`, capped at 2 when the safety net was used). */
+  quest?: { stars: QuestStars; safetyNetUsed: boolean };
 }
 
 export interface GameSummary {

@@ -1,5 +1,5 @@
-import { type EngineScore, winPercent } from '@rok/rules';
-import { DAILY_RESIGN_EVAL, type DailyStatus } from '@rok/shared';
+import { type EngineScore, THRESHOLDS, winPercent } from '@rok/rules';
+import { DAILY_RESIGN_EVAL, type DailySafetyCatch, type DailyStatus } from '@rok/shared';
 
 /** Whether the computer, judging its own position, counts it as lost (resignation rule). */
 export function isLostFor(score: EngineScore | undefined): boolean {
@@ -19,6 +19,18 @@ export function scoreCp(score: EngineScore): number {
 /** The bot's winning chances 0-100 from a score in centipawns from its own side. */
 export function botHealthOf(botCp: number): number {
   return Math.round(winPercent({ type: 'cp', value: botCp }));
+}
+
+/**
+ * Whether the safety net stops the player's move: the computer's honest look after it (`after`, its
+ * side) finds a forced mate it didn't have, or its winning chances jumped by a blunder's worth (the
+ * move classifier's threshold) since its last look (`beforeBotCp`). That last look came before its
+ * own reply, which can only have made its position worse, so the jump never overstates the player's
+ * mistake: no false alarms, at the price of missing some blunders after a weak reply.
+ */
+export function safetyCatch(beforeBotCp: number, after: EngineScore): Exclude<DailySafetyCatch, 'draw'> | null {
+  if ('mate' in after && after.mate > 0) return beforeBotCp >= MATE_CP ? null : 'mate';
+  return botHealthOf(scoreCp(after)) - botHealthOf(beforeBotCp) >= THRESHOLDS.blunder ? 'blunder' : null;
 }
 
 /**

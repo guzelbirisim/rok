@@ -57,7 +57,12 @@ export function CaptureRail({ tray, vertical, fromEnd, piece, length, className,
       role="img"
       aria-label={trayLabel(counts, lead)}
       data-capture-tray={id}
-      className={cn('flex shrink-0 items-center rounded-[10px] bg-white/8 shadow-[inset_0_2px_4px_rgb(0_0_0/0.45)]', className)}
+      className={cn(
+        'flex shrink-0 items-center rounded-[10px] transition-[background-color,box-shadow] duration-300',
+        // An empty rail keeps its place (the board never resizes on the first capture) but shows no gutter yet.
+        kinds.length > 0 || lead > 0 ? 'bg-white/8 shadow-[inset_0_2px_4px_rgb(0_0_0/0.45)]' : 'bg-transparent shadow-none',
+        className,
+      )}
       style={{
         ...style,
         flexDirection: direction,

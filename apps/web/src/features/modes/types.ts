@@ -1,4 +1,4 @@
-import type { MessageDescriptor } from '@lingui/core';
+import type { I18n, MessageDescriptor } from '@lingui/core';
 import type { GameRecord, ModeCommands, ModeConfigs, ModeId, ModeViews, ReplayOf, SessionViewOf } from '@rok/shared';
 import type { ComponentType, ReactNode } from 'react';
 import type { IllustrationName } from '@/assets/illustrations';
@@ -7,6 +7,7 @@ import type { MoveListProps } from '@/boards/MoveList';
 import type { HelpStep } from '@/ui/kit/HelpSheet';
 import type { PieceColor } from '@/ui/kit/PlayerChip';
 import type { Tint } from '@/ui/kit/tints';
+import type { ClockPosition } from '../session/clockPosition';
 import type { ModeReasons } from '../session/outcome';
 
 /** The mode's settings form, shown in the lobby's setup picker. Controlled: render `value`, report changes. */
@@ -19,10 +20,12 @@ export interface SetupFormProps<M extends ModeId> {
 export interface SeatProps {
   seatId: string;
   /**
-   * 'lg' for the side columns of wide screens (big clock), 'md' (default) for rows above and below the board,
-   * 'sm' for tight spots (PiP, partner boards), 'tile' for a small turn-order tile (name and clock, filled when on turn).
+   * 'bar' for the slim clock bar right above or below the board (name and big digits; the Clock position
+   * 'board'), 'lg' for the side columns of wide screens (big clock), 'md' (default) for cards above and below
+   * the board, 'sm' for tight spots (PiP, partner boards), 'tile' for a small turn-order tile (name and clock,
+   * filled when on turn).
    */
-  size?: 'sm' | 'md' | 'lg' | 'tile';
+  size?: 'bar' | 'sm' | 'md' | 'lg' | 'tile';
   /** Replaces the name, e.g. "mira + lou" for a team. */
   title?: string;
   /** Replaces the second line (color and whose move), e.g. "4 points". */
@@ -63,6 +66,12 @@ export interface GameViewProps<M extends ModeId> {
   Seat: ComponentType<SeatProps>;
   /** True when the screen lays the game out in three columns (left, board, side); false when stacked (phones). */
   wide: boolean;
+  /**
+   * The Clock position setting. 'board': each side's seat sits as a slim clock bar right above or below
+   * the board (`<Seat size="bar">`), and on wide screens the screen puts its title and the game buttons in
+   * the left column. 'panel': the big seat cards in the side columns, the buttons in the right one.
+   */
+  clocks: ClockPosition;
   /**
    * Lays out the game as a GameFrame that sizes the board to the space actually left, with the game's
    * title, status and result added by the screen. Modes without `ownsSeats` get the seats placed for them;
@@ -161,8 +170,29 @@ export interface ModeInfo<M extends ModeId> {
   reviews?: true;
   /** Words for the status chip instead of "Your move"/"Live" while the game is on, e.g. during a draft; null for the default. */
   statusText?: (session: SessionViewOf<M>, game: ModeViews[M]) => MessageDescriptor | null;
+  /**
+   * What waits for this viewer's answer or attention: a draw or takeback offer, a partner's call. The
+   * screen shows each one over the board with a sound and a glow (a badge in picture-in-picture) and sends
+   * `accept`/`decline` when tapped. Text in the page language (`i18n._(msg…)`); an offer without
+   * answers is a notice that fades by itself.
+   */
+  offers?: (session: SessionViewOf<M>, game: ModeViews[M], i18n: I18n) => ModeOffer<M>[];
   /** One line under a waiting table's status (who plays alone in a 2v1), as a `msg` descriptor; null for none. */
   tableNote?: (session: SessionViewOf<M>) => MessageDescriptor | null;
+}
+
+/** Kinds of things the screen puts over the board for the viewer; picks the icon and the short PiP badge. */
+export type OfferKind = 'draw' | 'undo' | 'rematch' | 'time' | 'team';
+
+/** One offer or request for the viewer (see `ModeInfo.offers`). */
+export interface ModeOffer<M extends ModeId> {
+  /** Stable while the same offer stands; a new key plays the sound and glow again. */
+  key: string;
+  kind: OfferKind;
+  /** "Mira offers a draw", in the page language. */
+  text: string;
+  accept?: ModeCommands[M];
+  decline?: ModeCommands[M];
 }
 
 /** A mode's screens, in `modes/<mode>/views.ts` (export `views`); the registry loads them lazily. */

@@ -1,5 +1,5 @@
 import { msg } from '@lingui/core/macro';
-import type { ReactNode } from 'react';
+import { createContext, type ReactNode, use } from 'react';
 import { cn } from '@/lib/utils';
 
 /** A tall game button (Draw, Undo, Resign): icon over a short label, sharing the row's width equally. */
@@ -11,18 +11,24 @@ export const RESIGN_BUTTON = cn(ACTION_BUTTON, 'text-warning');
 /** Why the game buttons rest while a clock ran out and the winners decide (see FlagOverlay). Render with `t(PAUSED_LABEL)`. */
 export const PAUSED_LABEL = msg`Paused: waiting for the answer about the clock`;
 
-/** The row of game buttons under the board (phones) or at the bottom of the right column (wide screens). */
-export function ActionRow({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn('flex w-full items-stretch gap-2 pb-1', className)}>{children}</div>;
+const ActionsLayout = createContext<'row' | 'column'>('row');
+
+/** Wide screens with the clocks by the board: the game buttons sit in the left column, two to a row. */
+export function ActionsColumn({ children }: { children: ReactNode }) {
+  return <ActionsLayout value="column">{children}</ActionsLayout>;
 }
 
-/** A question for the player in place of the buttons: "Accept a draw?" with Yes and No. */
-export function OfferBar({ icon, children, actions }: { icon: ReactNode; children: ReactNode; actions: ReactNode }) {
+/** The game buttons: one row under the board (phones, right column), or a grid in the left column (`ActionsColumn`). */
+export function ActionRow({ children, className }: { children: ReactNode; className?: string }) {
+  const layout = use(ActionsLayout);
   return (
-    <div className="fade-in-0 zoom-in-95 flex h-14 w-full min-w-0 animate-in items-center gap-2 rounded-[14px] border-3 border-ink bg-card py-1 pr-1.5 pl-3 shadow-[0_4px_0_var(--ink)] [&>svg]:size-5 [&>svg]:shrink-0">
-      {icon}
-      <span className="arcade-label line-clamp-2 min-w-0 flex-1 text-sm">{children}</span>
-      {actions}
+    <div
+      className={cn(
+        layout === 'column' ? 'grid w-full grid-cols-2 gap-x-2 gap-y-3 pb-1' : 'flex w-full items-stretch gap-2 pb-1',
+        className,
+      )}
+    >
+      {children}
     </div>
   );
 }

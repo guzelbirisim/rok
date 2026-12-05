@@ -40,7 +40,7 @@ describe('routeAccess', () => {
 });
 
 describe('the / route', () => {
-  it('redirects to the daily quest', () => {
+  it('redirects to the Play tab', () => {
     let thrown: unknown;
     try {
       (IndexRoute.options.beforeLoad as () => void)();
@@ -48,6 +48,6 @@ describe('the / route', () => {
       thrown = err;
     }
     expect(isRedirect(thrown)).toBe(true);
-    expect((thrown as { options: { to: string } }).options.to).toBe('/daily');
+    expect((thrown as { options: { to: string } }).options.to).toBe('/play');
   });
 });

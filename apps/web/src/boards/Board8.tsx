@@ -1,18 +1,20 @@
 import { type MoveInput, moveToUci, type Side, sideOf } from '@rok/rules';
 import { Chess, type Move, type Square } from 'chess.js';
-import { type CSSProperties, type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { type Arrow, Chessboard, type PieceDropHandlerArgs, type SquareHandlerArgs } from 'react-chessboard';
 import { playSound } from '@/lib/sound';
 import { useElementSize } from '@/lib/useElementSize';
 import { cn } from '@/lib/utils';
 import { useSettings } from '@/stores/settings';
+import { promotionStart } from './boardFx';
 import { allSquares, type BoardMarks, boxEdges, squareXY } from './boardMarks';
-import { moveSoundBetween } from './moveSound';
+import { type PlayedMove, playedBetween } from './moveSound';
 import { PromotionDialog, type PromotionPiece } from './PromotionDialog';
-import { type PieceFlight, useFlights } from './pieceFlight';
-import { usePieces } from './pieces';
+import { ARRIVAL_MS, type PieceFlight, SMALL_ARRIVAL_MS, useFlights, usePieceMotion } from './pieceFlight';
+import { type PieceKey, usePieces } from './pieces';
 import { premoveTargets } from './premove';
 import { BOARD_INK, BOARD_THEMES, type BoardTheme } from './themes';
+import { type BoardFx, useBoardFx } from './useBoardFx';
 import type { PremoveControl } from './usePremove';
 
 export type { Arrow };
@@ -121,24 +123,56 @@ export function Board8({
   const id = useId();
   const theme = BOARD_THEMES[useSettings((s) => s.boardTheme)];
   const animate = useSettings((s) => s.pieceAnimation);
-  // A soft clack as a taken piece lands on its rail.
-  const flying = useFlights(flights, id, usePieces(), sounds ? () => playSound('click', { rate: 0.8 }) : undefined);
-  const pieces = flying.pieces;
+  const fx = useBoardFx();
+  const motion = usePieceMotion();
+  const bezelRef = useRef<HTMLDivElement>(null);
   const [frameRef, frameBox] = useElementSize<HTMLDivElement>();
   // Without validation a board can show any position, including an empty one (pieces hidden) or a lone piece.
   const chess = useMemo(() => new Chess(fen, { skipValidation: true }), [fen]);
   const [selected, setSelected] = useState<Square | null>(null);
   const [promotion, setPromotion] = useState<PendingPromotion | null>(null);
 
-  useMoveSounds(fen, lastMove ?? null, sounds);
-
-  // A new position (opponent moved, or ours was accepted) clears any half-made move.
-  const [shownFen, setShownFen] = useState(fen);
-  if (shownFen !== fen) {
-    setShownFen(fen);
+  // A new position (opponent moved, or ours was accepted) clears any half-made move. When it is exactly
+  // `lastMove` played (live, or one step forward in a replay), that move gets its sound and effects.
+  const [shown, setShown] = useState<Shown>({ fen, played: null, nonce: 0 });
+  if (shown.fen !== fen) {
+    setShown({ fen, played: lastMove ? playedBetween(shown.fen, fen, lastMove) : null, nonce: shown.nonce + 1 });
     setSelected(null);
     setPromotion(null);
   }
+  const squareEl = (square: string) => document.getElementById(`${id}-square-${square}`);
+
+  // A promoted piece that isn't coming back off a capture rail arcs in from beside the board.
+  const promoted = shown.played?.promotion ?? null;
+  const arrivalMs = fx.level === 'small' ? SMALL_ARRIVAL_MS : ARRIVAL_MS;
+  const allFlights = useMemo(() => {
+    if (!promoted || !fx.arcs || flights?.some((f) => f.direction === 'in' && f.square === promoted.square)) return flights;
+    const color = promoted.piece.side === 'white' ? 'w' : 'b';
+    const arrival: PieceFlight = {
+      id: `promotion-${shown.nonce}`,
+      piece: `${color}${promoted.piece.type.toUpperCase()}` as PieceKey,
+      direction: 'in',
+      square: promoted.square,
+      target: () => {
+        const square = document.getElementById(`${id}-square-${promoted.square}`);
+        const board = bezelRef.current;
+        return square && board ? promotionStart(square.getBoundingClientRect(), board.getBoundingClientRect()) : null;
+      },
+      replaces: { piece: `${color}P`, from: promoted.from },
+      ms: arrivalMs,
+      twirl: true,
+    };
+    return [...(flights ?? []), arrival];
+  }, [flights, promoted, fx.arcs, shown.nonce, id, arrivalMs]);
+
+  const flying = useFlights(allFlights, id, usePieces(), (flight) => {
+    // A soft clack as a taken piece lands on its rail; a twinkle as a promoted piece lands on its square.
+    if (flight.direction === 'in') fx.promoted(squareEl(flight.square), sounds);
+    else if (sounds) playSound('click', { rate: 0.8 });
+  });
+  const pieces = flying.pieces;
+
+  usePlayedFx(shown, { fx, sounds, motion, squareEl, shake: bezelRef });
 
   const turn = sideOf(chess.turn());
   const canMove = !!onMove && (movable === 'both' || movable === turn);
@@ -253,6 +287,7 @@ export function Board8({
     >
       {/* The bezel: frame color, ink border, solid bottom edge, coordinates in the gutters. */}
       <div
+        ref={bezelRef}
         className="relative mx-auto aspect-square h-full"
         style={{
           padding: 'var(--bz-gutter)',
@@ -383,16 +418,44 @@ function buildSquareStyles(input: SquareStyleInput): Record<string, CSSPropertie
   return styles;
 }
 
-/** Plays a sound whenever `fen` advances by exactly the move in `lastMove`. */
-function useMoveSounds(fen: string, lastMove: { from: string; to: string } | null, enabled: boolean): void {
-  const previous = useRef(fen);
-  useEffect(() => {
-    const before = previous.current;
-    previous.current = fen;
-    if (!enabled || !lastMove || before === fen) return;
-    const sound = moveSoundBetween(before, fen, lastMove);
-    if (sound) playSound(sound);
-  }, [fen, lastMove, enabled]);
+/** The position on the board, and the move into it when it was exactly `lastMove` played. */
+interface Shown {
+  fen: string;
+  played: PlayedMove | null;
+  /** Counts position changes, so each move's sound and effects play once. */
+  nonce: number;
+}
+
+/**
+ * Sound and effects for a move that just arrived: move, castle and check sounds, each capture going off on its
+ * square with its tier's sound, and a promotion's twinkle right away when no piece flies in to show it.
+ */
+function usePlayedFx(
+  shown: Shown,
+  {
+    fx,
+    sounds,
+    motion,
+    squareEl,
+    shake,
+  }: { fx: BoardFx; sounds: boolean; motion: boolean; squareEl: (square: string) => Element | null; shake: { current: Element | null } },
+): void {
+  const handled = useRef(shown.nonce);
+  // Runs after every render but acts once per position, before it paints, so blasts measure the squares as drawn.
+  useLayoutEffect(() => {
+    if (handled.current === shown.nonce) return;
+    handled.current = shown.nonce;
+    const played = shown.played;
+    if (!played) return;
+    const tier = played.blasts[0]?.tier;
+    if (sounds) {
+      if (played.sound !== 'capture') playSound(played.sound);
+      // With Effects off a check that takes keeps just the check sound, as before.
+      if (tier && (played.sound === 'capture' || fx.level !== 'off')) playSound(fx.captureSound(tier));
+    }
+    for (const blast of played.blasts) fx.blast(squareEl(blast.square), blast.tier, { shake: shake.current });
+    if (played.promotion && !motion) fx.promoted(squareEl(played.promotion.square), sounds);
+  });
 }
 
 const GOOD_TINT = 'rgb(184 255 60 / 0.5)';

@@ -1,7 +1,7 @@
 import type { GameSummary, PlayerInfo } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
 import { i18nIn } from '@/lib/i18n/testing';
-import { formatGameDate, opponentOf, outcomeFor, rowChip, rowResult, rowTint, rowTitle, sideOf } from './gameView';
+import { formatGameDate, opponentOf, outcomeFor, questRowStars, rowChip, rowResult, rowTint, rowTitle, sideOf } from './gameView';
 
 const en = await i18nIn('en');
 
@@ -9,6 +9,17 @@ const alice: PlayerInfo = { kind: 'user', user: { id: 'a', name: 'Alice', avatar
 const bob: PlayerInfo = { kind: 'user', user: { id: 'b', name: 'Bob', avatarUrl: '' } };
 const team: PlayerInfo = { kind: 'team', name: 'Team', members: [{ id: 'c', name: 'Cat', avatarUrl: '' }] };
 const game = (white: PlayerInfo, black: PlayerInfo, result: GameSummary['result']) => ({ white, black, result });
+
+describe('questRowStars', () => {
+  it('shows the stars the server stored, so a win the safety net helped gets 2, not the 3 its moves would', () => {
+    expect(questRowStars({ moveCount: 21, meta: { quest: { stars: 2, safetyNetUsed: true } } }, 'win')).toBe(2);
+  });
+
+  it('counts moves for Daily games stored before stars were kept', () => {
+    expect(questRowStars({ moveCount: 21 }, 'win')).toBe(3);
+    expect(questRowStars({ moveCount: 21 }, 'loss')).toBe(0);
+  });
+});
 
 describe('outcomeFor', () => {
   it('reads the result from either side', () => {

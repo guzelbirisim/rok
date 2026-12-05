@@ -36,6 +36,8 @@ export function GameMini({ game, size, meId, receivedAt, offset, bare, selected,
     const reading = side.clock ? game.clocks?.[side.clock] : undefined;
     return {
       name: sideName(game, side, meId),
+      // A disc in the side's piece color: watchers see who is White and who is Black at a glance.
+      color,
       active: game.status === 'active' && board.turn === color,
       clock: reading && {
         ms: clockAtReceipt(reading.remainingMs, reading.running, receivedAt, game.serverNow, offset),

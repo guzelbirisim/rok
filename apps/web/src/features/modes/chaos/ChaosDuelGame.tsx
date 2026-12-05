@@ -1,7 +1,7 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { ArmyId, PieceKind } from '@rok/rules/chaos';
 import type { ChaosDuelView } from '@rok/shared';
-import { EqualIcon, FlagIcon, HandshakeIcon, XIcon } from 'lucide-react';
+import { EqualIcon, FlagIcon, XIcon } from 'lucide-react';
 import { ChaosBoard } from '@/boards/ChaosBoard';
 import { GameFrame } from '@/boards/GameFrame';
 import { MoveList } from '@/boards/MoveList';
@@ -13,7 +13,6 @@ import { Panel } from '@/ui/kit/Panel';
 import { useFirstTime } from '@/ui/kit/useFirstTime';
 import { Tip } from '@/ui/tooltip';
 import { ChaosPocket } from '../../chaos/ChaosPocket';
-import { ChaosRulesButton } from '../../chaos/ChaosRulesButton';
 import { ChaosViewBoard, DraftCompact } from '../../chaos/CompactParts';
 import { DraftPoolPanel, useDraftScreen } from '../../chaos/DraftScreen';
 import { DropCoach } from '../../chaos/DropCoach';
@@ -27,7 +26,7 @@ import { CenterEndBadge } from '../../session/FinalMarks';
 import { FlagOverlay } from '../../session/FlagOverlay';
 import { MoveStrip } from '../../session/MoveStrip';
 import { CompactResult } from '../../session/ResultPanel';
-import { ACTION_BUTTON, ActionRow, OfferBar, PAUSED_LABEL, RESIGN_BUTTON } from '../shared/GameActions';
+import { ACTION_BUTTON, ActionRow, PAUSED_LABEL, RESIGN_BUTTON } from '../shared/GameActions';
 import type { CompactViewProps, GameViewProps } from '../types';
 
 const other = (army: ArmyId): ArmyId => (army === 'white' ? 'black' : 'white');
@@ -88,7 +87,7 @@ function DuelDraft({ session, game, send, Seat, wide, frame }: GameViewProps<'ch
   });
 }
 
-function DuelPlay({ session, game, send, Seat, wide, frame }: GameViewProps<'chaos'>) {
+function DuelPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewProps<'chaos'>) {
   const { t } = useLingui();
   const { bottom, top } = sidesOf(game);
   const play = useChaosPlay(game, send);
@@ -199,82 +198,72 @@ function DuelPlay({ session, game, send, Seat, wide, frame }: GameViewProps<'cha
     </div>
   );
 
-  const theirOffer = playing && !paused && game.drawOffer !== null && game.drawOffer !== game.you;
-  const controls =
-    playing &&
-    (theirOffer ? (
-      <OfferBar
-        icon={<HandshakeIcon className="text-star" aria-hidden />}
-        actions={
-          <>
-            <Button size="sm" onClick={() => void send({ type: 'draw', action: 'accept', offerId: game.drawOfferId ?? undefined })}>
-              <Trans>Yes</Trans>
-            </Button>
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => void send({ type: 'draw', action: 'decline', offerId: game.drawOfferId ?? undefined })}
-            >
-              <Trans>No</Trans>
-            </Button>
-          </>
-        }
-      >
-        <Trans>Accept a draw?</Trans>
-      </OfferBar>
-    ) : (
-      <ActionRow>
-        {game.canAbort && (
-          <Tip label={t`Cancel the game before it gets going. Nobody wins or loses.`}>
-            <Button variant="secondary" className={ACTION_BUTTON} onClick={() => void send({ type: 'abort' })}>
-              <XIcon /> <Trans>Abort</Trans>
-            </Button>
-          </Tip>
-        )}
-        <Tip
-          label={
-            paused
-              ? t(PAUSED_LABEL)
-              : game.drawOffer === game.you
-                ? t`Waiting for their answer`
-                : t`Offer a draw: if they agree, nobody wins`
-          }
-        >
-          <Button
-            variant="secondary"
-            className={ACTION_BUTTON}
-            disabled={paused || game.drawOffer === game.you}
-            onClick={() => void send({ type: 'draw', action: 'offer' })}
-          >
-            <EqualIcon /> {game.drawOffer === game.you ? t`Offered` : t({ message: 'Draw', context: 'offer' })}
+  // The other side's draw offer shows over the board (the screen's offer banner).
+  const controls = playing && (
+    <ActionRow>
+      {game.canAbort && (
+        <Tip label={t`Cancel the game before it gets going. Nobody wins or loses.`}>
+          <Button variant="secondary" className={ACTION_BUTTON} onClick={() => void send({ type: 'abort' })}>
+            <XIcon /> <Trans>Abort</Trans>
           </Button>
         </Tip>
-        <Tip label={paused ? t(PAUSED_LABEL) : t`Give up this game. Your opponent wins.`}>
-          <ConfirmButton
-            variant="secondary"
-            className={RESIGN_BUTTON}
-            disabled={paused}
-            title={t`Resign?`}
-            description={t`Your opponent wins this one.`}
-            illustration="raisedHand"
-            confirmLabel={t`Resign`}
-            onConfirm={() => void send({ type: 'resign' })}
-          >
-            <FlagIcon /> <Trans>Resign</Trans>
-          </ConfirmButton>
-        </Tip>
-      </ActionRow>
-    ));
+      )}
+      <Tip
+        label={
+          paused ? t(PAUSED_LABEL) : game.drawOffer === game.you ? t`Waiting for their answer` : t`Offer a draw: if they agree, nobody wins`
+        }
+      >
+        <Button
+          variant="secondary"
+          className={ACTION_BUTTON}
+          disabled={paused || game.drawOffer === game.you}
+          onClick={() => void send({ type: 'draw', action: 'offer' })}
+        >
+          <EqualIcon /> {game.drawOffer === game.you ? t`Offered` : t({ message: 'Draw', context: 'offer' })}
+        </Button>
+      </Tip>
+      <Tip label={paused ? t(PAUSED_LABEL) : t`Give up this game. Your opponent wins.`}>
+        <ConfirmButton
+          variant="secondary"
+          className={RESIGN_BUTTON}
+          disabled={paused}
+          title={t`Resign?`}
+          description={t`Your opponent wins this one.`}
+          illustration="raisedHand"
+          confirmLabel={t`Resign`}
+          onConfirm={() => void send({ type: 'resign' })}
+        >
+          <FlagIcon /> <Trans>Resign</Trans>
+        </ConfirmButton>
+      </Tip>
+    </ActionRow>
+  );
 
   if (wide) {
+    const byBoard = clocks === 'board';
     return frame({
       board: boardView,
-      top: pocketRow(top),
-      bottom: pocketRow(bottom),
-      left: (
+      top: byBoard ? (
+        <div className="flex flex-col gap-2">
+          <Seat seatId={top} size="bar" subtitle={subtitle(top)} />
+          {pocketRow(top)}
+        </div>
+      ) : (
+        pocketRow(top)
+      ),
+      bottom: byBoard ? (
+        <div className="flex flex-col gap-2">
+          {pocketRow(bottom)}
+          <Seat seatId={bottom} size="bar" subtitle={subtitle(bottom)} />
+        </div>
+      ) : (
+        pocketRow(bottom)
+      ),
+      left: byBoard ? (
+        chips
+      ) : (
         <>
           {chips}
-          <ChaosRulesButton mutators={game.config} />
           <Seat seatId={top} size="lg" subtitle={subtitle(top)} />
           <Seat seatId={bottom} size="lg" subtitle={subtitle(bottom)} />
         </>
@@ -290,6 +279,7 @@ function DuelPlay({ session, game, send, Seat, wide, frame }: GameViewProps<'cha
       controls,
     });
   }
+  const seatSize = tight ? 'sm' : clocks === 'board' ? 'bar' : 'md';
   return frame({
     board: boardView,
     top: (
@@ -299,13 +289,13 @@ function DuelPlay({ session, game, send, Seat, wide, frame }: GameViewProps<'cha
           {chips}
           {pocketRow(top)}
         </div>
-        <Seat seatId={top} size={tight ? 'sm' : 'md'} subtitle={subtitle(top)} />
+        <Seat seatId={top} size={seatSize} subtitle={subtitle(top)} />
       </div>
     ),
     bottom: (
       <div className="flex flex-col gap-2">
         {pocketRow(bottom)}
-        <Seat seatId={bottom} size={tight ? 'sm' : 'md'} subtitle={subtitle(bottom)} />
+        <Seat seatId={bottom} size={seatSize} subtitle={subtitle(bottom)} />
         {!tight && <MoveStrip sans={sans} current={sans.length - 1} />}
       </div>
     ),

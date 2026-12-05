@@ -9,20 +9,24 @@ import { i18nFor } from '../../i18n';
 import { type DiscordApi, DiscordApiError } from '../../platform/discord';
 import { FakeTime } from '../../sessions/testing';
 import { createTestContext, type TestContext, type TestUser } from '../../testing';
+import { CommunityPlays } from '../interactions/plays';
+import type { CommunityPlay } from '../interactions/schema';
 import { CARD_EDIT_GAP_MS, CARD_TOKEN_MS, cardContent, summaryContent, TOKEN_SWEEP_MS } from './cards';
 import { recapSvg } from './recap';
 import { EVAL_BUCKETS } from './schedule';
-import { dailyCards, dailyChannelCards, dailySummaries } from './schema';
+import { dailyCards, dailySummaries } from './schema';
 import { DailyService } from './service';
 
 const en = i18nFor('en');
+const tr = i18nFor('tr');
 
 const DAY = 86_400_000;
 /** Monday 7 December 2026, noon UTC: daily #7. */
 const MONDAY_NOON = Date.UTC(2026, 11, 7, 12);
 /** White to move mates with Ra8. */
 const BACK_RANK = '6k1/1p3ppp/8/8/8/8/5PPP/R5K1 w - - 0 1';
-const PLAY_NOW = [{ type: 1, components: [{ type: 2, style: 1, label: 'Play now!', custom_id: 'rok:play:/daily' }] }];
+const PLAY_NOW = [{ type: 1, components: [{ type: 2, style: 1, label: 'Play now!', custom_id: 'rok:play' }] }];
+const BLITZ = { timeControl: { initialMs: 180_000, incrementMs: 2_000 }, color: 'white' };
 
 interface Call {
   method: string;
@@ -34,23 +38,25 @@ interface Call {
 
 let t: TestContext;
 let time: FakeTime;
+let plays: CommunityPlays;
 let app: FastifyInstance;
 let privateKey: KeyObject;
 let publicKeyHex: string;
 let calls: Call[];
+/** Every call of the test, also those before a `calls = []`. */
+let sent: Call[];
 let reply: (call: Call) => unknown;
 
-/** (Re)starts the daily service and the HTTP app on the same database, like a server restart. */
+/** (Re)starts the community plays, the daily service and the HTTP app on the same database, like a server restart. */
 async function boot(): Promise<void> {
   await app?.close();
-  const positions = EVAL_BUCKETS.map((b) => ({
-    id: `p${b.bucket}`,
-    fen: BACK_RANK,
-    color: 'white' as const,
-    eval: b.minCp,
-    bucket: b.bucket,
-  }));
-  t.services.daily = new DailyService({ ...t.services, engine: new FakeEngine(), secret: 'test-secret', time, positions });
+  // The fake engine scores every position 0; matching it keeps the safety net out of these games.
+  const positions = EVAL_BUCKETS.map((b) => ({ id: `p${b.bucket}`, fen: BACK_RANK, color: 'white' as const, eval: 0, bucket: b.bucket }));
+  // On the fake clock, so plays fall on the cards' days; the services being replaced stop listening.
+  plays.stop();
+  t.services.daily.cards.stop();
+  plays = new CommunityPlays({ ...t.services, time });
+  t.services.daily = new DailyService({ ...t.services, plays, engine: new FakeEngine(), secret: 'test-secret', time, positions });
   app = await buildApp({ ...t.services, env: { ...t.services.env, DISCORD_PUBLIC_KEY: publicKeyHex } });
 }
 
@@ -62,6 +68,7 @@ beforeEach(async () => {
   privateKey = pair.privateKey;
   publicKeyHex = pair.publicKey.export({ format: 'der', type: 'spki' }).subarray(-32).toString('hex');
   calls = [];
+  sent = [];
   let posted = 0;
   reply = (call) => ({ id: call.method === 'POST' ? `m${++posted}` : 'edited' });
   // Typed as the real client: the fake's override takes no arguments.
@@ -77,15 +84,21 @@ beforeEach(async () => {
       auth,
     };
     calls.push(call);
+    sent.push(call);
     return reply(call);
   }) as DiscordApi['request']);
+  // Replaced by one on the fake clock in `boot`.
+  plays = t.services.plays;
   await boot();
 });
 
 afterEach(async () => {
   await settle();
+  // Mentions show as names; no post or edit ever notifies anyone.
+  for (const call of sent) expect(call.payload.allowed_mentions).toEqual({ parse: [] });
   await t.services.daily.quality.idle();
   t.services.daily.cards.stop();
+  plays.stop();
   await app.close();
   t.close();
 });
@@ -152,11 +165,35 @@ async function giveUp(p: TestUser) {
   return p.api.daily.resign({ number });
 }
 
+let sessions = 0;
+
+/** A game in server `guildId` ended: `winners` (one team) beat `losers`, or everyone drew. */
+function finished(
+  guildId: string,
+  winners: TestUser[],
+  losers: TestUser[],
+  options: { draw?: boolean; mode?: string; tournament?: boolean } = {},
+) {
+  const seat = (team: string) => (p: TestUser, i: number) => ({ seatId: `${team}${i}`, team, user: p.user });
+  t.services.events.emit('session.finished', {
+    sessionId: `s${++sessions}`,
+    mode: options.mode ?? 'standard',
+    config: BLITZ,
+    roomId: null,
+    guildId,
+    origin: options.tournament ? { kind: 'tournament', tournamentId: 't1' } : { kind: 'table' },
+    seats: [...winners.map(seat('w')), ...losers.map(seat('l'))],
+    result: options.draw ? { kind: 'draw', winners: [], reason: 'agreement' } : { kind: 'win', winners: ['w'], reason: 'resign' },
+    gameIds: [],
+    endedAt: time.now(),
+  });
+}
+
 const cardRows = (communityId: string) =>
   t.services.db.select().from(dailyCards).where(eq(dailyCards.communityId, communityId)).orderBy(dailyCards.createdAt).all();
-const summaries = () => calls.filter((c) => c.payload.content?.includes('results'));
+const summaries = () => calls.filter((c) => /^(📊|Here are yesterday's results:)/.test(c.payload.content ?? ''));
 
-describe("who's playing card", () => {
+describe('launch card', () => {
   it('answers a launch with LAUNCH_ACTIVITY, posts the card as its follow-up and keeps it up to date', async () => {
     const alice = t.signIn('111', 'alice');
     const bob = t.signIn('222', 'bob');
@@ -167,13 +204,13 @@ describe("who's playing card", () => {
       {
         method: 'POST',
         path: '/webhooks/100/tok-a',
-        file: 'recap.png',
+        file: null,
         auth: null,
         payload: {
-          content: "**alice** opened Rok. Today's Daily quest is waiting!",
-          allowed_mentions: { parse: [], users: [] },
+          content: "**alice** opened Rok.\nNo games yet today. Come play!\n-# 📅 Today's Daily quest is waiting!",
+          allowed_mentions: { parse: [] },
           components: PLAY_NOW,
-          attachments: [{ id: 0, filename: 'recap.png' }],
+          attachments: [],
         },
       },
     ]);
@@ -182,6 +219,14 @@ describe("who's playing card", () => {
     // Edits wait out the gap after the post; the last change lands.
     await inChannel('g1', 'c1', alice, bob);
     await alice.api.daily.start();
+    const id = t.services.sessions.startMatch({
+      mode: 'standard',
+      config: BLITZ,
+      players: [alice.user, bob.user],
+      roomId: 'd:inst-c1',
+      guildId: 'g1',
+      origin: { kind: 'table' },
+    });
     await settle();
     expect(calls).toHaveLength(1);
     time.advance(CARD_EDIT_GAP_MS);
@@ -189,25 +234,64 @@ describe("who's playing card", () => {
     expect(calls[1]).toMatchObject({
       method: 'PATCH',
       path: '/webhooks/100/tok-a/messages/m1',
-      file: 'recap.png',
-      auth: null,
-      payload: { content: '**alice** is playing the Daily quest', components: PLAY_NOW, attachments: [{ id: 0, filename: 'recap.png' }] },
+      file: null,
+      payload: {
+        content: [
+          '**alice** opened Rok.',
+          '🎮 **alice** and **bob** are playing · Classic 3+2',
+          '-# 📅 **alice** is playing the Daily quest',
+        ].join('\n'),
+        components: PLAY_NOW,
+      },
     });
 
-    await bob.api.daily.start();
-    await alice.api.daily.move({ number: 7, uci: 'h2h3', ply: 0 });
-    await settle();
-    expect(calls).toHaveLength(2);
+    // bob resigns: the game moves from "playing" to the day's results.
+    await bob.api.sessions.command({ id, rev: 0, command: { type: 'resign' } });
     time.advance(CARD_EDIT_GAP_MS);
     await settle();
     expect(calls.map((c) => c.method)).toEqual(['POST', 'PATCH', 'PATCH']);
-    expect(calls[2]!.payload.content).toBe('**alice** and 1 other are playing the Daily quest');
+    expect(calls[2]!.payload.content).toBe(
+      ['**alice** opened Rok.', '♟️ **alice** beat **bob** · Classic 3+2', '-# 📅 **alice** is playing the Daily quest'].join('\n'),
+    );
 
     // Another launch while the card is live: still one card.
     expect((await launch(bob, 'g1', 'c2', 'tok-b')).json()).toEqual({ type: 12 });
     await settle();
     expect(calls.filter((c) => c.method === 'POST')).toHaveLength(1);
     expect(cardRows('g1')).toHaveLength(1);
+  });
+
+  it('tells finished games, draws, team games and tournaments newest first, and only in its own server', async () => {
+    const [a, b, c, d] = ['1', '2', '3', '4'].map((id) => t.signIn(id, `p${id}`)) as [TestUser, TestUser, TestUser, TestUser];
+    await launch(a, 'g1', 'c1', 'tok-a');
+    finished('g1', [a], [b]);
+    finished('g1', [], [c, d], { draw: true, mode: 'chaos' });
+    t.services.events.emit('tournament.started', { tournamentId: 't1', communityId: 'g1', format: 'arena', name: 'Friday' });
+    // Tournament games are told by the tournament's lines.
+    finished('g1', [a], [c], { tournament: true });
+    finished('g1', [a, b], [c, d], { mode: 'bughouse' });
+    t.services.events.emit('tournament.finished', {
+      tournamentId: 't1',
+      communityId: 'g1',
+      format: 'arena',
+      name: 'Friday',
+      winnerId: '1',
+    });
+    finished('g2', [c], [d]);
+    time.advance(CARD_EDIT_GAP_MS);
+    await settle();
+    expect(calls.map((x) => x.method)).toEqual(['POST', 'PATCH']);
+    expect(calls[1]!.payload.content).toBe(
+      [
+        '**p1** opened Rok.',
+        '🏆 **p1** won the arena **Friday**',
+        '♟️ **p1** and **p2** beat **p3** and **p4** · Bughouse 3+2',
+        '🏁 The arena **Friday** started',
+        '🤝 **p3** and **p4** drew · Chaos Duel 3+2',
+        '♟️ **p1** beat **p2** · Classic 3+2',
+        "-# 📅 Today's Daily quest is waiting!",
+      ].join('\n'),
+    );
   });
 
   it("stops editing when the launch's token runs out, and the next launch posts a new card", async () => {
@@ -222,10 +306,11 @@ describe("who's playing card", () => {
     await alice.api.daily.start();
     await settle();
     expect(calls.map((c) => `${c.method} ${c.path}`)).toEqual(['POST /webhooks/100/tok-a', 'PATCH /webhooks/100/tok-a/messages/m1']);
-    await alice.api.daily.move({ number: 7, uci: 'h2h3', ply: 0 });
+    finished('g1', [alice], [bob]);
     time.advance(CARD_EDIT_GAP_MS);
     await settle();
     await bob.api.daily.start();
+    finished('g1', [bob], [alice]);
     time.advance(CARD_EDIT_GAP_MS);
     await settle();
     expect(calls).toHaveLength(2);
@@ -235,7 +320,14 @@ describe("who's playing card", () => {
     expect(calls[2]).toMatchObject({
       method: 'POST',
       path: '/webhooks/100/tok-b',
-      payload: { content: '**bob** and 1 other are playing the Daily quest' },
+      payload: {
+        content: [
+          '**bob** opened Rok.',
+          '♟️ **bob** beat **alice** · Classic 3+2',
+          '♟️ **alice** beat **bob** · Classic 3+2',
+          '-# 📅 **bob** and 1 other are playing the Daily quest',
+        ].join('\n'),
+      },
     });
     expect(cardRows('g1')).toMatchObject([
       { messageId: 'm1', token: null },
@@ -294,10 +386,11 @@ describe("who's playing card", () => {
 
   it('writes the card in the language of the server, also after a restart', async () => {
     const alice = t.signIn('111', 'alice');
+    const bob = t.signIn('222', 'bob');
     await launch(alice, 'g1', 'c1', 'tok-a', 'tr');
     await settle();
     expect(calls[0]?.payload).toMatchObject({
-      content: "**alice** Rok'u açtı. Bugünün Günlük görevi seni bekliyor!",
+      content: "**alice** Rok'u açtı.\nBugün henüz oyun yok. Gel oyna!\n-# 📅 Bugünün Günlük görevi seni bekliyor!",
       components: [{ components: [{ label: 'Şimdi oyna!' }] }],
     });
     await inChannel('g1', 'c1', alice);
@@ -305,9 +398,13 @@ describe("who's playing card", () => {
     t.services.daily.cards.stop();
     await boot();
     await alice.api.daily.start();
+    finished('g1', [alice], [bob]);
     time.advance(CARD_EDIT_GAP_MS);
     await settle();
-    expect(calls.at(-1)).toMatchObject({ method: 'PATCH', payload: { content: '**alice** Günlük görevi oynuyor' } });
+    expect(calls.at(-1)).toMatchObject({
+      method: 'PATCH',
+      payload: { content: '♟️ **alice**, **bob** karşısında kazandı · Klasik 3+2\n-# 📅 **alice** Günlük görevi oynuyor' },
+    });
   });
 
   it('lets the next launch post a new card once the card was deleted, and never fails a move over Discord', async () => {
@@ -337,7 +434,7 @@ describe("who's playing card", () => {
     expect(calls.at(-1)).toMatchObject({
       method: 'POST',
       path: '/webhooks/100/tok-c',
-      payload: { content: '**alice** is playing the Daily quest' },
+      payload: { content: '**alice** opened Rok.\nNo games yet today. Come play!\n-# 📅 **alice** is playing the Daily quest' },
     });
     expect(cardRows('g1').at(-1)).toMatchObject({ messageId: 'm9', token: 'tok-c' });
   });
@@ -356,7 +453,11 @@ describe("who's playing card", () => {
     time.advance(CARD_EDIT_GAP_MS);
     await settle();
     expect(calls.slice(2)).toMatchObject([
-      { method: 'PATCH', path: '/webhooks/100/tok-gdm/messages/m2', payload: { content: '**bob** played the Daily quest' } },
+      {
+        method: 'PATCH',
+        path: '/webhooks/100/tok-gdm/messages/m2',
+        payload: { content: '**bob** opened Rok.\nNo games yet today. Come play!\n-# 📅 **bob** played the Daily quest' },
+      },
     ]);
     expect(t.services.daily.boards.recapData(7, 'gdm1', 'chat')).toMatchObject({ scope: 'chat', rows: [{ name: 'bob' }] });
   });
@@ -370,20 +471,38 @@ describe("who's playing card", () => {
     expect(calls).toEqual([]);
   });
 
-  it('names the player who opened Rok before those who played', () => {
+  it('stays within Discord limits on a busy day, and names the Daily player who played last', () => {
+    const name = (id: string) => `**${'x'.repeat(30)}${id}**`;
+    const plays: CommunityPlay[] = Array.from({ length: 40 }, (_, i) => ({
+      kind: 'game',
+      mode: 'bughouse',
+      clock: null,
+      tournament: false,
+      result: 'win',
+      winners: [`${i}a`, `${i}b`],
+      others: [`${i}c`, `${i}d`],
+    }));
+    const live = Array.from({ length: 5 }, (_, i) => ({ mode: 'standard', clock: null, userIds: [`l${i}`, `m${i}`] }));
     const player = (id: string, status: 'won' | 'playing') => ({ user: { id, name: `n${id}`, avatarUrl: '' }, status, stars: 3 as const });
-    expect(cardContent(en, '9', 'Zed_', [player('1', 'won'), player('2', 'won')])).toBe(
-      '**Zed\\_** opened Rok. **n1** and 1 other played the Daily quest',
-    );
-    expect(cardContent(en, '2', 'Bob', [player('1', 'won'), player('2', 'playing')])).toBe(
-      '**n2** and 1 other are playing the Daily quest',
-    );
-    expect(cardContent(en, '9', '', [])).toBe("Today's Daily quest is waiting!");
+    const daily = [player('1', 'won'), player('2', 'playing')];
+    const content = cardContent(en, { launcher: 'Zed_', live, plays, daily, dailyLeadId: '2' }, name);
+    const lines = content.split('\n');
+    expect(content.length).toBeLessThanOrEqual(2000);
+    expect(lines[0]).toBe('**Zed\\_** opened Rok.');
+    expect(lines.filter((l) => l.startsWith('🎮'))).toHaveLength(3);
+    expect(lines).toContain('and 2 more games going on');
+    // Newest first.
+    expect(lines.find((l) => l.startsWith('♟️'))).toContain('39a');
+    expect(lines.at(-2)).toMatch(/^and \d+ more today$/);
+    expect(lines.at(-1)).toBe('-# 📅 **n2** and 1 other are playing the Daily quest');
+
+    const turkish = cardContent(tr, { launcher: '', live: live.slice(0, 1), plays: [], daily: [], dailyLeadId: '' }, name);
+    expect(turkish).toBe(`🎮 ${name('l0')} ve ${name('m0')} oynuyor · Klasik\n-# 📅 Bugünün Günlük görevi seni bekliyor!`);
   });
 });
 
 describe('next-day summary', () => {
-  it('posts yesterday’s results with pings on the first launch of the day, once per community', async () => {
+  it("posts yesterday's play with mentions that ping nobody on the first launch of the day, once per community", async () => {
     const alice = t.signIn('111', 'alice');
     const bob = t.signIn('222', 'bob');
     const carol = t.signIn('333', 'carol');
@@ -392,16 +511,26 @@ describe('next-day summary', () => {
     await inChannel('g1', 'c1', alice, bob, carol, dan);
     await inChannel('g2', 'c9', erin);
 
-    // Day 7: alice wins. Day 8: alice and dan win, bob gives up, carol is still playing.
+    // Day 7: alice wins the Daily. Day 8: games, an arena, and the Daily for alice and dan.
     await launch(alice, 'g1', 'c1');
     await win(alice);
     time.advance(DAY);
     await launch(alice, 'g1', 'c1');
+    finished('g1', [alice], [bob]);
+    finished('g1', [dan], [carol]);
+    finished('g1', [alice], [carol], { tournament: true });
+    finished('g1', [], [bob, dan], { draw: true });
+    t.services.events.emit('tournament.finished', {
+      tournamentId: 't1',
+      communityId: 'g1',
+      format: 'arena',
+      name: 'Friday',
+      winnerId: '111',
+    });
     await win(alice);
     await win(dan);
     await giveUp(bob);
-    await carol.api.daily.start();
-    // erin plays in g2, where nobody launched Rok that day: no summary there.
+    // erin only plays the Daily, in g2, where nobody launched Rok that day.
     await win(erin);
     await settle();
 
@@ -416,27 +545,46 @@ describe('next-day summary', () => {
       {
         method: 'POST',
         path: '/webhooks/100/tok-9',
-        file: 'recap.png',
+        file: null,
         auth: null,
         payload: {
           content: [
-            "Your server is on a 2 day streak! 🔥 Here are yesterday's results:",
-            '⭐⭐⭐ <@111> **dan**',
-            'Missed: <@222>',
-            'Still playing: <@333>',
+            '📊 Yesterday in Rok: 4 games, 4 players',
+            '🏆 Top winners: <@111> (2 wins), **dan** (1 win)',
+            '🔥 Longest streak: <@111>, 2 wins in a row',
+            '🏆 <@111> won the arena **Friday**',
+            '-# 📅 Daily quest: 3 played · best: **alice** ⭐⭐⭐ · 2 day streak 🔥',
           ].join('\n'),
-          allowed_mentions: { parse: [], users: ['111', '222', '333'] },
+          allowed_mentions: { parse: [] },
+          components: PLAY_NOW,
+          attachments: [],
+        },
+      },
+      {
+        method: 'POST',
+        path: '/webhooks/100/tok-g2',
+        file: 'recap.png',
+        auth: null,
+        payload: {
+          content: "Here are yesterday's results:\n-# 📅 Daily quest: 1 played · best: **erin** ⭐⭐⭐",
+          allowed_mentions: { parse: [] },
           components: PLAY_NOW,
           attachments: [{ id: 0, filename: 'recap.png' }],
         },
       },
     ]);
     // The summary comes first, then today's card in each community.
-    expect(calls.map((c) => c.path)).toEqual(['/webhooks/100/tok-9', '/webhooks/100/tok-9', '/webhooks/100/tok-g2']);
+    expect(calls.map((c) => c.path)).toEqual([
+      '/webhooks/100/tok-9',
+      '/webhooks/100/tok-9',
+      '/webhooks/100/tok-g2',
+      '/webhooks/100/tok-g2',
+    ]);
     // Day 7's summary went out with the first launch on day 8.
-    expect(t.services.db.select().from(dailySummaries).orderBy(dailySummaries.day).all()).toMatchObject([
+    expect(t.services.db.select().from(dailySummaries).orderBy(dailySummaries.day, dailySummaries.communityId).all()).toMatchObject([
       { communityId: 'g1', day: 7, messageId: expect.any(String) },
       { communityId: 'g1', day: 8, messageId: expect.any(String), postedAt: time.now() },
+      { communityId: 'g2', day: 8, messageId: expect.any(String) },
     ]);
 
     // Later launches that day, also after a restart, don't post it again.
@@ -448,10 +596,10 @@ describe('next-day summary', () => {
     time.advance(CARD_TOKEN_MS);
     await launch(carol, 'g1', 'c1');
     await settle();
-    expect(summaries()).toHaveLength(1);
+    expect(summaries()).toHaveLength(2);
   });
 
-  it('gives the day back when the post fails, so the next launch tries again; DMs get a chat streak', async () => {
+  it('gives the day back when the post fails, so the next launch tries again', async () => {
     const alice = t.signIn('111', 'alice');
     await inChannel(null, 'dm1', alice);
     await launch(alice, null, 'dm1');
@@ -460,7 +608,7 @@ describe('next-day summary', () => {
 
     time.advance(DAY);
     reply = (call) => {
-      if (call.payload.content?.includes('results')) throw new DiscordApiError(500, 'Discord is down');
+      if (call.payload.content?.startsWith("Here are yesterday's results:")) throw new DiscordApiError(500, 'Discord is down');
       return { id: 'm5' };
     };
     await launch(alice, null, 'dm1');
@@ -470,46 +618,50 @@ describe('next-day summary', () => {
     reply = () => ({ id: 'm6' });
     await launch(alice, null, 'dm1');
     await settle();
-    expect(summaries().at(-1)).toMatchObject({ payload: { content: "Here are yesterday's results:\n⭐⭐⭐ <@111>" } });
+    expect(summaries().at(-1)).toMatchObject({
+      payload: { content: "Here are yesterday's results:\n-# 📅 Daily quest: 1 played · best: **alice** ⭐⭐⭐" },
+    });
     expect(t.services.db.select().from(dailySummaries).all()).toMatchObject([{ communityId: 'dm1', day: 7, messageId: 'm6' }]);
   });
 
-  it('summarizes a server whose last card came from the old bot', async () => {
+  it('posts nothing for a day nobody played', async () => {
     const alice = t.signIn('111', 'alice');
-    await inChannel('g1', 'c1', alice);
-    await win(alice);
-    t.services.db
-      .insert(dailyChannelCards)
-      .values({ day: 7, channelId: 'c1', guildId: 'g1', messageId: 'old', createdAt: 0, updatedAt: 0 })
-      .run();
-    time.advance(DAY);
     await launch(alice, 'g1', 'c1');
-    await settle();
-    expect(summaries()).toHaveLength(1);
+    time.advance(DAY);
+    calls = [];
+    await launch(alice, 'g1', 'c1');
+    expect(calls).toHaveLength(1);
+    expect(summaries()).toEqual([]);
   });
 
-  it('opens without a streak below two days and groups every result', () => {
-    const player = (id: string, status: 'won' | 'failed' | 'playing', stars: 0 | 1 | 2 | 3) => ({
-      user: { id, name: `n${id}`, avatarUrl: '' },
-      status,
-      stars,
+  it('reads in Turkish, and stays within Discord limits', () => {
+    const game = (winner: string, loser: string): CommunityPlay => ({
+      kind: 'game',
+      mode: 'standard',
+      clock: null,
+      tournament: false,
+      result: 'win',
+      winners: [winner],
+      others: [loser],
     });
-    const { content, mentions } = summaryContent(en, 1, [
-      player('1', 'won', 3),
-      player('2', 'won', 2),
-      player('3', 'won', 2),
-      player('4', 'won', 1),
-      player('5', 'failed', 0),
-    ]);
-    expect(content).toBe("Here are yesterday's results:\n⭐⭐⭐ <@1>\n⭐⭐ <@2> <@3>\n⭐ <@4>\nMissed: <@5>");
-    expect(mentions).toEqual(['1', '2', '3', '4', '5']);
-    expect(summaryContent(en, 3, [player('1', 'won', 3)], 'chat').content).toMatch(/^Your chat is on a 3 day streak!/);
+    const nameOf = (id: string) => `n${id}`;
+    const turkish = summaryContent(tr, { plays: [game('1', '2'), game('1', 'dev-3')], daily: [], streakDays: 0 }, nameOf);
+    expect(turkish).toBe(
+      ["📊 Dün Rok'ta: 2 oyun, 3 oyuncu", '🏆 En çok kazananlar: <@1> (2 galibiyet)', '🔥 En uzun seri: <@1>, üst üste 2 galibiyet'].join(
+        '\n',
+      ),
+    );
 
-    const crowd = Array.from({ length: 150 }, (_, i) => player(String(10_000_000_000_000_000n + BigInt(i)), 'won', 3));
-    const big = summaryContent(en, 0, crowd);
-    expect(big.content.length).toBeLessThanOrEqual(2000);
-    expect(big.mentions.length).toBeLessThanOrEqual(100);
-    expect(big.content).toMatch(/\nand \d+ more$/);
+    const tournaments: CommunityPlay[] = Array.from({ length: 50 }, (_, i) => ({
+      kind: 'tournament',
+      event: 'finished',
+      format: 'arena',
+      name: 'x'.repeat(40),
+      winnerId: String(1000 + i),
+    }));
+    const big = summaryContent(en, { plays: tournaments, daily: [], streakDays: 0 }, nameOf);
+    expect(big.length).toBeLessThanOrEqual(2000);
+    expect(big).toMatch(/\nand 47 more tournaments$/);
   });
 });
 

@@ -1,4 +1,3 @@
-import '@fontsource/bungee/latin-400.css';
 import './app/fonts.css';
 import './app/theme.css';
 import { RouterProvider } from '@tanstack/react-router';

@@ -29,8 +29,8 @@ const a = dailyAttempts;
 /** 1 for a won attempt, 0 otherwise: the leaderboard's first sort key. */
 const WON = sql<number>`(${a.status} = 'won')`;
 const [THREE, TWO, ONE] = QUEST_STAR_MOVES;
-/** questStars in SQL, for sums over many attempts. */
-const STARS = sql<number>`(case when ${a.status} != 'won' then 0 when ${a.playerMoves} <= ${THREE} then 3 when ${a.playerMoves} <= ${TWO} then 2 when ${a.playerMoves} <= ${ONE} then 1 else 0 end)`;
+/** questStars in SQL, for sums over many attempts (the safety net caps a win at 2). */
+const STARS = sql<number>`(case when ${a.status} != 'won' then 0 when ${a.playerMoves} <= ${THREE} and not ${a.safetyNetUsed} then 3 when ${a.playerMoves} <= ${TWO} then 2 when ${a.playerMoves} <= ${ONE} then 1 else 0 end)`;
 
 const dateOf = (day: number) => utcDate(dayStartMs(day));
 
@@ -156,7 +156,7 @@ export class DailyBoards {
   private dayEntries(day: number, guildId: string | null, revealed: boolean, limit: number) {
     const finished = and(eq(a.day, day), ne(a.status, 'playing'), this.inGuild(guildId));
     const order = revealed
-      ? [desc(WON), asc(a.playerMoves), asc(a.timeMs), asc(a.endedAt), asc(a.userId)]
+      ? [desc(WON), desc(STARS), asc(a.playerMoves), asc(a.timeMs), asc(a.endedAt), asc(a.userId)]
       : [asc(a.endedAt), asc(a.userId)];
     const rows = this.db
       .select()
@@ -181,7 +181,7 @@ export class DailyBoards {
             ending: row.ending,
             playerMoves: row.playerMoves,
             timeMs: row.timeMs,
-            stars: questStars(row.status, row.playerMoves),
+            stars: questStars(row.status, row.playerMoves, row.safetyNetUsed),
             quality: decodeQuality(row.quality),
             gameId: row.gameId,
           }
@@ -205,13 +205,16 @@ export class DailyBoards {
   /** 1 + how many finished attempts in scope rank ahead of `row` (same order as the board). */
   private rankOf(row: AttemptRow, finished: SQL | undefined): number {
     const won = row.status === 'won' ? 1 : 0;
+    const stars = questStars(row.status, row.playerMoves, row.safetyNetUsed);
     const endedAt = row.endedAt ?? 0;
+    const tied = and(eq(WON, won), eq(STARS, stars));
     const ahead = or(
       gt(WON, won),
-      and(eq(WON, won), lt(a.playerMoves, row.playerMoves)),
-      and(eq(WON, won), eq(a.playerMoves, row.playerMoves), lt(a.timeMs, row.timeMs)),
-      and(eq(WON, won), eq(a.playerMoves, row.playerMoves), eq(a.timeMs, row.timeMs), lt(a.endedAt, endedAt)),
-      and(eq(WON, won), eq(a.playerMoves, row.playerMoves), eq(a.timeMs, row.timeMs), eq(a.endedAt, endedAt), lt(a.userId, row.userId)),
+      and(eq(WON, won), gt(STARS, stars)),
+      and(tied, lt(a.playerMoves, row.playerMoves)),
+      and(tied, eq(a.playerMoves, row.playerMoves), lt(a.timeMs, row.timeMs)),
+      and(tied, eq(a.playerMoves, row.playerMoves), eq(a.timeMs, row.timeMs), lt(a.endedAt, endedAt)),
+      and(tied, eq(a.playerMoves, row.playerMoves), eq(a.timeMs, row.timeMs), eq(a.endedAt, endedAt), lt(a.userId, row.userId)),
     );
     const [result] = this.db.select({ n: count() }).from(a).where(and(finished, ahead)).all();
     return (result?.n ?? 0) + 1;
@@ -302,7 +305,7 @@ export class DailyBoards {
         number: day,
         date: dateOf(day),
         state: r ? r.status : day === today ? 'today' : 'missed',
-        stars: done ? questStars(r.status, r.playerMoves) : null,
+        stars: done ? questStars(r.status, r.playerMoves, r.safetyNetUsed) : null,
         ending: r?.ending ?? null,
         playerMoves: done ? r.playerMoves : null,
         gameId: r?.gameId ?? null,
@@ -311,7 +314,7 @@ export class DailyBoards {
     return {
       stats: {
         quests: finished.length,
-        stars: finished.reduce((sum, r) => sum + questStars(r.status, r.playerMoves), 0),
+        stars: finished.reduce((sum, r) => sum + questStars(r.status, r.playerMoves, r.safetyNetUsed), 0),
         streak: streakOf(rows, today),
         bestStreak: bestStreakOf(rows),
       },
@@ -366,15 +369,23 @@ export class DailyBoards {
   /** Everyone in the server who played `day`: finished best first, then those still playing. */
   dayPlayers(day: number, guildId: string): DailyDayPlayer[] {
     const rows = this.db
-      .select({ userId: a.userId, status: a.status, playerMoves: a.playerMoves })
+      .select({ userId: a.userId, status: a.status, playerMoves: a.playerMoves, safetyNetUsed: a.safetyNetUsed })
       .from(a)
       .where(and(eq(a.day, day), this.inGuild(guildId)))
-      .orderBy(asc(sql`(${a.status} = 'playing')`), desc(WON), asc(a.playerMoves), asc(a.timeMs), asc(a.startedAt), asc(a.userId))
+      .orderBy(
+        asc(sql`(${a.status} = 'playing')`),
+        desc(WON),
+        desc(STARS),
+        asc(a.playerMoves),
+        asc(a.timeMs),
+        asc(a.startedAt),
+        asc(a.userId),
+      )
       .all();
     const users = this.users.getMany(rows.map((r) => r.userId));
     return rows.flatMap((r) => {
       const user = users.get(r.userId);
-      return user ? [{ user, status: r.status, stars: questStars(r.status, r.playerMoves) }] : [];
+      return user ? [{ user, status: r.status, stars: questStars(r.status, r.playerMoves, r.safetyNetUsed) }] : [];
     });
   }
 }

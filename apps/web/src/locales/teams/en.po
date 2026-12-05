@@ -124,6 +124,10 @@ msgstr "{name}, out"
 msgid "{name}: {0, plural, one {# point} other {# points}}"
 msgstr "{name}: {0, plural, one {# point} other {# points}}"
 
+#: apps/web/src/features/modes/bughouse/index.ts
+msgid "{name}: {words}"
+msgstr "{name}: {words}"
+
 #: apps/web/src/features/modes/fourplayer/FourPlayerReplay.tsx
 msgid "{names} won"
 msgstr "{names} won"
@@ -186,7 +190,6 @@ msgid "2 v 2"
 msgstr "2 v 2"
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
-#: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "2v1"
 msgstr "2v1"
 
@@ -201,14 +204,6 @@ msgstr "2v1: {name} plays both boards for {team}, one clock on each. To change w
 #: apps/web/src/features/modes/handbrain/index.ts
 msgid "2v1: {name} plays White alone, as brain and hand at once. To change who plays alone, sit on the other team."
 msgstr "2v1: {name} plays White alone, as brain and hand at once. To change who plays alone, sit on the other team."
-
-#: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
-msgid "2v1: {soloName} plays alone and just moves."
-msgstr "2v1: {soloName} plays alone and just moves."
-
-#: apps/web/src/features/modes/bughouse/BughouseGame.tsx
-msgid "2v1: {soloName} plays both boards alone, each with its own clock."
-msgstr "2v1: {soloName} plays both boards alone, each with its own clock."
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "3 or 4 players"
@@ -404,10 +399,6 @@ msgstr "Draw"
 msgid "Draw offered"
 msgstr "Draw offered"
 
-#: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
-msgid "Draw?"
-msgstr "Draw?"
-
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "Drop a piece instead of moving"
 msgstr "Drop a piece instead of moving"
@@ -416,18 +407,9 @@ msgstr "Drop a piece instead of moving"
 msgid "Each team has a brain and a hand. White moves first, like in normal chess."
 msgstr "Each team has a brain and a hand. White moves first, like in normal chess."
 
-#: apps/web/src/features/modes/fourplayer/ArmyBadge.tsx
-msgctxt "4 Player Chess army status"
-msgid "Empty"
-msgstr "Empty"
-
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "Ended on the other board"
 msgstr "Ended on the other board"
-
-#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
-msgid "Everyone for themselves. Checkmate a king for 20 points, capture pieces for more. Last army standing gets a bonus."
-msgstr "Everyone for themselves. Checkmate a king for 20 points, capture pieces for more. Last army standing gets a bonus."
 
 #: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
 msgid "Everyone ties on {points} points."
@@ -475,7 +457,7 @@ msgstr "Game type"
 msgid "Give up for your team"
 msgstr "Give up for your team"
 
-#: apps/web/src/features/modes/bughouse/hints.tsx
+#: apps/web/src/features/modes/bughouse/hintTexts.ts
 msgid "Go fast"
 msgstr "Go fast"
 
@@ -500,7 +482,7 @@ msgstr "Hand and brain"
 msgid "Hand: with that piece, look for checks and captures first."
 msgstr "Hand: with that piece, look for checks and captures first."
 
-#: apps/web/src/features/modes/bughouse/hints.tsx
+#: apps/web/src/features/modes/bughouse/hintTexts.ts
 msgid "Hold on"
 msgstr "Hold on"
 
@@ -512,31 +494,23 @@ msgstr "How it ends"
 msgid "How points work"
 msgstr "How points work"
 
-#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
-msgid "How to win"
-msgstr "How to win"
-
-#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
-msgid "How to win a 1v1v1"
-msgstr "How to win a 1v1v1"
-
-#: apps/web/src/features/modes/bughouse/hints.tsx
+#: apps/web/src/features/modes/bughouse/hintTexts.ts
 msgid "I need a bishop"
 msgstr "I need a bishop"
 
-#: apps/web/src/features/modes/bughouse/hints.tsx
+#: apps/web/src/features/modes/bughouse/hintTexts.ts
 msgid "I need a knight"
 msgstr "I need a knight"
 
-#: apps/web/src/features/modes/bughouse/hints.tsx
+#: apps/web/src/features/modes/bughouse/hintTexts.ts
 msgid "I need a pawn"
 msgstr "I need a pawn"
 
-#: apps/web/src/features/modes/bughouse/hints.tsx
+#: apps/web/src/features/modes/bughouse/hintTexts.ts
 msgid "I need a queen"
 msgstr "I need a queen"
 
-#: apps/web/src/features/modes/bughouse/hints.tsx
+#: apps/web/src/features/modes/bughouse/hintTexts.ts
 msgid "I need a rook"
 msgstr "I need a rook"
 
@@ -608,14 +582,6 @@ msgstr "Move a <0>{name}</0>!"
 msgid "Moves"
 msgstr "Moves"
 
-#: apps/web/src/features/modes/bughouse/BughouseGame.tsx
-msgid "New piece! Tap it in your pocket, then an empty square to drop it."
-msgstr "New piece! Tap it in your pocket, then an empty square to drop it."
-
-#: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
-msgid "No"
-msgstr "No"
-
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "No move left? If a dropped piece could still block the check, or you just can't move, it isn't over: wait for your partner to send a piece. Your clock keeps running."
 msgstr "No move left? If a dropped piece could still block the check, or you just can't move, it isn't over: wait for your partner to send a piece. Your clock keeps running."
@@ -668,6 +634,15 @@ msgstr "Only pieces with a legal move light up."
 msgid "Open"
 msgstr "Open"
 
+#: apps/web/src/features/modes/fourplayer/ArmyBadge.tsx
+msgctxt "4 Player Chess army status"
+msgid "Open ground"
+msgstr "Open ground"
+
+#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
+msgid "Open seat"
+msgstr "Open seat"
+
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Open seats"
 msgstr "Open seats"
@@ -685,6 +660,7 @@ msgid "Out of time"
 msgstr "Out of time"
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
+#: apps/web/src/features/modes/bughouse/index.ts
 msgid "Partner"
 msgstr "Partner"
 
@@ -801,10 +777,6 @@ msgstr "Red + Yellow"
 msgid "Red + Yellow vs Blue + Green. Needs all 4 seats; partners sit across from each other."
 msgstr "Red + Yellow vs Blue + Green. Needs all 4 seats; partners sit across from each other."
 
-#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
-msgid "Red and Yellow against Blue and Green. The first team to checkmate one opponent wins."
-msgstr "Red and Yellow against Blue and Green. The first team to checkmate one opponent wins."
-
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Red and Yellow play against Blue and Green. You can never take your partner. The first team to checkmate one opponent wins. A stuck player who is not in check means a draw."
 msgstr "Red and Yellow play against Blue and Green. You can never take your partner. The first team to checkmate one opponent wins. A stuck player who is not in check means a draw."
@@ -902,21 +874,13 @@ msgstr "Teams"
 msgid "Tell your partner"
 msgstr "Tell your partner"
 
-#: apps/web/src/features/modes/bughouse/hints.tsx
+#: apps/web/src/features/modes/bughouse/hintTexts.ts
 msgid "Thanks!"
 msgstr "Thanks!"
 
 #: apps/web/src/features/modes/handbrain/HandBrainSetup.tsx
 msgid "The brain names a piece, the hand moves one of them. Each team shares one clock."
 msgstr "The brain names a piece, the hand moves one of them. Each team shares one clock."
-
-#: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
-msgid "The brain names a piece. The hand picks the move with that piece."
-msgstr "The brain names a piece. The hand picks the move with that piece."
-
-#: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
-msgid "The brain picks a kind of piece, like Knight. The hand then moves one piece of that kind, choosing which one and where."
-msgstr "The brain picks a kind of piece, like Knight. The hand then moves one piece of that kind, choosing which one and where."
 
 #: apps/web/src/features/modes/handbrain/howTo.ts
 msgid "The brain picks a piece"
@@ -938,6 +902,10 @@ msgstr "The match ends as soon as either board ends by checkmate, running out of
 msgid "The other board resigned. {team} wins."
 msgstr "The other board resigned. {team} wins."
 
+#: apps/web/src/features/modes/handbrain/index.ts
+msgid "The other team offers a draw"
+msgstr "The other team offers a draw"
+
 #: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
 msgid "The same position came up three times"
 msgstr "The same position came up three times"
@@ -953,10 +921,6 @@ msgstr "This game was played before the brains' calls were kept, so only the mov
 #: apps/web/src/features/modes/fourplayer/FourPlayerReplay.tsx
 msgid "This game was saved before 4 Player Chess kept replays, so there are no moves to show."
 msgstr "This game was saved before 4 Player Chess kept replays, so there are no moves to show."
-
-#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
-msgid "Three players, everyone for themselves. The empty corner is open ground. Checkmate a king for 20 points, capture pieces for more."
-msgstr "Three players, everyone for themselves. The empty corner is open ground. Checkmate a king for 20 points, capture pieces for more."
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Three players: this is a 1v1v1. The empty seat's corner starts with no pieces."
@@ -994,16 +958,11 @@ msgstr "Waiting for a piece"
 msgid "Waiting for your brain"
 msgstr "Waiting for your brain"
 
-#: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
-msgid "What do brain and hand do?"
-msgstr "What do brain and hand do?"
-
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "What do these buttons do?"
 msgstr "What do these buttons do?"
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
-#: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "What's 2v1?"
 msgstr "What's 2v1?"
 
@@ -1059,17 +1018,9 @@ msgstr "White team"
 msgid "White's brain is thinking"
 msgstr "White's brain is thinking"
 
-#: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
-msgid "Who does what"
-msgstr "Who does what"
-
 #: apps/web/src/features/modes/handbrain/howTo.ts
 msgid "Win together"
 msgstr "Win together"
-
-#: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
-msgid "With three players, the one alone on a team is brain and hand at once, so they play normal chess against the pair."
-msgstr "With three players, the one alone on a team is brain and hand at once, so they play normal chess against the pair."
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "With three players, the one alone on a team plays both of its boards, each with its own clock. Pieces they capture on one board land in their own pocket on the other board."
@@ -1081,14 +1032,11 @@ msgid "Yellow"
 msgstr "Yellow"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
-msgid "Yes"
-msgstr "Yes"
-
-#: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "you"
 msgstr "you"
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
+#: apps/web/src/features/modes/fourplayer/ArmyBadge.tsx
 msgid "You"
 msgstr "You"
 
@@ -1112,21 +1060,13 @@ msgstr "You play as a team"
 msgid "You play both boards"
 msgstr "You play both boards"
 
-#: apps/web/src/features/modes/bughouse/BughouseGame.tsx
-msgid "You play both boards alone, each with its own clock. Tap the small board to switch."
-msgstr "You play both boards alone, each with its own clock. Tap the small board to switch."
-
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "You said {name}. Hand's turn!"
 msgstr "You said {name}. Hand's turn!"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
-msgid "You're {army} at the bottom. Turns go clockwise: Red, Blue, Yellow, Green."
-msgstr "You're {army} at the bottom. Turns go clockwise: Red, Blue, Yellow, Green."
-
-#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
-msgid "You're {army} at the bottom. Turns go clockwise: Red, Blue, Yellow, Green. {partner}, across from you, is your partner."
-msgstr "You're {army} at the bottom. Turns go clockwise: Red, Blue, Yellow, Green. {partner}, across from you, is your partner."
+msgid "You're {name}"
+msgstr "You're {name}"
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Your army is at the bottom"
@@ -1141,6 +1081,7 @@ msgid "Your board"
 msgstr "Your board"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
+#: apps/web/src/features/modes/handbrain/index.ts
 msgid "Your brain called {called}"
 msgstr "Your brain called {called}"
 
@@ -1151,6 +1092,10 @@ msgstr "Your brain called this piece ahead. You can premove: drag a {called} now
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Your brain is choosing which kind of piece you move. Then it's your turn to pick the move."
 msgstr "Your brain is choosing which kind of piece you move. Then it's your turn to pick the move."
+
+#: apps/web/src/features/modes/handbrain/index.ts
+msgid "Your brain says: {piece}"
+msgstr "Your brain says: {piece}"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Your move"

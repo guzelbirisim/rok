@@ -21,6 +21,7 @@ import { HrefLink } from '@/ui/kit/HrefLink';
 import { Illustration } from '@/ui/kit/Illustration';
 import { Term } from '@/ui/kit/InfoHint';
 import { Panel } from '@/ui/kit/Panel';
+import { SurveySlot } from '../experiments/SurveySlot';
 import { modeInfo, withModeUi } from '../modes/registry';
 import { FinalPauseContext } from './finalPause';
 import { type ModeReasons, outcomeFor, reasonText, type ViewerOutcome } from './outcome';
@@ -180,6 +181,7 @@ export function ResultPanel({ session, justEnded, onLeave }: ResultPanelProps) {
           </span>
         </span>
         <ResultActions session={session} onLeave={onLeave} size="sm" />
+        {justEnded && outcome !== 'aborted' && outcome !== 'watched' && <SurveySlot after="game" occasion={session.id} />}
       </Panel>
     </motion.div>
   );

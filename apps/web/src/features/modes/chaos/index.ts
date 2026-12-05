@@ -3,6 +3,8 @@ import { msg } from '@lingui/core/macro';
 import { lazy } from 'react';
 import { CHAOS_RESULT_REASONS, DUEL_DEFAULT_MUTATORS, mutatorsLabel } from '../../chaos/labels';
 import { chaosActiveSeats, chaosDraftStatus } from '../../chaos/seats';
+import { othersName } from '../../session/offers';
+import { drawOffer } from '../shared/offers';
 import { describeTimeControl } from '../shared/timeControl';
 import type { ModeInfo } from '../types';
 
@@ -56,5 +58,11 @@ export const chaosInfo: ModeInfo<'chaos'> = {
   statusText: chaosDraftStatus,
   // Winner stays picks the next pair itself; the server refuses rematches there.
   canRematch: (session) => !session.config.winnerStays,
+  offers: (session, game, i18n) => {
+    if (game.you === null || session.status !== 'active' || session.flagPending !== null) return [];
+    if (game.drawOffer === null || game.drawOffer === game.you) return [];
+    const name = othersName(session, i18n);
+    return [drawOffer(game.drawOfferId, i18n._(msg`${name} offers a draw`))];
+  },
   ReplayView: lazy(() => import('./ChaosReplay').then((m) => ({ default: m.ChaosReplay }))),
 };

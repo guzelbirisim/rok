@@ -9,7 +9,7 @@ describe('Discord interaction languages', () => {
 
   it('falls back to the launcher in DMs or when the server language is unknown', () => {
     expect(channelLocale({ locale: 'tr' })).toBe('tr');
-    expect(channelLocale({ locale: 'tr', guild_locale: 'de' })).toBe('tr');
+    expect(channelLocale({ locale: 'tr', guild_locale: 'ja' })).toBe('tr');
     expect(channelLocale({})).toBe('en');
   });
 

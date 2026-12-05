@@ -18,6 +18,12 @@ export type DailyStatus = 'playing' | 'won' | 'failed';
  */
 export type DailyEnding = 'checkmate' | 'computer-resigned' | 'checkmated' | 'draw' | 'resigned' | 'move-limit';
 
+/**
+ * What the safety net caught: a move that lets the computer force mate ('mate'), throws away a big
+ * part of your lead ('blunder'), or ends the game in a draw, which counts as a loss ('draw').
+ */
+export type DailySafetyCatch = 'mate' | 'blunder' | 'draw';
+
 export interface DailyAttemptView {
   /** Daily number (#1 = launch day). An attempt counts for the day it was started on. */
   number: number;
@@ -54,6 +60,11 @@ export interface DailyAttemptView {
   quality: MoveQuality[] | null;
   /** The bot's winning chances 0-100 from its last honest look at the position (the "bot health" bar). */
   botHealth: number;
+  /**
+   * The once-per-quest safety net was used: it stopped a losing move so you could pick another.
+   * A win then gets at most 2 stars.
+   */
+  safetyNetUsed: boolean;
 }
 
 export interface DailyRules {
@@ -88,8 +99,13 @@ export interface DailyToday {
 }
 
 export interface DailyMoveResult extends DailyAttemptView {
-  /** The computer's answer (UCI), or null if the game ended before it moved. */
+  /** The computer's answer (UCI), or null if the game ended before it moved (or the safety net caught the move). */
   reply: string | null;
+  /**
+   * Set when the safety net stopped your move: it was not played, the board is as before, and the net
+   * is now used. Sending the same move again plays it.
+   */
+  caught: DailySafetyCatch | null;
   /** Your streak after this move (changes when the attempt ends). */
   streak: number;
 }
@@ -132,7 +148,7 @@ export interface DailyLeaderboard {
    * longer play): entries then carry names and status only, in finishing order, with no rank.
    */
   revealed: boolean;
-  /** Finished attempts. Revealed: best first (wins, then fewer moves, then less time). */
+  /** Finished attempts. Revealed: best first (wins, then more stars, then fewer moves, then less time). */
   entries: DailyLeaderboardEntry[];
   /** Your entry, even when outside `entries`; null if you haven't finished that day. */
   me: DailyLeaderboardEntry | null;

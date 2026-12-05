@@ -76,7 +76,7 @@ docker run --rm -p 3001:3001 --env-file ../rok.env -v rok-data:/data rok
 
 Open `http://localhost:3001`. The database is `chessdc.db` in the `rok-data` volume and survives restarts; migrations run when the container starts. `DEV_LOGIN` doesn't work in the image because it runs in production mode.
 
-Grafana dashboards for these metrics (app health, realtime and engine, product usage, Discord) are in `docs/ops/grafana/`; each asks for a Prometheus datasource on import.
+Grafana dashboards for these metrics (app health, realtime and engine, product usage, Discord) are in `docs/ops/grafana/`; each asks for a Prometheus datasource on import. `rok-experiments.json` (A/B variants and survey answers) reads the raw telemetry events instead and asks for a Loki datasource.
 
 ## Reporting bugs
 

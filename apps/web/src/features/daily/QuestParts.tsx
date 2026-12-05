@@ -166,7 +166,8 @@ export function GoalsPanel({ className }: { className?: string }) {
         <Trans>Goals</Trans>
         <InfoHint title={t`Stars`}>
           <Trans>
-            Win with fewer moves for more stars. Only your own moves count. Not winning by move {maxMoves} means no stars today.
+            Win with fewer moves for more stars. Only your own moves count. Not winning by move {maxMoves} means no stars today. Once per
+            quest, a safety net stops a move that would throw the win away; using it means 2 stars at most.
           </Trans>
         </InfoHint>
       </PanelLabel>

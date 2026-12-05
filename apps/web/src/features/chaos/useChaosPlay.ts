@@ -74,14 +74,15 @@ export function useChaosPlay(game: ChaosDuelView | ChaosFfaView, send: (command:
     return map;
   }, [moves]);
 
-  // Sounds for every move, ours included once the server confirms it.
+  // Sounds for every move, ours included once the server confirms it. The board plays each capture's own sound.
   const previous = useRef({ ply: game.ply, count: pieceCount(decoded) });
   useEffect(() => {
     const before = previous.current;
     const count = pieceCount(decoded);
     previous.current = { ply: game.ply, count };
     if (game.ply <= before.ply || !board) return;
-    playSound(board.checks.length > 0 ? 'check' : count < before.count ? 'capture' : 'move');
+    if (board.checks.length > 0) playSound('check');
+    else if (count >= before.count) playSound('move');
   }, [game.ply, decoded, board]);
 
   function play(move: ViewMove) {

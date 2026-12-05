@@ -15,7 +15,7 @@
     "format": "biome check --write .",
     "check": "npm run typecheck && npm run lint && npm run i18n:check",
     "i18n:extract": "node scripts/i18n-extract.mjs",
-    "i18n:check": "lingui check sync && lingui check missing --mode catalog",
+    "i18n:check": "node scripts/i18n-check.mjs",
     "test": "vitest run",
     "tunnel": "cloudflared tunnel --no-autoupdate --url http://localhost:5173"
   },

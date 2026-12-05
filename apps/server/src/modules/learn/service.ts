@@ -3,6 +3,7 @@ import { DEFAULT_LOCALE, type LearnOverview, type LearnRecordInput, type Locale,
 import { and, eq, gte } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import { UserError } from '../../i18n';
+import type { EventBus } from '../../platform/events';
 import { buildOverview, type ProgressState } from './overview';
 import { learnAttempts, learnProfiles, learnProgress } from './schema';
 
@@ -22,6 +23,15 @@ export interface LearnServiceDeps {
   now?: () => number;
   /** Games the coach has analyzed for a player; Your weak spots opens at 5. The coach module provides it. */
   analyzedGames?: (userId: string) => number;
+  /** Where 'learn.recorded' goes (achievements); tests may leave it out. */
+  events?: EventBus;
+}
+
+declare module '../../platform/events' {
+  interface AppEvents {
+    /** A Learn result was stored for the player. */
+    'learn.recorded': { userId: string; item: string };
+  }
 }
 
 const PUZZLE_START_LEVEL = 600;
@@ -34,12 +44,14 @@ const PUZZLE_START_LEVEL = 600;
 export class LearnService {
   private readonly db: Db;
   private readonly now: () => number;
+  private readonly events: EventBus | undefined;
   analyzedGames: (userId: string) => number;
 
   constructor(deps: LearnServiceDeps) {
     this.db = deps.db;
     this.now = deps.now ?? (() => Date.now());
     this.analyzedGames = deps.analyzedGames ?? (() => 0);
+    this.events = deps.events;
   }
 
   overview(userId: string, locale: Locale = DEFAULT_LOCALE): LearnOverview {
@@ -93,6 +105,7 @@ export class LearnService {
         .onConflictDoUpdate({ target: [learnProgress.userId, learnProgress.item], set: next })
         .run();
     });
+    this.events?.emit('learn.recorded', { userId, item: input.item });
     return this.overview(userId, locale);
   }
 

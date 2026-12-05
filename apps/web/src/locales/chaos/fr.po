@@ -1,0 +1,996 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-05 23:13+0300\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: fr\n"
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "{a} vs {b}"
+msgstr ""
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "{army} choosing"
+msgstr ""
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "{army} ready"
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "{army} to move"
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/ChaosReplay.tsx
+msgid "{count} of 3 checks"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "{intro} Each move has 30 seconds."
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "{name} (you)"
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "{name} offers a draw"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPocket.tsx
+msgid "{name}: {count}"
+msgstr ""
+
+#: apps/web/src/features/chaos/boardText.ts
+msgid "{owner} {piece} on {square}"
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "{rules}"
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "{rules} · {clock}"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "{rules} · {clock} · anyone here"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "{rules} · 3 or 4 players"
+msgstr ""
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "{secondsLeft} seconds left"
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+msgid "{side} · {checks} of 3 checks"
+msgstr ""
+
+#: apps/web/src/features/chaos/boardText.ts
+msgid "{square}, hidden by fog"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "{streakName}: {wins, plural, one {# win in a row} other {# wins in a row}}"
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "1 v 1"
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "3 or 4"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPreview.tsx
+msgid "3 or 4 armies, everyone for themselves. The last king standing wins."
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "30 seconds a move"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPreview.tsx
+msgid "A capture blows up every piece next to it, except pawns."
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "A player who is out, resigns or has no move leaves their pieces behind as grey stones. They block the way and can be taken, but never move."
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+msgid "Abort"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Amazon"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Antichess"
+msgstr ""
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "Armies are being drafted"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "as the last king standing"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "At a {mode} table"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+#: apps/web/src/features/chaos/presets.ts
+msgid "Atomic"
+msgstr ""
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "Auto place"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Back in"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Beta"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Bishop"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPreview.tsx
+#: apps/web/src/features/chaos/labels.ts
+#: apps/web/src/features/modes/chaos/ChaosSetup.tsx
+msgid "Black"
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Blown up"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Blue"
+msgstr ""
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "Buy one {name} for {points, plural, one {# point} other {# points}}"
+msgstr ""
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "Buy one {name} for {points} points, you have {count}"
+msgstr ""
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "Buy your army"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "by blowing up the king"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "by losing every piece"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "by reaching the hill"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "by taking every pawn"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "by taking the king"
+msgstr ""
+
+#: apps/web/src/features/chaos/boardText.ts
+msgid "Cancel"
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+msgid "Cancel the game before it gets going. Nobody wins or loses."
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Cannon"
+msgstr ""
+
+#: apps/web/src/features/chaos/DropCoach.tsx
+msgid "Captured pieces join your army. Drag one onto the board."
+msgstr ""
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "Captures explode and take out every piece next to them, except pawns. Kings can't capture. Blow up the enemy king to win."
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Challenge"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Challenge {name}"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Challenge a friend"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Challenge is up! Anyone here can take it."
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Challenge sent to {name}"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+#: apps/web/src/features/chaos/ChaosPreview.tsx
+msgid "Change rules"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Chaos"
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "Chaos Duel"
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "Chaos Free-for-all"
+msgstr ""
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "Check the enemy king three times to win."
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "Chess with a twist. Each game picks its rules; they show as chips above the board. Tap one to read it."
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Chess960"
+msgstr ""
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "Chess960 shuffles your back row, so you only buy."
+msgstr ""
+
+#: apps/web/src/features/chaos/seats.ts
+msgid "Choosing an army"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+#: apps/web/src/features/chaos/presets.ts
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "Crazyhouse"
+msgstr ""
+
+#: apps/web/src/features/chaos/CustomSheet.tsx
+#: apps/web/src/features/chaos/presets.ts
+msgid "Custom"
+msgstr ""
+
+#: apps/web/src/features/chaos/CustomSheet.tsx
+msgid "Custom duel"
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "Don't pick a fight with one player: the others get free shots at you both."
+msgstr ""
+
+#: apps/web/src/features/chaos/CustomSheet.tsx
+msgid "Done"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+#: apps/web/src/features/chaos/presets.ts
+msgid "Draft"
+msgstr ""
+
+#: apps/web/src/features/chaos/CompactParts.tsx
+msgid "Draft {seconds}s"
+msgstr ""
+
+#: apps/web/src/features/chaos/MutatorPicker.tsx
+msgid "Draft does not mix with {variantName}."
+msgstr ""
+
+#: apps/web/src/features/chaos/seats.ts
+msgid "Draft: pick your army"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Draughts king"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Draughts man"
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+msgctxt "offer"
+msgid "Draw"
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "Each move has its own 30 second timer. If it runs out, a random move is played for you."
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "Every game is different: check the chips before your first move."
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Every move has its own 30 second timer. If it runs out, a random move is played for that player."
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Everyone gets in line. The first two play, the winner stays on and the loser goes to the back."
+msgstr ""
+
+#: apps/web/src/features/chaos/MutatorPicker.tsx
+msgid "Extras"
+msgstr ""
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "Fill up"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+#: apps/web/src/features/chaos/presets.ts
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "Fog"
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+msgid "Fog: you see what your pieces reach"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Free"
+msgstr ""
+
+#: apps/web/src/features/chaos/presets.ts
+msgid "Free-for-all"
+msgstr ""
+
+#: apps/web/src/features/chaos/CustomSheet.tsx
+msgid "Free-for-all rules"
+msgstr ""
+
+#: apps/web/src/features/chaos/presets.ts
+msgid "Get in line"
+msgstr ""
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "Get your king to one of the four middle squares to win. Checkmate wins too."
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+msgid "Give up this game. Your opponent wins."
+msgstr ""
+
+#: apps/web/src/features/chaos/boardText.ts
+msgid "Go to {square}"
+msgstr ""
+
+#: apps/web/src/features/chaos/DropCoach.tsx
+msgid "Got it"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Green"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Grey stone"
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "Grey stones"
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "Guard your king from every side. Anyone can reach it."
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPreview.tsx
+msgid "Guest pieces join in. Pac-Man slides off one edge and back on the other!"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+#: apps/web/src/features/chaos/presets.ts
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "Guests"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Horde"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "How Chaos works"
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/index.ts
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "How it ends"
+msgstr ""
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "How the draft works"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "In {mode}"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "King"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "King of the Hill"
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "King taken"
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "Kings can walk into danger and nobody has to escape check. Take a king and that player is out. Pawns become queens on the middle row."
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Knight"
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Last: <0>{lastArmy}</0> {lastSan}"
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Last: <0>{lastArmy}</0> {lastSan} (timer)"
+msgstr ""
+
+#: apps/web/src/features/chaos/presets.ts
+msgid "Leave the line"
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Left the game"
+msgstr ""
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "Lose all your pieces to win. If you can capture, you must. No check: the king is a normal piece."
+msgstr ""
+
+#: apps/web/src/features/chaos/CustomSheet.tsx
+msgid "Mix any rules you like. Tap the \"?\" next to a row to see what it does."
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Moves"
+msgstr ""
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "Moves like a queen or like a knight. The strongest piece around."
+msgstr ""
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "Moves like a rook, but sliding off the left edge brings it back on the right, and the other way round."
+msgstr ""
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "Moves like a rook. To capture it must jump over exactly one piece, of any color, onto the target."
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "Mutators"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "New rules for the next duels"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "New rules we are trying out. Things may change. Tell us what is fun!"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Next: {upNext} in {seconds}s"
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "No check"
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "No moves left"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Nobody else here yet. Invite a friend!"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Nobody in line yet. Be the first!"
+msgstr ""
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "Normal chess rules."
+msgstr ""
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "Not yet"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Now: {nowPlaying}"
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+msgid "Offer a draw: if they agree, nobody wins"
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+msgid "Offered"
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "On turn"
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Open seat"
+msgstr ""
+
+#: apps/web/src/features/chaos/presets.ts
+msgid "Open table"
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Out · {why}"
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Out of time"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Pac-Man"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Pawn"
+msgstr ""
+
+#: apps/web/src/features/chaos/boardText.ts
+msgid "Pick a piece"
+msgstr ""
+
+#: apps/web/src/features/chaos/boardText.ts
+msgid "Pick a piece!"
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "Pick a twist"
+msgstr ""
+
+#: apps/web/src/features/chaos/CustomSheet.tsx
+msgid "Pick the rules for your next game."
+msgstr ""
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "Pieces for sale"
+msgstr ""
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "Pieces from other games join both armies: Amazon, Cannon, Pac-Man and Draughts men."
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "Pieces from other games join both armies."
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "Pieces you capture join your army. Drag one from your pocket onto the board."
+msgstr ""
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "Pieces you capture join your army. On your turn, drop one onto an empty square instead of moving."
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPreview.tsx
+msgid "Pieces you take join your army. Drop them back in!"
+msgstr ""
+
+#: apps/web/src/features/chaos/presets.ts
+msgid "Play Atomic"
+msgstr ""
+
+#: apps/web/src/features/chaos/presets.ts
+msgid "Play Chaos"
+msgstr ""
+
+#: apps/web/src/features/chaos/presets.ts
+msgid "Play Crazyhouse"
+msgstr ""
+
+#: apps/web/src/features/chaos/presets.ts
+msgid "Play Custom"
+msgstr ""
+
+#: apps/web/src/features/chaos/presets.ts
+msgid "Play Draft"
+msgstr ""
+
+#: apps/web/src/features/chaos/presets.ts
+msgid "Play Fog"
+msgstr ""
+
+#: apps/web/src/features/chaos/presets.ts
+msgid "Play Guests"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Playing"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPocket.tsx
+msgid "Pocket"
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+msgid "Pocket hidden by fog"
+msgstr ""
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "Points left"
+msgstr ""
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "Points you don't spend are spent for you when you tap Ready or the time runs out."
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Queen"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPreview.tsx
+#: apps/web/src/features/modes/chaos/ChaosSetup.tsx
+msgid "Random"
+msgstr ""
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+#: apps/web/src/features/chaos/seats.ts
+msgid "Ready"
+msgstr ""
+
+#: apps/web/src/features/chaos/seats.ts
+msgid "Ready, waiting for {names}"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Red"
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Resign"
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Resign?"
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Resigned"
+msgstr ""
+
+#: apps/web/src/features/chaos/MutatorPicker.tsx
+msgid "Roll the dice"
+msgstr ""
+
+#: apps/web/src/features/chaos/MutatorPicker.tsx
+msgid "Roll the dice picks random rules you can still change. A secret roll stays hidden until the game starts."
+msgstr ""
+
+#: apps/web/src/features/chaos/MutatorChips.tsx
+msgid "Rolled"
+msgstr ""
+
+#: apps/web/src/features/chaos/MutatorChips.tsx
+msgid "Rolled with the dice"
+msgstr ""
+
+#: apps/web/src/features/chaos/MutatorPicker.tsx
+msgid "Rolling"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Rook"
+msgstr ""
+
+#: apps/web/src/features/chaos/MutatorPicker.tsx
+msgid "Rule roulette"
+msgstr ""
+
+#: apps/web/src/features/chaos/MutatorPicker.tsx
+msgid "Rules"
+msgstr ""
+
+#: apps/web/src/features/chaos/MutatorChips.tsx
+msgid "Rules this game"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosRulesButton.tsx
+msgid "Rules: {rules}"
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Seconds left for this move"
+msgstr ""
+
+#: apps/web/src/features/chaos/MutatorPicker.tsx
+msgid "Secret roll"
+msgstr ""
+
+#: apps/web/src/features/chaos/MutatorPicker.tsx
+msgid "Secret roll on"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Secret rules, rolled when the game starts."
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Secret rules, rolled when the game starts. Could be anything!"
+msgstr ""
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "Sell one {name}"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Sent"
+msgstr ""
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "Spend 39 points in 60 seconds on an army and set it up. Your king is free. The other army stays secret."
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPreview.tsx
+msgid "Spend 39 points on your own army. The other one stays secret."
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Standard"
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "Standard or Atomic rules, plus Guests, Fog and Draft if the host turned them on. Tap a chip above the board to read it."
+msgstr ""
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "Steps and jumps one square in any diagonal direction, forward or back."
+msgstr ""
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "Steps one square diagonally forward. It captures by jumping over a neighbor onto the empty square behind, and may keep jumping. It becomes a Draughts king on the last row."
+msgstr ""
+
+#: apps/web/src/features/chaos/boardText.ts
+msgid "Stop on {square}"
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "Strange rules, one on one"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+#: apps/web/src/features/chaos/presets.ts
+msgid "Surprise"
+msgstr ""
+
+#: apps/web/src/features/chaos/DraftScreen.tsx
+msgid "Tap a piece to buy it, the red minus to sell. Drag pieces on your rows to move them."
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "Tap Play Chaos for a surprise, or pick a tile: Guests, Fog, Atomic, Crazyhouse or Draft. Custom mixes them."
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "That duel couldn't start, so those two went to the back of the line."
+msgstr ""
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "The back row is shuffled, the same for both sides. Castling still works."
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "The last king on the board wins."
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "The line"
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "The rules decide: checkmate, a blown up king, three checks and more."
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosRulesButton.tsx
+msgid "The rules for this game. Each one is explained below."
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPreview.tsx
+msgid "The rules stay a secret until the game starts."
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPreview.tsx
+msgid "The winner stays on. The loser goes to the back of the line."
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosRulesButton.tsx
+msgid "This game's rules"
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "Three or four armies on one plus-shaped board, everyone for themselves. Take a king to knock its player out. The last king standing wins."
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "Three or four kings, one board"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Three-check"
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "timer"
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "Turns go clockwise around the board. With three players one side stays empty."
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Up for some chaos?"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Use my Custom rules"
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+msgid "Waiting for their answer"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Watch"
+msgstr ""
+
+#: apps/web/src/features/chaos/MutatorPicker.tsx
+msgid "What are the extras?"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "What are the rules?"
+msgstr ""
+
+#: apps/web/src/features/chaos/MutatorChips.tsx
+msgid "What is {name}?"
+msgstr ""
+
+#: apps/web/src/features/chaos/MutatorChips.tsx
+#: apps/web/src/features/chaos/MutatorPicker.tsx
+msgid "What is {variantName}?"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "What to play"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPreview.tsx
+#: apps/web/src/features/chaos/labels.ts
+#: apps/web/src/features/modes/chaos/ChaosSetup.tsx
+msgid "White"
+msgstr ""
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "White is 36 pawns and wins by checkmate. Black wins by taking every pawn."
+msgstr ""
+
+#: apps/web/src/features/chaos/presets.ts
+msgid "Winner stays"
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "With Fog on, keep pieces near your king."
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "with three checks"
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/ChaosReplay.tsx
+msgid "Won {reason}"
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Yellow"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "you"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPreview.tsx
+msgid "You only see the squares your pieces can reach."
+msgstr ""
+
+#: apps/web/src/features/chaos/copy.ts
+msgid "You only see what your pieces can reach. No check: take the enemy king to win."
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/index.ts
+msgid "You only see what your pieces can reach. Take the king to win."
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "You're out ({outReason}). Watch who takes the last king."
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/index.ts
+msgid "Your army is at the bottom"
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Your army turns to grey stones and you're out. The others play on."
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Your challenges"
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/ChaosSetup.tsx
+msgid "Your color"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPreview.tsx
+msgid "Your color: {color}"
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPreview.tsx
+msgid "Your mix for the next duel."
+msgstr ""
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Your move"
+msgstr ""
+
+#: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
+msgid "Your opponent wins this one."
+msgstr ""
+
+#: apps/web/src/features/chaos/ChaosPocket.tsx
+msgid "Your pocket"
+msgstr ""

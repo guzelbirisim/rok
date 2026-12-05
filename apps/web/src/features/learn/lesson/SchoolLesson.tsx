@@ -3,6 +3,7 @@ import { bucket, COUNT_EDGES, SCHOOL, schoolItemId, type UnitId } from '@rok/sha
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react';
 import { useEffect } from 'react';
+import { SurveySlot } from '@/features/experiments/SurveySlot';
 import { LoadError } from '@/features/games/LoadError';
 import { track } from '@/lib/telemetry';
 import { useTRPC } from '@/lib/trpc';
@@ -140,6 +141,7 @@ export function SchoolLesson({ unit, lesson }: { unit: string; lesson: string })
               </HrefLink>
             </Button>
           </div>
+          <SurveySlot after="lesson" occasion={schoolItemId(unit as UnitId, lesson)} />
         </Panel>
       )}
     />

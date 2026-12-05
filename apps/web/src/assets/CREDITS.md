@@ -7,11 +7,13 @@ Files are the unmodified 256x256 `3D` PNGs, renamed:
 
 | File                 | Fluent Emoji                           |
 | -------------------- | -------------------------------------- |
+| astonished-face.png  | Astonished face                        |
 | ballot-box.png       | Ballot box with ballot                 |
 | books.png            | Books                                  |
 | brain.png            | Brain                                  |
 | calendar.png         | Spiral calendar                        |
 | chess-pawn.png       | Chess pawn (also `public/favicon.png`) |
+| clapping-hands.png   | Clapping hands (default skin tone)     |
 | crossed-swords.png   | Crossed swords                         |
 | crown.png            | Crown                                  |
 | dash.png             | Dashing away                           |
@@ -27,10 +29,13 @@ Files are the unmodified 256x256 `3D` PNGs, renamed:
 | party-popper.png     | Party popper                           |
 | people.png           | Busts in silhouette                    |
 | raised-hand.png      | Raised hand (default skin tone)        |
+| red-heart.png        | Red heart                              |
 | robot.png            | Robot                                  |
 | sleeping.png         | Sleeping face                          |
 | sparkles.png         | Sparkles                               |
 | speaker.png          | Speaker high volume                    |
+| tears-of-joy.png     | Face with tears of joy                 |
+| tomato.png           | Tomato                                 |
 | trophy.png           | Trophy                                 |
 | waving-hand.png      | Waving hand (default skin tone)        |
 

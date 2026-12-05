@@ -132,7 +132,7 @@ function LobbyHeader({ room }: { room: RoomRef }) {
   const code = room.kind === 'web' ? room.code : '';
   return (
     <header className="flex flex-wrap items-center gap-3">
-      <h1 className="arcade-title mr-auto text-3xl sm:text-[40px] sm:leading-none">
+      <h1 className="arcade-title mr-auto text-[clamp(1.5rem,7vw,1.875rem)] sm:text-[40px] sm:leading-none">
         <Trans>Play with friends</Trans>
       </h1>
       {room.kind === 'web' ? (

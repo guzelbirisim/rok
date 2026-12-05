@@ -184,6 +184,9 @@ describe('arena', () => {
   it('stops pairing when time is up, counts the games still running, then shows the podium', async () => {
     const [a, b, c, d] = await inRoom('a', 'b', 'c', 'd');
     const id = await arena(a!, 10);
+    const events: string[] = [];
+    t.services.events.on('tournament.started', (e) => events.push(`started ${e.tournamentId} ${e.communityId}`));
+    t.services.events.on('tournament.finished', (e) => events.push(`finished ${e.tournamentId} ${e.winnerId}`));
     for (const p of [b!, c!, d!]) await p.api.tournaments.join({ id });
     await a!.api.tournaments.start({ id });
     await win(id, a!);
@@ -193,6 +196,7 @@ describe('arena', () => {
     await d!.watch(cd);
     t.time.advance(10 * 60_000);
     expect(view(id).status).toBe('finishing');
+    expect(events).toEqual([`started ${id} w:room1`]);
     expect(pairNames(id)).toEqual(['c-d']);
     await expect(d!.api.tournaments.join({ id })).rejects.toMatchObject({ code: 'CONFLICT' });
 
@@ -203,6 +207,7 @@ describe('arena', () => {
     expect(names(id).slice(0, 2)).toEqual(['a', 'd']);
     const [summary] = t.services.tournaments.summaries('w:room1');
     expect(summary?.podium.map((u) => u.id)).toEqual(['a', 'd', 'b']);
+    expect(events).toEqual([`started ${id} w:room1`, `finished ${id} a`]);
   });
 
   it('starts by itself after the delay, and settles a game nobody moves in after the safety deadline', async () => {
@@ -250,6 +255,7 @@ describe('arena', () => {
     const event = {
       sessionId,
       mode: 'standard',
+      config: { timeControl: tc, color: 'white' },
       roomId: 'w:room1',
       guildId: null,
       origin: { kind: 'tournament' as const, tournamentId: id },
@@ -329,6 +335,8 @@ describe('round robin', () => {
     const id = await roundRobin(a!, ['a', 'b', 'c', 'd']);
     expect(view(id)).toMatchObject({ status: 'waiting', round: 0, totalRounds: 3 });
     await expect(b!.api.tournaments.join({ id })).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+    const finished: (string | null)[] = [];
+    t.services.events.on('tournament.finished', (e) => finished.push(e.winnerId));
     await a!.api.tournaments.start({ id });
 
     const met = new Set<string>();
@@ -355,6 +363,7 @@ describe('round robin', () => {
     }
     expect(met.size).toBe(6);
     expect(view(id).status).toBe('finished');
+    expect(finished).toEqual(['a']);
     expect(view(id).standings.map((s) => [s.user.id, s.points])).toEqual([
       ['a', 3],
       ['b', 2],

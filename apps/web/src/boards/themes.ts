@@ -1,7 +1,8 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 
-export const BOARD_THEME_IDS = ['grape', 'neon', 'mint'] as const;
+/** Grape, Neon and Mint are free; the rest unlock with achievements (`COSMETICS` in @rok/shared). */
+export const BOARD_THEME_IDS = ['grape', 'neon', 'mint', 'walnut', 'ocean', 'sunset'] as const;
 export type BoardThemeId = (typeof BOARD_THEME_IDS)[number];
 
 export const DEFAULT_BOARD_THEME: BoardThemeId = 'grape';
@@ -81,6 +82,51 @@ export const BOARD_THEMES: Record<BoardThemeId, BoardTheme> = {
     frame: '#ff7a1a',
     frameEdge: '#b34e05',
     coords: '#3d1c00',
+  },
+  walnut: {
+    id: 'walnut',
+    label: 'Walnut',
+    blurb: msg`Classic wood, brown bezel`,
+    light: '#f0d9b5',
+    dark: '#b58863',
+    lightShade: INK_SHADE,
+    darkShade: 'rgb(22 12 49 / 0.18)',
+    lastMove: 'rgb(184 255 60 / 0.55)',
+    selected: 'rgb(60 224 255 / 0.6)',
+    moveDot: 'rgb(22 12 49 / 0.32)',
+    frame: '#6b4423',
+    frameEdge: '#3f2612',
+    coords: '#f0d9b5',
+  },
+  ocean: {
+    id: 'ocean',
+    label: 'Ocean',
+    blurb: msg`Sky and sea blue, navy bezel`,
+    light: '#e4f4ff',
+    dark: '#5aa2d8',
+    lightShade: INK_SHADE,
+    darkShade: 'rgb(22 12 49 / 0.18)',
+    lastMove: 'rgb(255 225 77 / 0.7)',
+    selected: 'rgb(184 255 60 / 0.6)',
+    moveDot: 'rgb(22 12 49 / 0.32)',
+    frame: '#123d6b',
+    frameEdge: '#0a2440',
+    coords: '#a9d2f2',
+  },
+  sunset: {
+    id: 'sunset',
+    label: 'Sunset',
+    blurb: msg`Peach and coral, berry bezel`,
+    light: '#ffe8d4',
+    dark: '#f0876a',
+    lightShade: INK_SHADE,
+    darkShade: 'rgb(22 12 49 / 0.2)',
+    lastMove: 'rgb(255 225 77 / 0.7)',
+    selected: 'rgb(60 224 255 / 0.6)',
+    moveDot: 'rgb(22 12 49 / 0.32)',
+    frame: '#7a1f4a',
+    frameEdge: '#4a0f2c',
+    coords: '#ffc9b0',
   },
 };
 

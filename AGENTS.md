@@ -24,7 +24,7 @@ Rok is playful chess for a group of friends: one web app that runs as a **Discor
 | `npm run build` | production build of the website |
 | `npm run db:generate -w @rok/server` | new SQL migration after a `schema.ts` change |
 | `npm run i18n:extract -- <area>` | update one area's translation catalogs (`.po`) after adding or changing text; no area updates all |
-| `npm run i18n:check` | fails when a catalog is out of date or a language misses a translation |
+| `npm run i18n:check` | fails when a catalog is out of date or a ready language misses a translation |
 
 Before you call a change done: `npm run check` and `npm test` pass, and UI changes are checked in a browser (see Verifying UI).
 
@@ -122,12 +122,21 @@ Server (`apps/server/src/i18n`):
 - Other text (Discord cards, recap images, lesson content, seat labels): `const i18n = i18nFor(locale); i18n._('Your move, {name}!', { name })`. Name the variable `i18n` and pass literal text: that's what extraction looks for. Text kept for later (seat labels in a mode): `/*i18n*/ 'Board {n}'`. The English text is the message id.
 - Discord posts: `channelLocale(interaction)` from `i18n/discord.ts` (the server's `guild_locale`, else the launcher's) for what the channel sees, `userLocale(interaction)` for ephemeral replies and DMs. A `Launch` carries `channelLocale`.
 
-Then run `npm run i18n:extract -- <area>`, translate the new entries in that area's `<lang>.po` (any PO editor, or by hand; never edit `en.po`), and `npm run i18n:check`, which fails when a catalog is out of date or a translation is missing. Changing English text makes it a new message, so it needs translating again.
+Then run `npm run i18n:extract -- <area>`, translate the new entries in that area's `<lang>.po` (any PO editor, or by hand; never edit `en.po`), and `npm run i18n:check`, which fails when a catalog is out of date or a ready language misses a translation. Changing English text makes it a new message, so it needs translating again.
 
 ### Add a language
-1. Add its code to `LOCALES` in `packages/shared/src/i18n.ts`, its own name to `LOCALE_NAMES` in `apps/web/src/lib/i18n/locale.ts` and `<code>: allAreas('<code>')` to `loadCatalog` in `apps/web/src/lib/i18n/catalogs.ts` (TypeScript points at each).
-2. Add it to `locales` in `lingui.config.ts` and run `npm run i18n:extract`.
-3. Translate every area's new `.po` file until `npm run i18n:check` passes. The Language setting lists it by itself.
+Rok has catalogs for English, Turkish, Spanish (`es`, also for Discord's es-ES and es-419), Brazilian Portuguese (`pt-BR`, also for any `pt`), German, French and Russian (`LOCALES` in `packages/shared/src/i18n.ts`). Only the ready ones (`READY_LOCALES`, same file) show in the Language setting, get picked by Auto from Discord or the browser, and must be fully translated; the rest show English until they're done, so nobody sees a half-English page.
+
+Translate one of the prepared languages:
+1. Fill every area's `<lang>.po` (`apps/web/src/locales/*/` and `apps/server/src/i18n/locales/*/`). Plurals take that language's cases (Russian needs `one`, `few`, `many`, `other`).
+2. Check it in a dev build: open `http://localhost:<WEB_PORT>/?lang=<code>` (lasts for the tab, `?lang=auto` clears it). Look at long words in buttons and titles at 360x640 and in Discord PiP.
+3. Add the code to `READY_LOCALES`. `npm run i18n:check` now wants every translation, and the language shows up in the setting by itself.
+4. Russian or another non-Latin script: Discord recap images (`apps/server/src/modules/daily/recap.ts`) render only Bungee Latin, so give them a font with that script first. On the website Rubik's Cyrillic loads only when used, and Russian titles switch from Bungee to Rubik 800 (`theme.css`); a new Cyrillic language joins that `:lang(ru)` rule.
+
+A language Rok has no catalog for yet:
+1. Add its code to `LOCALES` and its own name to `LOCALE_NAMES` in `apps/web/src/lib/i18n/locale.ts`, then run `npm run i18n:extract` (no area: every area gets the new `.po` files). The website, server and `lingui.config.ts` read `LOCALES`.
+2. A new script needs its Rubik subset in `apps/web/src/app/fonts.css` (with Fontsource's `unicode-range`) and, where Bungee lacks it, the display font override in `theme.css`.
+3. Then translate it as above.
 
 ## Testing
 

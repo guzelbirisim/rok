@@ -29,6 +29,10 @@ msgstr "Devam etmene {deciders} karar verebilir."
 msgid "{free, plural, one {# seat left} other {# seats left}}"
 msgstr "{free, plural, one {# yer kaldı} other {# yer kaldı}}"
 
+#: apps/web/src/features/modes/simul/index.ts
+msgid "{hostName} offers a draw"
+msgstr "{hostName} berabere teklif ediyor"
+
 #: apps/web/src/features/session/teams.ts
 msgid "{hostName} opened a table · {describe}"
 msgstr "Masayı açan: {hostName} · {describe}"
@@ -77,17 +81,21 @@ msgstr "{myName} Arenası"
 msgid "{myName}'s Round Robin"
 msgstr "{myName} Round Robin'i"
 
+#: apps/web/src/features/modes/standard/index.ts
+msgid "{name} offers a draw"
+msgstr "{name} berabere teklif ediyor"
+
 #: apps/web/src/features/session/SessionScreen.tsx
 msgid "{name} stepped away"
 msgstr "{name} ayrıldı"
 
-#: apps/web/src/features/modes/standard/UndoControls.tsx
+#: apps/web/src/features/modes/standard/index.ts
 msgid "{name} wants to undo"
 msgstr "{name} geri almak istiyor"
 
-#: apps/web/src/features/modes/standard/UndoControls.tsx
-msgid "{name} wants to undo their last move"
-msgstr "{name} son hamlesini geri almak istiyor"
+#: apps/web/src/features/session/offers.ts
+msgid "{names} asked for a rematch"
+msgstr "{names} rövanş istedi"
 
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "{names} won"
@@ -137,7 +145,11 @@ msgstr "{wins}G {draws}B {losses}M · SB {sonnebornBerger}"
 msgid "+{hidden} more"
 msgstr "+{hidden} daha"
 
-#: apps/web/src/features/session/sessionHooks.ts
+#: apps/web/src/features/session/OfferBanner.tsx
+msgid "+30 s"
+msgstr "+30 sn"
+
+#: apps/web/src/features/session/offers.ts
 msgid "+30 s from {name}"
 msgstr "{name} sana +30 sn verdi"
 
@@ -193,11 +205,6 @@ msgstr "İptal"
 #: apps/web/src/features/tournaments/CreateTournament.tsx
 msgid "About {lower}"
 msgstr "{lower} hakkında"
-
-#: apps/web/src/features/modes/simul/SimulGame.tsx
-#: apps/web/src/features/modes/standard/StandardGame.tsx
-msgid "Accept a draw?"
-msgstr "Beraberliği kabul ediyor musun?"
 
 #: apps/web/src/features/modes/simul/SimulGame.tsx
 msgid "After you move, the next board that waits for you opens by itself."
@@ -285,6 +292,7 @@ msgstr "Rakip şaha kaçamayacağı şekilde saldır. Buna şah mat denir ve oyu
 msgid "Auto next"
 msgstr "Otomatik geç"
 
+#: apps/web/src/features/session/ClockBar.tsx
 #: apps/web/src/features/session/seatLine.ts
 msgid "Away"
 msgstr "Yok"
@@ -468,6 +476,10 @@ msgstr "Rahat"
 msgid "Claimed"
 msgstr "Talep edildi"
 
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Clap"
+msgstr "Alkış"
+
 #: apps/web/src/features/modes/standard/index.ts
 msgid "Classic"
 msgstr "Klasik"
@@ -532,11 +544,12 @@ msgstr "Berabere"
 msgid "Draw agreed"
 msgstr "Beraberlikte anlaşıldı"
 
-#: apps/web/src/features/modes/simul/SimulGame.tsx
+#: apps/web/src/features/modes/simul/index.ts
 msgid "Draw on board {number}?"
 msgstr "{number}. tahtada beraberlik?"
 
 #: apps/web/src/features/modes/simul/SimulGame.tsx
+#: apps/web/src/features/session/OfferBanner.tsx
 msgid "Draw?"
 msgstr "Berabere?"
 
@@ -599,10 +612,6 @@ msgstr "Seçtiğin herkes diğerleriyle birer kez oynar. Bu odadan 3 ile 10 kiş
 #: apps/web/src/features/play/ExpiryRing.tsx
 msgid "Expires in {seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {# saniye} other {# saniye}} sonra düşer"
-
-#: apps/web/src/features/session/SessionScreen.tsx
-msgid "Feeling generous? Tap +30 s by your opponent's clock to give them more time."
-msgstr "Cömert mi hissediyorsun? Rakibine süre vermek için saatinin yanındaki +30 sn'ye dokun."
 
 #: apps/web/src/features/modes/standard/index.ts
 msgid "Fight for the middle of the board with your pawns and knights."
@@ -704,6 +713,10 @@ msgstr "Alev al"
 msgid "Give them 30 more seconds"
 msgstr "30 saniye daha ver"
 
+#: apps/web/src/features/session/SessionScreen.tsx
+msgid "Give them 30 s"
+msgstr "30 sn ver"
+
 #: apps/web/src/features/modes/simul/SimulGame.tsx
 msgid "Give up this board"
 msgstr "Bu tahtadan vazgeç"
@@ -720,9 +733,17 @@ msgstr "Rakibine 30 saniye daha ver"
 msgid "Go to its room"
 msgstr "Odasına git"
 
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Good game"
+msgstr "İyi oyundu"
+
 #: apps/web/src/features/modes/standard/index.ts
 msgid "Good old chess, one on one"
 msgstr "Bildiğimiz satranç, bire bir"
+
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Great move"
+msgstr "Süper hamle"
 
 #: apps/web/src/features/session/sessionHooks.ts
 msgid "Hanging out"
@@ -731,6 +752,10 @@ msgstr "Takılıyor"
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Here now"
 msgstr "Şu an burada"
+
+#: apps/web/src/features/session/OfferBanner.tsx
+msgid "Hide"
+msgstr "Gizle"
 
 #: apps/web/src/features/session/finalPosition.ts
 msgid "Horde wiped out"
@@ -947,6 +972,10 @@ msgstr "Son oyunlar"
 msgid "Last one standing"
 msgstr "Ayakta kalan son kişi"
 
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Laugh"
+msgstr "Kahkaha"
+
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Learn"
 msgstr "Öğren"
@@ -1024,6 +1053,10 @@ msgstr "Yükleniyor…"
 msgid "Lobby"
 msgstr "Lobi"
 
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Love it"
+msgstr "Bayıldım"
+
 #: apps/web/src/features/modes/standard/index.ts
 msgid "Misclicked? Tap Undo to ask your friend for a takeback. They can say yes or no."
 msgstr "Yanlış mı tıkladın? Arkadaşından hamleyi geri almasını istemek için Geri al'a dokun. Evet ya da hayır diyebilir."
@@ -1062,10 +1095,6 @@ msgstr "Yeni oyun"
 msgid "New room"
 msgstr "Yeni oda"
 
-#: apps/web/src/features/session/SessionScreen.tsx
-msgid "New to {name}?"
-msgstr "{name} sana yeni mi?"
-
 #: apps/web/src/features/tournaments/CreateTournament.tsx
 msgid "New tournament"
 msgstr "Yeni turnuva"
@@ -1090,9 +1119,7 @@ msgstr "Sıradaki oyun"
 msgid "Next round"
 msgstr "Sonraki tur"
 
-#: apps/web/src/features/modes/simul/SimulGame.tsx
-#: apps/web/src/features/modes/standard/StandardGame.tsx
-#: apps/web/src/features/modes/standard/UndoControls.tsx
+#: apps/web/src/features/session/OfferBanner.tsx
 msgid "No"
 msgstr "Hayır"
 
@@ -1145,6 +1172,10 @@ msgstr "Henüz kimse yok"
 msgid "Nonstop games against the clock. Win streaks score double!"
 msgstr "Saate karşı durmadan oyun. Galibiyet serileri çift puan!"
 
+#: apps/web/src/features/session/OfferBanner.tsx
+msgid "Not now"
+msgstr "Şimdi değil"
+
 #: apps/web/src/features/session/WaitingRoom.tsx
 msgid "Not ready"
 msgstr "Hazır değil"
@@ -1167,6 +1198,7 @@ msgstr "Beraberlik teklif et: kabul ederse kimse kazanmaz"
 msgid "Offered"
 msgstr "Teklif edildi"
 
+#: apps/web/src/features/reactions/emotes.ts
 #: apps/web/src/features/tournaments/Standings.tsx
 msgid "On fire"
 msgstr "Alev alev"
@@ -1261,6 +1293,10 @@ msgctxt "game result"
 msgid "Over"
 msgstr "Bitti"
 
+#: apps/web/src/features/session/OfferBanner.tsx
+msgid "Partner"
+msgstr "Takım"
+
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Pause"
 msgstr "Mola"
@@ -1350,6 +1386,14 @@ msgstr "Oyuncular ({rrCount}/{rrMax})"
 msgid "Playing {modeLabel}"
 msgstr "{modeLabel} oynuyor"
 
+#: apps/web/src/features/session/ClockBar.tsx
+msgid "plays Black"
+msgstr "Siyahla oynuyor"
+
+#: apps/web/src/features/session/ClockBar.tsx
+msgid "plays White"
+msgstr "Beyazla oynuyor"
+
 #: apps/web/src/features/modes/simul/SimulGame.tsx
 msgid "Premove"
 msgstr "Ön hamle"
@@ -1374,6 +1418,14 @@ msgstr "Rastgele"
 msgid "Rapid"
 msgstr "Rapid"
 
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Reactions"
+msgstr "Tepkiler"
+
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Reactions are off. Turn them on to see and send them."
+msgstr "Tepkiler kapalı. Görmek ve göndermek için aç."
+
 #: apps/web/src/features/tournaments/howTo.ts
 msgid "Read across a row: that player's result against each opponent. A blue dot is a game being played now. F means it was decided without playing."
 msgstr "Satırı soldan sağa oku: o oyuncunun her rakibe karşı sonucu. Mavi nokta şu an oynanan bir oyun. F, oynanmadan karara bağlanmış demek."
@@ -1393,6 +1445,10 @@ msgstr "Yeniden bağlanıyor…"
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "Rematch"
 msgstr "Rövanş"
+
+#: apps/web/src/features/session/OfferBanner.tsx
+msgid "Rematch?"
+msgstr "Rövanş?"
 
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "Rematch? Yes!"
@@ -1498,6 +1554,10 @@ msgstr "Puan topla"
 msgid "See results"
 msgstr "Sonuçları gör"
 
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Send a reaction"
+msgstr "Tepki gönder"
+
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Sent"
 msgstr "Gönderildi"
@@ -1509,6 +1569,10 @@ msgstr "Yine de oyun kur"
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Short lessons, one idea at a time"
 msgstr "Kısa dersler, her seferinde bir fikir"
+
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Show reactions"
+msgstr "Tepkileri göster"
 
 #: apps/web/src/features/session/FinalMarks.tsx
 msgid "Show result"
@@ -1739,6 +1803,10 @@ msgstr "Bu turnuva başka bir sunucuya ya da sohbete ait. Oynamak için Rok'u or
 msgid "This tournament lives in another room."
 msgstr "Bu turnuva başka bir odada."
 
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Throw a tomato"
+msgstr "Domates fırlat"
+
 #: apps/web/src/features/tournaments/howTo.ts
 msgid "Tied players are split by who beat the stronger players (Sonneborn-Berger), then by the game they played each other."
 msgstr "Eşit puanlı oyuncular, güçlü oyuncuları kimin yendiğine (Sonneborn-Berger), sonra birbirleriyle oynadıkları oyuna göre ayrılır."
@@ -1801,6 +1869,10 @@ msgstr "İki oyuncu, her birinde 16 taş. Rakip şahı kaçacak yeri kalmayacak 
 #: apps/web/src/features/modes/standard/UndoControls.tsx
 msgid "Undo"
 msgstr "Geri al"
+
+#: apps/web/src/features/session/OfferBanner.tsx
+msgid "Undo?"
+msgstr "Geri al?"
 
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Unfinished games end now. Whoever doesn't have their game open loses it; if both are there it's a draw."
@@ -1968,9 +2040,11 @@ msgstr "Saatli oyunda her tahtada iki saat olur. Kurucunun bir tahtadaki saati s
 msgid "With this room"
 msgstr "Bu odayla"
 
-#: apps/web/src/features/modes/simul/SimulGame.tsx
-#: apps/web/src/features/modes/standard/StandardGame.tsx
-#: apps/web/src/features/modes/standard/UndoControls.tsx
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Wow"
+msgstr "Vay be"
+
+#: apps/web/src/features/session/OfferBanner.tsx
 msgid "Yes"
 msgstr "Evet"
 
@@ -1980,6 +2054,7 @@ msgid "you"
 msgstr "sen"
 
 #: apps/web/src/features/modes/simul/SimulGame.tsx
+#: apps/web/src/features/reactions/ReactionBoard.tsx
 #: apps/web/src/features/session/Seat.tsx
 #: apps/web/src/features/session/WaitingRoom.tsx
 #: apps/web/src/features/tournaments/CreateTournament.tsx
@@ -2101,7 +2176,7 @@ msgstr "Şu anki oyunun ve kalan tüm oyunların yenilgi sayılır."
 msgid "Your move"
 msgstr "Sıra sende"
 
-#: apps/web/src/features/modes/standard/StandardGame.tsx
+#: apps/web/src/features/session/offers.ts
 msgid "Your opponent"
 msgstr "Rakibin"
 

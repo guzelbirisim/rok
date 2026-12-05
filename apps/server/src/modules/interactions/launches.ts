@@ -24,8 +24,8 @@ export function parsePlayCustomId(customId: string): { path: string | null } | n
   return LOCAL_PATH.test(path) ? { path } : null;
 }
 
-/** The action row with one Play now! button under Rok's messages; pressing it launches the Activity at `path`. */
-export function playNowRow(path: string, locale: Locale): object {
+/** The action row with one Play now! button under Rok's messages; pressing it launches the Activity at `path` (else its home). */
+export function playNowRow(locale: Locale, path?: string): object {
   const i18n = i18nFor(locale);
   return { type: 1, components: [{ type: 2, style: 1, label: i18n._('Play now!'), custom_id: playCustomId(path) }] };
 }

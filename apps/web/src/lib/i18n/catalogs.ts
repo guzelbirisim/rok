@@ -1,5 +1,5 @@
 import type { Messages } from '@lingui/core';
-import type { Locale } from '@rok/shared';
+import { LOCALES, type Locale } from '@rok/shared';
 
 export type CatalogImporters = Record<Exclude<Locale, 'en'>, () => Promise<{ messages: Messages }>>;
 
@@ -33,4 +33,5 @@ function allAreas(locale: Exclude<Locale, 'en'>): () => Promise<{ messages: Mess
   };
 }
 
-export const loadCatalog = catalogLoader({ tr: allAreas('tr') });
+const translated = LOCALES.filter((locale): locale is Exclude<Locale, 'en'> => locale !== 'en');
+export const loadCatalog = catalogLoader(Object.fromEntries(translated.map((locale) => [locale, allAreas(locale)])) as CatalogImporters);

@@ -1,5 +1,13 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import { type PublicUser, type RoomRef, type RoomSections, type RoomSnapshot, roomIdOf } from '@rok/shared';
+import {
+  assignRoom,
+  type PublicUser,
+  type RoomExperiments,
+  type RoomRef,
+  type RoomSections,
+  type RoomSnapshot,
+  roomIdOf,
+} from '@rok/shared';
 import { UserError } from '../i18n';
 import type { DiscordApi } from './discord';
 import type { EventBus } from './events';
@@ -27,6 +35,8 @@ interface LiveRoom {
   members: Map<string, { user: PublicUser; connections: number }>;
   /** Pending discard while the room is empty. */
   closeTimer: NodeJS.Timeout | null;
+  /** Variants and surveys, worked out once: they depend only on the room id. */
+  experiments: RoomExperiments;
 }
 
 type SectionProvider<K extends keyof RoomSections> = (room: Room) => RoomSections[K];
@@ -75,7 +85,7 @@ export class RoomService {
   enter(room: Room, user: PublicUser): () => void {
     let live = this.live.get(room.id);
     if (!live) {
-      live = { room, members: new Map(), closeTimer: null };
+      live = { room, members: new Map(), closeTimer: null, experiments: assignRoom(room.id) };
       this.live.set(room.id, live);
     }
     if (live.closeTimer) {
@@ -139,7 +149,14 @@ export class RoomService {
     if (!live) return null;
     const sections: Partial<RoomSections> = {};
     for (const [key, provide] of this.sections) (sections as Record<string, unknown>)[key] = provide(live.room);
-    return { roomId, communityId: communityOf(live.room), kind: live.room.ref.kind, members: this.members(roomId), sections };
+    return {
+      roomId,
+      communityId: communityOf(live.room),
+      kind: live.room.ref.kind,
+      members: this.members(roomId),
+      experiments: live.experiments,
+      sections,
+    };
   }
 
   /** Tell room watchers to fetch a fresh snapshot (coalesced). */

@@ -296,6 +296,16 @@ msgid "You just shared a game. Try again in a few seconds."
 msgstr "Az önce bir oyun paylaştın. Birkaç saniye sonra tekrar dene."
 
 #. js-lingui-explicit-id
+#: apps/server/src/modules/reactions/service.ts
+msgid "Open the game to send reactions"
+msgstr "Tepki göndermek için oyunu aç"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/reactions/service.ts
+msgid "Easy there! Wait a moment before the next one."
+msgstr "Yavaş! Sonrakinden önce biraz bekle."
+
+#. js-lingui-explicit-id
 #: apps/server/src/modules/profile/router.ts
 msgid "User not found"
 msgstr "Kullanıcı bulunamadı"
@@ -361,6 +371,96 @@ msgid "You can't cancel someone else's challenge"
 msgstr "Başkasının meydan okumasını geri alamazsın"
 
 #. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "Classic"
+msgstr "Klasik"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "Bughouse"
+msgstr "Bughouse"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "Chaos Duel"
+msgstr "Kaos Düellosu"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "Chaos Free-for-all"
+msgstr "Kaos Herkes Tek"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "4 Player Chess"
+msgstr "4 Kişilik Satranç"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "Hand and brain"
+msgstr "El ve beyin"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "Simul"
+msgstr "Simultane"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "{players} drew"
+msgstr "{players} berabere kaldı"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "{winners} beat {losers}"
+msgstr "{winners}, {losers} karşısında kazandı"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "{winners} won"
+msgstr "{winners} kazandı"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "{losers} lost"
+msgstr "{losers} kaybetti"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "The arena {name} started"
+msgstr "Arena {name} başladı"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "The round robin {name} started"
+msgstr "Round robin {name} başladı"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "{winner} won the arena {name}"
+msgstr "{winner} arenayı kazandı: {name}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "{winner} won the round robin {name}"
+msgstr "{winner} round robin turnuvasını kazandı: {name}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "The arena {name} is over"
+msgstr "Arena {name} bitti"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "The round robin {name} is over"
+msgstr "Round robin {name} bitti"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/feed.ts
+msgid "{count, plural, one {{players} is playing} other {{players} are playing}}"
+msgstr "{count, plural, one {{players} oynuyor} other {{players} oynuyor}}"
+
+#. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/launches.ts
 msgid "Play now!"
 msgstr "Şimdi oyna!"
@@ -422,38 +522,68 @@ msgstr "{name} Rok'u açtı."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
+msgid "No games yet today. Come play!"
+msgstr "Bugün henüz oyun yok. Gel oyna!"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+msgid "{left, plural, one {and # more game going on} other {and # more games going on}}"
+msgstr "{left, plural, one {# oyun daha sürüyor} other {# oyun daha sürüyor}}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+msgid "and {left} more today"
+msgstr "bugün {left} tane daha"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+msgid "Yesterday in Rok: {games, plural, one {# game} other {# games}}, {players, plural, one {# player} other {# players}}"
+msgstr "Dün Rok'ta: {games, plural, one {# oyun} other {# oyun}}, {players, plural, one {# oyuncu} other {# oyuncu}}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
 msgid "Here are yesterday's results:"
 msgstr "Dünün sonuçları:"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
-msgid "Your server is on a {days} day streak! 🔥 Here are yesterday's results:"
-msgstr "Sunucunuz {days} günlük seride! 🔥 Dünün sonuçları:"
+msgid "{name} ({wins, plural, one {# win} other {# wins}})"
+msgstr "{name} ({wins, plural, one {# galibiyet} other {# galibiyet}})"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
-msgid "Your chat is on a {days} day streak! 🔥 Here are yesterday's results:"
-msgstr "Sohbetiniz {days} günlük seride! 🔥 Dünün sonuçları:"
+msgid "Top winners: {names}"
+msgstr "En çok kazananlar: {names}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
-msgid "Cleared:"
-msgstr "Geçenler:"
+msgid "Longest streak: {name}, {wins} wins in a row"
+msgstr "En uzun seri: {name}, üst üste {wins} galibiyet"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
-msgid "Missed:"
-msgstr "Kaçıranlar:"
+msgid "{left, plural, one {and # more tournament} other {and # more tournaments}}"
+msgstr "{left, plural, one {# turnuva daha} other {# turnuva daha}}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
-msgid "Still playing:"
-msgstr "Hâlâ oynayanlar:"
+msgid "Daily quest: {count} played"
+msgstr "Günlük görev: {count} kişi oynadı"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
-msgid "and {left} more"
-msgstr "ve {left} kişi daha"
+msgid "best: {name}"
+msgstr "en iyi: {name}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+msgid "{days} day streak 🔥"
+msgstr "{days} günlük seri 🔥"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+msgid "Someone"
+msgstr "Biri"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts
@@ -578,6 +708,11 @@ msgstr "Önce #{number} numaralı göreve başla"
 #: apps/server/src/modules/daily/service.ts
 msgid "Quest #{number} is already over"
 msgstr "#{number} numaralı görev zaten bitti"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/cosmetics/service.ts
+msgid "That one is still locked."
+msgstr "Bu daha kilitli."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/client.ts

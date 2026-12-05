@@ -36,6 +36,13 @@ describe('buildEnvelope', () => {
     const env = buildEnvelope({ ...INPUT, discord: true, platform: 'mobile', layout: 'pip', version: 'v1.2.3', launch: 'play-now' });
     expect(env).toMatchObject({ surface: 'discord', platform: 'mobile', layout: 'pip', v: 'dev', launch: 'play-now' });
   });
+
+  it('carries the room’s experiment variants, and leaves them out outside rooms', () => {
+    const event = { name: 'quest_start', t: 1, seq: 0, ...buildEnvelope({ ...INPUT, exp: { clockPosition: 'panel' } }) };
+    expect(event.exp).toEqual({ clockPosition: 'panel' });
+    expect(telemetryEventSchema.safeParse(event).success).toBe(true);
+    expect(buildEnvelope({ ...INPUT, exp: {} })).not.toHaveProperty('exp');
+  });
 });
 
 function setup(options: { enabled?: () => boolean; hidden?: () => boolean } = {}) {

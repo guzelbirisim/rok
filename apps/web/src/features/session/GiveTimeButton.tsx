@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { track } from '@/lib/telemetry';
 import { errorMessage, useTRPC } from '@/lib/trpc';
@@ -11,8 +11,8 @@ import { Tip } from '@/ui/tooltip';
 /** The server takes one gift per player this often; the button rests as long. */
 const COOLDOWN_MS = 3_000;
 
-/** "+30 s" beside the opponent's clock: a friendly gift of time. */
-export function GiveTimeButton({ sessionId, className }: { sessionId: string; className?: string }) {
+/** "+30 s" beside the opponent's clock (or `children` as the label, in the wide screen's button column): a friendly gift of time. */
+export function GiveTimeButton({ sessionId, className, children }: { sessionId: string; className?: string; children?: ReactNode }) {
   const { t } = useLingui();
   const trpc = useTRPC();
   const give = useMutation(trpc.sessions.giveTime.mutationOptions({ onError: (err) => toast.error(errorMessage(err)) }));
@@ -36,7 +36,7 @@ export function GiveTimeButton({ sessionId, className }: { sessionId: string; cl
         }}
         className={cn('w-auto shrink-0 px-2 text-xs whitespace-nowrap', className)}
       >
-        +30 s
+        {children ?? '+30 s'}
       </Button>
     </Tip>
   );

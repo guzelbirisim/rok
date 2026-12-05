@@ -38,6 +38,8 @@ import {
 export interface SessionFinishedEvent {
   sessionId: string;
   mode: string;
+  /** The mode's settings the session was played with. */
+  config: unknown;
   roomId: string | null;
   guildId: string | null;
   origin: SessionOrigin;
@@ -810,6 +812,7 @@ export class SessionService {
     this.events.emit('session.finished', {
       sessionId: ended.id,
       mode: ended.mode,
+      config: ended.config,
       roomId: ended.roomId,
       guildId: ended.guildId,
       origin: ended.origin,

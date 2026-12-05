@@ -2,7 +2,7 @@ import { i18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { formatPoints } from '@rok/shared';
 import { describeTimeControl } from '../shared/timeControl';
-import type { ModeInfo } from '../types';
+import type { ModeInfo, ModeOffer } from '../types';
 import { simulHowTo } from './howTo';
 
 export const simulInfo: ModeInfo<'simul'> = {
@@ -43,4 +43,24 @@ export const simulInfo: ModeInfo<'simul'> = {
           .map((b) => (b.turn === b.hostColor ? 'host' : b.seat))
           .filter((seat, i, all) => all.indexOf(seat) === i),
   howTo: simulHowTo,
+  // Draw offers waiting for this viewer: on any board for the host, on their own board for a friend.
+  offers: (session, game, lang) => {
+    if (game.role === null || session.status !== 'active') return [];
+    const host = game.role === 'host';
+    const hostName = session.seats.find((s) => s.id === 'host')?.user?.name ?? lang._(msg`Host`);
+    return game.boards
+      .filter((b) => (host || b.seat === game.yourBoard) && b.outcome === null && b.drawOffer !== null)
+      .filter((b) => (host ? b.drawOffer !== b.hostColor : b.drawOffer === b.hostColor))
+      .map((b): ModeOffer<'simul'> => {
+        const number = b.number;
+        const offerId = b.drawOfferId ?? undefined;
+        return {
+          key: `draw-${b.seat}-${b.drawOfferId}`,
+          kind: 'draw',
+          text: host ? lang._(msg`Draw on board ${number}?`) : lang._(msg`${hostName} offers a draw`),
+          accept: { type: 'draw', board: b.seat, action: 'accept', offerId },
+          decline: { type: 'draw', board: b.seat, action: 'decline', offerId },
+        };
+      });
+  },
 };

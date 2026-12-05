@@ -4,18 +4,19 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { FOUR_ARMIES, type FourArmy, type FourEvent, type FourPiece, type FourPlayerView } from '@rok/shared';
 import { FlagIcon, TrophyIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { type CSSProperties, Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { FourPlayerBoard, NO_MOVES } from '@/boards/FourPlayerBoard';
 import { ARMY_COLORS, parseUci, type Side, sidesFor } from '@/boards/fourPlayerGeometry';
 import { playSound } from '@/lib/sound';
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
+import { Clock } from '@/ui/kit/Clock';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
-import { TipBanner, useTipVisible } from '@/ui/kit/HelpSheet';
 import { InfoHint } from '@/ui/kit/InfoHint';
 import { Panel } from '@/ui/kit/Panel';
 import { CenterEndBadge } from '../../session/FinalMarks';
 import { CompactResult } from '../../session/ResultPanel';
+import { LOW_MS, useSeatClock } from '../../session/Seat';
 import { ACTION_BUTTON, ActionRow, RESIGN_BUTTON } from '../shared/GameActions';
 import type { CompactViewProps, GameViewProps } from '../types';
 import { ArmyBadge } from './ArmyBadge';
@@ -60,7 +61,7 @@ function useOptimisticMove(game: FourPlayerView, send: GameViewProps<'fourplayer
   return { pieces, lastMove: shown ? { from: shown.from, to: shown.to } : game.lastMove, onMove, pending: !!shown };
 }
 
-/** Move, capture and check sounds as the game moves on (any army's move). */
+/** Move and check sounds as the game moves on (any army's move); the board plays each capture's own sound. */
 function useMoveSounds(game: FourPlayerView) {
   const previous = useRef({ ply: game.ply, count: game.pieces.length });
   useEffect(() => {
@@ -68,7 +69,8 @@ function useMoveSounds(game: FourPlayerView) {
     previous.current = { ply: game.ply, count: game.pieces.length };
     if (game.ply <= before.ply) return;
     const check = FOUR_ARMIES.some((a) => game.players[a].inCheck && game.players[a].status !== 'out');
-    playSound(check ? 'check' : game.pieces.length < before.count ? 'capture' : 'move');
+    if (check) playSound('check');
+    else if (game.pieces.length >= before.count) playSound('move');
   }, [game.ply, game.pieces.length, game.players]);
 }
 
@@ -79,8 +81,18 @@ function leaderOf(game: Pick<FourPlayerView, 'variant' | 'players'>): FourArmy |
   return best > 0 && top.length === 1 ? top[0]! : null;
 }
 
-/** Each army's corner tile; in Teams the army whose fall ended the game is marked there too. */
-export function cornerBadges(game: Pick<FourPlayerView, 'variant' | 'players' | 'turn' | 'outcome'>) {
+/** Who plays an army in a live game, for its corner tile. */
+interface CornerPlayer {
+  name: string;
+  you: boolean;
+  clock?: ReactNode;
+}
+
+/** Each army's corner tile (with who plays it in a live game); in Teams the army whose fall ended the game is marked there too. */
+export function cornerBadges(
+  game: Pick<FourPlayerView, 'variant' | 'players' | 'turn' | 'outcome'>,
+  players?: Partial<Record<FourArmy, CornerPlayer>>,
+) {
   const leader = leaderOf(game);
   const fallen = game.variant === 'teams' && game.outcome?.loser ? game.outcome.loser : null;
   return Object.fromEntries(
@@ -94,6 +106,7 @@ export function cornerBadges(game: Pick<FourPlayerView, 'variant' | 'players' | 
         isTurn={game.turn === army}
         leading={leader === army}
         fallen={fallen === army && game.outcome ? FALL_OF[game.outcome.reason] : undefined}
+        {...players?.[army]}
       />,
     ]),
   );
@@ -200,21 +213,31 @@ function PointsHint() {
   );
 }
 
-/** First game only: where you are and whose turn comes next. */
-function SeatTip({ you, variant }: { you: FourArmy; variant: FourPlayerView['variant'] }) {
-  const { t } = useLingui();
-  const army = t(ARMY_NAMES[you]);
-  const partner = t(ARMY_NAMES[FOUR_ARMIES[(FOUR_ARMIES.indexOf(you) + 2) % 4]!]);
+/** A seat's clock as a corner tile shows it: plain digits sized to the tile. */
+function CornerClock({ seatId }: { seatId: string }) {
+  const reading = useSeatClock(seatId);
+  if (!reading) return null;
   return (
-    <TipBanner id="fourplayer-first-game" illustration="fourLeafClover" className="bg-[color-mix(in_oklab,var(--accent)_15%,var(--card))]">
-      {variant === 'teams' ? (
-        <Trans>
-          You're {army} at the bottom. Turns go clockwise: Red, Blue, Yellow, Green. {partner}, across from you, is your partner.
-        </Trans>
-      ) : (
-        <Trans>You're {army} at the bottom. Turns go clockwise: Red, Blue, Yellow, Green.</Trans>
-      )}
-    </TipBanner>
+    <Clock
+      ms={reading.ms}
+      running={reading.running}
+      since={reading.since}
+      lowMs={LOW_MS}
+      size="sm"
+      className="h-auto min-w-0 rounded-[0.4em] border-0 px-[0.3em] py-[0.1em] text-[17cqw] [&>svg]:hidden"
+    />
+  );
+}
+
+/** "You're Blue": your army's color, said in words next to its swatch. */
+function YouAre({ army }: { army: FourArmy }) {
+  const { t } = useLingui();
+  const name = t(ARMY_NAMES[army]);
+  return (
+    <span className="arcade-label flex shrink-0 items-center gap-1.5 text-xs" style={{ '--army': ARMY_COLORS[army] } as CSSProperties}>
+      <span className="size-3.5 rounded-full border-2 border-ink bg-(--army)" aria-hidden />
+      <Trans>You're {name}</Trans>
+    </span>
   );
 }
 
@@ -273,7 +296,7 @@ function PremoveCaption() {
 }
 
 /** The cross-shaped board with a corner badge per army, the players in turn order, the scores and resign or claim. */
-export function FourPlayerGame({ session, game, send, Seat, wide, frame }: GameViewProps<'fourplayer'>) {
+export function FourPlayerGame({ session, game, send, Seat, wide, clocks, frame }: GameViewProps<'fourplayer'>) {
   const { t } = useLingui();
   const bottom = game.you ?? 'red';
   const sides = sidesFor(bottom);
@@ -283,7 +306,6 @@ export function FourPlayerGame({ session, game, send, Seat, wide, frame }: GameV
   const premove = useFourPremove(game, onMove, playing && !pending);
   const checked = FOUR_ARMIES.filter((a) => game.players[a].inCheck);
   const endMarks = useMemo(() => endMarksOf(game.pieces, game.outcome, game.lastMove), [game.pieces, game.outcome, game.lastMove]);
-  const tip = useTipVisible('fourplayer-first-game') && playing && game.you && <SeatTip you={game.you} variant={game.variant} />;
   // A 1v1v1 leaves one seat empty: it has no player card, only its empty corner on the board.
   const order = CLOCKWISE.map((side) => sides[side]).filter((army) => game.players[army].reason !== 'empty');
   const threePlayers = order.length === 3;
@@ -293,8 +315,24 @@ export function FourPlayerGame({ session, game, send, Seat, wide, frame }: GameV
     return army === 'red' || army === 'yellow' ? t`${name} · Red + Yellow` : t`${name} · Blue + Green`;
   };
   const banner = game.outcome && <FourEndBanner variant={game.variant} outcome={game.outcome} players={game.players} />;
+  const byBoard = clocks === 'board';
+  // Every corner says who plays that army, with its clock, and marks yours.
+  const players = Object.fromEntries(
+    order.map((army) => {
+      const seat = session.seats.find((s) => s.id === army);
+      return [
+        army,
+        {
+          name: seat?.user?.name ?? t`Open seat`,
+          you: game.you === army,
+          clock: session.clocks ? <CornerClock seatId={army} /> : undefined,
+        },
+      ];
+    }),
+  );
   const ticker = (
     <div className="flex min-h-9 min-w-0 items-center gap-2">
+      {game.you && byBoard && <YouAre army={game.you} />}
       {game.variant === 'ffa' && (
         <span className="arcade-label flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
           <Trans>Points</Trans>
@@ -317,51 +355,30 @@ export function FourPlayerGame({ session, game, send, Seat, wide, frame }: GameV
           lastMove={lastMove}
           checked={checked}
           endMarks={endMarks}
-          corners={cornerBadges(game)}
+          corners={cornerBadges(game, players)}
           reserve={0}
           className="w-full"
         />
         <CenterEndBadge result={session.result} />
       </div>
     ),
-    top: !wide && (
-      <div className="flex flex-col gap-2">
-        {tip}
-        <div className={cn('grid gap-2', threePlayers ? 'grid-cols-3' : 'grid-cols-4')}>
-          {order.map((army) => (
-            <Seat key={army} seatId={army} size="tile" />
-          ))}
-        </div>
+    top: !wide && !byBoard && (
+      <div className={cn('grid gap-2', threePlayers ? 'grid-cols-3' : 'grid-cols-4')}>
+        {order.map((army) => (
+          <Seat key={army} seatId={army} size="tile" />
+        ))}
       </div>
     ),
     bottom: !wide && (banner || ticker),
-    left: order.map((army) => <Seat key={army} seatId={army} size="md" bar subtitle={subtitle(army)} />),
+    left: byBoard ? (
+      <TurnOrder game={game} />
+    ) : (
+      order.map((army) => <Seat key={army} seatId={army} size="md" bar subtitle={subtitle(army)} />)
+    ),
     side: (
       <div className="flex flex-1 flex-col justify-center gap-3">
-        {tip}
-        {banner || (
-          <Panel className="flex flex-col gap-1.5 px-4 py-3">
-            <span className="arcade-label flex items-center gap-1.5 text-sm text-accent">
-              {threePlayers ? <Trans>How to win a 1v1v1</Trans> : <Trans>How to win</Trans>}
-              {game.variant === 'ffa' && <PointsHint />}
-            </span>
-            <p className="text-sm font-bold text-muted-foreground">
-              {game.variant === 'teams' ? (
-                <Trans>Red and Yellow against Blue and Green. The first team to checkmate one opponent wins.</Trans>
-              ) : threePlayers ? (
-                <Trans>
-                  Three players, everyone for themselves. The empty corner is open ground. Checkmate a king for 20 points, capture pieces
-                  for more.
-                </Trans>
-              ) : (
-                <Trans>
-                  Everyone for themselves. Checkmate a king for 20 points, capture pieces for more. Last army standing gets a bonus.
-                </Trans>
-              )}
-            </p>
-          </Panel>
-        )}
-        <TurnOrder game={game} />
+        {banner}
+        {!byBoard && <TurnOrder game={game} />}
         {ticker}
       </div>
     ),

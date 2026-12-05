@@ -1,4 +1,5 @@
 import type { AddressInfo } from 'node:net';
+import { LOCALES } from '@rok/shared';
 import { createTRPCClient, createWSClient, wsLink } from '@trpc/client';
 import type { FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -19,8 +20,9 @@ describe('server catalogs', () => {
     expect(i18nFor('en')._('{count, plural, one {# game} other {# games}}', { count: 2 })).toBe('2 games');
   });
 
-  it('falls back to English for text without a translation', () => {
-    expect(i18nFor('tr')._('Hello {name}', { name: 'Ada' })).toBe('Hello Ada');
+  // Every language has a catalog in every area, translated or not, so any locale a client sends loads.
+  it.each(LOCALES)('%s falls back to English for text without a translation', (locale) => {
+    expect(i18nFor(locale)._('Hello {name}', { name: 'Ada' })).toBe('Hello Ada');
   });
 
   it('keeps UserError.message in English and localizes on request', () => {
@@ -51,7 +53,7 @@ describe('error messages in the caller language', () => {
 
   it('follows Accept-Language over HTTP', async () => {
     expect(await me({ 'accept-language': 'tr' })).toBe('Önce giriş yap');
-    expect(await me({ 'accept-language': 'de-DE,tr;q=0.8,en;q=0.5' })).toBe('Önce giriş yap');
+    expect(await me({ 'accept-language': 'ja-JP,tr;q=0.8,en;q=0.5' })).toBe('Önce giriş yap');
     expect(await me({ 'accept-language': 'en-US,en;q=0.9' })).toBe('Sign in first');
     expect(await me({})).toBe('Sign in first');
   });

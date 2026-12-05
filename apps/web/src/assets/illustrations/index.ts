@@ -1,8 +1,10 @@
+import astonishedFace from './astonished-face.png';
 import ballotBox from './ballot-box.png';
 import books from './books.png';
 import brain from './brain.png';
 import calendar from './calendar.png';
 import chessPawn from './chess-pawn.png';
+import clappingHands from './clapping-hands.png';
 import crossedSwords from './crossed-swords.png';
 import crown from './crown.png';
 import dash from './dash.png';
@@ -18,20 +20,25 @@ import palette from './palette.png';
 import partyPopper from './party-popper.png';
 import people from './people.png';
 import raisedHand from './raised-hand.png';
+import redHeart from './red-heart.png';
 import robot from './robot.png';
 import sleeping from './sleeping.png';
 import sparkles from './sparkles.png';
 import speaker from './speaker.png';
+import tearsOfJoy from './tears-of-joy.png';
+import tomato from './tomato.png';
 import trophy from './trophy.png';
 import wavingHand from './waving-hand.png';
 
 /** Bundled Fluent Emoji 3D illustrations (MIT, see ../CREDITS.md), by name. */
 export const illustrations = {
+  astonishedFace,
   ballotBox,
   books,
   brain,
   calendar,
   chessPawn,
+  clappingHands,
   crossedSwords,
   crown,
   dash,
@@ -47,10 +54,13 @@ export const illustrations = {
   partyPopper,
   people,
   raisedHand,
+  redHeart,
   robot,
   sleeping,
   sparkles,
   speaker,
+  tearsOfJoy,
+  tomato,
   trophy,
   wavingHand,
 } as const;

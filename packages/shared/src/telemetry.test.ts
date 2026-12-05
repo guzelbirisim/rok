@@ -58,6 +58,7 @@ const examples: { [N in TelemetryEventName]: TelemetryEventProps[N] } = {
   rematch: { action: 'offered', mode: 'handbrain' },
   watch_all: { action: 'focused' },
   simul: { role: 'host', boards: 4 },
+  reaction: { emote: 'tomato' },
   chaos: { format: 'duel', variant: 'atomic', guests: true, fog: false, draft: false, rolled: true },
   quest_start: {},
   quest_end: { result: 'won', stars: 3, moves: 30 },
@@ -72,6 +73,10 @@ const examples: { [N in TelemetryEventName]: TelemetryEventProps[N] } = {
   help_open: { kind: 'term', id: 'en-passant' },
   setting: { key: 'boardTheme', value: 'arcade' },
   tip_dismiss: { id: 'lobby-first-visit' },
+  achievement_unlock: { achievement: 'first-win' },
+  cosmetic_equip: { item: 'gold' },
+  survey_answer: { survey: 'gameFeel', choice: 'confusing' },
+  survey_dismiss: { survey: 'gameFeel' },
 };
 
 const make = <N extends TelemetryEventName>(name: N, props: TelemetryEventProps[N] = examples[name]) => ({ name, ...envelope, ...props });
@@ -117,6 +122,17 @@ describe('telemetry schema', () => {
     expect(accepts(make('vital', { metric: 'CLS', value: 0.1, rating: 'good' }))).toBe(true);
     expect(accepts(make('vital', { metric: 'LCP', value: 0.1, rating: 'good' }))).toBe(false);
     expect(accepts({ ...make('quest_start'), vw: 1001 })).toBe(false);
+  });
+
+  it('accepts only registry experiments and variants, and only a survey’s own choices', () => {
+    expect(accepts({ ...make('quest_start'), exp: { clockPosition: 'panel' } })).toBe(true);
+    expect(accepts({ ...make('quest_start'), exp: {} })).toBe(true);
+    expect(accepts({ ...make('quest_start'), exp: { clockPosition: 'left' } })).toBe(false);
+    expect(accepts({ ...make('quest_start'), exp: { roomId: 'board' } })).toBe(false);
+    expect(accepts({ ...make('quest_start'), exp: 'clockPosition:board' })).toBe(false);
+    expect(accepts(make('survey_answer', { survey: 'gameFeel', choice: 'meh' as 'ok' }))).toBe(false);
+    expect(accepts(make('survey_answer', { survey: 'otherSurvey' as 'gameFeel', choice: 'ok' }))).toBe(false);
+    expect(accepts({ ...make('survey_answer'), text: 'it was fun' })).toBe(false);
   });
 
   it('bounds batches', () => {

@@ -3,20 +3,34 @@ import { persist } from 'zustand/middleware';
 import { BOARD_THEME_IDS, type BoardThemeId, DEFAULT_BOARD_THEME } from '../boards/themes';
 import { isLanguageSetting, type LanguageSetting } from '../lib/i18n/locale';
 
-export const PIECE_SETS = ['chessnut', 'classic'] as const;
+/** Chessnut and Classic are free; Gold and Glow unlock with achievements (`COSMETICS` in @rok/shared). */
+export const PIECE_SETS = ['chessnut', 'classic', 'gold', 'glow'] as const;
 export type PieceSet = (typeof PIECE_SETS)[number];
+/** How loud capture and promotion effects look: Big (default), Small, or Off. */
+export const EFFECT_LEVELS = ['big', 'small', 'off'] as const;
+export type EffectLevel = (typeof EFFECT_LEVELS)[number];
+/** Where the game screen puts the clocks: slim bars right above and below the board, or the big seat cards in a side panel. */
+export const CLOCK_POSITIONS = ['board', 'panel'] as const;
+export type ClockPosition = (typeof CLOCK_POSITIONS)[number];
 
 export interface Settings {
   sound: boolean;
+  /** Board colors. Signed in, it follows the board equipped on your account (`features/settings/cosmetics`). */
   boardTheme: BoardThemeId;
-  /** Chessnut (Arcade) or the classic react-chessboard pieces. */
+  /** Piece art; signed in, it follows the set equipped on your account. */
   pieceSet: PieceSet;
   /** Slide pieces between squares instead of jumping. */
   pieceAnimation: boolean;
+  /** Capture blasts and the promotion arc. Reduced motion turns the motion off whatever this says. */
+  effects: EffectLevel;
+  /** Where the clocks go; null follows the default (`useDefaultClockPosition` in features/session/clockPosition). */
+  clockPosition: ClockPosition | null;
   /** Queue a move while it's the opponent's turn (played as soon as the turn comes back). */
   premoves: boolean;
   /** Minis of the room's other live games beside your own game (wide screens). */
   showOtherGames: boolean;
+  /** Emoji reactions in games: Off hides other people's and the button to send them. */
+  reactions: boolean;
   /** First-time "How to play" sheets and dismissible tip banners. The "?" buttons always stay. */
   beginnerTips: boolean;
   /** Keys of first-time tips this device has already seen or dismissed. */
@@ -40,8 +54,11 @@ const DEFAULTS: Settings = {
   boardTheme: DEFAULT_BOARD_THEME,
   pieceSet: 'chessnut',
   pieceAnimation: true,
+  effects: 'big',
+  clockPosition: null,
   premoves: true,
   showOtherGames: true,
+  reactions: true,
   beginnerTips: true,
   seenTips: [],
   usageData: true,
@@ -68,8 +85,11 @@ export const useSettings = create<SettingsStore>()(
         boardTheme,
         pieceSet,
         pieceAnimation,
+        effects,
+        clockPosition,
         premoves,
         showOtherGames,
+        reactions,
         beginnerTips,
         seenTips,
         usageData,
@@ -79,8 +99,11 @@ export const useSettings = create<SettingsStore>()(
         boardTheme,
         pieceSet,
         pieceAnimation,
+        effects,
+        clockPosition,
         premoves,
         showOtherGames,
+        reactions,
         beginnerTips,
         seenTips,
         usageData,
@@ -111,8 +134,12 @@ export function sanitizeSettings(value: unknown): Partial<Settings> {
   const out: Partial<Settings> = {};
   if (typeof v.sound === 'boolean') out.sound = v.sound;
   if (typeof v.pieceAnimation === 'boolean') out.pieceAnimation = v.pieceAnimation;
+  if (typeof v.effects === 'string' && (EFFECT_LEVELS as readonly string[]).includes(v.effects)) out.effects = v.effects as EffectLevel;
+  if (v.clockPosition === null || (typeof v.clockPosition === 'string' && (CLOCK_POSITIONS as readonly string[]).includes(v.clockPosition)))
+    out.clockPosition = v.clockPosition as ClockPosition | null;
   if (typeof v.premoves === 'boolean') out.premoves = v.premoves;
   if (typeof v.showOtherGames === 'boolean') out.showOtherGames = v.showOtherGames;
+  if (typeof v.reactions === 'boolean') out.reactions = v.reactions;
   if (typeof v.beginnerTips === 'boolean') out.beginnerTips = v.beginnerTips;
   if (typeof v.usageData === 'boolean') out.usageData = v.usageData;
   if (Array.isArray(v.seenTips)) out.seenTips = v.seenTips.filter((k): k is string => typeof k === 'string').slice(-MAX_SEEN_TIPS);

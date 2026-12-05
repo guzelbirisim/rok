@@ -3,6 +3,7 @@ import { skipToken } from '@tanstack/react-query';
 import { useSubscription } from '@trpc/tanstack-react-query';
 import { createContext, type ReactNode, useContext, useEffect, useMemo } from 'react';
 import { discordRoom } from '@/lib/discord';
+import { setTelemetryExperiments } from '@/lib/telemetry';
 import { useTRPC } from '@/lib/trpc';
 import { useSession } from '@/stores/session';
 import { useWebRoom } from './store';
@@ -48,6 +49,10 @@ export function RoomProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (live && !performance.getEntriesByName('rok:snapshot').length) performance.mark('rok:snapshot');
   }, [live]);
+
+  // Events carry the room's experiment variants, so results can be split by them.
+  const variants = value.snapshot?.experiments.variants;
+  useEffect(() => setTelemetryExperiments(variants), [variants]);
 
   return <RoomContext.Provider value={value}>{children}</RoomContext.Provider>;
 }

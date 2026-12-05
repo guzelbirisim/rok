@@ -17,6 +17,8 @@ export interface MiniPlayer {
   clock?: { ms: number; running: boolean; since?: number } | null;
   /** Their turn: bold name and a dot. */
   active?: boolean;
+  /** The color they play: a small disc before the name, so spectators see who is White and who is Black. */
+  color?: 'white' | 'black';
 }
 
 export interface MiniBoardProps {
@@ -110,6 +112,12 @@ function MiniRow({ player }: { player: MiniPlayer }) {
   return (
     <span className="flex min-w-0 items-center gap-1 text-xs leading-tight">
       <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', player.active ? 'bg-primary' : 'bg-transparent')} />
+      {player.color && (
+        <span
+          aria-hidden
+          className={cn('size-2.5 shrink-0 rounded-full ring-2', player.color === 'white' ? 'bg-white ring-ink' : 'bg-ink ring-white/60')}
+        />
+      )}
       <span className={cn('min-w-0 flex-1 truncate', player.active ? 'font-extrabold' : 'font-semibold text-muted-foreground')}>
         {player.name}
       </span>

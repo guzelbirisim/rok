@@ -184,6 +184,10 @@ msgstr "Check"
 msgid "Checkmate"
 msgstr "Checkmate"
 
+#: apps/web/src/boards/themes.ts
+msgid "Classic wood, brown bezel"
+msgstr "Classic wood, brown bezel"
+
 #: apps/web/src/ui/dialog.tsx
 msgid "Close"
 msgstr "Close"
@@ -195,6 +199,10 @@ msgstr "Club player"
 #: apps/web/src/lib/engine/RobotAvatar.tsx
 msgid "Computer level {level}, {name}"
 msgstr "Computer level {level}, {name}"
+
+#: apps/web/src/features/experiments/SurveySlot.tsx
+msgid "Confusing"
+msgstr "Confusing"
 
 #: apps/web/src/app/shell/AppShell.tsx
 msgid "Couldn't connect"
@@ -292,6 +300,10 @@ msgstr "Got it, hide this tip"
 msgid "Got it!"
 msgstr "Got it!"
 
+#: apps/web/src/features/experiments/SurveySlot.tsx
+msgid "Great"
+msgstr "Great"
+
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Grey stone"
 msgstr "Grey stone"
@@ -307,6 +319,10 @@ msgstr "How {name} works"
 #: apps/web/src/ui/kit/glossary.ts
 msgid "How close your moves were to the computer's best moves, from 0 to 100."
 msgstr "How close your moves were to the computer's best moves, from 0 to 100."
+
+#: apps/web/src/features/experiments/SurveySlot.tsx
+msgid "How did that game feel?"
+msgstr "How did that game feel?"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "How much time each player gets for the whole game, like \"5+3\": 5 minutes each, plus 3 seconds per move."
@@ -406,6 +422,10 @@ msgstr "Nobody wins: both players agree to stop, or the position makes winning i
 msgid "Not checked yet"
 msgstr "Not checked yet"
 
+#: apps/web/src/features/experiments/SurveySlot.tsx
+msgid "Not now"
+msgstr "Not now"
+
 #: apps/web/src/lib/i18n/dnd.ts
 msgid "Not over a square."
 msgstr "Not over a square."
@@ -417,6 +437,11 @@ msgstr "Nothing here"
 #: apps/web/src/ui/kit/UserAvatar.tsx
 msgid "offline"
 msgstr "offline"
+
+#: apps/web/src/features/experiments/SurveySlot.tsx
+msgctxt "survey answer: the game was fine"
+msgid "OK"
+msgstr "OK"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "One new winning position each day, the same for everyone. Win it in as few moves as you can."
@@ -462,6 +487,10 @@ msgstr "Pac-Man"
 msgctxt "piece in a sentence"
 msgid "pawn"
 msgstr "pawn"
+
+#: apps/web/src/boards/themes.ts
+msgid "Peach and coral, berry bezel"
+msgstr "Peach and coral, berry bezel"
 
 #: apps/web/src/lib/i18n/dnd.ts
 msgid "Picked up the piece on {square}."
@@ -586,6 +615,10 @@ msgid "Skewer"
 msgstr "Skewer"
 
 #: apps/web/src/boards/themes.ts
+msgid "Sky and sea blue, navy bezel"
+msgstr "Sky and sea blue, navy bezel"
+
+#: apps/web/src/boards/themes.ts
 msgid "Soft candy squares"
 msgstr "Soft candy squares"
 
@@ -612,6 +645,10 @@ msgstr "Table"
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Takeback"
 msgstr "Takeback"
+
+#: apps/web/src/features/experiments/SurveySlot.tsx
+msgid "Thanks! That helps us make Rok better."
+msgstr "Thanks! That helps us make Rok better."
 
 #: apps/web/src/app/shell/RouteError.tsx
 msgid "That one's on us. Your streak and games are safe. Try again, and if it keeps happening, tell us what you were doing."
@@ -660,6 +697,10 @@ msgstr "Tips"
 #: apps/web/src/lib/i18n/dnd.ts
 msgid "To pick up a piece, press the space bar. Use the arrow keys to move it. Press space again to drop it, or Escape to cancel."
 msgstr "To pick up a piece, press the space bar. Use the arrow keys to move it. Press space again to drop it, or Escape to cancel."
+
+#: apps/web/src/features/experiments/SurveySlot.tsx
+msgid "Too slow"
+msgstr "Too slow"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Top lines"

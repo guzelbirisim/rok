@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { RoomExperiments } from './experiments';
 import type { RoomRef } from './roomIds';
 import type { PublicUser } from './users';
 
@@ -27,5 +28,7 @@ export interface RoomSnapshot {
   communityId: string;
   kind: RoomRef['kind'];
   members: PublicUser[];
+  /** This room's experiment variants and surveys (`assignRoom`): the same for everyone in it. */
+  experiments: RoomExperiments;
   sections: Partial<RoomSections>;
 }

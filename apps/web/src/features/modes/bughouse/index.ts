@@ -4,6 +4,7 @@ import { DEFAULT_BUGHOUSE_TIME_CONTROL } from '@rok/shared';
 import { lazy } from 'react';
 import { describeTimeControl } from '../shared/timeControl';
 import type { ModeInfo } from '../types';
+import { HINT_TEXTS } from './hintTexts';
 import { tableSolo } from './solo';
 
 /** Server teams are team1 (White on board 1) and team2; players see them by color. */
@@ -68,5 +69,16 @@ export const bughouseInfo: ModeInfo<'bughouse'> = {
   seatColor: (seatId) => (seatId.endsWith('white') ? 'white' : seatId.endsWith('black') ? 'black' : undefined),
   teamTint: (team) => (team === 'team1' ? 'green' : 'pink'),
   teamLabel: bughouseTeamLabel,
+  // The partner's newest quick-chat line ("I need a knight"), as a notice over the board.
+  offers: (session, game, lang) => {
+    const you = game.you;
+    if (!you || you.seats.length > 1 || session.status !== 'active') return [];
+    const partnerSeat = game.boards[you.board === 'a' ? 'b' : 'a'].seats[you.color === 'white' ? 'black' : 'white'];
+    const hint = game.hints.findLast((h) => h.seat === partnerSeat);
+    if (!hint) return [];
+    const name = session.seats.find((s) => s.id === partnerSeat)?.user?.name ?? lang._(msg`Partner`);
+    const words = lang._(HINT_TEXTS[hint.hint]);
+    return [{ key: `hint-${hint.id}`, kind: 'team', text: lang._(msg`${name}: ${words}`) }];
+  },
   ReplayView: lazy(() => import('./BughouseReplay').then((m) => ({ default: m.BughouseReplay }))),
 };

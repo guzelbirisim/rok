@@ -45,7 +45,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className={cn('contents', !tabs && 'max-md:hidden')}>
         <TopBar />
       </div>
-      <main className={cn('mx-auto w-full max-w-5xl flex-1 px-4 pt-2 pb-(--shell-bottom)', !tabs && 'max-w-[80rem] md:px-7')}>
+      <main className={cn('mx-auto w-full max-w-5xl flex-1 px-4 pt-2 pb-(--shell-bottom)', !tabs && 'max-w-none md:px-7')}>
         {allowed ? children : <SignInCard title={msg`Sign in to play`} className="mt-4" />}
       </main>
       {tabs && <BottomTabs />}

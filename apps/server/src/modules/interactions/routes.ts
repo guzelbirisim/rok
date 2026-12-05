@@ -65,7 +65,8 @@ function launchOf(interaction: Interaction): Launch | null {
 /**
  * Discord interactions (Developer Portal > Interactions Endpoint URL): the app's Launch command (its
  * handler set to APP_HANDLER, see scripts/discord-entry-point.ts) and Play now! buttons on Rok's
- * messages open the Activity. Each launch then gets the Daily quest's follow-ups (`DailyCards`).
+ * messages open the Activity. Each launch then gets its follow-ups: the card telling what the
+ * community plays, and yesterday's summary (`DailyCards`).
  * Only mounted when DISCORD_PUBLIC_KEY is set, since requests can't be verified without it.
  */
 export function registerInteractionRoutes(app: FastifyInstance, { env, launches, daily }: Services): void {
