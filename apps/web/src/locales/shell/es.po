@@ -115,6 +115,10 @@ msgstr ""
 msgid "A safe square in the enemy half that no enemy pawn can ever attack. Great for a knight."
 msgstr ""
 
+#: apps/web/src/app/shell/ServerStatus.tsx
+msgid "A short update is coming after your game."
+msgstr ""
+
 #: apps/web/src/ui/kit/glossary.ts
 msgid "A special move: the king steps two squares toward a rook and the rook jumps over it. Only if neither has moved yet."
 msgstr ""
@@ -145,6 +149,14 @@ msgstr ""
 
 #: apps/web/src/ui/kit/UserAvatar.tsx
 msgid "away"
+msgstr ""
+
+#: apps/web/src/app/shell/ServerStatus.tsx
+msgid "Back in a few seconds."
+msgstr ""
+
+#: apps/web/src/app/shell/ServerStatus.tsx
+msgid "Back in a few seconds. Your game is saved and the clocks are paused."
 msgstr ""
 
 #: apps/web/src/ui/kit/glossary.ts
@@ -350,6 +362,10 @@ msgstr ""
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Hanging piece"
+msgstr ""
+
+#: apps/web/src/app/shell/ServerStatus.tsx
+msgid "Hide this note"
 msgstr ""
 
 #: apps/web/src/ui/kit/HelpSheet.tsx
@@ -607,6 +623,14 @@ msgstr ""
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Resign"
+msgstr ""
+
+#: apps/web/src/app/shell/ServerStatus.tsx
+msgid "Rok is updating"
+msgstr ""
+
+#: apps/web/src/app/shell/ServerStatus.tsx
+msgid "Rok updates in a moment. New games start right after."
 msgstr ""
 
 #: apps/web/src/app/shell/TopBar.tsx

@@ -227,6 +227,10 @@ msgstr "{n, plural, one {bir vezir} other {# vezir}}"
 msgid "{n, plural, one {a rook} other {# rooks}}"
 msgstr "{n, plural, one {bir kale} other {# kale}}"
 
+#: apps/web/src/features/profile/Achievements.tsx
+msgid "{name} are yours"
+msgstr "{name} artık senin"
+
 #: apps/web/src/features/daily/QuestBefore.tsx
 #: apps/web/src/features/daily/QuestParts.tsx
 #: apps/web/src/features/games/gameView.ts
@@ -623,6 +627,10 @@ msgstr "bir taşı"
 msgid "a random id for this visit, so notes from one visit can be read together. It lives only in memory, is new every time you open Rok, and is never linked to your account;"
 msgstr "bu ziyaret için rastgele bir kimlik, böylece bir ziyaretin notları birlikte okunabilir. Sadece bellekte yaşar, Rok'u her açışında yenilenir ve hesabınla asla ilişkilendirilmez;"
 
+#: apps/web/src/features/settings/changelog.ts
+msgid "A small note tells you when an update is coming, so you can finish your game first."
+msgstr "Güncelleme yaklaşınca küçük bir not çıkar, böylece önce oyununu bitirebilirsin."
+
 #: apps/web/src/features/review/labels.tsx
 msgid "A small slip. A better move was there."
 msgstr "Küçük bir kayma. Daha iyi bir hamle vardı."
@@ -663,6 +671,10 @@ msgstr "Aşağı yukarı eşit, bot biraz önde"
 #: apps/web/src/features/computer/bot.ts
 msgid "About even, a little better for you"
 msgstr "Aşağı yukarı eşit, sen biraz öndesin"
+
+#: apps/web/src/features/settings/AboutPanel.tsx
+msgid "About Rok"
+msgstr "Rok hakkında"
 
 #: apps/web/src/features/review/parts.tsx
 #: apps/web/src/features/review/ReportView.tsx
@@ -928,6 +940,10 @@ msgstr "Muhteşem"
 msgid "Bughouse"
 msgstr "Bughouse"
 
+#: apps/web/src/features/settings/AboutPanel.tsx
+msgid "Built on"
+msgstr "Derleme tarihi"
+
 #: apps/web/src/features/profile/chesscomView.ts
 msgid "Bullet"
 msgstr "Bullet"
@@ -935,6 +951,10 @@ msgstr "Bullet"
 #: apps/web/src/features/daily/DailyGame.tsx
 msgid "Careful!"
 msgstr "Dikkat!"
+
+#: apps/web/src/features/settings/changelog.ts
+msgid "Challenges expire after 2 minutes, so old ones don't pile up."
+msgstr "Meydan okumalar 2 dakika sonra düşer, eskiler birikmez."
 
 #: apps/web/src/features/profile/achievementCatalog.ts
 msgid "Champion"
@@ -1065,6 +1085,14 @@ msgstr "Saat"
 msgid "Clock position"
 msgstr "Saat yeri"
 
+#: apps/web/src/features/settings/changelog.ts
+msgid "Clocks sit next to the board. Move them in Settings."
+msgstr "Saatler tahtanın yanında. Yerini Ayarlar'dan değiştirebilirsin."
+
+#: apps/web/src/features/settings/WhatsNewNote.tsx
+msgid "Close"
+msgstr "Kapat"
+
 #: apps/web/src/features/profile/ChesscomLink.tsx
 msgid "Code copied!"
 msgstr "Kod kopyalandı!"
@@ -1072,6 +1100,10 @@ msgstr "Kod kopyalandı!"
 #: apps/web/src/features/profile/ChesscomLink.tsx
 msgid "Come back and check"
 msgstr "Geri gel ve kontrol et"
+
+#: apps/web/src/features/settings/AboutPanel.tsx
+msgid "Community server"
+msgstr "Topluluk sunucusu"
 
 #: apps/web/src/features/games/players.ts
 msgid "Computer"
@@ -1314,6 +1346,10 @@ msgstr "Bitirdiğin her oyun buraya gelir. Hamle hamle tekrar izle ya da hatalar
 #: apps/web/src/features/games/gameView.ts
 msgid "Every game you played, saved or imported"
 msgstr "Oynadığın, kaydettiğin ya da içe aktardığın her oyun"
+
+#: apps/web/src/features/settings/changelog.ts
+msgid "Every Learn lesson is open, with a Start here guide."
+msgstr "Öğren'deki her ders açık, Buradan başla rehberiyle."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Every note says:"
@@ -1833,6 +1869,10 @@ msgstr "Kaybetti"
 msgid "Lost on time"
 msgstr "Süreden kaybetti"
 
+#: apps/web/src/features/settings/changelog.ts
+msgid "Lots of small fixes across Play, Chaos and Learn."
+msgstr "Oyna, Kaos ve Öğren'de bir sürü küçük düzeltme."
+
 #: apps/web/src/features/review/ExploreView.tsx
 msgid "Make a move on the board"
 msgstr "Tahtada bir hamle yap"
@@ -1947,6 +1987,10 @@ msgstr "Yeni"
 #: apps/web/src/features/daily/NextIn.tsx
 msgid "New one in <0>{countdown}</0>"
 msgstr "Yenisi <0>{countdown}</0> sonra"
+
+#: apps/web/src/features/settings/changelog.ts
+msgid "New piece sets and boards to unlock with achievements."
+msgstr "Başarımlarla açılan yeni taş setleri ve tahtalar."
 
 #: apps/web/src/features/profile/ChesscomLink.tsx
 #: apps/web/src/features/review/RetryView.tsx
@@ -2377,6 +2421,7 @@ msgid "Previous move"
 msgstr "Önceki hamle"
 
 #: apps/web/src/features/legal/LegalPage.tsx
+#: apps/web/src/features/settings/AboutPanel.tsx
 msgid "Privacy"
 msgstr "Gizlilik"
 
@@ -2562,6 +2607,14 @@ msgstr "Rok, Discord ve web için ücretsiz bir hobi satranç uygulaması. Bir �
 msgid "Rok keeps only what it needs to run your games, quests and lessons. No ads, no selling, and nothing that follows you as a person."
 msgstr "Rok sadece oyunlarını, görevlerini ve derslerini çalıştırmak için gerekenleri tutar. Reklam yok, satış yok ve seni kişi olarak takip eden hiçbir şey yok."
 
+#: apps/web/src/features/settings/changelog.ts
+msgid "Rok reconnects faster after a hiccup, with a Try now button."
+msgstr "Rok kısa bir kopmadan sonra daha hızlı bağlanır, Şimdi dene düğmesiyle."
+
+#: apps/web/src/features/settings/changelog.ts
+msgid "Rok speaks Turkish. Pick it in Settings, or let it follow Discord."
+msgstr "Rok artık Türkçe. Ayarlar'dan seç ya da Discord'un dilini izlesin."
+
 #: apps/web/src/features/legal/TermsPage.tsx
 msgid "Rok uses other people's great work: the Stockfish engine (GPL-3.0, credited where it runs), Lichess puzzle and opening data (CC0), plus open-licensed fonts, pieces and illustrations. Each belongs to its authors under its own license."
 msgstr "Rok başkalarının harika emeğini kullanıyor: Stockfish motoru (GPL-3.0, çalıştığı yerde belirtilir), Lichess bulmaca ve açılış verileri (CC0), ayrıca açık lisanslı yazı tipleri, taşlar ve çizimler. Her biri kendi lisansıyla sahiplerine aittir."
@@ -2619,6 +2672,10 @@ msgstr "Sonuçları gör"
 msgid "See the best moves and where it turned"
 msgstr "En iyi hamleleri ve oyunun nerede döndüğünü gör"
 
+#: apps/web/src/features/settings/changelog.ts
+msgid "Send emoji reactions while you play or watch."
+msgstr "Oynarken ya da izlerken emoji tepkileri gönder."
+
 #: apps/web/src/features/replay/ShareActions.tsx
 msgid "Send this game to a Discord chat"
 msgstr "Bu oyunu bir Discord sohbetine gönder"
@@ -2640,6 +2697,10 @@ msgstr "Ayarlar"
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Settings are saved on this device."
 msgstr "Ayarlar bu cihaza kaydedilir."
+
+#: apps/web/src/features/settings/changelog.ts
+msgid "Settings shows which version you're on and what's new."
+msgstr "Ayarlar hangi sürümde olduğunu ve yenilikleri gösterir."
 
 #: apps/web/src/features/daily/ShareButton.tsx
 #: apps/web/src/features/replay/ShareActions.tsx
@@ -2874,6 +2935,7 @@ msgid "Team player"
 msgstr "Takım oyuncusu"
 
 #: apps/web/src/features/legal/LegalPage.tsx
+#: apps/web/src/features/settings/AboutPanel.tsx
 msgid "Terms"
 msgstr "Şartlar"
 
@@ -3371,6 +3433,10 @@ msgid "Unlocked"
 msgstr "Açıldı"
 
 #: apps/web/src/features/profile/Achievements.tsx
+msgid "Unlocks {name}"
+msgstr "{name} açılır"
+
+#: apps/web/src/features/profile/Achievements.tsx
 msgid "Unlocks <0>{name}</0> pieces"
 msgstr "<0>{name}</0> taşlarını açar"
 
@@ -3394,6 +3460,10 @@ msgstr "{extra} önde"
 msgid "Up {extra} for {missing}"
 msgstr "{missing} karşılığında {extra} önde"
 
+#: apps/web/src/features/settings/changelog.ts
+msgid "Updates no longer cost you a game. Clocks pause while Rok restarts, and you land right back in your game."
+msgstr "Güncellemeler artık oyununa mal olmaz. Rok yeniden başlarken saatler durur ve oyununa geri dönersin."
+
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Usage data"
 msgstr "Kullanım verisi"
@@ -3413,6 +3483,10 @@ msgstr "<0>{name}</0> taşlarını kullan"
 #: apps/web/src/features/replay/ReplayKit.tsx
 msgid "Use the buttons, drag the bar, or tap any move in the list to jump there. The speed button sets how fast Play goes."
 msgstr "Düğmeleri kullan, çubuğu sürükle ya da listedeki bir hamleye dokunup oraya atla. Hız düğmesi oynatmanın ne kadar hızlı gideceğini ayarlar."
+
+#: apps/web/src/features/settings/AboutPanel.tsx
+msgid "Version"
+msgstr "Sürüm"
 
 #: apps/web/src/features/daily/QuestResult.tsx
 msgid "Victory!"
@@ -3510,6 +3584,11 @@ msgstr "Paylaştıkların"
 #: apps/web/src/features/profile/ChesscomPlayerCard.tsx
 msgid "What's a rating?"
 msgstr "Puan nedir?"
+
+#: apps/web/src/features/settings/AboutPanel.tsx
+#: apps/web/src/features/settings/WhatsNewNote.tsx
+msgid "What's new"
+msgstr "Yenilikler"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "When someone opens Rok in a Discord chat, Rok may reply there with the Daily quest card, which it updates for about 15 minutes, and once a day with yesterday's summary. These show players' display names and may mention players. When you share a recap or a game, you pick the chats in Discord's own share window; Rok uploads the picture to Discord for you and doesn't keep your Discord sign-in."

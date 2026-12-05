@@ -5,7 +5,6 @@ import { READY_LOCALES } from '@rok/shared';
 import { Languages, LogIn, LogOut, RotateCcw } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 import { toast } from 'sonner';
-import { LegalLinks } from '@/features/legal/LegalPage';
 import { ChesscomAccount } from '@/features/profile/ChesscomLink';
 import { useClockPosition } from '@/features/session/clockPosition';
 import { isDiscord } from '@/lib/discord';
@@ -20,6 +19,7 @@ import { Panel } from '@/ui/kit/Panel';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { Switch } from '@/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
+import { AboutPanel } from './AboutPanel';
 import { CosmeticsPicker } from './CosmeticsPicker';
 
 /** Settings: language and board look on the left, switches and accounts on the right. */
@@ -53,9 +53,9 @@ export function SettingsPage() {
           </Panel>
           {signedIn && <ChesscomAccount />}
           <AccountRow />
+          <AboutPanel />
         </div>
       </div>
-      <LegalLinks />
     </div>
   );
 }

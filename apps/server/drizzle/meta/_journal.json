@@ -71,6 +71,13 @@
       "when": 1796502122931,
       "tag": "0009_achievements_cosmetics",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1796512295113,
+      "tag": "0010_session_heartbeat",
+      "breakpoints": true
     }
   ]
 }

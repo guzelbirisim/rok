@@ -3,7 +3,7 @@ import { type ErrorComponentProps, useRouter, useRouterState } from '@tanstack/r
 import { RotateCcw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { openExternal } from '@/lib/external';
-import { isStaleChunkError, reloadForStaleChunk } from '@/lib/staleChunks';
+import { isStaleChunkError, reloadForNewBuild } from '@/lib/staleChunks';
 import { reportError } from '@/lib/telemetry';
 import { Button } from '@/ui/button';
 import { errorCode, reportUrl } from './errorReport';
@@ -14,7 +14,7 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   const page = useRouterState({ select: (s) => s.location.pathname });
   // Code of an older build that a deploy removed isn't a crash: load the new build once the server answers.
-  const [updating] = useState(() => isStaleChunkError(error) && reloadForStaleChunk());
+  const [updating] = useState(() => isStaleChunkError(error) && reloadForNewBuild());
   const code = errorCode(error);
   useEffect(() => {
     if (!updating) reportError(error, 'boundary');

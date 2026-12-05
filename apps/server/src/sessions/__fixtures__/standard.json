@@ -1,0 +1,94 @@
+{
+  "scenario": "standard",
+  "gameSessions": [
+    {
+      "id": "g9iUzD3xe5",
+      "mode": "standard",
+      "status": "active",
+      "roomId": "w:room1",
+      "guildId": null,
+      "hostId": null,
+      "origin": {
+        "kind": "challenge",
+        "challengeId": "i5qCw4TciY"
+      },
+      "config": {
+        "timeControl": {
+          "initialMs": 300000,
+          "incrementMs": 2000
+        },
+        "color": "white"
+      },
+      "seats": [
+        {
+          "seatId": "white",
+          "user": {
+            "id": "1",
+            "name": "ann",
+            "avatarUrl": "/api/users/1/avatar?v=0.png"
+          },
+          "ready": true
+        },
+        {
+          "seatId": "black",
+          "user": {
+            "id": "2",
+            "name": "bo",
+            "avatarUrl": "/api/users/2/avatar?v=0.png"
+          },
+          "ready": true
+        }
+      ],
+      "state": {
+        "initialFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "moves": ["a2a3", "b8c6", "a3a4"],
+        "sans": ["a3", "Nc6", "a4"],
+        "moveTimes": [3000, 3000, 3000],
+        "turnStartedAt": 1700000009000,
+        "drawOffer": null,
+        "drawOffers": 0,
+        "undoOffer": null,
+        "undoOffers": 0,
+        "undoDeclined": null,
+        "takebacks": true,
+        "outcome": null
+      },
+      "clocks": {
+        "controls": {
+          "white": {
+            "initialMs": 300000,
+            "incrementMs": 2000
+          },
+          "black": {
+            "initialMs": 300000,
+            "incrementMs": 2000
+          }
+        },
+        "remaining": {
+          "white": 299000,
+          "black": 296000
+        },
+        "running": {
+          "black": 1700000013000
+        }
+      },
+      "rev": 4,
+      "abandoned": [],
+      "result": null,
+      "rematch": {
+        "requestedBy": [],
+        "left": [],
+        "nextSessionId": null
+      },
+      "gameIds": [],
+      "flagPending": null,
+      "createdAt": 1700000000000,
+      "startedAt": 1700000000000,
+      "endedAt": null,
+      "updatedAt": 1700000013000
+    }
+  ],
+  "tournaments": [],
+  "tournamentPlayers": [],
+  "tournamentPairings": []
+}

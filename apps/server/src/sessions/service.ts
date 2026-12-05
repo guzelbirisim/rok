@@ -14,12 +14,13 @@ import { eq } from 'drizzle-orm';
 import type { Db } from '../db/client';
 import type { ChessEngine } from '../engine/engine';
 import { i18nFor, UserError } from '../i18n';
+import type { DeployState } from '../platform/deploy';
 import { captureError } from '../platform/errors';
 import type { EventBus } from '../platform/events';
 import { newId } from '../platform/ids';
 import type { Room, RoomService } from '../platform/rooms';
 import { addTime, advanceClocks, type ClockState, clockViews, initClocks, nextFlag, shiftClocks } from './clocks';
-import { type FlagPending, gameSessions, type RematchState, type SessionOrigin, WINNER_STAYS_SOURCE } from './schema';
+import { type FlagPending, gameSessions, type RematchState, type SessionOrigin, sessionHeartbeat, WINNER_STAYS_SOURCE } from './schema';
 import type { TimeSource } from './time';
 import {
   type Actor,
@@ -70,8 +71,11 @@ export const IDLE_MS = 5 * 60_000;
 /** Most games one person can be playing at once; tournament games count but are never refused. */
 export const MAX_ACTIVE_SESSIONS = 3;
 
-/** How often live clocks are saved, so a crash refunds at most this much thinking time. */
-export const CHECKPOINT_MS = 15_000;
+/**
+ * How often the server writes its heartbeat (one row): after a crash, downtime is counted from the
+ * last beat, so a running clock gets back at most this much time it had actually used.
+ */
+export const HEARTBEAT_MS = 5_000;
 
 /** Reason of the result a session gets when everyone stayed away (and the mode has no onIdle). */
 export const IDLE_REASON = 'idle';
@@ -90,6 +94,12 @@ export const GIFT_MS = 30_000;
 /** One gift per player this often. */
 export const GIFT_COOLDOWN_MS = 3_000;
 
+/**
+ * After a restart, running games stay frozen (clocks, mode timers, abandonment) until every player
+ * is back, at most this long, so the time it takes to reload the page after an update costs nobody.
+ */
+export const RECONNECT_GRACE_MS = 60_000;
+
 /** Where finished boards go (GamesService). */
 export interface GameRecorder {
   record(input: SessionGameRecord): { id: string };
@@ -105,6 +115,8 @@ export interface SessionServiceDeps {
   random: () => number;
   /** For mode tasks (computer moves). */
   engine: ChessEngine;
+  /** Refuses new games while the server drains for a deploy. */
+  deploy: DeployState;
 }
 
 interface SessionData {
@@ -147,6 +159,8 @@ interface LiveSession {
   giftAt: Map<string, number>;
   /** The latest gift, for everyone's toast; it only matters while people watch, so it isn't stored. */
   lastGift: TimeGiftView | null;
+  /** Frozen after a restart until every player is back or `until` (see RECONNECT_GRACE_MS); since when. */
+  hold: { since: number; until: number } | null;
 }
 
 type DueOutcome = { applied: Applied<unknown>; abandonedSeat?: string } | { endWith: SessionResult } | { pause: FlagPending };
@@ -198,6 +212,7 @@ export class SessionService {
   private readonly time: TimeSource;
   private readonly random: () => number;
   private readonly engine: ChessEngine;
+  private readonly deploy: DeployState;
   private readonly live = new Map<string, LiveSession>();
   /** sessionId → userId → open watch connections. */
   private readonly watchers = new Map<string, Map<string, number>>();
@@ -206,7 +221,7 @@ export class SessionService {
   private readonly seqs = new Map<string, number>();
   /** Starts above any sequence handed out before a restart. */
   private lastSeq = 0;
-  private checkpointTimer: unknown = null;
+  private heartbeatTimer: unknown = null;
 
   constructor(deps: SessionServiceDeps) {
     this.db = deps.db;
@@ -217,6 +232,7 @@ export class SessionService {
     this.time = deps.time;
     this.random = deps.random;
     this.engine = deps.engine;
+    this.deploy = deps.deploy;
     for (const [id, mode] of Object.entries(this.modes)) {
       if (mode.id !== id) throw new Error(`Mode registered as ${id} calls itself ${mode.id}`);
     }
@@ -228,7 +244,7 @@ export class SessionService {
     ];
     this.lastSeq = this.time.now() * 1000;
     this.resume();
-    this.scheduleCheckpoint();
+    this.beat();
   }
 
   /**
@@ -236,11 +252,13 @@ export class SessionService {
    * downtime), then clears timers, tasks and listeners. Waiting tables are dropped.
    */
   stop(): void {
-    if (this.checkpointTimer !== null) this.time.clearTimeout(this.checkpointTimer);
-    this.checkpointTimer = null;
+    if (this.heartbeatTimer !== null) this.time.clearTimeout(this.heartbeatTimer);
+    this.heartbeatTimer = null;
     const now = this.time.now();
     for (const live of [...this.live.values()]) {
-      if (live.data.status === 'active') {
+      // A frozen game's row was saved as of this process's start and nobody played it since: the
+      // next start refunds the whole time from there.
+      if (live.data.status === 'active' && !live.hold) {
         this.settle(live, now);
         if (this.live.get(live.data.id) === live) this.checkpoint(live, now);
       }
@@ -265,6 +283,7 @@ export class SessionService {
 
   /** Opens a table in `room` with the host sitting down. Returns the session id. */
   createTable(host: PublicUser, room: Room, modeId: string, rawConfig: unknown, seatId?: string): string {
+    this.deploy.assertAccepting();
     const { mode, config } = this.parseSetup(modeId, rawConfig);
     this.assertNotAtTable(host.id);
     this.assertNotPlaying(host.id);
@@ -278,7 +297,17 @@ export class SessionService {
       hostId: host.id,
       seats: specs.map((s) => ({ seatId: s.id, user: s.id === hostSeat ? host : null, ready: s.id === hostSeat })),
     };
-    this.live.set(data.id, { data, mode, specs, awaySince: new Map(), timer: null, task: null, giftAt: new Map(), lastGift: null });
+    this.live.set(data.id, {
+      data,
+      mode,
+      specs,
+      awaySince: new Map(),
+      timer: null,
+      task: null,
+      giftAt: new Map(),
+      lastGift: null,
+      hold: null,
+    });
     this.rooms.changed(room.id);
     return data.id;
   }
@@ -377,6 +406,8 @@ export class SessionService {
     const actor = this.actorOf(live.data, user.id);
     if (actor.seatIds.length === 0) throw new UserError('FORBIDDEN', /*i18n*/ "You're not playing in this game");
     const now = this.time.now();
+    // Playing a move means this player is back: a game frozen after a restart goes on.
+    this.release(live, now);
     // A flag or abandonment may be due before its timer fired.
     this.settle(live, now);
     if (this.live.get(id) !== live) throw gameOver();
@@ -410,6 +441,7 @@ export class SessionService {
     }
     if (live) {
       const now = this.time.now();
+      this.release(live, now);
       this.settle(live, now);
       for (const seat of this.actorOf(live.data, user.id).seatIds) {
         if (this.live.get(id) !== live) return;
@@ -463,6 +495,7 @@ export class SessionService {
     }
     if (live.data.status === 'waiting') throw new UserError('CONFLICT', /*i18n*/ "The game hasn't started yet");
     const now = this.time.now();
+    this.release(live, now);
     this.settle(live, now);
     if (this.live.get(id) !== live) return this.load(id)?.result ?? result;
     this.endWith(live, result, now);
@@ -478,6 +511,7 @@ export class SessionService {
   decideFlag(user: PublicUser, id: string, keep: boolean): void {
     const live = this.started(id);
     const now = this.time.now();
+    this.release(live, now);
     // An answer arriving after the time to decide ran out finds the game already over.
     this.settle(live, now);
     if (this.live.get(id) !== live) throw gameOver();
@@ -502,6 +536,7 @@ export class SessionService {
   giveTime(user: PublicUser, id: string): void {
     const live = this.started(id);
     const now = this.time.now();
+    this.release(live, now);
     this.settle(live, now);
     if (this.live.get(id) !== live) throw gameOver();
     if (live.data.flagPending) throw new UserError('CONFLICT', /*i18n*/ 'The game is paused right now');
@@ -623,6 +658,16 @@ export class SessionService {
     return [...this.live.values()].map(({ data }) => ({ mode: data.mode, status: data.status }));
   }
 
+  /** False while the server drains for a deploy. */
+  acceptingGames(): boolean {
+    return this.deploy.draining === null;
+  }
+
+  /** Throws the friendly drain refusal while the server drains for a deploy. */
+  assertAcceptingGames(): void {
+    this.deploy.assertAccepting();
+  }
+
   /** Waiting and active sessions in a room, oldest first. */
   summaries(roomId: string): SessionSummary[] {
     const list: SessionSummary[] = [];
@@ -711,7 +756,11 @@ export class SessionService {
       ...this.blank(modeId, config, roomId, guildId, origin, now),
       seats: specs.map((s, i) => ({ seatId: s.id, user: users[i] ?? null, ready: true })),
     };
-    this.activate({ data, mode, specs, awaySince: new Map(), timer: null, task: null, giftAt: new Map(), lastGift: null }, data.seats, now);
+    this.activate(
+      { data, mode, specs, awaySince: new Map(), timer: null, task: null, giftAt: new Map(), lastGift: null, hold: null },
+      data.seats,
+      now,
+    );
     return data.id;
   }
 
@@ -836,9 +885,13 @@ export class SessionService {
     this.finish(live, { ...data, state, clocks, rev: data.rev + 1, updatedAt: now }, result, now);
   }
 
-  /** Refuses a new game for anyone already in MAX_ACTIVE_SESSIONS games (tournament games always start). */
+  /**
+   * Refuses a new game while draining, or for anyone already in MAX_ACTIVE_SESSIONS games. Tournament
+   * games always start: they belong to an event that is already running.
+   */
   private assertCanPlay(users: PublicUser[], origin: SessionOrigin): void {
     if (origin.kind === 'tournament') return;
+    this.deploy.assertAccepting();
     for (const user of users) {
       let playing = 0;
       for (const { data } of this.live.values()) {
@@ -873,17 +926,18 @@ export class SessionService {
     live.data = next;
   }
 
-  /** Every CHECKPOINT_MS, checkpoints sessions with a clock running, bounding what a crash can refund. */
-  private scheduleCheckpoint(): void {
-    this.checkpointTimer = this.time.setTimeout(() => {
-      const now = this.time.now();
-      for (const live of this.live.values()) {
-        if (live.data.status === 'active' && live.data.clocks && Object.keys(live.data.clocks.running).length > 0) {
-          this.checkpoint(live, now);
-        }
-      }
-      this.scheduleCheckpoint();
-    }, CHECKPOINT_MS);
+  /**
+   * Writes the heartbeat now and every HEARTBEAT_MS: one row with the time and the games frozen
+   * after a restart, never a write per game (see resume).
+   */
+  private beat(): void {
+    const row = {
+      id: 1,
+      at: this.time.now(),
+      frozen: [...this.live.values()].filter((l) => l.hold).map((l) => l.data.id),
+    };
+    this.db.insert(sessionHeartbeat).values(row).onConflictDoUpdate({ target: sessionHeartbeat.id, set: row }).run();
+    this.heartbeatTimer = this.time.setTimeout(() => this.beat(), HEARTBEAT_MS);
   }
 
   private startRematch(data: SessionData): string {
@@ -965,6 +1019,8 @@ export class SessionService {
   /** Everything time-based that could end or change the session next: flags, mode deadlines, abandonment. */
   private nextEvent(live: LiveSession): DueEvent | null {
     const { data, mode } = live;
+    // Frozen after a restart: nothing is due until the hold ends (see settle).
+    if (live.hold) return null;
     let next: DueEvent | null = null;
     const consider = (event: DueEvent) => {
       if (!next || event.at < next.at) next = event;
@@ -1018,6 +1074,7 @@ export class SessionService {
 
   /** Runs every time-based event due by `now`, earliest first. */
   private settle(live: LiveSession, now: number): void {
+    if (live.hold && now >= live.hold.until) this.release(live, now);
     for (;;) {
       if (this.live.get(live.data.id) !== live) return;
       const event = this.nextEvent(live);
@@ -1032,10 +1089,15 @@ export class SessionService {
   /** Arms the timer for the next due event and keeps the mode's task current. Runs after every change. */
   private schedule(live: LiveSession): void {
     this.clearTimer(live);
+    const id = live.data.id;
+    // Frozen: no mode task (a bot would move) and no due events, just the end of the hold.
+    if (live.hold) {
+      live.timer = this.time.setTimeout(() => this.onTimer(id), Math.max(0, live.hold.until - this.time.now()));
+      return;
+    }
     this.syncTask(live);
     const event = this.nextEvent(live);
     if (!event) return;
-    const id = live.data.id;
     live.timer = this.time.setTimeout(() => this.onTimer(id), Math.max(0, event.at - this.time.now()));
   }
 
@@ -1099,12 +1161,41 @@ export class SessionService {
     live.timer = null;
   }
 
+  /**
+   * Ends the post-restart hold: clocks that ran before tick again from `now`, and mode timers and a
+   * pending flag move by the time it lasted. Not a game change (no new revision, like a checkpoint),
+   * so a move sent with the revision from before the restart still counts.
+   */
+  private release(live: LiveSession, now: number): void {
+    const hold = live.hold;
+    if (!hold) return;
+    live.hold = null;
+    const pausedMs = Math.max(0, now - hold.since);
+    const { data, mode } = live;
+    const state = mode.onResume ? mode.onResume(data.state, pausedMs) : data.state;
+    const running = data.flagPending ? [] : mode.runningClocks(state);
+    this.update(live, {
+      ...data,
+      state,
+      clocks: data.clocks && advanceClocks(data.clocks, now, [], running),
+      flagPending: data.flagPending && { ...data.flagPending, decideBy: data.flagPending.decideBy + pausedMs },
+      updatedAt: now,
+    });
+  }
+
+  /** Whether every player still in the game has it open. */
+  private everyoneBack(live: LiveSession): boolean {
+    const { data } = live;
+    return data.seats.every((s) => !s.user || data.abandoned.includes(s.seatId) || this.isWatching(data.id, s.user.id));
+  }
+
   private presenceChanged(id: string, userId: string, watching: boolean): void {
     const live = this.live.get(id);
     if (live?.data.status === 'active' && live.data.seats.some((s) => s.user?.id === userId)) {
       const now = this.time.now();
       if (watching) live.awaySince.delete(userId);
       else live.awaySince.set(userId, now);
+      if (watching && live.hold && this.everyoneBack(live)) this.release(live, now);
       // Someone coming back can make an opponent's long absence count right away.
       this.settle(live, now);
       if (this.live.get(id) === live && live.mode.onPresence) {
@@ -1153,22 +1244,39 @@ export class SessionService {
     return row ? { ...row } : null;
   }
 
-  /** Picks active sessions back up after a restart; the downtime isn't charged to anyone. */
+  /**
+   * Picks active sessions back up after a restart. The downtime isn't charged to anyone, and each
+   * game stays frozen until its players are back (RECONNECT_GRACE_MS at most).
+   *
+   * The server was last alive at its last write: a game's own row (a clean shutdown saves each one)
+   * or the heartbeat, whichever is later. After a crash that's the heartbeat, so a running clock is
+   * charged up to it and refunded from there. A game that was still frozen at that beat was not
+   * played since its row, so its row's time counts.
+   */
   private resume(): void {
     const now = this.time.now();
+    const beat = this.db.select().from(sessionHeartbeat).where(eq(sessionHeartbeat.id, 1)).get();
     for (const row of this.db.select().from(gameSessions).where(eq(gameSessions.status, 'active')).all()) {
       const mode = this.modes[row.mode];
       if (!mode) {
         console.error(`Session ${row.id} uses unknown mode ${row.mode}; leaving it stored`);
         continue;
       }
-      const pausedMs = Math.max(0, now - row.updatedAt);
-      const data: SessionData = {
+      const lastAlive = beat && !beat.frozen.includes(row.id) ? Math.max(row.updatedAt, beat.at) : row.updatedAt;
+      const pausedMs = Math.max(0, now - lastAlive);
+      const clocks = row.clocks && shiftClocks(row.clocks, pausedMs);
+      const resumed: SessionData = {
         ...row,
         state: mode.onResume ? mode.onResume(row.state, pausedMs) : row.state,
-        clocks: row.clocks && shiftClocks(row.clocks, pausedMs),
+        clocks,
         flagPending: row.flagPending && { ...row.flagPending, decideBy: row.flagPending.decideBy + pausedMs },
+        updatedAt: now,
       };
+      // Saved as of now, once per start: if this process dies while the game is still frozen, the
+      // next start refunds from here (the heartbeat lists it as frozen).
+      this.persist(resumed);
+      // Stopped as of now; release() starts the ones the game runs.
+      const data: SessionData = { ...resumed, clocks: clocks && advanceClocks(clocks, now, [], []) };
       const live: LiveSession = {
         data,
         mode,
@@ -1178,6 +1286,7 @@ export class SessionService {
         task: null,
         giftAt: new Map(),
         lastGift: null,
+        hold: { since: now, until: now + RECONNECT_GRACE_MS },
       };
       for (const s of data.seats) if (s.user) live.awaySince.set(s.user.id, now);
       this.live.set(data.id, live);

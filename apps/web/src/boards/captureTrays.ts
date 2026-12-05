@@ -26,6 +26,8 @@ export interface TrayView {
   lead: number;
   /** The piece type that just flew in: its newest icon pops in as the flight lands. */
   pop: TrayPiece | null;
+  /** The game's most recent capture is this player's: its newest icon of this type stays highlighted until the next capture. */
+  latest: TrayPiece | null;
 }
 
 export type TrayIds = Record<Side, string>;
@@ -50,14 +52,31 @@ export function trayLabel(i18n: I18n, counts: TrayCounts, lead: number): string 
   return lead > 0 ? i18n._(msg`Took ${pieces}, up ${lead}`) : i18n._(msg`Took ${pieces}`);
 }
 
-/** Both trays at one point of the game; `events` are the move that just arrived live (its captures pop in). */
-export function traysAt(snapshot: CaptureSnapshot, ids: TrayIds, events: readonly TrayEvent[]): Trays {
+type Capture = Extract<TrayEvent, { kind: 'capture' }>;
+const isCapture = (e: TrayEvent): e is Capture => e.kind === 'capture';
+
+/** The newest capture in the first `plies` moves, which stays highlighted on its rail until the next one; null before any. */
+export function latestCapture(timeline: readonly CaptureSnapshot[], plies: number): Capture | null {
+  for (let i = Math.min(plies, timeline.length - 1); i > 0; i--) {
+    const capture = timeline[i]?.events.findLast(isCapture);
+    if (capture) return capture;
+  }
+  return null;
+}
+
+/**
+ * Both trays at one point of the game; `events` are the move that just arrived live (its captures pop in),
+ * `latest` the newest capture so far (`latestCapture`).
+ */
+export function traysAt(snapshot: CaptureSnapshot, ids: TrayIds, events: readonly TrayEvent[], latest: Capture | null): Trays {
   const tray = (side: Side): TrayView => ({
     id: ids[side],
     color: otherSide(side),
     counts: snapshot.trays[side],
     lead: Math.max(0, side === 'white' ? snapshot.lead : -snapshot.lead),
     pop: events.find((e) => e.kind === 'capture' && e.by === side)?.piece ?? null,
+    // A promotion may have taken that piece back out of the tray since.
+    latest: latest?.by === side && snapshot.trays[side][latest.piece] > 0 ? latest.piece : null,
   });
   return { white: tray('white'), black: tray('black') };
 }
@@ -155,6 +174,7 @@ export function useCaptureTrays(
     const ids: TrayIds = { white: `${base}w`, black: `${base}b` };
     const snapshot = timeline[plies] ?? (timeline[timeline.length - 1] as CaptureSnapshot);
     const events = motion && next.arrived ? snapshot.events : [];
-    return { trays: traysAt(snapshot, ids, events), flights: flightsFor(events, ids, next.nonce) };
+    const trays = traysAt(snapshot, ids, events, latestCapture(timeline, plies));
+    return { trays, flights: flightsFor(events, ids, next.nonce) };
   }, [base, timeline, plies, motion, next.arrived, next.nonce]);
 }

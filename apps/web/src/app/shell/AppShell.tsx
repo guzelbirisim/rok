@@ -2,7 +2,7 @@ import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMatches } from '@tanstack/react-router';
 import { RotateCcw } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { lazy, type ReactNode, Suspense } from 'react';
 import { errorMessage } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
@@ -13,9 +13,13 @@ import { routeAccess } from './access';
 import { CompactSummary } from './CompactSummary';
 import { useGameScreenActive } from './chrome';
 import { BottomTabs } from './NavLinks';
+import { DrainBanner, UpdatingOverlay } from './ServerStatus';
 import { SignInCard } from './SignInCard';
 import { Splash } from './Splash';
 import { TopBar } from './TopBar';
+
+// Lazy: the note and the changelog behind it load after the first screen.
+const WhatsNewNote = lazy(() => import('@/features/settings/WhatsNewNote'));
 
 /**
  * App frame: a top bar with the main menu on wide screens, a bottom tab bar on phones (hidden on
@@ -31,8 +35,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (status === 'loading') return <Splash />;
   if (status === 'error') return <SessionError />;
   const allowed = isPublic || status === 'signedIn';
-  if (compact) return allowed && ownsCompact ? <main className="h-dvh overflow-hidden">{children}</main> : <CompactSummary />;
-  const tabs = !(isGame || playing);
+  const inGame = isGame || playing;
+  const updating = <UpdatingOverlay inGame={inGame} />;
+  if (compact)
+    return (
+      <>
+        {allowed && ownsCompact ? <main className="h-dvh overflow-hidden">{children}</main> : <CompactSummary />}
+        {updating}
+      </>
+    );
+  const tabs = !inGame;
 
   return (
     // Game screens on phones drop both bars (the game's own header is the first row), so --shell-top is 0 and only a small
@@ -47,9 +59,17 @@ export function AppShell({ children }: { children: ReactNode }) {
         <TopBar />
       </div>
       <main className={cn('mx-auto w-full max-w-5xl flex-1 px-4 pt-2 pb-(--shell-bottom)', !tabs && 'max-w-none md:px-7')}>
+        <DrainBanner inGame={inGame} />
         {allowed ? children : <SignInCard title={msg`Sign in to play`} className="mt-4" />}
       </main>
       {tabs && <BottomTabs />}
+      {/* After an update, once; never over a game, so it waits for the next screen that isn't one. */}
+      {!inGame && status === 'signedIn' && (
+        <Suspense fallback={null}>
+          <WhatsNewNote />
+        </Suspense>
+      )}
+      {updating}
     </div>
   );
 }

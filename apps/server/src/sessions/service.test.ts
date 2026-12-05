@@ -1,7 +1,7 @@
 import type { SessionView } from '@rok/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { modes } from '../modes';
-import { ABANDON_MS, type SessionFinishedEvent } from './service';
+import { ABANDON_MS, RECONNECT_GRACE_MS, type SessionFinishedEvent } from './service';
 import { createLiveTestContext, type LiveTestContext, type Player, type TrioConfig, type TrioView, tick, trioMode } from './testing';
 
 let t: LiveTestContext;
@@ -176,6 +176,9 @@ describe('commands', () => {
     t.time.advance(4_000);
     command(list[0]!, id, { type: 'pass' });
     await t.restart(60 * 60_000);
+    // Frozen while nobody is back.
+    t.time.advance(RECONNECT_GRACE_MS);
+    expect(trio(view(id)).count).toBe(0);
     t.time.advance(999);
     expect(trio(view(id)).count).toBe(0);
     t.time.advance(1);

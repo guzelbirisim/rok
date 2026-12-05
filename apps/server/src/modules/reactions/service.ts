@@ -1,10 +1,13 @@
 import {
   freshReactionBudget,
   type PublicUser,
+  placeFor,
   REACTION_LIMITS,
   type ReactionBudget,
   type ReactionView,
   type SendReaction,
+  STICKERS,
+  type StickerPackId,
   spendReaction,
 } from '@rok/shared';
 import { UserError } from '../../i18n';
@@ -13,7 +16,7 @@ import type { TimeSource } from '../../sessions/time';
 
 declare module '../../platform/events' {
   interface AppEvents {
-    /** Someone watching a game sent an emoji reaction to everyone else watching it. */
+    /** Someone watching a game sent a reaction to everyone else watching it (with the spot as the sender dropped it). */
     'reaction.sent': { sessionId: string; senderId: string; reaction: Omit<ReactionView, 'mine'> };
   }
 }
@@ -23,20 +26,24 @@ export interface ReactionServiceDeps {
   time: TimeSource;
   /** The sender's seat in the session (null: watching); throws when the session is gone. */
   seatOf(sessionId: string, user: PublicUser): string | null;
+  /** Whether the user owns a sticker pack. */
+  ownsPack(userId: string, pack: StickerPackId): boolean;
 }
 
 /** Budgets idle this long are full again, so they can be forgotten. */
 const IDLE_BUDGET_MS = 60_000;
 
 /**
- * Relays emoji reactions to the people watching a game. Nothing is stored: a reaction lives only as
- * long as it takes to reach the open feeds. Only someone with the game's feed open may send, and
- * each sender is rate limited (`REACTION_LIMITS`) across every game.
+ * Relays reactions (emotes and stickers) to the people watching a game. Nothing is stored: a reaction lives
+ * only as long as it takes to reach the open feeds. Only someone with the game's feed open may send, a sticker
+ * needs its pack, and each sender is rate limited (`REACTION_LIMITS`) across every game, stickers included.
+ * A spectator's spot is cut out per watcher: the players never receive it (`placeFor`).
  */
 export class ReactionService {
   private readonly events: EventBus;
   private readonly time: TimeSource;
   private readonly seatOf: ReactionServiceDeps['seatOf'];
+  private readonly ownsPack: ReactionServiceDeps['ownsPack'];
   private readonly budgets = new Map<string, ReactionBudget>();
   /** sessionId → userId → open feeds. */
   private readonly watchers = new Map<string, Map<string, number>>();
@@ -46,6 +53,7 @@ export class ReactionService {
     this.events = deps.events;
     this.time = deps.time;
     this.seatOf = deps.seatOf;
+    this.ownsPack = deps.ownsPack;
   }
 
   /** Reactions sent in `sessionId` from now on, until `signal` aborts. Holding this lets the user send. */
@@ -54,14 +62,23 @@ export class ReactionService {
     const sent = this.events.stream('reaction.sent', signal, (e) => e.sessionId === sessionId);
     const leave = this.enter(sessionId, user.id);
     try {
-      for await (const { senderId, reaction } of sent) yield { ...reaction, mine: senderId === user.id };
+      for await (const { senderId, reaction } of sent) {
+        const mine = senderId === user.id;
+        // Only a spectator's spot needs the watcher's seat, looked up as it arrives (it's rare, and seats can change).
+        const fromSpectator = reaction.place !== null && reaction.seatId === null && !mine;
+        const place = fromSpectator ? placeFor(reaction.place, true, this.seatOf(sessionId, user) !== null) : reaction.place;
+        yield { ...reaction, place, mine } as ReactionView;
+      }
     } finally {
       leave();
     }
   }
 
-  send(user: PublicUser, { sessionId, emote }: SendReaction): void {
+  send(user: PublicUser, input: SendReaction): void {
+    const { sessionId } = input;
     if (!this.watchers.get(sessionId)?.has(user.id)) throw new UserError('FORBIDDEN', /*i18n*/ 'Open the game to send reactions');
+    if ('sticker' in input && !this.ownsPack(user.id, STICKERS[input.sticker]))
+      throw new UserError('FORBIDDEN', /*i18n*/ 'That one is still locked.');
     const now = this.time.now();
     const budget = spendReaction(this.budgets.get(user.id) ?? freshReactionBudget(now), now, REACTION_LIMITS.graceMs);
     if (!budget) throw new UserError('TOO_MANY_REQUESTS', /*i18n*/ 'Easy there! Wait a moment before the next one.');
@@ -72,7 +89,13 @@ export class ReactionService {
     this.events.emit('reaction.sent', {
       sessionId,
       senderId: user.id,
-      reaction: { id: `${now.toString(36)}-${this.lastId.toString(36)}`, emote, name: user.name, seatId },
+      reaction: {
+        id: `${now.toString(36)}-${this.lastId.toString(36)}`,
+        ...('sticker' in input ? { sticker: input.sticker } : { emote: input.emote }),
+        name: user.name,
+        seatId,
+        place: input.place ?? null,
+      },
     });
   }
 

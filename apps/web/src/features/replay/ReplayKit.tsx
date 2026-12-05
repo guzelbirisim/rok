@@ -227,8 +227,7 @@ export function ReplayPlayerRow({
   if (slim)
     return (
       <div className="flex min-w-0 items-center gap-1.5">
-        {/* No color dot: the pocket's pieces already show the color, and the name needs the room. */}
-        <PlayerChip user={visual} className="min-w-0 shrink" />
+        <PlayerChip user={visual} color={color} className="min-w-0 shrink" />
         <div className="ml-auto flex shrink-0 items-center">{extra}</div>
         {badge}
       </div>

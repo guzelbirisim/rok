@@ -1,8 +1,9 @@
-import { REACTION_LIMITS, type ReactionView, type StandardConfig } from '@rok/shared';
+import { REACTION_LIMITS, type ReactionPlace, type ReactionView, type StandardConfig } from '@rok/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createLiveTestContext, type LiveTestContext, type Player, ROOM, tick } from '../../sessions/testing';
 import { createCallerFactory } from '../../trpc/init';
 import { appRouter } from '../../trpc/router';
+import { userAchievements } from '../achievements/schema';
 
 const createCaller = createCallerFactory(appRouter);
 const untimed: StandardConfig = { timeControl: null, color: 'white' };
@@ -67,7 +68,7 @@ describe('reactions', () => {
     await alice.api.reactions.send({ sessionId, emote: 'gg' });
 
     const fromCarol = await bobFeed.next();
-    expect(fromCarol).toEqual({ id: expect.any(String), emote: 'tomato', name: 'carol', seatId: null, mine: false });
+    expect(fromCarol).toEqual({ id: expect.any(String), emote: 'tomato', name: 'carol', seatId: null, mine: false, place: null });
     expect(await bobFeed.next()).toMatchObject({ emote: 'gg', name: 'alice', seatId: 'white', mine: false });
     expect(await aliceFeed.next()).toMatchObject({ emote: 'tomato', mine: false });
     expect(await aliceFeed.next()).toMatchObject({ emote: 'gg', mine: true });
@@ -125,5 +126,61 @@ describe('reactions', () => {
     }
     t.time.advance(REACTION_LIMITS.refillMs);
     await expect(send()).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' });
+  });
+
+  it('show a player’s spot to everyone, a spectator’s only to spectators', async () => {
+    const { alice, bob, sessionId } = await startGame();
+    const carol = t.signIn('3', 'carol');
+    const dave = t.signIn('4', 'dave');
+    const feeds = {
+      alice: await openFeed(alice, sessionId),
+      bob: await openFeed(bob, sessionId),
+      carol: await openFeed(carol, sessionId),
+      dave: await openFeed(dave, sessionId),
+    };
+    const onE4: ReactionPlace = { on: 'board', x: 0.56, y: 0.56 };
+    const byTheSide: ReactionPlace = { on: 'frame', x: 0, y: 0.3 };
+
+    await carol.api.reactions.send({ sessionId, emote: 'tomato', place: onE4 });
+    expect(await feeds.alice.next()).toMatchObject({ emote: 'tomato', place: null });
+    expect(await feeds.bob.next()).toMatchObject({ emote: 'tomato', place: null });
+    expect(await feeds.carol.next()).toMatchObject({ emote: 'tomato', place: onE4, mine: true });
+    expect(await feeds.dave.next()).toMatchObject({ emote: 'tomato', place: onE4 });
+
+    // A spot on the frame could still point along a rank, so it goes the same way.
+    await carol.api.reactions.send({ sessionId, sticker: 'wow', place: byTheSide });
+    expect(await feeds.alice.next()).toMatchObject({ sticker: 'wow', place: null });
+    expect(await feeds.bob.next()).toMatchObject({ sticker: 'wow', place: null });
+    expect(await feeds.carol.next()).toMatchObject({ sticker: 'wow', place: byTheSide });
+    expect(await feeds.dave.next()).toMatchObject({ sticker: 'wow', place: byTheSide });
+
+    await alice.api.reactions.send({ sessionId, emote: 'fire', place: onE4 });
+    for (const feed of Object.values(feeds)) expect(await feed.next()).toMatchObject({ emote: 'fire', place: onE4 });
+  });
+
+  it('take stickers only from packs the sender owns', async () => {
+    const { alice, bob, sessionId } = await startGame();
+    const bobFeed = await openFeed(bob, sessionId);
+    await openFeed(alice, sessionId);
+
+    await alice.api.reactions.send({ sessionId, sticker: 'gg' });
+    expect(await bobFeed.next()).toMatchObject({ sticker: 'gg', name: 'alice', place: null });
+    await expect(alice.api.reactions.send({ sessionId, sticker: 'brilliant' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+
+    t.services.db.insert(userAchievements).values({ userId: alice.id, achievementId: 'first-win', unlockedAt: 0 }).run();
+    await alice.api.reactions.send({ sessionId, sticker: 'brilliant' });
+    expect(await bobFeed.next()).toMatchObject({ sticker: 'brilliant' });
+    // Still locked: the party pack comes with a different achievement.
+    t.time.advance(REACTION_LIMITS.refillMs);
+    await expect(alice.api.reactions.send({ sessionId, sticker: 'party' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
+
+  it('count stickers against the same rate limit as emotes', async () => {
+    const { alice, sessionId } = await startGame();
+    await openFeed(alice, sessionId);
+    await alice.api.reactions.send({ sessionId, emote: 'clap' });
+    await alice.api.reactions.send({ sessionId, sticker: 'laughing' });
+    await alice.api.reactions.send({ sessionId, emote: 'heart' });
+    await expect(alice.api.reactions.send({ sessionId, sticker: 'gg' })).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' });
   });
 });

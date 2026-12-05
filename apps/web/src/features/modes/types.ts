@@ -7,6 +7,7 @@ import type { MoveListProps } from '@/boards/MoveList';
 import type { HelpStep } from '@/ui/kit/HelpSheet';
 import type { PieceColor } from '@/ui/kit/PlayerChip';
 import type { Tint } from '@/ui/kit/tints';
+import type { BoardTurns } from '../reactions/placement';
 import type { ClockPosition } from '../session/clockPosition';
 import type { ModeReasons } from '../session/outcome';
 
@@ -52,6 +53,12 @@ export interface FrameSlots {
   side?: ReactNode;
   /** Each side's captured pieces (`railsFor(useCaptureTrays(…).trays, bottomColor)`), lying around the board. */
   rails?: Rails;
+  /**
+   * A single board's orientation on this screen (`BoardTurns`: 0 from White's side, 2 from Black's, quarter turns
+   * in 4 Player Chess), so reactions dropped on a square land on the same square for every viewer. Leave it out
+   * when the board slot holds more than one board: reactions then stay on its frame.
+   */
+  boardTurns?: BoardTurns;
 }
 
 export interface GameViewProps<M extends ModeId> {

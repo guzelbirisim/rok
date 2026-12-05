@@ -59,8 +59,8 @@ export function Email() {
   return <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
 }
 
-/** The small "Terms · Privacy" row shown under Settings and the legal pages. */
-export function LegalLinks() {
+/** The small "Terms · Privacy" row under the legal pages (Settings links them from About). */
+function LegalLinks() {
   const { t } = useLingui();
   const link = 'rounded px-1 font-semibold text-muted-foreground underline-offset-2 hover:text-foreground hover:underline';
   return (

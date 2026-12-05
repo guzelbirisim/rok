@@ -7,8 +7,8 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 
 /**
- * The app version telemetry reports: `ROK_VERSION` when the build sets it (images are built without
- * .git), else the checkout's short git sha.
+ * The app version (telemetry, Settings > About, and the reload when the server runs another build): `ROK_VERSION`
+ * when the build sets it (images are built without .git), else the checkout's short git sha.
  */
 function appVersion(): string {
   if (process.env.ROK_VERSION) return process.env.ROK_VERSION;
@@ -56,7 +56,7 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       chessboardDndA11y(),
     ],
-    define: { __APP_VERSION__: JSON.stringify(appVersion()) },
+    define: { __APP_VERSION__: JSON.stringify(appVersion()), __BUILD_DATE__: JSON.stringify(new Date().toISOString()) },
     resolve: {
       alias: [
         { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },

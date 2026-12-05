@@ -192,6 +192,11 @@ msgid "This game uses a mode that no longer exists"
 msgstr "This game uses a mode that no longer exists"
 
 #. js-lingui-explicit-id
+#: apps/server/src/platform/deploy.ts
+msgid "A short update is coming. New games can start again in a few minutes."
+msgstr "A short update is coming. New games can start again in a few minutes."
+
+#. js-lingui-explicit-id
 #: apps/server/src/platform/discord.ts
 msgid "Discord sign-in ran out. Reopen Rok and try again."
 msgstr "Discord sign-in ran out. Reopen Rok and try again."
@@ -305,6 +310,12 @@ msgstr "You just shared a game. Try again in a few seconds."
 #: apps/server/src/modules/reactions/service.ts
 msgid "Open the game to send reactions"
 msgstr "Open the game to send reactions"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/cosmetics/service.ts
+#: apps/server/src/modules/reactions/service.ts
+msgid "That one is still locked."
+msgstr "That one is still locked."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/reactions/service.ts
@@ -814,11 +825,6 @@ msgstr "Start quest #{number} first"
 #: apps/server/src/modules/daily/service.ts
 msgid "Quest #{number} is already over"
 msgstr "Quest #{number} is already over"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/cosmetics/service.ts
-msgid "That one is still locked."
-msgstr "That one is still locked."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/client.ts

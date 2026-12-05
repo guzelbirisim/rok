@@ -149,6 +149,18 @@ A language Rok has no catalog for yet:
 - **Web**: pull logic out of components into pure helpers and test those. Components are checked in the browser.
 - Every bug fix gets a regression test that fails without the fix.
 
+## Deploy safety
+
+Rok runs as one pod with SQLite, so a deploy stops the server for a few seconds while people play. Games survive it; keep it that way.
+
+- **N-1 to N**: an update lands mid-game only one release apart, so live state stored by the previous release (`game_sessions` rows, tournament rows) must restore and play on in the new one. Change a mode's stored `state` or `config` only in ways the new code still reads from old rows (new fields optional, old ones still understood), or convert old rows in the mode's `onResume`.
+- **Fixtures**: `apps/server/src/sessions/__fixtures__/` holds one stored game per mode as the previous release wrote it, and `sessions/restore.test.ts` restores each with the current code, checks no clock time was lost and plays a legal move. A new mode adds a scenario there (the test fails until every mode has a fixture).
+- **Each release**, after it ships, refresh the fixtures from the code just released and commit them:
+  `ROK_WRITE_FIXTURES=1 npx vitest run apps/server/src/sessions/restore.test.ts`, then `npx biome format --write apps/server/src/sessions/__fixtures__`. Never refresh them in the same change that alters stored state: the old fixtures are what proves the change safe.
+- **Restart**: on SIGTERM the server sends `server.updating` to every open page, saves live clocks and exits. On start it resumes every active game and keeps it frozen (clocks, mode timers, abandonment) until all its players are back, at most `RECONNECT_GRACE_MS` (60 s). Nobody pays for the downtime or the reload. A crash (OOM kill, node failure) is fair too: the server writes a heartbeat row every 5 s (`HEARTBEAT_MS`), and the next start counts the downtime from the last beat. To try it locally (Windows can't send SIGTERM), set `METRICS_PORT` and `POST http://localhost:<METRICS_PORT>/shutdown` (development only).
+- **Drain** (Ops, before a deploy): `POST /drain` on the metrics port. While draining, new tables, starts, challenges, rematches, Winner stays duels and tournament starts get a friendly `SERVICE_UNAVAILABLE` refusal; running games (tournament pairings included) go on, and every page shows a small banner. It ends by itself (default 20 minutes, at most 30) or with `POST /drain?off=1`. Contract: `docs/ops/deploy.md`.
+- **Clients**: `server.watch` (tRPC subscription) sends `server.hello` with the version on every connect, `server.drain` on changes and `server.updating` before a restart; room snapshots carry the same `server` field. A page that sees a new version reloads.
+
 ## Verifying UI
 
 1. Set `DEV_LOGIN=1` in `.env` (development only).

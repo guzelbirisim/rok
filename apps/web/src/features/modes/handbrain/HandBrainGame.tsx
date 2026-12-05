@@ -525,6 +525,7 @@ export function HandBrainGame({ session, game, send, Seat, wide, clocks, frame }
   const tray = <Tray game={game} playing={live} send={send} wide={wide} soloTeam={soloTeam} />;
 
   return frame({
+    boardTurns: bottom === 'black' ? 2 : 0,
     // The call shows in the tray and as glowing squares, never over the board, where it would hide the far rank.
     board: (
       <Board8

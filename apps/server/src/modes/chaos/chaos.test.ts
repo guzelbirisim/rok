@@ -2,7 +2,7 @@ import { chaos } from '@rok/rules';
 import { CHAOS_VARIANTS, type ChaosConfig, type ChaosDuelView, type ChaosMutators, type SessionView } from '@rok/shared';
 import { afterEach, describe, expect, it } from 'vitest';
 import { watchGameOf } from '../../sessions/boards';
-import { KEEP_PLAYING_MS } from '../../sessions/service';
+import { KEEP_PLAYING_MS, RECONNECT_GRACE_MS } from '../../sessions/service';
 import { createLiveTestContext, type LiveTestContext, type Player, ROOM } from '../../sessions/testing';
 import { modes } from '..';
 import { chaosMode } from './mode';
@@ -247,6 +247,7 @@ describe('chaos duel', () => {
     await send(alice, id, { type: 'buy', purchase: { q: 1 } });
     t.time.advance(20_000);
     await t.restart(30_000);
+    t.time.advance(RECONNECT_GRACE_MS);
     // 40 s of the draft are left after the 30 s down.
     expect(game(id, alice)).toMatchObject({ phase: 'draft', draft: { deadlineAt: t.time.now() + 40_000 } });
     expect(game(id, alice).draft?.armies[0]?.purchase).toEqual({ q: 1 });

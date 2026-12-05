@@ -21,6 +21,9 @@ COPY . .
 # Public Discord application id, inlined into the web bundle by Vite. Not a secret.
 ARG VITE_DISCORD_CLIENT_ID
 ENV VITE_DISCORD_CLIENT_ID=${VITE_DISCORD_CLIENT_ID}
+# Optional invite to the community Discord server, shown in Settings > About when set.
+ARG VITE_COMMUNITY_INVITE
+ENV VITE_COMMUNITY_INVITE=${VITE_COMMUNITY_INVITE}
 # The version telemetry reports (the build's git sha); images are built without .git.
 ARG ROK_VERSION=dev
 ENV ROK_VERSION=${ROK_VERSION}
@@ -60,6 +63,10 @@ RUN mkdir /data && chown node:node /data
 VOLUME /data
 USER node
 EXPOSE 3001
+# The server reports it to clients (an open page reloads when it changes) and to error reports.
+# Last, so a new version doesn't rebuild the layers above.
+ARG ROK_VERSION=dev
+ENV ROK_VERSION=${ROK_VERSION}
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
     CMD ["node", "-e", "fetch(`http://127.0.0.1:${process.env.PORT}/api/health`).then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
 ENTRYPOINT ["/usr/bin/tini", "--"]

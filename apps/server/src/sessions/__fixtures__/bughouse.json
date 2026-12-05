@@ -1,0 +1,178 @@
+{
+  "scenario": "bughouse",
+  "gameSessions": [
+    {
+      "id": "eVwHhtaVsN",
+      "mode": "bughouse",
+      "status": "active",
+      "roomId": "w:room1",
+      "guildId": null,
+      "hostId": "1",
+      "origin": {
+        "kind": "table"
+      },
+      "config": {
+        "timeControl": {
+          "initialMs": 300000,
+          "incrementMs": 2000
+        }
+      },
+      "seats": [
+        {
+          "seatId": "a-white",
+          "user": {
+            "id": "1",
+            "name": "p1",
+            "avatarUrl": "/api/users/1/avatar?v=0.png"
+          },
+          "ready": true
+        },
+        {
+          "seatId": "a-black",
+          "user": {
+            "id": "2",
+            "name": "p2",
+            "avatarUrl": "/api/users/2/avatar?v=0.png"
+          },
+          "ready": true
+        },
+        {
+          "seatId": "b-white",
+          "user": {
+            "id": "3",
+            "name": "p3",
+            "avatarUrl": "/api/users/3/avatar?v=0.png"
+          },
+          "ready": true
+        },
+        {
+          "seatId": "b-black",
+          "user": {
+            "id": "4",
+            "name": "p4",
+            "avatarUrl": "/api/users/4/avatar?v=0.png"
+          },
+          "ready": true
+        }
+      ],
+      "state": {
+        "boards": {
+          "a": {
+            "fen": "rnbqkbnr/1ppppppp/8/p7/8/N7/PPPPPPPP/1RBQKBNR[] b Kkq - 1 2",
+            "moves": [
+              {
+                "uci": "b1a3",
+                "san": "Na3"
+              },
+              {
+                "uci": "a7a5",
+                "san": "a5"
+              },
+              {
+                "uci": "a1b1",
+                "san": "Rb1"
+              }
+            ]
+          },
+          "b": {
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR[] w KQkq - 0 1",
+            "moves": []
+          }
+        },
+        "hints": [],
+        "outcome": null,
+        "log": [
+          {
+            "by": "a-white",
+            "at": 1700000003000,
+            "move": {
+              "board": "a",
+              "uci": "b1a3",
+              "san": "Na3",
+              "fen": "rnbqkbnr/pppppppp/8/8/8/N7/PPPPPPPP/R1BQKBNR b KQkq - 1 1",
+              "pockets": {
+                "a": "",
+                "b": ""
+              }
+            }
+          },
+          {
+            "by": "a-black",
+            "at": 1700000006000,
+            "move": {
+              "board": "a",
+              "uci": "a7a5",
+              "san": "a5",
+              "fen": "rnbqkbnr/1ppppppp/8/p7/8/N7/PPPPPPPP/R1BQKBNR w KQkq - 0 2",
+              "pockets": {
+                "a": "",
+                "b": ""
+              }
+            }
+          },
+          {
+            "by": "a-white",
+            "at": 1700000009000,
+            "move": {
+              "board": "a",
+              "uci": "a1b1",
+              "san": "Rb1",
+              "fen": "rnbqkbnr/1ppppppp/8/p7/8/N7/PPPPPPPP/1RBQKBNR b Kkq - 1 2",
+              "pockets": {
+                "a": "",
+                "b": ""
+              }
+            }
+          }
+        ]
+      },
+      "clocks": {
+        "controls": {
+          "a-white": {
+            "initialMs": 300000,
+            "incrementMs": 2000
+          },
+          "a-black": {
+            "initialMs": 300000,
+            "incrementMs": 2000
+          },
+          "b-white": {
+            "initialMs": 300000,
+            "incrementMs": 2000
+          },
+          "b-black": {
+            "initialMs": 300000,
+            "incrementMs": 2000
+          }
+        },
+        "remaining": {
+          "a-white": 298000,
+          "a-black": 295000,
+          "b-white": 287000,
+          "b-black": 300000
+        },
+        "running": {
+          "a-black": 1700000013000,
+          "b-white": 1700000013000
+        }
+      },
+      "rev": 10,
+      "abandoned": [],
+      "result": null,
+      "rematch": {
+        "requestedBy": [],
+        "left": [],
+        "nextSessionId": null
+      },
+      "gameIds": [],
+      "flagPending": null,
+      "createdAt": 1700000000000,
+      "startedAt": 1700000000000,
+      "endedAt": null,
+      "updatedAt": 1700000013000
+    }
+  ],
+  "tournaments": [],
+  "tournamentPlayers": [],
+  "tournamentPairings": []
+}

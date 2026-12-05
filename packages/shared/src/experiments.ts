@@ -10,7 +10,7 @@
  * reject it. A player's explicit setting always beats the variant.
  */
 
-interface ExperimentDef {
+export interface ExperimentDef {
   /** What changes for players and what we want to learn. */
   description: string;
   /** Off: every room gets `control` and the experiment isn't sent with snapshots or telemetry. */
@@ -22,10 +22,12 @@ interface ExperimentDef {
 }
 
 export const EXPERIMENTS = {
+  // Ended: players asked for chess.com style clocks on the board edges, so every room defaults to
+  // `board`. Kept so old telemetry still parses; the Clock position setting still offers the panel.
   clockPosition: {
     description:
       'Where the clocks sit by default during a game: on the board edge next to each player, or in the big seat cards beside the board. A player who picks a clock position in Settings keeps it.',
-    active: true,
+    active: false,
     variants: { board: 1, panel: 1 },
     control: 'board',
   },
@@ -104,15 +106,19 @@ export const roomDraw = (salt: string, roomKey: string): number => hash32(`${sal
 /** The variant a room gets in one experiment; `control` while it's off. */
 export function variantFor<E extends ExperimentId>(id: E, roomKey: string): VariantOf<E> {
   const experiment: ExperimentDef = EXPERIMENTS[id];
-  if (!experiment.active) return experiment.control as VariantOf<E>;
+  return (experiment.active ? drawVariant(`exp:${id}`, experiment, roomKey) : experiment.control) as VariantOf<E>;
+}
+
+/** A room's variant by weight, from a stable draw salted per experiment. */
+export function drawVariant(salt: string, experiment: ExperimentDef, roomKey: string): string {
   const entries = Object.entries(experiment.variants).filter(([, weight]) => weight > 0);
   const total = entries.reduce((sum, [, weight]) => sum + weight, 0);
-  let at = roomDraw(`exp:${id}`, roomKey) * total;
+  let at = roomDraw(salt, roomKey) * total;
   for (const [variant, weight] of entries) {
     at -= weight;
-    if (at < 0) return variant as VariantOf<E>;
+    if (at < 0) return variant;
   }
-  return experiment.control as VariantOf<E>;
+  return experiment.control;
 }
 
 /**

@@ -14,6 +14,7 @@ import { Clock } from '@/ui/kit/Clock';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { InfoHint } from '@/ui/kit/InfoHint';
 import { Panel } from '@/ui/kit/Panel';
+import type { BoardTurns } from '../../reactions/placement';
 import { CenterEndBadge } from '../../session/FinalMarks';
 import { CompactResult } from '../../session/ResultPanel';
 import { LOW_MS, useSeatClock } from '../../session/Seat';
@@ -353,6 +354,7 @@ export function FourPlayerGame({ session, game, send, Seat, wide, clocks, frame 
   );
 
   return frame({
+    boardTurns: FOUR_ARMIES.indexOf(bottom) as BoardTurns,
     board: (
       <div className="relative size-full">
         <FourPlayerBoard

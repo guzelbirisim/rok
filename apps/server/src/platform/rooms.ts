@@ -9,6 +9,7 @@ import {
   roomIdOf,
 } from '@rok/shared';
 import { UserError } from '../i18n';
+import type { DeployState } from './deploy';
 import type { DiscordApi } from './discord';
 import type { EventBus } from './events';
 
@@ -59,12 +60,18 @@ export class RoomService {
   private readonly sections = new Map<keyof RoomSections, SectionProvider<keyof RoomSections>>();
   private readonly discord: DiscordApi;
   private readonly events: EventBus;
+  private readonly deploy: DeployState;
   private readonly graceMs: number;
 
-  constructor(discord: DiscordApi, events: EventBus, graceMs = DEFAULT_ROOM_GRACE_MS) {
+  constructor(discord: DiscordApi, events: EventBus, deploy: DeployState, graceMs = DEFAULT_ROOM_GRACE_MS) {
     this.discord = discord;
     this.events = events;
+    this.deploy = deploy;
     this.graceMs = graceMs;
+    // Every room shows the drain banner, so every snapshot changes with it.
+    events.on('server.drain', () => {
+      for (const roomId of this.live.keys()) this.changed(roomId);
+    });
   }
 
   /** Checks the user may be in the room (Discord: listed in the activity instance) and describes it. */
@@ -156,6 +163,7 @@ export class RoomService {
       members: this.members(roomId),
       experiments: live.experiments,
       sections,
+      server: this.deploy.info(),
     };
   }
 

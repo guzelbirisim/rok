@@ -47,6 +47,10 @@ MIT License text: https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE
 
 Synthesized for Rok by `apps/web/scripts/synth-sounds.mjs` (pure math, no samples). Released under CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
 
+## Stickers (`stickers/*.svg`)
+
+Drawn for Rok (the lime rook mascot and chess stickers, hand-written SVG). Released under CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
 ## Chess pieces (`pieces/*/*.svg`)
 
 All sets are the 12 SVGs of a lichess set ([`public/piece/<set>`](https://github.com/lichess-org/lila/tree/master/public/piece), authors and licenses as in its `COPYING.md`), or derived from Chessnut here:

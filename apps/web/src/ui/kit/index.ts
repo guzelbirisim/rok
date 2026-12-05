@@ -17,7 +17,7 @@ export { ModeTile } from './ModeTile';
 export { MoveTiles } from './MoveTiles';
 export { type MoveQuality, TILE_LEGEND, tileLook } from './move-tiles';
 export { Panel } from './Panel';
-export { type PieceColor, PlayerCard, PlayerChip } from './PlayerChip';
+export { type PieceColor, PlayerCard, PlayerChip, SideMark } from './PlayerChip';
 export { SectionHeader } from './SectionHeader';
 export { Stars } from './Stars';
 export { StatPill } from './StatPill';

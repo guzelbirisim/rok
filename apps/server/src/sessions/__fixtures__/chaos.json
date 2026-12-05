@@ -1,0 +1,336 @@
+{
+  "scenario": "chaos",
+  "gameSessions": [
+    {
+      "id": "2WRFwG8hQB",
+      "mode": "chaos",
+      "status": "active",
+      "roomId": "w:room1",
+      "guildId": null,
+      "hostId": null,
+      "origin": {
+        "kind": "challenge",
+        "challengeId": "KSPYQSLLGV"
+      },
+      "config": {
+        "mutators": {
+          "variant": "standard",
+          "guests": false,
+          "fog": false,
+          "draft": false
+        },
+        "timeControl": {
+          "initialMs": 300000,
+          "incrementMs": 2000
+        },
+        "color": "white"
+      },
+      "seats": [
+        {
+          "seatId": "white",
+          "user": {
+            "id": "1",
+            "name": "ann",
+            "avatarUrl": "/api/users/1/avatar?v=0.png"
+          },
+          "ready": true
+        },
+        {
+          "seatId": "black",
+          "user": {
+            "id": "2",
+            "name": "bo",
+            "avatarUrl": "/api/users/2/avatar?v=0.png"
+          },
+          "ready": true
+        }
+      ],
+      "state": {
+        "config": {
+          "variant": "standard",
+          "guests": false,
+          "fog": false,
+          "draft": false,
+          "format": "duel",
+          "armies": ["white", "black"],
+          "swaps": [],
+          "chess960": null
+        },
+        "rolled": false,
+        "seed": 0,
+        "draft": null,
+        "game": {
+          "v": 1,
+          "config": {
+            "variant": "standard",
+            "guests": false,
+            "fog": false,
+            "draft": false,
+            "format": "duel",
+            "armies": ["white", "black"],
+            "swaps": [],
+            "chess960": null
+          },
+          "position": {
+            "board": [
+              null,
+              {
+                "army": "white",
+                "kind": "r"
+              },
+              {
+                "army": "white",
+                "kind": "b"
+              },
+              {
+                "army": "white",
+                "kind": "q"
+              },
+              {
+                "army": "white",
+                "kind": "k"
+              },
+              {
+                "army": "white",
+                "kind": "b"
+              },
+              {
+                "army": "white",
+                "kind": "n"
+              },
+              {
+                "army": "white",
+                "kind": "r"
+              },
+              {
+                "army": "white",
+                "kind": "p"
+              },
+              {
+                "army": "white",
+                "kind": "p"
+              },
+              {
+                "army": "white",
+                "kind": "p"
+              },
+              {
+                "army": "white",
+                "kind": "p"
+              },
+              {
+                "army": "white",
+                "kind": "p"
+              },
+              {
+                "army": "white",
+                "kind": "p"
+              },
+              {
+                "army": "white",
+                "kind": "p"
+              },
+              {
+                "army": "white",
+                "kind": "p"
+              },
+              null,
+              null,
+              {
+                "army": "white",
+                "kind": "n"
+              },
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              {
+                "army": "black",
+                "kind": "p"
+              },
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              {
+                "army": "black",
+                "kind": "p"
+              },
+              {
+                "army": "black",
+                "kind": "p"
+              },
+              {
+                "army": "black",
+                "kind": "p"
+              },
+              {
+                "army": "black",
+                "kind": "p"
+              },
+              {
+                "army": "black",
+                "kind": "p"
+              },
+              {
+                "army": "black",
+                "kind": "p"
+              },
+              {
+                "army": "black",
+                "kind": "p"
+              },
+              {
+                "army": "black",
+                "kind": "r"
+              },
+              {
+                "army": "black",
+                "kind": "n"
+              },
+              {
+                "army": "black",
+                "kind": "b"
+              },
+              {
+                "army": "black",
+                "kind": "q"
+              },
+              {
+                "army": "black",
+                "kind": "k"
+              },
+              {
+                "army": "black",
+                "kind": "b"
+              },
+              {
+                "army": "black",
+                "kind": "n"
+              },
+              {
+                "army": "black",
+                "kind": "r"
+              }
+            ],
+            "armies": [
+              {
+                "id": "white",
+                "out": null,
+                "royal": true,
+                "castling": [7],
+                "pocket": {},
+                "checks": 0
+              },
+              {
+                "id": "black",
+                "out": null,
+                "royal": true,
+                "castling": [56, 63],
+                "pocket": {},
+                "checks": 0
+              }
+            ],
+            "turn": "black",
+            "ep": null,
+            "halfmove": 1,
+            "ply": 3
+          },
+          "history": [
+            {
+              "army": "white",
+              "id": "b1c3",
+              "san": "Nc3",
+              "from": 1,
+              "to": 18
+            },
+            {
+              "army": "black",
+              "id": "a7a6",
+              "san": "a6",
+              "from": 48,
+              "to": 40
+            },
+            {
+              "army": "white",
+              "id": "a1b1",
+              "san": "Rb1",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "keys": [
+            "bRbNbBbQbKbBbNbR/1bPbPbPbPbPbPbP/bP7/8/8/2wN5/wPwPwPwPwPwPwPwP/wR1wBwQwKwBwNwR white - 0.7::0 56.63::0",
+            "bRbNbBbQbKbBbNbR/1bPbPbPbPbPbPbP/bP7/8/8/2wN5/wPwPwPwPwPwPwPwP/1wRwBwQwKwBwNwR black - 7::0 56.63::0"
+          ],
+          "outcome": null
+        },
+        "startFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "placements": null,
+        "auto": [false, false, false],
+        "moveTimes": [3000, 3000, 3000],
+        "turnStartedAt": 1700000009000,
+        "end": null,
+        "drawOffer": null,
+        "drawOffers": 0
+      },
+      "clocks": {
+        "controls": {
+          "white": {
+            "initialMs": 300000,
+            "incrementMs": 2000
+          },
+          "black": {
+            "initialMs": 300000,
+            "incrementMs": 2000
+          }
+        },
+        "remaining": {
+          "white": 299000,
+          "black": 296000
+        },
+        "running": {
+          "black": 1700000013000
+        }
+      },
+      "rev": 4,
+      "abandoned": [],
+      "result": null,
+      "rematch": {
+        "requestedBy": [],
+        "left": [],
+        "nextSessionId": null
+      },
+      "gameIds": [],
+      "flagPending": null,
+      "createdAt": 1700000000000,
+      "startedAt": 1700000000000,
+      "endedAt": null,
+      "updatedAt": 1700000013000
+    }
+  ],
+  "tournaments": [],
+  "tournamentPlayers": [],
+  "tournamentPairings": []
+}

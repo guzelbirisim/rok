@@ -1,0 +1,573 @@
+{
+  "scenario": "chaosffa",
+  "gameSessions": [
+    {
+      "id": "y47PKyV6cR",
+      "mode": "chaosffa",
+      "status": "active",
+      "roomId": "w:room1",
+      "guildId": null,
+      "hostId": "1",
+      "origin": {
+        "kind": "table"
+      },
+      "config": {
+        "mutators": {
+          "variant": "standard",
+          "guests": false,
+          "fog": false,
+          "draft": false
+        }
+      },
+      "seats": [
+        {
+          "seatId": "red",
+          "user": {
+            "id": "1",
+            "name": "p1",
+            "avatarUrl": "/api/users/1/avatar?v=0.png"
+          },
+          "ready": true
+        },
+        {
+          "seatId": "blue",
+          "user": {
+            "id": "2",
+            "name": "p2",
+            "avatarUrl": "/api/users/2/avatar?v=0.png"
+          },
+          "ready": true
+        },
+        {
+          "seatId": "yellow",
+          "user": {
+            "id": "3",
+            "name": "p3",
+            "avatarUrl": "/api/users/3/avatar?v=0.png"
+          },
+          "ready": true
+        },
+        {
+          "seatId": "green",
+          "user": {
+            "id": "4",
+            "name": "p4",
+            "avatarUrl": "/api/users/4/avatar?v=0.png"
+          },
+          "ready": true
+        }
+      ],
+      "state": {
+        "config": {
+          "variant": "standard",
+          "guests": false,
+          "fog": false,
+          "draft": false,
+          "format": "ffa",
+          "armies": ["red", "blue", "yellow", "green"],
+          "swaps": [],
+          "chess960": null
+        },
+        "rolled": false,
+        "seed": 0,
+        "draft": null,
+        "game": {
+          "v": 1,
+          "config": {
+            "variant": "standard",
+            "guests": false,
+            "fog": false,
+            "draft": false,
+            "format": "ffa",
+            "armies": ["red", "blue", "yellow", "green"],
+            "swaps": [],
+            "chess960": null
+          },
+          "position": {
+            "board": [
+              null,
+              null,
+              null,
+              {
+                "army": "red",
+                "kind": "r"
+              },
+              null,
+              {
+                "army": "red",
+                "kind": "b"
+              },
+              {
+                "army": "red",
+                "kind": "q"
+              },
+              {
+                "army": "red",
+                "kind": "k"
+              },
+              {
+                "army": "red",
+                "kind": "b"
+              },
+              {
+                "army": "red",
+                "kind": "n"
+              },
+              {
+                "army": "red",
+                "kind": "r"
+              },
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              {
+                "army": "red",
+                "kind": "p"
+              },
+              {
+                "army": "red",
+                "kind": "p"
+              },
+              {
+                "army": "red",
+                "kind": "p"
+              },
+              {
+                "army": "red",
+                "kind": "p"
+              },
+              {
+                "army": "red",
+                "kind": "p"
+              },
+              {
+                "army": "red",
+                "kind": "p"
+              },
+              {
+                "army": "red",
+                "kind": "p"
+              },
+              {
+                "army": "red",
+                "kind": "p"
+              },
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              {
+                "army": "red",
+                "kind": "n"
+              },
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              {
+                "army": "blue",
+                "kind": "r"
+              },
+              null,
+              {
+                "army": "blue",
+                "kind": "p"
+              },
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              {
+                "army": "green",
+                "kind": "p"
+              },
+              {
+                "army": "green",
+                "kind": "r"
+              },
+              {
+                "army": "blue",
+                "kind": "n"
+              },
+              {
+                "army": "blue",
+                "kind": "p"
+              },
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              {
+                "army": "green",
+                "kind": "p"
+              },
+              {
+                "army": "green",
+                "kind": "n"
+              },
+              {
+                "army": "blue",
+                "kind": "b"
+              },
+              {
+                "army": "blue",
+                "kind": "p"
+              },
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              {
+                "army": "green",
+                "kind": "p"
+              },
+              {
+                "army": "green",
+                "kind": "b"
+              },
+              {
+                "army": "blue",
+                "kind": "k"
+              },
+              {
+                "army": "blue",
+                "kind": "p"
+              },
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              {
+                "army": "green",
+                "kind": "p"
+              },
+              {
+                "army": "green",
+                "kind": "q"
+              },
+              {
+                "army": "blue",
+                "kind": "q"
+              },
+              {
+                "army": "blue",
+                "kind": "p"
+              },
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              {
+                "army": "green",
+                "kind": "p"
+              },
+              {
+                "army": "green",
+                "kind": "k"
+              },
+              {
+                "army": "blue",
+                "kind": "b"
+              },
+              {
+                "army": "blue",
+                "kind": "p"
+              },
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              {
+                "army": "green",
+                "kind": "p"
+              },
+              {
+                "army": "green",
+                "kind": "b"
+              },
+              {
+                "army": "blue",
+                "kind": "n"
+              },
+              {
+                "army": "blue",
+                "kind": "p"
+              },
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              {
+                "army": "green",
+                "kind": "p"
+              },
+              {
+                "army": "green",
+                "kind": "n"
+              },
+              {
+                "army": "blue",
+                "kind": "r"
+              },
+              {
+                "army": "blue",
+                "kind": "p"
+              },
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              {
+                "army": "green",
+                "kind": "p"
+              },
+              {
+                "army": "green",
+                "kind": "r"
+              },
+              null,
+              null,
+              null,
+              {
+                "army": "yellow",
+                "kind": "p"
+              },
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              {
+                "army": "yellow",
+                "kind": "p"
+              },
+              {
+                "army": "yellow",
+                "kind": "p"
+              },
+              {
+                "army": "yellow",
+                "kind": "p"
+              },
+              {
+                "army": "yellow",
+                "kind": "p"
+              },
+              {
+                "army": "yellow",
+                "kind": "p"
+              },
+              {
+                "army": "yellow",
+                "kind": "p"
+              },
+              {
+                "army": "yellow",
+                "kind": "p"
+              },
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              {
+                "army": "yellow",
+                "kind": "r"
+              },
+              {
+                "army": "yellow",
+                "kind": "n"
+              },
+              {
+                "army": "yellow",
+                "kind": "b"
+              },
+              {
+                "army": "yellow",
+                "kind": "k"
+              },
+              {
+                "army": "yellow",
+                "kind": "q"
+              },
+              {
+                "army": "yellow",
+                "kind": "b"
+              },
+              {
+                "army": "yellow",
+                "kind": "n"
+              },
+              {
+                "army": "yellow",
+                "kind": "r"
+              },
+              null,
+              null,
+              null
+            ],
+            "armies": [
+              {
+                "id": "red",
+                "out": null,
+                "royal": true,
+                "castling": [3, 10],
+                "pocket": {},
+                "checks": 0
+              },
+              {
+                "id": "blue",
+                "out": null,
+                "royal": true,
+                "castling": [140, 42],
+                "pocket": {},
+                "checks": 0
+              },
+              {
+                "id": "yellow",
+                "out": null,
+                "royal": true,
+                "castling": [192, 185],
+                "pocket": {},
+                "checks": 0
+              },
+              {
+                "id": "green",
+                "out": null,
+                "royal": true,
+                "castling": [55, 153],
+                "pocket": {},
+                "checks": 0
+              }
+            ],
+            "turn": "green",
+            "ep": null,
+            "halfmove": 0,
+            "ply": 3
+          },
+          "history": [
+            {
+              "army": "red",
+              "id": "e1f3",
+              "san": "Nf3",
+              "from": 4,
+              "to": 33
+            },
+            {
+              "army": "blue",
+              "id": "b4c4",
+              "san": "c4",
+              "from": 43,
+              "to": 44
+            },
+            {
+              "army": "yellow",
+              "id": "d13d12",
+              "san": "d12",
+              "from": 171,
+              "to": 157
+            }
+          ],
+          "keys": [
+            "3yRyNyByKyQyByNyR3/4yPyPyPyPyPyPyP3/3yP10/uRuP10gPgR/uNuP10gPgN/uBuP10gPgB/uQuP10gPgK/uKuP10gPgQ/uBuP10gPgB/uNuP10gPgN/uR1uP9gPgR/5rN8/3rPrPrPrPrPrPrPrP3/3rR1rBrQrKrBrNrR3 green - 3.10::0 140.42::0 192.185::0 55.153::0"
+          ],
+          "outcome": null
+        },
+        "startFen": null,
+        "placements": null,
+        "auto": [false, false, false],
+        "moveTimes": [3000, 3000, 3000],
+        "turnStartedAt": 1700000009000,
+        "end": null,
+        "deadlineAt": 1700000039000,
+        "left": []
+      },
+      "clocks": null,
+      "rev": 10,
+      "abandoned": [],
+      "result": null,
+      "rematch": {
+        "requestedBy": [],
+        "left": [],
+        "nextSessionId": null
+      },
+      "gameIds": [],
+      "flagPending": null,
+      "createdAt": 1700000000000,
+      "startedAt": 1700000000000,
+      "endedAt": null,
+      "updatedAt": 1700000013000
+    }
+  ],
+  "tournaments": [],
+  "tournamentPlayers": [],
+  "tournamentPairings": []
+}

@@ -1,5 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { type AchievementView, type LookItem, rewardsOf } from '@rok/shared';
+import { type AchievementView, type RewardItem, rewardsOf } from '@rok/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Check, Gift, Lock } from 'lucide-react';
@@ -11,6 +11,7 @@ import { Illustration } from '@/ui/kit/Illustration';
 import { Meter } from '@/ui/kit/Meter';
 import { Panel } from '@/ui/kit/Panel';
 import { Skeleton } from '@/ui/skeleton';
+import { STICKER_PACK_NAMES } from '../reactions/emotes';
 import { ACHIEVEMENTS, PIECE_SET_NAMES } from './achievementCatalog';
 
 /** Your achievements on the You page: unlocked first, then the rest with how far along you are. */
@@ -92,8 +93,17 @@ function AchievementTile({ achievement }: { achievement: AchievementView }) {
   );
 }
 
-function RewardLine({ reward, unlocked }: { reward: LookItem; unlocked: boolean }) {
+function RewardLine({ reward, unlocked }: { reward: RewardItem; unlocked: boolean }) {
   const { name, lang } = useCosmeticName(reward);
+  if (reward.kind === 'stickers') {
+    // Sticker packs have nothing to equip: every owned pack shows in a game's reaction picker.
+    return (
+      <span className="mt-1 flex items-center gap-1.5 text-xs font-bold text-star">
+        <Gift className="size-3.5 shrink-0" aria-hidden />
+        <span>{unlocked ? <Trans>{name} are yours</Trans> : <Trans>Unlocks {name}</Trans>}</span>
+      </span>
+    );
+  }
   return (
     <span className="mt-1 flex items-center gap-1.5 text-xs font-bold text-star">
       <Gift className="size-3.5 shrink-0" aria-hidden />
@@ -129,11 +139,12 @@ function RewardLine({ reward, unlocked }: { reward: LookItem; unlocked: boolean 
 
 /**
  * A cosmetic's name and its language: board names and named sets stay English (`lang` 'en', so Turkish capitals keep
- * a plain I), translated set names follow the page. Put it in sentences as <span lang={lang}>{name}</span>.
+ * a plain I), translated set and sticker pack names follow the page. Put it in sentences as <span lang={lang}>{name}</span>.
  */
-export function useCosmeticName(item: LookItem): { name: string; lang: 'en' | undefined } {
+export function useCosmeticName(item: RewardItem): { name: string; lang: 'en' | undefined } {
   const { t } = useLingui();
   if (item.kind === 'board') return { name: BOARD_THEMES[item.id].label, lang: 'en' };
+  if (item.kind === 'stickers') return { name: t(STICKER_PACK_NAMES[item.id]), lang: undefined };
   const name = PIECE_SET_NAMES[item.id];
   return typeof name === 'string' ? { name, lang: 'en' } : { name: t(name), lang: undefined };
 }

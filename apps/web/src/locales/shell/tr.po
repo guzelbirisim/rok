@@ -121,6 +121,10 @@ msgstr "Tersinden açmaz: değerli taş öndedir, o kaçınca arkadakini alırs�
 msgid "A safe square in the enemy half that no enemy pawn can ever attack. Great for a knight."
 msgstr "Rakip yarıda, hiçbir rakip piyonun saldıramayacağı güvenli kare. At için harika."
 
+#: apps/web/src/app/shell/ServerStatus.tsx
+msgid "A short update is coming after your game."
+msgstr "Oyunundan sonra kısa bir güncelleme geliyor."
+
 #: apps/web/src/ui/kit/glossary.ts
 msgid "A special move: the king steps two squares toward a rook and the rook jumps over it. Only if neither has moved yet."
 msgstr "Özel bir hamle: şah bir kaleye doğru iki kare gider, kale de onun üstünden atlar. İkisi de daha hiç oynamadıysa olur."
@@ -152,6 +156,14 @@ msgstr "Rakibinden son hamleni geri almasını istemek. Kabul ederse o sırayı 
 #: apps/web/src/ui/kit/UserAvatar.tsx
 msgid "away"
 msgstr "uzakta"
+
+#: apps/web/src/app/shell/ServerStatus.tsx
+msgid "Back in a few seconds."
+msgstr "Birkaç saniyeye dönüyoruz."
+
+#: apps/web/src/app/shell/ServerStatus.tsx
+msgid "Back in a few seconds. Your game is saved and the clocks are paused."
+msgstr "Birkaç saniyeye dönüyoruz. Oyunun kayıtlı, saatler durduruldu."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Back rank"
@@ -357,6 +369,10 @@ msgstr "Gri taş"
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Hanging piece"
 msgstr "Korumasız taş"
+
+#: apps/web/src/app/shell/ServerStatus.tsx
+msgid "Hide this note"
+msgstr "Bu notu gizle"
 
 #: apps/web/src/ui/kit/HelpSheet.tsx
 msgid "How {name} works"
@@ -614,6 +630,14 @@ msgstr "Bildir"
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Resign"
 msgstr "Pes et"
+
+#: apps/web/src/app/shell/ServerStatus.tsx
+msgid "Rok is updating"
+msgstr "Rok güncelleniyor"
+
+#: apps/web/src/app/shell/ServerStatus.tsx
+msgid "Rok updates in a moment. New games start right after."
+msgstr "Rok birazdan güncellenecek. Yeni oyunlar hemen ardından başlar."
 
 #: apps/web/src/app/shell/TopBar.tsx
 msgid "Rok, today's quest"

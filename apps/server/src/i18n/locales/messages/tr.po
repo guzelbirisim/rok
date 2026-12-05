@@ -186,6 +186,11 @@ msgid "This game uses a mode that no longer exists"
 msgstr "Bu oyun artık olmayan bir mod kullanıyor"
 
 #. js-lingui-explicit-id
+#: apps/server/src/platform/deploy.ts
+msgid "A short update is coming. New games can start again in a few minutes."
+msgstr "Kısa bir güncelleme geliyor. Birkaç dakika sonra yeni oyunlar yeniden başlayabilir."
+
+#. js-lingui-explicit-id
 #: apps/server/src/platform/discord.ts
 msgid "Discord sign-in ran out. Reopen Rok and try again."
 msgstr "Discord oturumunun süresi doldu. Rok'u yeniden açıp tekrar dene."
@@ -299,6 +304,12 @@ msgstr "Az önce bir oyun paylaştın. Birkaç saniye sonra tekrar dene."
 #: apps/server/src/modules/reactions/service.ts
 msgid "Open the game to send reactions"
 msgstr "Tepki göndermek için oyunu aç"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/cosmetics/service.ts
+#: apps/server/src/modules/reactions/service.ts
+msgid "That one is still locked."
+msgstr "Bu daha kilitli."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/reactions/service.ts
@@ -808,11 +819,6 @@ msgstr "Önce #{number} numaralı göreve başla"
 #: apps/server/src/modules/daily/service.ts
 msgid "Quest #{number} is already over"
 msgstr "#{number} numaralı görev zaten bitti"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/cosmetics/service.ts
-msgid "That one is still locked."
-msgstr "Bu daha kilitli."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/client.ts

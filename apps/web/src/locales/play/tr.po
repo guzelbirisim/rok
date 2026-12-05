@@ -17,6 +17,10 @@ msgstr "{clock}, kurucu x2"
 msgid "{count, plural, one {# other game} other {# other games}}"
 msgstr "{count, plural, one {# diğer oyun} other {# diğer oyun}}"
 
+#: apps/web/src/features/watch/OtherGames.tsx
+msgid "{count, plural, one {Show # other game} other {Show # other games}}"
+msgstr "{count, plural, one {# diğer oyunu göster} other {# diğer oyunu göster}}"
+
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "{countdown} left"
 msgstr "{countdown} kaldı"
@@ -80,6 +84,10 @@ msgstr "{myName} Arenası"
 #: apps/web/src/features/tournaments/CreateTournament.tsx
 msgid "{myName}'s Round Robin"
 msgstr "{myName} Round Robin'i"
+
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "{name} (locked)"
+msgstr "{name} (kilitli)"
 
 #: apps/web/src/features/modes/standard/index.ts
 msgid "{name} offers a draw"
@@ -347,6 +355,10 @@ msgstr "Siyah"
 msgid "Blitz"
 msgstr "Blitz"
 
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Blunder"
+msgstr "Büyük hata"
+
 #: apps/web/src/features/modes/simul/SimulGame.tsx
 msgid "Board {boardNumber}"
 msgstr "{boardNumber}. tahta"
@@ -366,6 +378,10 @@ msgstr "{number}. tahta: {friend}"
 #: apps/web/src/features/session/finalPosition.ts
 msgid "Boom!"
 msgstr "Bum!"
+
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Brilliant move"
+msgstr "Harika hamle"
 
 #: apps/web/src/features/modes/shared/TimeControlPicker.tsx
 msgid "Bullet"
@@ -402,6 +418,10 @@ msgstr "pat ile"
 #: apps/web/src/features/session/outcome.ts
 msgid "by the 50-move rule"
 msgstr "50 hamle kuralıyla"
+
+#: apps/web/src/features/reactions/AimLayer.tsx
+msgid "Cancel"
+msgstr "Vazgeç"
 
 #: apps/web/src/features/play/ChallengeCard.tsx
 msgid "Cancel challenge"
@@ -455,6 +475,11 @@ msgstr "sana meydan okuyor · {game}"
 msgid "Check, draws and time"
 msgstr "Şah, beraberlik ve süre"
 
+#: apps/web/src/features/reactions/emotes.ts
+msgctxt "sticker"
+msgid "Check!"
+msgstr "Şah!"
+
 #. Underlined inside "by checkmate"; must match that translation
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "checkmate"
@@ -464,9 +489,18 @@ msgstr "şah mat"
 msgid "Checkmate"
 msgstr "Şah mat"
 
+#: apps/web/src/features/reactions/emotes.ts
+msgctxt "sticker"
+msgid "Checkmate"
+msgstr "Şah mat"
+
 #: apps/web/src/features/modes/standard/index.ts
 msgid "Checkmate wins"
 msgstr "Şah mat kazandırır"
+
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Chess stickers"
+msgstr "Satranç çıkartmaları"
 
 #: apps/web/src/features/modes/shared/TimeControlPicker.tsx
 msgid "Chill"
@@ -521,6 +555,10 @@ msgstr "Arena oluştur"
 msgid "Create round robin"
 msgstr "Round robin oluştur"
 
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Crying"
+msgstr "Ağlıyorum"
+
 #: apps/web/src/features/play/ChallengeCard.tsx
 #: apps/web/src/features/play/PlayWatcher.tsx
 msgid "Decline"
@@ -553,6 +591,10 @@ msgstr "{number}. tahtada beraberlik?"
 msgid "Draw?"
 msgstr "Berabere?"
 
+#: apps/web/src/features/reactions/AimLayer.tsx
+msgid "Drop it here"
+msgstr "Buraya bırak"
+
 #: apps/web/src/features/tournaments/CreateTournament.tsx
 msgid "Duration"
 msgstr "Süre"
@@ -572,6 +614,10 @@ msgstr "Her oyuncunun kendi süresi var. \"3+2\" herkese 3 dakika, her hamleden 
 #: apps/web/src/features/tournaments/howTo.ts
 msgid "Each round, every player gets one game. With an odd number of players, one person sits out (a bye)."
 msgstr "Her turda her oyuncu bir oyun oynar. Oyuncu sayısı tekse biri o turu dinlenerek geçer (bay)."
+
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Emojis"
+msgstr "Emojiler"
 
 #: apps/web/src/features/modes/simul/SimulSetup.tsx
 msgid "Every board has its own two clocks. \"5+3\" gives each friend 5 minutes plus 3 seconds per move. The host gets twice the time on each board, and their clock there only runs while it's their move on that board."
@@ -745,6 +791,10 @@ msgstr "Bildiğimiz satranç, bire bir"
 msgid "Great move"
 msgstr "Süper hamle"
 
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Grr"
+msgstr "Grr"
+
 #: apps/web/src/features/session/sessionHooks.ts
 msgid "Hanging out"
 msgstr "Takılıyor"
@@ -756,6 +806,10 @@ msgstr "Şu an burada"
 #: apps/web/src/features/session/OfferBanner.tsx
 msgid "Hide"
 msgstr "Gizle"
+
+#: apps/web/src/features/watch/GamesRail.tsx
+msgid "Hide other games"
+msgstr "Diğer oyunları gizle"
 
 #: apps/web/src/features/session/finalPosition.ts
 msgid "Horde wiped out"
@@ -922,6 +976,10 @@ msgstr "Katılınıyor…"
 #: apps/web/src/features/modes/simul/SimulGame.tsx
 msgid "Jump to the next board after I move"
 msgstr "Hamlemden sonra sıradaki tahtaya geç"
+
+#: apps/web/src/features/reactions/AimLayer.tsx
+msgid "Just throw"
+msgstr "Sadece fırlat"
 
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Just you in here"
@@ -1223,6 +1281,10 @@ msgstr "Bir oyuncu herkese aynı anda karşı"
 msgid "One position for the whole server"
 msgstr "Bütün sunucu için tek pozisyon"
 
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Oops"
+msgstr "Eyvah"
+
 #: apps/web/src/features/play/TableList.tsx
 msgid "Open"
 msgstr "Aç"
@@ -1269,6 +1331,10 @@ msgstr "Oturmak için bu masayı kendi Etkinliğinden aç."
 msgid "Opponent stepped away"
 msgstr "Rakip ayrıldı"
 
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Or drag one onto the board"
+msgstr "Ya da birini tahtaya sürükle"
+
 #: apps/web/src/features/play/RoomGate.tsx
 msgid "or join one"
 msgstr "ya da birine katıl"
@@ -1300,6 +1366,14 @@ msgstr "Bitti"
 #: apps/web/src/features/session/OfferBanner.tsx
 msgid "Partner"
 msgstr "Takım arkadaşı"
+
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Party stickers"
+msgstr "Parti çıkartmaları"
+
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Party time"
+msgstr "Parti zamanı"
 
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Pause"
@@ -1338,6 +1412,10 @@ msgstr "{rrMin} ile {rrMax} arası oyuncu seç. Önce odaya başka arkadaşlar d
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Pick a game below, then tap Challenge next to a friend or open it for anyone here."
 msgstr "Aşağıdan bir oyun seç, sonra bir arkadaşının yanındaki Meydan oku'ya dokun ya da buradaki herkese aç."
+
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Pick a spot first"
+msgstr "Önce yer seç"
 
 #: apps/web/src/features/tournaments/CreateTournament.tsx
 msgid "Pick how you want to play."
@@ -1389,14 +1467,6 @@ msgstr "Oyuncular ({rrCount}/{rrMax})"
 #: apps/web/src/features/session/sessionHooks.ts
 msgid "Playing {modeLabel}"
 msgstr "{modeLabel} oynuyor"
-
-#: apps/web/src/features/session/ClockBar.tsx
-msgid "plays Black"
-msgstr "Siyahla oynuyor"
-
-#: apps/web/src/features/session/ClockBar.tsx
-msgid "plays White"
-msgstr "Beyazla oynuyor"
 
 #: apps/web/src/features/modes/simul/SimulGame.tsx
 msgid "Premove"
@@ -1499,6 +1569,10 @@ msgstr "Sıradaki oyununu istediğinde devam et."
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "Review"
 msgstr "İncele"
+
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Rok stickers"
+msgstr "Rok çıkartmaları"
 
 #: apps/web/src/features/modes/standard/index.ts
 msgid "Rook and bishop"
@@ -1673,6 +1747,10 @@ msgstr "Durum"
 msgid "Stay here, your game opens by itself."
 msgstr "Burada kal, oyunun kendiliğinden açılır."
 
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Stickers"
+msgstr "Çıkartmalar"
+
 #: apps/web/src/features/play/TableList.tsx
 msgid "Tables"
 msgstr "Masalar"
@@ -1721,6 +1799,10 @@ msgstr "Kendi ayarlarınla bir oyun göndermek için arkadaşının yanındaki M
 #: apps/web/src/features/session/WaitingRoom.tsx
 msgid "Tap Ready when you are."
 msgstr "Hazır olunca Hazır'a dokun."
+
+#: apps/web/src/features/reactions/AimLayer.tsx
+msgid "Tap where it goes"
+msgstr "Nereye gideceğine dokun"
 
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Thanks for watching!"
@@ -1791,6 +1873,10 @@ msgstr "Ayrıldı"
 msgid "They show up here as they start."
 msgstr "Başladıkça burada görünürler."
 
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Thinking"
+msgstr "Düşünüyor"
+
 #: apps/web/src/features/session/finalPosition.ts
 msgid "Third check"
 msgstr "Üçüncü şah"
@@ -1849,6 +1935,10 @@ msgstr "Sırada"
 #: apps/web/src/features/watch/WatchPage.tsx
 msgid "To the lobby"
 msgstr "Lobiye"
+
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "To unlock: {how}"
+msgstr "Açmak için: {how}"
 
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Today's quest"
@@ -2179,6 +2269,10 @@ msgstr "Şu anki oyunun ve kalan tüm oyunların yenilgi sayılır."
 #: apps/web/src/features/session/SessionScreen.tsx
 msgid "Your move"
 msgstr "Sıra sende"
+
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Your move?"
+msgstr "Sıra sende?"
 
 #: apps/web/src/features/session/offers.ts
 msgid "Your opponent"

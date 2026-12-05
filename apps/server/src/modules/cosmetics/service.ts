@@ -1,5 +1,6 @@
 import {
   type AchievementId,
+  type CosmeticId,
   type CosmeticsView,
   cosmeticOf,
   DEFAULT_EQUIPPED,
@@ -29,6 +30,12 @@ export class CosmeticsService {
 
   mine(userId: string): CosmeticsView {
     return this.view(userId, this.unlocked(userId));
+  }
+
+  /** Whether the user owns one item. Free items need no lookup (sticker packs are checked on every sticker sent). */
+  owns(userId: string, id: CosmeticId): boolean {
+    const item = cosmeticOf(id);
+    return item.source.type === 'free' || ownsCosmetic(item, this.deps.achievements.unlocked(userId));
   }
 
   /** Equips a piece set and a board together (the device's whole pick); a locked one is refused. */

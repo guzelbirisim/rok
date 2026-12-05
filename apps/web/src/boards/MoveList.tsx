@@ -31,20 +31,61 @@ function toRows(count: number, blackFirst: boolean, firstMoveNumber: number): Ro
   return rows;
 }
 
-/** Two-column move list that keeps the current move scrolled into view. */
+/** How close to the bottom (px) still counts as "at the newest move". */
+const BOTTOM_SLACK = 24;
+
+/**
+ * Two-column move list that keeps the current move scrolled into view. While the newest move is the
+ * current one it follows the game like a chat: each new move (and any change of the list's height)
+ * keeps the bottom in view, unless the reader scrolled up to earlier moves; scrolling back down resumes it.
+ */
 export function MoveList({ sans, current, onSelect, blackFirst = false, firstMoveNumber = 1, className, annotation }: MoveListProps) {
   const listRef = useRef<HTMLOListElement>(null);
+  const following = useRef(true);
+  const shownCount = useRef(sans.length);
+  const live = current === sans.length - 1;
+  const liveRef = useRef(live);
+  liveRef.current = live;
 
   // Scroll only the list itself: scrollIntoView would also scroll the page and push the board away on phones.
   useEffect(() => {
     const list = listRef.current;
-    const move = list?.querySelector(`[data-index="${current}"]`);
-    if (!list || !move) return;
+    const grew = sans.length !== shownCount.current;
+    shownCount.current = sans.length;
+    if (!list) return;
+    if (live && (following.current || !grew)) {
+      list.scrollTop = list.scrollHeight;
+      following.current = true;
+      return;
+    }
+    // A move that arrived while the reader looks at earlier ones leaves them where they are.
+    if (grew) return;
+    const move = list.querySelector(`[data-index="${current}"]`);
+    if (!move) return;
     const listBox = list.getBoundingClientRect();
     const moveBox = move.getBoundingClientRect();
     if (moveBox.top < listBox.top) list.scrollTop += moveBox.top - listBox.top;
     else if (moveBox.bottom > listBox.bottom) list.scrollTop += moveBox.bottom - listBox.bottom;
-  }, [current]);
+  }, [current, sans.length, live]);
+
+  // The frame sizes the list after it mounts (and again on resizes): stay on the newest move through that.
+  const empty = sans.length === 0;
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list || empty) return;
+    const onScroll = () => {
+      following.current = list.scrollHeight - list.scrollTop - list.clientHeight <= BOTTOM_SLACK;
+    };
+    const observer = new ResizeObserver(() => {
+      if (following.current && liveRef.current) list.scrollTop = list.scrollHeight;
+    });
+    observer.observe(list);
+    list.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      list.removeEventListener('scroll', onScroll);
+    };
+  }, [empty]);
 
   if (sans.length === 0)
     return (

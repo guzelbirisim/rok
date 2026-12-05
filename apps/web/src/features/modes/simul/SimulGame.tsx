@@ -21,7 +21,7 @@ import { Clock } from '@/ui/kit/Clock';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { InfoHint } from '@/ui/kit/InfoHint';
 import { Panel } from '@/ui/kit/Panel';
-import { PlayerCard } from '@/ui/kit/PlayerChip';
+import { PlayerCard, SideMark } from '@/ui/kit/PlayerChip';
 import { Switch } from '@/ui/switch';
 import { Tip } from '@/ui/tooltip';
 import { ClockBar } from '../../session/ClockBar';
@@ -109,10 +109,7 @@ function BoardSeat({ board, side, size = 'md' }: { board: SimulBoardView; side: 
         title={seat.user.name}
         className="flex h-8 min-w-0 items-center gap-1.5 rounded-[10px] border-2 border-ink bg-card py-1 pr-1 pl-2 whitespace-nowrap data-active:border-primary data-active:shadow-[inset_0_0_0_1px_var(--primary)]"
       >
-        <span
-          aria-hidden
-          className={cn('size-2.5 shrink-0 rounded-full ring-2', color === 'white' ? 'bg-white ring-ink' : 'bg-ink ring-white/60')}
-        />
+        <SideMark color={color} size="xs" />
         <span className="arcade-label min-w-0 flex-1 truncate text-xs">{name}</span>
         {clock && (
           <Clock
