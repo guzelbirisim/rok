@@ -255,7 +255,9 @@ export const metrics = {
   /** Times every HTTP request by its route template (`/api/trpc/:path`), not its URL. WebSocket upgrades are skipped. */
   instrumentHttp(app: FastifyInstance): void {
     app.addHook('onResponse', async (req, reply) => {
-      if (req.ws) return;
+      // From the header, not `req.ws`: that type only exists where @fastify/websocket's augmentation is
+      // loaded, and the web app typechecks this file through the router types.
+      if (req.headers.upgrade?.toLowerCase() === 'websocket') return;
       const route = req.routeOptions.url ?? (req.url.startsWith('/api/') ? 'unmatched' : 'static');
       httpDuration.observe({ method: req.method, route, status: reply.statusCode }, reply.elapsedTime / 1000);
     });
