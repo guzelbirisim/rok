@@ -76,6 +76,8 @@ export interface LiveTestOptions {
  */
 export async function createLiveTestContext(options: LiveTestOptions = {}) {
   const base = await createTestContext({ engine: options.engine });
+  // Replaced below by one on fake time; the base one would beat on real time into the same database.
+  base.services.sessions.stop();
   const time = new FakeTime();
 
   const build = (): Services => {

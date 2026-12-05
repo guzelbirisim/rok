@@ -1,6 +1,9 @@
 import type { SessionResult, SessionView } from '@rok/shared';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { eq } from 'drizzle-orm';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { modes } from '../modes';
+import { createTestContext } from '../testing';
+import { sessionHeartbeat } from './schema';
 import { ABANDON_MS, HEARTBEAT_MS, IDLE_MS, MAX_ACTIVE_SESSIONS, RECONNECT_GRACE_MS, type SessionFinishedEvent } from './service';
 import { createLiveTestContext, type LiveTestContext, type Player, type TrioConfig, type TrioView, trioMode } from './testing';
 
@@ -242,5 +245,30 @@ describe('projection sequence', () => {
     const before = view(id).seq;
     await t.restart(1);
     expect(view(id).seq).toBeGreaterThan(before);
+  });
+});
+
+describe('heartbeat', () => {
+  const beatAt = () => t.services.db.select().from(sessionHeartbeat).where(eq(sessionHeartbeat.id, 1)).get()?.at;
+
+  it('beats while running and never after stop', () => {
+    t.time.advance(HEARTBEAT_MS);
+    const last = t.time.now();
+    expect(beatAt()).toBe(last);
+    t.services.sessions.stop();
+    t.time.advance(HEARTBEAT_MS * 3);
+    expect(beatAt()).toBe(last);
+  });
+
+  it('stops with a closed test context, before its database closes', async () => {
+    vi.useFakeTimers();
+    try {
+      const ctx = await createTestContext();
+      ctx.close();
+      // A beat on the closed database would throw "The database connection is not open" here.
+      expect(() => vi.advanceTimersByTime(HEARTBEAT_MS * 3)).not.toThrow();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
