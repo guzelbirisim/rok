@@ -55,7 +55,10 @@ const feedCap = t.middleware(async ({ ctx, type, signal, next }) => {
   const { connection } = ctx;
   if (type !== 'subscription' || !connection) return next();
   const open = openFeeds.get(connection) ?? 0;
-  if (open >= MAX_SUBSCRIPTIONS_PER_SOCKET) throw tooManyRequests();
+  if (open >= MAX_SUBSCRIPTIONS_PER_SOCKET) {
+    metrics.rateLimited('feedsPerSocket');
+    throw tooManyRequests();
+  }
   openFeeds.set(connection, open + 1);
   let released = false;
   const release = () => {

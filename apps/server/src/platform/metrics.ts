@@ -5,6 +5,7 @@ import type { TelemetryEvent } from '@rok/shared';
 import type Sqlite from 'better-sqlite3';
 import type { FastifyInstance } from 'fastify';
 import { Counter, collectDefaultMetrics, Gauge, Histogram, Registry } from 'prom-client';
+import type { QuotaName } from './limits';
 
 /**
  * Prometheus metrics, served on their own port (METRICS_PORT) and never by the public app.
@@ -188,6 +189,12 @@ const discordRateLimited = new Counter({
   labelNames: ['route'],
   registers,
 });
+const rateLimited = new Counter({
+  name: 'rok_rate_limited_total',
+  help: 'Calls Rok refused for its own limits, by limit (quota names, sockets per user/address, feeds per socket)',
+  labelNames: ['limit'],
+  registers,
+});
 const interactions = new Counter({
   name: 'rok_discord_interactions_total',
   help: 'Discord interactions received, by type (invalid: bad signature)',
@@ -361,6 +368,10 @@ export const metrics = {
     const route = discordRoute(path);
     discordRequests.inc({ route, method, status });
     if (status === 429) discordRateLimited.inc({ route });
+  },
+  /** One call refused by Rok's own limits (platform/limits.ts); `limit` is a fixed name, never a key. */
+  rateLimited(limit: QuotaName | 'socketsPerUser' | 'socketsPerAddress' | 'feedsPerSocket'): void {
+    rateLimited.inc({ limit });
   },
   interaction(type: number | 'invalid'): void {
     interactions.inc({ type: typeof type === 'number' ? (INTERACTION_TYPES[type] ?? 'other') : type });

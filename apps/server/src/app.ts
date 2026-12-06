@@ -27,7 +27,7 @@ import {
   TRPC_BODY_LIMIT,
 } from './platform/limits';
 import { metrics } from './platform/metrics';
-import { WEB_CSP, WEB_CSP_HEADER } from './platform/security-headers';
+import { securityHeaders, WEB_CSP, WEB_CSP_HEADER } from './platform/security-headers';
 import type { Services } from './services';
 import { createContextFactory } from './trpc/context';
 import { type AppRouter, appRouter } from './trpc/router';
@@ -55,8 +55,10 @@ export async function buildApp(services: Services): Promise<FastifyInstance> {
   });
   // Session and tournament timers checkpoint and stop, then the engine threads, with the app.
   app.addHook('onClose', () => services.close());
-  // Every HTML response is the web app (the SPA, /games/:id with its meta tags).
+  // Every response gets the baseline headers; every HTML response is the web app (the SPA, /games/:id with its meta tags).
+  const baseHeaders = securityHeaders(services.env.PUBLIC_URL);
   app.addHook('onSend', async (_req, reply, payload) => {
+    reply.headers(baseHeaders);
     if (String(reply.getHeader('content-type') ?? '').startsWith('text/html')) reply.header(WEB_CSP_HEADER, WEB_CSP);
     return payload;
   });
