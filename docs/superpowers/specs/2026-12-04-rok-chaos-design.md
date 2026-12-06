@@ -33,8 +33,8 @@ Status: idea pool triaged with the user on 2026-12-04. Inspired by Clash Royale'
    - **Amazon** (queen + knight)
    - **Draughts man**: moves one square diagonally forward. It captures by jumping over an adjacent enemy diagonally (forward or back) onto the empty square behind, and chain jumps are allowed in one turn. On the last rank it becomes a **Draughts king** (moves and jumps any diagonal direction, one square).
    - **Cannon** (Chinese chess): moves like a rook and captures by jumping over exactly one piece of any color.
-   - **Pac-Man**: moves like a rook but wraps around the left and right edges.
-   - Guests can give check and be pinned like any piece. Values for Draft: Amazon 12, Cannon 5, Pac-Man 5, Draughts man 2, Draughts king 4.
+   - **Mole**: moves like a rook but wraps around the left and right edges (it digs under the board).
+   - Guests can give check and be pinned like any piece. Values for Draft: Amazon 12, Cannon 5, Mole 5, Draughts man 2, Draughts king 4.
 3. **Fog of war.** You see only your own pieces and the squares they can move to or attack (plus pawn push squares). There is no check: a king can move into danger, and capturing the king wins. The server sends each player only what they can see; spectators see everything, but players never get spectator data while playing.
 4. **Draft.** Before move 1, each side has 60 s and 39 points to buy an army from a pool:
    - Standard pieces: Q 9, R 5, B 3, N 3, P 1.
@@ -56,7 +56,7 @@ Status: idea pool triaged with the user on 2026-12-04. Inspired by Clash Royale'
 - **Our own engine** for every Chaos game: `packages/rules/src/chaos/`. It is plain TypeScript, so the web can use it for move hints. chessops is GPL and server-only, so it is not allowed in the web bundle.
   - **Board geometry:** width, height and a playable-squares mask (8x8 and the 4P cross).
   - **Armies:** 2 to 4, each with a forward direction.
-  - **Pieces:** a definition table covering leapers, riders, hoppers (Cannon), edge wrapping (Pac-Man), draughts jumps with chains, and promotion.
+  - **Pieces:** a definition table covering leapers, riders, hoppers (Cannon), edge wrapping (Mole), draughts jumps with chains, and promotion.
   - **Variant hooks:** win conditions, explosions, forced captures, drops and pockets, check on/off.
   - **Fog visibility.**
   - **FEN-like serialization** for persistence, plus a compact view for clients.

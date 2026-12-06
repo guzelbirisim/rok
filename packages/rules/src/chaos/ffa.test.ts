@@ -71,7 +71,7 @@ describe('free-for-all on the cross board', () => {
     expect(game.position.turn).toBe('green');
   });
 
-  it('wraps Pac-Man along its own sideways axis on the cross rows', () => {
+  it('wraps the Mole along its own sideways axis on the cross rows', () => {
     const game = withBoard(ffaGame({ guests: true }), { h1: 'rK', d1: 'rW', a7: 'uK', g14: 'yK', n8: 'gK' }, 'red');
     // From d1 going left wraps to k1, the far end of red's back rank.
     expect(movesOf(game, 'd1')).toContain('d1k1');

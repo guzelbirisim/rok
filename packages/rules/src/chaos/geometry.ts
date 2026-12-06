@@ -51,7 +51,7 @@ export function step(geo: Geometry, square: number, dx: number, dy: number): num
 
 /**
  * Like `step`, but leaving the board along this line comes back in from the far end, the way
- * Pac-Man crosses the screen. Every line of both boards is one unbroken run of playable squares.
+ * the Mole tunnels under the board. Every line of both boards is one unbroken run of playable squares.
  */
 export function wrapStep(geo: Geometry, square: number, dx: number, dy: number): number {
   const to = step(geo, square, dx, dy);

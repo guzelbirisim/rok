@@ -55,7 +55,7 @@ describe('Cannon', () => {
   });
 });
 
-describe('Pac-Man', () => {
+describe('Mole', () => {
   it('wraps around the left and right edges but not top and bottom', () => {
     const game = fromFen('4k3/8/8/8/8/8/8/W3K3 w - - 0 1');
     expect(movesOf(game, 'a1')).toEqual([

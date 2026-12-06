@@ -53,7 +53,7 @@ export const VARIANT_COPY: Readonly<Record<ChaosVariant, MutatorCopy>> = {
 export const SWITCH_COPY: Readonly<Record<'guests' | 'fog' | 'draft', MutatorCopy>> = {
   guests: {
     name: SWITCH_NAMES.guests,
-    text: msg`Pieces from other games join both armies: Amazon, Cannon, Pac-Man and Draughts men.`,
+    text: msg`Pieces from other games join both armies: Amazon, Cannon, Mole and Draughts men.`,
     illustration: 'partyPopper',
   },
   fog: {
@@ -90,7 +90,7 @@ export const GUEST_COPY: Readonly<Record<GuestKind, GuestCopy>> = {
     name: PIECE_NAMES.w,
     text: msg`Moves like a rook, but sliding off the left edge brings it back on the right, and the other way round.`,
     points: 5,
-    term: 'pac-man',
+    term: 'mole',
   },
   m: {
     name: PIECE_NAMES.m,

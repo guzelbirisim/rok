@@ -82,8 +82,8 @@ msgid "A guest piece from draughts: steps diagonally forward and captures by jum
 msgstr "Damadan misafir taş: çapraz ileri adım atar ve yanındakinin üstünden atlayarak alır, belki birkaç kez."
 
 #: apps/web/src/ui/kit/glossary.ts
-msgid "A guest piece that moves like a rook and wraps around from the left edge to the right one."
-msgstr "Kale gibi giden ve soldaki kenardan çıkıp sağdan giren misafir taş."
+msgid "A guest piece that moves like a rook and digs under the board from the left edge to the right one."
+msgstr "Kale gibi giden ve tahtanın altından kazarak soldaki kenardan sağa geçen misafir taş."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "A king's home row. Boxed in by its own pawns, a rook or queen there can checkmate it."
@@ -418,6 +418,10 @@ msgstr "Hamle yerine cebindeki bir taşı boş bir kareye koymak."
 msgid "Isolated pawn"
 msgstr "Yalnız piyon"
 
+#: apps/web/src/app/shell/CommunityLinks.tsx
+msgid "Join the Rok Discord"
+msgstr "Rok Discord'una katıl"
+
 #: apps/web/src/ui/kit/ConfirmButton.tsx
 msgid "Keep going"
 msgstr "Devam et"
@@ -475,6 +479,10 @@ msgstr "Malzeme"
 #: apps/web/src/ui/kit/move-tiles.ts
 msgid "Mistake"
 msgstr "Hata"
+
+#: apps/web/src/ui/kit/glossary.ts
+msgid "Mole"
+msgstr "Köstebek"
 
 #: apps/web/src/ui/kit/MoveTiles.tsx
 msgid "Move {move}: {quality}"
@@ -537,6 +545,10 @@ msgstr "çevrimiçi"
 msgid "Open challenge"
 msgstr "Açık meydan okuma"
 
+#: apps/web/src/app/shell/CommunityLinks.tsx
+msgid "Open source on GitHub"
+msgstr "GitHub'da açık kaynak"
+
 #: apps/web/src/app/shell/CompactSummary.tsx
 msgid "Open the Activity to play"
 msgstr "Oynamak için Etkinliği aç"
@@ -556,10 +568,6 @@ msgstr "İleri karakol"
 #: apps/web/src/lib/i18n/dnd.ts
 msgid "Over {square}."
 msgstr "{square} üzerinde."
-
-#: apps/web/src/ui/kit/glossary.ts
-msgid "Pac-Man"
-msgstr "Pac-Man"
 
 #: apps/web/src/boards/FourPlayerBoard.tsx
 msgctxt "piece in a sentence"

@@ -101,7 +101,7 @@ export const GLOSSARY = {
     title: msg`Cannon`,
     text: msg`A guest piece from Chinese chess: moves like a rook, but captures by jumping over exactly one piece.`,
   },
-  'pac-man': { title: msg`Pac-Man`, text: msg`A guest piece that moves like a rook and wraps around from the left edge to the right one.` },
+  mole: { title: msg`Mole`, text: msg`A guest piece that moves like a rook and digs under the board from the left edge to the right one.` },
   'draughts-man': {
     title: msg`Draughts man`,
     text: msg`A guest piece from draughts: steps diagonally forward and captures by jumping over a neighbor, maybe several times.`,

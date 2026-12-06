@@ -60,13 +60,26 @@ const GUEST_ART: Record<GuestKind, (ink: Ink) => ReactNode> = {
       <Base ink={ink} />
     </>
   ),
-  // Pac-Man: mouth open toward a pellet.
+  // Mole: popping out of its hole, since it digs under the board and comes up on the far side.
+  // The nose stays pink on every army so the face reads at small sizes.
   w: (ink) => (
     <>
-      <path fill={ink.body} stroke={ink.line} {...STROKE} d="M390 380L570 270A215 215 0 1 0 570 490z" />
-      <circle cx="395" cy="270" r="28" fill={ink.detail} />
-      <circle cx="640" cy="380" r="36" fill={ink.body} stroke={ink.line} {...STROKE} strokeWidth={20} />
       <Base ink={ink} />
+      <ellipse cx="400" cy="618" rx="214" ry="38" fill={ink.detail} stroke={ink.line} {...STROKE} />
+      <path fill={ink.body} stroke={ink.line} {...STROKE} d="M234 618V420c0-112 74-200 166-200s166 88 166 200v198z" />
+      <circle cx="336" cy="330" r="20" fill={ink.detail} />
+      <circle cx="464" cy="330" r="20" fill={ink.detail} />
+      <path fill="none" stroke={ink.detail} {...STROKE} strokeWidth={12} d="M330 412l-90-16M330 432l-88 22M470 412l90-16M470 432l88 22" />
+      <ellipse cx="400" cy="408" rx="70" ry="50" fill="#ff8fb3" stroke={ink.line} {...STROKE} />
+      <path fill={ink.body} stroke={ink.line} {...STROKE} d="M226 560c-30-60 10-112 70-104 50 8 58 70 30 112z" />
+      <path fill={ink.body} stroke={ink.line} {...STROKE} d="M574 560c30-60-10-112-70-104-50 8-58 70-30 112z" />
+      <path
+        fill="none"
+        stroke={ink.detail}
+        {...STROKE}
+        strokeWidth={12}
+        d="M246 520l-16 40M276 528l-10 42M306 526l-2 40M554 520l16 40M524 528l10 42M494 526l2 40"
+      />
     </>
   ),
   // Draughts man: a checker seen from the side.

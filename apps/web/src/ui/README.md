@@ -72,6 +72,7 @@ Kit components take a `tint` from `TINTS` (`@/ui/kit/tints`): any mode name (`pl
 | Illustration  | `<Illustration name="trophy" className="size-16" float />`                                                                                                 |
 | ConfirmButton | `<ConfirmButton variant="danger" title="Resign?" confirmLabel="Resign" onConfirm={resign}><Flag /> Resign</ConfirmButton>` asks "are you sure?" in a dialog |
 | ExternalLink  | `<ExternalLink href="https://lichess.org/…">Open</ExternalLink>` (works inside Discord's iframe); imperative: `openExternal(url)` from `@/lib/external`      |
+| BrandIcons    | `<DiscordIcon className="size-4" />`, `<GitHubIcon />`: the Discord and GitHub marks (Simple Icons, CC0), only beside links to a Discord server or the repo |
 
 ### Beginner helpers
 

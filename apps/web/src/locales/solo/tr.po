@@ -2850,6 +2850,10 @@ msgstr "Bazen küçük bir tasarım seçiminin, mesela saatlerin nerede durduğu
 msgid "Sounds"
 msgstr "Sesler"
 
+#: apps/web/src/features/settings/AboutPanel.tsx
+msgid "Source code"
+msgstr "Kaynak kodu"
+
 #: apps/web/src/features/review/labels.tsx
 msgid "Spotted the punishment."
 msgstr "Cezayı gördün."

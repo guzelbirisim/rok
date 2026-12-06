@@ -2,13 +2,12 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
 import { InfoIcon } from 'lucide-react';
 import { BUILD_DATE, BUILD_VERSION, shortVersion } from '@/lib/buildInfo';
+import { COMMUNITY_INVITE, REPO_URL, SITE_URL } from '@/lib/links';
+import { cn } from '@/lib/utils';
+import { DiscordIcon, GitHubIcon } from '@/ui/kit/BrandIcons';
 import { ExternalLink } from '@/ui/kit/ExternalLink';
 import { Panel } from '@/ui/kit/Panel';
 import { CHANGELOG, releasedOn } from './changelog';
-
-const SITE_URL = 'https://rok.guzelbirisim.com';
-/** The community Discord server's invite; the link shows only when the build sets one. */
-const COMMUNITY_INVITE = import.meta.env.VITE_COMMUNITY_INVITE || null;
 
 /** Settings > About: which build this is, where Rok lives, the legal pages and what changed lately. */
 export function AboutPanel() {
@@ -49,10 +48,15 @@ export function AboutPanel() {
           <Trans>Privacy</Trans>
         </Link>
         {COMMUNITY_INVITE && (
-          <ExternalLink href={COMMUNITY_INVITE} className={link}>
+          <ExternalLink href={COMMUNITY_INVITE} className={cn(link, 'inline-flex items-center gap-1')}>
+            <DiscordIcon className="size-3.5 shrink-0" />
             <Trans>Community server</Trans>
           </ExternalLink>
         )}
+        <ExternalLink href={REPO_URL} className={cn(link, 'inline-flex items-center gap-1')}>
+          <GitHubIcon className="size-3.5 shrink-0" />
+          <Trans>Source code</Trans>
+        </ExternalLink>
       </nav>
       <WhatsNewList />
     </Panel>

@@ -410,8 +410,8 @@ msgid "Guard your king from every side. Anyone can reach it."
 msgstr "Şahını her yönden koru. Herkes ona ulaşabilir."
 
 #: apps/web/src/features/chaos/ChaosPreview.tsx
-msgid "Guest pieces join in. Pac-Man slides off one edge and back on the other!"
-msgstr "Misafir taşlar oyuna katılır. Pac-Man bir kenardan çıkıp öbür kenardan girer!"
+msgid "Guest pieces join in. The Mole digs off one edge and pops up on the other!"
+msgstr "Misafir taşlar oyuna katılır. Köstebek bir kenardan yerin altına girip öbür kenardan çıkar!"
 
 #: apps/web/src/features/chaos/labels.ts
 #: apps/web/src/features/chaos/presets.ts
@@ -479,6 +479,10 @@ msgstr "Kazanmak için bütün taşlarını kaybet. Taş alabiliyorsan almak zor
 #: apps/web/src/features/chaos/CustomSheet.tsx
 msgid "Mix any rules you like. Tap the \"?\" next to a row to see what it does."
 msgstr "İstediğin kuralları karıştır. Ne işe yaradığını görmek için satırın yanındaki \"?\" işaretine dokun."
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Mole"
+msgstr "Köstebek"
 
 #: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
@@ -566,10 +570,6 @@ msgid "Out of time"
 msgstr "Süre bitti"
 
 #: apps/web/src/features/chaos/labels.ts
-msgid "Pac-Man"
-msgstr "Pac-Man"
-
-#: apps/web/src/features/chaos/labels.ts
 msgid "Pawn"
 msgstr "Piyon"
 
@@ -594,8 +594,8 @@ msgid "Pieces for sale"
 msgstr "Satıştaki taşlar"
 
 #: apps/web/src/features/chaos/copy.ts
-msgid "Pieces from other games join both armies: Amazon, Cannon, Pac-Man and Draughts men."
-msgstr "Başka oyunlardan taşlar iki orduya da katılır: Amazon, Top, Pac-Man ve dama taşları."
+msgid "Pieces from other games join both armies: Amazon, Cannon, Mole and Draughts men."
+msgstr "Başka oyunlardan taşlar iki orduya da katılır: Amazon, Top, Köstebek ve dama taşları."
 
 #: apps/web/src/features/modes/chaos/index.ts
 msgid "Pieces from other games join both armies."

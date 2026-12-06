@@ -50,7 +50,7 @@ export const chaosFfaInfo: ModeInfo<'chaosffa'> = {
         illustration: 'partyPopper',
         title: msg`Mutators`,
         text: msg`Standard or Atomic rules, plus Guests, Fog and Draft if the host turned them on. Tap a chip above the board to read it.`,
-        terms: ['amazon', 'cannon', 'pac-man', 'draughts-man'],
+        terms: ['amazon', 'cannon', 'mole', 'draughts-man'],
       },
       { illustration: 'crown', title: msg`How it ends`, text: msg`The last king on the board wins.` },
     ],

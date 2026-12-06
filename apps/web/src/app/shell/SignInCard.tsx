@@ -5,6 +5,7 @@ import { LogIn } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/stores/session';
 import { Button } from '@/ui/button';
+import { CommunityLinks } from './CommunityLinks';
 import { RokLogo } from './RokLogo';
 
 const DEFAULT_TITLE = msg`Play chess with your friends`;
@@ -26,6 +27,7 @@ export function SignInCard({ title = DEFAULT_TITLE, className }: { title?: Messa
         <Button size="lg" variant="discord" onClick={() => signIn()} className="mt-1">
           <LogIn /> <Trans>Sign in with Discord</Trans>
         </Button>
+        <CommunityLinks className="mt-1 justify-center sm:justify-start" />
       </div>
     </section>
   );
