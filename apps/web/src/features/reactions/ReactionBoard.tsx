@@ -61,9 +61,9 @@ export function ReactionBoard({ turns, children }: { turns?: BoardTurns; childre
   );
 }
 
-/** Emote size: a bit under one square, within limits. A sticker is about two squares. */
+/** Emote size: a bit under one square, within limits. A sticker is tiny, about two thirds of a square, so it never hides pieces. */
 const EMOTE_SIZE = 'clamp(24px, 10cqw, 56px)';
-const STICKER_SIZE = 'clamp(64px, 24cqw, 136px)';
+const STICKER_SIZE = 'clamp(24px, 8cqw, 44px)';
 /** The overlay reaches this far past the board on each side (`-inset-3`). */
 const BLEED_PX = 12;
 
