@@ -34,7 +34,7 @@
   "devDependencies": {
     "@trpc/client": "^11.36.1",
     "@types/better-sqlite3": "^9.6.0",
-    "@types/node": "^24.19.4",
+    "@types/node": "^26.6.11",
     "@types/ws": "^8.18.2",
     "drizzle-kit": "^0.31.11",
     "ws": "^8.23.1"
