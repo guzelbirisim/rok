@@ -2,6 +2,7 @@ import type { IncomingMessage } from 'node:http';
 import { isIPv4, isIPv6 } from 'node:net';
 import { UserError } from '../i18n';
 import type { TimeSource } from '../sessions/time';
+import { metrics } from './metrics';
 
 /** A token bucket: `burst` calls at once, refilled at `perMinute` (fractions allowed: 0.2 is one every 5 minutes). */
 export interface Quota {
@@ -78,14 +79,19 @@ export class Limits {
   /** Spends one call of `key`'s `name` quota; false (and nothing spent) when it's used up. */
   take(name: QuotaName, key: string): boolean {
     const bucket = this.bucket(name, key);
-    if (bucket.tokens < 1) return false;
+    if (bucket.tokens < 1) {
+      metrics.rateLimited(name);
+      return false;
+    }
     bucket.tokens -= 1;
     return true;
   }
 
   /** Whether `key` has a call of `name` left, without spending it (for quotas charged after the fact). */
   available(name: QuotaName, key: string): boolean {
-    return this.bucket(name, key).tokens >= 1;
+    if (this.bucket(name, key).tokens >= 1) return true;
+    metrics.rateLimited(name);
+    return false;
   }
 
   /** Spends a call only for an `item` that `key` didn't get through with in the last 10 minutes. */
@@ -103,7 +109,10 @@ export class Limits {
   /** Counts one open socket under `key`; null when `max` are open already. Call the release once it closes. */
   openSocket(key: string, max: number): (() => void) | null {
     const open = this.sockets.get(key) ?? 0;
-    if (open >= max) return null;
+    if (open >= max) {
+      metrics.rateLimited(key.startsWith('user:') ? 'socketsPerUser' : 'socketsPerAddress');
+      return null;
+    }
     this.sockets.set(key, open + 1);
     let released = false;
     return () => {

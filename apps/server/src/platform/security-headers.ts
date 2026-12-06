@@ -23,6 +23,21 @@ export const WEB_CSP = [
 ].join('; ');
 export const WEB_CSP_HEADER = 'Content-Security-Policy-Report-Only';
 
+/**
+ * Headers on every response. The app uses no camera, microphone, location, payments or USB, so those are off
+ * (clipboard, share and fullscreen stay allowed). HSTS only when the public address is https (not in dev); it
+ * leaves out includeSubDomains, so other sites on the parent domain are untouched.
+ */
+export function securityHeaders(publicUrl: string): Record<string, string> {
+  const headers: Record<string, string> = {
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  };
+  if (publicUrl.startsWith('https://')) headers['Strict-Transport-Security'] = 'max-age=31536000';
+  return headers;
+}
+
 /** Raster types the avatar proxies pass on. SVG (or HTML, by sniffing) could run script on our origin. */
 const PROXIED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
 
