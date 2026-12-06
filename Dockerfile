@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
 
-# node:24-bookworm-slim, pinned to the multi-arch index digest so rebuilds are reproducible.
-# Refresh: docker buildx imagetools inspect node:24-bookworm-slim
-ARG NODE_IMAGE=node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+# node:26-bookworm-slim, pinned to the multi-arch index digest so rebuilds are reproducible.
+# Refresh: docker buildx imagetools inspect node:26-bookworm-slim
+ARG NODE_IMAGE=node:26-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c
 
 FROM ${NODE_IMAGE} AS base
 WORKDIR /app

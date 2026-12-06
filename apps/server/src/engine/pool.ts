@@ -66,7 +66,8 @@ class EngineThread {
     this.worker.on('message', (line: unknown) => {
       if (typeof line === 'string') this.receive(line);
     });
-    this.worker.on('error', (err) => this.die(err));
+    // A worker can throw any value, not only an Error.
+    this.worker.on('error', (err) => this.die(err instanceof Error ? err : new Error(String(err))));
     this.worker.on('exit', (code) => this.die(new Error(`The chess engine stopped (exit code ${code})`)));
     this.ready = this.start(startTimeoutMs);
   }
