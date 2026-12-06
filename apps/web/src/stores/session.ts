@@ -3,7 +3,8 @@ import { TRPCClientError } from '@trpc/client';
 import { create } from 'zustand';
 import { isDiscord, signInWithDiscordActivity } from '@/lib/discord';
 import { localStore } from '@/lib/storage';
-import { isUnreachable, queryClient, setAuthToken, trpcClient } from '@/lib/trpc';
+import { isUnreachable } from '@/lib/transport';
+import { queryClient, setAuthToken, trpcClient } from '@/lib/trpc';
 import { signInUntilReachable } from './startupSession';
 
 export type SessionStatus = 'loading' | 'signedOut' | 'signedIn' | 'error';
@@ -38,7 +39,7 @@ function isRejectedToken(error: unknown): boolean {
 }
 
 async function loadUser(token: string): Promise<PublicUser> {
-  setAuthToken(token);
+  await setAuthToken(token);
   return trpcClient.auth.me.query();
 }
 
@@ -57,16 +58,21 @@ async function redeemHandoff(): Promise<string | null> {
 }
 
 export const useSession = create<SessionStore>()((set) => {
-  function signedIn(token: string, user: PublicUser): void {
-    setAuthToken(token);
+  /**
+   * Published only once the socket switched to the new identity (`setAuthToken`): the screens that open now subscribe
+   * as this user, and none rides the old socket while it closes. A newer sign-in or sign-out meanwhile wins.
+   */
+  async function signedIn(token: string, user: PublicUser, attempt: number): Promise<void> {
+    await setAuthToken(token);
+    if (attempt !== epoch) return;
     set({ status: 'signedIn', token, user, error: null });
     // Launch timing for telemetry: the first sign-in of this page load.
     if (!performance.getEntriesByName('rok:auth').length) performance.mark('rok:auth');
   }
 
-  function signedOut(): void {
+  async function signedOut(): Promise<void> {
     localStore.remove(TOKEN_KEY);
-    setAuthToken(null);
+    await setAuthToken(null);
     queryClient.clear();
     set({ status: 'signedOut', token: null, user: null, error: null });
   }
@@ -91,9 +97,9 @@ export const useSession = create<SessionStore>()((set) => {
           return promise;
         },
       },
-      (result) => {
-        if (result.status === 'signedIn') signedIn(result.token, result.user);
-        else if (result.status === 'signedOut') signedOut();
+      async (result) => {
+        if (result.status === 'signedIn') await signedIn(result.token, result.user, attempt);
+        else if (result.status === 'signedOut') await signedOut();
         else set({ status: 'error', error: result.error });
       },
     );
@@ -109,7 +115,7 @@ export const useSession = create<SessionStore>()((set) => {
     },
     signOut() {
       epoch++;
-      signedOut();
+      void signedOut();
     },
     async completeWebSignIn() {
       const attempt = ++epoch;
@@ -126,7 +132,7 @@ export const useSession = create<SessionStore>()((set) => {
         if (attempt !== epoch) return true;
         // Blocked storage only means the sign-in lasts until the tab closes.
         localStore.set(TOKEN_KEY, token);
-        signedIn(token, user);
+        await signedIn(token, user, attempt);
         return true;
       } catch (error) {
         if (attempt === epoch) set({ status: 'error', error });
