@@ -38,7 +38,7 @@ export interface DailyAttemptView {
   /** Position now. */
   fen: string;
   color: Color;
-  /** Computer level (1-8) faced. */
+  /** Computer level (AI_LEVELS) faced. */
   level: number;
   /** Every move so far from `initialFen`, both sides, UCI. Send `moves.length` as `ply` with the next move. */
   moves: string[];

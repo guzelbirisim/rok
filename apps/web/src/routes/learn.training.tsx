@@ -6,7 +6,8 @@ export const Route = createFileRoute('/learn/training')({
   validateSearch: (search: Record<string, unknown>): { level?: number; plan?: boolean } => {
     const level = Number(search.level);
     return {
-      ...(Number.isInteger(level) && level >= 1 && level <= 8 ? { level } : {}),
+      // 1 to MAX_AI_LEVEL, written out: search validation loads with the app, and @rok/rules would pull chess.js into it.
+      ...(Number.isInteger(level) && level >= 1 && level <= 9 ? { level } : {}),
       ...(search.plan === true || search.plan === 'true' || search.plan === 1 ? { plan: true } : {}),
     };
   },

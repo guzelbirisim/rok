@@ -2388,8 +2388,8 @@ msgid "Playing now"
 msgstr "Playing now"
 
 #: apps/web/src/features/computer/bot.ts
-msgid "Plays for fun. Takes free pieces, misses tricks."
-msgstr "Plays for fun. Takes free pieces, misses tricks."
+msgid "Plays for fun. Grabs most free pieces, misses tricks."
+msgstr "Plays for fun. Grabs most free pieces, misses tricks."
 
 #: apps/web/src/features/computer/bot.ts
 msgid "Plays solid moves and punishes loose pieces."
@@ -2670,6 +2670,10 @@ msgstr "See results"
 #: apps/web/src/features/replay/ReplayKit.tsx
 msgid "See the best moves and where it turned"
 msgstr "See the best moves and where it turned"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Sees short tactics coming and rarely blunders."
+msgstr "Sees short tactics coming and rarely blunders."
 
 #: apps/web/src/features/settings/changelog.ts
 msgid "Send emoji reactions while you play or watch."
@@ -3353,10 +3357,6 @@ msgstr "Topple the {name} bot. {edge}."
 msgid "Topple the bot"
 msgstr "Topple the bot"
 
-#: apps/web/src/features/computer/bot.ts
-msgid "Tournament strength. Calculates deep lines."
-msgstr "Tournament strength. Calculates deep lines."
-
 #: apps/web/src/features/profile/achievementCatalog.ts
 msgid "Toy"
 msgstr "Toy"
@@ -3486,6 +3486,10 @@ msgstr "Use the buttons, drag the bar, or tap any move in the list to jump there
 #: apps/web/src/features/settings/AboutPanel.tsx
 msgid "Version"
 msgstr "Version"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Very hard to beat. Looks a few moves deep and hardly ever slips."
+msgstr "Very hard to beat. Looks a few moves deep and hardly ever slips."
 
 #: apps/web/src/features/daily/QuestResult.tsx
 msgid "Victory!"

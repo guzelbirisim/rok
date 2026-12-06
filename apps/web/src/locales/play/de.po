@@ -197,7 +197,7 @@ msgstr ""
 
 #: apps/web/src/features/play/AloneInDm.tsx
 #: apps/web/src/features/play/Lobby.tsx
-msgid "8 levels, from First steps to Master"
+msgid "9 levels, from First steps to Grandmaster"
 msgstr ""
 
 #: apps/web/src/features/session/SessionScreen.tsx

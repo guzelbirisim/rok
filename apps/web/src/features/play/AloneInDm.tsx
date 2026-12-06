@@ -18,7 +18,7 @@ export function AloneInDm({ live }: { live: number }) {
           icon={<CpuIcon />}
           tint="blue"
           title={t`Play the computer`}
-          text={t`8 levels, from First steps to Master`}
+          text={t`9 levels, from First steps to Grandmaster`}
         />
         <SoloLink href="/daily" icon={<TargetIcon />} tint="green" title={t`Today's quest`} text={t`A new position every day`} />
         <SoloLink href="/learn" icon={<GraduationCapIcon />} tint="sky" title={t`Learn`} text={t`Short lessons, one idea at a time`} />

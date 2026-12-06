@@ -2394,8 +2394,8 @@ msgid "Playing now"
 msgstr "Şu an oynuyor"
 
 #: apps/web/src/features/computer/bot.ts
-msgid "Plays for fun. Takes free pieces, misses tricks."
-msgstr "Eğlencesine oynar. Bedava taşları alır, tuzakları kaçırır."
+msgid "Plays for fun. Grabs most free pieces, misses tricks."
+msgstr "Eğlencesine oynar. Bedava taşların çoğunu alır, tuzakları kaçırır."
 
 #: apps/web/src/features/computer/bot.ts
 msgid "Plays solid moves and punishes loose pieces."
@@ -2676,6 +2676,10 @@ msgstr "Sonuçları gör"
 #: apps/web/src/features/replay/ReplayKit.tsx
 msgid "See the best moves and where it turned"
 msgstr "En iyi hamleleri ve oyunun nerede döndüğünü gör"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Sees short tactics coming and rarely blunders."
+msgstr "Kısa taktikleri önceden görür, nadiren hata yapar."
 
 #: apps/web/src/features/settings/changelog.ts
 msgid "Send emoji reactions while you play or watch."
@@ -3359,10 +3363,6 @@ msgstr "{name} botunu devir. {edge}."
 msgid "Topple the bot"
 msgstr "Botu devir"
 
-#: apps/web/src/features/computer/bot.ts
-msgid "Tournament strength. Calculates deep lines."
-msgstr "Turnuva gücünde. Derin varyantları hesaplar."
-
 #: apps/web/src/features/profile/achievementCatalog.ts
 msgid "Toy"
 msgstr "Oyuncak"
@@ -3492,6 +3492,10 @@ msgstr "Düğmeleri kullan, çubuğu sürükle ya da listedeki bir hamleye dokun
 #: apps/web/src/features/settings/AboutPanel.tsx
 msgid "Version"
 msgstr "Sürüm"
+
+#: apps/web/src/features/computer/bot.ts
+msgid "Very hard to beat. Looks a few moves deep and hardly ever slips."
+msgstr "Yenmesi çok zor. Birkaç hamle ilerisine bakar, neredeyse hiç hata yapmaz."
 
 #: apps/web/src/features/daily/QuestResult.tsx
 msgid "Victory!"

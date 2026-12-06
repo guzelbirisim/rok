@@ -358,6 +358,10 @@ msgstr "Anladım, bu ipucunu gizle"
 msgid "Got it!"
 msgstr "Anladım!"
 
+#: apps/web/src/lib/engine/levels.ts
+msgid "Grandmaster"
+msgstr "Büyükusta"
+
 #: apps/web/src/features/experiments/SurveySlot.tsx
 msgid "Great"
 msgstr "Harika"

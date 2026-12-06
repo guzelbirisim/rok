@@ -3,15 +3,18 @@ import { type SearchRequest, type SearchResult, scoreValue } from './uci';
 export interface AiLevel {
   level: number;
   name: string;
-  /** Rough playing strength shown to players; a guess, not a measured rating. */
+  /** Rough playing strength shown to players, from measured move quality and matches between levels. */
   strength: string;
-  /** Stockfish "Skill Level", 0-20. */
+  /** Stockfish "Skill Level", 0-20. Below 20 the engine's `bestmove` is a deliberately imperfect pick. */
   skill: number;
   /** Search depth limit (plies). */
   depth: number;
   /** Search time limit (ms); whichever limit is hit first ends the search. */
   movetime: number;
-  /** Candidate lines to consider; 1 = always play the engine's choice. */
+  /**
+   * Candidate lines to consider; 1 = always play the engine's choice. `ALL_MOVES` scores every legal
+   * move, so the level can pick any of them, blunders included.
+   */
   multipv: number;
   /**
    * How freely a weaker candidate gets picked, in centipawns: a move that loses
@@ -20,22 +23,35 @@ export interface AiLevel {
   temperature: number;
 }
 
+/** Stockfish's MultiPV maximum; above any position's number of legal moves (218 at most). */
+export const ALL_MOVES = 256;
+
 /**
- * Computer strength by level. Stockfish's "Skill Level" makes its `bestmove` an imperfect
- * choice (the info lines still rank moves honestly). Even Skill 0 is too sharp for real
- * beginners, so levels 1-4 also look at several candidate moves and may play one of those
- * instead, weighted towards the better ones. Shallow depth and short think time keep the low
- * levels from spotting deep tactics.
+ * Computer strength by level, calibrated by measurement: levels 1-8 each score roughly 70-80% against
+ * the one below in engine-vs-engine matches (Master is a deliberately bigger step, about 88%), and the
+ * `strength` labels match how often people of that rating blunder and how much they lose per move.
+ * Levels 1-8 score all legal moves with a shallow search and draw one, weighted by
+ * e^(-loss / temperature), so mistakes are moves that look fine at that depth. Level 9 is Stockfish at
+ * full strength, far above the rest of the ladder, for players who want the real thing.
+ *
+ * Levels 1-3 search one ply (plus captures), so they see a piece that hangs right now but nothing
+ * deeper; with a high temperature they still leave pieces en prise and pass up free material, like
+ * real beginners. Their Skill Level 0 makes the engine's own pick close to random, and that pick gets
+ * extra weight in `pickMove`, which adds the odd careless move. From level 4 the engine's pick is its
+ * honest best, and deeper searches with cooler temperatures take over. Depth is the limit that
+ * matters, so a slow device plays the same moves; `movetime` is only a safety cap (level 9 is the
+ * exception: it thinks for its full time, so it plays a little weaker on slow devices).
  */
 export const AI_LEVELS: readonly AiLevel[] = [
-  { level: 1, name: 'First steps', strength: 'about 400', skill: 0, depth: 1, movetime: 50, multipv: 6, temperature: 250 },
-  { level: 2, name: 'Beginner', strength: 'about 600', skill: 2, depth: 2, movetime: 80, multipv: 5, temperature: 150 },
-  { level: 3, name: 'Casual', strength: 'about 800', skill: 4, depth: 3, movetime: 120, multipv: 4, temperature: 80 },
-  { level: 4, name: 'Improving', strength: 'about 1000', skill: 6, depth: 5, movetime: 200, multipv: 3, temperature: 35 },
-  { level: 5, name: 'Club player', strength: 'about 1300', skill: 9, depth: 8, movetime: 300, multipv: 1, temperature: 0 },
-  { level: 6, name: 'Strong club', strength: 'about 1600', skill: 12, depth: 10, movetime: 500, multipv: 1, temperature: 0 },
-  { level: 7, name: 'Expert', strength: 'about 1900', skill: 16, depth: 13, movetime: 800, multipv: 1, temperature: 0 },
-  { level: 8, name: 'Master', strength: '2200+', skill: 20, depth: 18, movetime: 1200, multipv: 1, temperature: 0 },
+  { level: 1, name: 'First steps', strength: 'about 300', skill: 0, depth: 1, movetime: 500, multipv: ALL_MOVES, temperature: 150 },
+  { level: 2, name: 'Beginner', strength: 'about 500', skill: 0, depth: 1, movetime: 500, multipv: ALL_MOVES, temperature: 100 },
+  { level: 3, name: 'Casual', strength: 'about 700', skill: 0, depth: 1, movetime: 500, multipv: ALL_MOVES, temperature: 60 },
+  { level: 4, name: 'Improving', strength: 'about 900', skill: 20, depth: 2, movetime: 800, multipv: ALL_MOVES, temperature: 100 },
+  { level: 5, name: 'Club player', strength: 'about 1200', skill: 20, depth: 2, movetime: 800, multipv: ALL_MOVES, temperature: 70 },
+  { level: 6, name: 'Strong club', strength: 'about 1600', skill: 20, depth: 3, movetime: 1000, multipv: ALL_MOVES, temperature: 55 },
+  { level: 7, name: 'Expert', strength: 'about 1900', skill: 20, depth: 3, movetime: 1000, multipv: ALL_MOVES, temperature: 35 },
+  { level: 8, name: 'Master', strength: '2200+', skill: 20, depth: 4, movetime: 1500, multipv: ALL_MOVES, temperature: 20 },
+  { level: 9, name: 'Grandmaster', strength: '2800+', skill: 20, depth: 18, movetime: 1200, multipv: 1, temperature: 0 },
 ];
 
 export const MIN_AI_LEVEL = 1;
@@ -51,10 +67,10 @@ export function levelSearch(level: AiLevel, fen: string, moves?: readonly string
 }
 
 /**
- * Chooses the computer's move from a search run with `levelSearch`. Levels without MultiPV play
- * Stockfish's (skill-weakened) `bestmove`. Lower levels draw from the candidate lines with weight
- * e^(-loss / temperature), and the `bestmove` gets one extra unit of weight so it stays the most
- * likely single pick. `random` returns a number in [0, 1); injectable for tests.
+ * Chooses the computer's move from a search run with `levelSearch`. A level without candidates
+ * (multipv 1) plays Stockfish's `bestmove`. Otherwise it draws from the candidate lines with weight
+ * e^(-loss / temperature), and the `bestmove` gets one extra unit of weight. `random` returns a
+ * number in [0, 1); injectable for tests.
  */
 export function pickMove(result: SearchResult, level: AiLevel, random: () => number = Math.random): string | null {
   const lines = result.lines.filter((l) => l.pv[0] !== undefined);

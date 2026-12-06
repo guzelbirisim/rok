@@ -14,6 +14,7 @@ const NAMES: Record<number, MessageDescriptor> = {
   6: msg`Strong club`,
   7: msg`Expert`,
   8: msg`Master`,
+  9: msg`Grandmaster`,
 };
 
 /** A computer level's name, like "Club player". */

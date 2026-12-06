@@ -352,6 +352,10 @@ msgstr "Got it, hide this tip"
 msgid "Got it!"
 msgstr "Got it!"
 
+#: apps/web/src/lib/engine/levels.ts
+msgid "Grandmaster"
+msgstr "Grandmaster"
+
 #: apps/web/src/features/experiments/SurveySlot.tsx
 msgid "Great"
 msgstr "Great"

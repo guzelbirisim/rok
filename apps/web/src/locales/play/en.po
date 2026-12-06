@@ -197,8 +197,8 @@ msgstr "50-move draw"
 
 #: apps/web/src/features/play/AloneInDm.tsx
 #: apps/web/src/features/play/Lobby.tsx
-msgid "8 levels, from First steps to Master"
-msgstr "8 levels, from First steps to Master"
+msgid "9 levels, from First steps to Grandmaster"
+msgstr "9 levels, from First steps to Grandmaster"
 
 #: apps/web/src/features/session/SessionScreen.tsx
 msgid "A clock ran out. The other side can take the win, or give 2:00 and keep playing. If they don't answer in 30 seconds, they win."
