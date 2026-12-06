@@ -538,6 +538,10 @@ msgid "<0>Share</0> sends the game to a Discord chat."
 msgstr ""
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>The Discord server or group where Rok is used.</0> Its id, name, member count and language, for running and improving Rok."
+msgstr ""
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "<0>Tournaments</0> you host or join, with pairings and results."
 msgstr ""
 

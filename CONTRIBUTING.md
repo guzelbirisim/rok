@@ -18,7 +18,7 @@ The development database lives in `apps/server/data/` and follows `schema.ts` au
 
 Use your own Discord application so you don't disturb the shared test server.
 
-1. Create an app at <https://discord.com/developers/applications>. Copy the client id, client secret and bot token into `.env`; `VITE_DISCORD_CLIENT_ID` is the same as the client id. The bot token is only used for app-level calls (checking Activity instances); the bot never joins a server.
+1. Create an app at <https://discord.com/developers/applications>. Copy the client id, client secret and bot token into `.env`; `VITE_DISCORD_CLIENT_ID` is the same as the client id. The bot token is only used for app-level calls (checking Activity instances, and looking up the name and size of servers Rok is used in, where the bot is installed or the server is public); the bot never needs to join a server.
 2. Under **OAuth2**, add the redirect `http://localhost:5173/api/auth/discord/callback`. Website sign-in uses it.
 3. Under **Activities**, enable Activities. Under **URL Mappings**, map `/` to your tunnel host (next step), without `https://`.
 4. Start a tunnel to the web port with `npm run tunnel` (it needs `cloudflared`) and copy the `*.trycloudflare.com` host into the URL mapping. Quick tunnels get a new host every time they start.

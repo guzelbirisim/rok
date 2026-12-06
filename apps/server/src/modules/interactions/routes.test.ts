@@ -2,6 +2,7 @@ import { generateKeyPairSync, type KeyObject, sign } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../../app';
+import { discordCommunities } from '../../db/schema';
 import { createTestContext, type TestContext } from '../../testing';
 import { LAUNCH_INTENT_TTL_MS, LaunchIntents, parsePlayCustomId } from './launches';
 import { freshTimestamp, INTERACTION_DEDUPE_MS, SeenInteractions } from './routes';
@@ -96,6 +97,37 @@ describe('POST /api/discord/interactions', () => {
       expect((await send(button(id))).json()).toMatchObject({ type: 4, data: { flags: 64 } });
     }
     expect(t.services.launches.take('42')).toBeNull();
+  });
+
+  it('records where Rok was launched: a server with its language, a group DM with its name and size, a DM by id only', async () => {
+    const launch = { type: 2, data: { type: 4, name: 'launch' } };
+    const user = { id: '7', username: 'ada' };
+    await send({
+      ...launch,
+      guild_id: 'g1',
+      guild: { id: 'g1', locale: 'tr', features: [] },
+      channel: { id: 'c1', type: 2 },
+      context: 0,
+      member: { user },
+    });
+    await send({
+      ...launch,
+      channel: { id: 'gdm1', type: 3, name: 'Chess night', recipients: [user, { id: '8' }, { id: '9' }] },
+      context: 2,
+      user,
+    });
+    await send({ ...launch, channel: { id: 'dm1', type: 1, name: 'ignored', recipients: [{ id: '8' }] }, context: 2, user });
+    await send({ ...launch, channel_id: 'pc1', context: 2, user });
+
+    const rows = t.services.db.select().from(discordCommunities).orderBy(discordCommunities.id).all();
+    expect(
+      rows.map(({ id, kind, name, nameSource, memberCount, locale }) => ({ id, kind, name, nameSource, memberCount, locale })),
+    ).toEqual([
+      { id: 'dm1', kind: 'dm', name: null, nameSource: 'none', memberCount: null, locale: null },
+      { id: 'g1', kind: 'guild', name: null, nameSource: 'none', memberCount: null, locale: 'tr' },
+      { id: 'gdm1', kind: 'group_dm', name: 'Chess night', nameSource: 'interaction', memberCount: 3, locale: null },
+      { id: 'pc1', kind: 'private', name: null, nameSource: 'none', memberCount: null, locale: null },
+    ]);
   });
 });
 

@@ -25,6 +25,9 @@ const database = await openAppDatabase();
 metrics.instrumentSqlite(database.sqlite);
 const services = createServices(env, database);
 const app = await buildApp(services);
+// Rows for communities already in the database (before the daily aggregates read them), then background
+// lookups of servers never looked up.
+services.communities.start();
 
 /** Kubernetes kills the pod 30 s after SIGTERM; leave well before, whatever hangs. */
 const SHUTDOWN_DEADLINE_MS = 20_000;

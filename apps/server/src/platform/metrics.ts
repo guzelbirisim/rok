@@ -33,6 +33,8 @@ export interface MetricSources {
   sessions(): readonly { mode: string; status: string }[];
   engine(): EngineStats | null;
   draining(): boolean;
+  /** Discord communities Rok knows, by kind and where their name came from. */
+  communities(): readonly { kind: string; nameSource: string; n: number }[];
 }
 const sources: Partial<MetricSources> = {};
 
@@ -131,6 +133,16 @@ new Gauge({
   registers,
   collect() {
     this.set(sources.draining?.() ? 1 : 0);
+  },
+});
+new Gauge({
+  name: 'rok_communities_known',
+  help: 'Discord communities Rok has been used in, by context (guild, group_dm, dm, private: DM or group DM, unknown) and name source',
+  labelNames: ['context', 'name_source'],
+  registers,
+  collect() {
+    this.reset();
+    for (const { kind, nameSource, n } of sources.communities?.() ?? []) this.set({ context: kind, name_source: nameSource }, n);
   },
 });
 
@@ -266,8 +278,10 @@ const LAUNCH_PHASES = ['firstPaint', 'lcp', 'ttfb', 'sdkReady', 'auth', 'firstSn
 export interface DailyAggregates {
   /** Distinct users with any activity in the last day and week. */
   activeUsers: { day: number; week: number };
-  /** Distinct Discord servers with any activity in the last day and week. */
+  /** Distinct active Discord servers (proven servers only) in the last day and week. */
   activeServers: { day: number; week: number };
+  /** Distinct active Discord communities by context (guild, group_dm, dm, private, unknown), last day and week. */
+  activeCommunities: { day: Record<string, number>; week: Record<string, number> };
   /** Games started in the last day, by mode. */
   gamesByMode: Record<string, number>;
   /** Distinct Daily quest players in the last day. */
@@ -282,6 +296,12 @@ const activeUsers = new Gauge({
   registers,
 });
 const activeServers = new Gauge({ name: 'rok_active_servers', help: 'Distinct active Discord servers', labelNames: ['window'], registers });
+const activeCommunities = new Gauge({
+  name: 'rok_active_communities',
+  help: 'Distinct active Discord communities by window and context (guild, group_dm, dm, private: DM or group DM, unknown)',
+  labelNames: ['window', 'context'],
+  registers,
+});
 const dailyGames = new Gauge({
   name: 'rok_games_started_1d',
   help: 'Games started in the last day, by mode',
@@ -407,6 +427,10 @@ export const metrics = {
     activeUsers.set({ window: '7d' }, a.activeUsers.week);
     activeServers.set({ window: '1d' }, a.activeServers.day);
     activeServers.set({ window: '7d' }, a.activeServers.week);
+    activeCommunities.reset();
+    for (const [window, counts] of [['1d', a.activeCommunities.day] as const, ['7d', a.activeCommunities.week] as const]) {
+      for (const [context, n] of Object.entries(counts)) activeCommunities.set({ window, context }, n);
+    }
     dailyGames.reset();
     for (const [mode, n] of Object.entries(a.gamesByMode)) dailyGames.set({ mode }, n);
     questPlayers.set(a.questPlayers);

@@ -3,6 +3,7 @@
 export * from '../modules/achievements/schema';
 export * from '../modules/chesscom/schema';
 export * from '../modules/coach/schema';
+export * from '../modules/communities/schema';
 export * from '../modules/cosmetics/schema';
 export * from '../modules/daily/schema';
 export * from '../modules/endgames/schema';

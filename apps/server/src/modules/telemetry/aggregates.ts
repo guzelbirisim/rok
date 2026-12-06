@@ -1,6 +1,17 @@
 import { sql } from 'drizzle-orm';
 import type { Db } from '../../db/client';
-import { dailyAttempts, dailyGuildMembers, gameParticipants, gameSessions, games, learnAttempts, puzzleSeen, users } from '../../db/schema';
+import {
+  COMMUNITY_KINDS,
+  dailyAttempts,
+  dailyGuildMembers,
+  discordCommunities,
+  gameParticipants,
+  gameSessions,
+  games,
+  learnAttempts,
+  puzzleSeen,
+  users,
+} from '../../db/schema';
 import type { DailyAggregates } from '../../platform/metrics';
 
 const DAY_MS = 24 * 3600 * 1000;
@@ -24,13 +35,24 @@ export function computeDailyAggregates(db: Db, now: number): DailyAggregates {
         union select ${puzzleSeen.userId} from ${puzzleSeen} where ${puzzleSeen.at} >= ${since}
       )`).n;
 
-  const activeServers = (since: number) =>
-    db.get<{ n: number }>(sql`
-      select count(*) as n from (
-        select ${gameSessions.guildId} as g from ${gameSessions} where ${gameSessions.startedAt} >= ${since}
-        union select ${games.guildId} from ${games} where ${games.endedAt} >= ${since}
-        union select ${dailyGuildMembers.guildId} from ${dailyGuildMembers} where ${dailyGuildMembers.seenAt} >= ${since}
-      ) where g is not null`).n;
+  // Session and game `guild_id`s are servers; the Daily quest's communities are servers or DM and group
+  // DM channels, told apart by `discord_communities` (`unknown` when nothing told it yet).
+  const activeCommunities = (since: number) => {
+    const counts: Record<string, number> = Object.fromEntries(COMMUNITY_KINDS.map((kind) => [kind, 0]));
+    const rows = db.all<{ kind: string; n: number }>(sql`
+      select case when c.kind is null or c.kind = 'unknown' then a.k else c.kind end as kind, count(*) as n from (
+        select g, min(k) as k from (
+          select ${gameSessions.guildId} as g, 'guild' as k from ${gameSessions} where ${gameSessions.startedAt} >= ${since}
+          union all select ${games.guildId}, 'guild' from ${games} where ${games.endedAt} >= ${since}
+          union all select ${dailyGuildMembers.guildId}, 'unknown' from ${dailyGuildMembers} where ${dailyGuildMembers.seenAt} >= ${since}
+        ) where g is not null group by g
+      ) a left join ${discordCommunities} c on c.id = a.g
+      group by 1`);
+    for (const { kind, n } of rows) counts[kind] = n;
+    return counts;
+  };
+  const communitiesDay = activeCommunities(day);
+  const communitiesWeek = activeCommunities(week);
 
   const gamesByMode: Record<string, number> = {};
   const sessionGames = db.all<{ mode: string; n: number }>(sql`
@@ -59,7 +81,8 @@ export function computeDailyAggregates(db: Db, now: number): DailyAggregates {
 
   return {
     activeUsers: { day: activeUsers(day), week: activeUsers(week) },
-    activeServers: { day: activeServers(day), week: activeServers(week) },
+    activeServers: { day: communitiesDay.guild ?? 0, week: communitiesWeek.guild ?? 0 },
+    activeCommunities: { day: communitiesDay, week: communitiesWeek },
     gamesByMode,
     questPlayers,
     learnCompletions,

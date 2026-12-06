@@ -35,6 +35,12 @@ export function PrivacyPage() {
           </li>
           <li>
             <Trans>
+              <strong>The Discord server or group where Rok is used.</strong> Its id, name, member count and language, for running and
+              improving Rok.
+            </Trans>
+          </li>
+          <li>
+            <Trans>
               <strong>Your games.</strong> Players, moves, move times, results and the server a game was played in. Anyone with a game's
               link can view it, and your profile page shows your name, avatar and games.
             </Trans>

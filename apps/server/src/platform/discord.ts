@@ -23,6 +23,18 @@ const activityInstanceSchema = z.object({
 });
 export type ActivityInstance = z.infer<typeof activityInstanceSchema>;
 
+/** A Discord server as the bot (`GET /guilds/{id}?with_counts=true`) or its public preview describes it. */
+const guildSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  icon: z.string().nullish(),
+  approximate_member_count: z.number().int().nullish(),
+  approximate_presence_count: z.number().int().nullish(),
+  /** Only on the full guild, not on the preview. */
+  preferred_locale: z.string().nullish(),
+});
+export type DiscordGuild = z.infer<typeof guildSchema>;
+
 /** A non-2xx answer from Discord other than 404/204. */
 export class DiscordApiError extends Error {
   /** HTTP status Discord answered with, e.g. 403 when the bot lacks access. */
@@ -104,6 +116,33 @@ export class DiscordApi {
     if (raw === null) return null;
     const parsed = activityInstanceSchema.safeParse(raw);
     if (!parsed.success) throw new UserError('BAD_GATEWAY', /*i18n*/ 'Discord sent something we could not read. Try again later.');
+    return parsed.data;
+  }
+
+  /** A server the bot is in, with approximate counts; null when the bot isn't there (403 or 404). */
+  async getGuild(guildId: string): Promise<DiscordGuild | null> {
+    return this.guildLookup(`/guilds/${encodeURIComponent(guildId)}?with_counts=true`);
+  }
+
+  /**
+   * A server's public preview: works without the bot for discoverable servers. Null when Discord
+   * won't show it (403 or 404), which doesn't tell whether the id is a server at all.
+   */
+  async getGuildPreview(guildId: string): Promise<DiscordGuild | null> {
+    return this.guildLookup(`/guilds/${encodeURIComponent(guildId)}/preview`);
+  }
+
+  private async guildLookup(path: string): Promise<DiscordGuild | null> {
+    let raw: unknown;
+    try {
+      raw = await this.request<unknown>(path);
+    } catch (err) {
+      if (err instanceof DiscordApiError && err.status === 403) return null;
+      throw err;
+    }
+    if (raw === null) return null;
+    const parsed = guildSchema.safeParse(raw);
+    if (!parsed.success) throw new DiscordApiError(502, 'Discord sent a guild we could not read');
     return parsed.data;
   }
 

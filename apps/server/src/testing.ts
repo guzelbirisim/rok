@@ -2,7 +2,7 @@ import type { PublicUser } from '@rok/shared';
 import { createTestDb } from './db/testing';
 import { FakeEngine } from './engine/testing';
 import type { Env } from './env';
-import { type ActivityInstance, DiscordApi } from './platform/discord';
+import { type ActivityInstance, DiscordApi, type DiscordGuild } from './platform/discord';
 import { createServices, type ServiceOverrides } from './services';
 import { createCallerFactory } from './trpc/init';
 import { appRouter } from './trpc/router';
@@ -23,9 +23,14 @@ export const testEnv: Env = {
   METRICS_HOST: '127.0.0.1',
 };
 
-/** Discord stand-in: activity instances are whatever the test puts in `instances`; other calls return null. */
+/**
+ * Discord stand-in: activity instances, servers the bot is in (`guilds`) and public previews
+ * (`previews`) are whatever the test puts there; other calls return null.
+ */
 export class FakeDiscordApi extends DiscordApi {
   readonly instances = new Map<string, ActivityInstance>();
+  readonly guilds = new Map<string, DiscordGuild>();
+  readonly previews = new Map<string, DiscordGuild>();
 
   constructor() {
     super(testEnv);
@@ -33,6 +38,14 @@ export class FakeDiscordApi extends DiscordApi {
 
   override async getActivityInstance(instanceId: string): Promise<ActivityInstance | null> {
     return this.instances.get(instanceId) ?? null;
+  }
+
+  override async getGuild(guildId: string): Promise<DiscordGuild | null> {
+    return this.guilds.get(guildId) ?? null;
+  }
+
+  override async getGuildPreview(guildId: string): Promise<DiscordGuild | null> {
+    return this.previews.get(guildId) ?? null;
   }
 
   override async request<T>(): Promise<T | null> {
@@ -105,8 +118,9 @@ export async function createTestContext(overrides: Pick<ServiceOverrides, 'engin
       return { user, api: createCaller({ user, services }), connect: (signal) => createCaller({ user, services }, { signal }) };
     },
     close(): void {
-      // Session timers (the heartbeat) write to the database: they stop before it closes.
+      // Session timers (the heartbeat) and community lookups write to the database: they stop before it closes.
       services.sessions.stop();
+      services.communities.stop();
       database.sqlite.close();
     },
   };
