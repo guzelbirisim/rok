@@ -1,4 +1,5 @@
 export { AvatarStack } from './AvatarStack';
+export { DiscordIcon, GitHubIcon } from './BrandIcons';
 export { Celebration } from './Celebration';
 export { Chip } from './Chip';
 export { Clock } from './Clock';

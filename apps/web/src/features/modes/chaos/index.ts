@@ -40,7 +40,7 @@ export const chaosInfo: ModeInfo<'chaos'> = {
         illustration: 'partyPopper',
         title: msg`Guests`,
         text: msg`Pieces from other games join both armies.`,
-        terms: ['amazon', 'cannon', 'pac-man', 'draughts-man', 'draughts-king'],
+        terms: ['amazon', 'cannon', 'mole', 'draughts-man', 'draughts-king'],
       },
       {
         illustration: 'sparkles',

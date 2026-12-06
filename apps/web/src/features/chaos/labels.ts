@@ -31,7 +31,7 @@ export const PIECE_NAMES: Readonly<Record<ChaosPieceKind, MessageDescriptor>> = 
   k: msg`King`,
   a: msg`Amazon`,
   c: msg`Cannon`,
-  w: msg`Pac-Man`,
+  w: msg`Mole`,
   m: msg`Draughts man`,
   d: msg`Draughts king`,
 };

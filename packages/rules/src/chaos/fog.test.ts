@@ -40,7 +40,7 @@ describe('fog visibility', () => {
     expect(seen[square(BOARD_8, 'e5')]).toBe(false);
   });
 
-  it('sees past a cannon screen up to its target, and around the edge with Pac-Man', () => {
+  it('sees past a cannon screen up to its target, and around the edge with the Mole', () => {
     const game = fromFen('4k3/8/8/8/C1p3n1/8/8/W3K3 w - - 0 1', { fog: true });
     const seen = visibleSquares(rulesOf(game.config), game.position, 'white');
     expect(seen[square(BOARD_8, 'f4')]).toBe(true);

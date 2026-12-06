@@ -76,8 +76,8 @@ msgid "A guest piece from draughts: steps diagonally forward and captures by jum
 msgstr "A guest piece from draughts: steps diagonally forward and captures by jumping over a neighbor, maybe several times."
 
 #: apps/web/src/ui/kit/glossary.ts
-msgid "A guest piece that moves like a rook and wraps around from the left edge to the right one."
-msgstr "A guest piece that moves like a rook and wraps around from the left edge to the right one."
+msgid "A guest piece that moves like a rook and digs under the board from the left edge to the right one."
+msgstr "A guest piece that moves like a rook and digs under the board from the left edge to the right one."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "A king's home row. Boxed in by its own pawns, a rook or queen there can checkmate it."
@@ -412,6 +412,10 @@ msgstr "Instead of moving, place a piece from your pocket on any empty square."
 msgid "Isolated pawn"
 msgstr "Isolated pawn"
 
+#: apps/web/src/app/shell/CommunityLinks.tsx
+msgid "Join the Rok Discord"
+msgstr "Join the Rok Discord"
+
 #: apps/web/src/ui/kit/ConfirmButton.tsx
 msgid "Keep going"
 msgstr "Keep going"
@@ -469,6 +473,10 @@ msgstr "Material"
 #: apps/web/src/ui/kit/move-tiles.ts
 msgid "Mistake"
 msgstr "Mistake"
+
+#: apps/web/src/ui/kit/glossary.ts
+msgid "Mole"
+msgstr "Mole"
 
 #: apps/web/src/ui/kit/MoveTiles.tsx
 msgid "Move {move}: {quality}"
@@ -531,6 +539,10 @@ msgstr "online"
 msgid "Open challenge"
 msgstr "Open challenge"
 
+#: apps/web/src/app/shell/CommunityLinks.tsx
+msgid "Open source on GitHub"
+msgstr "Open source on GitHub"
+
 #: apps/web/src/app/shell/CompactSummary.tsx
 msgid "Open the Activity to play"
 msgstr "Open the Activity to play"
@@ -550,10 +562,6 @@ msgstr "Outpost"
 #: apps/web/src/lib/i18n/dnd.ts
 msgid "Over {square}."
 msgstr "Over {square}."
-
-#: apps/web/src/ui/kit/glossary.ts
-msgid "Pac-Man"
-msgstr "Pac-Man"
 
 #: apps/web/src/boards/FourPlayerBoard.tsx
 msgctxt "piece in a sentence"

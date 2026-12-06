@@ -6,7 +6,7 @@ Pure TypeScript rules for Rok's Chaos games (spec: `docs/superpowers/specs/2026-
 
 - **Boards.** `8x8` for duels and `cross` (14x14 without the 3x3 corners) for free-for-all. A square is `rank * width + file` from the bottom-left (a1 is 0 on both). `squareName`, `parseSquare`, `BOARD_8`, `BOARD_CROSS`.
 - **Armies.** `white`/`black` in a duel; `red`, `blue`, `yellow`, `green` clockwise on the cross (a 3-player game leaves a seat out). Each army has a frame: `lane` 0..7 to its right along its back rank and `depth` forward from it (`squareAt`, `laneOf`, `depthOf`). White and Black mirror each other; the cross armies are rotations.
-- **Pieces.** `p n b r q k` plus guests `a` Amazon, `c` Cannon, `w` Pac-Man, `m` Draughts man, `d` Draughts king. `PIECES` holds each kind's letter, name, Draft value and movement (leap, ride, wrap ride, hop, pawn, draughts). Stones of a knocked-out army have `army: 'grey'`.
+- **Pieces.** `p n b r q k` plus guests `a` Amazon, `c` Cannon, `w` Mole, `m` Draughts man, `d` Draughts king. `PIECES` holds each kind's letter, name, Draft value and movement (leap, ride, wrap ride, hop, pawn, draughts). Kinds and letters are stored in games and FENs, so they never change with a piece's name. Stones of a knocked-out army have `army: 'grey'`.
 - **Config.** `ChaosMutators` is what players pick: `variant` (standard, koth, threeCheck, atomic, antichess, crazyhouse, horde, chess960), `guests`, `fog`, `draft`. `createConfig(mutators, { format, seed, armies? })` adds the rolled details (Chess960 number, guest swaps) and validates. `rollMutators(random, format)` is "Roll the dice"; `seededRandom(seed)` makes the random source.
 - **Game.** `ChaosGame` is plain JSON and never mutated: config, position (board, armies with pockets, castling, checks and knock-outs, turn, en passant, counters), history (`{ army, id, san, from, to }`), repetition keys and outcome.
 
@@ -16,7 +16,7 @@ Pure TypeScript rules for Rok's Chaos games (spec: `docs/superpowers/specs/2026-
 - Free-for-all: losing your king, resigning or having no legal move knocks you out; your pieces stay as grey stones that block, can be taken and never move. The last army standing wins. Pawns promote on the middle rank (depth 7) to a queen.
 - Castling always follows Chess960 rules (king to lane 6 or 2, rook beside it); rights go to the outermost rook on each side of a back-rank king, so drafted and 960 armies castle too.
 - Draughts jumps: every prefix of a chain is its own move; jumped pieces leave at once; a man promotes when a move ends on depth 7 or beyond; in Atomic the first capture explodes the jumper, so no chains.
-- Pac-Man wraps along its own army's sideways axis. Cannons capture over exactly one screen of any color.
+- The Mole wraps along its own army's sideways axis. Cannons capture over exactly one screen of any color.
 - Crazyhouse pockets promoted pieces as what they were (pawn, or man for a promoted Draughts king); pawns and men can't be dropped on depth 0 or 7.
 - Draws: stalemate, threefold repetition, 50 moves per army without a capture or pawn move, bare kings (games with check).
 

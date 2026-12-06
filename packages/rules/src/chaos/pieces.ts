@@ -2,7 +2,9 @@ import type { ArmyId, Vec } from './geometry';
 
 /**
  * Piece kinds. Standard: pawn, knight, bishop, rook, queen, king. Guests: `a` Amazon, `c` Cannon,
- * `w` Pac-Man (it wraps), `m` Draughts man, `d` Draughts king.
+ * `w` Mole (it wraps), `m` Draughts man, `d` Draughts king.
+ * Kinds and letters are stored in games, FENs and notation, so they never change: `w`/`W` stays
+ * the Mole's internal id although players know it only by its name.
  */
 export const PIECE_KINDS = ['p', 'n', 'b', 'r', 'q', 'k', 'a', 'c', 'w', 'm', 'd'] as const;
 export type PieceKind = (typeof PIECE_KINDS)[number];
@@ -24,7 +26,7 @@ export interface Piece {
  * How a piece moves, with vectors relative to its army: x to the army's right, y forward.
  * - `leap`: one jump to each vector's square (knight, king).
  * - `ride`: slides along each vector until blocked (bishop, rook). `wrap` rides come back in from
- *   the far edge (Pac-Man's sideways moves).
+ *   the far edge (the Mole's sideways moves).
  * - `hop`: slides quietly like a rider and captures only by jumping exactly one piece of any color
  *   (Cannon).
  * - `pawn`: pushes, double steps, diagonal captures, en passant and promotion.
@@ -95,7 +97,7 @@ export const PIECES: Readonly<Record<PieceKind, PieceDef>> = {
   w: {
     kind: 'w',
     letter: 'W',
-    name: 'Pac-Man',
+    name: 'Mole',
     value: 5,
     guest: true,
     movement: [

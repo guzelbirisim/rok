@@ -2844,6 +2844,10 @@ msgstr ""
 msgid "Sounds"
 msgstr ""
 
+#: apps/web/src/features/settings/AboutPanel.tsx
+msgid "Source code"
+msgstr ""
+
 #: apps/web/src/features/review/labels.tsx
 msgid "Spotted the punishment."
 msgstr ""

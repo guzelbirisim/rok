@@ -2844,6 +2844,10 @@ msgstr "Sometimes we try two versions of a small design choice, like where the c
 msgid "Sounds"
 msgstr "Sounds"
 
+#: apps/web/src/features/settings/AboutPanel.tsx
+msgid "Source code"
+msgstr "Source code"
+
 #: apps/web/src/features/review/labels.tsx
 msgid "Spotted the punishment."
 msgstr "Spotted the punishment."

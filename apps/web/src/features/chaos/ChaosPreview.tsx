@@ -27,7 +27,7 @@ import { type ChaosPick, PICK_LABELS } from './presets';
 
 const CAPTIONS: Readonly<Record<ChaosPick, MessageDescriptor>> = {
   surprise: msg`The rules stay a secret until the game starts.`,
-  guests: msg`Guest pieces join in. Pac-Man slides off one edge and back on the other!`,
+  guests: msg`Guest pieces join in. The Mole digs off one edge and pops up on the other!`,
   fog: msg`You only see the squares your pieces can reach.`,
   atomic: msg`A capture blows up every piece next to it, except pawns.`,
   crazyhouse: msg`Pieces you take join your army. Drop them back in!`,
@@ -69,7 +69,7 @@ interface Frame {
   fog?: readonly Pos[];
   /** A shock ring at this square. */
   blast?: Pos;
-  /** Seconds pieces take to slide here; 0 teleports (Pac-Man crossing the edge). */
+  /** Seconds pieces take to slide here; 0 teleports (the Mole crossing the edge). */
   glide?: number;
   /** Draft points left. */
   points?: number;

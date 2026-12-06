@@ -404,7 +404,7 @@ msgid "Guard your king from every side. Anyone can reach it."
 msgstr ""
 
 #: apps/web/src/features/chaos/ChaosPreview.tsx
-msgid "Guest pieces join in. Pac-Man slides off one edge and back on the other!"
+msgid "Guest pieces join in. The Mole digs off one edge and pops up on the other!"
 msgstr ""
 
 #: apps/web/src/features/chaos/labels.ts
@@ -472,6 +472,10 @@ msgstr ""
 
 #: apps/web/src/features/chaos/CustomSheet.tsx
 msgid "Mix any rules you like. Tap the \"?\" next to a row to see what it does."
+msgstr ""
+
+#: apps/web/src/features/chaos/labels.ts
+msgid "Mole"
 msgstr ""
 
 #: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
@@ -560,10 +564,6 @@ msgid "Out of time"
 msgstr ""
 
 #: apps/web/src/features/chaos/labels.ts
-msgid "Pac-Man"
-msgstr ""
-
-#: apps/web/src/features/chaos/labels.ts
 msgid "Pawn"
 msgstr ""
 
@@ -588,7 +588,7 @@ msgid "Pieces for sale"
 msgstr ""
 
 #: apps/web/src/features/chaos/copy.ts
-msgid "Pieces from other games join both armies: Amazon, Cannon, Pac-Man and Draughts men."
+msgid "Pieces from other games join both armies: Amazon, Cannon, Mole and Draughts men."
 msgstr ""
 
 #: apps/web/src/features/modes/chaos/index.ts

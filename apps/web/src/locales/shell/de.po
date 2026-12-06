@@ -76,7 +76,7 @@ msgid "A guest piece from draughts: steps diagonally forward and captures by jum
 msgstr ""
 
 #: apps/web/src/ui/kit/glossary.ts
-msgid "A guest piece that moves like a rook and wraps around from the left edge to the right one."
+msgid "A guest piece that moves like a rook and digs under the board from the left edge to the right one."
 msgstr ""
 
 #: apps/web/src/ui/kit/glossary.ts
@@ -412,6 +412,10 @@ msgstr ""
 msgid "Isolated pawn"
 msgstr ""
 
+#: apps/web/src/app/shell/CommunityLinks.tsx
+msgid "Join the Rok Discord"
+msgstr ""
+
 #: apps/web/src/ui/kit/ConfirmButton.tsx
 msgid "Keep going"
 msgstr ""
@@ -468,6 +472,10 @@ msgstr ""
 
 #: apps/web/src/ui/kit/move-tiles.ts
 msgid "Mistake"
+msgstr ""
+
+#: apps/web/src/ui/kit/glossary.ts
+msgid "Mole"
 msgstr ""
 
 #: apps/web/src/ui/kit/MoveTiles.tsx
@@ -531,6 +539,10 @@ msgstr ""
 msgid "Open challenge"
 msgstr ""
 
+#: apps/web/src/app/shell/CommunityLinks.tsx
+msgid "Open source on GitHub"
+msgstr ""
+
 #: apps/web/src/app/shell/CompactSummary.tsx
 msgid "Open the Activity to play"
 msgstr ""
@@ -549,10 +561,6 @@ msgstr ""
 
 #: apps/web/src/lib/i18n/dnd.ts
 msgid "Over {square}."
-msgstr ""
-
-#: apps/web/src/ui/kit/glossary.ts
-msgid "Pac-Man"
 msgstr ""
 
 #: apps/web/src/boards/FourPlayerBoard.tsx
