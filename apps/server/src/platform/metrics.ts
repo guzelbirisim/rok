@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto';
 import { createServer, type Server } from 'node:http';
 import { performance } from 'node:perf_hooks';
 import type { TelemetryEvent } from '@rok/shared';
@@ -23,7 +24,11 @@ export interface EngineStats {
 /** Numbers that live elsewhere and are read when Prometheus scrapes. */
 export interface MetricSources {
   websockets(): number;
+  /** The most bytes any one socket has queued but not yet sent. */
+  websocketBufferedMax(): number;
   rooms(): number;
+  /** People in the largest room. */
+  largestRoom(): number;
   sessions(): readonly { mode: string; status: string }[];
   engine(): EngineStats | null;
   draining(): boolean;
@@ -56,6 +61,33 @@ new Gauge({
     this.set(sources.websockets?.() ?? 0);
   },
 });
+new Gauge({
+  name: 'rok_websocket_buffered_bytes_max',
+  help: 'Most bytes one WebSocket has queued for a slow client (backpressure holds feeds above 256 kB)',
+  registers,
+  collect() {
+    this.set(sources.websocketBufferedMax?.() ?? 0);
+  },
+});
+const wsMessages = new Counter({
+  name: 'rok_ws_messages_sent_total',
+  help: 'Messages sent on WebSockets, by procedure (subscription data, results and errors)',
+  labelNames: ['procedure'],
+  registers,
+});
+const wsBytes = new Counter({
+  name: 'rok_ws_bytes_sent_total',
+  help: 'Bytes sent on WebSockets, by procedure',
+  labelNames: ['procedure'],
+  registers,
+});
+const feedBuild = new Histogram({
+  name: 'rok_feed_build_seconds',
+  help: 'Building one shared projection of a realtime feed (room snapshot, watch boards, tournament standings)',
+  labelNames: ['feed'],
+  buckets: [0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25],
+  registers,
+});
 
 // ---------- live play ----------
 
@@ -82,6 +114,14 @@ new Gauge({
   registers,
   collect() {
     this.set(sources.rooms?.() ?? 0);
+  },
+});
+new Gauge({
+  name: 'rok_room_members_max',
+  help: 'People in the largest room',
+  registers,
+  collect() {
+    this.set(sources.largestRoom?.() ?? 0);
   },
 });
 new Gauge({
@@ -261,6 +301,15 @@ export const metrics = {
     Object.assign(sources, more);
   },
 
+  /** One message sent on a WebSocket, labelled by the procedure it answers ('other' for pings and unknown ids). */
+  wsSent(procedure: string, bytes: number): void {
+    wsMessages.inc({ procedure });
+    wsBytes.inc({ procedure }, bytes);
+  },
+
+  /** Times one shared feed projection; call the returned function when it's built. */
+  feedBuild: (feed: 'room' | 'boards' | 'tournament' | 'people') => feedBuild.startTimer({ feed }),
+
   /** Times every HTTP request by its route template (`/api/trpc/:path`), not its URL. WebSocket upgrades are skipped. */
   instrumentHttp(app: FastifyInstance): void {
     app.addHook('onResponse', async (req, reply) => {
@@ -382,16 +431,40 @@ export type PostHandler = (query: URLSearchParams, body: string) => { status: nu
 /** Bodies of these POSTs are tiny; anything bigger is refused. */
 const MAX_POST_BODY = 1024;
 
+export interface MetricsServerOptions {
+  /** Interface to bind; every one by default (inside the pod Prometheus scrapes it). */
+  host?: string;
+  /** Set: every POST needs `Authorization: Bearer <postToken>`, so other pods can't drain or stop the server. */
+  postToken?: string;
+}
+
+/** Constant-time check of a request's bearer token. */
+function bearerMatches(header: string | undefined, token: string): boolean {
+  const given = Buffer.from(header?.startsWith('Bearer ') ? header.slice(7) : '');
+  const expected = Buffer.from(token);
+  return given.length === expected.length && timingSafeEqual(given, expected);
+}
+
+let defaultMetricsOn = false;
+
 /**
- * Serves /metrics on its own port, bound to every interface (inside the pod Prometheus scrapes it;
- * the Service exposes only the app port publicly), plus `posts` (POST /drain for deploys). Only the
- * platform reaches this port, so none needs auth. Starts the default process metrics too.
+ * Serves /metrics on its own port (the Service exposes only the app port publicly), plus `posts`
+ * (POST /drain for deploys), guarded by `postToken` when set. Starts the default process metrics too.
  */
-export async function startMetricsServer(port: number, posts: Record<string, PostHandler> = {}): Promise<Server> {
-  collectDefaultMetrics({ register: registry });
+export async function startMetricsServer(
+  port: number,
+  posts: Record<string, PostHandler> = {},
+  { host = '0.0.0.0', postToken }: MetricsServerOptions = {},
+): Promise<Server> {
+  if (!defaultMetricsOn) collectDefaultMetrics({ register: registry });
+  defaultMetricsOn = true;
   const server = createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://metrics');
     const post = req.method === 'POST' && Object.hasOwn(posts, url.pathname) ? posts[url.pathname] : undefined;
+    if (post && postToken && !bearerMatches(req.headers.authorization, postToken)) {
+      res.writeHead(401).end();
+      return;
+    }
     if (post) {
       let body = '';
       req.setEncoding('utf8');
@@ -416,7 +489,7 @@ export async function startMetricsServer(port: number, posts: Record<string, Pos
   });
   const { promise, resolve, reject } = Promise.withResolvers<void>();
   server.once('error', reject);
-  server.listen(port, '0.0.0.0', () => resolve());
+  server.listen(port, host, () => resolve());
   await promise;
   // Never keeps the process alive on its own.
   server.unref();

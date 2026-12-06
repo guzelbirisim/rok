@@ -465,7 +465,8 @@ function ChooseStep({ step, frame, onMistake, onDone, fallbackFen, reserve }: St
                 !solved && !isWrong && 'hover:bg-surface-2',
               )}
             >
-              <RichText text={o.text} />
+              {/* Marks take the button's color once filled or struck: lime notation would vanish on the lime pick. */}
+              <RichText text={o.text} tinted={!isRight && !isWrong} />
             </button>
           );
         })}

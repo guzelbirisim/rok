@@ -3,11 +3,11 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import type { SessionSummary } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { motion } from 'motion/react';
 import { toast } from 'sonner';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { useUser } from '@/stores/session';
 import { Button } from '@/ui/button';
+import { Chip } from '@/ui/kit/Chip';
 import { InfoHint } from '@/ui/kit/InfoHint';
 import { Panel } from '@/ui/kit/Panel';
 import { tintStyle } from '@/ui/kit/tints';
@@ -15,21 +15,26 @@ import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { describeSetup, modeInfo } from '../modes/registry';
 import { useOpenSession } from '../session/openSession';
 import { seatsLeftText } from './people';
+import { ShowMore, useShown } from './ShowMore';
 
-/** Tables waiting for players: who opened it, what it is, how many seats are left, and Join. */
-export function TableList({ tables }: { tables: SessionSummary[] }) {
+/** Tables waiting for players: who opened it, what it is, how many seats are left, and Join. 5 at first; `total` counts every table. */
+export function TableList({ tables, total }: { tables: SessionSummary[]; total: number }) {
+  const { limit, more } = useShown(5);
   if (tables.length === 0) return null;
+  const shown = tables.slice(0, limit);
   return (
     <Panel className="flex flex-col gap-3 p-4">
       <h2 className="arcade-label flex items-center gap-1.5 text-sm text-accent">
         <Trans>Open tables</Trans>
+        <Chip>{total}</Chip>
         <InfoHint title={msg`Tables`} side="left">
           <Trans>Games waiting for players. Tap Join to take a free seat; the host starts once everyone is ready.</Trans>
         </InfoHint>
       </h2>
-      {tables.map((t) => (
+      {shown.map((t) => (
         <TableRow key={t.id} table={t} />
       ))}
+      <ShowMore shown={shown.length} listed={tables.length} total={total} onMore={more} />
     </Panel>
   );
 }
@@ -47,13 +52,7 @@ function TableRow({ table }: { table: SessionSummary }) {
   const host = table.seats.find((s) => s.user?.id === table.hostId)?.user ?? table.seats.find((s) => s.user)?.user;
 
   return (
-    <motion.div
-      layout
-      initial={{ y: 8, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      style={tintStyle(ui.tint)}
-      className="flex min-w-0 items-center gap-3"
-    >
+    <div style={tintStyle(ui.tint)} className="flex min-w-0 items-center gap-3">
       {host && <UserAvatar user={host} size="md" />}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate font-bold">
@@ -80,6 +79,6 @@ function TableRow({ table }: { table: SessionSummary }) {
           {free ? <Trans>Join</Trans> : <Trans>Full</Trans>}
         </Button>
       )}
-    </motion.div>
+    </div>
   );
 }

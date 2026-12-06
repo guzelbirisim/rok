@@ -43,7 +43,7 @@ import { FinalPauseContext, useFinalPause } from '../session/finalPause';
 import { isBoardReason } from '../session/finalPosition';
 import { attemptOutcome, formatDuration, questTime } from './daily';
 import { BotCard, MoveBudget, PanelLabel, PartyChips, PartyPanel } from './QuestParts';
-import { GREAT_MOVE_DROP, partyRows, starsOnTrackText } from './quest';
+import { GREAT_MOVE_DROP, NO_PARTY, partyCounts, partyRows, starsOnTrackText } from './quest';
 import { useNow } from './useNow';
 
 /** Room for a column beside the board, and for columns on both sides. */
@@ -131,6 +131,7 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
   const lastBotMove = attempt.moves.length >= 2 && attempt.moves.length % 2 === 0 ? steps.at(-1)?.san : undefined;
   const botLine = thinking ? t`Thinking...` : lastBotMove ? t`played ${lastBotMove}` : t(levelStrength(attempt.level));
   const rows = board ? partyRows(board, me?.id ?? null) : [];
+  const counts = board ? partyCounts(board, me?.id ?? null) : NO_PARTY;
 
   // A quest decided on the board (mate, stalemate) keeps its final position up for a moment before the result.
   const [ended, setEnded] = useState<DailyAttemptView | DailyMoveResult | null>(null);
@@ -330,7 +331,7 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
           <>
             {movesPanel}
             {starsPanel}
-            {tall && rows.length > 0 && <PartyPanel rows={rows} revealed={false} className="min-h-0" />}
+            {tall && rows.length > 0 && <PartyPanel rows={rows} counts={counts} revealed={false} className="min-h-0" />}
           </>
         }
         side={
@@ -397,7 +398,7 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
         <div className="flex flex-col gap-2">
           <MoveBudget used={attempt.playerMoves} className="h-4" />
           <div className="flex items-center justify-between gap-3">
-            <PartyChips rows={rows} />
+            <PartyChips rows={rows} counts={counts} />
             <SafetyNetState used={attempt.safetyNetUsed} className="ml-auto shrink-0" />
           </div>
         </div>

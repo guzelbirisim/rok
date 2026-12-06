@@ -46,6 +46,8 @@ export interface QualityTaggerDeps {
   engine: ChessEngine;
   /** Wait before retrying when the engine is busy (default 5 s). */
   retryMs?: number;
+  /** An attempt got its quality (boards that show it refresh). */
+  onTagged?: () => void;
 }
 
 /**
@@ -57,6 +59,7 @@ export class DailyQualityTagger {
   private readonly db: Db;
   private readonly engine: ChessEngine;
   private readonly retryMs: number;
+  private readonly onTagged: () => void;
   private readonly queue: AttemptKey[] = [];
   private readonly queued = new Set<string>();
   private worker: Promise<void> | null = null;
@@ -65,6 +68,7 @@ export class DailyQualityTagger {
     this.db = deps.db;
     this.engine = deps.engine;
     this.retryMs = deps.retryMs ?? RETRY_MS;
+    this.onTagged = deps.onTagged ?? (() => {});
   }
 
   /** Queues a finished attempt. */
@@ -141,5 +145,6 @@ export class DailyQualityTagger {
     }
     const quality = encodeQuality(playerQuality(row.initialFen, moves, evals));
     this.db.update(dailyAttempts).set({ quality }).where(where).run();
+    this.onTagged();
   }
 }

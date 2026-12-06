@@ -133,9 +133,11 @@ async function launch(player: TestUser, guildId: string | null, channelId: strin
   return res;
 }
 
+let interactionId = 1;
+
 function send(body: object, signWith: KeyObject = privateKey) {
-  const raw = JSON.stringify(body);
-  const timestamp = '1765000000';
+  const raw = JSON.stringify({ id: String(interactionId++), ...body });
+  const timestamp = String(Math.floor(Date.now() / 1000));
   const signature = sign(null, Buffer.from(timestamp + raw), signWith).toString('hex');
   return app.inject({
     method: 'POST',
@@ -740,6 +742,42 @@ describe('next-day summary', () => {
     await launch(alice, 'g1', 'c1');
     expect(calls).toHaveLength(1);
     expect(summaries()).toEqual([]);
+  });
+
+  it('posts nothing for a day of only given-up Daily quests', async () => {
+    const alice = t.signIn('111', 'alice');
+    const bob = t.signIn('222', 'bob');
+    await inChannel('g1', 'c1', alice, bob);
+    await launch(alice, 'g1', 'c1');
+    await giveUp(alice);
+    await giveUp(bob);
+    await settle();
+    time.advance(DAY);
+    calls = [];
+    await launch(alice, 'g1', 'c1', 'tok-2');
+    await settle();
+    expect(summaries()).toEqual([]);
+    expect(t.services.db.select().from(dailySummaries).all()).toEqual([]);
+  });
+
+  it('adds the Daily quest recap to a day of draws when someone cleared the quest', async () => {
+    const alice = t.signIn('111', 'alice');
+    const bob = t.signIn('222', 'bob');
+    await inChannel('g1', 'c1', alice, bob);
+    await launch(alice, 'g1', 'c1');
+    finished('g1', [], [alice, bob], { draw: true });
+    await win(alice);
+    await giveUp(bob);
+    await settle();
+    time.advance(DAY);
+    await launch(alice, 'g1', 'c1', 'tok-2');
+    await settle();
+    expect(summaries().map((c) => ({ file: c.file, content: c.payload.content }))).toEqual([
+      {
+        file: 'recap.png',
+        content: '📊 Yesterday in Rok: 1 game, 2 players\n-# 📅 Daily quest: 2 played · best: **alice** ⭐⭐⭐',
+      },
+    ]);
   });
 
   it('reads in Turkish, and stays within Discord limits', () => {

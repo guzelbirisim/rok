@@ -3,7 +3,6 @@ import { useLingui } from '@lingui/react/macro';
 import type { WatchGame } from '@rok/shared';
 import { useNavigate } from '@tanstack/react-router';
 import { EyeIcon } from 'lucide-react';
-import { useMemo } from 'react';
 import { track } from '@/lib/telemetry';
 import { useUser } from '@/stores/session';
 import { useSettings } from '@/stores/settings';
@@ -12,7 +11,6 @@ import { useRoom } from '../room/RoomProvider';
 import { GamesRail } from './GamesRail';
 import { watchSearch } from './search';
 import { useRoomBoards } from './useRoomBoards';
-import { sortGames } from './watchGames';
 
 /** Most minis shown beside your own game. */
 const MAX_BESIDE = 4;
@@ -30,26 +28,18 @@ function setShowOtherGames(on: boolean) {
  */
 export function OtherGames({ currentId }: { currentId: string }) {
   const show = useSettings((s) => s.showOtherGames);
-  return show ? <OtherGamesRail currentId={currentId} /> : <ShowOtherGames currentId={currentId} />;
+  return show ? <OtherGamesRail currentId={currentId} /> : <ShowOtherGames />;
 }
 
 function OtherGamesRail({ currentId }: { currentId: string }) {
   const { t } = useLingui();
-  const feed = useRoomBoards();
+  // One more than shown: your own game, first in the feed's order, drops out.
+  const feed = useRoomBoards({ limit: MAX_BESIDE + 1 });
   const me = useUser();
   const openGame = useOpenGame();
   const navigate = useNavigate();
   const room = useRoom().ref;
-  const members = useRoomMemberIds();
-  const games = useMemo(
-    () =>
-      sortGames(
-        (feed.boards?.games ?? []).filter((g) => g.id !== currentId && g.status === 'active'),
-        me.id,
-        members,
-      ),
-    [feed.boards, currentId, me.id, members],
-  );
+  const games = (feed.boards?.games ?? []).filter((g) => g.id !== currentId && g.status === 'active');
   if (games.length === 0) return null;
   return (
     <GamesRail
@@ -66,22 +56,17 @@ function OtherGamesRail({ currentId }: { currentId: string }) {
   );
 }
 
-function ShowOtherGames({ currentId }: { currentId: string }) {
+function ShowOtherGames() {
   const { t } = useLingui();
-  const live = useRoom().snapshot?.sections.lobby?.live;
-  const count = live?.filter((s) => s.id !== currentId).length ?? 0;
+  const counts = useRoom().snapshot?.sections.lobby?.counts;
+  // The room's live games besides this one (the lobby counts every game, yours included).
+  const count = Math.max(0, (counts?.live ?? 0) - 1);
   if (count === 0) return null;
   return (
     <Button size="sm" variant="quiet" className="mt-auto self-start" onClick={() => setShowOtherGames(true)}>
       <EyeIcon /> {t`${plural(count, { one: 'Show # other game', other: 'Show # other games' })}`}
     </Button>
   );
-}
-
-/** Ids of everyone in the room right now. */
-export function useRoomMemberIds(): ReadonlySet<string> {
-  const members = useRoom().snapshot?.members;
-  return useMemo(() => new Set((members ?? []).map((m) => m.id)), [members]);
 }
 
 /** Opens a mini's game: your own goes back to its screen, anyone else's opens big in Watch all. */

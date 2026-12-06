@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WebSocket } from 'ws';
 import { buildApp } from './app';
 import { DiscordApiError } from './platform/discord';
+import { registry } from './platform/metrics';
 import { createTestContext, type TestContext } from './testing';
 import type { AppRouter } from './trpc/router';
 
@@ -52,6 +53,26 @@ describe('WebSocket transport', () => {
     await ws.close();
     await sleep(50);
     expect(t.services.rooms.isMember('w:abcd', user.id)).toBe(false);
+  });
+
+  it('sends server.hello before any room data on a connection, and counts what it sends', async () => {
+    const { user } = t.signIn('1', 'alice');
+    const token = await t.services.tokens.sign(user.id);
+    const { ws, api } = connect(token);
+    const order: string[] = [];
+    const both = Promise.withResolvers<void>();
+    const note = (what: string) => {
+      order.push(what);
+      if (order.length === 2) both.resolve();
+    };
+    // The page asks for the room first: an old build must still hear the hello (and reload) before room data.
+    api.rooms.watch.subscribe({ room: { kind: 'web', code: 'abcd' } }, { onData: () => note('room'), onError: both.reject });
+    api.server.watch.subscribe(undefined, { onData: (e) => note(e.type), onError: both.reject });
+    await both.promise;
+    expect(order).toEqual(['server.hello', 'room']);
+    const sent = await registry.getSingleMetric('rok_ws_messages_sent_total')?.get();
+    expect(sent?.values.find((v) => v.labels.procedure === 'rooms.watch')?.value).toBeGreaterThan(0);
+    await ws.close();
   });
 
   it('rejects subscriptions without a valid token', async () => {

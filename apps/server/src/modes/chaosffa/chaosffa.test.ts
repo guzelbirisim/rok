@@ -1,8 +1,11 @@
 import { chaos } from '@rok/rules';
 import { CHAOS_FFA_MOVE_MS, type ChaosFfaConfig, type ChaosFfaView, type SessionView } from '@rok/shared';
+import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { gameSessions } from '../../db/schema';
 import { RECONNECT_GRACE_MS } from '../../sessions/service';
 import { createLiveTestContext, type LiveTestContext, type Player } from '../../sessions/testing';
+import type { ChaosCore } from '../chaos/core';
 
 let t: LiveTestContext;
 
@@ -98,7 +101,7 @@ describe('chaos free-for-all', () => {
     expect(game(id, red)).toMatchObject({ phase: 'over', deadlineAt: null });
   });
 
-  it('goes around four armies under fog, hiding the others from players but not from the knocked out', async () => {
+  it('goes around four armies under fog, hiding the others from players and spectators but not from the knocked out', async () => {
     const { id, players } = await startTable(['red', 'blue', 'yellow', 'green'], {
       mutators: { variant: 'atomic', guests: true, fog: true, draft: false },
     });
@@ -113,15 +116,22 @@ describe('chaos free-for-all', () => {
 
     const redView = game(id, red);
     expect(redView.board).toMatchObject({ fogged: true, viewer: 'red' });
-    // Every square Red is sent matches the real board; the rest is fog, including most of Yellow's army.
-    const spectatorBoard = ffa(t.services.sessions.view(id, t.signIn('9').user)).board!.board;
-    const truth = cells(spectatorBoard);
+    // Every square Red is sent matches the real board (the stored game); the rest is fog, including most of Yellow's army.
+    const stored = t.services.db.select({ state: gameSessions.state }).from(gameSessions).where(eq(gameSessions.id, id)).get();
+    // The row holds the mode's state as the session engine wrote it.
+    const state = stored?.state as ChaosCore;
+    const realBoard = chaos.viewFor(state.game!, null).board;
+    const truth = cells(realBoard);
     const seen = cells(redView.board!.board);
     expect(seen.every((cell, sq) => cell === 'fog' || JSON.stringify(cell) === JSON.stringify(truth[sq]))).toBe(true);
     expect(seen.filter((c) => c === 'fog').length).toBeGreaterThan(100);
-    expect(countOf(redView.board!.board, 'yellow')).toBeLessThan(countOf(spectatorBoard, 'yellow'));
+    expect(countOf(redView.board!.board, 'yellow')).toBeLessThan(countOf(realBoard, 'yellow'));
     expect(redView.moves.map((m) => m.san).slice(1)).toEqual(['?', '?', '?']);
     expect(game(id, null).board!.board.replaceAll(/[?/\d]/g, '')).toBe('');
+    // A spectator could be a player's second account: blind too, moves included, until the game is over.
+    const spectator = game(id, t.signIn('9'));
+    expect(spectator.board!.board.replaceAll(/[?/\d]/g, '')).toBe('');
+    expect(spectator.moves.every((m) => m.san === '?')).toBe(true);
 
     await send(yellow, id, { type: 'resign' });
     expect(game(id, yellow).board).toMatchObject({ fogged: false });
@@ -144,6 +154,8 @@ describe('chaos free-for-all', () => {
       purchase: null,
       placement: null,
     });
+    // Nor can a signed-in spectator (a second account of Blue's, say).
+    expect(game(id, t.signIn('9')).draft?.armies.find((a) => a.army === 'red')).toMatchObject({ hidden: true, purchase: null });
     await yellow.api.sessions.leave({ id });
     expect(game(id).phase).toBe('draft');
     await send(blue, id, { type: 'ready', ready: true });

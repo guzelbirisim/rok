@@ -13,7 +13,7 @@ import { Stars } from '@/ui/kit/Stars';
 import { materialEdgeText } from './material';
 import { NextIn } from './NextIn';
 import { BotCard, GoalsPanel, PartyChips, PartyPanel } from './QuestParts';
-import { partyRows } from './quest';
+import { NO_PARTY, partyCounts, partyRows } from './quest';
 
 interface Props {
   today: DailyToday;
@@ -31,6 +31,7 @@ export function QuestBefore({ today, board, nextAt, starting, onStart }: Props) 
   const wide = useMediaQuery('(min-width: 768px)');
   const short = useMediaQuery('(max-height: 639px)');
   const rows = board ? partyRows(board, me?.id ?? null) : [];
+  const counts = board ? partyCounts(board, me?.id ?? null) : NO_PARTY;
   // Everything stacked around the board: the top bar, the title, the start button and gaps.
   const reserve = wide ? (short ? 56 + 215 : 84 + 215) : 430;
   const number = today.number;
@@ -65,7 +66,7 @@ export function QuestBefore({ today, board, nextAt, starting, onStart }: Props) 
           </div>
           <Stars value={3} size="sm" />
         </Panel>
-        <PartyChips rows={rows} />
+        <PartyChips rows={rows} counts={counts} />
         {start}
       </div>
     );
@@ -73,7 +74,7 @@ export function QuestBefore({ today, board, nextAt, starting, onStart }: Props) 
 
   return (
     <div className="grid grid-cols-[minmax(12rem,15rem)_minmax(0,1fr)_minmax(12rem,15rem)] items-center gap-6">
-      <PartyPanel rows={rows} revealed={board?.revealed ?? false} />
+      <PartyPanel rows={rows} counts={counts} revealed={board?.revealed ?? false} />
       <div className="flex min-w-0 flex-col items-center gap-4">
         {title}
         {board8}

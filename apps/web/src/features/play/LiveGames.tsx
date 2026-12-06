@@ -3,25 +3,34 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import type { SessionSummary } from '@rok/shared';
 import { Link } from '@tanstack/react-router';
 import { LayoutGridIcon } from 'lucide-react';
-import { motion } from 'motion/react';
 import { useUser } from '@/stores/session';
 import { Button } from '@/ui/button';
+import { Chip } from '@/ui/kit/Chip';
 import { InfoHint } from '@/ui/kit/InfoHint';
 import { Panel } from '@/ui/kit/Panel';
 import { tintStyle } from '@/ui/kit/tints';
 import { describeSetup, modeInfo } from '../modes/registry';
 import { useRoom } from '../room/RoomProvider';
 import { watchSearch } from '../watch/search';
+import { ShowMore, useShown } from './ShowMore';
 
-/** Games being played in this room: watch them, or jump back into yours. Hidden while there are none. */
-export function LiveGames({ games }: { games: SessionSummary[] }) {
+/**
+ * Games being played in this room: watch them, or jump back into yours. Your games come first (the server
+ * orders them), then 3 more; Watch all has every one. Hidden while there are none.
+ */
+export function LiveGames({ games, total }: { games: SessionSummary[]; total: number }) {
   const room = useRoom().ref;
+  const me = useUser();
+  const mine = games.filter((g) => g.seats.some((s) => s.user?.id === me.id)).length;
+  const { limit, more } = useShown(mine + 3);
   if (games.length === 0) return null;
+  const shown = games.slice(0, limit);
   return (
     <Panel className="flex flex-col gap-3 p-4">
       <div className="flex items-center gap-2">
         <h2 className="arcade-label flex flex-1 items-center gap-1.5 text-sm text-pink">
           <Trans>Live now</Trans>
+          <Chip tint="pink">{total}</Chip>
           <InfoHint title={msg`Watching`} side="left">
             <Trans>
               Games being played in this room right now. Tap Watch to follow one live, or Watch all to see every board at once. You can see
@@ -35,9 +44,10 @@ export function LiveGames({ games }: { games: SessionSummary[] }) {
           </Link>
         </Button>
       </div>
-      {games.map((g) => (
+      {shown.map((g) => (
         <LiveGameRow key={g.id} game={g} />
       ))}
+      <ShowMore shown={shown.length} listed={games.length} total={total} onMore={more} />
     </Panel>
   );
 }
@@ -61,13 +71,7 @@ function LiveGameRow({ game }: { game: SessionSummary }) {
     .join(` ${vs} `);
 
   return (
-    <motion.div
-      layout
-      initial={{ y: 8, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      style={tintStyle(ui.tint)}
-      className="flex min-w-0 items-center gap-3"
-    >
+    <div style={tintStyle(ui.tint)} className="flex min-w-0 items-center gap-3">
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate font-bold">{names}</span>
         <span className="truncate text-xs font-bold text-muted-foreground">
@@ -79,6 +83,6 @@ function LiveGameRow({ game }: { game: SessionSummary }) {
           {mine ? <Trans>Back in</Trans> : <Trans>Watch</Trans>}
         </Link>
       </Button>
-    </motion.div>
+    </div>
   );
 }

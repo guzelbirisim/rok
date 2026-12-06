@@ -63,6 +63,10 @@ msgstr ""
 msgid "{left, plural, one {# on} other {# on}}"
 msgstr ""
 
+#: apps/web/src/features/play/AloneInDm.tsx
+msgid "{live, plural, one {# game on now} other {# games on now}}"
+msgstr ""
+
 #: apps/web/src/features/watch/WatchPage.tsx
 msgid "{live, plural, one {# live} other {# live}}"
 msgstr ""
@@ -115,6 +119,10 @@ msgstr ""
 msgid "{names} won"
 msgstr ""
 
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "{pageNo} / {pages}"
+msgstr ""
+
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "{round} of {totalRounds}"
 msgstr ""
@@ -143,6 +151,10 @@ msgstr ""
 msgid "{side} · your move"
 msgstr ""
 
+#: apps/web/src/features/play/PeoplePanel.tsx
+msgid "{total} people"
+msgstr ""
+
 #: apps/web/src/features/modes/simul/SimulGame.tsx
 msgid "{waiting, plural, one {# waiting} other {# waiting}}"
 msgstr ""
@@ -153,6 +165,10 @@ msgstr ""
 
 #: apps/web/src/features/tournaments/Standings.tsx
 msgid "{wins}W {draws}D {losses}L · SB {sonnebornBerger}"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "#{rank} of {of}"
 msgstr ""
 
 #: apps/web/src/features/watch/GamesRail.tsx
@@ -179,12 +195,17 @@ msgstr ""
 msgid "50-move draw"
 msgstr ""
 
+#: apps/web/src/features/play/AloneInDm.tsx
 #: apps/web/src/features/play/Lobby.tsx
 msgid "8 levels, from First steps to Master"
 msgstr ""
 
 #: apps/web/src/features/session/SessionScreen.tsx
 msgid "A clock ran out. The other side can take the win, or give 2:00 and keep playing. If they don't answer in 30 seconds, they win."
+msgstr ""
+
+#: apps/web/src/features/play/AloneInDm.tsx
+msgid "A new position every day"
 msgstr ""
 
 #: apps/web/src/features/tournaments/howTo.ts
@@ -220,6 +241,22 @@ msgstr ""
 msgid "About {lower}"
 msgstr ""
 
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Add"
+msgstr ""
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Add {name}"
+msgstr ""
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Add from the room"
+msgstr ""
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Added"
+msgstr ""
+
 #: apps/web/src/features/modes/simul/SimulGame.tsx
 msgid "After you move, the next board that waits for you opens by itself."
 msgstr ""
@@ -227,6 +264,11 @@ msgstr ""
 #. Underlined inside "by agreement"; must match that translation
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "agreement"
+msgstr ""
+
+#: apps/web/src/features/play/PeoplePanel.tsx
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "All"
 msgstr ""
 
 #: apps/web/src/features/modes/simul/SimulGame.tsx
@@ -269,6 +311,14 @@ msgstr ""
 msgid "An open challenge is a game offer anyone in this room can accept. To play someone specific, tap Challenge next to their name: only they get the invite. It expires after 2 minutes."
 msgstr ""
 
+#: apps/web/src/features/play/ShowMore.tsx
+msgid "and {rest} more"
+msgstr ""
+
+#: apps/web/src/features/play/PeoplePanel.tsx
+msgid "And {rest} more. Search to find someone."
+msgstr ""
+
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "And that is you. Champion!"
 msgstr ""
@@ -294,8 +344,8 @@ msgstr ""
 msgid "Asked"
 msgstr ""
 
-#: apps/web/src/features/play/Lobby.tsx
-msgid "At a {statusMode} table"
+#: apps/web/src/features/play/PeoplePanel.tsx
+msgid "At a {mode} table"
 msgstr ""
 
 #: apps/web/src/features/modes/standard/index.ts
@@ -337,7 +387,7 @@ msgstr ""
 msgid "Back to tournament"
 msgstr ""
 
-#: apps/web/src/features/tournaments/TournamentPage.tsx
+#: apps/web/src/features/tournaments/StandingsBoard.tsx
 msgid "Be the first to join!"
 msgstr ""
 
@@ -471,6 +521,10 @@ msgstr ""
 
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Challenge sent to the room"
+msgstr ""
+
+#: apps/web/src/features/play/PeoplePanel.tsx
+msgid "Challenged you"
 msgstr ""
 
 #: apps/web/src/features/play/PlayWatcher.tsx
@@ -633,6 +687,14 @@ msgstr ""
 msgid "Every game in this room, live. Tap a board to watch it big; the others stay on the side. You can see every move but you can't play in them."
 msgstr ""
 
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "Every mode"
+msgstr ""
+
+#: apps/web/src/features/play/PeoplePanel.tsx
+msgid "Everyone is busy right now."
+msgstr ""
+
 #: apps/web/src/features/session/WaitingRoom.tsx
 msgid "Everyone is ready. Press Start!"
 msgstr ""
@@ -669,6 +731,15 @@ msgstr ""
 msgid "Fight for the middle of the board with your pawns and knights."
 msgstr ""
 
+#: apps/web/src/features/tournaments/StandingsBoard.tsx
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "Find a player"
+msgstr ""
+
+#: apps/web/src/features/play/PeoplePanel.tsx
+msgid "Find someone"
+msgstr ""
+
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Finding your next opponent"
 msgstr ""
@@ -686,7 +757,7 @@ msgstr ""
 msgid "Format"
 msgstr ""
 
-#: apps/web/src/features/play/Lobby.tsx
+#: apps/web/src/features/play/PeoplePanel.tsx
 msgid "Free"
 msgstr ""
 
@@ -743,6 +814,10 @@ msgstr ""
 
 #: apps/web/src/features/play/LiveGames.tsx
 msgid "Games being played in this room right now. Tap Watch to follow one live, or Watch all to see every board at once. You can see every move but you can't play in them."
+msgstr ""
+
+#: apps/web/src/features/play/OpenChallenges.tsx
+msgid "Games someone opened for anyone here. Tap Play to take one; the first to tap gets it."
 msgstr ""
 
 #: apps/web/src/features/tournaments/howTo.ts
@@ -913,11 +988,12 @@ msgstr ""
 msgid "In {m} min"
 msgstr ""
 
-#: apps/web/src/features/play/Lobby.tsx
-msgid "In {statusMode}"
+#: apps/web/src/features/play/PeoplePanel.tsx
+msgid "In {mode}"
 msgstr ""
 
 #: apps/web/src/features/play/Lobby.tsx
+#: apps/web/src/features/watch/WatchPage.tsx
 msgid "In this room"
 msgstr ""
 
@@ -987,6 +1063,7 @@ msgstr ""
 msgid "Just throw"
 msgstr ""
 
+#: apps/web/src/features/play/AloneInDm.tsx
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Just you in here"
 msgstr ""
@@ -1040,6 +1117,7 @@ msgstr ""
 msgid "Laugh"
 msgstr ""
 
+#: apps/web/src/features/play/AloneInDm.tsx
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Learn"
 msgstr ""
@@ -1126,7 +1204,12 @@ msgid "Misclicked? Tap Undo to ask your friend for a takeback. They can say yes 
 msgstr ""
 
 #: apps/web/src/features/play/NewGamePanel.tsx
+#: apps/web/src/features/watch/WatchPage.tsx
 msgid "Mode"
+msgstr ""
+
+#: apps/web/src/features/tournaments/TournamentPage.tsx
+msgid "More games"
 msgstr ""
 
 #: apps/web/src/features/session/WaitingRoom.tsx
@@ -1179,6 +1262,10 @@ msgstr ""
 msgid "Next game"
 msgstr ""
 
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "Next page"
+msgstr ""
+
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Next round"
 msgstr ""
@@ -1222,12 +1309,21 @@ msgstr ""
 msgid "No tournaments yet"
 msgstr ""
 
-#: apps/web/src/features/play/Lobby.tsx
+#: apps/web/src/features/play/PeoplePanel.tsx
+#: apps/web/src/features/tournaments/StandingsBoard.tsx
+msgid "Nobody by that name."
+msgstr ""
+
+#: apps/web/src/features/play/PeoplePanel.tsx
 msgid "Nobody else yet. Invite a friend!"
 msgstr ""
 
+#: apps/web/src/features/play/PeoplePanel.tsx
+msgid "Nobody playing right now."
+msgstr ""
+
 #: apps/web/src/features/session/WaitingRoom.tsx
-#: apps/web/src/features/tournaments/TournamentPage.tsx
+#: apps/web/src/features/tournaments/StandingsBoard.tsx
 #: apps/web/src/features/tournaments/TournamentsPage.tsx
 msgid "Nobody yet"
 msgstr ""
@@ -1312,6 +1408,10 @@ msgstr ""
 msgid "Open challenge or a friend?"
 msgstr ""
 
+#: apps/web/src/features/play/OpenChallenges.tsx
+msgid "Open games"
+msgstr ""
+
 #: apps/web/src/features/watch/WatchPage.tsx
 msgid "Open or join a room in the lobby to see its games."
 msgstr ""
@@ -1367,6 +1467,10 @@ msgstr ""
 #: apps/web/src/features/watch/watchGames.ts
 msgctxt "game result"
 msgid "Over"
+msgstr ""
+
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "Pages"
 msgstr ""
 
 #: apps/web/src/features/session/OfferBanner.tsx
@@ -1432,9 +1536,14 @@ msgid "Pieces are worth about: pawn 1, knight 3, bishop 3, rook 5, queen 9."
 msgstr ""
 
 #: apps/web/src/features/play/ChallengeCard.tsx
+#: apps/web/src/features/play/OpenChallenges.tsx
 #: apps/web/src/features/play/PlayWatcher.tsx
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Play"
+msgstr ""
+
+#: apps/web/src/features/play/OpenChallenges.tsx
+msgid "Play {name}"
 msgstr ""
 
 #: apps/web/src/features/play/Lobby.tsx
@@ -1457,9 +1566,17 @@ msgstr ""
 msgid "Play solo"
 msgstr ""
 
+#: apps/web/src/features/play/AloneInDm.tsx
+msgid "Play the computer"
+msgstr ""
+
 #: apps/web/src/features/play/Lobby.tsx
 #: apps/web/src/features/play/RoomGate.tsx
 msgid "Play with friends"
+msgstr ""
+
+#: apps/web/src/features/play/PeoplePanel.tsx
+msgid "Played you lately"
 msgstr ""
 
 #: apps/web/src/features/tournaments/Crosstable.tsx
@@ -1470,8 +1587,16 @@ msgstr ""
 msgid "Players ({rrCount}/{rrMax})"
 msgstr ""
 
+#: apps/web/src/features/play/PeoplePanel.tsx
+msgid "Playing"
+msgstr ""
+
 #: apps/web/src/features/session/sessionHooks.ts
 msgid "Playing {modeLabel}"
+msgstr ""
+
+#: apps/web/src/features/play/PeoplePanel.tsx
+msgid "Playing with you"
 msgstr ""
 
 #: apps/web/src/features/modes/simul/SimulGame.tsx
@@ -1480,6 +1605,10 @@ msgstr ""
 
 #: apps/web/src/features/modes/simul/howTo.ts
 msgid "Press N to jump to the next board that waits for you."
+msgstr ""
+
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "Previous page"
 msgstr ""
 
 #: apps/web/src/features/tournaments/Crosstable.tsx
@@ -1532,6 +1661,10 @@ msgstr ""
 
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "Rematch? Yes!"
+msgstr ""
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Remove {name}"
 msgstr ""
 
 #: apps/web/src/features/session/finalPosition.ts
@@ -1650,8 +1783,25 @@ msgstr ""
 msgid "Set up a game anyway"
 msgstr ""
 
+#: apps/web/src/features/play/AloneInDm.tsx
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Short lessons, one idea at a time"
+msgstr ""
+
+#: apps/web/src/features/play/PeoplePanel.tsx
+msgid "Show"
+msgstr ""
+
+#: apps/web/src/features/tournaments/StandingsBoard.tsx
+msgid "Show 50 more"
+msgstr ""
+
+#: apps/web/src/features/play/ShowMore.tsx
+msgid "Show more ({hidden})"
+msgstr ""
+
+#: apps/web/src/features/play/PeoplePanel.tsx
+msgid "Show more ({rest})"
 msgstr ""
 
 #: apps/web/src/features/reactions/ReactionButton.tsx
@@ -1937,6 +2087,10 @@ msgstr ""
 msgid "To move"
 msgstr ""
 
+#: apps/web/src/features/play/AloneInDm.tsx
+msgid "To play a friend, start Rok in a DM or a voice channel with them."
+msgstr ""
+
 #: apps/web/src/features/session/SessionScreen.tsx
 #: apps/web/src/features/watch/WatchPage.tsx
 msgid "To the lobby"
@@ -1946,8 +2100,13 @@ msgstr ""
 msgid "To unlock: {how}"
 msgstr ""
 
+#: apps/web/src/features/play/AloneInDm.tsx
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Today's quest"
+msgstr ""
+
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "Tournament"
 msgstr ""
 
 #: apps/web/src/features/tournaments/TournamentPage.tsx
@@ -2063,10 +2222,15 @@ msgstr ""
 msgid "Watch {player} against {opponent}"
 msgstr ""
 
+#: apps/web/src/features/play/AloneInDm.tsx
 #: apps/web/src/features/play/LiveGames.tsx
 #: apps/web/src/features/watch/TournamentWatch.tsx
 #: apps/web/src/features/watch/WatchPage.tsx
 msgid "Watch all"
+msgstr ""
+
+#: apps/web/src/features/watch/TournamentWatch.tsx
+msgid "Watch all ({total})"
 msgstr ""
 
 #: apps/web/src/features/play/LiveGames.tsx
@@ -2102,6 +2266,10 @@ msgstr ""
 
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Who beat who"
+msgstr ""
+
+#: apps/web/src/features/watch/WatchPage.tsx
+msgid "Whose games"
 msgstr ""
 
 #: apps/web/src/features/session/FlagOverlay.tsx
@@ -2140,6 +2308,10 @@ msgstr ""
 msgid "With this room"
 msgstr ""
 
+#: apps/web/src/features/play/PeoplePanel.tsx
+msgid "With you"
+msgstr ""
+
 #: apps/web/src/features/reactions/emotes.ts
 msgid "Wow"
 msgstr ""
@@ -2163,6 +2335,10 @@ msgstr ""
 #: apps/web/src/features/watch/GameMini.tsx
 #: apps/web/src/features/watch/watchGames.ts
 msgid "You"
+msgstr ""
+
+#: apps/web/src/features/play/PeoplePanel.tsx
+msgid "You challenged them"
 msgstr ""
 
 #: apps/web/src/features/tournaments/TournamentPage.tsx

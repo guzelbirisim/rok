@@ -8,6 +8,11 @@ msgstr ""
 "Language: en\n"
 
 #. js-lingui-explicit-id
+#: apps/server/src/trpc/context.ts
+msgid "Rok is open in too many places. Close a tab and try again."
+msgstr "Rok is open in too many places. Close a tab and try again."
+
+#. js-lingui-explicit-id
 #: apps/server/src/trpc/init.ts
 msgid "Something went wrong on our side. Try again."
 msgstr "Something went wrong on our side. Try again."
@@ -198,6 +203,11 @@ msgstr "A short update is coming. New games can start again in a few minutes."
 
 #. js-lingui-explicit-id
 #: apps/server/src/platform/discord.ts
+msgid "Discord sent something we could not read. Try again later."
+msgstr "Discord sent something we could not read. Try again later."
+
+#. js-lingui-explicit-id
+#: apps/server/src/platform/discord.ts
 msgid "Discord sign-in ran out. Reopen Rok and try again."
 msgstr "Discord sign-in ran out. Reopen Rok and try again."
 
@@ -205,6 +215,11 @@ msgstr "Discord sign-in ran out. Reopen Rok and try again."
 #: apps/server/src/platform/discord.ts
 msgid "Discord didn't take the picture. Try again in a moment."
 msgstr "Discord didn't take the picture. Try again in a moment."
+
+#. js-lingui-explicit-id
+#: apps/server/src/platform/limits.ts
+msgid "Slow down a little, then try again in a minute."
+msgstr "Slow down a little, then try again in a minute."
 
 #. js-lingui-explicit-id
 #: apps/server/src/platform/rooms.ts
@@ -321,6 +336,11 @@ msgstr "That one is still locked."
 #: apps/server/src/modules/reactions/service.ts
 msgid "Easy there! Wait a moment before the next one."
 msgstr "Easy there! Wait a moment before the next one."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/reactions/service.ts
+msgid "Only the players and people in the room can react here."
+msgstr "Only the players and people in the room can react here."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/profile/router.ts

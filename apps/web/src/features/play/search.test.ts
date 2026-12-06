@@ -27,10 +27,21 @@ describe('room codes', () => {
     expect(parseRoomCode('https://rok.example/play')).toBeNull();
   });
 
-  it('makes readable random codes and links back to them', () => {
-    const code = randomRoomCode(() => 0.5);
-    expect(code).toMatch(/^[a-z2-9]{6}$/);
+  it('makes readable, unguessable random codes and links back to them', () => {
+    const code = randomRoomCode();
+    expect(code).toMatch(/^[a-hjkmnp-z2-9]{10}$/);
+    expect(randomRoomCode()).not.toBe(code);
     expect(parseRoomCode(inviteLink('https://rok.example', code))).toBe(code);
+    // Older 6-letter codes still open their rooms.
+    expect(parseRoomCode('abc234')).toBe('abc234');
+  });
+
+  it('draws every letter evenly, skipping bytes that would bias the code', () => {
+    // 248 and up would favour the first letters (256 isn't a multiple of 31), so they're skipped.
+    const bytes = [255, 248, 0, 30, 31, 247, 1, 2, 3, 4, 5, 6, 7];
+    let next = 0;
+    const code = randomRoomCode((n) => Uint8Array.from({ length: n }, () => bytes[next++ % bytes.length]!));
+    expect(code).toBe('a9a9bcdefg');
   });
 });
 

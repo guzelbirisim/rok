@@ -531,15 +531,16 @@ export class DailyCards {
   }
 
   /**
-   * Posts `day`'s summary as a follow-up of this launch, once per community and only if someone played
-   * there that day. The row is claimed first, and given back if the post fails. The picture is the
-   * day's podium when someone won a game, else the Daily quest recap on a day with only the Daily
-   * quest, else none.
+   * Posts `day`'s summary as a follow-up of this launch, once per community and only if there were games
+   * there that day or someone cleared the Daily quest: failed or unfinished quests alone post nothing.
+   * The row is claimed first, and given back if the post fails. The picture is the day's podium when
+   * someone won a game, else the Daily quest recap when someone cleared it, else none.
    */
   private async postSummary(launch: Launch, communityId: string, day: number): Promise<void> {
     const plays = this.plays.ofDay(communityId, day);
     const daily = this.boards.dayPlayers(day, communityId);
-    if (plays.length === 0 && daily.length === 0) return;
+    const cleared = daily.some((p) => p.status === 'won');
+    if (plays.length === 0 && !cleared) return;
     const claimed = this.db
       .insert(dailySummaries)
       .values({ communityId, day, postedAt: this.time.now() })
@@ -569,7 +570,7 @@ export class DailyCards {
           champion: champion?.winnerId ? { name: nameOf(champion.winnerId), tournament: champion.name, format: champion.format } : null,
         };
         image = { png: await podiumPng(data, i18n), filename: 'podium.png' };
-      } else if (plays.length === 0) {
+      } else if (cleared) {
         image = { png: await recapPng(this.boards.recapData(day, communityId, scope), locale), filename: 'recap.png' };
       }
       sent = await this.discord.followUp(launch.token, { content, components: [playNowRow(locale)], ...(image ? { image } : {}) });

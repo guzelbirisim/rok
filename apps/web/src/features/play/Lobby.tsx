@@ -5,9 +5,9 @@ import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { CheckIcon, CopyIcon, CpuIcon, DoorOpenIcon, GraduationCapIcon, LinkIcon, PlusIcon, TargetIcon, UserPlusIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { type ReactNode, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { isDiscord } from '@/lib/discord';
+import { isDiscord, isDiscordDm } from '@/lib/discord';
 import { playSound } from '@/lib/sound';
 import { track } from '@/lib/telemetry';
 import { errorMessage, useTRPC } from '@/lib/trpc';
@@ -15,10 +15,9 @@ import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useUser } from '@/stores/session';
 import { Button } from '@/ui/button';
 import { TipBanner } from '@/ui/kit/HelpSheet';
-import { HrefLink } from '@/ui/kit/HrefLink';
 import { InfoHint } from '@/ui/kit/InfoHint';
 import { Panel } from '@/ui/kit/Panel';
-import { TINTS, type Tint, tintStyle } from '@/ui/kit/tints';
+import { type Tint, tintStyle } from '@/ui/kit/tints';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { Skeleton } from '@/ui/skeleton';
 import { Tip } from '@/ui/tooltip';
@@ -27,10 +26,14 @@ import { inviteToRoom } from '../room/InviteButton';
 import { RoomError } from '../room/RoomError';
 import { useRoom } from '../room/RoomProvider';
 import { useWebRoom } from '../room/store';
-import { ChallengeCard } from './ChallengeCard';
+import { AloneInDm } from './AloneInDm';
+import { ChallengeCard, ChallengesToMe } from './ChallengeCard';
+import { isAloneInDm } from './dmLobby';
 import { LiveGames } from './LiveGames';
 import { NewGamePanel, OpenGameButton } from './NewGamePanel';
-import { memberStatus } from './people';
+import { OpenChallenges } from './OpenChallenges';
+import { PeoplePanel } from './PeoplePanel';
+import { SoloLink } from './SoloLink';
 import { inviteLink } from './search';
 import { currentSetup } from './setupStore';
 import { TableList } from './TableList';
@@ -45,13 +48,21 @@ export function Lobby({ room, mode }: { room: RoomRef; mode: ModeId }) {
   useRoomInUrl(room);
 
   if (!snapshot) return status === 'error' ? <RoomError className="mt-10" /> : <LobbySkeleton />;
-  const lobby: LobbySection = snapshot.sections.lobby ?? { challenges: [], tables: [], live: [] };
-  const incoming = lobby.challenges.filter((c) => c.from.id !== me.id && (c.to === null || c.to.id === me.id));
+  const lobby: LobbySection = snapshot.sections.lobby ?? {
+    challenges: [],
+    tables: [],
+    live: [],
+    counts: { openChallenges: 0, tables: 0, live: 0 },
+  };
+  // Big cards for the ones to you, a compact list for the ones open to anyone.
+  const toMe = lobby.challenges.filter((c) => c.to?.id === me.id);
+  const open = lobby.challenges.filter((c) => c.to === null && c.from.id !== me.id);
   const outgoing = lobby.challenges.filter((c) => c.from.id === me.id);
-  const others = snapshot.members.filter((m) => m.id !== me.id);
-  const nothingGoingOn = incoming.length === 0 && outgoing.length === 0 && lobby.tables.length === 0 && lobby.live.length === 0;
+  const openTotal = Math.max(open.length, lobby.counts.openChallenges - outgoing.filter((c) => c.to === null).length);
+  const nothingGoingOn = lobby.challenges.length === 0 && lobby.counts.tables === 0 && lobby.counts.live === 0;
 
-  if (others.length === 0 && nothingGoingOn && !setUpAnyway) {
+  if (isAloneInDm(isDiscordDm, snapshot.memberCount, lobby)) return <AloneInDm live={lobby.counts.live} />;
+  if (snapshot.memberCount <= 1 && nothingGoingOn && !setUpAnyway) {
     return <JustYou room={room} me={me} onSetUp={() => setSetUpAnyway(true)} />;
   }
 
@@ -62,7 +73,7 @@ export function Lobby({ room, mode }: { room: RoomRef; mode: ModeId }) {
         <Trans>Pick a game below, then tap Challenge next to a friend or open it for anyone here.</Trans>
       </TipBanner>
       <AnimatePresence>
-        {incoming.length > 0 && (
+        {toMe.length > 0 && (
           <motion.section
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -72,11 +83,7 @@ export function Lobby({ room, mode }: { room: RoomRef; mode: ModeId }) {
             <h2 className="arcade-label text-sm text-star">
               <Trans>Up for a game?</Trans>
             </h2>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {incoming.map((c) => (
-                <ChallengeCard key={c.id} challenge={c} direction="incoming" />
-              ))}
-            </div>
+            <ChallengesToMe challenges={toMe} />
           </motion.section>
         )}
       </AnimatePresence>
@@ -84,7 +91,7 @@ export function Lobby({ room, mode }: { room: RoomRef; mode: ModeId }) {
         <NewGamePanel room={room} mode={mode} withAction={!twoColumns} />
         <div className="flex flex-col gap-4">
           {twoColumns && <OpenGameButton room={room} mode={mode} />}
-          <PeopleHere members={others} outgoing={outgoing} room={room} mode={mode} lobby={lobby} />
+          <PeopleHere outgoing={outgoing} room={room} mode={mode} />
           {outgoing.length > 0 && (
             <Panel className="flex flex-col gap-2.5 p-4">
               <h2 className="arcade-label text-sm text-accent">
@@ -95,8 +102,9 @@ export function Lobby({ room, mode }: { room: RoomRef; mode: ModeId }) {
               ))}
             </Panel>
           )}
-          <TableList tables={lobby.tables} />
-          <LiveGames games={lobby.live} />
+          <OpenChallenges challenges={open} total={openTotal} />
+          <TableList tables={lobby.tables} total={lobby.counts.tables} />
+          <LiveGames games={lobby.live} total={lobby.counts.live} />
         </div>
       </div>
     </div>
@@ -172,19 +180,7 @@ function LobbyHeader({ room }: { room: RoomRef }) {
 }
 
 /** Everyone else in the room, what they're up to, and a Challenge button with the current setup. */
-function PeopleHere({
-  members,
-  outgoing,
-  room,
-  mode,
-  lobby,
-}: {
-  members: PublicUser[];
-  outgoing: ChallengeView[];
-  room: RoomRef;
-  mode: ModeId;
-  lobby: LobbySection;
-}) {
+function PeopleHere({ outgoing, room, mode }: { outgoing: ChallengeView[]; room: RoomRef; mode: ModeId }) {
   const { t } = useLingui();
   const trpc = useTRPC();
   const canChallenge = modeInfo(mode).start === 'challenge';
@@ -202,65 +198,43 @@ function PeopleHere({
   const sentTo = new Set(outgoing.flatMap((c) => (c.to ? [c.to.id] : [])));
 
   return (
-    <Panel className="flex flex-col gap-3 p-4">
-      <h2 className="arcade-label flex items-center gap-1.5 text-sm text-accent">
-        {room.kind === 'discord' ? <Trans>Here now</Trans> : <Trans>In this room</Trans>}
-        {(room.kind === 'discord' || (canChallenge && members.length > 0)) && (
+    <PeoplePanel
+      room={room}
+      title={room.kind === 'discord' ? <Trans>Here now</Trans> : <Trans>In this room</Trans>}
+      hint={
+        (room.kind === 'discord' || canChallenge) && (
           <InfoHint title={room.kind === 'discord' ? msg`Here now` : msg`Challenge a friend`} side="left">
             {room.kind === 'discord' && <Trans>The people who have Rok open in this channel, voice or text.</Trans>}{' '}
-            {canChallenge && members.length > 0 && (
+            {canChallenge && (
               <Trans>Tap Challenge next to a friend to send them a game with your settings. They get a pop-up to accept.</Trans>
             )}
           </InfoHint>
-        )}
-      </h2>
-      {members.length === 0 && (
-        <p className="text-sm font-semibold text-muted-foreground">
-          <Trans>Nobody else yet. Invite a friend!</Trans>
-        </p>
-      )}
-      <ul className="flex flex-col gap-2.5">
-        {members.map((m, i) => {
-          const status = memberStatus(m.id, lobby.live, lobby.tables);
-          const sent = sentTo.has(m.id);
-          const statusMode = status.kind === 'free' ? '' : t(modeInfo(status.mode).label);
-          const name = m.name;
-          return (
-            <motion.li
-              key={m.id}
-              initial={{ x: 12, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              transition={{ delay: i * 0.04 }}
-              className="flex min-w-0 items-center gap-3"
-            >
-              <UserAvatar user={m} size="md" connection="online" />
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate font-bold">{m.name}</span>
-                <span className="truncate text-xs font-bold text-muted-foreground">
-                  {status.kind === 'free' ? t`Free` : status.kind === 'playing' ? t`In ${statusMode}` : t`At a ${statusMode} table`}
-                </span>
-              </span>
-              {canChallenge && status.kind === 'free' && (
-                <Button
-                  size="sm"
-                  variant={sent ? 'secondary' : 'primary'}
-                  disabled={sent || challenge.isPending}
-                  aria-label={sent ? t`Challenge sent to ${name}` : t`Challenge ${name}`}
-                  onClick={() => challenge.mutate({ room, to: m.id, setup: currentSetup(mode) })}
-                >
-                  {sent && <CheckIcon />}
-                  {sent ? <Trans>Sent</Trans> : <Trans>Challenge</Trans>}
-                </Button>
-              )}
-            </motion.li>
-          );
-        })}
-      </ul>
-    </Panel>
+        )
+      }
+      action={({ user, status }) => {
+        if (!canChallenge || status.kind !== 'free') return null;
+        const sent = sentTo.has(user.id);
+        const name = user.name;
+        return (
+          <Button
+            size="sm"
+            variant={sent ? 'secondary' : 'primary'}
+            disabled={sent || challenge.isPending}
+            aria-label={sent ? t`Challenge sent to ${name}` : t`Challenge ${name}`}
+            onClick={() => challenge.mutate({ room, to: user.id, setup: currentSetup(mode) })}
+          >
+            {sent && <CheckIcon />}
+            {sent ? <Trans>Sent</Trans> : <Trans>Challenge</Trans>}
+          </Button>
+        );
+      }}
+    />
   );
 }
 
 const EMPTY_SEATS: Tint[] = ['sky', 'yellow', 'pink'];
+/** Long labels (Turkish) wrap inside the button; a smaller face on phones keeps them to two lines. */
+const INVITE_BUTTON = 'h-auto min-h-14 max-w-full whitespace-normal py-2 max-sm:px-4 max-sm:text-lg';
 
 /** Nobody else is here: invite someone, or play something solo meanwhile. */
 function JustYou({ room, me, onSetUp }: { room: RoomRef; me: PublicUser; onSetUp: () => void }) {
@@ -273,9 +247,11 @@ function JustYou({ room, me, onSetUp }: { room: RoomRef; me: PublicUser; onSetUp
     else void inviteToRoom(room);
   };
   return (
-    <div className="grid min-h-[calc(100dvh-var(--shell-top)-var(--shell-bottom)-1rem)] grid-cols-[minmax(0,1fr)] items-center gap-8 py-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-12">
-      <section className="flex flex-col items-start gap-5">
-        <div className="flex items-center gap-3" aria-hidden>
+    // Fits under the bars without scrolling on a 360x640 phone: smaller title and gaps, no seats row on short
+    // screens, and the solo picks as one row of tiles.
+    <div className="grid min-h-[calc(100dvh-var(--shell-top)-var(--shell-bottom)-1rem)] grid-cols-[minmax(0,1fr)] content-center gap-5 py-2 sm:gap-8 sm:py-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-center lg:gap-12">
+      <section className="flex flex-col items-start gap-3 sm:gap-5">
+        <div className="flex items-center gap-3 max-lg:[@media(max-height:700px)]:hidden" aria-hidden>
           <UserAvatar user={me} size="lg" className="rounded-[14px]" />
           {EMPTY_SEATS.map((tint) => (
             <span
@@ -287,10 +263,10 @@ function JustYou({ room, me, onSetUp }: { room: RoomRef; me: PublicUser; onSetUp
             </span>
           ))}
         </div>
-        <h1 className="arcade-title text-4xl leading-none sm:text-5xl">
+        <h1 className="arcade-title text-3xl leading-none sm:text-5xl">
           <Trans>Just you in here</Trans>
         </h1>
-        <p className="max-w-md font-semibold text-muted-foreground">
+        <p className="max-w-md text-sm font-semibold text-muted-foreground sm:text-base">
           {web ? (
             <Trans>Friend games need someone else in this room. Invite a friend, or play while you wait.</Trans>
           ) : (
@@ -299,53 +275,59 @@ function JustYou({ room, me, onSetUp }: { room: RoomRef; me: PublicUser; onSetUp
         </p>
         <div className="flex flex-wrap gap-x-3 gap-y-4">
           {(isDiscord || share) && (
-            <Button size="lg" onClick={invite} className="h-auto min-h-14 max-w-full whitespace-normal py-2">
+            <Button size="lg" onClick={invite} className={INVITE_BUTTON}>
               <UserPlusIcon /> <Trans>Invite friends</Trans>
             </Button>
           )}
-          {web && (
-            <Button
-              size="lg"
-              variant={share ? 'secondary' : 'primary'}
-              onClick={() => void inviteToRoom(room)}
-              className="h-auto min-h-14 max-w-full whitespace-normal py-2"
-            >
+          {web && !share && (
+            <Button size="lg" onClick={() => void inviteToRoom(room)} className={INVITE_BUTTON}>
               <LinkIcon /> <Trans>Copy invite link</Trans>
             </Button>
           )}
         </div>
-        <Button variant="quiet" size="sm" onClick={onSetUp}>
-          <Trans>Set up a game anyway</Trans>
-        </Button>
+        {/* With a share sheet, copying the link is the small extra, beside "anyway", so phones keep one big button. */}
+        <div className="flex flex-wrap gap-3">
+          {web && share && (
+            <Button variant="secondary" size="sm" onClick={() => void inviteToRoom(room)}>
+              <LinkIcon /> <Trans>Copy invite link</Trans>
+            </Button>
+          )}
+          <Button variant="quiet" size="sm" onClick={onSetUp}>
+            <Trans>Set up a game anyway</Trans>
+          </Button>
+        </div>
       </section>
       <section className="flex flex-col gap-3">
         <h2 className="arcade-label text-sm text-accent">
           <Trans>Play solo</Trans>
         </h2>
-        <SoloLink href="/daily" icon={<TargetIcon />} tint="green" title={t`Today's quest`} text={t`One position for the whole server`} />
-        <SoloLink href="/computer" icon={<CpuIcon />} tint="blue" title={t`Play a bot`} text={t`8 levels, from First steps to Master`} />
-        <SoloLink href="/learn" icon={<GraduationCapIcon />} tint="sky" title={t`Learn`} text={t`Short lessons, one idea at a time`} />
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-1">
+          <SoloLink
+            tileOnPhones
+            href="/daily"
+            icon={<TargetIcon />}
+            tint="green"
+            title={t`Today's quest`}
+            text={t`One position for the whole server`}
+          />
+          <SoloLink
+            tileOnPhones
+            href="/computer"
+            icon={<CpuIcon />}
+            tint="blue"
+            title={t`Play a bot`}
+            text={t`8 levels, from First steps to Master`}
+          />
+          <SoloLink
+            tileOnPhones
+            href="/learn"
+            icon={<GraduationCapIcon />}
+            tint="sky"
+            title={t`Learn`}
+            text={t`Short lessons, one idea at a time`}
+          />
+        </div>
       </section>
     </div>
-  );
-}
-
-function SoloLink({ href, icon, tint, title, text }: { href: string; icon: ReactNode; tint: Tint; title: string; text: string }) {
-  return (
-    <HrefLink
-      href={href}
-      className="arcade-panel press-3d flex items-center gap-4 p-4 outline-none [--press-edge:var(--ink)] focus-visible:ring-4 focus-visible:ring-ring/60"
-    >
-      <span
-        style={{ background: TINTS[tint] }}
-        className="grid size-12 shrink-0 place-items-center rounded-[14px] border-3 border-ink text-ink [&_svg]:size-6"
-      >
-        {icon}
-      </span>
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="arcade-label text-base">{title}</span>
-        <span className="truncate text-xs font-bold text-muted-foreground">{text}</span>
-      </span>
-    </HrefLink>
   );
 }

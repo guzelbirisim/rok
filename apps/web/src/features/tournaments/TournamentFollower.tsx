@@ -1,21 +1,19 @@
-import type { TournamentView } from '@rok/shared';
+import { useSubscription } from '@trpc/tanstack-react-query';
 import { useEffect, useRef } from 'react';
 import { playSound } from '@/lib/sound';
+import { useTRPC } from '@/lib/trpc';
 import { useAutoOpenSession } from '../session/openSession';
-import { useTournamentFeed } from './useTournamentFeed';
 
 /**
- * Takes the viewer to their game as soon as the tournament pairs them. `currentSessionId` is the
- * game on screen (null on the tournament page, where a game already running on arrival gets a Play
- * button instead of a jump).
+ * Takes the viewer to their game as soon as the tournament pairs them. `next` is your current game in the
+ * tournament (undefined until known). `currentSessionId` is the game on screen (null on the tournament page,
+ * where a game already running on arrival gets a Play button instead of a jump).
  */
-export function useFollowPairings(view: TournamentView | null, currentSessionId: string | null): void {
+export function useFollowPairings(next: string | null | undefined, currentSessionId: string | null): void {
   const openSession = useAutoOpenSession();
   const previous = useRef<string | null | undefined>(undefined);
-  const loaded = view !== null;
-  const next = view?.you?.sessionId ?? null;
   useEffect(() => {
-    if (!loaded) return;
+    if (next === undefined) return;
     const before = previous.current;
     previous.current = next;
     if (next === null || next === currentSessionId || next === before) return;
@@ -23,12 +21,16 @@ export function useFollowPairings(view: TournamentView | null, currentSessionId:
     void openSession(next).then((opened) => {
       if (opened) playSound('notify');
     });
-  }, [loaded, next, currentSessionId, openSession]);
+  }, [next, currentSessionId, openSession]);
 }
 
-/** For the session screen after a tournament game: follows the tournament and jumps into the next pairing. */
+/**
+ * For the session screen after a tournament game: jumps into the next pairing. Follows only your own part
+ * of the tournament (`myGame`), which changes when you're paired, not on every result.
+ */
 export function TournamentFollower({ tournamentId, currentSessionId }: { tournamentId: string; currentSessionId: string }) {
-  const { view } = useTournamentFeed(tournamentId);
-  useFollowPairings(view, currentSessionId);
+  const trpc = useTRPC();
+  const mine = useSubscription(trpc.tournaments.myGame.subscriptionOptions({ id: tournamentId }));
+  useFollowPairings(mine.data ? mine.data.sessionId : undefined, currentSessionId);
   return null;
 }

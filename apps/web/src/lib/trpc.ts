@@ -67,6 +67,8 @@ export const trpcClient = createTRPCClient<AppRouter>({
       true: [retryLink(transportRetry), wsLink({ client: wsClient })],
       false: httpBatchLink({
         url: '/api/trpc',
+        // The server refuses bigger batches (MAX_HTTP_BATCH).
+        maxItems: 10,
         headers: () => ({ 'Accept-Language': activeLocale(), ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}) }),
       }),
     }),

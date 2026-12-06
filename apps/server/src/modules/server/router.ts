@@ -17,6 +17,8 @@ export const serverRouter = router({
     const changes = events.changes(SERVER_TOPIC, signal);
     try {
       yield { type: 'server.hello', server: deploy.info() };
+      // Sent: room data on this connection may go out now (rooms.watch waits for it).
+      ctx.connection?.helloSent();
       if (deploy.updating) yield { type: 'server.updating' };
       for await (const _ of changes) {
         yield deploy.updating ? { type: 'server.updating' } : { type: 'server.drain', draining: deploy.draining };

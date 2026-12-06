@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import type { LoginHandoff } from '@rok/shared';
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import type { Services } from '../../services';
-import { readCookie, setAuthCookie } from './cookies';
+import { clearAuthCookie, readAuthCookie, setAuthCookie } from './cookies';
 
 export const HANDOFF_COOKIE = 'rok_handoff';
 const HANDOFF_TTL_MS = 60_000;
@@ -63,8 +63,9 @@ export function finishWebLogin(
 /** POST /api/auth/handoff: trades this browser's handoff cookie for a session token, once. */
 export function registerHandoffRoute(app: FastifyInstance, { env, handoffs, users, tokens }: Services): void {
   app.post('/api/auth/handoff', async (req, reply) => {
-    const id = readCookie(req, HANDOFF_COOKIE);
-    setAuthCookie(reply, HANDOFF_COOKIE, '', 0, env.PUBLIC_URL.startsWith('https:'));
+    const secure = env.PUBLIC_URL.startsWith('https:');
+    const id = readAuthCookie(req, HANDOFF_COOKIE, secure);
+    clearAuthCookie(reply, HANDOFF_COOKIE, secure);
     reply.header('Cache-Control', 'no-store');
     const userId = id ? handoffs.redeem(id) : null;
     const user = userId ? users.get(userId) : null;

@@ -1,6 +1,8 @@
-import type { RoomBoards, WatchGame } from '@rok/shared';
+import { type RoomBoards, WATCH_BOARDS_MAX, type WatchBoardsInput, type WatchGame, type WatchIndex } from '@rok/shared';
+import type { Connection } from '../../platform/connection';
 import type { ChangeFeed, EventBus } from '../../platform/events';
-import { roomTopic } from '../../platform/rooms';
+import { metrics } from '../../platform/metrics';
+import { type RoomService, roomGamesTopic, roomTopic } from '../../platform/rooms';
 import { watchGameOf } from '../../sessions/boards';
 import type { SessionFinishedEvent, SessionService } from '../../sessions/service';
 import type { TimeSource } from '../../sessions/time';
@@ -13,31 +15,52 @@ export const ENDED_LINGER_MS = 30_000;
 
 export const roomBoardsTopic = (roomId: string) => `room-boards:${roomId}`;
 
+interface Projected {
+  game: WatchGame;
+  /** The session's projection sequence it was made at; 'ended' for a game that just ended. */
+  version: number | 'ended';
+}
+
 interface Hub {
   roomId: string;
   watchers: number;
-  snapshot: RoomBoards;
-  /** When the snapshot was made; the next one waits until BOARD_FEED_INTERVAL_MS after it. */
+  /** Every game in the feed, oldest first. */
+  games: Projected[];
+  /** The live games' projections by id, reused until their session's `seq` moves. */
+  byId: Map<string, Projected>;
+  /** Every game in the feed by id, ended ones included. */
+  lookup: Map<string, Projected>;
+  /** Games with people in the room first, then the rest, oldest first inside each: Watch all order. */
+  ranked: Projected[];
+  /** Each player's games. */
+  byPlayer: Map<string, Projected[]>;
+  index: WatchIndex;
+  /** What the index lists (ids, status, inRoom): it's sent again only when this changes. */
+  indexKey: string;
+  /** When the projection was made; the next one waits until BOARD_FEED_INTERVAL_MS after it. */
   madeAt: number;
   /** A pending trailing update, or the expiry of an ended game. */
   timer: unknown;
-  roomChanges: ChangeFeed;
+  feeds: ChangeFeed[];
   /** Games that just ended, until they drop out. */
   ended: Map<string, { game: WatchGame; until: number }>;
 }
 
 export interface RoomBoardsDeps {
   events: EventBus;
+  rooms: RoomService;
   sessions: SessionService;
   time: TimeSource;
 }
 
 /**
- * Mini boards for every live game in a room. One projection per room change, shared by everyone
- * watching that room and throttled to BOARD_FEED_INTERVAL_MS, so its cost doesn't grow with watchers.
+ * Mini boards for the live games of a room. One projection per change for the whole room, throttled to
+ * BOARD_FEED_INTERVAL_MS and re-projecting only the games that changed; each watcher then gets just the boards it
+ * asked for (a page of Watch all, the four beside a game), and nothing when those didn't change.
  */
 export class RoomBoardsService {
   private readonly events: EventBus;
+  private readonly rooms: RoomService;
   private readonly sessions: SessionService;
   private readonly time: TimeSource;
   private readonly hubs = new Map<string, Hub>();
@@ -45,19 +68,55 @@ export class RoomBoardsService {
 
   constructor(deps: RoomBoardsDeps) {
     this.events = deps.events;
+    this.rooms = deps.rooms;
     this.sessions = deps.sessions;
     this.time = deps.time;
     this.unsubscribe = this.events.on('session.finished', (e) => this.ended(e));
   }
 
-  /** Snapshots for `roomId`: the current one first, then the latest after each throttled change. */
-  async *watch(roomId: string, signal: AbortSignal | undefined): AsyncGenerator<RoomBoards> {
+  /** The boards `selection` picks for `viewerId`: the current ones first, then again whenever they change. */
+  async *watch(
+    roomId: string,
+    viewerId: string,
+    selection: WatchBoardsInput,
+    connection: Connection | undefined,
+    signal: AbortSignal | undefined,
+  ): AsyncGenerator<RoomBoards> {
     // Registered before the first yield, so an update made meanwhile isn't missed.
     const changes = this.events.changes(roomBoardsTopic(roomId), signal);
     const hub = this.join(roomId);
+    let sent: string | null = null;
     try {
-      yield hub.snapshot;
-      for await (const _ of changes) yield hub.snapshot;
+      for (;;) {
+        const picked = pick(hub, viewerId, selection);
+        const key = `${hub.games.length}|${picked.map((p) => `${p.game.id}:${p.version}:${p.game.inRoom ? 1 : 0}`).join(',')}`;
+        if (key !== sent) {
+          sent = key;
+          yield { roomId, games: picked.map((p) => p.game), total: hub.games.length };
+        }
+        if ((await changes.next()).done) return;
+        await connection?.writable(signal);
+      }
+    } finally {
+      changes.close();
+      this.leave(hub);
+    }
+  }
+
+  /** Every game in the feed without boards; again whenever a game starts or ends, or its players come or go. */
+  async *watchIndex(roomId: string, connection: Connection | undefined, signal: AbortSignal | undefined): AsyncGenerator<WatchIndex> {
+    const changes = this.events.changes(roomBoardsTopic(roomId), signal);
+    const hub = this.join(roomId);
+    let sent: string | null = null;
+    try {
+      for (;;) {
+        if (hub.indexKey !== sent) {
+          sent = hub.indexKey;
+          yield hub.index;
+        }
+        if ((await changes.next()).done) return;
+        await connection?.writable(signal);
+      }
     } finally {
       changes.close();
       this.leave(hub);
@@ -75,19 +134,25 @@ export class RoomBoardsService {
       existing.watchers++;
       return existing;
     }
-    const now = this.time.now();
     const hub: Hub = {
       roomId,
       watchers: 1,
-      snapshot: { roomId, games: [] },
-      madeAt: now,
+      games: [],
+      byId: new Map(),
+      lookup: new Map(),
+      ranked: [],
+      byPlayer: new Map(),
+      index: { roomId, games: [] },
+      indexKey: '',
+      madeAt: this.time.now(),
       timer: null,
-      roomChanges: this.events.changes(roomTopic(roomId), undefined),
+      // Moves change the boards; people coming and going change which games have someone here.
+      feeds: [this.events.changes(roomGamesTopic(roomId), undefined), this.events.changes(roomTopic(roomId), undefined)],
       ended: new Map(),
     };
-    hub.snapshot = this.project(hub, now);
+    this.project(hub, hub.madeAt);
     this.hubs.set(roomId, hub);
-    void this.follow(hub);
+    for (const feed of hub.feeds) void this.follow(hub, feed);
     return hub;
   }
 
@@ -98,13 +163,12 @@ export class RoomBoardsService {
 
   private close(hub: Hub): void {
     if (this.hubs.get(hub.roomId) === hub) this.hubs.delete(hub.roomId);
-    hub.roomChanges.close();
+    for (const feed of hub.feeds) feed.close();
     this.clearTimer(hub);
   }
 
-  /** Sessions publish to their room on every change (moves, clocks, endings); each one refreshes the boards. */
-  private async follow(hub: Hub): Promise<void> {
-    for await (const _ of hub.roomChanges) this.touch(hub);
+  private async follow(hub: Hub, feed: ChangeFeed): Promise<void> {
+    for await (const _ of feed) this.touch(hub);
   }
 
   /** Refreshes now if the last update is old enough, otherwise once the interval is up. */
@@ -126,18 +190,56 @@ export class RoomBoardsService {
 
   private refresh(hub: Hub, now: number): void {
     this.clearTimer(hub);
-    hub.snapshot = this.project(hub, now);
+    this.project(hub, now);
     hub.madeAt = now;
     const next = Math.min(...[...hub.ended.values()].map((e) => e.until));
     if (Number.isFinite(next)) hub.timer = this.time.setTimeout(() => this.touch(hub), next - now);
     this.events.notify(roomBoardsTopic(hub.roomId));
   }
 
-  private project(hub: Hub, now: number): RoomBoards {
+  private project(hub: Hub, now: number): void {
+    const done = metrics.feedBuild('boards');
     for (const [id, e] of hub.ended) if (e.until <= now) hub.ended.delete(id);
-    const live = this.sessions.spectatorViews(hub.roomId).map(watchGameOf);
-    const ended = [...hub.ended.values()].map((e) => e.game).filter((g) => !live.some((l) => l.id === g.id));
-    return { roomId: hub.roomId, games: [...live, ...ended].sort((a, b) => a.createdAt - b.createdAt) };
+    const byId = new Map<string, Projected>();
+    const games: Projected[] = [];
+    for (const { id, seq } of this.sessions.activeIn(hub.roomId)) {
+      const cached = hub.byId.get(id);
+      const projected = cached?.version === seq ? cached : { game: watchGameOf(this.sessions.view(id, null)), version: seq };
+      byId.set(id, projected);
+      games.push(projected);
+    }
+    for (const e of hub.ended.values()) if (!byId.has(e.game.id)) games.push({ game: e.game, version: 'ended' });
+    games.sort((a, b) => a.game.createdAt - b.game.createdAt);
+    const byPlayer = new Map<string, Projected[]>();
+    for (const p of games) {
+      const inRoom = p.game.seats.some((s) => s.user && this.rooms.isMember(hub.roomId, s.user.id));
+      if (p.game.inRoom !== inRoom) p.game = { ...p.game, inRoom };
+      for (const seat of p.game.seats) {
+        if (!seat.user) continue;
+        const list = byPlayer.get(seat.user.id);
+        if (list) list.push(p);
+        else byPlayer.set(seat.user.id, [p]);
+      }
+    }
+    hub.byId = byId;
+    hub.lookup = new Map(games.map((p) => [p.game.id, p]));
+    hub.games = games;
+    hub.byPlayer = byPlayer;
+    hub.ranked = [...games.filter((p) => p.game.inRoom), ...games.filter((p) => !p.game.inRoom)];
+    hub.index = {
+      roomId: hub.roomId,
+      games: games.map(({ game: g }) => ({
+        id: g.id,
+        mode: g.mode,
+        status: g.status,
+        seats: g.seats.map(({ id, team, label, user }) => ({ id, team, label, user })),
+        tournamentId: g.tournamentId,
+        inRoom: g.inRoom,
+        createdAt: g.createdAt,
+      })),
+    };
+    hub.indexKey = games.map(({ game: g }) => `${g.id}:${g.status}:${g.inRoom ? 1 : 0}`).join(',');
+    done();
   }
 
   /** Keeps a game that ended in a watched room listed for a while, with its result. Aborted games just go. */
@@ -152,4 +254,23 @@ export class RoomBoardsService {
     this.time.clearTimeout(hub.timer);
     hub.timer = null;
   }
+}
+
+/** The boards one watcher asked for: `ids` in that order, else its own games, then Watch all order, up to `limit`. */
+function pick(hub: Hub, viewerId: string, { ids, limit, tournamentId }: WatchBoardsInput): Projected[] {
+  const fits = (p: Projected) => !tournamentId || p.game.tournamentId === tournamentId;
+  if (ids) {
+    return ids.flatMap((id) => {
+      const p = hub.lookup.get(id);
+      return p && fits(p) ? [p] : [];
+    });
+  }
+  const max = limit ?? WATCH_BOARDS_MAX;
+  const mine = (hub.byPlayer.get(viewerId) ?? []).filter(fits);
+  const picked = mine.slice(0, max);
+  for (const p of hub.ranked) {
+    if (picked.length >= max) break;
+    if (fits(p) && !mine.includes(p)) picked.push(p);
+  }
+  return picked;
 }

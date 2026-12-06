@@ -6,6 +6,8 @@ export interface AvatarStackProps {
   users: readonly PublicUser[];
   /** Avatars shown before the "+N" bubble. */
   max?: number;
+  /** Everyone, when `users` lists only some of them: the "+N" counts the rest. */
+  total?: number;
   size?: 'xs' | 'sm' | 'md';
   className?: string;
 }
@@ -14,9 +16,9 @@ const OVERLAP = { xs: '-ml-1.5', sm: '-ml-2', md: '-ml-3' };
 const MORE = { xs: 'size-6 text-[10px]', sm: 'size-8 text-xs', md: 'size-10 text-sm' };
 
 /** Overlapping avatars of who's here, with names on hover (native titles: the shell shows this, so no tooltip library). */
-export function AvatarStack({ users, max = 5, size = 'sm', className }: AvatarStackProps) {
+export function AvatarStack({ users, max = 5, total = users.length, size = 'sm', className }: AvatarStackProps) {
   const shown = users.slice(0, max);
-  const hidden = users.length - shown.length;
+  const hidden = total - shown.length;
   return (
     <div className={cn('flex items-center', className)}>
       {shown.map((u, i) => (

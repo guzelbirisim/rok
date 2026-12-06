@@ -1,9 +1,9 @@
 import { msg, plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import type { WatchGame } from '@rok/shared';
+import type { ModeId, WatchGame, WatchIndexEntry } from '@rok/shared';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { ArrowLeftIcon } from 'lucide-react';
-import { type ReactNode, useEffect, useMemo } from 'react';
+import { ArrowLeftIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { track } from '@/lib/telemetry';
 import { useElementSize } from '@/lib/useElementSize';
 import { cn } from '@/lib/utils';
@@ -13,43 +13,73 @@ import { Button } from '@/ui/button';
 import { Chip } from '@/ui/kit/Chip';
 import { EmptyState } from '@/ui/kit/EmptyState';
 import { InfoHint } from '@/ui/kit/InfoHint';
+import { SearchField } from '@/ui/kit/SearchField';
 import { Skeleton } from '@/ui/skeleton';
+import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
 import { Tip } from '@/ui/tooltip';
+import { modeInfo } from '../modes/registry';
 import { useRoom } from '../room/RoomProvider';
 import { useRoomSearch } from '../room/useRoomSearch';
 import { SessionScreen } from '../session/SessionScreen';
 import { GameMini } from './GameMini';
 import { GamesRail } from './GamesRail';
-import { useRoomMemberIds } from './OtherGames';
 import { watchSearch } from './search';
-import { type RoomBoardsFeed, useRoomBoards } from './useRoomBoards';
+import { type RoomBoardsFeed, useRoomBoards, useWatchIndex } from './useRoomBoards';
 import { gridFit, MINI_ROWS_PX, sortGames, unitsOf } from './watchGames';
 
 const GAP = 12;
+/** Smallest board a page is sized for: a page holds as many as fit at this size. */
+const PAGE_BOARD = 120;
+/** Most boards one page asks for (the server sends at most 24 per feed). */
+const PAGE_MAX = 24;
+/** Games in the rail beside a focused game. */
+const RAIL = 8;
+/** From this many games a player search helps. */
+const SEARCH_FROM = 12;
+
+type Who = 'all' | 'room' | 'tournament';
 
 /**
- * /watch: every live game in the room as mini boards. Tap one to focus it: it opens big (the normal
- * spectator screen) with the others as a rail; Back returns to the grid. `tournament` narrows it to
- * one tournament's games.
+ * /watch: the room's live games, a page of mini boards at a time. The list (filters, search, pages) comes
+ * from the light watch index; boards come only for the games on screen. Tap one to focus it: it opens big
+ * (the normal spectator screen) with the next games of the same filter as a rail; Back returns to the grid.
+ * `tournament` narrows it to one tournament's games.
  */
 export function WatchPage({ focus, tournament, room }: { focus?: string; tournament?: string; room?: string }) {
   const { t } = useLingui();
   useRoomSearch(room, '/watch');
-  const feed = useRoomBoards();
+  const index = useWatchIndex();
   const me = useUser();
-  const members = useRoomMemberIds();
   const compact = useIsCompact();
   const navigate = useNavigate();
   const roomRef = useRoom().ref;
-  const games = useMemo(
+  const [who, setWho] = useState<Who>('all');
+  const [mode, setMode] = useState<ModeId | 'all'>('all');
+  const [query, setQuery] = useState('');
+  const all = useMemo(
     () =>
       sortGames(
-        (feed.boards?.games ?? []).filter((g) => !tournament || g.tournamentId === tournament),
+        (index?.games ?? []).filter((g) => !tournament || g.tournamentId === tournament),
         me.id,
-        members,
       ),
-    [feed.boards, tournament, me.id, members],
+    [index, tournament, me.id],
   );
+  const modes = [...new Set(all.map((g) => g.mode))];
+  // A chip shows only when it narrows the list: some games match it and some don't.
+  const someElsewhere = !tournament && all.some((g) => !g.inRoom) && all.some((g) => g.inRoom);
+  const someTournament = !tournament && all.some((g) => g.tournamentId !== null) && all.some((g) => g.tournamentId === null);
+  // A filter whose chip went away (those games ended) stops narrowing, so the list never empties behind a hidden chip.
+  const whoOn: Who = (who === 'room' && someElsewhere) || (who === 'tournament' && someTournament) ? who : 'all';
+  const modeOn = modes.length > 1 && mode !== 'all' && modes.includes(mode) ? mode : 'all';
+  const games = useMemo(() => {
+    const q = query.trim().toLocaleLowerCase();
+    return all.filter(
+      (g) =>
+        (whoOn === 'all' || (whoOn === 'room' ? g.inRoom : g.tournamentId !== null)) &&
+        (modeOn === 'all' || g.mode === modeOn) &&
+        (!q || g.seats.some((s) => s.user?.name.toLocaleLowerCase().includes(q))),
+    );
+  }, [all, whoOn, modeOn, query]);
   useEffect(() => track('watch_all', { action: 'opened' }), []);
   const toGrid = () => void navigate({ to: '/watch', search: watchSearch(roomRef, tournament ? { tournament } : {}) });
   const select = (game: WatchGame) => {
@@ -59,6 +89,15 @@ export function WatchPage({ focus, tournament, room }: { focus?: string; tournam
       void navigate({ to: '/watch', search: watchSearch(roomRef, { focus: game.id, ...(tournament && { tournament }) }) });
     }
   };
+
+  // The rail beside a focused game: the games after it in the same filter, wrapping round.
+  const railIds = useMemo(() => {
+    if (!focus) return [];
+    const at = games.findIndex((g) => g.id === focus);
+    const next = at < 0 ? games : [...games.slice(at + 1), ...games.slice(0, at)];
+    return next.slice(0, RAIL).map((g) => g.id);
+  }, [focus, games]);
+  const railFeed = useRoomBoards(focus && !compact ? { ids: railIds } : null);
 
   // Picture-in-picture: just one game, the focused one or else the first.
   if (compact) {
@@ -72,7 +111,6 @@ export function WatchPage({ focus, tournament, room }: { focus?: string; tournam
   }
 
   if (focus) {
-    const others = games.filter((g) => g.id !== focus);
     return (
       <SessionScreen
         key={focus}
@@ -81,10 +119,10 @@ export function WatchPage({ focus, tournament, room }: { focus?: string; tournam
           <GamesRail
             layout={layout}
             title={t`Other games`}
-            games={others}
+            games={railFeed.boards?.games ?? []}
             meId={me.id}
-            receivedAt={feed.receivedAt}
-            offset={feed.offset}
+            receivedAt={railFeed.receivedAt}
+            offset={railFeed.offset}
             selectedId={focus}
             onSelect={select}
             onAll={toGrid}
@@ -94,33 +132,122 @@ export function WatchPage({ focus, tournament, room }: { focus?: string; tournam
     );
   }
 
-  return <WatchGrid feed={feed} games={games} meId={me.id} tournament={tournament} onSelect={select} />;
+  const filters = (
+    <>
+      {(someElsewhere || someTournament) && (
+        <ToggleGroup
+          type="single"
+          value={whoOn}
+          onValueChange={(v) => v && setWho(v as Who)}
+          aria-label={t`Whose games`}
+          className="flex gap-2"
+        >
+          <ToggleGroupItem value="all" className={CHIP}>
+            <Trans>All</Trans>
+          </ToggleGroupItem>
+          {someElsewhere && (
+            <ToggleGroupItem value="room" className={CHIP}>
+              <Trans>In this room</Trans>
+            </ToggleGroupItem>
+          )}
+          {someTournament && (
+            <ToggleGroupItem value="tournament" className={CHIP}>
+              <Trans>Tournament</Trans>
+            </ToggleGroupItem>
+          )}
+        </ToggleGroup>
+      )}
+      {modes.length > 1 && (
+        <ToggleGroup
+          type="single"
+          value={modeOn}
+          onValueChange={(v) => v && setMode(v as ModeId | 'all')}
+          aria-label={t`Mode`}
+          className="flex gap-2"
+        >
+          <ToggleGroupItem value="all" className={CHIP}>
+            <Trans>Every mode</Trans>
+          </ToggleGroupItem>
+          {modes.map((m) => (
+            <ToggleGroupItem key={m} value={m} className={CHIP}>
+              {t(modeInfo(m).label)}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      )}
+      {(all.length >= SEARCH_FROM || query !== '') && (
+        <SearchField value={query} onChange={setQuery} label={t`Find a player`} className="min-w-40 flex-1" />
+      )}
+    </>
+  );
+
+  return (
+    <WatchGrid
+      loading={index === null}
+      noRoom={roomRef === null}
+      games={games}
+      live={all.filter((g) => g.status === 'active').length}
+      filterKey={`${whoOn}|${modeOn}|${query}`}
+      filters={filters}
+      meId={me.id}
+      tournament={tournament}
+      onSelect={select}
+    />
+  );
 }
 
+const CHIP = 'min-h-8 shrink-0 px-2.5 py-1 text-xs';
+
 function WatchGrid({
-  feed,
+  loading,
+  noRoom,
   games,
+  live,
+  filterKey,
+  filters,
   meId,
   tournament,
   onSelect,
 }: {
-  feed: RoomBoardsFeed;
-  games: WatchGame[];
+  loading: boolean;
+  noRoom: boolean;
+  /** Every game the filters let through, in Watch all order; only one page of them gets boards. */
+  games: WatchIndexEntry[];
+  live: number;
+  filterKey: string;
+  filters: ReactNode;
   meId: string;
   tournament?: string;
   onSelect: (game: WatchGame) => void;
 }) {
   const { t } = useLingui();
   const [areaRef, area] = useElementSize<HTMLDivElement>();
-  const units = games.reduce((n, g) => n + unitsOf(g), 0);
   // The area's p-1 keeps glows and focus rings inside it.
-  const fit = gridFit(units, area.width - 8, area.height - 8, GAP);
-  const live = games.filter((g) => g.status === 'active').length;
+  const width = area.width - 8;
+  const height = area.height - 8;
+  const perRow = Math.max(1, Math.floor((width + GAP) / (PAGE_BOARD + GAP)));
+  const rowsFit = Math.max(1, Math.floor((height + GAP) / (PAGE_BOARD + MINI_ROWS_PX + GAP)));
+  const pageSize = Math.min(PAGE_MAX, perRow * rowsFit);
+  const pages = Math.max(1, Math.ceil(games.length / pageSize));
+  const [wanted, setPage] = useState(0);
+  // New filters start on the first page.
+  const [pagedKey, setPagedKey] = useState(filterKey);
+  if (pagedKey !== filterKey) {
+    setPagedKey(filterKey);
+    setPage(0);
+  }
+  const page = Math.min(wanted, pages - 1);
+  const ids = games.slice(page * pageSize, (page + 1) * pageSize).map((g) => g.id);
+  const feed: RoomBoardsFeed = useRoomBoards(area.width > 0 && ids.length > 0 ? { ids } : null);
+  // Boards of games that ended and left the list stay out.
+  const shown = (feed.boards?.games ?? []).filter((g) => ids.includes(g.id));
+  const units = shown.reduce((n, g) => n + unitsOf(g), 0);
+  const fit = gridFit(units, width, height, GAP);
   const rows = Math.ceil(units / fit.cols);
-  const scrolls = rows * (fit.size + MINI_ROWS_PX) + (rows - 1) * GAP > area.height - 8;
+  const scrolls = rows * (fit.size + MINI_ROWS_PX) + (rows - 1) * GAP > height;
 
   let body: ReactNode;
-  if (feed.noRoom) {
+  if (noRoom) {
     body = (
       <EmptyState
         illustration="key"
@@ -129,7 +256,7 @@ function WatchGrid({
         action={<LobbyButton />}
       />
     );
-  } else if (!feed.boards) {
+  } else if (loading || (ids.length > 0 && !feed.boards)) {
     body = <Skeleton className="h-full min-h-40" />;
   } else if (games.length === 0) {
     body = (
@@ -146,7 +273,7 @@ function WatchGrid({
         className={cn('grid min-h-full justify-center gap-3', scrolls ? 'content-start' : 'content-center')}
         style={{ gridTemplateColumns: `repeat(${fit.cols}, ${fit.size}px)` }}
       >
-        {games.map((g) => {
+        {shown.map((g) => {
           const wide = unitsOf(g) > 1 && fit.cols > 1;
           // Bughouse takes two columns when it can, otherwise shares one between its boards.
           const board = wide ? fit.size : (fit.size - 6) / unitsOf(g);
@@ -167,6 +294,7 @@ function WatchGrid({
     );
   }
 
+  const pageNo = page + 1;
   return (
     <div className="flex h-[calc(100dvh-var(--shell-top)-var(--shell-bottom)-0.5rem)] min-h-64 flex-col gap-3">
       <header className="flex h-12 shrink-0 items-center gap-2.5">
@@ -198,9 +326,31 @@ function WatchGrid({
           </Trans>
         </InfoHint>
       </header>
+      <div className="flex shrink-0 items-center gap-2 overflow-x-auto px-1 pb-1 empty:hidden">{filters}</div>
       <div ref={areaRef} className={cn('min-h-0 flex-1 p-1', scrolls && 'overflow-y-auto')}>
         {body}
       </div>
+      {pages > 1 && (
+        <nav aria-label={t`Pages`} className="flex shrink-0 items-center justify-center gap-3">
+          <Button variant="secondary" size="icon-sm" aria-label={t`Previous page`} disabled={page === 0} onClick={() => setPage(page - 1)}>
+            <ChevronLeftIcon />
+          </Button>
+          <span className="arcade-label text-sm tabular-nums">
+            <Trans>
+              {pageNo} / {pages}
+            </Trans>
+          </span>
+          <Button
+            variant="secondary"
+            size="icon-sm"
+            aria-label={t`Next page`}
+            disabled={page >= pages - 1}
+            onClick={() => setPage(page + 1)}
+          >
+            <ChevronRightIcon />
+          </Button>
+        </nav>
+      )}
     </div>
   );
 }

@@ -144,11 +144,14 @@ export class ChesscomClient {
     });
   }
 
-  /** Fetches an image from chess.com's CDN (not rate-limited like the API, so not queued). Null when unavailable. */
+  /**
+   * Fetches an image from chess.com's CDN (not rate-limited like the API, so not queued). Null when
+   * unavailable. Redirects fail: the caller checked the host, and a redirect could leave it.
+   */
   async image(url: string): Promise<Response | null> {
-    const res = await this.withDeadline((signal) => this.fetchFn(url, { headers: { 'User-Agent': this.userAgent }, signal })).catch(
-      () => null,
-    );
+    const res = await this.withDeadline((signal) =>
+      this.fetchFn(url, { headers: { 'User-Agent': this.userAgent }, redirect: 'error', signal }),
+    ).catch(() => null);
     return res?.ok ? res : null;
   }
 

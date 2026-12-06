@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../../app';
 import { createTestContext, type TestContext } from '../../testing';
 import { LAUNCH_INTENT_TTL_MS, LaunchIntents, parsePlayCustomId } from './launches';
+import { freshTimestamp, INTERACTION_DEDUPE_MS, SeenInteractions } from './routes';
 
 let t: TestContext;
 let app: FastifyInstance;
@@ -23,9 +24,11 @@ afterEach(async () => {
   t.close();
 });
 
-function send(body: object, signWith: KeyObject | null = privateKey) {
-  const raw = JSON.stringify(body);
-  const timestamp = '1765000000';
+let nextId = 1;
+
+/** Signs and posts an interaction; each gets a fresh id unless the body has one. */
+function send(body: object, signWith: KeyObject | null = privateKey, timestamp = String(Math.floor(Date.now() / 1000))) {
+  const raw = JSON.stringify({ id: String(nextId++), ...body });
   const headers: Record<string, string> = { 'content-type': 'application/json', 'x-signature-timestamp': timestamp };
   if (signWith) headers['x-signature-ed25519'] = sign(null, Buffer.from(timestamp + raw), signWith).toString('hex');
   return app.inject({ method: 'POST', url: '/api/discord/interactions', headers, payload: raw });
@@ -51,6 +54,20 @@ describe('POST /api/discord/interactions', () => {
       payload: '{"type": 1}',
     });
     expect(tampered.statusCode).toBe(401);
+  });
+
+  it('refuses stale or future timestamps and replayed interaction ids', async () => {
+    const now = Math.floor(Date.now() / 1000);
+    expect((await send({ type: 1 }, privateKey, String(now - 6 * 60))).statusCode).toBe(401);
+    expect((await send({ type: 1 }, privateKey, String(now + 6 * 60))).statusCode).toBe(401);
+    expect((await send({ type: 1 }, privateKey, String(now - 4 * 60))).statusCode).toBe(200);
+
+    const first = await send({ id: 'interaction-1', ...button('rok:play:/daily') });
+    expect(first.json()).toEqual({ type: 12 });
+    expect(t.services.launches.take('42')).toBe('/daily');
+    const replay = await send({ id: 'interaction-1', ...button('rok:play:/daily') });
+    expect(replay.statusCode).toBe(401);
+    expect(t.services.launches.take('42')).toBeNull();
   });
 
   it('answers PING with PONG', async () => {
@@ -111,5 +128,29 @@ describe('launch intents', () => {
     expect(parsePlayCustomId('rok:play')).toEqual({ path: null });
     expect(parsePlayCustomId('rok:play:https://x.example')).toBeNull();
     expect(parsePlayCustomId('rok:play:/\\x.example')).toBeNull();
+  });
+});
+
+describe('SeenInteractions', () => {
+  it('remembers ids for 15 minutes', () => {
+    let now = 0;
+    const seen = new SeenInteractions(() => now);
+    expect(seen.first('a')).toBe(true);
+    expect(seen.first('a')).toBe(false);
+    now += INTERACTION_DEDUPE_MS - 1;
+    expect(seen.first('a')).toBe(false);
+    now += 1;
+    expect(seen.first('a')).toBe(true);
+  });
+});
+
+describe('freshTimestamp', () => {
+  it('allows five minutes either way', () => {
+    const now = 1_800_000_000_000;
+    expect(freshTimestamp('1800000300', now)).toBe(true);
+    expect(freshTimestamp('1799999700', now)).toBe(true);
+    expect(freshTimestamp('1800000301', now)).toBe(false);
+    expect(freshTimestamp('1800000000.5', now)).toBe(false);
+    expect(freshTimestamp(undefined, now)).toBe(false);
   });
 });

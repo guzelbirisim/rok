@@ -1,8 +1,11 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { negotiateLocale } from '@rok/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { DiscordApiError } from '../../platform/discord';
+import { callerKey, clientIp, tooManyRequests } from '../../platform/limits';
 import type { Services } from '../../services';
-import { readCookie, setAuthCookie } from './cookies';
+import { clearAuthCookie, readAuthCookie, setAuthCookie } from './cookies';
 import { finishWebLogin, registerHandoffRoute } from './handoff';
 
 const NONCE_COOKIE = 'rok_oauth';
@@ -23,7 +26,7 @@ function sameNonce(a: string, b: string): boolean {
 
 /** Website sign-in: a classic OAuth2 redirect flow, which needs plain HTTP redirects rather than tRPC. */
 export function registerAuthRoutes(app: FastifyInstance, services: Services): void {
-  const { env, discord, tokens, users } = services;
+  const { env, discord, tokens, users, limits } = services;
   const redirectUri = new URL('/api/auth/discord/callback', env.PUBLIC_URL).toString();
   const secure = env.PUBLIC_URL.startsWith('https:');
 
@@ -47,14 +50,28 @@ export function registerAuthRoutes(app: FastifyInstance, services: Services): vo
   app.get('/api/auth/discord/callback', async (req, reply) => {
     const query = callbackQuery.safeParse(req.query);
     const state = query.success ? await tokens.verifyState(query.data.state) : null;
-    const cookie = readCookie(req, NONCE_COOKIE);
-    setAuthCookie(reply, NONCE_COOKIE, '', 0, secure);
+    const cookie = readAuthCookie(req, NONCE_COOKIE, secure);
+    clearAuthCookie(reply, NONCE_COOKIE, secure);
     if (!query.success || !state || !cookie || !sameNonce(cookie, state.nonce) || !localPath.safeParse(state.returnTo).success) {
       return reply.redirect(new URL('/?signin=expired', env.PUBLIC_URL).toString());
     }
-    const { access_token } = await discord.exchangeCode(query.data.code, redirectUri);
-    const user = users.upsertFromDiscord(await discord.getCurrentUser(access_token));
-    return finishWebLogin(reply, services, user.id, state.returnTo);
+    // Failed code exchanges count against the address (anyone can mint a state and send made-up codes).
+    const key = callerKey(null, clientIp(req.raw, env.TRUST_PROXY_HOPS));
+    if (!limits.available('signInFailures', key)) {
+      const text = tooManyRequests().localized(negotiateLocale(req.headers['accept-language']));
+      return reply.status(429).type('text/plain; charset=utf-8').send(text);
+    }
+    let userId: string;
+    try {
+      const { access_token } = await discord.exchangeCode(query.data.code, redirectUri);
+      userId = users.upsertFromDiscord(await discord.getCurrentUser(access_token)).id;
+    } catch (err) {
+      if (!(err instanceof DiscordApiError)) throw err;
+      // A bad code is the visitor's problem, not a server error: back to the start, like an expired state.
+      limits.take('signInFailures', key);
+      return reply.redirect(new URL('/?signin=expired', env.PUBLIC_URL).toString());
+    }
+    return finishWebLogin(reply, services, userId, state.returnTo);
   });
 
   registerHandoffRoute(app, services);

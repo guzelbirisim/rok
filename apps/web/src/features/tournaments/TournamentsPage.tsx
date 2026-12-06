@@ -8,7 +8,6 @@ import { motion } from 'motion/react';
 import { toast } from 'sonner';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
-import { useUser } from '@/stores/session';
 import { Button } from '@/ui/button';
 import { Chip } from '@/ui/kit/Chip';
 import { EmptyState } from '@/ui/kit/EmptyState';
@@ -51,7 +50,7 @@ export function TournamentsPage({ room }: { room?: string }) {
   const create = (
     <CreateTournament
       room={ref}
-      members={snapshot.members}
+      memberCount={snapshot.memberCount}
       trigger={
         <Button size="lg">
           <PlusIcon /> <Trans>Host one</Trans>
@@ -98,12 +97,10 @@ const CHIP_TINT = { arena: 'green', roundRobin: 'sky' } as const;
 
 function TournamentCard({ t }: { t: TournamentSummary }) {
   const { i18n } = useLingui();
-  const playerCount = t.players.length;
+  const { playerCount, joined } = t;
   const rounds = t.totalRounds;
-  const me = useUser();
   const trpc = useTRPC();
   const navigate = useNavigate();
-  const joined = t.players.some((p) => p.id === me.id);
   const finished = t.status === 'finished';
   const live = t.status === 'running' || t.status === 'finishing';
   const canJoin = t.format === 'arena' && (t.status === 'waiting' || t.status === 'running') && !joined;
@@ -119,7 +116,7 @@ function TournamentCard({ t }: { t: TournamentSummary }) {
   );
 
   return (
-    <motion.div layout initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
+    <motion.div initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
       <Panel className="flex h-full min-h-60 flex-col gap-3 p-4">
         <div className="flex items-center justify-between gap-2">
           <Chip tint={finished ? 'orange' : CHIP_TINT[t.format]}>
@@ -148,7 +145,7 @@ function TournamentCard({ t }: { t: TournamentSummary }) {
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2">
             {t.format === 'arena' && live && t.endsAt ? <Countdown to={t.endsAt} /> : <span />}
-            <Players players={t.players} />
+            <Players players={t.players} count={t.playerCount} />
           </div>
         )}
         <div className="mt-auto">
@@ -203,8 +200,8 @@ function Countdown({ to }: { to: number }) {
   );
 }
 
-function Players({ players }: { players: TournamentSummary['players'] }) {
-  if (players.length === 0)
+function Players({ players, count }: { players: TournamentSummary['players']; count: number }) {
+  if (count === 0)
     return (
       <span className="text-sm font-bold text-muted-foreground">
         <Trans>Nobody yet</Trans>
@@ -216,9 +213,7 @@ function Players({ players }: { players: TournamentSummary['players'] }) {
       {shown.map((p) => (
         <UserAvatar key={p.id} user={p} size="xs" />
       ))}
-      {players.length > shown.length && (
-        <span className="pl-1 text-sm font-black text-muted-foreground">+{players.length - shown.length}</span>
-      )}
+      {count > shown.length && <span className="pl-1 text-sm font-black text-muted-foreground">+{count - shown.length}</span>}
     </span>
   );
 }

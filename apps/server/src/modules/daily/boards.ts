@@ -34,6 +34,14 @@ const STARS = sql<number>`(case when ${a.status} != 'won' then 0 when ${a.player
 
 const dateOf = (day: number) => utcDate(dayStartMs(day));
 
+/** A day board is shared this long by everyone polling it (the viewer's own row is always current). */
+const BOARD_CACHE_MS = 10_000;
+/** Membership of a community is written down at most this often per person (`noteMember`). */
+const NOTE_EVERY_MS = 60 * 60_000;
+
+/** The part of a day board that is the same for everyone looking at it. */
+type SharedBoard = Pick<DailyLeaderboard, 'entries' | 'playing' | 'finishedCount' | 'clearedCount' | 'playingCount' | 'serverStreak'>;
+
 export interface DailyBoardsDeps {
   db: Db;
   users: UsersService;
@@ -53,6 +61,10 @@ export class DailyBoards {
   private readonly rooms: RoomService;
   private readonly now: () => number;
   private readonly size: number;
+  /** Day boards by scope, day and whether results show; cleared when an attempt or membership changes. */
+  private readonly boards = new Map<string, { at: number; board: SharedBoard }>();
+  /** When each `community:user` was last written down. */
+  private readonly noted = new Map<string, number>();
 
   constructor(deps: DailyBoardsDeps) {
     this.db = deps.db;
@@ -73,11 +85,22 @@ export class DailyBoards {
 
   /** `userId` opened Rok in `communityId`: their quests show on its cards and summaries. */
   noteMember(communityId: string, userId: string, now: number): void {
+    const key = `${communityId}:${userId}`;
+    // Boards poll every few seconds; once an hour is plenty to keep the row.
+    if (now - (this.noted.get(key) ?? Number.NEGATIVE_INFINITY) < NOTE_EVERY_MS) return;
+    if (this.noted.size > 100_000) this.noted.clear();
+    this.noted.set(key, now);
     this.db
       .insert(dailyGuildMembers)
       .values({ guildId: communityId, userId, seenAt: now })
       .onConflictDoUpdate({ target: [dailyGuildMembers.guildId, dailyGuildMembers.userId], set: { seenAt: now } })
       .run();
+    this.changed();
+  }
+
+  /** An attempt or a community's members changed: day boards are worked out afresh. */
+  changed(): void {
+    this.boards.clear();
   }
 
   /** The server of the user's current verified Discord room, if any. */
@@ -131,8 +154,9 @@ export class DailyBoards {
     this.noteGuilds(viewer.id, now);
     const guildId = this.scopeGuild(viewer, scope);
     const revealed = this.revealedTo(viewer.id, day);
-    const { entries, finished } = this.dayEntries(day, guildId, revealed, this.size);
-    const myTop = entries.find((e) => e.user.id === viewer.id);
+    const shared = this.sharedBoard(day, guildId, revealed, now);
+    const myTop = shared.entries.find((e) => e.user.id === viewer.id);
+    const finished = this.finishedOn(day, guildId);
     const mine = myTop
       ? undefined
       : this.db
@@ -141,20 +165,43 @@ export class DailyBoards {
           .where(and(finished, eq(a.userId, viewer.id)))
           .get();
     const me = myTop ?? (mine ? this.entry(mine, viewer, this.rankOf(mine, finished), true) : null);
-    return {
-      number: day,
-      date: dateOf(day),
-      scope,
-      revealed,
+    return { number: day, date: dateOf(day), scope, revealed, me, ...shared };
+  }
+
+  /** The day board everyone in a scope shares, kept BOARD_CACHE_MS (or until an attempt changes). */
+  private sharedBoard(day: number, guildId: string | null, revealed: boolean, now: number): SharedBoard {
+    const key = `${guildId ?? ''}:${day}:${revealed ? 1 : 0}`;
+    const cached = this.boards.get(key);
+    if (cached && now - cached.at < BOARD_CACHE_MS) return cached.board;
+    const { entries, finished } = this.dayEntries(day, guildId, revealed, this.size);
+    const [counts] = this.db
+      .select({ finished: count(), cleared: sql<number>`coalesce(sum(${WON}), 0)`.mapWith(Number) })
+      .from(a)
+      .where(finished)
+      .all();
+    const [playing] = this.db
+      .select({ n: count() })
+      .from(a)
+      .where(and(eq(a.day, day), eq(a.status, 'playing'), this.inGuild(guildId)))
+      .all();
+    const board: SharedBoard = {
       entries,
-      me,
       playing: this.playing(day, guildId),
+      finishedCount: counts?.finished ?? 0,
+      clearedCount: counts?.cleared ?? 0,
+      playingCount: playing?.n ?? 0,
       serverStreak: guildId ? this.serverStreak(guildId) : null,
     };
+    this.boards.set(key, { at: now, board });
+    return board;
+  }
+
+  private finishedOn(day: number, guildId: string | null): SQL | undefined {
+    return and(eq(a.day, day), ne(a.status, 'playing'), this.inGuild(guildId));
   }
 
   private dayEntries(day: number, guildId: string | null, revealed: boolean, limit: number) {
-    const finished = and(eq(a.day, day), ne(a.status, 'playing'), this.inGuild(guildId));
+    const finished = this.finishedOn(day, guildId);
     const order = revealed
       ? [desc(WON), desc(STARS), asc(a.playerMoves), asc(a.timeMs), asc(a.endedAt), asc(a.userId)]
       : [asc(a.endedAt), asc(a.userId)];

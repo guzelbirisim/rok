@@ -93,9 +93,9 @@ Adding a mode = one folder in `server/src/modes/`, its view types in `shared`, a
 
 With `NODE_ENV=development` the server brings the local SQLite file in line with `schema.ts` on every start (`db/dev-sync.ts`); it recreates the dev database if a change can't apply to existing rows. Production runs the migrations in `apps/server/drizzle`. `db/migrations.test.ts` fails when `schema.ts` changed without a new migration.
 
-## Live test instance
+## Local test copy
 
-Testers in Discord use a separate copy so development here can't break their games. `node scripts/release.mjs C:\dev\chessdc-live` refreshes it (keeps its `.env` and `data/`), then restart its server: `npm start` in that folder with `NODE_ENV=production`, `PORT=5173` (the port the Cloudflare tunnel and Discord URL mapping point at) and `PUBLIC_URL` set to the tunnel's https origin. In production the server also serves the built website, so one port carries the page, the API and the WebSocket.
+For testing in Discord while development goes on, `node scripts/release.mjs <target folder>` refreshes a separate copy of the tree (keeps its `.env` and `data/`); then restart its server: `npm start` in that folder (production mode unless `NODE_ENV` says otherwise) with `PORT` (the port your tunnel and Discord URL mapping point at) and `PUBLIC_URL` set to the tunnel's https origin. In production the server also serves the built website, so one port carries the page, the API and the WebSocket.
 
 ## Container image
 

@@ -129,5 +129,5 @@ export const chaosFfaMode: Mode<ChaosFfaConfig, ChaosFfaState, ChaosFfaCommand, 
 
   result: coreResult,
 
-  view: (state, viewer) => ({ ...coreView(state, armyOf(viewer), viewer === null), deadlineAt: state.deadlineAt }),
+  view: (state, viewer) => ({ ...coreView(state, armyOf(viewer)), deadlineAt: state.deadlineAt }),
 };

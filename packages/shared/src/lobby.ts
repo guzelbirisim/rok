@@ -18,13 +18,22 @@ export interface ChallengeView {
   expiresAt: number;
 }
 
-/** The room's 'lobby' section: what people can join or watch. */
+/** Most open challenges, tables and live games a room snapshot lists; the counts say how many there are. */
+export const LOBBY_LIST_MAX = { openChallenges: 10, tables: 10, live: 8 } as const;
+
+/**
+ * The room's 'lobby' section: what people can join or watch. Lists are capped (LOBBY_LIST_MAX) and always
+ * include what involves you: challenges to and from you, your table and your games.
+ */
 export interface LobbySection {
+  /** Yours, the ones to you, and the newest open ones. */
   challenges: ChallengeView[];
-  /** Waiting sessions with open seats. */
+  /** Waiting sessions with open seats, oldest first. */
   tables: SessionSummary[];
-  /** Sessions being played right now. */
+  /** Sessions being played right now: yours first, then the newest. */
   live: SessionSummary[];
+  /** How many there are in the room, listed or not. */
+  counts: { openChallenges: number; tables: number; live: number };
 }
 
 declare module './rooms' {

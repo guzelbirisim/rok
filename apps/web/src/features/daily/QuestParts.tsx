@@ -17,7 +17,7 @@ import { Meter } from '@/ui/kit/Meter';
 import { Panel } from '@/ui/kit/Panel';
 import { Stars } from '@/ui/kit/Stars';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
-import { budgetTicks, type PartyRow, type PartyState } from './quest';
+import { budgetTicks, type PartyCounts, type PartyRow, type PartyState } from './quest';
 
 /** How often the party and podium refresh while the screen is open. */
 const BOARD_REFRESH_MS = 20_000;
@@ -56,9 +56,24 @@ const STATE_CHIP: Record<PartyState, { label: MessageDescriptor; tint?: 'primary
   playing: { label: msg`In play` },
 };
 
+/** Rows Today's party lists; the rest is a count. */
+const PARTY_SHOWN = 6;
+
 /** "Today's party": who cleared it, who missed it and who is still playing. Results stay hidden until you finish. */
-export function PartyPanel({ rows, revealed, className }: { rows: PartyRow[]; revealed: boolean; className?: string }) {
+export function PartyPanel({
+  rows,
+  counts,
+  revealed,
+  className,
+}: {
+  rows: PartyRow[];
+  counts: PartyCounts;
+  revealed: boolean;
+  className?: string;
+}) {
   const { t } = useLingui();
+  const total = counts.cleared + counts.missed + counts.playing;
+  const rest = total - Math.min(PARTY_SHOWN, rows.length);
   return (
     <Panel className={cn('flex flex-col gap-3 p-4', className)}>
       <PanelLabel>
@@ -73,7 +88,7 @@ export function PartyPanel({ rows, revealed, className }: { rows: PartyRow[]; re
         </p>
       ) : (
         <ul className="flex flex-col gap-2.5">
-          {rows.slice(0, 6).map(({ user, state }) => (
+          {rows.slice(0, PARTY_SHOWN).map(({ user, state }) => (
             <li key={user.id} className="flex min-w-0 items-center gap-3">
               <UserAvatar user={user} size="sm" />
               <span className="min-w-0 flex-1 truncate font-bold">{user.name}</span>
@@ -81,6 +96,11 @@ export function PartyPanel({ rows, revealed, className }: { rows: PartyRow[]; re
             </li>
           ))}
         </ul>
+      )}
+      {total > PARTY_SHOWN && rows.length > 0 && (
+        <p className="text-xs font-bold text-muted-foreground">
+          <Trans>and {rest} more</Trans>
+        </p>
       )}
       {!revealed && rows.length > 0 && (
         <p className="text-xs font-bold text-muted-foreground">
@@ -92,21 +112,21 @@ export function PartyPanel({ rows, revealed, className }: { rows: PartyRow[]; re
 }
 
 /** Avatars of friends who cleared it, plus a short count (phones and the playing screen). */
-export function PartyChips({ rows, className }: { rows: PartyRow[]; className?: string }) {
-  const cleared = rows.filter((r) => r.state === 'clear');
-  const playing = rows.filter((r) => r.state === 'playing');
-  if (cleared.length === 0 && playing.length === 0) return null;
+export function PartyChips({ rows, counts, className }: { rows: PartyRow[]; counts: PartyCounts; className?: string }) {
+  const { cleared, playing } = counts;
+  if (cleared === 0 && playing === 0) return null;
+  const faces = [...rows.filter((r) => r.state === 'clear'), ...rows.filter((r) => r.state === 'playing')];
   return (
     <div className={cn('flex min-w-0 items-center gap-2 text-sm font-bold text-muted-foreground', className)}>
       <span className="flex shrink-0 -space-x-2">
-        {[...cleared, ...playing].slice(0, 4).map((r) => (
+        {faces.slice(0, 4).map((r) => (
           <UserAvatar key={r.user.id} user={r.user} size="xs" className="ring-2 ring-background" />
         ))}
       </span>
       <span className="truncate">
-        {cleared.length > 0 && <Plural value={cleared.length} one="# cleared it" other="# cleared it" />}
-        {cleared.length > 0 && playing.length > 0 && ' · '}
-        {playing.length > 0 && <Plural value={playing.length} one="# playing" other="# playing" />}
+        {cleared > 0 && <Plural value={cleared} one="# cleared it" other="# cleared it" />}
+        {cleared > 0 && playing > 0 && ' · '}
+        {playing > 0 && <Plural value={playing} one="# playing" other="# playing" />}
       </span>
     </div>
   );

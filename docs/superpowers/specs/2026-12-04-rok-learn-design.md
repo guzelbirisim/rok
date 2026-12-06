@@ -2,7 +2,7 @@
 
 - Date: 2026-12-04
 - Status: draft, awaiting review
-- Design canvas: https://claude.ai/artifact/Jousvn5iTqjpbUQAt8Zn4f, page "Later: learning" (16 screens; exports in `.tmp/rok-design/learning/`)
+- Design canvas: internal, page "Later: learning" (16 screens)
 - Builds on: `2026-12-03-rok-arcade-redesign-design.md` (Arcade parts 1 and 2 must be merged first, see Build plan)
 
 ## Summary

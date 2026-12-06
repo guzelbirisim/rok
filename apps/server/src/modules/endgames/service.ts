@@ -26,6 +26,7 @@ import { Chess } from 'chess.js';
 import type { Db } from '../../db/client';
 import type { ChessEngine } from '../../engine/engine';
 import { i18nFor, UserError } from '../../i18n';
+import type { Limits } from '../../platform/limits';
 import { drillStart } from './drills';
 import { MAX_PIECES, TablebaseClient } from './tablebase';
 import { exerciseView } from './theory';
@@ -36,6 +37,8 @@ export interface EndgamesServiceDeps {
   /** Empty or missing: no tablebase, the engine defends ("Strong defense"). */
   tablebaseUrl?: string;
   publicUrl: string;
+  /** Per-user quota of tablebase API calls (cache hits are free); without it, calls are only queue-limited. */
+  limits?: Pick<Limits, 'take'>;
   fetch?: typeof fetch;
   now?: () => number;
   random?: () => number;
@@ -98,7 +101,7 @@ export class EndgamesService {
 
     if (readEndgameFen(fen)) return this.fromTables(fen, mode);
 
-    const entry = await this.tablebase?.lookup(fen);
+    const entry = await this.tablebase?.lookup(fen, () => this.deps.limits?.take('tablebase', userId) ?? true);
     if (entry) return { move: entry.moves[0]?.uci ?? null, result: entry.result, defense: 'perfect' };
 
     const search = await this.deps.engine.search({ fen, depth: FALLBACK_DEPTH }, { owner: `endgames:${userId}` });

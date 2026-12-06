@@ -19,6 +19,9 @@ const instanceId = launch.get('instance_id');
 /** The room for this Activity instance: everyone who opened the Activity in the same channel shares it. */
 export const discordRoom: RoomRef | null = isDiscord && instanceId ? { kind: 'discord', instanceId } : null;
 
+/** Launched in a DM or group DM rather than a server's channel: Discord leaves `guild_id` out of the URL there. */
+export const isDiscordDm = isDiscord && !launch.get('guild_id');
+
 /**
  * Discord's picture share dialog (`openShareMomentDialog`) exists on desktop and in the browser, not in
  * the phone apps. Discord says which in the launch URL's `platform`.

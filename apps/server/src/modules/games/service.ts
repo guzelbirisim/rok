@@ -107,6 +107,29 @@ export class GamesService {
   }
 
   /**
+   * People the user played most recently (newest first, each once), from their last `limit` games: one indexed
+   * lookup, for pinning familiar faces in a crowded room.
+   */
+  recentOpponents(userId: string, limit = 40): string[] {
+    const rows = this.db
+      .select({ white: games.white, black: games.black })
+      .from(gameParticipants)
+      .innerJoin(games, eq(games.id, gameParticipants.gameId))
+      .where(eq(gameParticipants.userId, userId))
+      .orderBy(desc(gameParticipants.endedAt))
+      .limit(limit)
+      .all();
+    const seen = new Set<string>();
+    for (const row of rows) {
+      for (const p of [row.white, row.black]) {
+        const ids = p.kind === 'user' ? [p.user.id] : p.kind === 'team' ? p.members.map((m) => m.id) : [];
+        for (const id of ids) if (id !== userId) seen.add(id);
+      }
+    }
+    return [...seen];
+  }
+
+  /**
    * Games a user played or saved, newest first. Public: profiles show them, like on lichess.
    * `cursor` is the opaque `nextCursor` of the previous page (endedAt + id, so ties never skip rows).
    * `origin` keeps only games from one source (friends, computer, daily, imports).

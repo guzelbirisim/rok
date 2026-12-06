@@ -1,6 +1,6 @@
 import { i18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
-import type { Color, MiniBoardState, MiniSide, SessionResult, WatchGame } from '@rok/shared';
+import type { Color, MiniBoardState, MiniSide, SessionResult, WatchGame, WatchIndexEntry } from '@rok/shared';
 
 /** Name rows above and below a mini board, plus the gaps: what a cell needs besides the board itself. */
 export const MINI_ROWS_PX = 40;
@@ -13,12 +13,8 @@ export const MIN_RAIL_BOARD = 72;
  * Watch all order: your own games, then games with someone who's in the room with you, then the
  * rest (a tournament's absent players). Oldest first inside each group, so the newest come last.
  */
-export function sortGames(games: readonly WatchGame[], meId: string, members: ReadonlySet<string>): WatchGame[] {
-  const rank = (g: WatchGame) => {
-    const users = g.seats.flatMap((s) => (s.user ? [s.user.id] : []));
-    if (users.includes(meId)) return 0;
-    return users.some((id) => members.has(id)) ? 1 : 2;
-  };
+export function sortGames<G extends Pick<WatchIndexEntry, 'seats' | 'inRoom' | 'createdAt'>>(games: readonly G[], meId: string): G[] {
+  const rank = (g: G) => (g.seats.some((s) => s.user?.id === meId) ? 0 : g.inRoom ? 1 : 2);
   return games
     .map((g) => ({ g, r: rank(g) }))
     .sort((a, b) => a.r - b.r || a.g.createdAt - b.g.createdAt)

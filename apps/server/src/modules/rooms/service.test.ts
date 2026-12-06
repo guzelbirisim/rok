@@ -1,4 +1,4 @@
-import type { RoomBoards } from '@rok/shared';
+import type { RoomBoards, WatchBoardsInput } from '@rok/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createLiveTestContext, type LiveTestContext, type Player, tick } from '../../sessions/testing';
 import { BOARD_FEED_INTERVAL_MS, ENDED_LINGER_MS } from './service';
@@ -14,9 +14,9 @@ beforeEach(async () => {
 afterEach(() => t.close());
 
 /** A board feed for the room, pulled one snapshot at a time; `pending()` is true while no new one has come. */
-function follow() {
+function follow(selection: WatchBoardsInput = {}, viewerId = '1') {
   const controller = new AbortController();
-  const it = t.services.roomBoards.watch(ROOM_ID, controller.signal);
+  const it = t.services.roomBoards.watch(ROOM_ID, viewerId, selection, undefined, controller.signal);
   let waiting: Promise<IteratorResult<RoomBoards>> | null = null;
   let arrived = false;
   return {
@@ -105,17 +105,39 @@ describe('room board feed', () => {
     await feed.close();
   });
 
-  it('projects once per change for the whole room, not once per watcher', async () => {
-    const [ann, bo] = await players(2);
+  it('projects a changed game once for the whole room, not once per watcher, and leaves the others be', async () => {
+    const [ann, bo, cy, di] = await players(4);
     const id = startClassic(ann!, bo!);
+    const other = startClassic(cy!, di!);
     const feeds = [follow(), follow(), follow()];
     for (const f of feeds) await f.next();
-    const project = vi.spyOn(t.services.sessions, 'spectatorViews');
     t.time.advance(BOARD_FEED_INTERVAL_MS);
-    await move(ann!, id, 'd2d4');
+    const { rev } = t.services.sessions.view(id, null);
+    const project = vi.spyOn(t.services.sessions, 'view');
+    await ann!.api.sessions.command({ id, rev, command: { type: 'move', uci: 'd2d4', ply: 0 } });
     for (const f of feeds) expect(fenOf(await f.next(), id)).toContain('3P4');
-    expect(project).toHaveBeenCalledTimes(1);
+    const spectator = (game: string) => project.mock.calls.filter(([g, viewer]) => g === game && viewer === null);
+    expect(spectator(id)).toHaveLength(1);
+    expect(spectator(other)).toHaveLength(0);
     for (const f of feeds) await f.close();
+  });
+
+  it("sends a watcher only the boards it asked for, and nothing when those didn't change", async () => {
+    const [ann, bo, cy, di] = await players(4);
+    const first = startClassic(ann!, bo!);
+    const second = startClassic(cy!, di!);
+    const page = follow({ ids: [second] });
+    expect((await page.next()).games.map((g) => g.id)).toEqual([second]);
+    const own = follow({ limit: 1 }, '1');
+    // Your own game comes first.
+    expect(await own.next()).toMatchObject({ games: [{ id: first }], total: 2 });
+
+    t.time.advance(BOARD_FEED_INTERVAL_MS);
+    await move(ann!, first, 'e2e4');
+    expect(fenOf(await own.next(), first)).toContain('4P3');
+    expect(await page.pending()).toBe(true);
+    await page.close();
+    await own.close();
   });
 
   it('keeps a game that just ended listed with its result for a while', async () => {

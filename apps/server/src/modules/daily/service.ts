@@ -50,6 +50,10 @@ declare module '../../platform/events' {
 const RESIGN_CHECK_DEPTH = 10;
 /** One recap share per user per this long. */
 export const RECAP_COOLDOWN_MS = 10_000;
+/** A recap picture is drawn at most once per this long (the route's browser cache is as long). */
+export const RECAP_RENDER_MS = 60_000;
+/** Recap pictures kept at once: a day has one per community and language that asks. */
+const RECAP_RENDERS_KEPT = 64;
 
 export const DAILY_RULES: DailyRules = {
   maxMoves: DAILY_MAX_MOVES,
@@ -146,6 +150,8 @@ export class DailyService {
   /** Per-user tail of the move/start/resign chain, so one user's requests run one at a time. */
   private readonly locks = new Map<string, Promise<unknown>>();
   private readonly lastRecapAt = new Map<string, number>();
+  /** Recent recap pictures by day, scope and language; a signed URL can be hit as often as anyone likes. */
+  private readonly recapRenders = new Map<string, { at: number; png: Promise<Buffer> }>();
 
   constructor(deps: DailyServiceDeps) {
     this.db = deps.db;
@@ -158,7 +164,12 @@ export class DailyService {
     this.now = deps.now ?? time.now;
     this.positions = deps.positions;
     this.boards = new DailyBoards({ db: deps.db, users: deps.users, rooms: deps.rooms, now: this.now, size: deps.leaderboardSize ?? 50 });
-    this.quality = new DailyQualityTagger({ db: deps.db, engine: deps.engine, retryMs: deps.qualityRetryMs });
+    this.quality = new DailyQualityTagger({
+      db: deps.db,
+      engine: deps.engine,
+      retryMs: deps.qualityRetryMs,
+      onTagged: () => this.boards.changed(),
+    });
     this.cards = new DailyCards({
       db: deps.db,
       boards: this.boards,
@@ -258,6 +269,7 @@ export class DailyService {
         safetyNetUsed: false,
       };
       this.db.insert(dailyAttempts).values(row).run();
+      this.boards.changed();
       this.cards.touch(user.id, day);
       return this.view(row);
     });
@@ -287,6 +299,7 @@ export class DailyService {
           .set({ safetyNetUsed: true })
           .where(and(eq(dailyAttempts.userId, row.userId), eq(dailyAttempts.day, row.day)))
           .run();
+        this.boards.changed();
         return { ...this.view(row), reply: null, caught: turn.caught, streak: this.streak(user.id) };
       }
       const added = [{ uci: played, ms: thinkMs }, ...(turn.reply ? [turn.reply] : [])];
@@ -324,10 +337,25 @@ export class DailyService {
     return { url: `/api/daily/${number}/recap.png?${query}` };
   }
 
-  /** The recap PNG for a signed URL; null when the signature doesn't match. */
+  /** The recap PNG for a signed URL; null when the signature doesn't match. Drawn at most once a minute. */
   async recapImage(number: number, g: string, sig: string, locale: Locale = DEFAULT_LOCALE): Promise<Buffer | null> {
     if (!verifyRecap(this.recapKey, number, g, sig)) return null;
-    return recapPng(this.boards.recapData(number, g === 'global' ? null : g), locale);
+    const key = `${number} ${g} ${locale}`;
+    const now = this.now();
+    const kept = this.recapRenders.get(key);
+    if (kept && now - kept.at < RECAP_RENDER_MS) return kept.png;
+    const png = recapPng(this.boards.recapData(number, g === 'global' ? null : g), locale);
+    this.recapRenders.delete(key);
+    this.recapRenders.set(key, { at: now, png });
+    // A failed drawing isn't kept.
+    png.catch(() => {
+      if (this.recapRenders.get(key)?.png === png) this.recapRenders.delete(key);
+    });
+    for (const old of this.recapRenders.keys()) {
+      if (this.recapRenders.size <= RECAP_RENDERS_KEPT) break;
+      this.recapRenders.delete(old);
+    }
+    return png;
   }
 
   /**
@@ -442,6 +470,7 @@ export class DailyService {
         .run();
     };
     this.db.transaction(update);
+    this.boards.changed();
     if (ended) {
       this.quality.add({ userId: row.userId, day: row.day });
       this.events.emit('daily.ended', { userId: row.userId, day: row.day, status: ended.status });

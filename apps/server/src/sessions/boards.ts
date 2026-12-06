@@ -39,6 +39,8 @@ export function watchGameOf(view: SessionView): WatchGame {
     four: null as WatchGame['four'],
     result: view.result,
     tournamentId: view.tournamentId,
+    // The view doesn't know who is in the room; the board feed sets it.
+    inRoom: false,
     createdAt: view.createdAt,
     startedAt: view.startedAt,
   };

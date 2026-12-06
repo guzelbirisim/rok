@@ -1,7 +1,17 @@
 import type { DailyLeaderboard, DailyLeaderboardEntry, PublicUser } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
 import { i18nIn } from '@/lib/i18n/testing';
-import { budgetTicks, clearedLine, isFirstInServer, namesList, partyRows, podium, podiumFooter, starsOnTrackText } from './quest';
+import {
+  budgetTicks,
+  clearedLine,
+  isFirstInServer,
+  namesList,
+  partyCounts,
+  partyRows,
+  podium,
+  podiumFooter,
+  starsOnTrackText,
+} from './quest';
 
 const en = await i18nIn('en');
 const user = (name: string): PublicUser => ({ id: name, name, avatarUrl: '' });
@@ -21,6 +31,9 @@ function board(overrides: Partial<DailyLeaderboard> = {}): DailyLeaderboard {
     entries: [],
     me: null,
     playing: [],
+    finishedCount: overrides.entries?.length ?? 0,
+    clearedCount: overrides.entries?.filter((e) => e.status === 'won').length ?? 0,
+    playingCount: overrides.playing?.length ?? 0,
     serverStreak: { days: 0, since: null, wonToday: false },
     ...overrides,
   };
@@ -38,9 +51,15 @@ describe('party', () => {
   });
 
   it('says who cleared it', () => {
-    expect(clearedLine(en, partyRows(b, 'me'))).toBe("kai already cleared today's quest");
-    expect(clearedLine(en, partyRows(b, null))).toBe("kai and me already cleared today's quest");
-    expect(clearedLine(en, [])).toBeNull();
+    expect(clearedLine(en, partyRows(b, 'me'), partyCounts(b, 'me').cleared)).toBe("kai already cleared today's quest");
+    expect(clearedLine(en, partyRows(b, null), partyCounts(b, null).cleared)).toBe("kai and me already cleared today's quest");
+    expect(clearedLine(en, [], 0)).toBeNull();
+  });
+
+  it('takes the true counts from the board, without you', () => {
+    const big = board({ ...b, clearedCount: 120, finishedCount: 200, playingCount: 400 });
+    expect(partyCounts(big, 'me')).toEqual({ cleared: 119, missed: 80, playing: 400 });
+    expect(clearedLine(en, partyRows(big, 'me'), 119)).toBe("kai and 118 more already cleared today's quest");
   });
 
   it('joins names in the page language', async () => {
@@ -86,6 +105,11 @@ describe('podium', () => {
     const b = board({ entries: [entry('kai', 'won', 1), entry('lou', 'failed', 2)], playing: [user('sam'), user('ada')] });
     expect(podiumFooter(en, b, 'kai')).toBe('lou missed · sam and ada are still playing');
     expect(podiumFooter(en, board(), null)).toBe('');
+  });
+
+  it('counts everyone, not just the people the board lists', () => {
+    const b = board({ entries: [entry('kai', 'won', 1)], playing: [user('sam'), user('ada')], playingCount: 400 });
+    expect(podiumFooter(en, b, 'kai')).toBe('sam, ada and 398 more are still playing');
   });
 });
 

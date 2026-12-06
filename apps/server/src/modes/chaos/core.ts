@@ -249,18 +249,17 @@ export function coreResult(core: ChaosCore): SessionResult | null {
 }
 
 /**
- * Who a view is for. `army`: a player still in the game (fogged). `all`: spectators, knocked-out
- * players and everyone once it's over. `blind`: an anonymous viewer of a fogged game in progress,
- * who could be a player peeking, so they see no pieces at all.
+ * Who a view is for. `army`: a player still in the game (fogged). `all`: knocked-out players and everyone once
+ * it's over. `blind`: anyone without a seat while a fogged game or a draft runs (spectators and anonymous
+ * viewers alike, since any of them could be a player's second account), who sees no pieces at all.
  */
 type Sight = { kind: 'army'; army: Army } | { kind: 'all' } | { kind: 'blind' };
 
-function sightFor(core: ChaosCore, you: Army | null, anonymous: boolean): Sight {
+function sightFor(core: ChaosCore, you: Army | null): Sight {
   const over = coreResult(core) !== null;
   if (over) return { kind: 'all' };
-  if (you && !(core.game && chaos.armyState(core.game.position, you).out)) return { kind: 'army', army: you };
-  // Drafts are secret from anyone who might be a player, and so is a fogged board.
-  return anonymous && (core.config.fog || core.draft) ? { kind: 'blind' } : { kind: 'all' };
+  if (!you) return core.config.fog || core.draft ? { kind: 'blind' } : { kind: 'all' };
+  return core.game && chaos.armyState(core.game.position, you).out ? { kind: 'all' } : { kind: 'army', army: you };
 }
 
 function blindView(game: chaos.ChaosGame): chaos.ChaosView {
@@ -299,9 +298,9 @@ function draftView(core: ChaosCore, draft: Draft, sight: Sight): ChaosDraftView 
   };
 }
 
-/** The part of the Duel and Free-for-all views they share, for `you` (null: spectator). */
-export function coreView(core: ChaosCore, you: Army | null, anonymous: boolean) {
-  const sight = sightFor(core, you, anonymous);
+/** The part of the Duel and Free-for-all views they share, for `you` (null: anyone without a seat). */
+export function coreView(core: ChaosCore, you: Army | null) {
+  const sight = sightFor(core, you);
   const game = core.game;
   const engineViewer = sight.kind === 'army' ? sight.army : null;
   const board = !game ? null : sight.kind === 'blind' ? blindView(game) : chaos.viewFor(game, engineViewer);

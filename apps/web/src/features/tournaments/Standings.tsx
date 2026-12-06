@@ -10,21 +10,24 @@ import { Tip } from '@/ui/tooltip';
 import { formatPoints } from './format';
 
 const RANK_COLORS = ['text-primary', 'text-accent', 'text-warning'];
+/** Rows that move with a spring when ranks change; a longer table just updates. */
+const ANIMATE_UP_TO = 30;
 
 /** The live table: rank, player, their sheet (arena) or record (round robin), and points. */
-export function Standings({ rows, format }: { rows: StandingRow[]; format: TournamentFormat }) {
+export function Standings({ rows, format, className }: { rows: StandingRow[]; format: TournamentFormat; className?: string }) {
   const { t } = useLingui();
   const me = useUser();
+  const animate = rows.length <= ANIMATE_UP_TO;
   return (
-    <ol className="flex flex-col gap-1">
+    <ol className={cn('flex flex-col gap-1', className)}>
       {rows.map((row) => {
         const mine = row.user.id === me.id;
         const name = row.user.name;
         return (
           <motion.li
             key={row.user.id}
-            layout
-            transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+            layout={animate}
+            transition={animate ? { type: 'spring', stiffness: 500, damping: 40 } : { duration: 0 }}
             className={cn(
               'flex min-h-13 items-center gap-2.5 rounded-[14px] border-2 border-transparent px-2 py-1.5 sm:gap-4 sm:px-3',
               mine && 'border-accent bg-[color-mix(in_oklab,var(--accent)_12%,var(--card))]',

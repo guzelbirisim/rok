@@ -58,7 +58,7 @@ Kit components take a `tint` from `TINTS` (`@/ui/kit/tints`): any mode name (`pl
 | ModeTile      | Solid tint, ink outline and text: `<ModeTile href="/play?mode=bughouse" title="Bughouse" subtitle="Pass the pieces" illustration="people" tint="bughouse" tag="Team" size="hero\|md\|sm" />` |
 | HrefLink      | Router link from a plain string path: `<HrefLink href={\`/g/${id}\`}>…</HrefLink>`. Prefer typed `<Link to>` for registered routes                         |
 | UserAvatar    | `<UserAvatar user={u} size="xs\|sm\|md\|lg\|xl" connection="online\|away\|offline" />`                                                                     |
-| AvatarStack   | `<AvatarStack users={snapshot.members} max={5} size="sm" />` (names on hover)                                                                              |
+| AvatarStack   | `<AvatarStack users={snapshot.members} total={snapshot.memberCount} max={5} size="sm" />` (names on hover; `total` when `users` is a preview)                                                                              |
 | PlayerChip    | `<PlayerChip user={u} color="white" connection="online" />` small inline pill                                                                              |
 | PlayerCard    | `<PlayerCard user={u} color="black" connection="online" active={myTurn} subtitle="1520" clock={<Clock ms={ms} running />} />`                              |
 | SideMark      | `<SideMark color="white" size="xs\|sm\|md" />` king chip in a player's piece color (screen readers: "plays White"); PlayerChip and PlayerCard draw it from `color`. Put it beside every name that has a side: clock bars, seats, replays, minis |
@@ -67,6 +67,7 @@ Kit components take a `tint` from `TINTS` (`@/ui/kit/tints`): any mode name (`pl
 | Celebration   | `<Celebration show={won} title="You won!" subtitle="…" actions={<Button>Rematch</Button>} onDismiss={…} />` full-screen confetti card + win sound; calm with reduced motion. It covers the page, so game screens never use it: they call `useCelebration(show)` (confetti + jingle only) and show the result in a panel beside or under the board, after the final position's pause (`useFinalPause`, `BoardEndMarks` in `features/session`) |
 | StatPill      | `<StatPill illustration="fire" value={7} label="day streak" tint="orange" />`                                                                              |
 | SectionHeader | `<SectionHeader title="Party modes" illustration="partyPopper" action={<Button size="sm" variant="ghost">See all</Button>} />`                             |
+| SearchField   | `<SearchField value={q} onChange={setQ} label="Find someone" />` compact search box with a magnifier (label doubles as placeholder); debounce server searches with `useDebounced` from `@/lib/useDebounced` |
 | IconBadge     | `<IconBadge icon={<Swords />} tint="play" size="sm\|md\|lg" />`                                                                                            |
 | Illustration  | `<Illustration name="trophy" className="size-16" float />`                                                                                                 |
 | ConfirmButton | `<ConfirmButton variant="danger" title="Resign?" confirmLabel="Resign" onConfirm={resign}><Flag /> Resign</ConfirmButton>` asks "are you sure?" in a dialog |

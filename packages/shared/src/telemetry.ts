@@ -72,7 +72,9 @@ const VIEWPORT_MAX = 8000;
  * which is how the server checks it.
  */
 export function maskMessage(message: string): string {
+  // The regexes below are quadratic on long runs; anything past this cut never survives the final slice.
   return message
+    .slice(0, TELEMETRY_LIMITS.messageChars * 4)
     .replace(/[a-z][a-z0-9+.-]*:\/\/\S*/gi, '<url>')
     .replace(/[^\s@<>]+@[^\s@<>]+/g, '<email>')
     .replace(/"[^"]*"|'[^']*'|`[^`]*`/g, '<str>')
@@ -100,12 +102,20 @@ const slug = z
   .regex(/^[a-z][a-zA-Z0-9]*(?:[:._/-][a-zA-Z0-9]+)*$/)
   .max(48)
   .refine(noLongNumbers);
-/** A route id like `/learn/school/$unit/$lesson`: params stay `$names`, never values. */
-const routeId = z
-  .string()
-  .regex(/^\/(?:[a-z0-9_.-]+|\$[a-zA-Z]+|_[a-zA-Z]+)?(?:\/(?:[a-z0-9_.-]+|\$[a-zA-Z]*|_[a-zA-Z]+))*\/?$/)
-  .max(80)
-  .refine(noLongNumbers);
+/** One piece of a route id between slashes: a path word, a `$param`, `$` (splat) or a `_layout`. */
+const ROUTE_SEGMENT = /^(?:[a-z0-9_.-]+|\$[a-zA-Z]*|_[a-zA-Z]+)$/;
+/**
+ * Checked one segment at a time: a single regex with these overlapping alternatives under `*`
+ * backtracks exponentially, and this field is anonymous input.
+ */
+const isRouteId = (s: string) => {
+  if (!s.startsWith('/')) return false;
+  const segments = s.slice(1).split('/');
+  if (segments.at(-1) === '') segments.pop();
+  return segments.every((segment) => ROUTE_SEGMENT.test(segment));
+};
+/** A route id like `/learn/school/$unit/$lesson`: params stay `$names`, never values. Length aborts first. */
+const routeId = z.string().max(80, { abort: true }).refine(isRouteId).refine(noLongNumbers);
 
 /** Game modes as telemetry names them: every session mode plus the ones that run elsewhere. */
 export const TELEMETRY_MODES = [
@@ -220,9 +230,10 @@ export const telemetryEventSchema = z.discriminatedUnion('name', [
   event('client_error', {
     kind: z.enum(['error', 'rejection', 'boundary']),
     error: z.string().regex(/^[A-Za-z][A-Za-z0-9_$]{0,39}$/),
+    // Length aborts first, so the masking regexes never run on a long string.
     message: z
       .string()
-      .max(TELEMETRY_LIMITS.messageChars)
+      .max(TELEMETRY_LIMITS.messageChars, { abort: true })
       .refine((m) => maskMessage(m) === m, 'not masked'),
     stackHash: z.string().regex(/^[0-9a-f]{8,16}$/),
     frames: z.array(stackFrame).max(TELEMETRY_LIMITS.stackFrames),

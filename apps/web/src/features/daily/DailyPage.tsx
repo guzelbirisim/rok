@@ -24,7 +24,7 @@ import { QuestFirstInServer } from './QuestFirstInServer';
 import { useQuestBoard } from './QuestParts';
 import { QuestResult } from './QuestResult';
 import { QuestWelcome } from './QuestWelcome';
-import { clearedLine, isFirstInServer, partyRows } from './quest';
+import { clearedLine, isFirstInServer, partyCounts, partyRows } from './quest';
 
 /** While a finished attempt's move quality is being worked out on the server, look again this often. */
 const QUALITY_POLL_MS = 3000;
@@ -139,7 +139,12 @@ export function DailyPage() {
     );
   }
   if (day.questsPlayed === 0 && !welcomed) {
-    return <QuestWelcome cleared={board ? clearedLine(i18n, partyRows(board, me?.id ?? null)) : null} onGo={() => setWelcomed(true)} />;
+    return (
+      <QuestWelcome
+        cleared={board ? clearedLine(i18n, partyRows(board, me?.id ?? null), partyCounts(board, me?.id ?? null).cleared) : null}
+        onGo={() => setWelcomed(true)}
+      />
+    );
   }
   return (
     <div className="flex flex-col gap-3">

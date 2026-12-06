@@ -139,7 +139,14 @@ export function LeaderboardPage() {
             }
           />
         ) : period === 'today' && today.data ? (
-          <TodayRows entries={today.data.entries} me={today.data.me} revealed={today.data.revealed} playing={today.data.playing} />
+          <TodayRows
+            entries={today.data.entries}
+            me={today.data.me}
+            revealed={today.data.revealed}
+            playing={today.data.playing}
+            playingCount={today.data.playingCount}
+            finishedCount={today.data.finishedCount}
+          />
         ) : stars.data ? (
           <StarRows entries={stars.data.entries} me={stars.data.me} />
         ) : null}
@@ -254,15 +261,22 @@ function TodayRows({
   me,
   revealed,
   playing,
+  playingCount,
+  finishedCount,
 }: {
   entries: DailyLeaderboardEntry[];
   me: DailyLeaderboardEntry | null;
   revealed: boolean;
   playing: { id: string; name: string; avatarUrl: string }[];
+  /** Everyone still playing; `playing` lists the first 50. */
+  playingCount: number;
+  /** Everyone who finished; `entries` lists the first 50. */
+  finishedCount: number;
 }) {
   const { t } = useLingui();
   const myId = useUser().id;
   const below = meBelow(entries, me);
+  const rest = finishedCount - entries.length;
   const row = (e: DailyLeaderboardEntry) => (
     <Row key={e.user.id} rank={e.rank} mine={e.user.id === myId}>
       <UserAvatar user={e.user} size="sm" />
@@ -308,10 +322,15 @@ function TodayRows({
           {below && row(below)}
         </ol>
       )}
-      {playing.length > 0 && (
+      {finishedCount > entries.length && (
+        <p className="px-2 text-sm font-bold text-muted-foreground">
+          <Trans>and {rest} more finished</Trans>
+        </p>
+      )}
+      {playingCount > 0 && (
         <div className="flex items-center gap-2 px-2 text-sm font-bold text-muted-foreground">
-          <AvatarStack users={playing} max={6} size="xs" />
-          <Plural value={playing.length} one="is playing now" other="are playing now" />
+          <AvatarStack users={playing} total={playingCount} max={6} size="xs" />
+          <Plural value={playingCount} one="# is playing now" other="# are playing now" />
         </div>
       )}
     </div>

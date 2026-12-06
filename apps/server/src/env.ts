@@ -2,10 +2,17 @@ import path from 'node:path';
 import { z } from 'zod';
 
 const schema = z.object({
-  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  /** Unset means production, so development-only features (dev login, schema sync, /shutdown) fail closed. */
+  NODE_ENV: z.enum(['development', 'production', 'test']).default('production'),
   /** 127.0.0.1 by default; use 0.0.0.0 only behind a reverse proxy/container that needs it. */
   HOST: z.string().default('127.0.0.1'),
   PORT: z.coerce.number().int().default(3001),
+  /**
+   * How many proxies in front of the server append to X-Forwarded-For (the ingress, a tunnel). The client's
+   * address, which rate limits count by, is read that many hops from the end; more would trust what clients
+   * send. 0: the socket's address (nothing in front).
+   */
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(10).default(1),
   /** Origin the website is reachable at; used for share links and the web OAuth redirect. */
   PUBLIC_URL: z.url().default('http://localhost:5173'),
   DATA_DIR: z.string().default('data'),
@@ -26,10 +33,16 @@ const schema = z.object({
    */
   TABLEBASE_URL: z.union([z.literal(''), z.url()]).optional(),
   /**
-   * Port of the Prometheus endpoint (/metrics, on all interfaces, never through the public app).
+   * Port of the Prometheus endpoint (/metrics, /drain; never through the public app).
    * Unset or empty: no metrics endpoint.
    */
   METRICS_PORT: z.union([z.literal(''), z.coerce.number().int().min(1).max(65_535)]).optional(),
+  /** Interface the metrics port listens on: all of them by default, so Prometheus can scrape the pod. */
+  METRICS_HOST: z.string().default('0.0.0.0'),
+  /** Set: POST /drain and /shutdown on the metrics port need `Authorization: Bearer <token>`. */
+  DRAIN_TOKEN: z.string().optional(),
+  /** `1` turns on /api/dev/login, only with NODE_ENV=development and a localhost PUBLIC_URL. */
+  DEV_LOGIN: z.string().optional(),
   /**
    * Where raw anonymous client events go: `none` (only metrics), `stdout` (one JSON line per event,
    * `"stream":"telemetry"`, for the log shipper and its 90-day store), or `sqlite:<path>` for a separate
