@@ -4,7 +4,7 @@ Thanks for helping. Read [AGENTS.md](AGENTS.md) first; it has the conventions, c
 
 ## Setup
 
-1. Install Node 24 (`.nvmrc`) and npm 11.
+1. Install Node 26 (`.nvmrc`) and npm 11.
 2. Run `npm ci`. The repo's `.npmrc` turns off dependency install scripts; native modules ship prebuilt binaries.
 3. Run `cp .env.example .env` and fill it in:
    - **Website only:** put any non-empty placeholder in the three `DISCORD_*` values and `VITE_DISCORD_CLIENT_ID`, generate a `SESSION_SECRET`, and uncomment `DEV_LOGIN=1`. Dev login works only under `npm run dev` with a localhost `PUBLIC_URL`.

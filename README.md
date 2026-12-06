@@ -25,7 +25,7 @@ TypeScript everywhere. Fastify and tRPC (HTTP and WebSocket) on SQLite with Driz
 
 ## Quick start
 
-You need Node 24 and npm 11.
+You need Node 26 and npm 11.
 
 ```sh
 npm ci                       # .npmrc turns off dependency install scripts; prebuilt binaries are included
