@@ -8,6 +8,7 @@ import { LoginHandoffs } from './modules/auth/handoff';
 import { ChaosQueueService } from './modules/chaos/service';
 import { ChesscomService } from './modules/chesscom/service';
 import { CoachService } from './modules/coach/service';
+import { CommunitiesService } from './modules/communities/service';
 import { CosmeticsService } from './modules/cosmetics/service';
 import { DailyService } from './modules/daily/service';
 import { EndgamesService } from './modules/endgames/service';
@@ -72,6 +73,8 @@ export interface Services {
   launches: LaunchIntents;
   /** What each Discord community plays, for the launch card and the next-day summary. */
   plays: CommunityPlays;
+  /** Discord servers, group DMs and DMs Rok is used in, with server names and counts (owner's view). */
+  communities: CommunitiesService;
   learn: LearnService;
   school: SchoolService;
   puzzles: PuzzlesService;
@@ -118,12 +121,14 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
   const roomBoards = new RoomBoardsService({ events, rooms, sessions, time: systemTime });
   const chaosQueue = new ChaosQueueService({ rooms, events, sessions, time: systemTime });
   const plays = new CommunityPlays({ db, events, rooms, sessions, users, time: systemTime });
+  const communities = new CommunitiesService({ db, discord, time: systemTime });
   metrics.watch({
     rooms: () => rooms.size,
     largestRoom: () => rooms.largest(),
     sessions: () => sessions.liveSessions(),
     engine: () => (engine instanceof EnginePool ? engine.stats() : null),
     draining: () => deploy.draining !== null,
+    communities: () => communities.counts(),
   });
   const telemetry = new TelemetryService({ db, sink: openSink(env.TELEMETRY_STORE, SERVER_ROOT, systemTime), time: systemTime });
   const learn = new LearnService({ db, events, analyzedGames: (userId) => coach.analyzedGames(userId) });
@@ -183,6 +188,7 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     handoffs: new LoginHandoffs(),
     launches: new LaunchIntents(),
     plays,
+    communities,
     learn,
     school: new SchoolService({ puzzles }),
     puzzles,
@@ -213,6 +219,7 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
       sessions.stop();
       daily.cards.stop();
       plays.stop();
+      communities.stop();
       achievements.stop();
       deploy.stop();
       await Promise.all([engine.close(), telemetry.stop()]);

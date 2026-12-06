@@ -78,6 +78,13 @@
       "when": 1796512295113,
       "tag": "0010_session_heartbeat",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1796587821984,
+      "tag": "0011_discord_communities",
+      "breakpoints": true
     }
   ]
 }

@@ -7,7 +7,17 @@ import { type TelemetryEnvelope, type TelemetryEvent, telemetryEventSchema } fro
 import Fastify, { type FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { buildApp } from '../../app';
-import { dailyAttempts, dailyGuildMembers, gameParticipants, gameSessions, games, learnAttempts, puzzleSeen, users } from '../../db/schema';
+import {
+  dailyAttempts,
+  dailyGuildMembers,
+  discordCommunities,
+  gameParticipants,
+  gameSessions,
+  games,
+  learnAttempts,
+  puzzleSeen,
+  users,
+} from '../../db/schema';
 import { createTestDb } from '../../db/testing';
 import { Limits } from '../../platform/limits';
 import { registry } from '../../platform/metrics';
@@ -297,7 +307,7 @@ describe('StdoutSink', () => {
 });
 
 describe('daily aggregates', () => {
-  it('counts active users and servers, games per mode, quest players and Learn completions', async () => {
+  it('counts active users, servers and other communities, games per mode, quest players and Learn completions', async () => {
     const database = await createTestDb();
     const { db } = database;
     const now = 1_765_000_000_000;
@@ -373,8 +383,19 @@ describe('daily aggregates', () => {
     db.insert(dailyAttempts)
       .values([attempt('u1', 1, 4), attempt('u3', 1, 6), attempt('u3', 0, 40)])
       .run();
+    // Daily quest communities are servers or DM and group DM channels: `discord_communities` tells which.
     db.insert(dailyGuildMembers)
-      .values({ guildId: 'g4', userId: 'u3', seenAt: hoursAgo(6) })
+      .values([
+        { guildId: 'g4', userId: 'u3', seenAt: hoursAgo(6) },
+        { guildId: 'gdm1', userId: 'u3', seenAt: hoursAgo(6) },
+        { guildId: 'old', userId: 'u3', seenAt: hoursAgo(6) },
+      ])
+      .run();
+    db.insert(discordCommunities)
+      .values([
+        { id: 'g4', kind: 'guild', firstSeenAt: hoursAgo(6), lastSeenAt: hoursAgo(6) },
+        { id: 'gdm1', kind: 'group_dm', firstSeenAt: hoursAgo(6), lastSeenAt: hoursAgo(6) },
+      ])
       .run();
     db.insert(learnAttempts)
       .values([
@@ -394,8 +415,13 @@ describe('daily aggregates', () => {
     expect(computeDailyAggregates(db, now)).toEqual({
       // Day: u1 (sign-in), u2 (game), u3 (quest). Week: the same three.
       activeUsers: { day: 3, week: 3 },
-      // Day: g1 (sessions), g3 (aborted still counts as activity), g4 (quest). Week adds g2.
+      // Day: g1 (sessions), g3 (aborted still counts as activity), g4 (quest, a known server). Week adds g2.
       activeServers: { day: 3, week: 4 },
+      // The group DM and the never classified `old` count as communities, not servers.
+      activeCommunities: {
+        day: { guild: 3, group_dm: 1, dm: 0, private: 0, unknown: 1 },
+        week: { guild: 4, group_dm: 1, dm: 0, private: 0, unknown: 1 },
+      },
       gamesByMode: { standard: 2, computer: 1 },
       questPlayers: 2,
       learnCompletions: { school: 1, skill: 0, drill: 1, opening: 0, puzzle: 1 },
@@ -406,6 +432,7 @@ describe('daily aggregates', () => {
     new TelemetryService({ db, sink: { write() {}, close: async () => {} }, time }).runAggregates();
     expect(await metricValue('rok_active_users', { window: '1d' })).toBe(3);
     expect(await metricValue('rok_active_servers', { window: '7d' })).toBe(4);
+    expect(await metricValue('rok_active_communities', { window: '1d', context: 'group_dm' })).toBe(1);
     expect(await metricValue('rok_games_started_1d', { mode: 'standard' })).toBe(2);
     expect(await metricValue('rok_quest_players_1d')).toBe(2);
     expect(await metricValue('rok_learn_completions_1d', { kind: 'puzzle' })).toBe(1);

@@ -5,6 +5,7 @@ import { i18nFor } from '../../i18n';
 import { channelLocale, userLocale } from '../../i18n/discord';
 import { metrics } from '../../platform/metrics';
 import type { Services } from '../../services';
+import type { Sighting } from '../communities/service';
 import { type Launch, parsePlayCustomId } from './launches';
 
 /** DER header of an Ed25519 SubjectPublicKeyInfo; the raw 32-byte key follows it. */
@@ -71,8 +72,20 @@ const interactionSchema = z.object({
   type: z.number().int(),
   token: z.string().optional(),
   guild_id: z.string().optional(),
+  // The partial server Discord adds (id, locale, features), also where Rok is only user-installed.
+  guild: z.object({ id: z.string(), locale: z.string().optional() }).optional(),
   channel_id: z.string().optional(),
-  channel: z.object({ id: z.string() }).optional(),
+  // Group DMs carry their name and recipients; only the count of recipients is ever read.
+  channel: z
+    .object({
+      id: z.string(),
+      type: z.number().int().optional(),
+      name: z.string().nullish(),
+      recipients: z.array(z.unknown()).optional(),
+    })
+    .optional(),
+  /** Where it was used: 0 a server, 1 a DM with the app, 2 a DM or group DM between people. */
+  context: z.number().int().optional(),
   data: z.object({ custom_id: z.string().optional(), type: z.number().int().optional() }).optional(),
   member: z.object({ user: discordUser }).optional(),
   user: discordUser.optional(),
@@ -81,6 +94,25 @@ const interactionSchema = z.object({
   guild_locale: z.string().optional(),
 });
 type Interaction = z.infer<typeof interactionSchema>;
+
+const CHANNEL_DM = 1;
+const CHANNEL_GROUP_DM = 3;
+const CONTEXT_BOT_DM = 1;
+
+/** Where an interaction happened, for `discord_communities`: the server, else the DM or group DM channel. */
+function sightingOf(interaction: Interaction): Sighting | null {
+  if (interaction.guild_id) {
+    return { id: interaction.guild_id, kind: 'guild', locale: interaction.guild?.locale ?? interaction.guild_locale ?? null };
+  }
+  const channel = interaction.channel;
+  const channelId = interaction.channel_id ?? channel?.id;
+  if (!channelId) return null;
+  if (channel?.type === CHANNEL_GROUP_DM) {
+    return { id: channelId, kind: 'group_dm', name: channel.name ?? null, memberCount: channel.recipients?.length ?? null };
+  }
+  if (channel?.type === CHANNEL_DM || interaction.context === CONTEXT_BOT_DM) return { id: channelId, kind: 'dm' };
+  return { id: channelId, kind: 'private' };
+}
 
 /** What a launch's follow-up messages need; null when Discord left something out. */
 function launchOf(interaction: Interaction): Launch | null {
@@ -104,7 +136,7 @@ function launchOf(interaction: Interaction): Launch | null {
  * community plays, and yesterday's summary (`DailyCards`).
  * Only mounted when DISCORD_PUBLIC_KEY is set, since requests can't be verified without it.
  */
-export function registerInteractionRoutes(app: FastifyInstance, { env, launches, daily }: Services): void {
+export function registerInteractionRoutes(app: FastifyInstance, { env, launches, daily, communities }: Services): void {
   if (!env.DISCORD_PUBLIC_KEY) return;
   const key = interactionKey(env.DISCORD_PUBLIC_KEY);
   /** Launches answered in this request; follow-ups wait until Discord has the answer. */
@@ -144,6 +176,8 @@ export function registerInteractionRoutes(app: FastifyInstance, { env, launches,
       const interaction = parsed.data;
 
       if (interaction.type === PING) return { type: RESPONSE.PONG };
+      const sighting = sightingOf(interaction);
+      if (sighting) communities.seen(sighting);
       const launch = () => {
         const details = launchOf(interaction);
         if (details) answered.set(req, details);

@@ -13,13 +13,15 @@ export const roomsRouter = router({
    * subscription is open; every change yields a fresh full snapshot (throttled by room size).
    */
   watch: authedProcedure.input(roomInput).subscription(async function* ({ ctx, input, signal }): AsyncGenerator<RoomSnapshot> {
-    const { rooms, events, limits } = ctx.services;
+    const { rooms, events, limits, communities } = ctx.services;
     // Rooms the user hasn't been in lately are limited: a Discord one costs bot-token lookups, a website one
     // could be guessed at by trying codes.
     if (!limits.takeNew('newRoom', `user:${ctx.user.id}`, roomIdOf(input.room))) throw tooManyRequests();
     const room = await rooms.resolve(ctx.user, input.room, signal);
     // The client may have gone away while Discord verified membership.
     if (signal?.aborted) return;
+    // Where Rok is used, for the owner (at most one small write; Discord lookups happen later, elsewhere).
+    communities.seenRoom(room);
     // Registered before the first yield, so changes made meanwhile aren't missed.
     const changes = events.changes(roomTopic(room.id), signal);
     const leave = rooms.enter(room, ctx.user);
