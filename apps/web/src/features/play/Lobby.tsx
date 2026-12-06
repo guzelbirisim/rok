@@ -316,7 +316,7 @@ function JustYou({ room, me, onSetUp }: { room: RoomRef; me: PublicUser; onSetUp
             icon={<CpuIcon />}
             tint="blue"
             title={t`Play a bot`}
-            text={t`8 levels, from First steps to Master`}
+            text={t`9 levels, from First steps to Grandmaster`}
           />
           <SoloLink
             tileOnPhones

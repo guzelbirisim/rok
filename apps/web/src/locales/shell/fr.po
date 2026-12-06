@@ -352,6 +352,10 @@ msgstr ""
 msgid "Got it!"
 msgstr ""
 
+#: apps/web/src/lib/engine/levels.ts
+msgid "Grandmaster"
+msgstr ""
+
 #: apps/web/src/features/experiments/SurveySlot.tsx
 msgid "Great"
 msgstr ""

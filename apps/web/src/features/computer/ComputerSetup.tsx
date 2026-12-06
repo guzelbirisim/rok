@@ -1,5 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { AI_LEVELS } from '@rok/rules';
+import { AI_LEVELS, MAX_AI_LEVEL } from '@rok/rules';
 import { useQuery } from '@tanstack/react-query';
 import { Play } from 'lucide-react';
 import { type ReactNode, useMemo, useState } from 'react';
@@ -46,7 +46,8 @@ export function ComputerSetup({ onStart }: { onStart: (settings: ComputerSetting
             </InfoHint>
           </h1>
         </header>
-        <fieldset aria-label={t`Bot`} className="grid grid-cols-2 gap-x-3 gap-y-4 min-[560px]:grid-cols-4">
+        {/* Five across on wide screens keeps all nine bots in two rows, so short windows don't scroll. */}
+        <fieldset aria-label={t`Bot`} className="grid grid-cols-2 gap-x-3 gap-y-4 min-[560px]:grid-cols-3 lg:grid-cols-5">
           {AI_LEVELS.map((l) => (
             <BotCard
               key={l.level}
@@ -54,6 +55,8 @@ export function ComputerSetup({ onStart }: { onStart: (settings: ComputerSetting
               record={records?.get(l.level)}
               selected={s.level === l.level}
               onSelect={() => setS({ ...s, level: l.level })}
+              // Two columns on phones: the top bot takes the last row alone, as the boss.
+              className={l.level === MAX_AI_LEVEL ? 'max-[559px]:col-span-2' : undefined}
             />
           ))}
         </fieldset>
@@ -196,11 +199,13 @@ function BotCard({
   record,
   selected,
   onSelect,
+  className,
 }: {
   level: number;
   record: BotRecord | undefined;
   selected: boolean;
   onSelect: () => void;
+  className?: string;
 }) {
   const { t } = useLingui();
   const beaten = (record?.wins ?? 0) > 0;
@@ -211,15 +216,17 @@ function BotCard({
       onClick={onSelect}
       style={levelStyle(level)}
       className={cn(
-        'press-3d arcade-edge relative flex min-w-0 flex-col items-center gap-0.5 rounded-[18px] bg-card px-2 pt-4 pb-2.5 text-center outline-none [--press-depth:5px] focus-visible:ring-4 focus-visible:ring-ring/60',
+        'press-3d arcade-edge relative flex min-w-0 flex-col items-center gap-0.5 rounded-[18px] bg-card px-2 pt-4 pb-2.5 text-center outline-none [--press-depth:5px] focus-visible:ring-4 focus-visible:ring-ring/60 lg:px-1.5',
         selected ? 'bg-(--tint) text-ink' : 'hover:bg-surface-2',
+        className,
       )}
     >
       <span className={cn('absolute top-1.5 left-2.5 text-xs font-extrabold', selected ? 'text-ink' : 'text-muted-foreground')}>
         {level}
       </span>
       <RobotAvatar level={level} size="md" fill={selected ? '#ffffff' : undefined} className="size-12" />
-      <span className="arcade-label w-full truncate text-sm">{t(levelName(level))}</span>
+      {/* Long names (Turkish "Güçlü kulüp oyuncusu") wrap to two even lines instead of being cut off. */}
+      <span className="arcade-label line-clamp-2 w-full text-sm text-balance break-words lg:text-xs">{t(levelName(level))}</span>
       <span className={cn('text-xs font-bold', selected ? 'text-ink' : 'text-muted-foreground')}>{t(levelStrength(level))}</span>
       {beaten ? (
         <Stars value={record?.stars ?? 0} size="sm" />

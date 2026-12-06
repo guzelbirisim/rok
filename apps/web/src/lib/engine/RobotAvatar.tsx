@@ -3,8 +3,8 @@ import type { CSSProperties } from 'react';
 import { cn } from '@/lib/utils';
 import { levelName } from './levels';
 
-/** One Arcade color per computer level, from the canvas bot faces: calm cyan for level 1 up to hot red for level 8. */
-export const LEVEL_COLORS: readonly string[] = ['#9ff0ff', '#b8ff3c', '#3ce0ff', '#ffe14d', '#ff7a1a', '#ff4fd8', '#a98bff', '#ff3b6b'];
+/** One Arcade color per computer level, from the canvas bot faces: calm cyan for level 1, hot red for Master, royal indigo for Grandmaster. */
+const LEVEL_COLORS: readonly string[] = ['#9ff0ff', '#b8ff3c', '#3ce0ff', '#ffe14d', '#ff7a1a', '#ff4fd8', '#a98bff', '#ff3b6b', '#7b8cff'];
 
 export function levelColor(level: number): string {
   return LEVEL_COLORS[Math.max(0, Math.min(LEVEL_COLORS.length - 1, level - 1))]!;
@@ -17,7 +17,7 @@ export function levelStyle(level: number): CSSProperties {
 
 const SIZES = { sm: 'size-10', md: 'size-14', lg: 'size-24' };
 
-/** The computer: an Arcade bot face in its level's color. The top two levels glare with red eyes; the master wears a crown. */
+/** The computer: an Arcade bot face in its level's color. From level 7 up it glares with red eyes; Master wears a crown, Grandmaster a jeweled one. */
 export function RobotAvatar({
   level,
   size = 'md',
@@ -52,22 +52,7 @@ export function RobotAvatar({
       <path d="M32 16 V8" stroke="#0b0520" strokeWidth="4" strokeLinecap="round" />
       <circle cx="32" cy="7" r="4" fill="#ff4fd8" stroke="#0b0520" strokeWidth="3" />
       {level >= 8 && <path d="M18 14 l6 -8 l8 6 l8 -6 l6 8 z" fill="#ffe14d" stroke="#0b0520" strokeWidth="3" strokeLinejoin="round" />}
+      {level >= 9 && <circle cx="32" cy="11" r="2.5" fill="#ff3b6b" stroke="#0b0520" strokeWidth="1.5" />}
     </svg>
-  );
-}
-
-/** Eight little bars, filled up to `level`: how tough the computer is at a glance. */
-export function LevelMeter({ level, className }: { level: number; className?: string }) {
-  return (
-    <span role="img" aria-label={`Strength ${level} of 8`} className={cn('inline-flex items-end gap-0.5', className)}>
-      {LEVEL_COLORS.map((color, i) => (
-        <span
-          key={color}
-          // Bars grow left to right like a signal meter.
-          style={{ height: `${6 + i * 2}px`, background: i < level ? color : undefined }}
-          className={cn('w-1.5 rounded-full', i >= level && 'bg-white/12')}
-        />
-      ))}
-    </span>
   );
 }

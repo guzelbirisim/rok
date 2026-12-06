@@ -8,12 +8,13 @@ import type { PlayerOutcome } from './game';
 export const BOT_BLURBS: Record<number, MessageDescriptor> = {
   1: msg`Just learned how the pieces move. Leaves things hanging a lot.`,
   2: msg`Knows the basics and sometimes forgets to defend.`,
-  3: msg`Plays for fun. Takes free pieces, misses tricks.`,
+  3: msg`Plays for fun. Grabs most free pieces, misses tricks.`,
   4: msg`Getting better. Spots simple forks and pins.`,
   5: msg`Plays solid moves and punishes loose pieces.`,
   6: msg`A strong club player. Few free gifts here.`,
-  7: msg`Tournament strength. Calculates deep lines.`,
-  8: msg`Full strength. Good luck!`,
+  7: msg`Sees short tactics coming and rarely blunders.`,
+  8: msg`Very hard to beat. Looks a few moves deep and hardly ever slips.`,
+  9: msg`Full strength. Good luck!`,
 };
 
 export interface BotRecord {

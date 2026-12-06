@@ -1,33 +1,35 @@
 import { describe, expect, it } from 'vitest';
-import { AI_LEVELS, aiLevel, levelSearch, pickMove } from './levels';
+import { AI_LEVELS, ALL_MOVES, aiLevel, levelSearch, pickMove } from './levels';
 import type { EngineLine, EngineScore } from './uci';
 
 const line = (multipv: number, move: string, score: EngineScore): EngineLine => ({ depth: 3, multipv, score, pv: [move], nodes: null });
 
 describe('AI_LEVELS', () => {
-  it('covers levels 1-8 with valid engine settings', () => {
-    expect(AI_LEVELS.map((l) => l.level)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+  it('covers levels 1-9 with valid engine settings', () => {
+    expect(AI_LEVELS.map((l) => l.level)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
     for (const l of AI_LEVELS) {
       expect(l.skill).toBeGreaterThanOrEqual(0);
       expect(l.skill).toBeLessThanOrEqual(20);
       expect(l.depth).toBeGreaterThan(0);
       expect(l.movetime).toBeGreaterThan(0);
       expect(l.multipv).toBeGreaterThanOrEqual(1);
+      // Stockfish ignores a MultiPV above its maximum and would keep the previous search's value.
+      expect(l.multipv).toBeLessThanOrEqual(ALL_MOVES);
     }
   });
 
-  it('gets stronger with every level', () => {
+  it('never gets weaker from one level to the next', () => {
     for (let i = 1; i < AI_LEVELS.length; i++) {
       const [prev, cur] = [AI_LEVELS[i - 1]!, AI_LEVELS[i]!];
-      expect(cur.skill).toBeGreaterThan(prev.skill);
-      expect(cur.depth).toBeGreaterThan(prev.depth);
-      expect(cur.multipv).toBeLessThanOrEqual(prev.multipv);
+      expect(cur.depth).toBeGreaterThanOrEqual(prev.depth);
+      expect(cur.skill).toBeGreaterThanOrEqual(prev.skill);
+      if (cur.depth === prev.depth && cur.skill === prev.skill) expect(cur.temperature).toBeLessThan(prev.temperature);
     }
   });
 
-  it('only randomizes the lowest levels', () => {
-    expect(AI_LEVELS.filter((l) => l.multipv > 1).map((l) => l.level)).toEqual([1, 2, 3, 4]);
-    expect(aiLevel(8)).toMatchObject({ name: 'Master', skill: 20, multipv: 1 });
+  it('lets the beginner levels pick any legal move, blunders included', () => {
+    // 218 is the most legal moves any chess position has.
+    for (const n of [1, 2, 3]) expect(aiLevel(n).multipv).toBeGreaterThanOrEqual(218);
   });
 
   it('falls back to level 1 for unknown levels', () => {
@@ -38,10 +40,10 @@ describe('AI_LEVELS', () => {
     expect(levelSearch(aiLevel(3), 'fen', ['e2e4'])).toEqual({
       fen: 'fen',
       moves: ['e2e4'],
-      skill: 4,
-      depth: 3,
-      movetime: 120,
-      multipv: 4,
+      skill: 0,
+      depth: 1,
+      movetime: 500,
+      multipv: ALL_MOVES,
     });
   });
 });
@@ -60,7 +62,7 @@ describe('pickMove', () => {
 
   it("plays Stockfish's skill-limited choice on levels without candidates", () => {
     // With Skill Level < 20 the bestmove can differ from the top info line.
-    expect(pickMove({ bestmove: 'd2d4', lines }, aiLevel(5), () => 0.999)).toBe('d2d4');
+    expect(pickMove({ bestmove: 'd2d4', lines }, { ...aiLevel(5), multipv: 1 }, () => 0.999)).toBe('d2d4');
     expect(pickMove({ bestmove: null, lines: [] }, aiLevel(8))).toBeNull();
   });
 
