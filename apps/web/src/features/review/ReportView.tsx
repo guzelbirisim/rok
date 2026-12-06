@@ -13,7 +13,7 @@ import { Illustration, InfoHint, MoveTiles, Panel, Term } from '@/ui/kit';
 import { resultLine } from '../replay/gameText';
 import { CLASSIFICATION } from './labels';
 import { errorCounts, isKeyMoment, moveNumber, PHASES, phaseGrades, retryTargets, sideOfMove, turningPoint } from './model';
-import { AccuracyRing, AnalysisMeter, BadgeLegend, ClassBadge, OriginChip, PINK_BUTTON } from './parts';
+import { AccuracyRing, AnalysisMeter, BadgeLegend, ClassBadge, OriginChip, PINK_BUTTON, WithSan, WRAPPING } from './parts';
 import type { ReviewSearch } from './search';
 import { ANALYSIS_DEPTH } from './useGameAnalysis';
 import type { ReviewModel } from './useReview';
@@ -185,7 +185,9 @@ export function ReportView({ model, go }: { model: ReviewModel; go: (search: Rev
             <span className="arcade-label text-xs text-destructive">
               <Trans>The turning point · move {turningMove}</Trans>
             </span>
-            <span className="font-display text-xl leading-tight uppercase sm:text-2xl">{turning.copy.headline}</span>
+            <span className="font-display text-xl leading-tight uppercase sm:text-2xl">
+              <WithSan text={turning.copy.headline} san={model.steps[worst.index]?.san ?? ''} />
+            </span>
             <span className="text-sm font-semibold text-muted-foreground">{turning.copy.text}</span>
             <Button size="sm" variant="quiet" className="mt-1 self-start" onClick={() => go({ view: 'step', ply: worst.index + 1 })}>
               <Trans>Show me</Trans>
@@ -199,9 +201,9 @@ export function ReportView({ model, go }: { model: ReviewModel; go: (search: Rev
             </span>
           </Panel>
         ) : null}
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-x-3 gap-y-4 sm:grid-cols-2">
           <div className="flex flex-col gap-3">
-            <Button size="lg" onClick={() => go({ view: 'step', ply: worst ? worst.index + 1 : 0 })}>
+            <Button size="lg" className={cn(WRAPPING, 'min-h-14')} onClick={() => go({ view: 'step', ply: worst ? worst.index + 1 : 0 })}>
               <PlayCircle /> <Trans>Step through</Trans>
             </Button>
             <span className="arcade-label text-[11px] text-accent">
@@ -210,7 +212,7 @@ export function ReportView({ model, go }: { model: ReviewModel; go: (search: Rev
           </div>
           {retries.length > 0 && (
             <div className="flex flex-col gap-3">
-              <Button size="lg" variant="secondary" className={PINK_BUTTON} onClick={() => go({ view: 'retry' })}>
+              <Button size="lg" variant="secondary" className={cn(WRAPPING, 'min-h-14', PINK_BUTTON)} onClick={() => go({ view: 'retry' })}>
                 <Target /> {t`${plural(retries.length, { one: 'Retry # mistake', other: 'Retry # mistakes' })}`}
               </Button>
               <span className="arcade-label text-[11px] text-pink">
@@ -236,8 +238,8 @@ export function ReportView({ model, go }: { model: ReviewModel; go: (search: Rev
                     className="press-3d arcade-edge flex w-full items-center gap-2 rounded-[12px] bg-card px-2 py-1.5 text-left [--press-depth:3px] [--press-edge:var(--ink)]"
                   >
                     <ClassBadge classification={r.classification} size="xs" />
-                    <span className="truncate text-sm font-bold">{model.label(r.index)}</span>
-                    <span className="ml-auto text-xs font-bold" style={{ color: CLASSIFICATION[r.classification].color }}>
+                    <span className="min-w-0 truncate text-sm font-bold">{model.label(r.index)}</span>
+                    <span className="ml-auto shrink-0 text-xs font-bold" style={{ color: CLASSIFICATION[r.classification].color }}>
                       {t(CLASSIFICATION[r.classification].label)}
                     </span>
                   </button>

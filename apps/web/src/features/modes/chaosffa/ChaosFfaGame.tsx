@@ -301,7 +301,8 @@ function FfaPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewPro
   }
   const last = game.moves.at(-1);
   const lastArmy = last ? t(ARMY_NAMES[last.army]) : '';
-  const lastSan = last?.san ?? '';
+  // The caption is an uppercase label; notation keeps its case (Rg1, not RG1).
+  const lastSan = <span className="normal-case">{last?.san}</span>;
   return frame({
     board,
     top: (

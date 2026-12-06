@@ -62,7 +62,7 @@ export function QuestBefore({ today, board, nextAt, starting, onStart }: Props) 
             <span className="arcade-label truncate text-foreground">
               <Trans>{name} bot</Trans>
             </span>
-            <span className="truncate text-xs font-bold text-muted-foreground">{edge}</span>
+            <span className="text-xs leading-snug font-bold text-muted-foreground">{edge}</span>
           </div>
           <Stars value={3} size="sm" />
         </Panel>

@@ -107,7 +107,7 @@ export function ExploreView({ model, start, line, go }: Props) {
     />
   );
   const chip = (
-    <Chip tint="accent" className="self-start text-xs">
+    <Chip tint="accent" className="min-w-0 shrink self-start whitespace-normal text-xs leading-tight">
       <FlaskConical /> {compact ? <Trans>Exploring</Trans> : <Trans>Exploring · not part of the game</Trans>}
     </Chip>
   );
@@ -135,8 +135,8 @@ export function ExploreView({ model, start, line, go }: Props) {
               {chip}
               {back}
             </div>
-            <h1 className="flex items-baseline gap-2">
-              <span className="arcade-title text-3xl">
+            <h1 className="flex flex-wrap items-baseline gap-x-2">
+              <span className="arcade-title text-2xl">
                 <Trans>Your line</Trans>
               </span>
               <span className="text-sm font-bold text-muted-foreground">
@@ -311,7 +311,7 @@ function TopLines({
           </Trans>
         </InfoHint>
         {depth !== undefined && (
-          <span className="ml-auto text-xs font-bold text-muted-foreground">
+          <span className="ml-auto shrink-0 text-xs font-bold whitespace-nowrap text-muted-foreground">
             <Trans>depth {depth}</Trans>
           </span>
         )}

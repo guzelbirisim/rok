@@ -98,13 +98,13 @@ export function PlacementPage() {
       {passed ? (
         // A link can't be disabled: until the pass is saved, Advanced training would still be locked behind it.
         submit.isSuccess ? (
-          <Button asChild variant="primary">
+          <Button asChild variant="primary" className="h-auto min-h-11 whitespace-normal py-2 text-balance">
             <HrefLink href="/learn/advanced">
               <Trans>Go to Advanced training</Trans> <ArrowRight />
             </HrefLink>
           </Button>
         ) : (
-          <Button variant="primary" disabled>
+          <Button variant="primary" disabled className="h-auto min-h-11 whitespace-normal py-2 text-balance">
             <Trans>Go to Advanced training</Trans> <ArrowRight />
           </Button>
         )

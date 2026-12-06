@@ -534,8 +534,14 @@ function SessionTitle({
   return (
     <header className={cn('flex min-w-0 gap-2', stacked ? 'flex-col' : 'h-12 items-center')}>
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        {/* The side column is narrow: there a long mode name ("Chaos Duel Surprise · 10+0") wraps, a step smaller, instead of cutting off. */}
-        <h1 className={cn('arcade-title min-w-0 leading-tight max-[380px]:text-lg', stacked ? 'text-lg break-words' : 'truncate text-xl')}>
+        {/* The side column is narrow: there a long mode name ("Chaos Duel Surprise · 10+0") wraps, a step smaller, instead of cutting off.
+            On a phone the row keeps its height and the title takes up to two lines, so "Classic 10+0" keeps its clock. */}
+        <h1
+          className={cn(
+            'arcade-title min-w-0 break-words',
+            stacked ? 'text-lg leading-tight' : 'line-clamp-2 text-xl leading-[1.1] max-[380px]:text-lg',
+          )}
+        >
           {label} <span className="text-accent">{describe}</span>
         </h1>
       </div>

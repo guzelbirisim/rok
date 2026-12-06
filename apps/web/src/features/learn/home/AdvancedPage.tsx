@@ -83,7 +83,7 @@ function SkillColumnPanel({ column, skills }: { column: SkillColumn; skills: Ski
   const { i18n } = useLingui();
   const look = COLUMN_LOOK[column];
   return (
-    <Panel className="flex flex-col gap-2 p-3 [@media(max-height:639px)]:p-2.5" style={{ '--col': look.color } as CSSProperties}>
+    <Panel className="@container flex flex-col gap-2 p-3 [@media(max-height:639px)]:p-2.5" style={{ '--col': look.color } as CSSProperties}>
       <h2 className="flex items-center gap-2.5 pb-1">
         <span className="grid size-10 shrink-0 place-items-center rounded-[12px] border-3 border-ink bg-(--col) text-ink [&_svg]:size-5 [@media(max-height:639px)]:size-8">
           {look.icon}
@@ -100,8 +100,10 @@ function SkillColumnPanel({ column, skills }: { column: SkillColumn; skills: Ski
 function SkillRow({ skill }: { skill: SkillProgressView }) {
   const { t } = useLingui();
   const { title, levels } = skill;
+  // In the four-column layout a column is too narrow for a long one-word title (Turkish "Repertuvarın") beside
+  // the bars, so the bars move under the title there.
   const look =
-    'flex min-h-13 items-center gap-2 rounded-xl border-3 border-ink bg-background/60 p-2 [@media(max-height:639px)]:min-h-11 [@media(max-height:639px)]:py-1.5';
+    'flex min-h-13 items-center gap-2 rounded-xl border-3 border-ink bg-background/60 p-2 @max-[16rem]:flex-wrap @max-[16rem]:gap-y-1.5 [@media(max-height:639px)]:min-h-11 [@media(max-height:639px)]:py-1.5';
   if (skill.state === 'later')
     return (
       <div className={cn(look, 'text-muted-foreground opacity-55')}>
@@ -122,14 +124,14 @@ function SkillRow({ skill }: { skill: SkillProgressView }) {
       <HrefLink
         href={skillHref(skill.id, next)}
         aria-label={t`${title}, ${levels} of 5 levels passed`}
-        className="flex min-w-0 flex-1 items-center gap-2 rounded-lg outline-none hover:text-accent focus-visible:ring-4 focus-visible:ring-ring/60"
+        className="flex min-w-0 flex-1 items-center gap-2 rounded-lg outline-none hover:text-accent focus-visible:ring-4 focus-visible:ring-ring/60 @max-[16rem]:basis-full"
       >
         <span className="arcade-label grid size-6 shrink-0 place-items-center rounded-lg border-2 border-ink bg-(--col) text-[11px] text-ink">
           {skill.index}
         </span>
         <span className="min-w-0 flex-1 text-[13px] leading-tight font-extrabold">{title}</span>
       </HrefLink>
-      <LevelBars skill={skill.id} passed={skill.passedLevels} />
+      <LevelBars skill={skill.id} passed={skill.passedLevels} className="@max-[16rem]:pl-8" />
     </div>
   );
 }
@@ -138,10 +140,10 @@ function SkillRow({ skill }: { skill: SkillProgressView }) {
  * Five chunky bars, passed ones in the column color. With `skill` each bar is a link to its level, so any
  * level can be started straight from the tree.
  */
-export function LevelBars({ passed, skill }: { passed: readonly number[]; skill?: string }) {
+export function LevelBars({ passed, skill, className }: { passed: readonly number[]; skill?: string; className?: string }) {
   const { t } = useLingui();
   return (
-    <span className="flex shrink-0 gap-[3px]" aria-hidden={skill ? undefined : true}>
+    <span className={cn('flex shrink-0 gap-[3px]', className)} aria-hidden={skill ? undefined : true}>
       {[1, 2, 3, 4, 5].map((level) => {
         const bar = cn('block h-3.5 w-2.5 rounded-[3px] border-2 border-ink', passed.includes(level) ? 'bg-(--col)' : 'bg-surface-2');
         if (!skill) return <span key={level} className={bar} />;

@@ -12,4 +12,10 @@ describe('materialEdgeText', () => {
     expect(materialEdgeText(en, 'qr4k1/8/8/8/8/8/PPP5/RNBQK3 w - - 0 1', 'white')).toBe('Up 9 points');
     expect(materialEdgeText(en, '6k1/8/8/8/8/8/8/6K1 w - - 0 1', 'white')).toBe('Even material');
   });
+
+  it('starts with a capital when the language puts the pieces first', async () => {
+    const tr = await i18nIn('tr');
+    expect(materialEdgeText(tr, '6k1/1p6/8/8/8/8/8/R5K1 w - - 0 1', 'white')).toMatch(/^Bir piyon/);
+    expect(materialEdgeText(tr, '6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1', 'white')).toMatch(/^Bir kale/);
+  });
 });

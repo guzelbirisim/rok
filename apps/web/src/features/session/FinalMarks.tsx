@@ -57,15 +57,18 @@ function badgeSpot(x: number, y: number): CSSProperties {
  * The result drawn over a finished 8x8 board (put it in Board8's `overlay`): the mated king glows red,
  * the winner's gold, and a small badge says how it ended. A badge with no king to sit on (a draw by
  * repetition) shows in the middle while the screen holds the final position, then gets out of the way.
+ * `badge={false}` keeps just the glows, for thumbnail boards too small for any text.
  */
 export function BoardEndMarks({
   fen,
   orientation,
   outcome,
+  badge = true,
 }: {
   fen: string;
   orientation: Side;
   outcome: { result: GameResult | null; termination: string } | null;
+  badge?: boolean;
 }) {
   const pausing = useContext(FinalPauseContext);
   const marks = useMemo(() => finalMarks(fen, outcome), [fen, outcome]);
@@ -84,7 +87,7 @@ export function BoardEndMarks({
           />
         );
       })}
-      {at ? (
+      {!badge ? null : at ? (
         <div className="absolute" style={badgeSpot(at.x, at.y)}>
           <EndBadge text={marks.badge.text} tone={marks.badge.tone} />
         </div>

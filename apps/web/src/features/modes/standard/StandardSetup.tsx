@@ -18,7 +18,8 @@ const COLORS: { value: StandardConfig['color']; label: MessageDescriptor; captio
 
 function ColorArt({ color }: { color: StandardConfig['color'] }) {
   if (color === 'random') {
-    return <ShuffleIcon className="size-5! shrink-0" aria-hidden />;
+    // Three equal cells on a phone leave no room for the icon beside a long label ("Rastgele").
+    return <ShuffleIcon className="hidden size-5! shrink-0 @[25rem]:block" aria-hidden />;
   }
   return <span className="size-6 [&_svg]:size-full">{color === 'white' ? defaultPieces.wK?.() : defaultPieces.bK?.()}</span>;
 }
@@ -38,7 +39,7 @@ export function StandardSetup({ value, onChange }: SetupFormProps<'standard'>) {
             const picked = COLORS.find((c) => c.value === color);
             if (picked) onChange({ ...value, color: picked.value });
           }}
-          className="grid grid-cols-3 gap-x-2 gap-y-3 sm:flex"
+          className="@container grid grid-cols-3 gap-x-2 gap-y-3 sm:flex"
         >
           {COLORS.map((c) => (
             <ToggleGroupItem key={c.value} value={c.value} title={t(c.caption)} className={cn(SETUP_CHOICE, 'gap-1.5 px-2.5')}>

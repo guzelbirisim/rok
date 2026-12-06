@@ -17,7 +17,7 @@ import { useEquip } from './useEquip';
 
 /** Picked tiles keep their panel color and get a lime ring, like the canvas settings screen. */
 const LOOK_ITEM =
-  'h-auto flex-col justify-start gap-1.5 p-2 data-[state=on]:border-primary data-[state=on]:bg-secondary data-[state=on]:text-secondary-foreground data-[state=on]:[--press-edge:var(--secondary-edge)] disabled:opacity-100';
+  'h-auto min-w-0 flex-col justify-start gap-1.5 p-2 data-[state=on]:border-primary data-[state=on]:bg-secondary data-[state=on]:text-secondary-foreground data-[state=on]:[--press-edge:var(--secondary-edge)] disabled:opacity-100';
 
 /**
  * Board and piece pickers. Locked items show how to unlock them. Signed in, a pick is saved to the account
@@ -60,7 +60,8 @@ export function CosmeticsPicker() {
         items={pickerItems('pieces', owned)}
         value={look.pieces}
         onPick={(id) => equip(id, 'pieces')}
-        cols="grid-cols-2 min-[480px]:grid-cols-4"
+        // By the panel's width, not the window's: in the two-column settings page the panel is narrow on tablets.
+        cols="grid-cols-2 @min-[26rem]:grid-cols-4"
         render={(id) => (
           <>
             <span aria-hidden className="flex h-11 items-center gap-0.5 rounded-lg bg-[#f1ecff] px-1.5 [&>*]:size-9 [&_svg]:size-9">
@@ -108,7 +109,7 @@ function LookPanel<K extends CosmeticKind>({
 }) {
   const { t } = useLingui();
   return (
-    <Panel className="flex flex-col gap-3 p-4">
+    <Panel className="@container flex flex-col gap-3 p-4">
       <h2 className="arcade-label text-sm text-accent">{title}</h2>
       <ToggleGroup
         type="single"

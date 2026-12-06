@@ -137,8 +137,8 @@ export function PuzzlesPage({ theme }: { theme: PuzzleTheme }) {
           <p aria-live="polite" className={cn('text-[15px] font-bold', player.state === 'failed' ? 'text-pink' : 'text-muted-foreground')}>
             {status}
           </p>
-          <div className="flex items-center gap-2 lg:hidden">
-            <div className="min-w-0 flex-1">{action}</div>
+          <div className="flex flex-wrap items-center gap-2 lg:hidden">
+            <div className="min-w-28 flex-1">{action}</div>
             <Chip tint="sky">
               <Trans>Level {level}</Trans>
             </Chip>

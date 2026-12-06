@@ -158,8 +158,18 @@ function BoardNotice({
 }
 
 /** The final marks on a board: how it ended there, or the team result when it ended on the other board. */
-function EndMarks({ game, board, orientation }: { game: BughouseView; board: BughouseBoardView; orientation: Side }) {
-  return <BoardEndMarks fen={board.fen} orientation={orientation} outcome={boardEndOutcome(game.outcome, board.id)} />;
+function EndMarks({
+  game,
+  board,
+  orientation,
+  badge,
+}: {
+  game: BughouseView;
+  board: BughouseBoardView;
+  orientation: Side;
+  badge?: boolean;
+}) {
+  return <BoardEndMarks fen={board.fen} orientation={orientation} outcome={boardEndOutcome(game.outcome, board.id)} badge={badge} />;
 }
 
 /** The queued drop's piece, faded on its square. */
@@ -275,7 +285,7 @@ function MiniBoard({
           sounds={false}
           reserve={0}
           className="w-full"
-          overlay={<EndMarks game={game} board={board} orientation={orientation} />}
+          overlay={<EndMarks game={game} board={board} orientation={orientation} badge={false} />}
         />
         <BoardNotice session={session} game={game} board={board} small noteless />
         <button
@@ -442,24 +452,11 @@ export function BughouseGame({ session, game, send, Seat, wide, clocks, frame }:
   if (wide) {
     // Short windows (1260x555 with a tip open) get the smaller cards, so Resign never scrolls out of the column.
     const seatSize = short ? 'md' : 'lg';
+    // Pockets sit in the side column at their owner's end (like the clocks), so they don't take height from the board.
     return frame({
       board,
-      top: byBoard ? (
-        <div className="flex flex-col gap-2">
-          <Seat seatId={big.seats[other(bigOrientation)]} size="bar" subtitle={seatLine(big, other(bigOrientation))} />
-          {topPocket}
-        </div>
-      ) : (
-        topPocket
-      ),
-      bottom: byBoard ? (
-        <div className="flex flex-col gap-2">
-          {bottomPocket}
-          <Seat seatId={big.seats[bigOrientation]} size="bar" subtitle={seatLine(big, bigOrientation)} />
-        </div>
-      ) : (
-        bottomPocket
-      ),
+      top: byBoard && <Seat seatId={big.seats[other(bigOrientation)]} size="bar" subtitle={seatLine(big, other(bigOrientation))} />,
+      bottom: byBoard && <Seat seatId={big.seats[bigOrientation]} size="bar" subtitle={seatLine(big, bigOrientation)} />,
       left: (
         <SmallBoardPanel
           session={session}
@@ -474,32 +471,36 @@ export function BughouseGame({ session, game, send, Seat, wide, clocks, frame }:
         />
       ),
       side: (
-        <div className={cn('flex flex-1 flex-col justify-center', short ? 'gap-3' : 'gap-4')}>
-          {!byBoard && (
-            <>
-              <Seat seatId={big.seats[other(bigOrientation)]} size={seatSize} subtitle={seatLine(big, other(bigOrientation))} />
-              <Seat seatId={big.seats[bigOrientation]} size={seatSize} subtitle={seatLine(big, bigOrientation)} />
-            </>
-          )}
-          {chips && (
-            <Panel className="flex flex-col gap-2 p-3">
-              <span className="flex items-center gap-1.5">
-                <span className="arcade-label min-w-0 flex-1 text-sm text-accent">
-                  <Trans>Team chat</Trans>
+        <div className={cn('flex flex-1 flex-col', short ? 'gap-3' : 'gap-4')}>
+          {topPocket}
+          <div className={cn('flex flex-1 flex-col justify-center', short ? 'gap-3' : 'gap-4')}>
+            {!byBoard && (
+              <>
+                <Seat seatId={big.seats[other(bigOrientation)]} size={seatSize} subtitle={seatLine(big, other(bigOrientation))} />
+                <Seat seatId={big.seats[bigOrientation]} size={seatSize} subtitle={seatLine(big, bigOrientation)} />
+              </>
+            )}
+            {chips && (
+              <Panel className="flex flex-col gap-2 p-3">
+                <span className="flex items-center gap-1.5">
+                  <span className="arcade-label min-w-0 flex-1 text-sm text-accent">
+                    <Trans>Team chat</Trans>
+                  </span>
+                  {chatHint}
                 </span>
-                {chatHint}
-              </span>
-              {chips}
-            </Panel>
-          )}
-          {solo && (
-            <Panel className="flex items-center gap-2 p-3 text-sm font-bold text-muted-foreground">
-              <span className="min-w-0 flex-1">
-                {soloMe ? <Trans>You play both boards</Trans> : <Trans>{soloName} plays both boards</Trans>}
-              </span>
-              {twoVOneHint}
-            </Panel>
-          )}
+                {chips}
+              </Panel>
+            )}
+            {solo && (
+              <Panel className="flex items-center gap-2 p-3 text-sm font-bold text-muted-foreground">
+                <span className="min-w-0 flex-1">
+                  {soloMe ? <Trans>You play both boards</Trans> : <Trans>{soloName} plays both boards</Trans>}
+                </span>
+                {twoVOneHint}
+              </Panel>
+            )}
+          </div>
+          {bottomPocket}
         </div>
       ),
       controls: resign,

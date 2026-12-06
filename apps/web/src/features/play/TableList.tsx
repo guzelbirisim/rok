@@ -55,10 +55,10 @@ function TableRow({ table }: { table: SessionSummary }) {
     <div style={tintStyle(ui.tint)} className="flex min-w-0 items-center gap-3">
       {host && <UserAvatar user={host} size="md" />}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-bold">
+        <span className="line-clamp-2 font-bold">
           {t(ui.label)} <span className="text-(--tint)">{t(describeSetup(table))}</span>
         </span>
-        <span className="truncate text-xs font-bold text-muted-foreground">
+        <span className="line-clamp-2 text-xs font-bold text-muted-foreground">
           {host ? `${host.id === me.id ? t`you` : host.name} · ` : ''}
           {t(seatsLeftText(table))}
         </span>

@@ -217,7 +217,12 @@ function DrillRun({ drill, onRetry }: { drill: EndgameDrillView; onRetry: () => 
           ) : null}
           {drill.goal === 'hold' && <DefenseCard defense={game.defense ?? 'perfect'} />}
           {!mate && game.status === 'play' && (
-            <Button variant="secondary" onClick={game.askHint} disabled={!!game.hint} className="w-full">
+            <Button
+              variant="secondary"
+              onClick={game.askHint}
+              disabled={!!game.hint}
+              className="h-auto min-h-11 w-full whitespace-normal py-2 text-balance"
+            >
               <Lightbulb />{' '}
               {game.hint ? <Trans>Hint shown</Trans> : drill.goal === 'hold' ? <Trans>Hint (costs a star)</Trans> : <Trans>Hint</Trans>}
             </Button>
@@ -242,7 +247,13 @@ function DrillSwitcher({ current }: { current: DrillId }) {
   return (
     <nav aria-label={t`Endgame drills`} className="grid grid-cols-2 gap-1.5">
       {DRILL_IDS.map((d) => (
-        <Button key={d} asChild size="sm" variant={d === current ? 'accent' : 'quiet'} className="justify-center">
+        <Button
+          key={d}
+          asChild
+          size="sm"
+          variant={d === current ? 'accent' : 'quiet'}
+          className="h-auto min-h-9 justify-center whitespace-normal py-1.5 text-center text-balance"
+        >
           <HrefLink href={drillHref(d)} aria-current={d === current ? 'page' : undefined}>
             {i18n._(SHORT[d])}
           </HrefLink>
