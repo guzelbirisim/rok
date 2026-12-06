@@ -15,12 +15,25 @@ import { EvalBar } from './EvalBar';
 import { EvalGraph } from './EvalGraph';
 import { BEST_ARROW, CLASSIFICATION, ERROR_GLOW, PLAYED_ARROW } from './labels';
 import { isError, lineMoves, moveNumber, nextErrorPly } from './model';
-import { ArrowLegend, ClassBadge, EvalHint, OriginChip, PINK_BUTTON, SquareBadge, StepButtons } from './parts';
+import { ArrowLegend, ClassBadge, EvalHint, OriginChip, PINK_BUTTON, SquareBadge, StepButtons, WithSan, WRAPPING } from './parts';
 import type { ReviewSearch } from './search';
 import { Timeline } from './Timeline';
 import type { ReviewModel } from './useReview';
 
 export const WIDE = '(min-width: 1024px)';
+
+/** The actions row's buttons: labels wrap instead of pushing the side column sideways; px-3 keeps short ones on one line. */
+const WRAPPING_BUTTON = cn(WRAPPING, 'min-h-11 px-3');
+
+/** The long label where each of the two buttons in the row has room for it (container query), the short one otherwise. */
+function RoomyLabel({ long, short }: { long: ReactNode; short: ReactNode }) {
+  return (
+    <>
+      <span className="@[24rem]:hidden">{short}</span>
+      <span className="hidden @[24rem]:inline">{long}</span>
+    </>
+  );
+}
 
 interface Props {
   model: ReviewModel;
@@ -111,7 +124,7 @@ export function StepView({ model, ply, go }: Props) {
   }
 
   const header = (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
       <Button size="icon-sm" variant="secondary" aria-label={t`Back to the report`} onClick={() => go({ view: 'report' })}>
         <ArrowLeft />
       </Button>
@@ -131,19 +144,25 @@ export function StepView({ model, ply, go }: Props) {
     </div>
   );
   const card = <ExplainCard model={model} ply={ply} compactCard={!wide} onPlayLine={(line) => go({ view: 'explore', ply: index, line })} />;
+  // The long labels only where each button has room for them; either one may wrap to two lines (Turkish runs long).
   const actions = (
-    <div className="grid grid-cols-2 gap-x-2 gap-y-3">
+    <div className="@container grid grid-cols-2 gap-x-2 gap-y-3">
       {canRetry ? (
-        <Button variant="secondary" className={PINK_BUTTON} onClick={() => go({ view: 'retry', move: index })}>
-          <Target /> {wide ? <Trans>Retry this move</Trans> : <Trans>Retry</Trans>}
+        <Button variant="secondary" className={cn(WRAPPING_BUTTON, PINK_BUTTON)} onClick={() => go({ view: 'retry', move: index })}>
+          <Target /> <RoomyLabel long={<Trans>Retry this move</Trans>} short={<Trans>Retry</Trans>} />
         </Button>
       ) : (
-        <Button variant="secondary" disabled={nextError === null} onClick={() => nextError !== null && setPly(nextError)}>
+        <Button
+          variant="secondary"
+          className={WRAPPING_BUTTON}
+          disabled={nextError === null}
+          onClick={() => nextError !== null && setPly(nextError)}
+        >
           <Target /> <Trans>Next mistake</Trans>
         </Button>
       )}
-      <Button variant="secondary" onClick={() => go({ view: 'explore', ply: exploreFrom })}>
-        <FlaskConical /> {wide ? <Trans>Explore from here</Trans> : <Trans>Explore</Trans>}
+      <Button variant="secondary" className={WRAPPING_BUTTON} onClick={() => go({ view: 'explore', ply: exploreFrom })}>
+        <FlaskConical /> <RoomyLabel long={<Trans>Explore from here</Trans>} short={<Trans>Explore</Trans>} />
       </Button>
     </div>
   );
@@ -293,7 +312,9 @@ function ExplainCard({
       <div className="flex items-center gap-3">
         <Illustration name="hourglass" className="size-11 shrink-0 animate-wiggle" />
         <div className="flex flex-col">
-          <span className="arcade-title text-lg">{model.label(index)}</span>
+          <span className="arcade-title text-lg">
+            <WithSan text={model.label(index)} san={model.steps[index]?.san ?? ''} />
+          </span>
           <span className="text-sm text-muted-foreground">
             <Trans>Still checking this one...</Trans>
           </span>
@@ -317,7 +338,7 @@ function ExplainCard({
               className={cn('font-display leading-tight uppercase', compactCard ? 'text-lg' : 'text-2xl')}
               style={{ color: style.color }}
             >
-              {i18n._({ ...style.verdict, values: { san: step.san } })}
+              <WithSan text={i18n._({ ...style.verdict, values: { san: step.san } })} san={step.san} />
             </span>
             {before && after && (
               <span className="text-xs font-bold text-muted-foreground">

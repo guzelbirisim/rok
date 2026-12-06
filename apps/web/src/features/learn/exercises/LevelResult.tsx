@@ -49,7 +49,7 @@ export function LevelResult({
       </p>
       <div className="flex w-full flex-col gap-4">
         {outcome.passed && level < 5 && (
-          <Button asChild size="lg" className="w-full">
+          <Button asChild size="lg" className="h-auto min-h-14 w-full whitespace-normal py-2 text-balance">
             <HrefLink href={`/learn/skills/${skill}?level=${nextLevel}`}>
               <Trans>Next level</Trans> <ArrowRight />
             </HrefLink>

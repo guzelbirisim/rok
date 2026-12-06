@@ -137,7 +137,7 @@ function ThreatsRun({ items, level, ex }: { items: ThreatItem[]; level: number; 
                     setIndex(index + 1);
                     setPicked([]);
                   }}
-                  className="w-full"
+                  className="h-auto min-h-14 w-full whitespace-normal py-2 text-balance"
                 >
                   <Trans>Next position</Trans> <ArrowRight />
                 </Button>

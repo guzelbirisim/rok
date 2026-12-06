@@ -98,7 +98,7 @@ export function WaitingRoom({ session, label, describe, minPlayers, teamTint, gr
             </Button>
           </Tip>
           <div className="flex min-w-0 flex-col gap-1">
-            <span className="arcade-label truncate text-xs text-accent">
+            <span className="arcade-label line-clamp-2 text-xs text-accent">
               {t(tableHeadline(host?.id === me.id ? null : (host?.name ?? null), describe))}
             </span>
             <h1 className="arcade-title text-3xl leading-none sm:text-4xl">

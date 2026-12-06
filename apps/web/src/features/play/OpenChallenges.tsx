@@ -46,7 +46,7 @@ function OpenChallengeRow({ challenge }: { challenge: ChallengeView }) {
       <UserAvatar user={challenge.from} size="sm" connection="online" />
       <span className="flex min-w-0 flex-1 flex-col leading-tight">
         <span className="truncate text-sm font-bold">{name}</span>
-        <span className="truncate text-xs font-bold text-muted-foreground">
+        <span className="line-clamp-2 text-xs font-bold text-muted-foreground">
           {t(ui.label)} · <span className="text-(--tint)">{t(describeSetup(challenge.setup))}</span>
         </span>
       </span>

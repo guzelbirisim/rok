@@ -15,7 +15,7 @@ import { EmptyState, InfoHint, Panel, Stars } from '@/ui/kit';
 import { playedHere, retryPrompt, tryFeedback } from './explainText';
 import { BEST_ARROW } from './labels';
 import { gradeTry, isError, moveNumber, outcomeText, type RetryOutcome, retryStars, retryTargets, sideOfMove, TRIES } from './model';
-import { AnalysisMeter } from './parts';
+import { AnalysisMeter, WRAPPING } from './parts';
 import { WIDE } from './StepView';
 import type { ReviewSearch } from './search';
 import { ANALYSIS_DEPTH } from './useGameAnalysis';
@@ -437,11 +437,11 @@ function Results({
       </ul>
       <div className="flex flex-wrap justify-center gap-x-3 gap-y-4">
         {missed.length > 0 && (
-          <Button size="lg" onClick={() => onAgain(missed)}>
+          <Button size="lg" className={cn(WRAPPING, 'min-h-14 max-w-full')} onClick={() => onAgain(missed)}>
             <RotateCcw /> {missed.length === 1 ? t`Try move ${missedMove} again` : t`Try the missed ones again`}
           </Button>
         )}
-        <Button size="lg" variant="secondary" onClick={() => go({ view: 'report' })}>
+        <Button size="lg" variant="secondary" className={cn(WRAPPING, 'min-h-14 max-w-full')} onClick={() => go({ view: 'report' })}>
           <ArrowLeft /> <Trans>Back to the report</Trans>
         </Button>
       </div>

@@ -118,7 +118,7 @@ function DuelPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewPr
     play.setDropKind(kind);
   };
 
-  const pocketRow = (army: ArmyId) => {
+  const pocketRow = (army: ArmyId, besideBoard = false) => {
     const pocket = armyOf(army)?.pocket;
     if (!crazyhouse) return null;
     if (!pocket)
@@ -139,12 +139,12 @@ function DuelPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewPr
         onPick={pick}
         onDrop={play.dropMove}
         pulse={active && board?.turn === mine}
-        size={mine === null ? 'md' : yours ? (tight ? 'md' : 'lg') : 'sm'}
+        size={besideBoard || mine === null ? 'md' : yours ? (tight ? 'md' : 'lg') : 'sm'}
       />
     );
     return yours ? (
       <div className="relative">
-        {coaching && <DropCoach owner={army} onDone={coach.done} />}
+        {coaching && <DropCoach owner={army} onDone={coach.done} above={besideBoard} />}
         {row}
       </div>
     ) : (
@@ -241,25 +241,13 @@ function DuelPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewPr
 
   if (wide) {
     const byBoard = clocks === 'board';
+    // Pockets go in the move list's column, each at its owner's end (like the clocks), so they never take
+    // height from the board: stacked above and below it they shrank it to well under what the screen allows.
     return frame({
       board: boardView,
       boardTurns: bottom === 'black' ? 2 : 0,
-      top: byBoard ? (
-        <div className="flex flex-col gap-2">
-          <Seat seatId={top} size="bar" subtitle={subtitle(top)} />
-          {pocketRow(top)}
-        </div>
-      ) : (
-        pocketRow(top)
-      ),
-      bottom: byBoard ? (
-        <div className="flex flex-col gap-2">
-          {pocketRow(bottom)}
-          <Seat seatId={bottom} size="bar" subtitle={subtitle(bottom)} />
-        </div>
-      ) : (
-        pocketRow(bottom)
-      ),
+      top: byBoard && <Seat seatId={top} size="bar" subtitle={subtitle(top)} />,
+      bottom: byBoard && <Seat seatId={bottom} size="bar" subtitle={subtitle(bottom)} />,
       left: byBoard ? (
         chips
       ) : (
@@ -270,12 +258,16 @@ function DuelPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewPr
         </>
       ),
       side: (
-        <Panel className="flex min-h-0 flex-1 flex-col gap-1 p-2.5">
-          <span className="arcade-label px-1.5 pt-1 text-sm text-accent">
-            <Trans>Moves</Trans>
-          </span>
-          <MoveList sans={sans} current={sans.length - 1} className="min-h-0 flex-1" />
-        </Panel>
+        <div className="flex min-h-0 flex-1 flex-col gap-3">
+          {pocketRow(top, true)}
+          <Panel className="flex min-h-0 flex-1 flex-col gap-1 p-2.5">
+            <span className="arcade-label px-1.5 pt-1 text-sm text-accent">
+              <Trans>Moves</Trans>
+            </span>
+            <MoveList sans={sans} current={sans.length - 1} className="min-h-0 flex-1" />
+          </Panel>
+          {pocketRow(bottom, true)}
+        </div>
       ),
       controls,
     });

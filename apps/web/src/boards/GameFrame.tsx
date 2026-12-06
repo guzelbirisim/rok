@@ -61,7 +61,8 @@ function StackedFrame({ board, top, bottom, controls, side, left, rails, classNa
     (h): h is number => typeof h === 'number',
   );
   const height = heightLeft(column.height, rows, ROW_GAP);
-  const overhang = left && side ? (lg ? 20 : 10) : 0;
+  // Only side rails may reach into the gaps; a board without rails needs its column as wide as it is tall.
+  const overhang = rails && left && side ? (lg ? 20 : 10) : 0;
   const fit: RailFit | null = column.width > 0 && rails ? fitBoardWithRails(column.width, height, overhang) : null;
   const size = fit ? fit.size : column.width > 0 ? boardSizeFor(column.width, height, false) : 0;
   // Rows line up with the board and its side rails, but never get too narrow for a name and a clock.

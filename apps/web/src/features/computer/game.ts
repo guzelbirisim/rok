@@ -137,6 +137,25 @@ export function takebackMoves(game: ComputerGame): string[] | null {
   return n === 0 ? null : game.moves.slice(0, n - 1);
 }
 
+/**
+ * Keeps playing a finished game from before the player's last move, as a new game: the finished
+ * one stays saved as it ended, and this one saves under its own id when it ends. Null if there is
+ * nothing of the player's to take back.
+ */
+export function continueAfterEnd(game: ComputerGame, id: string = crypto.randomUUID()): ComputerGame | null {
+  const moves = takebackMoves(game);
+  if (!moves) return null;
+  return {
+    ...game,
+    id,
+    moves,
+    moveTimes: game.moveTimes.slice(0, moves.length),
+    takebacksUsed: game.takebacksUsed + 1,
+    end: null,
+    savedId: null,
+  };
+}
+
 export function winnerResult(side: Side): GameResult {
   return side === 'white' ? '1-0' : '0-1';
 }

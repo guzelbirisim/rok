@@ -767,7 +767,7 @@ msgstr "İpucu gösterildi"
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 msgid "Hold the draw"
-msgstr "Beraberliği tut"
+msgstr "Beraberliği koru"
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Idea: [[{san}]] is a good move here."

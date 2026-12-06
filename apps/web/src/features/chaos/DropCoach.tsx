@@ -37,17 +37,18 @@ function DropLoop({ owner }: { owner: ArmyId }) {
 
 /**
  * One-time coach mark under your pocket the first time a Crazyhouse game hands you a piece. It floats
- * over your seat card (absolutely placed), leaving the board clear and the same size.
+ * over your seat card (absolutely placed), leaving the board clear and the same size. `above` puts it over
+ * the pocket instead, for a pocket at the bottom of a column (beside the board on wide screens).
  */
-export function DropCoach({ owner, onDone, className }: { owner: ArmyId; onDone: () => void; className?: string }) {
+export function DropCoach({ owner, onDone, above = false }: { owner: ArmyId; onDone: () => void; above?: boolean }) {
   const { t } = useLingui();
   return (
     <MotionConfig reducedMotion="user">
       <div
         role="status"
         className={cn(
-          'absolute top-full left-0 z-30 mt-2 flex w-[min(20rem,calc(100vw-2rem))] items-center gap-3 rounded-[16px] border-3 border-ink bg-star p-2.5 pr-9 text-ink shadow-[0_4px_0_var(--ink)] animate-in fade-in-0 zoom-in-95',
-          className,
+          'absolute left-0 z-30 flex items-center gap-3 rounded-[16px] border-3 border-ink bg-star p-2.5 pr-9 text-ink shadow-[0_4px_0_var(--ink)] animate-in fade-in-0 zoom-in-95',
+          above ? 'bottom-full mb-3 w-full' : 'top-full mt-2 w-[min(20rem,calc(100vw-2rem))]',
         )}
       >
         <DropLoop owner={owner} />
@@ -62,7 +63,13 @@ export function DropCoach({ owner, onDone, className }: { owner: ArmyId; onDone:
         >
           <XIcon className="size-4" strokeWidth={3} />
         </button>
-        <span aria-hidden className="absolute -top-2 left-6 size-3.5 rotate-45 border-t-3 border-l-3 border-ink bg-star" />
+        <span
+          aria-hidden
+          className={cn(
+            'absolute left-6 size-3.5 rotate-45 border-ink bg-star',
+            above ? '-bottom-2 border-r-3 border-b-3' : '-top-2 border-t-3 border-l-3',
+          )}
+        />
       </div>
     </MotionConfig>
   );

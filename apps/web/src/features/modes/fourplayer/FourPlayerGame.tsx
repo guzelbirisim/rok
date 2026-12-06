@@ -172,7 +172,9 @@ function EventTicker({ game }: { game: FourPlayerView }) {
             className="flex min-w-0 items-center gap-1.5 rounded-full bg-[color-mix(in_oklab,var(--army)_24%,var(--card))] py-1 pr-3 pl-1.5"
           >
             <span className="size-4 shrink-0 rounded-full bg-(--army)" aria-hidden />
-            <span className="truncate font-display text-sm font-semibold">{t(eventText(event, t(ARMY_NAMES[event.army])))}</span>
+            <span className="line-clamp-2 font-display text-sm leading-tight font-semibold">
+              {t(eventText(event, t(ARMY_NAMES[event.army])))}
+            </span>
           </motion.span>
         )}
       </AnimatePresence>

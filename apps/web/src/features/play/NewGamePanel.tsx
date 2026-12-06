@@ -203,7 +203,7 @@ function TileTop({ icon, tag }: { icon: ReactNode; tag: string }) {
   return (
     <span className="flex items-start justify-between gap-2 [&>svg]:size-7 [&>svg]:shrink-0">
       {icon}
-      <Chip className="text-(--tint)">{tag}</Chip>
+      <Chip className="min-w-0 shrink text-balance text-right whitespace-normal text-(--tint)">{tag}</Chip>
     </span>
   );
 }

@@ -4,6 +4,7 @@ import {
   agreedDraw,
   type ComputerGame,
   clockTimes,
+  continueAfterEnd,
   DEFAULT_SETTINGS,
   flagged,
   gamePgn,
@@ -162,5 +163,43 @@ describe('agreedDraw', () => {
     const g = agreedDraw(base('white', ['e2e4', 'e7e5']));
     expect(g.end).toEqual({ result: '1/2-1/2', termination: 'agreement' });
     expect(outcomeOf(g)).toBe('draw');
+  });
+});
+
+describe('continueAfterEnd', () => {
+  it('continues a game the computer mated as a new unsaved game', () => {
+    const lost = { ...withMove(base('white', ['f2f3', 'e7e5', 'g2g4']), 'd8h4', 900), savedId: 'srv-1', takebacksUsed: 1 };
+    expect(lost.end?.termination).toBe('checkmate');
+    const next = continueAfterEnd(lost, 'new-id');
+    expect(next).toMatchObject({
+      id: 'new-id',
+      moves: ['f2f3', 'e7e5'],
+      moveTimes: [1000, 1000],
+      end: null,
+      savedId: null,
+      takebacksUsed: 2,
+    });
+    expect(next).toMatchObject({ color: 'white', level: 3, startedAt: lost.startedAt });
+    expect(lost).toMatchObject({ savedId: 'srv-1', moves: ['f2f3', 'e7e5', 'g2g4', 'd8h4'] });
+  });
+
+  it('has nothing to continue when the player made no move', () => {
+    expect(continueAfterEnd(resigned(base('black', ['e2e4'])))).toBeNull();
+    expect(continueAfterEnd(resigned(base('white', [])))).toBeNull();
+  });
+
+  it('restores the clocks to before the player flagged', () => {
+    const timed = { ...base('white', ['e2e4', 'e7e5', 'g1f3', 'b8c6']), clock: { initialMs: 60_000, incrementMs: 0 } };
+    timed.moveTimes = [10_000, 1000, 49_000, 1000];
+    const out = flagged(timed, 'white');
+    expect(clockTimes(out)).toEqual({ white: 1000, black: 58_000 });
+    const next = continueAfterEnd(out, 'n')!;
+    expect(next.end).toBeNull();
+    expect(clockTimes(next)).toEqual({ white: 50_000, black: 59_000 });
+  });
+
+  it('continues after a draw', () => {
+    const next = continueAfterEnd(agreedDraw(base('black', ['e2e4', 'e7e5', 'g1f3'])), 'n');
+    expect(next).toMatchObject({ moves: ['e2e4'], end: null });
   });
 });

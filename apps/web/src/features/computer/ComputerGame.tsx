@@ -75,6 +75,7 @@ import {
   type ClockTimes,
   type ComputerGame,
   clockTimes,
+  continueAfterEnd,
   flagged,
   gamePgn,
   markSaved,
@@ -462,6 +463,9 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
       wide={wide}
     />
   );
+  // After the end: keep playing from before your last move, as a new game (this one stays saved as it ended).
+  const continueGame =
+    game.end && !pausing && takebackMoves(game) ? () => setGame((cur) => (cur?.end ? (continueAfterEnd(cur) ?? cur) : cur)) : undefined;
   const result =
     game.end &&
     (pausing ? (
@@ -476,16 +480,22 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
         onSignIn={() => signIn()}
         onRematch={onRematch}
         onSetup={onSetup}
+        // Phones show it in the button row under the card instead, where the in-game one was.
+        onTakeback={wide ? continueGame : undefined}
+        compact={!wide}
       />
     ));
-  const problem = (g.engineProblem || g.engineStatus === 'loading') && (
+  // Nothing needs the engine once the game is over, so its loading banner would only take room from the board.
+  const problem = !game.end && (g.engineProblem || g.engineStatus === 'loading') && (
     <EngineStatus loading={g.engineStatus === 'loading'} problem={g.engineProblem} onRetry={g.retryEngine} />
   );
   const hintPanel = game.hints && !game.end && (
     <HintPanel hint={hintText} busy={g.hintBusy} used={game.hintsUsed} takebacks={game.takebacksUsed} />
   );
   const moves = (
-    <Panel className={cn('flex flex-col gap-1 p-1.5', wide && 'min-h-0 flex-1')}>
+    // Wide: fills the column's spare height, but never shrinks below the opening and a couple of moves (a
+    // shorter screen scrolls the column instead of drawing the opening over the panel above).
+    <Panel className={cn('flex flex-col gap-1 p-1.5', wide && 'min-h-28 flex-1')}>
       <OpeningLine opening={opening} />
       <MoveList sans={g.steps.map((s) => s.san)} current={g.steps.length - 1} className={wide ? 'min-h-0' : 'max-h-56'} />
     </Panel>
@@ -540,6 +550,11 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
                 )}
                 <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-3">
                   {controls}
+                  {!wide && continueGame && (
+                    <Button size="sm" variant="secondary" onClick={continueGame}>
+                      <Undo2 /> <Trans>Take back</Trans>
+                    </Button>
+                  )}
                   <Drawer>
                     <DrawerTrigger asChild>
                       <Button size="sm" variant="secondary" aria-label={t`Moves and more`}>
@@ -567,7 +582,7 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
               <>
                 {botRow(false)}
                 <SpeechBubble text={speechText} />
-                <WhosBetter cp={g.evalCp} />
+                {!game.end && <WhosBetter cp={g.evalCp} />}
                 {myCardBeside && myCard}
               </>
             )
@@ -824,6 +839,8 @@ function ResultCard({
   onSignIn,
   onRematch,
   onSetup,
+  onTakeback,
+  compact,
 }: {
   game: ComputerGame;
   saving: boolean;
@@ -833,6 +850,10 @@ function ResultCard({
   onSignIn: () => void;
   onRematch: () => void;
   onSetup: () => void;
+  /** Keeps playing from before the player's last move, as a new game; missing when there is nothing to take back. */
+  onTakeback?: () => void;
+  /** Phones: a shorter card, so the board keeps its size. */
+  compact: boolean;
 }) {
   const { t } = useLingui();
   const outcome = outcomeOf(game);
@@ -862,11 +883,21 @@ function ResultCard({
       animate={{ scale: 1, opacity: 1 }}
       transition={{ type: 'spring', stiffness: 320, damping: 20 }}
     >
-      <Panel glow={outcome === 'win' ? 'primary' : undefined} className="flex flex-col items-center gap-3 p-4 text-center">
-        <Illustration name={outcome === 'win' ? 'trophy' : outcome === 'draw' ? 'handshake' : 'dizzyFace'} className="size-16" float />
-        <div className="flex flex-col">
-          <h2 className="arcade-title text-2xl">{title}</h2>
-          <span className="text-sm font-semibold text-muted-foreground">{reason}</span>
+      <Panel
+        glow={outcome === 'win' ? 'primary' : undefined}
+        className={cn('flex flex-col items-center text-center', compact ? 'gap-2 p-3' : 'gap-3 p-4')}
+      >
+        {/* Phones: the illustration sits beside the title so the card leaves the board its height. */}
+        <div className={cn('flex items-center', compact ? 'gap-3 text-left' : 'flex-col gap-3')}>
+          <Illustration
+            name={outcome === 'win' ? 'trophy' : outcome === 'draw' ? 'handshake' : 'dizzyFace'}
+            className={compact ? 'size-10 shrink-0' : 'size-16'}
+            float
+          />
+          <div className="flex min-w-0 flex-col">
+            <h2 className={cn('arcade-title', compact ? 'text-xl' : 'text-2xl')}>{title}</h2>
+            <span className="text-sm font-semibold text-muted-foreground">{reason}</span>
+          </div>
         </div>
         {game.savedId ? (
           <div className="grid w-full grid-cols-2 gap-2">
@@ -906,6 +937,11 @@ function ResultCard({
           <Button variant="secondary" size="sm" onClick={onSetup}>
             <Settings2 /> <Trans>New bot</Trans>
           </Button>
+          {onTakeback && (
+            <Button variant="secondary" size="sm" className="col-span-2" onClick={onTakeback}>
+              <Undo2 /> <Trans>Take back</Trans>
+            </Button>
+          )}
         </div>
       </Panel>
     </motion.div>

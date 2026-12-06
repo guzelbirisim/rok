@@ -19,6 +19,14 @@ export function moveLabel(index: number, firstMover: Side, firstMoveNumber: numb
   return `${moveNumber(index, firstMover, firstMoveNumber)}${dots} ${san}`;
 }
 
+/**
+ * Full moves per band of the timeline, when `fits` tiles fit across: as few bands as the game needs,
+ * split evenly so the last band isn't a stub of two tiles under wide ones.
+ */
+export function timelineBand(columns: number, fits: number): number {
+  return Math.ceil(columns / Math.ceil(columns / Math.max(1, fits)));
+}
+
 export function isError(c: Classification): boolean {
   return c === 'inaccuracy' || c === 'mistake' || c === 'blunder';
 }

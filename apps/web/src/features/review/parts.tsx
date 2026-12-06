@@ -64,8 +64,27 @@ export function AccuracyRing({ value, color, size = 'lg' }: { value: number | nu
   );
 }
 
+/**
+ * Text with a move in it ("Rg1 is the best move") for a Bungee title: Bungee only has capitals, so the
+ * move is set in Rubik and kept as written (Rg1, not RG1).
+ */
+export function WithSan({ text, san }: { text: string; san: string }) {
+  const at = san ? text.indexOf(san) : -1;
+  if (at < 0) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <span className="font-sans font-extrabold normal-case">{san}</span>
+      {text.slice(at + san.length)}
+    </>
+  );
+}
+
 /** Pink action (retry), like the canvas: `variant="secondary"` recolored, ink text on pink with a darker edge. */
 export const PINK_BUTTON = 'bg-pink text-ink [--press-edge:#a8238d] hover:bg-pink/90';
+
+/** A button label that wraps to more lines (Turkish runs long) instead of overflowing its column; add the size's `min-h-*`. */
+export const WRAPPING = 'h-auto min-w-0 whitespace-normal py-2 leading-tight text-balance';
 
 const ORIGINS: Record<GameRecord['origin'], { label: MessageDescriptor; tint: 'primary' | 'accent' | 'pink' | 'star' }> = {
   daily: { label: msg`Quest`, tint: 'primary' },

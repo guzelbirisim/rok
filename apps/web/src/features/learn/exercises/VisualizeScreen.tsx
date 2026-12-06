@@ -191,7 +191,7 @@ function VisualizeRun({ items, level, ex }: { items: VisualizeItem[]; level: num
             )}
             {answered && !last && (
               <ActionRow>
-                <Button size="lg" onClick={next} className="w-full">
+                <Button size="lg" onClick={next} className="h-auto min-h-14 w-full whitespace-normal py-2 text-balance">
                   <Trans>Next moves</Trans> <ArrowRight />
                 </Button>
               </ActionRow>

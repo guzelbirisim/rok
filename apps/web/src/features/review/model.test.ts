@@ -13,6 +13,7 @@ import {
   type RetryOutcome,
   retryStars,
   retryTargets,
+  timelineBand,
   turningPoint,
 } from './model';
 
@@ -129,5 +130,23 @@ describe('retry results', () => {
   it('says how each one went', () => {
     expect(inEnglish(outcomeText(fixed(1, 2)))).toBe('Fixed on the second try');
     expect(inEnglish(outcomeText({ index: 1, kind: 'shown' }))).toBe('Shown');
+  });
+});
+
+describe('timelineBand', () => {
+  it('keeps a short game on one band', () => {
+    expect(timelineBand(12, 16)).toBe(12);
+  });
+
+  it('never puts more tiles in a band than fit, so a long game wraps instead of squeezing them', () => {
+    for (const columns of [17, 30, 46, 92]) {
+      for (const fits of [5, 13, 16, 40]) expect(timelineBand(columns, fits)).toBeLessThanOrEqual(fits);
+    }
+  });
+
+  it('splits the bands evenly', () => {
+    // 17 full moves where 16 fit: bands of 9 and 8, not 16 and a lone tile.
+    expect(timelineBand(17, 16)).toBe(9);
+    expect(timelineBand(46, 16)).toBe(16);
   });
 });

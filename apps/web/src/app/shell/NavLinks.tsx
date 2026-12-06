@@ -44,7 +44,7 @@ function useIsActive(): (item: NavItem) => boolean {
   return (item) => isNavActive(item, pathname, home);
 }
 
-/** The main menu in the middle of the top bar (md and up). Short windows drop the labels. */
+/** The main menu in the middle of the top bar (md and up). Short or narrow windows drop the labels. */
 export function TopNav() {
   const isActive = useIsActive();
   const { t, i18n } = useLingui();
@@ -59,10 +59,11 @@ export function TopNav() {
                 href={item.href}
                 title={item.chip ? `${i18n._(item.label)} (${i18n._(item.chip)})` : i18n._(item.label)}
                 aria-current={active ? 'page' : undefined}
-                className="arcade-label relative flex min-h-13 items-center gap-2 rounded-[14px] border-3 border-transparent px-4.5 text-[15px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-4 focus-visible:ring-ring/60 aria-[current=page]:arcade-edge aria-[current=page]:press-3d aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground aria-[current=page]:[--press-edge:var(--primary-edge)] [@media(max-height:639px)]:min-h-10 [@media(max-height:639px)]:px-3"
+                className="arcade-label relative flex min-h-13 items-center gap-2 rounded-[14px] border-3 border-transparent px-4.5 text-[15px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-4 focus-visible:ring-ring/60 aria-[current=page]:arcade-edge aria-[current=page]:press-3d aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground aria-[current=page]:[--press-edge:var(--primary-edge)] max-lg:px-3 [@media(max-height:639px)]:min-h-10 [@media(max-height:639px)]:px-3"
               >
                 <item.icon className="size-5" strokeWidth={2.4} aria-hidden />
-                <span className="[@media(max-height:639px)]:sr-only">{i18n._(item.label)}</span>
+                {/* Under lg five labels, the logo and the profile chip don't fit in one row (768 to about 960px wide). */}
+                <span className="max-lg:sr-only [@media(max-height:639px)]:sr-only">{i18n._(item.label)}</span>
                 <ChipBadge item={item} wide />
               </HrefLink>
             </li>

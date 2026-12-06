@@ -58,5 +58,7 @@ export function materialEdgeText(i18n: I18n, fen: string, color: Color): string 
   const extra = describe(i18n, surplus, 1);
   const missing = describe(i18n, surplus, -1);
   if (extra === null || missing === null) return i18n._(msg`${plural(points, { one: 'Up # point', other: 'Up # points' })}`);
-  return missing ? i18n._(msg`Up ${extra} for ${missing}`) : i18n._(msg`Up ${extra}`);
+  const text = missing ? i18n._(msg`Up ${extra} for ${missing}`) : i18n._(msg`Up ${extra}`);
+  // Some languages put the piece list first ("bir kale önde" in Turkish), and the text starts a sentence.
+  return text.charAt(0).toLocaleUpperCase(i18n.locale) + text.slice(1);
 }

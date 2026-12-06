@@ -36,7 +36,12 @@ export function UnitNode({
   const { title, done, total } = unit;
   const current = unit.state === 'current';
   return (
-    <div className={cn('flex gap-2', labelSide === 'below' ? 'w-40 flex-col items-start' : 'items-center gap-4', className)} style={style}>
+    // On the map the label is at most the gap between two nodes (15.5% of the map), so long Turkish names wrap
+    // instead of running under the next node or off the map's right edge on tablets.
+    <div
+      className={cn('flex gap-2', labelSide === 'below' ? 'w-[min(10rem,15.5%)] flex-col items-start' : 'items-center gap-4', className)}
+      style={style}
+    >
       <button
         type="button"
         aria-label={current ? t`${title}, start here` : t`${title}, open lessons`}
