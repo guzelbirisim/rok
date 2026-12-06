@@ -167,7 +167,16 @@ export class RoomService {
   enter(room: Room, user: PublicUser): () => void {
     let live = this.live.get(room.id);
     if (!live) {
-      live = { room, members: new Map(), closeTimer: null, experiments: assignRoom(room.id), version: 0, built: null, toldAt: 0, tellTimer: null };
+      live = {
+        room,
+        members: new Map(),
+        closeTimer: null,
+        experiments: assignRoom(room.id),
+        version: 0,
+        built: null,
+        toldAt: 0,
+        tellTimer: null,
+      };
       this.live.set(room.id, live);
     }
     if (live.closeTimer) {

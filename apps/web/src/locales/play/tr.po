@@ -59,7 +59,7 @@ msgstr "{left, plural, one {# sürüyor} other {# sürüyor}}"
 
 #: apps/web/src/features/play/AloneInDm.tsx
 msgid "{live, plural, one {# game on now} other {# games on now}}"
-msgstr ""
+msgstr "{live, plural, one {Şu an # oyun var} other {Şu an # oyun var}}"
 
 #: apps/web/src/features/watch/WatchPage.tsx
 msgid "{live, plural, one {# live} other {# live}}"
@@ -200,7 +200,7 @@ msgstr "Bir saat bitti. Karşı taraf galibiyeti alabilir ya da 2:00 verip oyuna
 
 #: apps/web/src/features/play/AloneInDm.tsx
 msgid "A new position every day"
-msgstr ""
+msgstr "Her gün yeni bir pozisyon"
 
 #: apps/web/src/features/tournaments/howTo.ts
 msgid "A race against the clock: play as many games as you can before the Arena ends."
@@ -1562,7 +1562,7 @@ msgstr "Tek başına oyna"
 
 #: apps/web/src/features/play/AloneInDm.tsx
 msgid "Play the computer"
-msgstr ""
+msgstr "Bilgisayara karşı oyna"
 
 #: apps/web/src/features/play/Lobby.tsx
 #: apps/web/src/features/play/RoomGate.tsx
@@ -2083,7 +2083,7 @@ msgstr "Sırada"
 
 #: apps/web/src/features/play/AloneInDm.tsx
 msgid "To play a friend, start Rok in a DM or a voice channel with them."
-msgstr ""
+msgstr "Bir arkadaşınla oynamak için Rok'u onunla bir DM'de ya da ses kanalında başlat."
 
 #: apps/web/src/features/session/SessionScreen.tsx
 #: apps/web/src/features/watch/WatchPage.tsx

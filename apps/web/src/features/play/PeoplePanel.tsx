@@ -145,15 +145,18 @@ export function PeoplePanel({
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm font-semibold text-muted-foreground">
-                  {query ? (
-                    <Trans>Nobody by that name.</Trans>
-                  ) : filter === 'free' ? (
-                    <Trans>Everyone is busy right now.</Trans>
-                  ) : (
-                    <Trans>Nobody playing right now.</Trans>
-                  )}
-                </p>
+                // The pins above already answer the search or the filter.
+                page.pinned.length === 0 && (
+                  <p className="text-sm font-semibold text-muted-foreground">
+                    {query ? (
+                      <Trans>Nobody by that name.</Trans>
+                    ) : filter === 'free' ? (
+                      <Trans>Everyone is busy right now.</Trans>
+                    ) : (
+                      <Trans>Nobody playing right now.</Trans>
+                    )}
+                  </p>
+                )
               )}
               {rest > 0 &&
                 (page.rows.length < MOST ? (

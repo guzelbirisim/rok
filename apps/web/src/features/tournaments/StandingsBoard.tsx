@@ -18,8 +18,8 @@ const SEARCH_FROM = 13;
 const REFRESH_MS = 5000;
 
 /**
- * The standings: the view's top rows, more 50 at a time on request, a name search, and your own row pinned
- * to the bottom of the screen while it's further down than the list goes.
+ * The standings: the view's top rows, more 50 at a time on request, a name search, and your own row (with its
+ * neighbours under the list) that sticks to the bottom of the screen while it's further down than the list goes.
  */
 export function StandingsBoard({ view }: { view: TournamentView }) {
   const { t } = useLingui();
@@ -32,7 +32,7 @@ export function StandingsBoard({ view }: { view: TournamentView }) {
 
   // The view lists the top rows, then your row and its neighbours when you're further down.
   const top = view.standings.slice(0, STANDINGS_WINDOW);
-  const near = view.standings.slice(STANDINGS_WINDOW);
+  const neighbours = view.standings.slice(STANDINGS_WINDOW);
   const more = useQueries({
     queries: Array.from({ length: extraPages }, (_, k) => ({
       ...trpc.tournaments.standings.queryOptions({ id: view.id, offset: STANDINGS_WINDOW * (k + 1), limit: STANDINGS_WINDOW, query: '' }),
@@ -54,9 +54,12 @@ export function StandingsBoard({ view }: { view: TournamentView }) {
   const listed: StandingRow[] = searching ? (search.data?.rows ?? []) : [...top, ...more.flatMap((q) => q.data?.rows ?? [])];
   const loadingMore = more.some((q) => q.isPending);
   const listedIds = new Set(listed.map((r) => r.user.id));
-  // Your row (with its neighbours) when the list doesn't reach it yet.
-  const pinned =
-    !searching && near.some((r) => r.user.id === me.id) && !listedIds.has(me.id) ? near.filter((r) => !listedIds.has(r.user.id)) : [];
+  // Your row and its neighbours when the list doesn't reach it yet.
+  const near =
+    !searching && neighbours.some((r) => r.user.id === me.id) && !listedIds.has(me.id)
+      ? neighbours.filter((r) => !listedIds.has(r.user.id))
+      : [];
+  const mineAt = near.findIndex((r) => r.user.id === me.id);
   const hasMore = !searching && listed.length < view.playerCount;
 
   return (
@@ -78,10 +81,15 @@ export function StandingsBoard({ view }: { view: TournamentView }) {
           <Trans>Show 50 more</Trans>
         </Button>
       )}
-      {pinned.length > 0 && (
-        <div className="sticky bottom-[calc(var(--shell-bottom,0px)+0.5rem)] z-10 rounded-[16px] border-3 border-ink bg-card p-1 shadow-[0_4px_0_var(--ink)]">
-          <Standings rows={pinned} format={view.format} />
-        </div>
+      {mineAt >= 0 && (
+        <>
+          {mineAt > 0 && <Standings rows={near.slice(0, mineAt)} format={view.format} />}
+          {/* Only your row sticks, so short screens keep the list in sight. A direct child of the column, so it sticks the whole way down. */}
+          <div className="sticky bottom-[calc(var(--shell-bottom,0px)+0.5rem)] z-10 rounded-[16px] border-3 border-ink bg-card p-1 shadow-[0_4px_0_var(--ink)]">
+            <Standings rows={near.slice(mineAt, mineAt + 1)} format={view.format} />
+          </div>
+          {mineAt < near.length - 1 && <Standings rows={near.slice(mineAt + 1)} format={view.format} />}
+        </>
       )}
     </div>
   );

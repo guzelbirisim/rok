@@ -7,12 +7,19 @@ import { SoloLink } from './SoloLink';
 export function AloneInDm({ live }: { live: number }) {
   const { t } = useLingui();
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 py-2 sm:py-6">
+    // Centered in the space under the bars, like the lobby's other "just you" screen.
+    <div className="mx-auto flex min-h-[calc(100dvh-var(--shell-top)-var(--shell-bottom)-1rem)] w-full max-w-2xl flex-col justify-center gap-4 py-2 sm:py-6">
       <h1 className="arcade-title text-3xl leading-none sm:text-4xl">
         <Trans>Just you in here</Trans>
       </h1>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <SoloLink href="/computer" icon={<CpuIcon />} tint="blue" title={t`Play the computer`} text={t`8 levels, from First steps to Master`} />
+        <SoloLink
+          href="/computer"
+          icon={<CpuIcon />}
+          tint="blue"
+          title={t`Play the computer`}
+          text={t`8 levels, from First steps to Master`}
+        />
         <SoloLink href="/daily" icon={<TargetIcon />} tint="green" title={t`Today's quest`} text={t`A new position every day`} />
         <SoloLink href="/learn" icon={<GraduationCapIcon />} tint="sky" title={t`Learn`} text={t`Short lessons, one idea at a time`} />
         {live > 0 && (

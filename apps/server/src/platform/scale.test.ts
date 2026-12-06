@@ -160,6 +160,11 @@ describe('the people list', () => {
       [users[11]!.id, { kind: 'playing', mode: 'standard' }],
       ...users.slice(110, 120).map((u) => [u.id, { kind: 'free' }]),
     ]);
+    // A search narrows the pins too: Player 7 challenged me but isn't what I typed.
+    expect(search.pinned).toEqual([]);
+    expect(
+      t.services.lobby.peoplePage(ROOM_ID, me, { filter: 'all', query: 'player 7', limit: 30 }, new Set()).pinned.map((p) => p.user.id),
+    ).toEqual([users[7]!.id]);
   });
 });
 

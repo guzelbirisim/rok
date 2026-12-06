@@ -3,10 +3,10 @@ import { skipToken } from '@tanstack/react-query';
 import { useSubscription } from '@trpc/tanstack-react-query';
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useRef } from 'react';
 import { discordRoom } from '@/lib/discord';
+import { reloadForNewBuild } from '@/lib/staleChunks';
 import { setTelemetryExperiments } from '@/lib/telemetry';
 import { useTRPC } from '@/lib/trpc';
 import { useSession } from '@/stores/session';
-import { reloadForNewBuild } from '@/lib/staleChunks';
 import { readRoomSnapshot } from './snapshot';
 import { useWebRoom } from './store';
 

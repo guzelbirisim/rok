@@ -64,15 +64,22 @@ export function WatchPage({ focus, tournament, room }: { focus?: string; tournam
       ),
     [index, tournament, me.id],
   );
+  const modes = [...new Set(all.map((g) => g.mode))];
+  // A chip shows only when it narrows the list: some games match it and some don't.
+  const someElsewhere = !tournament && all.some((g) => !g.inRoom) && all.some((g) => g.inRoom);
+  const someTournament = !tournament && all.some((g) => g.tournamentId !== null) && all.some((g) => g.tournamentId === null);
+  // A filter whose chip went away (those games ended) stops narrowing, so the list never empties behind a hidden chip.
+  const whoOn: Who = (who === 'room' && someElsewhere) || (who === 'tournament' && someTournament) ? who : 'all';
+  const modeOn = modes.length > 1 && mode !== 'all' && modes.includes(mode) ? mode : 'all';
   const games = useMemo(() => {
     const q = query.trim().toLocaleLowerCase();
     return all.filter(
       (g) =>
-        (who === 'all' || (who === 'room' ? g.inRoom : g.tournamentId !== null)) &&
-        (mode === 'all' || g.mode === mode) &&
+        (whoOn === 'all' || (whoOn === 'room' ? g.inRoom : g.tournamentId !== null)) &&
+        (modeOn === 'all' || g.mode === modeOn) &&
         (!q || g.seats.some((s) => s.user?.name.toLocaleLowerCase().includes(q))),
     );
-  }, [all, who, mode, query]);
+  }, [all, whoOn, modeOn, query]);
   useEffect(() => track('watch_all', { action: 'opened' }), []);
   const toGrid = () => void navigate({ to: '/watch', search: watchSearch(roomRef, tournament ? { tournament } : {}) });
   const select = (game: WatchGame) => {
@@ -125,15 +132,12 @@ export function WatchPage({ focus, tournament, room }: { focus?: string; tournam
     );
   }
 
-  const modes = [...new Set(all.map((g) => g.mode))];
-  const someElsewhere = !tournament && all.some((g) => !g.inRoom);
-  const someTournament = !tournament && all.some((g) => g.tournamentId !== null);
   const filters = (
     <>
       {(someElsewhere || someTournament) && (
         <ToggleGroup
           type="single"
-          value={who}
+          value={whoOn}
           onValueChange={(v) => v && setWho(v as Who)}
           aria-label={t`Whose games`}
           className="flex gap-2"
@@ -156,7 +160,7 @@ export function WatchPage({ focus, tournament, room }: { focus?: string; tournam
       {modes.length > 1 && (
         <ToggleGroup
           type="single"
-          value={mode}
+          value={modeOn}
           onValueChange={(v) => v && setMode(v as ModeId | 'all')}
           aria-label={t`Mode`}
           className="flex gap-2"
@@ -183,7 +187,7 @@ export function WatchPage({ focus, tournament, room }: { focus?: string; tournam
       noRoom={roomRef === null}
       games={games}
       live={all.filter((g) => g.status === 'active').length}
-      filterKey={`${who}|${mode}|${query}`}
+      filterKey={`${whoOn}|${modeOn}|${query}`}
       filters={filters}
       meId={me.id}
       tournament={tournament}

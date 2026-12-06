@@ -19,12 +19,18 @@ describe('readRoomSnapshot', () => {
   });
 
   it('turns down data from another build, so the page reloads before showing it', () => {
-    expect(readRoomSnapshot(snapshot({ server: { version: 'def5678', draining: null } }), 'abc1234')).toEqual({ ok: false, reason: 'build' });
+    expect(readRoomSnapshot(snapshot({ server: { version: 'def5678', draining: null } }), 'abc1234')).toEqual({
+      ok: false,
+      reason: 'build',
+    });
   });
 
   it('turns down a snapshot shaped unlike this build expects instead of crashing on it', () => {
     // An older server: no count, lobby without counts, tournaments listing every player.
-    const old = snapshot({ memberCount: undefined, sections: { lobby: { challenges: [], tables: [], live: [] }, tournaments: [{ players: [] }] } });
+    const old = snapshot({
+      memberCount: undefined,
+      sections: { lobby: { challenges: [], tables: [], live: [] }, tournaments: [{ players: [] }] },
+    });
     expect(readRoomSnapshot(old, 'abc1234')).toEqual({ ok: false, reason: 'shape' });
     expect(readRoomSnapshot(snapshot({ members: null }), 'abc1234')).toEqual({ ok: false, reason: 'shape' });
     expect(readRoomSnapshot(null, 'abc1234')).toEqual({ ok: false, reason: 'shape' });

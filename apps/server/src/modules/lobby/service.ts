@@ -213,7 +213,9 @@ export class LobbyService {
         const mine = challengesOf.get(userId);
         const seated = sessionsOf.get(userId);
         if (!mine && !seated) return shared;
-        const challenges = mine ? [...new Set([...shared.challenges, ...mine])].sort((a, b) => a.createdAt - b.createdAt) : shared.challenges;
+        const challenges = mine
+          ? [...new Set([...shared.challenges, ...mine])].sort((a, b) => a.createdAt - b.createdAt)
+          : shared.challenges;
         const myLive = seated?.filter((s) => s.status === 'active') ?? [];
         const myTables = seated?.filter((s) => s.status === 'waiting') ?? [];
         return {
@@ -228,23 +230,27 @@ export class LobbyService {
 
   /**
    * One window of the room's people for `viewer`: pinned first (challenges and games with you, then people
-   * you played recently), then everyone else matching `filter` and `query` in the order they came in.
+   * you played recently), then everyone else matching `filter` and `query` in the order they came in. Pins
+   * ignore `filter` (they matter whatever you show) but follow `query`, so a search only finds what you typed.
    */
   peoplePage(roomId: string, viewer: PublicUser, input: PeopleInput, recent: ReadonlySet<string>): PeoplePage {
     const base = this.peopleBase(roomId);
+    const query = input.query.toLocaleLowerCase();
+    const named = (m: PublicUser) => !query || m.name.toLocaleLowerCase().includes(query);
     const pinnedNotes = new Map<string, PersonNote>();
     for (const c of base.challengesOf.get(viewer.id) ?? []) {
       if (c.to?.id === viewer.id) pinnedNotes.set(c.from.id, 'challengedYou');
       else if (c.to && !pinnedNotes.has(c.to.id)) pinnedNotes.set(c.to.id, 'challengedByYou');
     }
     for (const s of base.sessionsOf.get(viewer.id) ?? []) {
-      for (const seat of s.seats) if (seat.user && seat.user.id !== viewer.id && !pinnedNotes.has(seat.user.id)) pinnedNotes.set(seat.user.id, 'withYou');
+      for (const seat of s.seats)
+        if (seat.user && seat.user.id !== viewer.id && !pinnedNotes.has(seat.user.id)) pinnedNotes.set(seat.user.id, 'withYou');
     }
     const row = (user: PublicUser, note: PersonNote | null): PersonRow => ({ user, status: base.status.get(user.id) ?? FREE, note });
     const pinned: PersonRow[] = [];
     const recentHere: PublicUser[] = [];
     for (const m of base.members) {
-      if (m.id === viewer.id) continue;
+      if (m.id === viewer.id || !named(m)) continue;
       const note = pinnedNotes.get(m.id);
       if (note) pinned.push(row(m, note));
       else if (recent.has(m.id)) recentHere.push(m);
@@ -257,13 +263,12 @@ export class LobbyService {
     for (const m of recentHere.slice(0, 5)) pinned.push(row(m, 'recent'));
     const pinnedIds = new Set(pinned.map((p) => p.user.id));
 
-    const query = input.query.toLocaleLowerCase();
     const fits = (m: PublicUser) => {
       if (m.id === viewer.id || pinnedIds.has(m.id)) return false;
       const status = base.status.get(m.id) ?? FREE;
       if (input.filter === 'free' && status.kind !== 'free') return false;
       if (input.filter === 'playing' && status.kind === 'free') return false;
-      return !query || m.name.toLocaleLowerCase().includes(query);
+      return named(m);
     };
     const rows: PersonRow[] = [];
     let matching = 0;

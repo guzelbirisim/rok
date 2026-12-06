@@ -187,13 +187,14 @@ function Header({ view }: { view: TournamentView }) {
   const of = view.playerCount.toLocaleString(i18n.locale);
   const live = view.status === 'running' || view.status === 'finishing';
   return (
-    <header className="flex items-end gap-3">
+    // Wraps "How it works" under the title on phones, where beside it the name and details had about 120px.
+    <header className="flex flex-wrap items-end gap-x-3 gap-y-2">
       <Button asChild variant="quiet" size="icon-sm" aria-label={t`All tournaments`} className="mb-1 shrink-0">
         <Link to="/tournaments">
           <ArrowLeftIcon />
         </Link>
       </Button>
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-48 flex-1 flex-col">
         <span className="arcade-label flex flex-wrap items-center gap-x-1.5 text-sm text-accent">
           {/* Each dot leads its item, so a wrapped line never ends on a dangling dot. */}
           <span>{t(FORMAT_LABEL[view.format])}</span>

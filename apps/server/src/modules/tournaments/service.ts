@@ -2,8 +2,8 @@ import {
   type CreateTournamentInput,
   DEFAULT_LOCALE,
   type Locale,
-  type PairingResult,
   PAIRINGS_WINDOW,
+  type PairingResult,
   type PairingView,
   type PublicUser,
   type SessionResult,
@@ -518,7 +518,9 @@ export class TournamentService {
     return {
       shared: list,
       forViewer: (userId) =>
-        list.some((s) => joined.get(s.id)?.has(userId)) ? list.map((s) => (joined.get(s.id)?.has(userId) ? { ...s, joined: true } : s)) : list,
+        list.some((s) => joined.get(s.id)?.has(userId))
+          ? list.map((s) => (joined.get(s.id)?.has(userId) ? { ...s, joined: true } : s))
+          : list,
     };
   }
 
@@ -596,7 +598,13 @@ export class TournamentService {
             },
             Math.max(0, expiresAt - now),
           );
-    const entry: Listed = { list, joined, key: JSON.stringify([list, [...joined].map(([id, set]) => [id, [...set].join()])]), expiresAt, timer };
+    const entry: Listed = {
+      list,
+      joined,
+      key: JSON.stringify([list, [...joined].map(([id, set]) => [id, [...set].join()])]),
+      expiresAt,
+      timer,
+    };
     this.summaryCache.set(communityId, entry);
     return entry;
   }

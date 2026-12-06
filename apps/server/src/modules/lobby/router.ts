@@ -32,29 +32,31 @@ export const lobbyRouter = router({
    * that matter to the caller pinned on top. Sent again when the window changes (room changes are throttled);
    * the caller must already be in the room (hold `rooms.watch`).
    */
-  people: authedProcedure
-    .input(peopleInputSchema.extend({ room: roomRefSchema }))
-    .subscription(async function* ({ ctx, input, signal }): AsyncGenerator<PeoplePage> {
-      const { lobby, rooms, games, events } = ctx.services;
-      const room = memberRoom(rooms, ctx.user.id, input.room);
-      const changes = events.changes(roomTopic(room.id), signal);
-      // Who you played lately doesn't change while you look at the list.
-      const recent = new Set(games.recentOpponents(ctx.user.id));
-      let sent: string | null = null;
-      try {
-        for (;;) {
-          if (!rooms.isMember(room.id, ctx.user.id)) return;
-          const page = lobby.peoplePage(room.id, ctx.user, input, recent);
-          const json = JSON.stringify(page);
-          if (json !== sent) {
-            sent = json;
-            yield page;
-          }
-          if ((await changes.next()).done) return;
-          await ctx.connection?.writable(signal);
+  people: authedProcedure.input(peopleInputSchema.extend({ room: roomRefSchema })).subscription(async function* ({
+    ctx,
+    input,
+    signal,
+  }): AsyncGenerator<PeoplePage> {
+    const { lobby, rooms, games, events } = ctx.services;
+    const room = memberRoom(rooms, ctx.user.id, input.room);
+    const changes = events.changes(roomTopic(room.id), signal);
+    // Who you played lately doesn't change while you look at the list.
+    const recent = new Set(games.recentOpponents(ctx.user.id));
+    let sent: string | null = null;
+    try {
+      for (;;) {
+        if (!rooms.isMember(room.id, ctx.user.id)) return;
+        const page = lobby.peoplePage(room.id, ctx.user, input, recent);
+        const json = JSON.stringify(page);
+        if (json !== sent) {
+          sent = json;
+          yield page;
         }
-      } finally {
-        changes.close();
+        if ((await changes.next()).done) return;
+        await ctx.connection?.writable(signal);
       }
-    }),
+    } finally {
+      changes.close();
+    }
+  }),
 });

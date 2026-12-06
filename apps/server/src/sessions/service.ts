@@ -702,7 +702,8 @@ export class SessionService {
   activeIn(roomId: string): { id: string; seq: number; createdAt: number }[] {
     const list: { id: string; seq: number; createdAt: number }[] = [];
     for (const { data } of this.live.values()) {
-      if (data.roomId === roomId && data.status === 'active') list.push({ id: data.id, seq: this.seqs.get(data.id) ?? this.lastSeq, createdAt: data.createdAt });
+      if (data.roomId === roomId && data.status === 'active')
+        list.push({ id: data.id, seq: this.seqs.get(data.id) ?? this.lastSeq, createdAt: data.createdAt });
     }
     return list.sort((a, b) => a.createdAt - b.createdAt);
   }

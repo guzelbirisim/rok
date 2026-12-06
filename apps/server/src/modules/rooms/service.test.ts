@@ -122,7 +122,7 @@ describe('room board feed', () => {
     for (const f of feeds) await f.close();
   });
 
-  it('sends a watcher only the boards it asked for, and nothing when those didn\'t change', async () => {
+  it("sends a watcher only the boards it asked for, and nothing when those didn't change", async () => {
     const [ann, bo, cy, di] = await players(4);
     const first = startClassic(ann!, bo!);
     const second = startClassic(cy!, di!);
