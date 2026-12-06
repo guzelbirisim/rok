@@ -5,7 +5,7 @@ import { type Database, migrateDatabase, openDatabase } from './db/client';
 import { loadEnv, SERVER_ROOT } from './env';
 import { handleDrainRequest, UPDATING_FLUSH_MS } from './platform/deploy';
 import { closeErrorTracking, initErrorTracking } from './platform/errors';
-import { metrics, startMetricsServer } from './platform/metrics';
+import { metrics, type PostHandler, startMetricsServer } from './platform/metrics';
 import { createServices } from './services';
 
 const env = loadEnv();
@@ -53,7 +53,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, shutdo
 await app.listen({ host: env.HOST, port: env.PORT });
 if (env.METRICS_PORT) {
   const activeGames = () => services.sessions.liveSessions().filter((s) => s.status === 'active').length;
-  await startMetricsServer(env.METRICS_PORT, {
+  const posts: Record<string, PostHandler> = {
     '/drain': (query, body) => handleDrainRequest(services.deploy, activeGames, query, body),
     // Windows can't deliver SIGTERM to a process, so development gets the same stop over HTTP.
     ...(env.NODE_ENV === 'development' && {
@@ -62,7 +62,8 @@ if (env.METRICS_PORT) {
         return { status: 202, body: { stopping: true } };
       },
     }),
-  });
+  };
+  await startMetricsServer(env.METRICS_PORT, posts, { host: env.METRICS_HOST, postToken: env.DRAIN_TOKEN || undefined });
 }
 // Daily aggregates now and every night, with the raw event store's 90-day trim.
 services.telemetry.start();

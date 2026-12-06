@@ -2,12 +2,13 @@ import { i18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import type { AppRouter } from '@rok/server/router';
 import { MutationCache, QueryClient } from '@tanstack/react-query';
-import { createTRPCClient, createWSClient, httpBatchLink, splitLink, TRPCClientError, wsLink } from '@trpc/client';
+import { createTRPCClient, createWSClient, httpBatchLink, retryLink, splitLink, TRPCClientError, wsLink } from '@trpc/client';
 import { createTRPCContext, createTRPCOptionsProxy } from '@trpc/tanstack-react-query';
 import { useSyncExternalStore } from 'react';
 import { showDrainBannerAgain } from '@/stores/serverStatus';
 import { activeLocale } from './i18n/current';
 import { createBackoff } from './retry';
+import { isUnreachable, transportRetry } from './transport';
 
 /** Rok session token used for every request; owned by the session store. */
 let authToken: string | null = null;
@@ -63,9 +64,11 @@ export const trpcClient = createTRPCClient<AppRouter>({
   links: [
     splitLink({
       condition: (op) => op.type === 'subscription',
-      true: wsLink({ client: wsClient }),
+      true: [retryLink(transportRetry), wsLink({ client: wsClient })],
       false: httpBatchLink({
         url: '/api/trpc',
+        // The server refuses bigger batches (MAX_HTTP_BATCH).
+        maxItems: 10,
         headers: () => ({ 'Accept-Language': activeLocale(), ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}) }),
       }),
     }),
@@ -73,13 +76,21 @@ export const trpcClient = createTRPCClient<AppRouter>({
 });
 
 /**
- * Switches the identity used for requests. The socket's connection params are sent once
- * per connection, so an open socket is closed and the next subscription reconnects as the new user.
+ * Switches the identity used for requests. The socket's connection params are sent once per connection, so the
+ * socket is closed and the next subscription reconnects as the new user. Await it before anything subscribes as
+ * that user: closing waits for a socket that's still opening, and a subscription started meanwhile would ride the
+ * socket being closed (on a slow Discord DM launch: "Active connection is not open").
  */
-export function setAuthToken(token: string | null): void {
+export async function setAuthToken(token: string | null): Promise<void> {
   if (token === authToken) return;
   authToken = token;
-  if (wsClient.connection) void wsClient.close();
+  if (!wsClient.connection) return;
+  // A socket waiting between attempts would hold the close up until its wait ends.
+  socketBackoff.now();
+  await wsClient.close();
+  // Closed on purpose, not failed: the new user's socket opens at once.
+  socketBackoff.reset();
+  readyAt = null;
 }
 
 export const queryClient = new QueryClient({
@@ -132,11 +143,6 @@ export function useConnectionState(): ConnectionState {
 export function reconnectNow(): void {
   socketBackoff.now();
   void queryClient.refetchQueries({ type: 'active', predicate: (query) => query.state.status === 'error' });
-}
-
-/** True when Rok never answered (offline, the server down or restarting, a broken reply), as opposed to Rok saying no. */
-export function isUnreachable(error: unknown): boolean {
-  return error instanceof TRPCClientError && !error.shape;
 }
 
 /** Rok turned down a new game (table, challenge, tournament start) because an update is about to happen. */

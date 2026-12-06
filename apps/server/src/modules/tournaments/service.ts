@@ -3,11 +3,16 @@ import {
   DEFAULT_LOCALE,
   type Locale,
   type PairingResult,
+  PAIRINGS_WINDOW,
   type PairingView,
   type PublicUser,
   type SessionResult,
+  STANDINGS_WINDOW,
   type StandingRow,
+  SUMMARY_PLAYERS_PREVIEW,
   type TournamentFormat,
+  type TournamentMyGame,
+  type TournamentPage,
   type TournamentSummary,
   type TournamentView,
   type TournamentYou,
@@ -18,10 +23,11 @@ import { i18nFor, UserError } from '../../i18n';
 import { captureError } from '../../platform/errors';
 import type { EventBus } from '../../platform/events';
 import { newId } from '../../platform/ids';
-import { communityOf, type Room, type RoomService } from '../../platform/rooms';
+import { metrics } from '../../platform/metrics';
+import { type BuiltSection, communityOf, type Room, type RoomService } from '../../platform/rooms';
 import { IDLE_REASON, RECONNECT_GRACE_MS, type SessionService } from '../../sessions/service';
 import type { TimeSource } from '../../sessions/time';
-import { type ArenaCandidate, arenaStandings, history, pairArena } from './arena';
+import { type ArenaCandidate, arenaStandings, gamesByPlayer, history, pairArena } from './arena';
 import { roundCount, roundRobinSchedule, roundRobinStandings, type ScheduledGame } from './roundRobin';
 import { tournamentPairings, tournamentPlayers, tournaments } from './schema';
 import type { Game } from './scoring';
@@ -49,6 +55,8 @@ export const PAIR_COOLDOWN_MS = 5_000;
 /** Finished tournaments stay listed in their community this long. */
 const RECENT_MS = 6 * 60 * 60_000;
 const RECENT_LIMIT = 5;
+/** Tournaments whose shared view parts are kept at once. */
+const MAX_BASES = 50;
 
 type TournamentRow = typeof tournaments.$inferSelect;
 type PlayerRow = typeof tournamentPlayers.$inferSelect;
@@ -60,6 +68,32 @@ interface Loaded {
   players: PlayerRow[];
   /** Creation order. */
   pairings: PairingRow[];
+}
+
+/** A tournament's views without the viewer: computed once per change, sliced for each watcher. */
+interface Base {
+  t: TournamentRow;
+  loaded: Loaded;
+  userOf: (userId: string) => PublicUser;
+  playerOf: Map<string, PlayerRow>;
+  /** Session each player is playing right now. */
+  playing: Map<string, string>;
+  /** Every row, in rank order. */
+  standings: StandingRow[];
+  /** Each player's index in `standings`. */
+  rankIndex: Map<string, number>;
+  activeCount: number;
+  /** Newest first. */
+  pairings: PairingView[];
+}
+
+/** A community's listed tournaments, who plays in each, and a key that changes when either does. */
+interface Listed {
+  list: TournamentSummary[];
+  joined: Map<string, Set<string>>;
+  key: string;
+  expiresAt: number;
+  timer: unknown;
 }
 
 export interface TournamentServiceDeps {
@@ -127,7 +161,9 @@ export class TournamentService {
   /** Sessions being ended by the tournament right now; their 'session.finished' is recorded by `settle`. */
   private readonly adjudicating = new Set<string>();
   /** Per community: the listed summaries, until when they hold, and the timer that ages them out. */
-  private readonly summaryCache = new Map<string, { list: TournamentSummary[]; expiresAt: number; timer: unknown }>();
+  private readonly summaryCache = new Map<string, Listed>();
+  /** What views of each watched tournament share, until it changes. */
+  private readonly bases = new Map<string, Base>();
   private readonly unsubscribe: (() => void)[];
   /** When this process started: games settled by who has them open wait for players to reconnect first. */
   private readonly bootedAt: number;
@@ -140,7 +176,7 @@ export class TournamentService {
     this.time = deps.time;
     this.random = deps.random;
     this.bootedAt = deps.time.now();
-    this.rooms.provideSection('tournaments', (room) => this.summaries(communityOf(room)));
+    this.rooms.provideSection('tournaments', (room) => this.section(communityOf(room)));
     this.unsubscribe = [
       this.events.on('session.finished', (event) => {
         if (event.origin.kind === 'tournament') this.sessionEnded(event.sessionId, event.result);
@@ -325,54 +361,28 @@ export class TournamentService {
 
   // ---------- reading ----------
 
+  /**
+   * The tournament as `viewer` sees it: the top of the standings with their own row, the newest pairings and
+   * their part. Built from the tournament's shared base, so a thousand watchers cost one computation.
+   */
   view(id: string, viewer: PublicUser | null): TournamentView {
-    const loaded = this.loadOrThrow(id);
-    const { t, players, pairings } = loaded;
-    const users = new Map(players.map((p) => [p.userId, p.user]));
-    const userOf = (userId: string): PublicUser => users.get(userId) ?? { id: userId, name: 'Gone', avatarUrl: '' };
-    const playing = new Map(
-      pairings.filter((p) => isOpen(p) && p.sessionId).flatMap((p) => [p.whiteId, p.blackId].map((u) => [u, p.sessionId])),
-    );
-    const standings: StandingRow[] = this.standings(loaded).map(({ id: userId, score }, i) => {
-      const player = players.find((p) => p.userId === userId);
-      return {
-        rank: i + 1,
-        user: userOf(userId),
-        points: score.points,
-        games: score.games,
-        wins: score.wins,
-        draws: score.draws,
-        losses: score.losses,
-        onFire: 'onFire' in score ? score.onFire : false,
-        sheet: 'sheet' in score ? score.sheet : [],
-        sonnebornBerger: 'sonnebornBerger' in score ? score.sonnebornBerger : 0,
-        paused: player?.paused ?? false,
-        withdrawn: player?.withdrawn ?? false,
-        sessionId: playing.get(userId) ?? null,
-      };
-    });
-    const pairingViews: PairingView[] = pairings
-      .map((p) => ({
-        id: p.id,
-        round: p.round,
-        white: userOf(p.whiteId),
-        black: p.blackId === null ? null : userOf(p.blackId),
-        sessionId: p.sessionId,
-        result: p.result,
-        forfeit: p.forfeit,
-        startedAt: p.startedAt,
-        endedAt: p.endedAt,
-      }))
-      .reverse();
+    const base = this.base(id);
+    const { t, loaded } = base;
+    let standings = base.standings.slice(0, STANDINGS_WINDOW);
+    const mine = viewer ? base.rankIndex.get(viewer.id) : undefined;
+    if (mine !== undefined && mine >= STANDINGS_WINDOW) {
+      // Your row and two either side, so you see who you're chasing.
+      standings = [...standings, ...base.standings.slice(Math.max(STANDINGS_WINDOW, mine - 2), mine + 3)];
+    }
     let you: TournamentYou | null = null;
     if (viewer) {
-      const me = players.find((p) => p.userId === viewer.id);
+      const me = base.playerOf.get(viewer.id);
       you = {
         joined: !!me && !me.withdrawn,
         paused: me?.paused ?? false,
         withdrawn: me?.withdrawn ?? false,
-        sessionId: playing.get(viewer.id) ?? null,
-        next: me && t.format === 'roundRobin' ? this.nextGame(loaded, viewer.id, userOf) : null,
+        sessionId: base.playing.get(viewer.id) ?? null,
+        next: me && t.format === 'roundRobin' ? this.nextGame(loaded, viewer.id, base.userOf) : null,
       };
     }
     return {
@@ -389,24 +399,137 @@ export class TournamentService {
       endsAt: t.endsAt,
       endedAt: t.endedAt,
       round: t.round,
-      totalRounds: t.format === 'roundRobin' ? roundCount(players.length) : 0,
+      totalRounds: t.format === 'roundRobin' ? roundCount(loaded.players.length) : 0,
       standings,
-      pairings: pairingViews,
+      playerCount: base.standings.length,
+      activeCount: base.activeCount,
+      pairings: base.pairings.slice(0, PAIRINGS_WINDOW),
+      pairingCount: base.pairings.length,
       you,
       serverNow: this.time.now(),
       createdAt: t.createdAt,
     };
   }
 
+  /** Standings rows in rank order whose player's name contains `query`, from `offset`. */
+  standingsPage(id: string, offset: number, limit: number, query: string): TournamentPage<StandingRow> {
+    const q = query.toLocaleLowerCase();
+    const rows = q ? this.base(id).standings.filter((r) => r.user.name.toLocaleLowerCase().includes(q)) : this.base(id).standings;
+    return { rows: rows.slice(offset, offset + limit), total: rows.length };
+  }
+
+  /** Pairings newest first, from `offset`. */
+  pairingsPage(id: string, offset: number, limit: number): TournamentPage<PairingView> {
+    const { pairings } = this.base(id);
+    return { rows: pairings.slice(offset, offset + limit), total: pairings.length };
+  }
+
+  /** The viewer's game in progress and next round robin game: what `TournamentFollower` follows. */
+  myGame(id: string, userId: string): TournamentMyGame {
+    const base = this.base(id);
+    const me = base.playerOf.get(userId);
+    return {
+      sessionId: base.playing.get(userId) ?? null,
+      next: me && base.t.format === 'roundRobin' ? this.nextGame(base.loaded, userId, base.userOf) : null,
+    };
+  }
+
+  /** Everything a view needs that doesn't depend on the viewer, worked out once per change of the tournament. */
+  private base(id: string): Base {
+    const cached = this.bases.get(id);
+    if (cached) return cached;
+    const done = metrics.feedBuild('tournament');
+    const loaded = this.loadOrThrow(id);
+    const { t, players, pairings } = loaded;
+    const users = new Map(players.map((p) => [p.userId, p.user]));
+    const userOf = (userId: string): PublicUser => users.get(userId) ?? { id: userId, name: 'Gone', avatarUrl: '' };
+    const playerOf = new Map(players.map((p) => [p.userId, p]));
+    const playing = new Map<string, string>();
+    for (const p of pairings) {
+      if (!isOpen(p) || !p.sessionId) continue;
+      playing.set(p.whiteId, p.sessionId);
+      if (p.blackId) playing.set(p.blackId, p.sessionId);
+    }
+    const standings: StandingRow[] = this.standings(loaded).map(({ id: userId, score }, i) => {
+      const player = playerOf.get(userId);
+      return {
+        rank: i + 1,
+        user: userOf(userId),
+        points: score.points,
+        games: score.games,
+        wins: score.wins,
+        draws: score.draws,
+        losses: score.losses,
+        onFire: 'onFire' in score ? score.onFire : false,
+        sheet: 'sheet' in score ? score.sheet : [],
+        sonnebornBerger: 'sonnebornBerger' in score ? score.sonnebornBerger : 0,
+        paused: player?.paused ?? false,
+        withdrawn: player?.withdrawn ?? false,
+        sessionId: playing.get(userId) ?? null,
+      };
+    });
+    const base: Base = {
+      t,
+      loaded,
+      userOf,
+      playerOf,
+      playing,
+      standings,
+      rankIndex: new Map(standings.map((r, i) => [r.user.id, i])),
+      activeCount: players.filter((p) => !p.withdrawn).length,
+      pairings: pairings
+        .map((p) => ({
+          id: p.id,
+          round: p.round,
+          white: userOf(p.whiteId),
+          black: p.blackId === null ? null : userOf(p.blackId),
+          sessionId: p.sessionId,
+          result: p.result,
+          forfeit: p.forfeit,
+          startedAt: p.startedAt,
+          endedAt: p.endedAt,
+        }))
+        .reverse(),
+    };
+    // Kept for the tournaments being watched; the oldest goes first.
+    if (this.bases.size >= MAX_BASES) this.bases.delete(this.bases.keys().next().value ?? '');
+    this.bases.set(id, base);
+    done();
+    return base;
+  }
+
+  /** Something about the tournament was written: the next view is worked out afresh. */
+  private invalidate(id: string): void {
+    this.bases.delete(id);
+  }
+
   /**
-   * Tournaments not over yet (newest first), then the most recently finished ones. Cached per
-   * community until a tournament there changes or the oldest listed result ages out; at that moment
-   * its rooms are told, so stale results drop off without waiting for another change.
+   * Tournaments not over yet (newest first), then the most recently finished ones, as `viewerId` sees them
+   * (whether they joined), or as anyone sees them without one.
    */
-  summaries(communityId: string): TournamentSummary[] {
+  summaries(communityId: string, viewerId?: string): TournamentSummary[] {
+    const { list, joined } = this.listed(communityId);
+    return viewerId === undefined ? list : list.map((s) => (joined.get(s.id)?.has(viewerId) ? { ...s, joined: true } : s));
+  }
+
+  /** The community's tournaments as its room snapshots list them, with who plays in each (for `joined`). */
+  private section(communityId: string): BuiltSection<'tournaments'> {
+    const { list, joined } = this.listed(communityId);
+    return {
+      shared: list,
+      forViewer: (userId) =>
+        list.some((s) => joined.get(s.id)?.has(userId)) ? list.map((s) => (joined.get(s.id)?.has(userId) ? { ...s, joined: true } : s)) : list,
+    };
+  }
+
+  /**
+   * The listed summaries, cached per community until a tournament there changes or the oldest listed result
+   * ages out; at that moment its rooms are told, so stale results drop off without waiting for another change.
+   */
+  private listed(communityId: string): Listed {
     const now = this.time.now();
     const cached = this.summaryCache.get(communityId);
-    if (cached && now < cached.expiresAt) return cached.list;
+    if (cached && now < cached.expiresAt) return cached;
     const since = now - RECENT_MS;
     const active = this.db
       .select()
@@ -432,8 +555,12 @@ export class TournamentService {
     const pairings = finishedIds.length
       ? this.db.select().from(tournamentPairings).where(inArray(tournamentPairings.tournamentId, finishedIds)).orderBy(sql`rowid`).all()
       : [];
+    const byTournament = Map.groupBy(players, (p) => p.tournamentId);
+    const joined = new Map<string, Set<string>>();
     const list = rows.map((t): TournamentSummary => {
-      const own = players.filter((p) => p.tournamentId === t.id);
+      const own = byTournament.get(t.id) ?? [];
+      const inIt = own.filter((p) => !p.withdrawn);
+      joined.set(t.id, new Set(inIt.map((p) => p.userId)));
       const users = new Map(own.map((p) => [p.userId, p.user]));
       const podium =
         t.status === 'finished'
@@ -446,7 +573,9 @@ export class TournamentService {
         status: t.status,
         host: t.host,
         timeControl: t.timeControl,
-        players: own.filter((p) => !p.withdrawn).map((p) => p.user),
+        players: inIt.slice(0, SUMMARY_PLAYERS_PREVIEW).map((p) => p.user),
+        playerCount: inIt.length,
+        joined: false,
         startsAt: t.startsAt,
         endsAt: t.endsAt,
         round: t.round,
@@ -456,11 +585,6 @@ export class TournamentService {
       };
     });
     const expiresAt = Math.min(...recent.map((t) => (t.endedAt ?? 0) + RECENT_MS), Number.POSITIVE_INFINITY);
-    this.cacheSummaries(communityId, list, expiresAt);
-    return list;
-  }
-
-  private cacheSummaries(communityId: string, list: TournamentSummary[], expiresAt: number): void {
     this.evictSummaries(communityId);
     const timer =
       expiresAt === Number.POSITIVE_INFINITY
@@ -470,9 +594,11 @@ export class TournamentService {
               this.evictSummaries(communityId);
               this.roomsChanged(communityId);
             },
-            Math.max(0, expiresAt - this.time.now()),
+            Math.max(0, expiresAt - now),
           );
-    this.summaryCache.set(communityId, { list, expiresAt, timer });
+    const entry: Listed = { list, joined, key: JSON.stringify([list, [...joined].map(([id, set]) => [id, [...set].join()])]), expiresAt, timer };
+    this.summaryCache.set(communityId, entry);
+    return entry;
   }
 
   private evictSummaries(communityId: string): void {
@@ -551,9 +677,10 @@ export class TournamentService {
     }
     const games = pairings.map(asGame);
     const standings = this.standings({ t, players, pairings });
+    const byPlayer = gamesByPlayer(games);
     const candidates: ArenaCandidate[] = standings
       .filter((s) => free.has(s.id))
-      .map((s) => ({ id: s.id, points: s.score.points, ...history(s.id, games) }));
+      .map((s) => ({ id: s.id, points: s.score.points, ...history(s.id, byPlayer.get(s.id) ?? []) }));
     // Two players who just met may meet again only if nobody else could ever come free.
     const allowRematch = available.length <= 2;
     const users = new Map(players.map((p) => [p.userId, p.user]));
@@ -673,6 +800,9 @@ export class TournamentService {
         })
         .run();
     });
+    this.invalidate(t.id);
+    // The two players hear about their game at once (`myGame`); the standings show it as playing.
+    this.events.notify(tournamentTopic(t.id));
   }
 
   /** Starts (or restarts) the game of a planned pairing; the session and the link commit together. */
@@ -684,6 +814,9 @@ export class TournamentService {
       const sessionId = this.startSession(t, white, black);
       tx.update(tournamentPairings).set({ sessionId }).where(eq(tournamentPairings.id, pairing.id)).run();
     });
+    this.invalidate(t.id);
+    // The two players hear about their game at once (`myGame`); the standings show it as playing.
+    this.events.notify(tournamentTopic(t.id));
   }
 
   /** Scores a finished session once; a repeat (or a session the tournament already settled) is ignored. */
@@ -721,6 +854,7 @@ export class TournamentService {
   }
 
   private resolve(pairing: PairingRow, result: PairingResult, forfeit: boolean): void {
+    this.invalidate(pairing.tournamentId);
     this.db
       .update(tournamentPairings)
       .set({ result, forfeit, endedAt: this.time.now() })
@@ -836,6 +970,7 @@ export class TournamentService {
   }
 
   private updatePlayer(id: string, userId: string, patch: Partial<Pick<PlayerRow, 'user' | 'paused' | 'withdrawn'>>): void {
+    this.invalidate(id);
     this.db
       .update(tournamentPlayers)
       .set(patch)
@@ -853,11 +988,19 @@ export class TournamentService {
       .map((r) => r.id);
   }
 
+  /**
+   * Tells the tournament's watchers. The community's rooms hear only when what they list changed (status,
+   * players, round, podium), not on every result of a busy arena.
+   */
   private changed(t: TournamentRow): void {
-    const community = communityOfTournament(t);
-    this.evictSummaries(community);
+    this.invalidate(t.id);
     this.events.notify(tournamentTopic(t.id));
-    this.roomsChanged(community);
+    const community = communityOfTournament(t);
+    const before = this.summaryCache.get(community)?.key;
+    this.evictSummaries(community);
+    // Nobody there is looking: the list is worked out when a room opens.
+    if (this.rooms.roomsIn(community).length === 0) return;
+    if (before === undefined || this.listed(community).key !== before) this.roomsChanged(community);
   }
 
   private roomsChanged(communityId: string): void {

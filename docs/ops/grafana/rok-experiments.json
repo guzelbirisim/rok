@@ -52,6 +52,30 @@
         "refresh": 1
       },
       {
+        "name": "cluster",
+        "label": "Cluster",
+        "description": "The cluster label of Rok's log stream in Loki",
+        "type": "textbox",
+        "query": "default",
+        "current": {
+          "text": "default",
+          "value": "default"
+        },
+        "hide": 0
+      },
+      {
+        "name": "namespace",
+        "label": "Namespace",
+        "description": "The Kubernetes namespace Rok runs in",
+        "type": "textbox",
+        "query": "rok",
+        "current": {
+          "text": "rok",
+          "value": "rok"
+        },
+        "hide": 0
+      },
+      {
         "name": "experiment",
         "label": "Experiment",
         "description": "An id from EXPERIMENTS in packages/shared/src/experiments.ts",
@@ -131,7 +155,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (exp_${experiment}) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} | json | exp_${experiment} != \"\" [$__auto]))",
+          "expr": "sum by (exp_${experiment}) (count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | exp_${experiment} != \"\" [$__auto]))",
           "legendFormat": "{{exp_${experiment}}}",
           "queryType": "range"
         }
@@ -180,7 +204,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (exp_${experiment}) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} | json | exp_${experiment} != \"\" [$__range]))",
+          "expr": "sum by (exp_${experiment}) (count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | exp_${experiment} != \"\" [$__range]))",
           "legendFormat": "{{exp_${experiment}}}",
           "queryType": "instant"
         }
@@ -221,7 +245,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (exp_${experiment}) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} | json | name=\"game_start\" | exp_${experiment} != \"\" [$__range]))",
+          "expr": "sum by (exp_${experiment}) (count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"game_start\" | exp_${experiment} != \"\" [$__range]))",
           "legendFormat": "{{exp_${experiment}}}",
           "queryType": "instant"
         }
@@ -266,7 +290,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (exp_${experiment}, outcome) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} | json | name=\"game_end\" | exp_${experiment} != \"\" [$__range]))",
+          "expr": "sum by (exp_${experiment}, outcome) (count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"game_end\" | exp_${experiment} != \"\" [$__range]))",
           "legendFormat": "{{exp_${experiment}}} {{outcome}}",
           "queryType": "instant"
         }
@@ -311,7 +335,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "avg by (exp_${experiment}) (avg_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} | json | name=\"game_end\" | outcome!=\"aborted\" | exp_${experiment} != \"\" | unwrap duration [$__range]))",
+          "expr": "avg by (exp_${experiment}) (avg_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"game_end\" | outcome!=\"aborted\" | exp_${experiment} != \"\" | unwrap duration [$__range]))",
           "legendFormat": "{{exp_${experiment}}}",
           "queryType": "instant"
         }
@@ -355,7 +379,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (exp_${experiment}, value) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} | json | name=\"setting\" | key=\"$experiment\" | exp_${experiment} != \"\" [$__range]))",
+          "expr": "sum by (exp_${experiment}, value) (count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"setting\" | key=\"$experiment\" | exp_${experiment} != \"\" [$__range]))",
           "legendFormat": "",
           "queryType": "instant"
         }
@@ -412,7 +436,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (exp_${experiment}, name) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} | json | name=~\"rematch|give_time\" | exp_${experiment} != \"\" [$__auto]))",
+          "expr": "sum by (exp_${experiment}, name) (count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=~\"rematch|give_time\" | exp_${experiment} != \"\" [$__auto]))",
           "legendFormat": "{{name}} {{exp_${experiment}}}",
           "queryType": "range"
         }
@@ -456,7 +480,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (exp_${experiment}) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} | json | name=\"client_error\" | exp_${experiment} != \"\" [$__auto]))",
+          "expr": "sum by (exp_${experiment}) (count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"client_error\" | exp_${experiment} != \"\" [$__auto]))",
           "legendFormat": "{{exp_${experiment}}}",
           "queryType": "range"
         }
@@ -512,7 +536,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum(count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} | json | name=\"survey_answer\" | survey=\"$survey\" [$__range]))",
+          "expr": "sum(count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"survey_answer\" | survey=\"$survey\" [$__range]))",
           "legendFormat": "",
           "queryType": "instant"
         }
@@ -555,7 +579,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum(count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} | json | name=\"survey_dismiss\" | survey=\"$survey\" [$__range]))",
+          "expr": "sum(count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"survey_dismiss\" | survey=\"$survey\" [$__range]))",
           "legendFormat": "",
           "queryType": "instant"
         }
@@ -599,7 +623,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum(count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} | json | name=\"survey_answer\" | survey=\"$survey\" [$__range])) / sum(count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} | json | name=~\"survey_answer|survey_dismiss\" | survey=\"$survey\" [$__range]))",
+          "expr": "sum(count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"survey_answer\" | survey=\"$survey\" [$__range])) / sum(count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=~\"survey_answer|survey_dismiss\" | survey=\"$survey\" [$__range]))",
           "legendFormat": "",
           "queryType": "instant"
         }
@@ -643,7 +667,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (choice) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} | json | name=\"survey_answer\" | survey=\"$survey\" [$__range]))",
+          "expr": "sum by (choice) (count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"survey_answer\" | survey=\"$survey\" [$__range]))",
           "legendFormat": "{{choice}}",
           "queryType": "instant"
         }
@@ -685,7 +709,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (exp_${experiment}, choice) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} | json | name=\"survey_answer\" | survey=\"$survey\" | exp_${experiment} != \"\" [$__range]))",
+          "expr": "sum by (exp_${experiment}, choice) (count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"survey_answer\" | survey=\"$survey\" | exp_${experiment} != \"\" [$__range]))",
           "legendFormat": "{{exp_${experiment}}} {{choice}}",
           "queryType": "instant"
         }
@@ -729,7 +753,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (choice) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} | json | name=\"survey_answer\" | survey=\"$survey\" [$__auto]))",
+          "expr": "sum by (choice) (count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"survey_answer\" | survey=\"$survey\" [$__auto]))",
           "legendFormat": "{{choice}}",
           "queryType": "range"
         }
@@ -780,7 +804,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum by (surface, layout, choice) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} | json | name=\"survey_answer\" | survey=\"$survey\" [$__range]))",
+          "expr": "sum by (surface, layout, choice) (count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"survey_answer\" | survey=\"$survey\" [$__range]))",
           "legendFormat": "",
           "queryType": "instant"
         }

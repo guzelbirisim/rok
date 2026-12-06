@@ -17,31 +17,58 @@ export function partyRows(board: DailyLeaderboard, meId: string | null): PartyRo
   return [...done, ...playing].filter((r) => r.user.id !== meId);
 }
 
+export interface PartyCounts {
+  cleared: number;
+  missed: number;
+  playing: number;
+}
+
+/** Before the board loads: nobody. */
+export const NO_PARTY: PartyCounts = { cleared: 0, missed: 0, playing: 0 };
+
+/**
+ * How many others cleared, missed and are still playing today: the board's true counts (its lists stop at
+ * 50), without you.
+ */
+export function partyCounts(board: DailyLeaderboard, meId: string | null): PartyCounts {
+  const mine = board.me?.user.id === meId ? board.me.status : (board.entries.find((e) => e.user.id === meId)?.status ?? null);
+  const playingMe = meId !== null && board.playing.some((u) => u.id === meId);
+  return {
+    cleared: board.clearedCount - (mine === 'won' ? 1 : 0),
+    missed: board.finishedCount - board.clearedCount - (mine === 'failed' ? 1 : 0),
+    playing: board.playingCount - (playingMe ? 1 : 0),
+  };
+}
+
 /** "a, b and c" in the page language. English drops the comma before "and", like the rest of the copy. */
 export function joinList(i18n: I18n, items: readonly string[]): string {
   return new Intl.ListFormat(i18n.locale === 'en' ? 'en-GB' : i18n.locale, { type: 'conjunction' }).format(items);
 }
 
-/** "kai, mira and lou" (or "kai and 4 more" past `max` names), in the page's language. */
-export function namesList(i18n: I18n, names: readonly string[], max = 3): string {
-  if (names.length <= 1) return names[0] ?? '';
-  if (names.length <= max) return joinList(i18n, names);
-  const count = names.length - max + 1;
+/**
+ * "kai, mira and lou" (or "kai and 4 more" past `max` names), in the page's language. `total` counts
+ * everyone when `names` lists only some of them.
+ */
+export function namesList(i18n: I18n, names: readonly string[], max = 3, total = names.length): string {
+  if (total <= 1) return names[0] ?? '';
+  if (total <= max && names.length === total) return joinList(i18n, names);
+  const shown = names.slice(0, Math.min(max - 1, names.length));
+  const count = total - shown.length;
   const more = i18n._(msg`${count} more`);
-  return joinList(i18n, [...names.slice(0, max - 1), more]);
+  return joinList(i18n, [...shown, more]);
 }
 
 /** Line under the welcome card: who already cleared today's quest; null when nobody has. */
-export function clearedLine(i18n: I18n, rows: readonly PartyRow[]): string | null {
-  const cleared = rows.filter((r) => r.state === 'clear').map((r) => r.user.name);
-  if (cleared.length === 0) return null;
-  const names = namesList(i18n, cleared);
-  return i18n._(msg`${names} already cleared today's quest`);
+export function clearedLine(i18n: I18n, rows: readonly PartyRow[], cleared: number): string | null {
+  const names = rows.filter((r) => r.state === 'clear').map((r) => r.user.name);
+  if (cleared === 0 || names.length === 0) return null;
+  const list = namesList(i18n, names, 3, cleared);
+  return i18n._(msg`${list} already cleared today's quest`);
 }
 
 /** A server board where nobody has played yet, so the first quest there gets its own welcome (canvas 37). */
 export function isFirstInServer(board: DailyLeaderboard | undefined): boolean {
-  return board?.scope === 'guild' && board.entries.length === 0 && board.playing.length === 0 && (board.serverStreak?.days ?? 0) === 0;
+  return board?.scope === 'guild' && board.finishedCount === 0 && board.playingCount === 0 && (board.serverStreak?.days ?? 0) === 0;
 }
 
 /** "11 moves left for 3 stars". */
@@ -65,16 +92,17 @@ export function podium(entries: readonly DailyLeaderboardEntry[]): { entry: Dail
 /** The line under the podium: who missed and who is still playing ("lou missed · sam is still playing"). */
 export function podiumFooter(i18n: I18n, board: DailyLeaderboard, meId: string | null): string {
   const others = (u: PublicUser) => u.id !== meId;
+  const counts = partyCounts(board, meId);
   const missed = board.entries.filter((e) => e.status === 'failed' && others(e.user)).map((e) => e.user.name);
   const playing = board.playing.filter(others).map((u) => u.name);
   const parts: string[] = [];
-  if (missed.length > 0) {
-    const names = namesList(i18n, missed);
-    parts.push(i18n._(msg`${plural(missed.length, { one: `${names} missed`, other: `${names} missed` })}`));
+  if (counts.missed > 0) {
+    const names = namesList(i18n, missed, 3, counts.missed);
+    parts.push(i18n._(msg`${plural(counts.missed, { one: `${names} missed`, other: `${names} missed` })}`));
   }
-  if (playing.length > 0) {
-    const names = namesList(i18n, playing);
-    parts.push(i18n._(msg`${plural(playing.length, { one: `${names} is still playing`, other: `${names} are still playing` })}`));
+  if (counts.playing > 0) {
+    const names = namesList(i18n, playing, 3, counts.playing);
+    parts.push(i18n._(msg`${plural(counts.playing, { one: `${names} is still playing`, other: `${names} are still playing` })}`));
   }
   return parts.join(' · ');
 }

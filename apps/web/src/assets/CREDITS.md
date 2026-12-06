@@ -49,7 +49,9 @@ Synthesized for Rok by `apps/web/scripts/synth-sounds.mjs` (pure math, no sample
 
 ## Stickers (`stickers/*.svg`)
 
-Drawn for Rok (the lime rook mascot and chess stickers, hand-written SVG). Released under CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Drawn for Rok (hand-written SVG). The plain chess stickers (`blunder`, `brilliant`, `check`, `mate`) are released under CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+The stickers with the lime rook mascot (all the others) are Rok brand assets, not open source: see `stickers/README.md` and [TRADEMARKS.md](../../../../TRADEMARKS.md).
 
 ## Chess pieces (`pieces/*/*.svg`)
 

@@ -83,7 +83,7 @@ export async function createLiveTestContext(options: LiveTestOptions = {}) {
   const build = (): Services => {
     const events = new EventBus();
     const deploy = new DeployState({ events, time, version: 'test' });
-    const rooms = new RoomService(base.discord, events, deploy, 0);
+    const rooms = new RoomService(base.discord, events, deploy, 0, () => 0);
     const sessions = new SessionService({
       db: base.services.db,
       events,
@@ -103,12 +103,17 @@ export async function createLiveTestContext(options: LiveTestOptions = {}) {
       sessions,
       lobby: new LobbyService({ rooms, events, sessions, time }),
       tournaments: new TournamentService({ db: base.services.db, events, rooms, sessions, time, random: options.random ?? (() => 0) }),
-      roomBoards: new RoomBoardsService({ events, sessions, time }),
+      roomBoards: new RoomBoardsService({ events, rooms, sessions, time }),
       chaosQueue: new ChaosQueueService({ rooms, events, sessions, time }),
       reactions: new ReactionService({
         events,
         time,
-        seatOf: (id, user) => sessions.view(id, user).yourSeats[0] ?? null,
+        seating: (id, user) => {
+          const view = sessions.view(id, user);
+          const players = new Set(view.seats.flatMap((seat) => (seat.user ? [seat.user.id] : []))).size;
+          return { seatId: view.yourSeats[0] ?? null, players, roomId: view.roomId };
+        },
+        inRoom: (roomId, userId) => rooms.isMember(roomId, userId),
         ownsPack: (userId, pack) => base.services.cosmetics.owns(userId, pack),
       }),
     };

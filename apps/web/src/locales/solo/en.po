@@ -12,20 +12,15 @@ msgstr ""
 msgid "{0, plural, =1 {Fixed on the first try} =2 {Fixed on the second try} =3 {Fixed on the third try} other {Fixed on the last try}}"
 msgstr "{0, plural, =1 {Fixed on the first try} =2 {Fixed on the second try} =3 {Fixed on the third try} other {Fixed on the last try}}"
 
-#. placeholder {0}: playing.length
+#. placeholder {0}: counts.playing
 #: apps/web/src/features/daily/quest.ts
 msgid "{0, plural, one {{names} is still playing} other {{names} are still playing}}"
 msgstr "{0, plural, one {{names} is still playing} other {{names} are still playing}}"
 
-#. placeholder {0}: missed.length
+#. placeholder {0}: counts.missed
 #: apps/web/src/features/daily/quest.ts
 msgid "{0, plural, one {{names} missed} other {{names} missed}}"
 msgstr "{0, plural, one {{names} missed} other {{names} missed}}"
-
-#. placeholder {0}: cleared.length
-#: apps/web/src/features/daily/QuestParts.tsx
-msgid "{0, plural, one {# cleared it} other {# cleared it}}"
-msgstr "{0, plural, one {# cleared it} other {# cleared it}}"
 
 #. placeholder {0}: e.streak
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
@@ -47,11 +42,6 @@ msgstr "{0, plural, one {# game} other {# games}}"
 msgid "{0, plural, one {# move} other {# moves}}"
 msgstr "{0, plural, one {# move} other {# moves}}"
 
-#. placeholder {0}: playing.length
-#: apps/web/src/features/daily/QuestParts.tsx
-msgid "{0, plural, one {# playing} other {# playing}}"
-msgstr "{0, plural, one {# playing} other {# playing}}"
-
 #. placeholder {0}: history.stats.quests
 #: apps/web/src/features/profile/ProfilePage.tsx
 msgid "{0, plural, one {# quest} other {# quests}}"
@@ -70,11 +60,6 @@ msgstr "{0, plural, one {# star} other {# stars}}"
 #: apps/web/src/features/daily/material.ts
 msgid "{0, plural, one {Down # point} other {Down # points}}"
 msgstr "{0, plural, one {Down # point} other {Down # points}}"
-
-#. placeholder {0}: playing.length
-#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
-msgid "{0, plural, one {is playing now} other {are playing now}}"
-msgstr "{0, plural, one {is playing now} other {are playing now}}"
 
 #. placeholder {0}: retries.length
 #: apps/web/src/features/review/ReportView.tsx
@@ -132,6 +117,10 @@ msgstr "{best} was checkmate on the back rank."
 msgid "{best} was checkmate."
 msgstr "{best} was checkmate."
 
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "{cleared, plural, one {# cleared it} other {# cleared it}}"
+msgstr "{cleared, plural, one {# cleared it} other {# cleared it}}"
+
 #: apps/web/src/features/daily/quest.ts
 msgid "{count} more"
 msgstr "{count} more"
@@ -159,6 +148,10 @@ msgstr "{fixed} of {total} fixed"
 #: apps/web/src/features/daily/daily.ts
 msgid "{h}h {m}m"
 msgstr "{h}h {m}m"
+
+#: apps/web/src/features/daily/quest.ts
+msgid "{list} already cleared today's quest"
+msgstr "{list} already cleared today's quest"
 
 #: apps/web/src/features/daily/daily.ts
 msgid "{m}m {s}s"
@@ -255,9 +248,13 @@ msgstr "{name} won by resignation"
 msgid "{name} won on time"
 msgstr "{name} won on time"
 
-#: apps/web/src/features/daily/quest.ts
-msgid "{names} already cleared today's quest"
-msgstr "{names} already cleared today's quest"
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "{playing, plural, one {# playing} other {# playing}}"
+msgstr "{playing, plural, one {# playing} other {# playing}}"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "{playingCount, plural, one {# is playing now} other {# are playing now}}"
+msgstr "{playingCount, plural, one {# is playing now} other {# are playing now}}"
 
 #: apps/web/src/features/daily/material.ts
 msgid "{points, plural, one {Up # point} other {Up # points}}"
@@ -762,6 +759,14 @@ msgstr "Almost as good as the best."
 #: apps/web/src/features/profile/ChesscomGames.tsx
 msgid "Analyze"
 msgstr "Analyze"
+
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "and {rest} more"
+msgstr "and {rest} more"
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "and {rest} more finished"
+msgstr "and {rest} more finished"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "And what the note is about:"

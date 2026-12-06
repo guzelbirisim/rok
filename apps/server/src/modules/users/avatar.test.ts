@@ -45,4 +45,23 @@ describe('user avatars', () => {
     expect((await app.inject({ url: '/api/users/nobody/avatar' })).statusCode).toBe(404);
     expect(fetched).toEqual([]);
   });
+
+  it('fetches each picture from Discord once, however often and however many at once it is asked for', async () => {
+    const user = t.services.users.upsertFromDiscord({ id: '80351110224678912', username: 'a', global_name: null, avatar: 'abc123' });
+    const first = await Promise.all([app.inject({ url: user.avatarUrl }), app.inject({ url: user.avatarUrl })]);
+    const again = await app.inject({ url: user.avatarUrl });
+    for (const res of [...first, again]) {
+      expect(res.statusCode).toBe(200);
+      expect(res.body).toBe('PNG');
+      expect(res.headers['x-content-type-options']).toBe('nosniff');
+    }
+    expect(fetched).toHaveLength(1);
+    // A new picture is a new URL.
+    const changed = t.services.users.upsertFromDiscord({ id: '80351110224678912', username: 'a', global_name: null, avatar: 'def456' });
+    expect((await app.inject({ url: changed.avatarUrl })).statusCode).toBe(200);
+    expect(fetched).toEqual([
+      'https://cdn.discordapp.com/avatars/80351110224678912/abc123.png?size=128',
+      'https://cdn.discordapp.com/avatars/80351110224678912/def456.png?size=128',
+    ]);
+  });
 });

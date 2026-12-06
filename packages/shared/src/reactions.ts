@@ -4,8 +4,8 @@ import type { StickerPackId } from './cosmetics';
 /**
  * Reactions in a live game: players and spectators throw quick emotes and stickers that everyone watching
  * that game sees for a moment. Ephemeral (never stored) and free of text. The sender can drop one on a spot
- * of the board; the server hides a spectator's spot from the players (`placeFor`), so a spectator can never
- * point at a square for them.
+ * of the board; the server hides a guarded spot from the other players (`spotGuarded`, `placeFor`), so nobody
+ * can point at a square for a player.
  */
 
 /** Every emote, in the order the picker shows them. */
@@ -79,16 +79,23 @@ export type ReactionView = ReactionArt & {
   seatId: string | null;
   /** True on the sender's own screens. */
   mine: boolean;
-  /** Where it was dropped; null: anywhere on the frame (a quick throw, or a spectator's spot as a player sees it). */
+  /** Where it was dropped; null: anywhere on the frame (a quick throw, or a guarded spot as a player sees it). */
   place: ReactionPlace | null;
 };
 
 /**
- * The spot one watcher gets. A spectator's spot reaches only the spectators (the sender included): players get
- * none, so the reaction lands somewhere on the frame and can't point at a square for them.
+ * Whether a sender's spot is guarded: kept from the other players, who see the reaction on the frame instead.
+ * A spectator's always is, so nobody watching can point at a square for a player. So is a player's when more
+ * than two people play (Hand and brain, Bughouse, 4 Player Chess, Free-for-all), where a spot could tell a
+ * partner or an ally the move. Between two players it's only ever the opponent, so it stays.
  */
-export function placeFor(place: ReactionPlace | null, fromSpectator: boolean, viewerPlays: boolean): ReactionPlace | null {
-  return fromSpectator && viewerPlays ? null : place;
+export function spotGuarded(senderPlays: boolean, players: number): boolean {
+  return !senderPlays || players > 2;
+}
+
+/** The spot one watcher gets: a guarded spot reaches only spectators and the sender (`spotGuarded`). */
+export function placeFor(place: ReactionPlace | null, guarded: boolean, viewerPlays: boolean): ReactionPlace | null {
+  return guarded && viewerPlays ? null : place;
 }
 
 /** A sender's rate limit: tokens left (fractional while refilling), when it was counted, and sends in the last minute. */

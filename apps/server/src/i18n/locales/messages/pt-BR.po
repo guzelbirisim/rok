@@ -8,6 +8,11 @@ msgstr ""
 "Language: pt-BR\n"
 
 #. js-lingui-explicit-id
+#: apps/server/src/trpc/context.ts
+msgid "Rok is open in too many places. Close a tab and try again."
+msgstr ""
+
+#. js-lingui-explicit-id
 #: apps/server/src/trpc/init.ts
 msgid "Something went wrong on our side. Try again."
 msgstr ""
@@ -198,12 +203,22 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: apps/server/src/platform/discord.ts
+msgid "Discord sent something we could not read. Try again later."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: apps/server/src/platform/discord.ts
 msgid "Discord sign-in ran out. Reopen Rok and try again."
 msgstr ""
 
 #. js-lingui-explicit-id
 #: apps/server/src/platform/discord.ts
 msgid "Discord didn't take the picture. Try again in a moment."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: apps/server/src/platform/limits.ts
+msgid "Slow down a little, then try again in a minute."
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -320,6 +335,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: apps/server/src/modules/reactions/service.ts
 msgid "Easy there! Wait a moment before the next one."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/reactions/service.ts
+msgid "Only the players and people in the room can react here."
 msgstr ""
 
 #. js-lingui-explicit-id

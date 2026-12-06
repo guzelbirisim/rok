@@ -1,0 +1,53 @@
+# The owner reviews everything. The explicit entries below mark files where a careless or
+# malicious change has outsized impact (agent instructions, CI, build, dependencies, data).
+# Later lines win, so each repeats the owner on purpose.
+
+*                               @htkarabulut
+
+# Agent instructions and skills
+**/AGENTS.md                    @htkarabulut
+**/CLAUDE.md                    @htkarabulut
+**/GEMINI.md                    @htkarabulut
+/ARCHITECTURE.md                @htkarabulut
+/CONTRIBUTING.md                @htkarabulut
+/.claude/                       @htkarabulut
+/.codex/                        @htkarabulut
+/.gemini/                       @htkarabulut
+/.cursor/                       @htkarabulut
+/.agents/                       @htkarabulut
+/.omp/                          @htkarabulut
+/docs/superpowers/              @htkarabulut
+
+# CI, templates, Copilot instructions
+/.github/                       @htkarabulut
+
+# Build and container
+/Dockerfile                     @htkarabulut
+/.dockerignore                  @htkarabulut
+/scripts/                       @htkarabulut
+/apps/server/scripts/           @htkarabulut
+/apps/web/scripts/              @htkarabulut
+/vitest.config.ts               @htkarabulut
+/apps/web/vite.config.ts        @htkarabulut
+/lingui.config.ts               @htkarabulut
+/biome.json                     @htkarabulut
+
+# Text players and Discord see
+/apps/web/src/locales/          @htkarabulut
+/apps/server/src/i18n/locales/  @htkarabulut
+
+# Dependencies
+package.json                    @htkarabulut
+/package-lock.json              @htkarabulut
+/.nvmrc                         @htkarabulut
+/.npmrc                         @htkarabulut
+
+# Database migrations
+/apps/server/drizzle/           @htkarabulut
+
+# Licensing and policy
+/LICENSE                        @htkarabulut
+/THIRD_PARTY_NOTICES.md         @htkarabulut
+/TRADEMARKS.md                  @htkarabulut
+/SECURITY.md                    @htkarabulut
+/CODE_OF_CONDUCT.md             @htkarabulut

@@ -1,54 +1,19 @@
 import { TELEMETRY_LIMITS, telemetryBatchSchema } from '@rok/shared';
 import type { FastifyInstance } from 'fastify';
+import { clientIp, type Limits } from '../../platform/limits';
 import { metrics } from '../../platform/metrics';
 import type { Services } from '../../services';
-import { systemTime, type TimeSource } from '../../sessions/time';
-
-const WINDOW_MS = 60_000;
-
-/**
- * Batches per minute, per connection: one launch (session id) may send `perSession`, and one
- * connection `perConnection` in total. Two levels because a proxy in front of us may carry many
- * players over one connection, while a single client could make up session ids.
- */
-export class BatchLimiter {
-  private readonly perSession: number;
-  private readonly perConnection: number;
-  private readonly time: TimeSource;
-  private readonly windows = new WeakMap<object, { start: number; total: number; sessions: Map<string, number> }>();
-
-  constructor(time: TimeSource, perSession = 20, perConnection = 300) {
-    this.time = time;
-    this.perSession = perSession;
-    this.perConnection = perConnection;
-  }
-
-  allow(connection: object, sid: string): boolean {
-    const now = this.time.now();
-    let window = this.windows.get(connection);
-    if (!window || now - window.start >= WINDOW_MS) {
-      window = { start: now, total: 0, sessions: new Map() };
-      this.windows.set(connection, window);
-    }
-    const mine = window.sessions.get(sid) ?? 0;
-    if (window.total >= this.perConnection || mine >= this.perSession) return false;
-    window.total++;
-    window.sessions.set(sid, mine + 1);
-    return true;
-  }
-}
 
 /**
  * POST /api/telemetry: anonymous client events. Signed in or not makes no difference; the auth
  * header is never read. Always 204 for a well-formed batch (invalid events are dropped one by one).
  * The body is never logged. No CORS headers, and browsers' cross-site requests are refused, so
  * only Rok's own pages (the website and the Activity through Discord's proxy) can send.
+ * Batches are limited per client address (`telemetryAddress`), and per launch (session id) at that address
+ * (`telemetrySession`), since a proxy like Discord's carries many players on one address.
  */
-export function registerTelemetryRoutes(
-  app: FastifyInstance,
-  { telemetry }: Services,
-  limiter: BatchLimiter = new BatchLimiter(systemTime),
-): void {
+export function registerTelemetryRoutes(app: FastifyInstance, services: Services, limits: Limits = services.limits): void {
+  const { telemetry, env } = services;
   void app.register(async (scope) => {
     // Plain text too: navigator.sendBeacon can't send JSON without a CORS-unsafe content type.
     scope.removeAllContentTypeParsers();
@@ -72,7 +37,8 @@ export function registerTelemetryRoutes(
       }
       const first = batch.data.events[0];
       const sid = typeof first === 'object' && first !== null && 'sid' in first && typeof first.sid === 'string' ? first.sid : '';
-      if (!limiter.allow(req.raw.socket, sid)) {
+      const ip = clientIp(req.raw, env.TRUST_PROXY_HOPS);
+      if (!limits.take('telemetryAddress', ip) || !limits.take('telemetrySession', `${ip} ${sid}`)) {
         metrics.telemetryBatch('rate_limited');
         return reply.status(429).send();
       }

@@ -1,0 +1,254 @@
+{
+  "$comment": "Desired state of the official Rok Discord server, applied by setup.ts. Public channels are English only; Turkish lives in #genel-tr. Text in messages may use {#channel-name} and {@Role Name}; setup.ts turns them into mentions (nobody gets pinged). A channel's messages are the bot's complete set of posts there: extra bot posts get deleted.",
+  "guildId": "1578899395435438200",
+  "guild": {
+    "description": "The official Rok server: chess with friends, right in Discord.",
+    "community": true,
+    "verificationLevel": 1,
+    "explicitContentFilter": 2,
+    "defaultMessageNotifications": 1,
+    "preferredLocale": "en-US",
+    "rulesChannel": "rules",
+    "publicUpdatesChannel": "discord-updates",
+    "systemChannel": "mod-log",
+    "systemChannelFlags": ["SUPPRESS_GUILD_REMINDER_NOTIFICATIONS", "SUPPRESS_JOIN_NOTIFICATION_REPLIES"],
+    "safetyAlertsChannel": "mod-log",
+    "icon": "icon.svg"
+  },
+  "everyone": {
+    "removePermissions": ["MENTION_EVERYONE"]
+  },
+  "roles": [
+    { "name": "Admin", "existing": true },
+    {
+      "name": "Moderator",
+      "color": "#3ce0ff",
+      "hoist": true,
+      "mentionable": true,
+      "permissions": ["MANAGE_MESSAGES", "MODERATE_MEMBERS", "MANAGE_THREADS"]
+    },
+    { "name": "Tester", "color": "#ff4fd8", "hoist": false, "mentionable": false, "permissions": [] },
+    { "name": "English", "color": null, "hoist": false, "mentionable": false, "permissions": [] },
+    { "name": "Türkçe", "color": null, "hoist": false, "mentionable": false, "permissions": [] },
+    {
+      "name": "Bots",
+      "color": "#7b8cff",
+      "hoist": true,
+      "mentionable": false,
+      "permissions": [],
+      "giveToBot": true
+    }
+  ],
+  "categories": [
+    {
+      "name": "Info",
+      "overwrites": [
+        {
+          "role": "@everyone",
+          "deny": ["SEND_MESSAGES", "SEND_MESSAGES_IN_THREADS", "CREATE_PUBLIC_THREADS", "CREATE_PRIVATE_THREADS"]
+        }
+      ],
+      "channels": [
+        {
+          "name": "welcome",
+          "type": "text",
+          "topic": "Start here: what Rok is and how to play.",
+          "messages": [
+            "# Welcome to Rok ♟️\nRok is a free, playful chess game you can play with friends right inside Discord, or on the web.\n\n**How to start Rok**\n1. Join a voice channel, like **Play Rok 1**.\n2. Click the rocket button (Activities) and pick **Rok**.\n3. Friends in the same voice channel can join your game.\nNot in voice? Open the App Launcher in any chat and launch Rok from there.\n\n**What you can do**\n• Play a friend or the computer\n• Party modes: 4 Player Chess, Bughouse, Hand and brain\n• The Daily challenge, tournaments and short lessons\n\n**Find your way around**\n• Pick your language to open the chat: English unlocks #general-en, Türkçe unlocks #genel-tr. You can change it anytime in Channels & Roles.\n• Looking for a game? Try {#looking-for-game}.\n• Ideas, bugs, questions? Post in {#feedback}.\n\n**Links**\n🌐 Website: <https://rok.guzelbirisim.com>\n➕ Add Rok to your own server: <https://discord.com/oauth2/authorize?client_id=1578043793284927570>\n📜 Terms: <https://rok.guzelbirisim.com/terms>\n🔒 Privacy: <https://rok.guzelbirisim.com/privacy>"
+          ]
+        },
+        {
+          "name": "rules",
+          "type": "text",
+          "topic": "Please read before you chat.",
+          "messages": [
+            "# Rules\n1. **Be kind.** Everyone was a beginner once. No insults, hate or harassment.\n2. **Keep it safe for everyone.** No NSFW, gore or shocking content.\n3. **No spam, ads or server invites.**\n4. **Keep personal info private**, yours and other people's.\n5. **Play fair.** No engines or other cheating in games against people.\n6. **Use the right channel.** Public channels are in English. Turkish chat lives in #genel-tr.\n7. **Follow Discord's rules:** <https://discord.com/terms> and <https://discord.com/guidelines>\n\nModerators may remove messages or time out members who break these rules. Need help? Mention {@Moderator}."
+          ]
+        },
+        {
+          "name": "announcements",
+          "type": "announcement",
+          "topic": "New features and fixes. Follow to get them in your own server."
+        }
+      ]
+    },
+    {
+      "name": "Play",
+      "overwrites": [],
+      "channels": [
+        {
+          "name": "looking-for-game",
+          "type": "text",
+          "topic": "Want a game? Say which mode, then meet in Play Rok 1 or 2."
+        },
+        {
+          "name": "daily-challenge",
+          "type": "text",
+          "topic": "Share your Daily result. Hide moves with ||spoiler tags||."
+        },
+        {
+          "name": "tournaments",
+          "type": "text",
+          "topic": "Plan Rok tournaments and find players."
+        },
+        {
+          "name": "share-your-games",
+          "type": "text",
+          "topic": "Show off a game, a replay or a cool move."
+        },
+        { "name": "Play Rok 1", "type": "voice" },
+        { "name": "Play Rok 2", "type": "voice" }
+      ]
+    },
+    {
+      "name": "Feedback",
+      "overwrites": [],
+      "channels": [
+        {
+          "name": "feedback",
+          "type": "forum",
+          "topic": "One post per idea, bug or question. Pick a tag and write a short, clear title. For bugs, say what you did, what happened, and where (Discord or web, phone or computer). Search first, and 👍 the posts you agree with.",
+          "requireTag": true,
+          "defaultReaction": "👍",
+          "layout": "list",
+          "tags": [
+            { "name": "Idea", "renamedFrom": ["Idea / Fikir"], "emoji": "💡" },
+            { "name": "Bug", "renamedFrom": ["Bug / Hata"], "emoji": "🐛" },
+            { "name": "Question", "renamedFrom": ["Question / Soru"], "emoji": "❓" },
+            { "name": "Done", "renamedFrom": ["Done / Tamam"], "emoji": "✅", "moderated": true }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chat / Sohbet",
+      "overwrites": [{ "role": "@everyone", "deny": ["VIEW_CHANNEL"] }, { "role": "Moderator", "allow": ["VIEW_CHANNEL"] }],
+      "channels": [
+        {
+          "name": "general-en",
+          "type": "text",
+          "topic": "Chat in English about chess, Rok or anything else. Be kind!",
+          "overwrites": [{ "role": "English", "allow": ["VIEW_CHANNEL"] }]
+        },
+        {
+          "name": "genel-tr",
+          "type": "text",
+          "topic": "Satranç, Rok ya da aklına gelen her şey hakkında Türkçe sohbet. Nazik ol!",
+          "overwrites": [{ "role": "Türkçe", "allow": ["VIEW_CHANNEL"] }],
+          "pin": true,
+          "messages": [
+            "📌 **Rok'a hoş geldin!**\nBurası Türkçe sohbet kanalı. Sunucunun geri kalanı İngilizce, kısa bir rehber:\n• **Rok'u başlat:** Play Rok 1 gibi bir ses kanalına gir, roket düğmesine (Etkinlikler) tıkla ve Rok'u seç. Ses kanalında değilsen Uygulama Başlatıcı'dan da açabilirsin.\n• **Kurallar:** {#rules} kanalında. Kısaca: nazik ol, spam ve reklam yok, kişisel bilgi paylaşma, adil oyna.\n• **Rakip mi arıyorsun?** Burada yaz ya da {#looking-for-game} kanalına bak.\n• **Fikir ya da hata?** {#feedback} forumuna İngilizce yaz. Takılırsan önce burada sor.\n🌐 <https://rok.guzelbirisim.com>"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Staff",
+      "overwrites": [{ "role": "@everyone", "deny": ["VIEW_CHANNEL"] }, { "role": "Moderator", "allow": ["VIEW_CHANNEL"] }],
+      "channels": [
+        { "name": "mod-chat", "type": "text", "topic": "Moderator chat." },
+        { "name": "mod-log", "type": "text", "topic": "AutoMod alerts, raid alerts and join notices." },
+        { "name": "discord-updates", "type": "text", "topic": "Updates from Discord for community servers." }
+      ]
+    }
+  ],
+  "remove": [
+    {
+      "id": "1578899396039540919",
+      "name": "general",
+      "type": "text",
+      "why": "Default channel created with the server; replaced by #general-en and #genel-tr in Chat / Sohbet."
+    }
+  ],
+  "automod": [
+    {
+      "name": "Slurs and profanity",
+      "trigger": "keyword_preset",
+      "presets": ["PROFANITY", "SEXUAL_CONTENT", "SLURS"],
+      "block": "Please keep it friendly.",
+      "alert": "mod-log",
+      "exemptRoles": ["Admin", "Moderator"]
+    },
+    {
+      "name": "Spam",
+      "trigger": "spam",
+      "block": "This looks like spam.",
+      "alert": "mod-log"
+    },
+    {
+      "name": "Mention spam",
+      "trigger": "mention_spam",
+      "mentionLimit": 5,
+      "raidProtection": true,
+      "block": "Too many mentions.",
+      "alert": "mod-log",
+      "timeoutSeconds": 600,
+      "exemptRoles": ["Admin", "Moderator"]
+    },
+    {
+      "name": "No server invites",
+      "trigger": "keyword",
+      "regex": ["discord(?:app)?\\.com/invite/", "discord\\.gg/"],
+      "block": "Server invites aren't allowed here.",
+      "alert": "mod-log",
+      "exemptRoles": ["Admin", "Moderator"]
+    }
+  ],
+  "onboarding": {
+    "enabled": true,
+    "defaultChannels": [
+      "welcome",
+      "rules",
+      "announcements",
+      "looking-for-game",
+      "daily-challenge",
+      "tournaments",
+      "share-your-games",
+      "feedback",
+      "Play Rok 1",
+      "Play Rok 2"
+    ],
+    "prompts": [
+      {
+        "title": "Language / Dil",
+        "singleSelect": false,
+        "required": true,
+        "inOnboarding": true,
+        "options": [
+          {
+            "title": "English",
+            "description": "Chat in #general-en",
+            "emoji": "🇬🇧",
+            "roles": ["English"],
+            "channels": ["general-en"]
+          },
+          {
+            "title": "Türkçe",
+            "description": "#genel-tr kanalında sohbet et",
+            "emoji": "🇹🇷",
+            "roles": ["Türkçe"],
+            "channels": ["genel-tr"]
+          }
+        ]
+      }
+    ]
+  },
+  "welcomeScreen": {
+    "enabled": true,
+    "description": "Chess with friends, right in Discord.",
+    "channels": [
+      { "channel": "welcome", "emoji": "👋", "description": "Start here" },
+      { "channel": "looking-for-game", "emoji": "♟️", "description": "Find someone to play" },
+      { "channel": "daily-challenge", "emoji": "📅", "description": "Share your Daily result" },
+      { "channel": "feedback", "emoji": "💡", "description": "Ideas, bugs and questions" }
+    ]
+  },
+  "proposedWebhooks": [
+    {
+      "channel": "announcements",
+      "name": "Rok releases",
+      "avatar": "icon.svg",
+      "note": "Proposal only; setup.ts does not create it. Main wires it to release notes later."
+    }
+  ]
+}

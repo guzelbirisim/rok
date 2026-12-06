@@ -9,11 +9,12 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { buildApp } from '../../app';
 import { dailyAttempts, dailyGuildMembers, gameParticipants, gameSessions, games, learnAttempts, puzzleSeen, users } from '../../db/schema';
 import { createTestDb } from '../../db/testing';
+import { Limits } from '../../platform/limits';
 import { registry } from '../../platform/metrics';
 import { FakeTime } from '../../sessions/testing';
 import { createTestContext, type TestContext } from '../../testing';
 import { computeDailyAggregates } from './aggregates';
-import { BatchLimiter, registerTelemetryRoutes } from './routes';
+import { registerTelemetryRoutes } from './routes';
 import { TelemetryService } from './service';
 import { RETENTION_MS, SqliteSink, StdoutSink, storedLines } from './sink';
 
@@ -133,7 +134,9 @@ describe('telemetry route logging and rate limit', () => {
     });
     app = Fastify({ logger: { level: 'trace', stream } });
     time = new FakeTime();
-    registerTelemetryRoutes(app, t.services, new BatchLimiter(time));
+    // One proxy in front, like the ingress: the client is the last address it added.
+    t.services.env = { ...t.services.env, TRUST_PROXY_HOPS: 1 };
+    registerTelemetryRoutes(app, t.services, new Limits(time));
     await app.listen({ host: '127.0.0.1', port: 0 });
   });
   afterEach(async () => {
@@ -141,20 +144,18 @@ describe('telemetry route logging and rate limit', () => {
     t.close();
   });
 
-  /** Posts over one kept-alive connection, like a browser tab. */
-  function sender() {
+  /** Posts over one kept-alive connection, like a browser tab (behind the proxy when `forwardedFor` is set). */
+  function sender(forwardedFor?: string) {
     const agent = new http.Agent({ keepAlive: true, maxSockets: 1 });
     const { port } = app.server.address() as { port: number };
+    const headers = { 'content-type': 'application/json', ...(forwardedFor ? { 'x-forwarded-for': forwardedFor } : {}) };
     return {
       post(body: unknown): Promise<number> {
         const { promise, resolve, reject } = Promise.withResolvers<number>();
-        const req = http.request(
-          { agent, port, host: '127.0.0.1', method: 'POST', path: '/api/telemetry', headers: { 'content-type': 'application/json' } },
-          (res) => {
-            res.resume();
-            res.on('end', () => resolve(res.statusCode ?? 0));
-          },
-        );
+        const req = http.request({ agent, port, host: '127.0.0.1', method: 'POST', path: '/api/telemetry', headers }, (res) => {
+          res.resume();
+          res.on('end', () => resolve(res.statusCode ?? 0));
+        });
         req.on('error', reject);
         req.end(JSON.stringify(body));
         return promise;
@@ -192,18 +193,39 @@ describe('telemetry route logging and rate limit', () => {
     conn.close();
     expect(await metricValue('rok_telemetry_batches_total', { result: 'rate_limited' })).toBe(1);
   });
+
+  it('counts by the address the proxy saw: new connections and made-up forwarded addresses don’t reset it', async () => {
+    const batch = { events: [questEnd] };
+    for (let i = 0; i < 20; i++) {
+      const conn = sender(`10.0.0.${i}, 203.0.113.7`);
+      expect(await conn.post(batch)).toBe(204);
+      conn.close();
+    }
+    const again = sender('203.0.113.7');
+    expect(await again.post(batch)).toBe(429);
+    again.close();
+    // Someone else behind the same proxy has their own allowance.
+    const other = sender('198.51.100.1');
+    expect(await other.post(batch)).toBe(204);
+    other.close();
+  });
 });
 
-describe('BatchLimiter', () => {
-  it('caps a connection across made-up session ids', () => {
+describe('daily cap', () => {
+  it('accepts at most the cap of events a UTC day, then drops them until the next day', async () => {
     const time = new FakeTime();
-    const limiter = new BatchLimiter(time, 2, 3);
-    const conn = {};
-    expect([limiter.allow(conn, 'a'), limiter.allow(conn, 'a'), limiter.allow(conn, 'a')]).toEqual([true, true, false]);
-    expect([limiter.allow(conn, 'b'), limiter.allow(conn, 'c')]).toEqual([true, false]);
-    expect(limiter.allow({}, 'a')).toBe(true);
-    time.advance(60_000);
-    expect(limiter.allow(conn, 'c')).toBe(true);
+    const database = await createTestDb();
+    const sink = new SqliteSink(':memory:', time);
+    const telemetry = new TelemetryService({ db: database.db, sink, time, dailyCap: 2 });
+    expect(telemetry.ingest([questEnd, tableOpened, questEnd])).toBe(2);
+    expect(telemetry.ingest([questEnd])).toBe(0);
+    expect(await metricValue('rok_client_events_dropped_total', { reason: 'daily_cap' })).toBe(2);
+    time.advance(DAY);
+    expect(telemetry.ingest([questEnd])).toBe(1);
+    time.advance(5_000);
+    expect(sink.rows()).toHaveLength(3);
+    await telemetry.stop();
+    database.sqlite.close();
   });
 });
 

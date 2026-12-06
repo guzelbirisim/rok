@@ -24,9 +24,11 @@ afterEach(async () => {
   t.close();
 });
 
+let interactionId = 1;
+
 function interaction(body: object) {
-  const raw = JSON.stringify(body);
-  const timestamp = '1765000000';
+  const raw = JSON.stringify({ id: String(interactionId++), ...body });
+  const timestamp = String(Math.floor(Date.now() / 1000));
   const signature = sign(null, Buffer.from(timestamp + raw), privateKey).toString('hex');
   return app.inject({
     method: 'POST',
@@ -107,6 +109,22 @@ describe('metrics registry', () => {
     expect(body).toContain('nodejs_eventloop_lag_seconds');
     expect(body).toContain('process_resident_memory_bytes');
     expect((await fetch(`http://127.0.0.1:${port}/other`)).status).toBe(404);
+    server.close();
+  });
+
+  it('refuses POSTs without the bearer token when one is set, and binds the given host', async () => {
+    let calls = 0;
+    const posts = { '/drain': () => ({ status: 200, body: { calls: ++calls } }) };
+    const server = await startMetricsServer(0, posts, { host: '127.0.0.1', postToken: 'drain-secret' });
+    const { address, port } = server.address() as { address: string; port: number };
+    expect(address).toBe('127.0.0.1');
+    const drain = (authorization?: string) =>
+      fetch(`http://127.0.0.1:${port}/drain`, { method: 'POST', headers: authorization ? { authorization } : {} });
+    expect((await drain()).status).toBe(401);
+    expect((await drain('Bearer wrong')).status).toBe(401);
+    expect((await drain('drain-secret')).status).toBe(401);
+    expect((await drain('Bearer drain-secret')).status).toBe(200);
+    expect(calls).toBe(1);
     server.close();
   });
 });

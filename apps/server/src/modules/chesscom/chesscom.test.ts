@@ -41,11 +41,22 @@ const VARIANT = {
  */
 const chesscom = { location: 'Istanbul', calls: [] as string[], hold: null as Promise<void> | null };
 
-async function fakeFetch(input: string | URL | Request): Promise<Response> {
+async function fakeFetch(input: string | URL | Request, init?: RequestInit): Promise<Response> {
   const url = String(input);
   chesscom.calls.push(url);
   if (chesscom.hold && url.endsWith('/player/alice')) await chesscom.hold;
   if (url === 'https://images.chesscomfiles.com/alice.png') return new Response('PNG', { headers: { 'content-type': 'image/png' } });
+  if (url === 'https://images.chesscomfiles.com/svg.svg') return new Response('<svg/>', { headers: { 'content-type': 'image/svg+xml' } });
+  // Real fetch with redirect: 'error' rejects on a 3xx; following it would land off chess.com.
+  if (url === 'https://images.chesscomfiles.com/moved.png') {
+    if (init?.redirect === 'error') throw new TypeError('fetch failed: redirect');
+    return new Response('PNG', { headers: { 'content-type': 'image/png' } });
+  }
+  const profile = /^https:\/\/api\.chess\.com\/pub\/player\/(svgpic|moved)$/.exec(url);
+  if (profile) {
+    const avatar = profile[1] === 'svgpic' ? 'https://images.chesscomfiles.com/svg.svg' : 'https://images.chesscomfiles.com/moved.png';
+    return Response.json({ username: profile[1], url: `https://www.chess.com/member/${profile[1]}`, avatar });
+  }
   switch (url.replace('https://api.chess.com/pub', '')) {
     case '/player/alice':
       return Response.json({
@@ -223,12 +234,15 @@ describe('players', () => {
       const res = await app.inject({ url: '/api/chesscom/players/alice/avatar' });
       expect(res.statusCode).toBe(200);
       expect(res.headers['content-type']).toBe('image/png');
-      expect(res.headers['cache-control']).toContain('max-age');
+      expect(res.headers['x-content-type-options']).toBe('nosniff');
+      expect(res.headers['content-security-policy']).toBe("default-src 'none'; sandbox");
       expect(res.body).toBe('PNG');
       expect((await app.inject({ url: '/api/chesscom/players/evil/avatar' })).statusCode).toBe(404);
       expect((await app.inject({ url: '/api/chesscom/players/nobody_here/avatar' })).statusCode).toBe(404);
       expect((await app.inject({ url: '/api/chesscom/players/a.b/avatar' })).statusCode).toBe(400);
       expect(chesscom.calls).not.toContain('https://evil.example/x.png');
+      expect((await app.inject({ url: '/api/chesscom/players/svgpic/avatar' })).statusCode).toBe(404);
+      expect((await app.inject({ url: '/api/chesscom/players/moved/avatar' })).statusCode).toBe(404);
     } finally {
       await app.close();
     }

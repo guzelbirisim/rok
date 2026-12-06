@@ -2,6 +2,11 @@ msgid ""
 msgstr ""
 
 #. js-lingui-explicit-id
+#: apps/server/src/trpc/context.ts
+msgid "Rok is open in too many places. Close a tab and try again."
+msgstr "Rok çok fazla yerde açık. Bir sekmeyi kapatıp tekrar dene."
+
+#. js-lingui-explicit-id
 #: apps/server/src/trpc/init.ts
 msgid "Something went wrong on our side. Try again."
 msgstr "Bizim tarafta bir şeyler ters gitti. Tekrar dene."
@@ -192,6 +197,11 @@ msgstr "Kısa bir güncelleme geliyor. Birkaç dakika sonra yeni oyunlar yeniden
 
 #. js-lingui-explicit-id
 #: apps/server/src/platform/discord.ts
+msgid "Discord sent something we could not read. Try again later."
+msgstr "Discord okuyamadığımız bir şey gönderdi. Sonra tekrar dene."
+
+#. js-lingui-explicit-id
+#: apps/server/src/platform/discord.ts
 msgid "Discord sign-in ran out. Reopen Rok and try again."
 msgstr "Discord oturumunun süresi doldu. Rok'u yeniden açıp tekrar dene."
 
@@ -199,6 +209,11 @@ msgstr "Discord oturumunun süresi doldu. Rok'u yeniden açıp tekrar dene."
 #: apps/server/src/platform/discord.ts
 msgid "Discord didn't take the picture. Try again in a moment."
 msgstr "Discord resmi almadı. Birazdan tekrar dene."
+
+#. js-lingui-explicit-id
+#: apps/server/src/platform/limits.ts
+msgid "Slow down a little, then try again in a minute."
+msgstr "Biraz yavaşla, bir dakika sonra tekrar dene."
 
 #. js-lingui-explicit-id
 #: apps/server/src/platform/rooms.ts
@@ -315,6 +330,11 @@ msgstr "Bu daha kilitli."
 #: apps/server/src/modules/reactions/service.ts
 msgid "Easy there! Wait a moment before the next one."
 msgstr "Yavaş! Sonrakinden önce biraz bekle."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/reactions/service.ts
+msgid "Only the players and people in the room can react here."
+msgstr "Burada yalnızca oyuncular ve odadakiler tepki gönderebilir."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/profile/router.ts

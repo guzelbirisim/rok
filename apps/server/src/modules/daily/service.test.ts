@@ -7,7 +7,7 @@ import { FakeEngine, firstLegalMove } from '../../engine/testing';
 import { createTestContext, type TestContext, type TestUser } from '../../testing';
 import { EVAL_BUCKETS, WEEKDAY_RAMP } from './schedule';
 import { dailyAttempts } from './schema';
-import { DailyService } from './service';
+import { DailyService, RECAP_RENDER_MS } from './service';
 
 const HOUR = 3_600_000;
 /** Monday 7 December 2026, noon UTC: daily #7. */
@@ -731,6 +731,21 @@ describe('recap', () => {
     } finally {
       await app.close();
     }
+  });
+
+  it('draws a signed recap at most once a minute, however often the URL is hit', async () => {
+    const alice = t.signIn('1', 'alice');
+    await win(alice);
+    const { url } = await alice.api.daily.recapUrl({ number: 7, scope: 'global' });
+    const sig = new URL(url, 'http://x').searchParams.get('sig')!;
+    const first = await t.services.daily.recapImage(7, 'global', sig, 'en');
+    expect(await t.services.daily.recapImage(7, 'global', sig, 'en')).toBe(first);
+    // Another language is another picture.
+    expect(await t.services.daily.recapImage(7, 'global', sig, 'tr')).not.toBe(first);
+    clock += RECAP_RENDER_MS;
+    const later = await t.services.daily.recapImage(7, 'global', sig, 'en');
+    expect(later).not.toBe(first);
+    expect(later?.equals(first!)).toBe(true);
   });
 
   it("signs only days the caller may see, and only for the caller's server", async () => {

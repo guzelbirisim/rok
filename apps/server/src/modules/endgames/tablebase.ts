@@ -1,5 +1,5 @@
 import type { EndgameResult } from '@rok/shared';
-import { eq } from 'drizzle-orm';
+import { asc, count, eq, inArray } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import { tablebaseCache } from './schema';
 
@@ -19,12 +19,21 @@ export interface TablebaseDeps {
   fetch?: typeof fetch;
   now?: () => number;
   timeoutMs?: number;
+  /** Cached answers kept; the oldest go first past it. */
+  maxCacheRows?: number;
 }
 
 /** After a 429 (the API's "wait a minute") or a network failure, don't ask again for this long. */
 export const BACKOFF_MS = 60_000;
 /** The public tablebase covers up to 7 pieces. */
 export const MAX_PIECES = 7;
+/**
+ * Positions come from players (any legal 7-piece FEN), so the cache is capped. Answers never change, so
+ * there's no expiry: past the cap the oldest go, a tenth of it at a time.
+ */
+export const MAX_CACHE_ROWS = 50_000;
+/** Requests waiting for the API at most; more get null (the engine answers) instead of a long wait. */
+export const MAX_QUEUED = 16;
 
 /** Lichess categories (for the side to move) to our three results; null for "unknown". */
 function readCategory(category: unknown): EndgameResult | null {
@@ -41,9 +50,9 @@ const FLIP: Record<EndgameResult, EndgameResult> = { win: 'loss', draw: 'draw', 
 export const toEpd = (fen: string) => fen.trim().split(/\s+/).slice(0, 4).join(' ');
 
 /**
- * The Lichess tablebase API behind a SQLite cache (spec, Endgames): one request at a time, a minute's
- * pause after a 429 or a network failure, and null whenever it can't answer, so the caller falls back
- * to the engine.
+ * The Lichess tablebase API behind a capped SQLite cache (spec, Endgames): one request at a time, at
+ * most `MAX_QUEUED` waiting, a minute's pause after a 429 or a network failure, and null whenever it
+ * can't answer, so the caller falls back to the engine.
  */
 export class TablebaseClient {
   private readonly deps: TablebaseDeps;
@@ -51,6 +60,9 @@ export class TablebaseClient {
   private readonly now: () => number;
   private chain: Promise<unknown> = Promise.resolve();
   private pausedUntil = 0;
+  private queued = 0;
+  /** Rows in the cache, counted on the first insert. */
+  private rows: number | null = null;
 
   constructor(deps: TablebaseDeps) {
     this.deps = deps;
@@ -58,12 +70,16 @@ export class TablebaseClient {
     this.now = deps.now ?? Date.now;
   }
 
-  /** The answer for `fen`, from the cache or the API; null when unavailable. */
-  lookup(fen: string): Promise<TablebaseEntry | null> {
+  /**
+   * The answer for `fen`, from the cache or the API; null when unavailable. `mayFetch` is asked only when
+   * the API would be called (the caller's quota); false skips it.
+   */
+  lookup(fen: string, mayFetch: () => boolean = () => true): Promise<TablebaseEntry | null> {
     const epd = toEpd(fen);
     const cached = this.cached(epd);
-    if (cached || this.now() < this.pausedUntil) return Promise.resolve(cached);
-    const run = this.chain.then(() => this.request(fen, epd));
+    if (cached || this.now() < this.pausedUntil || this.queued >= MAX_QUEUED || !mayFetch()) return Promise.resolve(cached);
+    this.queued++;
+    const run = this.chain.then(() => this.request(fen, epd)).finally(() => this.queued--);
     this.chain = run.catch(() => undefined);
     return run;
   }
@@ -101,11 +117,26 @@ export class TablebaseClient {
       if (typeof m.uci === 'string' && after) moves.push({ uci: m.uci, result: FLIP[after] });
     }
     const entry: TablebaseEntry = { result, moves };
-    this.deps.db
+    const { changes } = this.deps.db
       .insert(tablebaseCache)
       .values({ epd, json: entry as unknown as Record<string, unknown>, fetchedAt: this.now() })
       .onConflictDoNothing()
       .run();
+    if (changes) this.trim();
     return entry;
+  }
+
+  /** Keeps the cache under its cap, dropping the oldest answers. */
+  private trim(): void {
+    const db = this.deps.db;
+    const max = this.deps.maxCacheRows ?? MAX_CACHE_ROWS;
+    this.rows = this.rows === null ? (db.select({ n: count() }).from(tablebaseCache).get()?.n ?? 0) : this.rows + 1;
+    if (this.rows <= max) return;
+    const oldest = db
+      .select({ epd: tablebaseCache.epd })
+      .from(tablebaseCache)
+      .orderBy(asc(tablebaseCache.fetchedAt))
+      .limit(this.rows - Math.floor(max * 0.9));
+    this.rows -= db.delete(tablebaseCache).where(inArray(tablebaseCache.epd, oldest)).run().changes;
   }
 }

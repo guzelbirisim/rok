@@ -133,7 +133,7 @@ export const chaosMode: Mode<ChaosConfig, ChaosDuelState, ChaosCommand, ChaosDue
   view(state, viewer) {
     const you = colorOf(viewer);
     return {
-      ...coreView(state, you, viewer === null),
+      ...coreView(state, you),
       drawOffer: state.drawOffer?.by ?? null,
       drawOfferId: state.drawOffer?.id ?? null,
       canAbort: !coreResult(state) && plies(state) < CLOCK_START_PLY,

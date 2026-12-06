@@ -124,10 +124,6 @@ msgstr ""
 msgid "as the last king standing"
 msgstr ""
 
-#: apps/web/src/features/chaos/ChaosPage.tsx
-msgid "At a {mode} table"
-msgstr ""
-
 #: apps/web/src/features/chaos/labels.ts
 #: apps/web/src/features/chaos/presets.ts
 msgid "Atomic"
@@ -363,10 +359,6 @@ msgstr ""
 msgid "Fog: you see what your pieces reach"
 msgstr ""
 
-#: apps/web/src/features/chaos/ChaosPage.tsx
-msgid "Free"
-msgstr ""
-
 #: apps/web/src/features/chaos/presets.ts
 msgid "Free-for-all"
 msgstr ""
@@ -436,10 +428,6 @@ msgstr ""
 
 #: apps/web/src/features/chaos/DraftScreen.tsx
 msgid "How the draft works"
-msgstr ""
-
-#: apps/web/src/features/chaos/ChaosPage.tsx
-msgid "In {mode}"
 msgstr ""
 
 #: apps/web/src/features/chaos/labels.ts
@@ -525,10 +513,6 @@ msgstr ""
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "No moves left"
-msgstr ""
-
-#: apps/web/src/features/chaos/ChaosPage.tsx
-msgid "Nobody else here yet. Invite a friend!"
 msgstr ""
 
 #: apps/web/src/features/chaos/ChaosPage.tsx

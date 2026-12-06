@@ -62,12 +62,12 @@ describe('challenges', () => {
     await expect(carol!.p.api.lobby.decline({ id: direct.id })).rejects.toMatchObject({ code: 'FORBIDDEN' });
     await expect(bob!.p.api.lobby.cancel({ id: direct.id })).rejects.toMatchObject({ code: 'FORBIDDEN' });
     await bob!.p.api.lobby.decline({ id: direct.id });
-    expect(t.services.lobby.section('w:room1').challenges).toEqual([]);
+    expect(t.services.rooms.snapshot('w:room1', '1')!.sections.lobby!.challenges).toEqual([]);
 
     const open = await alice!.p.api.lobby.challenge({ room: ROOM, to: null, setup });
     await expect(bob!.p.api.lobby.decline({ id: open.id })).rejects.toMatchObject({ code: 'BAD_REQUEST' });
     await alice!.p.api.lobby.cancel({ id: open.id });
-    expect(t.services.lobby.section('w:room1').challenges).toEqual([]);
+    expect(t.services.rooms.snapshot('w:room1', '1')!.sections.lobby!.challenges).toEqual([]);
   });
 
   it('validates the room, the target and the setup, and caps open challenges at three', async () => {
@@ -108,7 +108,7 @@ describe('challenges', () => {
 });
 
 describe('challenge expiry and games in progress', () => {
-  const lobbyOf = () => t.services.lobby.section('w:room1');
+  const lobbyOf = () => t.services.rooms.snapshot('w:room1', '1')!.sections.lobby!;
 
   it('expires a challenge after CHALLENGE_TTL_MS, for every client and for a late accept', async () => {
     const [alice, bob] = await inRoom('1', '2');

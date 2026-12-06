@@ -1,8 +1,23 @@
-import { CHALLENGE_TTL_MS, type ChallengeView, type LobbySection, MAX_OPEN_CHALLENGES, type ModeSetup, type PublicUser } from '@rok/shared';
+import {
+  CHALLENGE_TTL_MS,
+  type ChallengeView,
+  LOBBY_LIST_MAX,
+  type LobbySection,
+  MAX_OPEN_CHALLENGES,
+  type ModeSetup,
+  type PeopleInput,
+  type PeoplePage,
+  type PersonNote,
+  type PersonRow,
+  type PersonStatus,
+  type PublicUser,
+  type SessionSummary,
+} from '@rok/shared';
 import { UserError } from '../../i18n';
 import type { EventBus } from '../../platform/events';
 import { newId } from '../../platform/ids';
-import type { Room, RoomService } from '../../platform/rooms';
+import { metrics } from '../../platform/metrics';
+import type { BuiltSection, Room, RoomService } from '../../platform/rooms';
 import type { SessionService } from '../../sessions/service';
 import type { TimeSource } from '../../sessions/time';
 
@@ -21,16 +36,37 @@ export interface LobbyServiceDeps {
   time: TimeSource;
 }
 
+/** The room's people as of one room version, shared by every people feed of the room. */
+interface PeopleBase {
+  version: number;
+  /** Everyone in the room, in the order they came in. */
+  members: PublicUser[];
+  status: Map<string, PersonStatus>;
+  /** Games and tables each person sits at, and challenges to and from them (for the viewer's pins). */
+  sessionsOf: Map<string, SessionSummary[]>;
+  challengesOf: Map<string, ChallengeView[]>;
+  counts: { free: number; playing: number; all: number };
+}
+
 const gone = () => new UserError('NOT_FOUND', /*i18n*/ 'That challenge is no longer open.');
 const expired = () => new UserError('NOT_FOUND', /*i18n*/ 'This challenge expired.');
 const busy = (user: PublicUser) => new UserError('CONFLICT', /*i18n*/ '{name} is in a game right now.', { name: user.name });
 const finishFirst = () => new UserError('CONFLICT', /*i18n*/ 'Finish your game first.');
 
+const FREE: PersonStatus = { kind: 'free' };
+
+/** Adds `value` to the list kept under `key`. */
+function push<K, V>(map: Map<K, V[]>, key: K, value: V): void {
+  const list = map.get(key);
+  if (list) list.push(value);
+  else map.set(key, [value]);
+}
+
 /**
- * Challenges (in memory, per room) and the room's 'lobby' section: open challenges, tables
- * waiting for players and games being played. A challenge ends when it expires (CHALLENGE_TTL_MS),
- * when its room closes, when the challenger (or the one challenged) goes offline, and when either
- * of them starts a game: accepting must never pull anyone out of a game they're playing.
+ * Challenges (in memory, per room), the room's 'lobby' section (open challenges, tables waiting for players,
+ * games being played) and the room's people. A challenge ends when it expires (CHALLENGE_TTL_MS), when its
+ * room closes, when the challenger (or the one challenged) goes offline, and when either of them starts a
+ * game: accepting must never pull anyone out of a game they're playing.
  */
 export class LobbyService {
   private readonly rooms: RoomService;
@@ -39,6 +75,7 @@ export class LobbyService {
   private readonly challenges = new Map<string, Challenge>();
   /** Ids that expired recently, so a late accept hears "expired" rather than "no longer open". */
   private readonly expiredIds = new Set<string>();
+  private readonly people = new Map<string, PeopleBase>();
   private readonly unsubscribe: (() => void)[];
 
   constructor(deps: LobbyServiceDeps) {
@@ -49,7 +86,10 @@ export class LobbyService {
     const involving = (userIds: string[]) => (c: Challenge) =>
       userIds.includes(c.view.from.id) || (c.view.to !== null && userIds.includes(c.view.to.id));
     this.unsubscribe = [
-      deps.events.on('room.closed', ({ roomId }) => this.drop((c) => c.roomId === roomId)),
+      deps.events.on('room.closed', ({ roomId }) => {
+        this.people.delete(roomId);
+        this.drop((c) => c.roomId === roomId);
+      }),
       deps.events.on('user.presence', ({ userId, online }) => {
         if (!online) this.drop(involving([userId]));
       }),
@@ -144,14 +184,139 @@ export class LobbyService {
     this.remove(id);
   }
 
-  section(roomId: string): LobbySection {
-    const challenges = [...this.challenges.values()].filter((c) => c.roomId === roomId).map((c) => c.view);
+  /**
+   * The room's lobby as everyone sees it (capped lists, LOBBY_LIST_MAX), plus each viewer's copy with what
+   * involves them: their challenges either way, their table and their games, listed or not.
+   */
+  section(roomId: string): BuiltSection<'lobby'> {
+    const all = [...this.challenges.values()].filter((c) => c.roomId === roomId).map((c) => c.view);
+    const open = all.filter((c) => c.to === null);
     const sessions = this.sessions.summaries(roomId);
-    return {
-      challenges,
-      tables: sessions.filter((s) => s.status === 'waiting'),
-      live: sessions.filter((s) => s.status === 'active'),
+    const tables = sessions.filter((s) => s.status === 'waiting');
+    const live = sessions.filter((s) => s.status === 'active');
+    const shared: LobbySection = {
+      challenges: open.slice(-LOBBY_LIST_MAX.openChallenges),
+      tables: tables.slice(0, LOBBY_LIST_MAX.tables),
+      live: live.slice(-LOBBY_LIST_MAX.live).reverse(),
+      counts: { openChallenges: open.length, tables: tables.length, live: live.length },
     };
+    const challengesOf = new Map<string, ChallengeView[]>();
+    for (const c of all) {
+      push(challengesOf, c.from.id, c);
+      if (c.to) push(challengesOf, c.to.id, c);
+    }
+    const sessionsOf = new Map<string, SessionSummary[]>();
+    for (const s of sessions) for (const seat of s.seats) if (seat.user) push(sessionsOf, seat.user.id, s);
+    return {
+      shared,
+      forViewer: (userId) => {
+        const mine = challengesOf.get(userId);
+        const seated = sessionsOf.get(userId);
+        if (!mine && !seated) return shared;
+        const challenges = mine ? [...new Set([...shared.challenges, ...mine])].sort((a, b) => a.createdAt - b.createdAt) : shared.challenges;
+        const myLive = seated?.filter((s) => s.status === 'active') ?? [];
+        const myTables = seated?.filter((s) => s.status === 'waiting') ?? [];
+        return {
+          challenges,
+          tables: myTables.length ? [...new Set([...myTables, ...shared.tables])] : shared.tables,
+          live: myLive.length ? [...new Set([...myLive, ...shared.live])] : shared.live,
+          counts: shared.counts,
+        };
+      },
+    };
+  }
+
+  /**
+   * One window of the room's people for `viewer`: pinned first (challenges and games with you, then people
+   * you played recently), then everyone else matching `filter` and `query` in the order they came in.
+   */
+  peoplePage(roomId: string, viewer: PublicUser, input: PeopleInput, recent: ReadonlySet<string>): PeoplePage {
+    const base = this.peopleBase(roomId);
+    const pinnedNotes = new Map<string, PersonNote>();
+    for (const c of base.challengesOf.get(viewer.id) ?? []) {
+      if (c.to?.id === viewer.id) pinnedNotes.set(c.from.id, 'challengedYou');
+      else if (c.to && !pinnedNotes.has(c.to.id)) pinnedNotes.set(c.to.id, 'challengedByYou');
+    }
+    for (const s of base.sessionsOf.get(viewer.id) ?? []) {
+      for (const seat of s.seats) if (seat.user && seat.user.id !== viewer.id && !pinnedNotes.has(seat.user.id)) pinnedNotes.set(seat.user.id, 'withYou');
+    }
+    const row = (user: PublicUser, note: PersonNote | null): PersonRow => ({ user, status: base.status.get(user.id) ?? FREE, note });
+    const pinned: PersonRow[] = [];
+    const recentHere: PublicUser[] = [];
+    for (const m of base.members) {
+      if (m.id === viewer.id) continue;
+      const note = pinnedNotes.get(m.id);
+      if (note) pinned.push(row(m, note));
+      else if (recent.has(m.id)) recentHere.push(m);
+    }
+    const order: PersonNote[] = ['challengedYou', 'withYou', 'challengedByYou'];
+    pinned.sort((a, b) => order.indexOf(a.note ?? 'recent') - order.indexOf(b.note ?? 'recent'));
+    // Recent opponents who are here, in how recently you played them.
+    const recentOrder = [...recent];
+    recentHere.sort((a, b) => recentOrder.indexOf(a.id) - recentOrder.indexOf(b.id));
+    for (const m of recentHere.slice(0, 5)) pinned.push(row(m, 'recent'));
+    const pinnedIds = new Set(pinned.map((p) => p.user.id));
+
+    const query = input.query.toLocaleLowerCase();
+    const fits = (m: PublicUser) => {
+      if (m.id === viewer.id || pinnedIds.has(m.id)) return false;
+      const status = base.status.get(m.id) ?? FREE;
+      if (input.filter === 'free' && status.kind !== 'free') return false;
+      if (input.filter === 'playing' && status.kind === 'free') return false;
+      return !query || m.name.toLocaleLowerCase().includes(query);
+    };
+    const rows: PersonRow[] = [];
+    let matching = 0;
+    for (const m of base.members) {
+      if (!fits(m)) continue;
+      matching++;
+      if (rows.length < input.limit) rows.push(row(m, null));
+    }
+    const viewerFree = (base.status.get(viewer.id) ?? FREE).kind === 'free';
+    const here = base.members.some((m) => m.id === viewer.id);
+    const counts = here
+      ? { free: base.counts.free - (viewerFree ? 1 : 0), playing: base.counts.playing - (viewerFree ? 0 : 1), all: base.counts.all - 1 }
+      : base.counts;
+    return { pinned, rows, matching, counts };
+  }
+
+  /** Statuses and indexes of the room's people, worked out once per room version for every feed. */
+  private peopleBase(roomId: string): PeopleBase {
+    const version = this.rooms.version(roomId);
+    const cached = this.people.get(roomId);
+    if (cached?.version === version) return cached;
+    const done = metrics.feedBuild('people');
+    const members = this.rooms.members(roomId);
+    const sessions = this.sessions.summaries(roomId);
+    const status = new Map<string, PersonStatus>();
+    const sessionsOf = new Map<string, SessionSummary[]>();
+    // Playing beats sitting at a table.
+    for (const s of sessions) {
+      for (const seat of s.seats) {
+        if (!seat.user) continue;
+        push(sessionsOf, seat.user.id, s);
+        if (s.status === 'active') status.set(seat.user.id, { kind: 'playing', mode: s.mode });
+        else if (!status.has(seat.user.id)) status.set(seat.user.id, { kind: 'table', mode: s.mode });
+      }
+    }
+    const challengesOf = new Map<string, ChallengeView[]>();
+    for (const c of this.challenges.values()) {
+      if (c.roomId !== roomId) continue;
+      push(challengesOf, c.view.from.id, c.view);
+      if (c.view.to) push(challengesOf, c.view.to.id, c.view);
+    }
+    const seated = members.filter((m) => status.has(m.id)).length;
+    const base: PeopleBase = {
+      version,
+      members,
+      status,
+      sessionsOf,
+      challengesOf,
+      counts: { free: members.length - seated, playing: seated, all: members.length },
+    };
+    this.people.set(roomId, base);
+    done();
+    return base;
   }
 
   private expire(id: string): void {

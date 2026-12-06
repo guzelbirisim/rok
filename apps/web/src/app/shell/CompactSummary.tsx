@@ -11,7 +11,7 @@ export function CompactSummary() {
   const { t } = useLingui();
   const learning = useLearnSummaryText();
   const members = snapshot?.members ?? [];
-  const count = members.length;
+  const count = snapshot?.memberCount ?? 0;
   return (
     <div className="flex h-dvh items-center gap-4 overflow-hidden p-4">
       <RokLogo className="h-18 w-16 shrink-0" />
@@ -19,7 +19,7 @@ export function CompactSummary() {
         <span className="arcade-title text-3xl text-primary">ROK</span>
         {count > 0 && (
           <span className="flex items-center gap-2">
-            <AvatarStack users={members} max={4} size="xs" />
+            <AvatarStack users={members} total={count} max={4} size="xs" />
             <span className="arcade-label truncate text-xs text-muted-foreground">
               {t`${plural(count, { one: 'Just you', other: '# here' })}`}
             </span>

@@ -1,12 +1,11 @@
 {
   "name": "@rok/web",
   "private": true,
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {
-    "predev": "node scripts/copy-engine.mjs",
-    "dev": "vite",
-    "prebuild": "node scripts/copy-engine.mjs",
-    "build": "vite build",
+    "dev": "node scripts/copy-engine.mjs && vite",
+    "build": "node scripts/copy-engine.mjs && vite build",
     "openings": "cd ../server && npx tsx scripts/learn/build-openings.ts --lines-only",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p ."

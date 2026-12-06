@@ -109,6 +109,11 @@ export interface TournamentYou {
   next: { round: number; opponent: PublicUser | null; color: Color | null } | null;
 }
 
+/** Standings rows a tournament view lists from the top; your own row comes along when it's further down. */
+export const STANDINGS_WINDOW = 50;
+/** Newest pairings a tournament view lists. */
+export const PAIRINGS_WINDOW = 20;
+
 export interface TournamentView {
   id: string;
   format: TournamentFormat;
@@ -129,14 +134,55 @@ export interface TournamentView {
   /** Round robin: the round being played (1-based), 0 before the start. */
   round: number;
   totalRounds: number;
+  /**
+   * The top STANDINGS_WINDOW rows, then your row and its neighbours when you're further down (their `rank`
+   * says where). The rest: `tournaments.standings`.
+   */
   standings: StandingRow[];
-  /** Newest first. */
+  /** Everyone who joined, withdrawn included (the length of the full standings). */
+  playerCount: number;
+  /** Players still in. */
+  activeCount: number;
+  /** The PAIRINGS_WINDOW newest pairings, newest first. The rest: `tournaments.pairings`. */
   pairings: PairingView[];
+  /** Every pairing so far, byes included. */
+  pairingCount: number;
   /** Null for spectators who aren't signed in. */
   you: TournamentYou | null;
   serverNow: number;
   createdAt: number;
 }
+
+export const standingsPageSchema = z.object({
+  id: z.string().min(1).max(32),
+  offset: z.number().int().min(0),
+  limit: z.number().int().min(1).max(100),
+  /** Part of a player's name; empty lists everyone. */
+  query: z.string().trim().max(40),
+});
+
+export const pairingsPageSchema = z.object({
+  id: z.string().min(1).max(32),
+  /** Pairings to skip, newest first. */
+  offset: z.number().int().min(0),
+  limit: z.number().int().min(1).max(100),
+});
+
+/** A page of standings rows (matching `query`, in rank order) or of pairings (newest first). */
+export interface TournamentPage<T> {
+  rows: T[];
+  /** How many match in all. */
+  total: number;
+}
+
+/** Your part of a tournament, sent the moment it changes: what `TournamentFollower` jumps on. */
+export interface TournamentMyGame {
+  sessionId: string | null;
+  next: TournamentYou['next'];
+}
+
+/** Players a tournament summary shows as avatars. */
+export const SUMMARY_PLAYERS_PREVIEW = 5;
 
 /** A tournament as listed in a room. */
 export interface TournamentSummary {
@@ -146,7 +192,12 @@ export interface TournamentSummary {
   status: TournamentStatus;
   host: PublicUser;
   timeControl: TimeControl;
+  /** The first SUMMARY_PLAYERS_PREVIEW players still in, for avatars. */
   players: PublicUser[];
+  /** Players still in. */
+  playerCount: number;
+  /** You play in it (and haven't withdrawn). */
+  joined: boolean;
   startsAt: number | null;
   endsAt: number | null;
   round: number;

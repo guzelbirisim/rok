@@ -5,8 +5,9 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { FakeEngine } from '../../engine/testing';
 import { createTestContext, type TestContext } from '../../testing';
 import { DRILLS, drillStart } from './drills';
+import { tablebaseCache } from './schema';
 import { EndgamesService, type EndgamesServiceDeps } from './service';
-import { BACKOFF_MS, TablebaseClient } from './tablebase';
+import { BACKOFF_MS, MAX_QUEUED, TablebaseClient } from './tablebase';
 import { THEORY } from './theory';
 
 let tables: EndgameTables;
@@ -218,5 +219,74 @@ describe('tablebase proxy', () => {
     const reply = await s.reply('u1', { fen: FEN, mode: 'move' });
     expect(reply.defense).toBe('strong');
     expect(engine.requests).toHaveLength(1);
+  });
+
+  it('keeps the cache under its cap, dropping the oldest answers', async () => {
+    let now = 0;
+    const fetch = (async () => Response.json({ category: 'draw', moves: [] })) as unknown as typeof globalThis.fetch;
+    const client = new TablebaseClient({
+      db: t.services.db,
+      url: 'https://tb.test',
+      publicUrl: 'https://rok.test',
+      fetch,
+      now: () => now,
+      maxCacheRows: 10,
+    });
+    for (let i = 0; i < 12; i++) {
+      now = i;
+      await client.lookup(`8/8/8/8/8/8/8/K${i} w - - 0 1`);
+    }
+    const epds = t.services.db
+      .select()
+      .from(tablebaseCache)
+      .all()
+      .map((r) => r.epd);
+    expect(epds).toHaveLength(10);
+    expect(epds).not.toContain('8/8/8/8/8/8/8/K0 w - -');
+    expect(epds).not.toContain('8/8/8/8/8/8/8/K1 w - -');
+    expect(epds).toContain('8/8/8/8/8/8/8/K11 w - -');
+  });
+
+  it('calls the API only within the caller’s quota and a bounded queue', async () => {
+    let calls = 0;
+    const gate = Promise.withResolvers<void>();
+    const fetch = (async () => {
+      calls++;
+      await gate.promise;
+      return Response.json({ category: 'draw', moves: [] });
+    }) as unknown as typeof globalThis.fetch;
+    const client = new TablebaseClient({ db: t.services.db, url: 'https://tb.test', publicUrl: 'https://rok.test', fetch });
+    // Out of quota: no call, the engine will answer.
+    expect(await client.lookup(FEN, () => false)).toBeNull();
+    expect(calls).toBe(0);
+
+    const waiting = Array.from({ length: MAX_QUEUED }, (_, i) => client.lookup(`8/8/8/8/8/8/8/K${i} w - - 0 1`));
+    expect(await client.lookup(FEN)).toBeNull();
+    gate.resolve();
+    await Promise.all(waiting);
+    expect(calls).toBe(MAX_QUEUED);
+
+    // Cached answers don't touch the quota.
+    let asked = 0;
+    expect(await client.lookup('8/8/8/8/8/8/8/K0 w - - 3 9', () => ++asked > 0)).toEqual({ result: 'draw', moves: [] });
+    expect(asked).toBe(0);
+  });
+
+  it('charges each user’s tablebase quota on cache misses only', async () => {
+    const fetch = (async () => Response.json({ category: 'draw', moves: [] })) as unknown as typeof globalThis.fetch;
+    const engine = new FakeEngine();
+    const s = new EndgamesService({
+      db: t.services.db,
+      engine,
+      tablebaseUrl: 'https://tb.test',
+      publicUrl: 'https://rok.test',
+      fetch,
+      tables,
+      limits: { take: (name, key) => name === 'tablebase' && key !== 'greedy' },
+    });
+    expect((await s.reply('greedy', { fen: FEN, mode: 'move' })).defense).toBe('strong');
+    expect((await s.reply('u1', { fen: FEN, mode: 'move' })).defense).toBe('perfect');
+    // Now cached: the out-of-quota user gets it too.
+    expect((await s.reply('greedy', { fen: FEN, mode: 'move' })).defense).toBe('perfect');
   });
 });

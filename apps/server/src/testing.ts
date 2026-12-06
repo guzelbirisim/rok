@@ -11,6 +11,7 @@ export const testEnv: Env = {
   NODE_ENV: 'test',
   HOST: '127.0.0.1',
   PORT: 0,
+  TRUST_PROXY_HOPS: 0,
   PUBLIC_URL: 'http://localhost:5173',
   DATA_DIR: '',
   SESSION_SECRET: 'test-secret-test-secret-test-secret!',
@@ -19,6 +20,7 @@ export const testEnv: Env = {
   DISCORD_BOT_TOKEN: 'bot',
   CHESSCOM_CONTACT: 'tests',
   TELEMETRY_STORE: 'none',
+  METRICS_HOST: '127.0.0.1',
 };
 
 /** Discord stand-in: activity instances are whatever the test puts in `instances`; other calls return null. */
@@ -86,7 +88,12 @@ export async function createTestContext(overrides: Pick<ServiceOverrides, 'engin
   const discord = new FakeDiscordApi();
   // Grace 0: empty rooms close and users go offline on the next tick, which keeps tests fast.
   // The engine defaults to a fake that plays the first legal move; pass a real or scripted one if needed.
-  const services = createServices(testEnv, database, { discord, roomGraceMs: 0, engine: overrides.engine ?? new FakeEngine() });
+  const services = createServices(testEnv, database, {
+    discord,
+    roomGraceMs: 0,
+    roomThrottleMs: () => 0,
+    engine: overrides.engine ?? new FakeEngine(),
+  });
 
   return {
     services,

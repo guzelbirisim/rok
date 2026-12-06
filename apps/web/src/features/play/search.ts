@@ -34,10 +34,21 @@ export function parseRoomCode(input: string): string | null {
   return ROOM_CODE.test(candidate) ? candidate.toLowerCase() : null;
 }
 
-/** A fresh 6-letter room code. */
-export function randomRoomCode(random: () => number = Math.random): string {
+const ROOM_CODE_LENGTH = 10;
+/** Largest multiple of the alphabet size below 256: bytes from it up are skipped, so every letter is equally likely. */
+const UNBIASED_BYTES = 256 - (256 % CODE_ALPHABET.length);
+
+/**
+ * A fresh 10-letter room code from the crypto random source: the code is all that guards a website room,
+ * so it must not be guessable. Older, shorter codes stay valid (`parseRoomCode`).
+ */
+export function randomRoomCode(randomBytes: (n: number) => Uint8Array = (n) => crypto.getRandomValues(new Uint8Array(n))): string {
   let code = '';
-  for (let i = 0; i < 6; i++) code += CODE_ALPHABET[Math.floor(random() * CODE_ALPHABET.length)];
+  while (code.length < ROOM_CODE_LENGTH) {
+    for (const byte of randomBytes(ROOM_CODE_LENGTH)) {
+      if (byte < UNBIASED_BYTES && code.length < ROOM_CODE_LENGTH) code += CODE_ALPHABET[byte % CODE_ALPHABET.length];
+    }
+  }
   return code;
 }
 

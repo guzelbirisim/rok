@@ -31,6 +31,7 @@ import { UsersService } from './modules/users/service';
 import { DeployState } from './platform/deploy';
 import { DiscordApi } from './platform/discord';
 import { EventBus } from './platform/events';
+import { Limits } from './platform/limits';
 import { metrics } from './platform/metrics';
 import { RoomService } from './platform/rooms';
 import { SessionTokens } from './platform/tokens';
@@ -46,6 +47,8 @@ export interface Services {
   db: Db;
   discord: DiscordApi;
   tokens: SessionTokens;
+  /** Rate limits (token buckets per user or address) and socket counts. */
+  limits: Limits;
   events: EventBus;
   rooms: RoomService;
   /** Build version, drain for deploys, and the restart announcement. */
@@ -93,6 +96,8 @@ export interface ServiceOverrides {
   discord?: DiscordApi;
   /** How long empty rooms and offline users survive a reconnect (tests use 0). */
   roomGraceMs?: number;
+  /** Shortest gap between two snapshots of a room by its size (tests use none). */
+  roomThrottleMs?: (members: number) => number;
   /** Swap the chess engine in tests. */
   engine?: ChessEngine;
 }
@@ -102,7 +107,7 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
   const discord = overrides.discord ?? new DiscordApi(env);
   const events = new EventBus();
   const deploy = new DeployState({ events, time: systemTime, version: env.ROK_VERSION || 'dev' });
-  const rooms = new RoomService(discord, events, deploy, overrides.roomGraceMs);
+  const rooms = new RoomService(discord, events, deploy, overrides.roomGraceMs, overrides.roomThrottleMs);
   const users = new UsersService(db);
   const games = new GamesService(db);
   const chesscom = new ChesscomService(db, games, { contact: env.CHESSCOM_CONTACT });
@@ -110,11 +115,12 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
   const sessions = new SessionService({ db, events, rooms, games, modes, time: systemTime, random: Math.random, engine, deploy });
   const lobby = new LobbyService({ rooms, events, sessions, time: systemTime });
   const tournaments = new TournamentService({ db, events, rooms, sessions, time: systemTime, random: Math.random });
-  const roomBoards = new RoomBoardsService({ events, sessions, time: systemTime });
+  const roomBoards = new RoomBoardsService({ events, rooms, sessions, time: systemTime });
   const chaosQueue = new ChaosQueueService({ rooms, events, sessions, time: systemTime });
   const plays = new CommunityPlays({ db, events, rooms, sessions, users, time: systemTime });
   metrics.watch({
     rooms: () => rooms.size,
+    largestRoom: () => rooms.largest(),
     sessions: () => sessions.liveSessions(),
     engine: () => (engine instanceof EnginePool ? engine.stats() : null),
     draining: () => deploy.draining !== null,
@@ -152,11 +158,13 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
   });
   const achievements = new AchievementsService({ db, events, modes, time: systemTime, learn, daily, games, tournaments });
   const cosmetics = new CosmeticsService({ db, time: systemTime, achievements });
+  const limits = new Limits(systemTime);
   return {
     env,
     db,
     discord,
     tokens: new SessionTokens(env.SESSION_SECRET),
+    limits,
     events,
     deploy,
     rooms,
@@ -180,12 +188,17 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     puzzles,
     coach,
     openings,
-    endgames: new EndgamesService({ db, engine, tablebaseUrl: env.TABLEBASE_URL, publicUrl: env.PUBLIC_URL }),
+    endgames: new EndgamesService({ db, engine, tablebaseUrl: env.TABLEBASE_URL, publicUrl: env.PUBLIC_URL, limits }),
     exercises: new ExercisesService(),
     reactions: new ReactionService({
       events,
       time: systemTime,
-      seatOf: (id, user) => sessions.view(id, user).yourSeats[0] ?? null,
+      seating: (id, user) => {
+        const view = sessions.view(id, user);
+        const players = new Set(view.seats.flatMap((seat) => (seat.user ? [seat.user.id] : []))).size;
+        return { seatId: view.yourSeats[0] ?? null, players, roomId: view.roomId };
+      },
+      inRoom: (roomId, userId) => rooms.isMember(roomId, userId),
       ownsPack: (userId, pack) => cosmetics.owns(userId, pack),
     }),
     telemetry,

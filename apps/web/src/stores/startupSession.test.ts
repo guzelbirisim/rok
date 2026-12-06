@@ -84,7 +84,7 @@ describe('signInUntilReachable', () => {
     await signInUntilReachable(
       server.deps,
       { isUnreachable: (e) => e === offline, isCurrent: () => true, sleep: async (ms) => void sleeps.push(ms) },
-      (result) => reports.push(result.status),
+      (result) => void reports.push(result.status),
     );
     expect(reports).toEqual(['error', 'error', 'signedIn']);
     expect(sleeps).toEqual([1000, 2000]);
@@ -103,7 +103,7 @@ describe('signInUntilReachable', () => {
           current = false;
         },
       },
-      (result) => reports.push(result.status),
+      (result) => void reports.push(result.status),
     );
     expect(reports).toEqual(['error']);
     expect(server.calls()).toBe(1);
@@ -116,7 +116,7 @@ describe('signInUntilReachable', () => {
     await signInUntilReachable(
       deps({ isDiscord: true, signInWithDiscord: () => Promise.reject(denied) }),
       { isUnreachable: (e) => e === offline, isCurrent: () => true, sleep: async (ms) => void sleeps.push(ms) },
-      (result) => reports.push(result),
+      (result) => void reports.push(result),
     );
     expect(reports).toEqual([{ status: 'error', error: denied }]);
     expect(sleeps).toEqual([]);

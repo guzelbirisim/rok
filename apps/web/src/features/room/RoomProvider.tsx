@@ -1,11 +1,13 @@
 import { type RoomRef, type RoomSnapshot, roomIdOf } from '@rok/shared';
 import { skipToken } from '@tanstack/react-query';
 import { useSubscription } from '@trpc/tanstack-react-query';
-import { createContext, type ReactNode, useContext, useEffect, useMemo } from 'react';
+import { createContext, type ReactNode, useContext, useEffect, useMemo, useRef } from 'react';
 import { discordRoom } from '@/lib/discord';
 import { setTelemetryExperiments } from '@/lib/telemetry';
 import { useTRPC } from '@/lib/trpc';
 import { useSession } from '@/stores/session';
+import { reloadForNewBuild } from '@/lib/staleChunks';
+import { readRoomSnapshot } from './snapshot';
 import { useWebRoom } from './store';
 
 export type RoomStatus = 'none' | 'connecting' | 'live' | 'error';
@@ -38,11 +40,22 @@ export function RoomProvider({ children }: { children: ReactNode }) {
   const ref = useCurrentRoomRef();
   const sub = useSubscription(trpc.rooms.watch.subscriptionOptions(ref && signedIn ? { room: ref } : skipToken));
 
+  // Room data from another build, or shaped unlike this build expects, is never shown: the page reloads into
+  // the server's build instead (an old page can meet a new server for a moment during a deploy).
+  const read = useMemo(() => (sub.data === undefined ? null : readRoomSnapshot(sub.data)), [sub.data]);
+  const good = useRef<RoomSnapshot | null>(null);
+  if (read?.ok) good.current = read.snapshot;
+  const unusable = read !== null && !read.ok;
+  useEffect(() => {
+    if (unusable) reloadForNewBuild();
+  }, [unusable]);
+
   const value = useMemo((): RoomState => {
     // A snapshot from the previous room may linger for a moment after switching.
-    const snapshot = ref && sub.data?.roomId === roomIdOf(ref) ? sub.data : null;
+    const latest = read?.ok ? read.snapshot : good.current;
+    const snapshot = ref && latest?.roomId === roomIdOf(ref) ? latest : null;
     return { ref, snapshot, status: roomStatus(ref, sub.status, snapshot), error: sub.error?.message ?? null, retry: sub.reset };
-  }, [ref, sub.data, sub.status, sub.error, sub.reset]);
+  }, [ref, read, sub.status, sub.error, sub.reset]);
 
   // Launch timing for telemetry: the first room snapshot of this page load.
   const live = value.snapshot !== null;

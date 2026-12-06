@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask the community
+    url: https://discord.gg/UbN5SrDpFk
+    about: Questions, ideas to discuss and help with Rok in our community Discord server.
+  - name: Report a security problem
+    url: https://github.com/guzelbirisim/rok/security/policy
+    about: Please report security problems privately, not in a public issue.

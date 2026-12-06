@@ -29,6 +29,8 @@ import { type Tint, tintStyle } from '@/ui/kit/tints';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
 import { TimeControlPicker } from '../modes/shared/TimeControlPicker';
+import { PeoplePanel } from '../play/PeoplePanel';
+import { useRoom } from '../room/RoomProvider';
 import { FormatHowTo } from './FormatHowTo';
 import { FORMAT_ART } from './format';
 import { FORMAT_HELP, HINTS } from './howTo';
@@ -55,19 +57,20 @@ const DURATIONS = [10, 20, 30, 45, 60, 90, 120].filter((m) => m >= ARENA_MINUTES
 const DELAYS = [0, 1, 3, 5, 10];
 
 /** The "new tournament" sheet: pick a format, then its few settings. */
-export function CreateTournament({ room, members, trigger }: { room: RoomRef; members: PublicUser[]; trigger: ReactNode }) {
+export function CreateTournament({ room, memberCount, trigger }: { room: RoomRef; memberCount: number; trigger: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <Drawer open={open} onOpenChange={setOpen}>
       <DrawerTrigger asChild>{trigger}</DrawerTrigger>
       <DrawerContent className="mx-auto max-w-2xl">
-        {open && <CreateForm room={room} members={members} onDone={() => setOpen(false)} />}
+        {open && <CreateForm room={room} memberCount={memberCount} onDone={() => setOpen(false)} />}
       </DrawerContent>
     </Drawer>
   );
 }
 
-function CreateForm({ room, members, onDone }: { room: RoomRef; members: PublicUser[]; onDone: () => void }) {
+function CreateForm({ room, memberCount, onDone }: { room: RoomRef; memberCount: number; onDone: () => void }) {
+  const snapshot = useRoom().snapshot;
   const { t } = useLingui();
   const me = useUser();
   const trpc = useTRPC();
@@ -77,9 +80,13 @@ function CreateForm({ room, members, onDone }: { room: RoomRef; members: PublicU
   const [durationMinutes, setDuration] = useState(30);
   const [startDelayMinutes, setDelay] = useState(0);
   const [name, setName] = useState('');
-  const everyone = [me, ...members.filter((m) => m.id !== me.id)];
-  const [picked, setPicked] = useState<string[]>(() => everyone.slice(0, ROUND_ROBIN_PLAYERS.max).map((u) => u.id));
-  const playerIds = everyone.filter((u) => picked.includes(u.id)).map((u) => u.id);
+  // Small rooms start with everyone picked; in a big one you pick your friends.
+  const [picked, setPicked] = useState<PublicUser[]>(() => {
+    const others = (snapshot?.members ?? []).filter((m) => m.id !== me.id);
+    return memberCount <= ROUND_ROBIN_PLAYERS.max ? [me, ...others].slice(0, ROUND_ROBIN_PLAYERS.max) : [me];
+  });
+  const toggle = (u: PublicUser) => setPicked((p) => (p.some((x) => x.id === u.id) ? p.filter((x) => x.id !== u.id) : [...p, u]));
+  const playerIds = picked.map((u) => u.id);
 
   const create = useMutation(
     trpc.tournaments.create.mutationOptions({
@@ -193,34 +200,51 @@ function CreateForm({ room, members, onDone }: { room: RoomRef; members: PublicU
         ) : (
           <Field label={t`Players (${rrCount}/${rrMax})`} hint={t(HINTS.players)}>
             <div className="flex flex-wrap gap-2">
-              {everyone.map((u) => {
-                const on = picked.includes(u.id);
+              {picked.map((u) => {
+                const name = u.name;
                 return (
                   <button
                     key={u.id}
                     type="button"
-                    aria-pressed={on}
-                    onClick={() => setPicked((p) => (on ? p.filter((id) => id !== u.id) : [...p, u.id]))}
-                    className={cn(
-                      'flex w-20 flex-col items-center gap-1 rounded-2xl p-2 outline-none transition focus-visible:ring-4 focus-visible:ring-ring/60',
-                      on
-                        ? 'bg-[color-mix(in_oklab,var(--candy-grape)_25%,var(--card))] ring-2 ring-candy-grape'
-                        : 'bg-surface-2 opacity-60',
-                    )}
+                    disabled={u.id === me.id}
+                    aria-label={u.id === me.id ? t`You` : t`Remove ${name}`}
+                    onClick={() => toggle(u)}
+                    className="flex w-20 flex-col items-center gap-1 rounded-2xl bg-[color-mix(in_oklab,var(--candy-grape)_25%,var(--card))] p-2 ring-2 ring-candy-grape outline-none transition focus-visible:ring-4 focus-visible:ring-ring/60"
                   >
                     <span className="relative">
                       <UserAvatar user={u} size="md" />
-                      {on && (
-                        <span className="absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full bg-candy-grape text-white">
-                          <CheckIcon className="size-3" strokeWidth={3} />
-                        </span>
-                      )}
+                      <span className="absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full bg-candy-grape text-white">
+                        <CheckIcon className="size-3" strokeWidth={3} />
+                      </span>
                     </span>
-                    <span className="w-full truncate text-center text-xs font-semibold">{u.id === me.id ? t`You` : u.name}</span>
+                    <span className="w-full truncate text-center text-xs font-semibold">{u.id === me.id ? t`You` : name}</span>
                   </button>
                 );
               })}
             </div>
+            <PeoplePanel
+              room={room}
+              plain
+              title={<Trans>Add from the room</Trans>}
+              className="mt-2 rounded-2xl bg-surface-2 p-3"
+              action={({ user }) => {
+                const on = picked.some((p) => p.id === user.id);
+                const name = user.name;
+                return (
+                  <Button
+                    size="sm"
+                    variant={on ? 'secondary' : 'primary'}
+                    aria-pressed={on}
+                    aria-label={on ? t`Remove ${name}` : t`Add ${name}`}
+                    disabled={!on && rrCount >= rrMax}
+                    onClick={() => toggle(user)}
+                  >
+                    {on && <CheckIcon />}
+                    {on ? <Trans>Added</Trans> : <Trans>Add</Trans>}
+                  </Button>
+                );
+              }}
+            />
             {!rrOk && (
               <span className="text-sm font-semibold text-candy-coral">
                 <Trans>

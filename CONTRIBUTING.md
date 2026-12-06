@@ -5,9 +5,9 @@ Thanks for helping. Read [AGENTS.md](AGENTS.md) first; it has the conventions, c
 ## Setup
 
 1. Install Node 24 (`.nvmrc`) and npm 11.
-2. Run `npm ci`. If a native build fails (on Windows without Python, for example), use `npm ci --ignore-scripts`: the native modules ship prebuilt binaries.
+2. Run `npm ci`. The repo's `.npmrc` turns off dependency install scripts; native modules ship prebuilt binaries.
 3. Run `cp .env.example .env` and fill it in:
-   - **Website only:** put any non-empty placeholder in the three `DISCORD_*` values and `VITE_DISCORD_CLIENT_ID`, generate a `SESSION_SECRET`, and keep `DEV_LOGIN=1`.
+   - **Website only:** put any non-empty placeholder in the three `DISCORD_*` values and `VITE_DISCORD_CLIENT_ID`, generate a `SESSION_SECRET`, and uncomment `DEV_LOGIN=1`. Dev login works only under `npm run dev` with a localhost `PUBLIC_URL`.
    - **Discord too:** see the next section.
 4. Run `npm run dev`. The API listens on `PORT` (default 3001) and Vite on `WEB_PORT` (default 5173); Vite proxies `/api` to the API.
 5. Sign in without Discord at `http://localhost:5173/api/dev/login?id=dev-alice&name=Alice&returnTo=/`. Use a second browser profile for a second player.
@@ -35,15 +35,19 @@ Inside Discord only same-origin requests work. If something loads on the website
 4. If you changed `schema.ts`, run `npm run db:generate -w @rok/server` and commit the migration. Never edit existing migrations.
 5. Use Conventional Commits (`feat: …`, `fix: …`). Fill in the PR template and wait for CI.
 
-## Releasing to the live test instance (maintainers)
+## Contribution terms
 
-The friends' Discord server uses a separate copy, so development can't break their games:
+By opening a pull request you agree that your contribution is licensed under the project's license (AGPL-3.0-or-later). It gives you no rights to the Rok name or logo; see [TRADEMARKS.md](TRADEMARKS.md).
+
+## Running a local test copy (optional)
+
+To let testers play on your machine while you keep developing, run a separate copy of the tree:
 
 ```sh
-node scripts/release.mjs C:\dev\chessdc-live   # copies the tree, installs if the lockfile changed, builds
+node scripts/release.mjs <live copy folder>   # copies the tree, installs if the lockfile changed, builds
 ```
 
-Then restart the live server (`npm start` in that folder with `NODE_ENV=production`, `PORT` and `PUBLIC_URL`). It applies new migrations when it starts. If dependencies changed, stop the server before releasing: Windows locks the files in `node_modules`.
+Then restart the copy's server (`npm start` in that folder with `PORT` and `PUBLIC_URL`). `npm start` runs in production mode unless `NODE_ENV` says otherwise; `npm run dev` runs in development. It applies new migrations when it starts. If dependencies changed, stop that server before refreshing it: Windows locks the files in `node_modules`.
 
 ## Running the container image
 
@@ -63,9 +67,12 @@ The server reads these environment variables at runtime:
 | `DISCORD_PUBLIC_KEY` | optional, public; enables `/api/discord/interactions` (the Portal's Interactions Endpoint URL): launch follow-ups (Daily quest card and summary) and Play now! buttons |
 | `SESSION_SECRET` | secret, 32+ random characters |
 | `PUBLIC_URL` | origin players reach, for example `http://localhost:3001` locally |
+| `TRUST_PROXY_HOPS` | proxies in front of the server that add to `X-Forwarded-For` (default `1`, the ingress or tunnel; `0` with nothing in front). Rate limits count signed-out callers by the address that many hops back, so set it to the real count: higher lets clients pick their own address, lower counts everyone as the proxy |
 | `CHESSCOM_CONTACT` | optional, sent to chess.com's API |
 | `TABLEBASE_URL` | optional, e.g. `https://tablebase.lichess.org` for perfect rook ending defense; unset, the engine defends |
-| `METRICS_PORT` | optional; Prometheus metrics at `/metrics` on this port (all interfaces), never on the app port. Scrape it inside the cluster and keep it out of the ingress; unset, no metrics endpoint |
+| `METRICS_PORT` | optional; Prometheus metrics at `/metrics` on this port, never on the app port. Scrape it inside the cluster and keep it out of the ingress; unset, no metrics endpoint |
+| `METRICS_HOST` | optional; interface the metrics port listens on (default `0.0.0.0`; `127.0.0.1` keeps it local) |
+| `DRAIN_TOKEN` | optional, secret; when set, `POST /drain` needs `Authorization: Bearer <DRAIN_TOKEN>` |
 | `TELEMETRY_STORE` | optional; where raw anonymous client events go: `none` (default, metrics only), `stdout` (one JSON line per event with `"stream":"telemetry"` and a `ts`, for the log shipper to route to a 90-day stream) or `sqlite:/data/telemetry.db` (a separate SQLite file on the data volume, trimmed nightly to 90 days). `apps/server/scripts/telemetry-export.ts` turns a SQLite file into the stdout lines for a one-time move |
 | `SENTRY_DSN` | optional, secret; GlitchTip (Sentry protocol) DSN for server error reports, errors only and without ids or request data, tagged with the image's `ROK_VERSION` as release; unset, nothing is reported |
 
@@ -79,9 +86,32 @@ Open `http://localhost:3001`. The database is `chessdc.db` in the `rok-data` vol
 
 Grafana dashboards for these metrics (app health, realtime and engine, product usage, Discord) are in `docs/ops/grafana/`; each asks for a Prometheus datasource on import. `rok-experiments.json` (A/B variants and survey answers) reads the raw telemetry events instead and asks for a Loki datasource.
 
-## Reporting bugs
+## Repository settings (maintainers)
 
-Open an issue with:
-- what you did and what happened;
-- the screen size, and whether it was in Discord (focused view, PiP or mobile) or on the website;
-- a screenshot.
+Keep these on while the repository is public:
+
+- Actions: require approval for workflows from fork PRs by all outside collaborators. Workflow permissions default to read, and Actions can't create or approve pull requests.
+- Ruleset on `main`: pull request required, CI required, code-owner review (`.github/CODEOWNERS`), no force pushes, and no bypass for bots or agents. Agent tokens are fine-grained, without admin or bypass, and can't approve PRs.
+- Security: secret scanning with push protection, private vulnerability reporting (SECURITY.md relies on it) and Dependabot alerts.
+- A future deploy or publish workflow runs only on `push` or tags, with an `environment:` that has required reviewers and short-lived credentials (OIDC). Never `pull_request_target`.
+- AI workflows, if added: `pull_request` only, limited to authors who are owners, members or collaborators, read-only permissions, the model key as the only secret, and changes proposed through pull requests.
+- The community server is administered by its own bot, not the production Rok app.
+
+## Issues
+
+Bugs and ideas live in [GitHub Issues](https://github.com/guzelbirisim/rok/issues).
+
+- **Filing:** pick "Bug report" or "Feature request"; the forms ask for what we need (where it happened, mode, screen size, language and the version from Settings > About). Search first, and add a thumbs-up reaction to an existing issue instead of opening a duplicate. Security problems go through the [security policy](https://github.com/guzelbirisim/rok/security/policy), never a public issue.
+- **Working on one:** comment before you start so nobody doubles up, and link it from your PR (`Closes #123`). `good first issue` is a good place to begin.
+
+Labels:
+
+| Label | Meaning |
+|---|---|
+| `type: bug`, `type: feature`, `type: polish`, `type: chore` | broken; new; works but could feel better; upkeep (tooling, assets, docs, infrastructure) |
+| `area: …` | the part of Rok: play, teams, chaos, solo, learn, discord, server, web, i18n, ops, community |
+| `P0`, `P1`, `P2` | urgent (broken for many players); next in line; nice to have |
+| `needs design` | wants a design or preview before code |
+| `needs decision` | waiting on a maintainer decision; don't start yet |
+
+Milestones: **Next update** is planned for the next release; **Later** is wanted but not scheduled.

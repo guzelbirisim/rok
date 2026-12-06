@@ -152,8 +152,14 @@ export interface DailyLeaderboard {
   entries: DailyLeaderboardEntry[];
   /** Your entry, even when outside `entries`; null if you haven't finished that day. */
   me: DailyLeaderboardEntry | null;
-  /** People in scope still playing that day (names only). */
+  /** People in scope still playing that day (names only; the first 50). */
   playing: PublicUser[];
+  /** Everyone in scope who finished that day, cleared or not (`entries` lists the first 50). */
+  finishedCount: number;
+  /** Of those, how many cleared it. */
+  clearedCount: number;
+  /** Everyone in scope still playing that day (`playing` lists the first 50). */
+  playingCount: number;
   /** The server's streak; null on the global board. */
   serverStreak: DailyServerStreak | null;
 }

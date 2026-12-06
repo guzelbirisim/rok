@@ -3,7 +3,7 @@ import { Trans } from '@lingui/react/macro';
 import type { WatchGame } from '@rok/shared';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { LayoutGridIcon } from 'lucide-react';
-import { type ReactNode, useMemo } from 'react';
+import type { ReactNode } from 'react';
 import { useElementSize } from '@/lib/useElementSize';
 import { useUser } from '@/stores/session';
 import { Button } from '@/ui/button';
@@ -12,32 +12,25 @@ import { Panel } from '@/ui/kit/Panel';
 import { Skeleton } from '@/ui/skeleton';
 import { useRoom } from '../room/RoomProvider';
 import { GameMini } from './GameMini';
-import { useRoomMemberIds } from './OtherGames';
 import { watchSearch } from './search';
 import { useRoomBoards } from './useRoomBoards';
-import { sortGames, unitsOf } from './watchGames';
+import { unitsOf } from './watchGames';
 
 const GAP = 12;
 /** Board edge the grid aims for; columns are added while boards stay at least this big. */
 const TARGET_BOARD = 130;
+/** Most boards the Watch tab shows; Watch all pages through the rest. */
+const MOST = 12;
 
-/** The tournament page's Watch tab: every live game of this tournament as mini boards. */
+/** The tournament page's Watch tab: this tournament's live games as mini boards, a screenful at most. */
 export function TournamentWatch({ tournamentId, inRoom }: { tournamentId: string; inRoom: boolean }) {
-  const feed = useRoomBoards(inRoom);
+  const feed = useRoomBoards(inRoom ? { tournamentId, limit: MOST } : null);
   const me = useUser();
-  const members = useRoomMemberIds();
   const navigate = useNavigate();
   const room = useRoom().ref;
   const [gridRef, grid] = useElementSize<HTMLDivElement>();
-  const games = useMemo(
-    () =>
-      sortGames(
-        (feed.boards?.games ?? []).filter((g) => g.tournamentId === tournamentId),
-        me.id,
-        members,
-      ),
-    [feed.boards, tournamentId, me.id, members],
-  );
+  const games = feed.boards?.games ?? [];
+  const total = feed.boards?.total ?? 0;
   const cols = Math.max(1, Math.floor((grid.width + GAP) / (TARGET_BOARD + GAP)));
   const size = Math.floor((grid.width - GAP * (cols - 1)) / cols);
   const select = (game: WatchGame) => {
@@ -89,10 +82,10 @@ export function TournamentWatch({ tournamentId, inRoom }: { tournamentId: string
         <h2 className="arcade-label text-sm text-accent">
           <Trans>Live games</Trans>
         </h2>
-        {games.length > 0 && (
+        {total > 0 && (
           <Button asChild size="sm" variant="accent">
             <Link to="/watch" search={watchSearch(room, { tournament: tournamentId })}>
-              <LayoutGridIcon /> <Trans>Watch all</Trans>
+              <LayoutGridIcon /> {total > games.length ? <Trans>Watch all ({total})</Trans> : <Trans>Watch all</Trans>}
             </Link>
           </Button>
         )}

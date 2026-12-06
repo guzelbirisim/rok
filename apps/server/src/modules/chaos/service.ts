@@ -43,7 +43,7 @@ export class ChaosQueueService {
     this.rooms = deps.rooms;
     this.sessions = deps.sessions;
     this.time = deps.time;
-    this.rooms.provideSection('chaosQueue', (room) => this.view(room.id));
+    this.rooms.provideSection('chaosQueue', (room) => ({ shared: this.view(room.id) }));
     this.unsubscribe = [
       deps.events.on('session.finished', (e) => this.finished(e)),
       deps.events.on('room.closed', ({ roomId }) => this.drop(roomId)),

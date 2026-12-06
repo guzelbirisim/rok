@@ -12,7 +12,7 @@ beforeAll(() => {
 
 const user = (id: string) => ({ id, name: `n${id}`, avatarUrl: null });
 
-function classic(id: string, white: string | null, black: string | null, createdAt: number): WatchGame {
+function classic(id: string, white: string | null, black: string | null, createdAt: number, inRoom = false): WatchGame {
   return {
     id,
     mode: 'standard',
@@ -28,6 +28,7 @@ function classic(id: string, white: string | null, black: string | null, created
     four: null,
     result: null,
     tournamentId: null,
+    inRoom,
     createdAt,
     startedAt: createdAt,
   } as WatchGame;
@@ -47,11 +48,11 @@ describe('sortGames', () => {
   it('puts your games first, then games with people in the room, newest last', () => {
     const games = [
       classic('stranger', 'x', 'y', 1),
-      classic('room-new', 'a', 'x', 30),
+      classic('room-new', 'a', 'x', 30, true),
       classic('mine', 'x', 'me', 50),
-      classic('room-old', 'b', 'c', 20),
+      classic('room-old', 'b', 'c', 20, true),
     ];
-    expect(sortGames(games, 'me', new Set(['a', 'b'])).map((g) => g.id)).toEqual(['mine', 'room-old', 'room-new', 'stranger']);
+    expect(sortGames(games, 'me').map((g) => g.id)).toEqual(['mine', 'room-old', 'room-new', 'stranger']);
   });
 });
 

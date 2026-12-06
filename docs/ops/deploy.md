@@ -16,9 +16,9 @@ If the deploy fails or is cancelled, `POST /drain?off=1`. A forgotten drain ends
 
 | | |
 |---|---|
-| Where | metrics port (`METRICS_PORT`, served on all interfaces of the pod, never through the public app) |
+| Where | metrics port (`METRICS_PORT`, never through the public app), bound to `METRICS_HOST` (default `0.0.0.0`, all interfaces of the pod, so Prometheus can scrape it) |
 | Path, method | `POST /drain` |
-| Auth | none: only the platform can reach the metrics port |
+| Auth | `Authorization: Bearer <DRAIN_TOKEN>` when `DRAIN_TOKEN` is set (recommended), else none. Without the token: `401`, nothing changes. `GET /metrics` needs no token. Also allow only Prometheus and the deploy job to reach the port (NetworkPolicy). |
 | Start or extend | `minutes` in the query (`/drain?minutes=20`) or a JSON body (`{"minutes": 20}`). Optional, default 20, capped at 30. The drain ends `minutes` from now; calling again moves the end (idempotent). |
 | Cancel | `/drain?off=1` (or body `{"off": true}`). Safe when not draining. |
 | Response | `200`, JSON `{"draining": boolean, "until": "<ISO 8601>" \| null, "liveSessions": number}`; `liveSessions` counts games being played right now (waiting tables don't count: they are dropped on restart and can't start while draining) |
@@ -26,9 +26,9 @@ If the deploy fails or is cancelled, `POST /drain?off=1`. A forgotten drain ends
 | Expiry | automatic at `until`; the drain is in memory only, so a restart also ends it |
 
 ```sh
-curl -s -X POST "http://<pod-ip>:9464/drain?minutes=20"
+curl -s -X POST -H "Authorization: Bearer $DRAIN_TOKEN" "http://<pod-ip>:9464/drain?minutes=20"
 # {"draining":true,"until":"2026-12-06T14:20:00.000Z","liveSessions":3}
-curl -s -X POST "http://<pod-ip>:9464/drain?off=1"
+curl -s -X POST -H "Authorization: Bearer $DRAIN_TOKEN" "http://<pod-ip>:9464/drain?off=1"
 # {"draining":false,"until":null,"liveSessions":3}
 ```
 
@@ -49,3 +49,9 @@ curl -s -X POST "http://<pod-ip>:9464/drain?off=1"
 ## Version
 
 The image sets `ROK_VERSION` (build arg, runtime env). The server reports it to clients; a page that reconnects to a different version reloads. Locally it is `dev`.
+
+## Rate limits and client addresses
+
+The server limits calls per user when signed in, else per client address (in memory, reset by a restart; a refused call gets a friendly 429). It reads the address from `X-Forwarded-For`, trusting exactly `TRUST_PROXY_HOPS` proxies (default `1`): set it to the number of proxies in front of the pod that append to that header (ingress, tunnel). Discord's Activity proxy hides players' addresses behind a few shared ones, so per-address limits are generous and the tight ones apply to signed-in users. Per-IP limits at the ingress (connections and requests) are still worth having in front.
+
+Fixed ceilings: WebSocket messages 64 KiB, 40 subscriptions per socket, 20 sockets per signed-in user, 1,000 sockets per address, 10 calls per HTTP batch, 256 KiB tRPC bodies, and 200,000 accepted telemetry events per UTC day.

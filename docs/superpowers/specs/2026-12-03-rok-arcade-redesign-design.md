@@ -2,7 +2,7 @@
 
 - Date: 2026-12-03
 - Status: design approved on the canvas, spec awaiting review
-- Design canvas: https://claude.ai/artifact/Jousvn5iTqjpbUQAt8Zn4f (page "Launch" is in scope; page "Later: learning" is not)
+- Design canvas: internal (page "Launch" is in scope; page "Later: learning" is not)
 
 ## Summary
 

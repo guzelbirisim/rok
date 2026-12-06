@@ -117,6 +117,19 @@ describe('telemetry schema', () => {
     expect(accepts(make('client_error', { ...error, frames: Array(6).fill('/a.js:1') }))).toBe(false);
   });
 
+  it('rejects hostile route ids and long messages without backtracking', () => {
+    const error = examples.client_error;
+    for (const route of ['/', '/play/', '/_app/g/$id', '/$', '/_authedX/learn']) {
+      expect(accepts(make('screen_view', { route })), route).toBe(true);
+    }
+    const started = Date.now();
+    expect(accepts(make('screen_view', { route: `/${'_a/'.repeat(25)}!` }))).toBe(false);
+    expect(accepts(make('screen_view', { route: `/${'_a/'.repeat(5000)}!` }))).toBe(false);
+    expect(accepts(make('client_error', { ...error, message: 'a'.repeat(30_000) }))).toBe(false);
+    expect(accepts(make('client_error', { ...error, message: `${'a'.repeat(15_000)} ${'b.'.repeat(7_500)}` }))).toBe(false);
+    expect(Date.now() - started).toBeLessThan(100);
+  });
+
   it('accepts only bucket edges for numbers', () => {
     expect(accepts(make('rtt_sample', { rtt: 76 as 75 }))).toBe(false);
     expect(accepts(make('vital', { metric: 'CLS', value: 0.1, rating: 'good' }))).toBe(true);
@@ -160,5 +173,8 @@ describe('maskMessage', () => {
     expect(masked).toBe('Failed <str> at <url> <email> id <n> game <id>');
     expect(maskMessage(masked)).toBe(masked);
     expect(maskMessage('x'.repeat(500))).toHaveLength(200);
+    const started = Date.now();
+    expect(maskMessage(`${'a'.repeat(15_000)}${'-'.repeat(15_000)}`)).toHaveLength(200);
+    expect(Date.now() - started).toBeLessThan(50);
   });
 });

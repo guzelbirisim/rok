@@ -22,6 +22,40 @@ export function verifyInteraction(key: KeyObject, signature: unknown, timestamp:
   return verify(null, Buffer.concat([Buffer.from(timestamp), body]), key, Buffer.from(signature, 'hex'));
 }
 
+/** A signed request older or newer than this is refused: a captured one can't be replayed later. */
+export const INTERACTION_MAX_SKEW_MS = 5 * 60_000;
+/** Interaction tokens live 15 minutes, so a replay inside that window is caught by id. */
+export const INTERACTION_DEDUPE_MS = 15 * 60_000;
+
+/** Discord's `X-Signature-Timestamp` (unix seconds) is within the allowed skew of `now`. */
+export function freshTimestamp(timestamp: unknown, now: number): boolean {
+  if (typeof timestamp !== 'string' || !/^\d{1,12}$/.test(timestamp)) return false;
+  return Math.abs(Number(timestamp) * 1000 - now) <= INTERACTION_MAX_SKEW_MS;
+}
+
+/** Interaction ids answered in the last 15 minutes, in memory (one pod). */
+export class SeenInteractions {
+  private readonly seen = new Map<string, number>();
+  private readonly now: () => number;
+
+  constructor(now: () => number = Date.now) {
+    this.now = now;
+  }
+
+  /** True the first time an id is seen; false for a replay. */
+  first(id: string): boolean {
+    const now = this.now();
+    // Insertion order is time order, so the expired ones are at the front.
+    for (const [seenId, expiresAt] of this.seen) {
+      if (expiresAt > now) break;
+      this.seen.delete(seenId);
+    }
+    if (this.seen.has(id)) return false;
+    this.seen.set(id, now + INTERACTION_DEDUPE_MS);
+    return true;
+  }
+}
+
 const PING = 1;
 const APPLICATION_COMMAND = 2;
 const MESSAGE_COMPONENT = 3;
@@ -33,6 +67,7 @@ const EPHEMERAL = 64;
 const discordUser = z.object({ id: z.string(), username: z.string().optional(), global_name: z.string().nullish() });
 
 const interactionSchema = z.object({
+  id: z.string().min(1).max(32),
   type: z.number().int(),
   token: z.string().optional(),
   guild_id: z.string().optional(),
@@ -74,6 +109,7 @@ export function registerInteractionRoutes(app: FastifyInstance, { env, launches,
   const key = interactionKey(env.DISCORD_PUBLIC_KEY);
   /** Launches answered in this request; follow-ups wait until Discord has the answer. */
   const answered = new WeakMap<FastifyRequest, Launch>();
+  const seen = new SeenInteractions();
 
   // Its own scope, so only this route keeps the raw body the signature covers.
   void app.register(async (scope) => {
@@ -87,7 +123,8 @@ export function registerInteractionRoutes(app: FastifyInstance, { env, launches,
 
     scope.post('/api/discord/interactions', async (req, reply) => {
       const body = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
-      if (!verifyInteraction(key, req.headers['x-signature-ed25519'], req.headers['x-signature-timestamp'], body)) {
+      const timestamp = req.headers['x-signature-timestamp'];
+      if (!verifyInteraction(key, req.headers['x-signature-ed25519'], timestamp, body) || !freshTimestamp(timestamp, Date.now())) {
         metrics.interaction('invalid');
         return reply.status(401).send({ error: 'invalid_signature' });
       }
@@ -99,6 +136,10 @@ export function registerInteractionRoutes(app: FastifyInstance, { env, launches,
       }
       const parsed = interactionSchema.safeParse(json);
       if (!parsed.success) return reply.status(400).send({ error: 'bad_request' });
+      if (!seen.first(parsed.data.id)) {
+        metrics.interaction('invalid');
+        return reply.status(401).send({ error: 'replayed' });
+      }
       metrics.interaction(parsed.data.type);
       const interaction = parsed.data;
 

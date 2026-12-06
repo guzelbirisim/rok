@@ -13,6 +13,7 @@ import type {
 import { and, eq, or } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import { UserError } from '../../i18n';
+import { proxiedImageType } from '../../platform/security-headers';
 import type { GamesService, NewGameRecord } from '../games/service';
 import { ChesscomClient, type FetchFn } from './client';
 import { displayName, isImportable, toGameSummary, toImportedGame, toPlayer } from './mapping';
@@ -142,13 +143,13 @@ export class ChesscomService {
     return { id, existing: false };
   }
 
-  /** Avatar image of a player, only from chess.com's own hosts; null when there is none. */
+  /** Avatar image of a player (png, jpeg, gif or webp), only from chess.com's own hosts; null when there is none. */
   async avatar(username: string): Promise<Response | null> {
     const { avatar } = await this.client.profile(username);
     const host = avatar ? URL.parse(avatar)?.hostname : undefined;
     if (!avatar || !host || !AVATAR_HOST.test(host)) return null;
     const res = await this.client.image(avatar);
-    return res?.body && res.headers.get('content-type')?.startsWith('image/') ? res : null;
+    return res?.body && proxiedImageType(res.headers.get('content-type')) ? res : null;
   }
 
   /** Whoever proves they own a chess.com account takes it over from any earlier link. */

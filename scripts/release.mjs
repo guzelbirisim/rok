@@ -1,7 +1,7 @@
 // Copies the current working tree to a separate folder, installs and builds it there, so a live
 // instance can keep serving testers while development continues here.
 //
-//   node scripts/release.mjs C:\dev\chessdc-live
+//   node scripts/release.mjs <target folder>
 //
 // Copies every file git would track (untracked included, .gitignore respected), removes files that
 // no longer exist, and leaves the target's .env and data/ alone. Reinstalls dependencies only when

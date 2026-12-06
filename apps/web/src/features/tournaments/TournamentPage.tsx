@@ -1,7 +1,7 @@
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import type { PairingView, TournamentView } from '@rok/shared';
-import { useMutation } from '@tanstack/react-query';
+import { PAIRINGS_WINDOW, type PairingView, type TournamentView } from '@rok/shared';
+import { useMutation, useQueries } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import {
   ArrowLeftIcon,
@@ -46,7 +46,7 @@ import { FormatHowTo } from './FormatHowTo';
 import { FORMAT_LABEL, formatCountdown, pointsLabel, STATUS_LABEL, scoreFor } from './format';
 import { HINTS } from './howTo';
 import { Podium } from './Podium';
-import { Standings } from './Standings';
+import { StandingsBoard } from './StandingsBoard';
 import { useFollowPairings } from './TournamentFollower';
 import { useTournamentFeed } from './useTournamentFeed';
 import { type TournamentRoom, useTournamentRoom } from './webRoom';
@@ -56,7 +56,7 @@ export function TournamentPage({ id }: { id: string }) {
   const { t } = useLingui();
   const { view, skew, error } = useTournamentFeed(id);
   const compact = useIsCompact();
-  useFollowPairings(view, null);
+  useFollowPairings(view ? (view.you?.sessionId ?? null) : undefined, null);
   const room = useTournamentRoom(view?.communityId);
   const [celebrate, dismissCelebration] = useFinishMoment(view);
 
@@ -108,11 +108,7 @@ export function TournamentPage({ id }: { id: string }) {
                 </h2>
                 <InfoHint label={msg`How points work`}>{t(view.format === 'arena' ? HINTS.arenaPoints : HINTS.roundRobinPoints)}</InfoHint>
               </div>
-              {view.standings.length === 0 ? (
-                <EmptyState illustration="sleeping" title={msg`Nobody yet`} description={msg`Be the first to join!`} className="py-6" />
-              ) : (
-                <Standings rows={view.standings} format={view.format} />
-              )}
+              <StandingsBoard view={view} />
             </Panel>
             <p className="text-xs font-bold text-muted-foreground">
               {view.format === 'arena'
@@ -138,7 +134,7 @@ export function TournamentPage({ id }: { id: string }) {
           {!finished && <YourGame view={view} />}
           <Actions view={view} room={room} />
           {room.elsewhere && <OtherRoom switchTo={room.elsewhere.switchTo} />}
-          <RecentGames pairings={view.pairings} />
+          <RecentGames view={view} />
         </div>
       </div>
       <Celebration
@@ -183,8 +179,12 @@ function YourPlace({ view }: { view: TournamentView }) {
 }
 
 function Header({ view }: { view: TournamentView }) {
-  const { t } = useLingui();
-  const players = view.standings.filter((s) => !s.withdrawn).length;
+  const { t, i18n } = useLingui();
+  const me = useUser();
+  const players = view.activeCount;
+  const mine = view.standings.find((s) => s.user.id === me.id);
+  const rank = mine?.rank ?? 0;
+  const of = view.playerCount.toLocaleString(i18n.locale);
   const live = view.status === 'running' || view.status === 'finishing';
   return (
     <header className="flex items-end gap-3">
@@ -202,6 +202,7 @@ function Header({ view }: { view: TournamentView }) {
           <span className="inline-flex items-center gap-1">
             · <UsersIcon className="size-3.5" /> {players}
           </span>
+          {mine && !mine.withdrawn && view.playerCount > 3 && <span className="tabular-nums text-star">· {t`#${rank} of ${of}`}</span>}
         </span>
         <h1 className="arcade-title text-2xl break-words sm:text-4xl">{view.name}</h1>
       </div>
@@ -417,10 +418,29 @@ function YourGame({ view }: { view: TournamentView }) {
 
 const RESULT_TEXT: Record<string, string> = { '1': '1-0', '0': '0-1', '½': '½-½' };
 
+/** Games listed before "More games". */
+const RECENT_SHOWN = 10;
+
 /** Latest games first; live ones can be watched. */
-function RecentGames({ pairings }: { pairings: PairingView[] }) {
+function RecentGames({ view }: { view: TournamentView }) {
   const { t } = useLingui();
-  const games = pairings.filter((p) => p.black !== null && p.result !== 'aborted').slice(0, 10);
+  const trpc = useTRPC();
+  const me = useUser();
+  const [shown, setShown] = useState(RECENT_SHOWN);
+  const played = (p: PairingView) => p.black !== null && p.result !== 'aborted';
+  const mine = (p: PairingView) => p.white.id === me.id || p.black?.id === me.id;
+  const newest = view.pairings.filter(played);
+  // Older pairings, a page at a time, once the list goes past the view's window.
+  const pages = shown > newest.length ? Math.ceil((shown - newest.length) / PAIRINGS_WINDOW) : 0;
+  const more = useQueries({
+    queries: Array.from({ length: pages }, (_, k) =>
+      trpc.tournaments.pairings.queryOptions({ id: view.id, offset: PAIRINGS_WINDOW * (k + 1), limit: PAIRINGS_WINDOW }),
+    ),
+  });
+  // Your games first, then everyone's newest; older pages follow in order.
+  const ordered = [...newest.filter(mine), ...newest.filter((p) => !mine(p)), ...more.flatMap((q) => q.data?.rows.filter(played) ?? [])];
+  const games = ordered.slice(0, shown);
+  const hasMore = shown < ordered.length || PAIRINGS_WINDOW * (pages + 1) < view.pairingCount;
   return (
     <Panel className="flex flex-col gap-2 p-4">
       <h2 className="arcade-label text-sm text-accent">
@@ -465,6 +485,11 @@ function RecentGames({ pairings }: { pairings: PairingView[] }) {
             );
           })}
         </ul>
+      )}
+      {hasMore && (
+        <Button variant="quiet" size="sm" className="self-center" onClick={() => setShown((n) => n + PAIRINGS_WINDOW)}>
+          <Trans>More games</Trans>
+        </Button>
       )}
     </Panel>
   );

@@ -18,7 +18,7 @@ import type { DeployState } from '../platform/deploy';
 import { captureError } from '../platform/errors';
 import type { EventBus } from '../platform/events';
 import { newId } from '../platform/ids';
-import type { Room, RoomService } from '../platform/rooms';
+import { type Room, type RoomService, roomGamesTopic } from '../platform/rooms';
 import { addTime, advanceClocks, type ClockState, clockViews, initClocks, nextFlag, shiftClocks } from './clocks';
 import { type FlagPending, gameSessions, type RematchState, type SessionOrigin, sessionHeartbeat, WINNER_STAYS_SOURCE } from './schema';
 import type { TimeSource } from './time';
@@ -695,10 +695,15 @@ export class SessionService {
     return list.sort((a, b) => a.createdAt - b.createdAt);
   }
 
-  /** Games being played in a room as a spectator sees them, oldest first (the room's mini board feed). */
-  spectatorViews(roomId: string): SessionView[] {
-    const list: SessionView[] = [];
-    for (const { data } of this.live.values()) if (data.roomId === roomId && data.status === 'active') list.push(this.view(data.id, null));
+  /**
+   * Games being played in a room with their projection sequence, oldest first: the mini board feed re-projects
+   * (`view(id, null)`) only the ones whose `seq` moved since it last looked.
+   */
+  activeIn(roomId: string): { id: string; seq: number; createdAt: number }[] {
+    const list: { id: string; seq: number; createdAt: number }[] = [];
+    for (const { data } of this.live.values()) {
+      if (data.roomId === roomId && data.status === 'active') list.push({ id: data.id, seq: this.seqs.get(data.id) ?? this.lastSeq, createdAt: data.createdAt });
+    }
     return list.sort((a, b) => a.createdAt - b.createdAt);
   }
 
@@ -812,7 +817,8 @@ export class SessionService {
     this.persist(next);
     live.data = next;
     this.schedule(live);
-    this.publish(next);
+    // Moves, clocks and offers change nothing the room lists: only the game's watchers and the mini boards hear.
+    this.publish(next, false);
   }
 
   /** A flag the winners may forgive: every clock stops until they answer or FLAG_DECIDE_MS runs out. */
@@ -1220,9 +1226,15 @@ export class SessionService {
 
   // ---------- internals: storage ----------
 
-  private publish(data: SessionData): void {
+  /**
+   * Tells the session's watchers and the room's mini boards. `listed`: something the room's lobby shows
+   * changed too (the game started or ended, a seat or the host at a table), so the room hears as well.
+   */
+  private publish(data: SessionData, listed = true): void {
     this.notifyWatchers(data.id);
-    if (data.roomId) this.rooms.changed(data.roomId);
+    if (!data.roomId) return;
+    this.events.notify(roomGamesTopic(data.roomId));
+    if (listed) this.rooms.changed(data.roomId);
   }
 
   /** Tells watchers the session changed, with a newer projection sequence. */

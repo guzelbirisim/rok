@@ -60,6 +60,7 @@ describe('reactions', () => {
   it('reach everyone watching the game, with the sender’s seat and no position', async () => {
     const { alice, bob, sessionId } = await startGame();
     const carol = t.signIn('3', 'carol');
+    await carol.join();
     const aliceFeed = await openFeed(alice, sessionId);
     const bobFeed = await openFeed(bob, sessionId);
     const carolFeed = await openFeed(carol, sessionId);
@@ -132,6 +133,8 @@ describe('reactions', () => {
     const { alice, bob, sessionId } = await startGame();
     const carol = t.signIn('3', 'carol');
     const dave = t.signIn('4', 'dave');
+    await carol.join();
+    await dave.join();
     const feeds = {
       alice: await openFeed(alice, sessionId),
       bob: await openFeed(bob, sessionId),
@@ -156,6 +159,51 @@ describe('reactions', () => {
 
     await alice.api.reactions.send({ sessionId, emote: 'fire', place: onE4 });
     for (const feed of Object.values(feeds)) expect(await feed.next()).toMatchObject({ emote: 'fire', place: onE4 });
+  });
+
+  it('are only for the players and people in the game’s room', async () => {
+    const { alice, sessionId } = await startGame();
+    const outsider = t.signIn('3', 'eve');
+    const watch = (await outsider.api.reactions.watch({ sessionId }))[Symbol.asyncIterator]();
+    await expect(watch.next()).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(outsider.api.reactions.send({ sessionId, emote: 'tomato' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+
+    // In the room, a spectator may react; once they leave, they can't send any more.
+    const room = await outsider.join();
+    const aliceFeed = await openFeed(alice, sessionId);
+    await openFeed(outsider, sessionId);
+    await outsider.api.reactions.send({ sessionId, emote: 'clap' });
+    expect(await aliceFeed.next()).toMatchObject({ emote: 'clap', name: 'eve' });
+    await room.leave();
+    await tick();
+    t.time.advance(REACTION_LIMITS.refillMs);
+    await expect(outsider.api.reactions.send({ sessionId, emote: 'clap' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
+
+  it('keep a player’s spot from the other players when more than two play (Hand and brain)', async () => {
+    const [wb, wh, bb, bh] = [t.signIn('1', 'ann'), t.signIn('2', 'ben'), t.signIn('3', 'cat'), t.signIn('4', 'dan')] as const;
+    const fan = t.signIn('5', 'fan');
+    for (const p of [wb, wh, bb, bh, fan]) await p.join();
+    const { id } = await wb.api.sessions.create({ room: ROOM, setup: { mode: 'handbrain', config: { timeControl: null } } });
+    await wh.api.sessions.sit({ id, seatId: 'white-hand' });
+    await bb.api.sessions.sit({ id, seatId: 'black-brain' });
+    await bh.api.sessions.sit({ id, seatId: 'black-hand' });
+    for (const p of [wh, bb, bh]) await p.api.sessions.ready({ id, ready: true });
+    await wb.api.sessions.start({ id });
+    const feeds = {
+      wb: await openFeed(wb, id),
+      wh: await openFeed(wh, id),
+      bh: await openFeed(bh, id),
+      fan: await openFeed(fan, id),
+    };
+    const onE4: ReactionPlace = { on: 'board', x: 0.56, y: 0.56 };
+
+    // The brain can't point the hand at a square: every other player gets it on the frame.
+    await wb.api.reactions.send({ sessionId: id, emote: 'fire', place: onE4 });
+    expect(await feeds.wh.next()).toMatchObject({ emote: 'fire', seatId: 'white-brain', place: null });
+    expect(await feeds.bh.next()).toMatchObject({ emote: 'fire', place: null });
+    expect(await feeds.wb.next()).toMatchObject({ emote: 'fire', place: onE4, mine: true });
+    expect(await feeds.fan.next()).toMatchObject({ emote: 'fire', place: onE4 });
   });
 
   it('take stickers only from packs the sender owns', async () => {

@@ -130,10 +130,6 @@ msgstr "Ordular seçiliyor"
 msgid "as the last king standing"
 msgstr "ayakta kalan son şah olarak"
 
-#: apps/web/src/features/chaos/ChaosPage.tsx
-msgid "At a {mode} table"
-msgstr "{mode} masasında"
-
 #: apps/web/src/features/chaos/labels.ts
 #: apps/web/src/features/chaos/presets.ts
 msgid "Atomic"
@@ -369,10 +365,6 @@ msgstr "Sis"
 msgid "Fog: you see what your pieces reach"
 msgstr "Sis: sadece taşlarının ulaştığı yeri görürsün"
 
-#: apps/web/src/features/chaos/ChaosPage.tsx
-msgid "Free"
-msgstr "Müsait"
-
 #: apps/web/src/features/chaos/presets.ts
 msgid "Free-for-all"
 msgstr "Herkes tek"
@@ -443,10 +435,6 @@ msgstr "Nasıl biter"
 #: apps/web/src/features/chaos/DraftScreen.tsx
 msgid "How the draft works"
 msgstr "Draft nasıl işler"
-
-#: apps/web/src/features/chaos/ChaosPage.tsx
-msgid "In {mode}"
-msgstr "{mode} oynuyor"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "King"
@@ -532,10 +520,6 @@ msgstr "Şah çekmek yok"
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "No moves left"
 msgstr "Hamlesi kalmadı"
-
-#: apps/web/src/features/chaos/ChaosPage.tsx
-msgid "Nobody else here yet. Invite a friend!"
-msgstr "Burada henüz başka kimse yok. Bir arkadaşını davet et!"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "Nobody in line yet. Be the first!"

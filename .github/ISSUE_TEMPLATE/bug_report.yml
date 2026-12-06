@@ -1,0 +1,89 @@
+name: Bug report
+description: Something in Rok doesn't work as it should.
+title: "Bug: "
+labels: ["type: bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Issues are public: leave out passwords, tokens and other people's personal details.
+        Found a security problem? Don't open an issue; follow the [security policy](https://github.com/guzelbirisim/rok/security/policy).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Describe what you saw.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Play and start a Classic game
+        2. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      multiple: true
+      options:
+        - Discord desktop app
+        - Discord in a browser
+        - Discord mobile app
+        - Website
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode or screen
+      options:
+        - Classic
+        - Simul
+        - 4 Player Chess
+        - Bughouse
+        - Hand and brain
+        - Chaos Duel
+        - Chaos Free-for-all
+        - Arena or Round robin
+        - Watch
+        - Play the computer
+        - Daily quest
+        - Learn
+        - Not in a game (menus, profile, settings)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: screen
+    attributes:
+      label: Screen size
+      description: Device and window size, and the Discord view if in Discord (full, focused or picture-in-picture).
+      placeholder: "Phone 390x780, or laptop with Discord picture-in-picture"
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - English
+        - Türkçe
+        - Other
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown in Settings > About.
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or video
+      description: Drag files here. A picture helps a lot, especially for layout problems.

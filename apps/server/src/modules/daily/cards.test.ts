@@ -133,9 +133,11 @@ async function launch(player: TestUser, guildId: string | null, channelId: strin
   return res;
 }
 
+let interactionId = 1;
+
 function send(body: object, signWith: KeyObject = privateKey) {
-  const raw = JSON.stringify(body);
-  const timestamp = '1765000000';
+  const raw = JSON.stringify({ id: String(interactionId++), ...body });
+  const timestamp = String(Math.floor(Date.now() / 1000));
   const signature = sign(null, Buffer.from(timestamp + raw), signWith).toString('hex');
   return app.inject({
     method: 'POST',

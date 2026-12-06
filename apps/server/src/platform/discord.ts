@@ -13,13 +13,15 @@ export interface DiscordUser {
   avatar: string | null;
 }
 
-export interface ActivityInstance {
-  application_id: string;
-  instance_id: string;
-  launch_id: string;
-  location: { id: string; kind: 'gc' | 'pc'; channel_id: string; guild_id?: string | null };
-  users: string[];
-}
+/** Checked, since rooms rely on it to decide who's in: a surprise shape is refused, never half-read. */
+const activityInstanceSchema = z.object({
+  application_id: z.string(),
+  instance_id: z.string(),
+  launch_id: z.string(),
+  location: z.object({ id: z.string(), kind: z.string(), channel_id: z.string(), guild_id: z.string().nullish() }),
+  users: z.array(z.string()),
+});
+export type ActivityInstance = z.infer<typeof activityInstanceSchema>;
 
 /** A non-2xx answer from Discord other than 404/204. */
 export class DiscordApiError extends Error {
@@ -41,7 +43,7 @@ export class DiscordApi {
     this.creds = creds;
   }
 
-  /** Calls the Discord REST API; waits out one 429 using `retry_after`. Returns null for 404 and 204. */
+  /** Calls the Discord REST API; waits out up to three 429s using `retry_after`. Returns null for 404 and 204. */
   async request<T>(path: string, init: RequestInit = {}, auth: Auth = { bot: true }): Promise<T | null> {
     const headers = new Headers(init.headers);
     if (auth && 'bot' in auth) headers.set('Authorization', `Bot ${this.creds.DISCORD_BOT_TOKEN}`);
@@ -51,9 +53,10 @@ export class DiscordApi {
     for (let attempt = 0; ; attempt++) {
       const res = await fetch(`${API}${path}`, { ...init, headers });
       metrics.discordCall(init.method ?? 'GET', path, res.status);
-      if (res.status === 429 && attempt === 0) {
+      if (res.status === 429 && attempt < 3) {
         const body = (await res.json().catch(() => ({}))) as { retry_after?: number };
-        await sleep(Math.ceil((body.retry_after ?? 1) * 1000), undefined, { signal: init.signal ?? undefined });
+        // A little jitter, so callers that hit the limit together don't all come back at once.
+        await sleep(Math.ceil((body.retry_after ?? 1) * 1000 + Math.random() * 250), undefined, { signal: init.signal ?? undefined });
         continue;
       }
       if (res.status === 404 || res.status === 204) return null;
@@ -93,11 +96,15 @@ export class DiscordApi {
   }
 
   /** Live Activity instance (who is in it, where it runs), or null once it has ended. */
-  getActivityInstance(instanceId: string, signal?: AbortSignal): Promise<ActivityInstance | null> {
-    return this.request<ActivityInstance>(
+  async getActivityInstance(instanceId: string, signal?: AbortSignal): Promise<ActivityInstance | null> {
+    const raw = await this.request<unknown>(
       `/applications/${this.creds.DISCORD_CLIENT_ID}/activity-instances/${encodeURIComponent(instanceId)}`,
       { signal },
     );
+    if (raw === null) return null;
+    const parsed = activityInstanceSchema.safeParse(raw);
+    if (!parsed.success) throw new UserError('BAD_GATEWAY', /*i18n*/ 'Discord sent something we could not read. Try again later.');
+    return parsed.data;
   }
 
   /**

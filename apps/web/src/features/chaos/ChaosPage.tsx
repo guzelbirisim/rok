@@ -36,9 +36,10 @@ import { Skeleton } from '@/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
 import { modeInfo } from '../modes/registry';
 import { describeTimeControl } from '../modes/shared/timeControl';
-import { ChallengeCard } from '../play/ChallengeCard';
+import { ChallengeCard, ChallengesToMe } from '../play/ChallengeCard';
 import { LiveGames } from '../play/LiveGames';
-import { memberStatus } from '../play/people';
+import { OpenChallenges } from '../play/OpenChallenges';
+import { PeoplePanel } from '../play/PeoplePanel';
 import { RoomGate } from '../play/RoomGate';
 import { parseRoomCode } from '../play/search';
 import { configFor, currentSetup, useSetup } from '../play/setupStore';
@@ -67,7 +68,7 @@ const isChaos = (s: { mode: string }) => s.mode === 'chaos' || s.mode === 'chaos
 const msgSurprise = msg`Secret rules, rolled when the game starts. Could be anything!`;
 const msgSecret = msg`Secret rules, rolled when the game starts.`;
 const msgHowChaosWorks = msg`How Chaos works`;
-const EMPTY_LOBBY: LobbySection = { challenges: [], tables: [], live: [] };
+const EMPTY_LOBBY: LobbySection = { challenges: [], tables: [], live: [], counts: { openChallenges: 0, tables: 0, live: 0 } };
 // The preview's scripted boards load after the lobby.
 const ChaosPreview = lazy(() => import('./ChaosPreview').then((m) => ({ default: m.ChaosPreview })));
 
@@ -87,14 +88,7 @@ export function ChaosPage({ roomCode }: { roomCode?: string }) {
   }, [webCode, navigate]);
   if (!ref) return <RoomGate />;
   if (!snapshot) return status === 'error' ? <RoomError className="mt-10" /> : <Skeleton className="mt-4 h-96" />;
-  return (
-    <ChaosLobby
-      room={ref}
-      lobby={snapshot.sections.lobby ?? EMPTY_LOBBY}
-      queue={snapshot.sections.chaosQueue ?? null}
-      members={snapshot.members}
-    />
-  );
+  return <ChaosLobby room={ref} lobby={snapshot.sections.lobby ?? EMPTY_LOBBY} queue={snapshot.sections.chaosQueue ?? null} />;
 }
 
 /** The rules a duel tile plays, for the "?" beside the big button. */
@@ -119,21 +113,13 @@ function pickHint(i18n: I18n, pick: DuelPreset | 'custom', custom: ChaosConfig):
   }
 }
 
-function ChaosLobby({
-  room,
-  lobby,
-  queue,
-  members,
-}: {
-  room: RoomRef;
-  lobby: LobbySection;
-  queue: ChaosQueueView | null;
-  members: PublicUser[];
-}) {
+function ChaosLobby({ room, lobby, queue }: { room: RoomRef; lobby: LobbySection; queue: ChaosQueueView | null }) {
   const { t } = useLingui();
   const me = useUser();
-  const incoming = lobby.challenges.filter((c) => isChaos(c.setup) && c.from.id !== me.id && (c.to === null || c.to.id === me.id));
+  const toMe = lobby.challenges.filter((c) => isChaos(c.setup) && c.to?.id === me.id);
+  const open = lobby.challenges.filter((c) => isChaos(c.setup) && c.to === null && c.from.id !== me.id);
   const outgoing = lobby.challenges.filter((c) => isChaos(c.setup) && c.from.id === me.id);
+  const chaosLive = lobby.live.filter(isChaos);
   const [pick, setPick] = useState<ChaosPick>(queue?.line.some((u) => u.id === me.id) ? 'stays' : 'surprise');
   const [sheet, setSheet] = useState<'duel' | 'ffa' | null>(null);
   // Wide screens show the preview in the right column, the rest under the tiles.
@@ -197,29 +183,18 @@ function ChaosLobby({
           className="ml-auto"
         />
       </header>
-      {incoming.length > 0 && (
+      {toMe.length > 0 && (
         <section className="flex flex-col gap-2.5">
           <h2 className="arcade-label text-sm text-star">
             <Trans>Up for some chaos?</Trans>
           </h2>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {incoming.map((c) => (
-              <ChallengeCard key={c.id} challenge={c} direction="incoming" />
-            ))}
-          </div>
+          <ChallengesToMe challenges={toMe} />
         </section>
       )}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start [&>*]:min-w-0">
         <div className="flex flex-col gap-y-5">
           {isDuelPick(pick) && (
-            <DuelPanel
-              pick={pick}
-              room={room}
-              lobby={lobby}
-              tiles={tiles}
-              members={members.filter((m) => m.id !== me.id)}
-              outgoing={outgoing.flatMap((c) => (c.to ? [c.to.id] : []))}
-            />
+            <DuelPanel pick={pick} room={room} tiles={tiles} outgoing={outgoing.flatMap((c) => (c.to ? [c.to.id] : []))} />
           )}
           {pick === 'ffa' && <FfaPanel room={room} tables={lobby.tables.filter(isChaos)} tiles={tiles} onRules={() => setSheet('ffa')} />}
           {pick === 'stays' && <WinnerStaysPanel room={room} queue={queue} tiles={tiles} />}
@@ -236,7 +211,8 @@ function ChaosLobby({
               ))}
             </Panel>
           )}
-          <LiveGames games={lobby.live.filter(isChaos)} />
+          <OpenChallenges challenges={open} total={open.length} />
+          <LiveGames games={chaosLive} total={chaosLive.length} />
         </div>
       </div>
       <CustomSheet
@@ -296,21 +272,7 @@ function Section({ title, children, className }: { title: ReactNode; children: R
 }
 
 /** A duel: open it to the room with the big button, or challenge one friend. */
-function DuelPanel({
-  pick,
-  room,
-  lobby,
-  tiles,
-  members,
-  outgoing,
-}: {
-  pick: DuelPreset | 'custom';
-  room: RoomRef;
-  lobby: LobbySection;
-  tiles: ReactNode;
-  members: PublicUser[];
-  outgoing: string[];
-}) {
+function DuelPanel({ pick, room, tiles, outgoing }: { pick: DuelPreset | 'custom'; room: RoomRef; tiles: ReactNode; outgoing: string[] }) {
   const { t, i18n } = useLingui();
   const trpc = useTRPC();
   const custom = configFor(
@@ -343,44 +305,27 @@ function DuelPanel({
         onClick={() => challenge.mutate({ room, to: null, setup })}
       />
       {tiles}
-      <Section title={<Trans>Challenge a friend</Trans>}>
-        {members.length === 0 && (
-          <p className="text-sm font-semibold text-muted-foreground">
-            <Trans>Nobody else here yet. Invite a friend!</Trans>
-          </p>
-        )}
-        <ul className="flex flex-col gap-y-3">
-          {members.map((m) => {
-            const status = memberStatus(m.id, lobby.live, lobby.tables);
-            const sent = outgoing.includes(m.id);
-            const name = m.name;
-            const mode = status.kind === 'free' ? '' : t(modeInfo(status.mode).label);
-            return (
-              <li key={m.id} className="flex min-w-0 items-center gap-3">
-                <UserAvatar user={m} size="md" connection="online" />
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate font-bold">{name}</span>
-                  <span className="truncate text-xs font-bold text-muted-foreground">
-                    {status.kind === 'free' ? t`Free` : status.kind === 'playing' ? t`In ${mode}` : t`At a ${mode} table`}
-                  </span>
-                </span>
-                {status.kind === 'free' && (
-                  <Button
-                    size="sm"
-                    variant={sent ? 'secondary' : 'primary'}
-                    disabled={sent || challenge.isPending}
-                    aria-label={sent ? t`Challenge sent to ${name}` : t`Challenge ${name}`}
-                    onClick={() => challenge.mutate({ room, to: m.id, setup })}
-                  >
-                    {sent && <CheckIcon />}
-                    {sent ? t`Sent` : t`Challenge`}
-                  </Button>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </Section>
+      <PeoplePanel
+        room={room}
+        title={<Trans>Challenge a friend</Trans>}
+        action={({ user, status }) => {
+          if (status.kind !== 'free') return null;
+          const sent = outgoing.includes(user.id);
+          const name = user.name;
+          return (
+            <Button
+              size="sm"
+              variant={sent ? 'secondary' : 'primary'}
+              disabled={sent || challenge.isPending}
+              aria-label={sent ? t`Challenge sent to ${name}` : t`Challenge ${name}`}
+              onClick={() => challenge.mutate({ room, to: user.id, setup })}
+            >
+              {sent && <CheckIcon />}
+              {sent ? t`Sent` : t`Challenge`}
+            </Button>
+          );
+        }}
+      />
     </>
   );
 }
@@ -419,7 +364,7 @@ function FfaPanel({ room, tables, tiles, onRules }: { room: RoomRef; tables: Ses
         <SlidersHorizontalIcon /> <Trans>Change rules</Trans>
       </Button>
       {tiles}
-      <TableList tables={tables} />
+      <TableList tables={tables} total={tables.length} />
     </>
   );
 }

@@ -51,7 +51,7 @@ describe('website sign-in handoff', () => {
     expect(location.href).not.toMatch(/token/i);
     const cookie = cookiesOf(callback).find((c) => c.startsWith(`${HANDOFF_COOKIE}=`));
     expect(cookie).toMatch(/HttpOnly/);
-    expect(cookie).toMatch(/Path=\/api\/auth/);
+    expect(cookie).toMatch(/Path=\/;/);
     expect(cookie).toMatch(/SameSite=Lax/);
   });
 
@@ -84,6 +84,38 @@ describe('website sign-in handoff', () => {
     expect(String(callback.headers.location)).toMatch(/\/\?signin=expired$/);
     expect(cookieValue(callback, HANDOFF_COOKIE)).toBeNull();
     expect(t.discord.exchangeCode).not.toHaveBeenCalled();
+  });
+
+  it('uses __Host- cookies on https and still accepts the previous release’s names', async () => {
+    const services = { ...t.services, env: { ...t.services.env, PUBLIC_URL: 'https://rok.example' }, close: async () => {} };
+    const secureApp = await buildApp(services);
+    try {
+      const login = await secureApp.inject({ method: 'GET', url: '/api/auth/discord/login?returnTo=/play' });
+      const set = cookiesOf(login).find((c) => c.startsWith('__Host-rok_oauth='));
+      expect(set).toMatch(/; Path=\/; HttpOnly; SameSite=Lax; Max-Age=600; Secure$/);
+      expect(set).not.toMatch(/Domain=/i);
+
+      // A sign-in started before the update holds the old, unprefixed nonce cookie.
+      const state = new URL(String(login.headers.location)).searchParams.get('state')!;
+      const nonce = cookieValue(login, '__Host-rok_oauth')!;
+      const callback = await secureApp.inject({
+        method: 'GET',
+        url: `/api/auth/discord/callback?code=abc&state=${state}`,
+        headers: { cookie: `rok_oauth=${nonce}` },
+      });
+      expect(new URL(String(callback.headers.location)).pathname).toBe('/auth/done');
+      expect(cookiesOf(callback)).toContain('rok_oauth=; Path=/api/auth; HttpOnly; SameSite=Lax; Max-Age=0; Secure');
+
+      const handoff = cookieValue(callback, `__Host-${HANDOFF_COOKIE}`)!;
+      const redeem = await secureApp.inject({
+        method: 'POST',
+        url: '/api/auth/handoff',
+        headers: { cookie: `__Host-${HANDOFF_COOKIE}=${handoff}` },
+      });
+      expect(redeem.statusCode).toBe(200);
+    } finally {
+      await secureApp.close();
+    }
   });
 });
 

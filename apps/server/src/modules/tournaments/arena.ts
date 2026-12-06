@@ -39,13 +39,28 @@ export function arenaScore(player: string, games: readonly Game[]): ArenaScore {
   return score;
 }
 
+/** Each player's games, in the order given (one pass, so scoring a big arena stays linear in its games). */
+export function gamesByPlayer(games: readonly Game[]): Map<string, Game[]> {
+  const byPlayer = new Map<string, Game[]>();
+  for (const game of games) {
+    for (const id of [game.white, game.black]) {
+      if (id === null) continue;
+      const list = byPlayer.get(id);
+      if (list) list.push(game);
+      else byPlayer.set(id, [game]);
+    }
+  }
+  return byPlayer;
+}
+
 /**
  * Ranking: points, then fewer games (the same points in fewer games is the better performance),
  * then who joined first. `players` are in join order.
  */
 export function arenaStandings(players: readonly string[], games: readonly Game[]): { id: string; score: ArenaScore }[] {
+  const byPlayer = gamesByPlayer(games);
   return players
-    .map((id, order) => ({ id, order, score: arenaScore(id, games) }))
+    .map((id, order) => ({ id, order, score: arenaScore(id, byPlayer.get(id) ?? []) }))
     .sort((a, b) => b.score.points - a.score.points || a.score.games - b.score.games || a.order - b.order)
     .map(({ id, score }) => ({ id, score }));
 }

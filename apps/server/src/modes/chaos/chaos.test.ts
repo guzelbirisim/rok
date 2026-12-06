@@ -90,7 +90,8 @@ describe('chaos duel', () => {
     expect(white(alice)).toMatchObject({ hidden: false, purchase: { a: 1, m: 2 }, placement });
     expect(white(bob)).toEqual({ army: 'white', ready: false, hidden: true, purchase: null, placement: null });
     expect(white(null)).toMatchObject({ hidden: true, purchase: null });
-    expect(white(carol)).toMatchObject({ hidden: false, purchase: { a: 1, m: 2 } });
+    // A spectator in the room too: it could be Bob's second account.
+    expect(white(carol)).toMatchObject({ hidden: true, purchase: null });
     // No clock runs during the draft, and nobody can give time yet.
     expect(sessionView(id).clocks).toMatchObject({ white: { running: false }, black: { running: false } });
     expect(sessionView(id, alice).giveTimeTo).toBeNull();
@@ -131,7 +132,7 @@ describe('chaos duel', () => {
     expect(piecesOf(game(id, alice).board!.board, 'black')).toBe(16);
   });
 
-  it('never shows the fog to a player, an anonymous viewer or the room feed while playing', async () => {
+  it('never shows the fog to a player, a spectator, an anonymous viewer or the room feed while playing', async () => {
     const { alice, bob, carol, id } = await start(config({ ...MUTATORS, fog: true }));
     expect(game(id, bob).board).toMatchObject({ fogged: true, viewer: 'black' });
     expect(piecesOf(game(id, bob).board!.board, 'white')).toBe(0);
@@ -148,21 +149,25 @@ describe('chaos duel', () => {
     expect(anonymous.board?.board.replaceAll(/[?/]/g, '')).toBe('');
     expect(anonymous.moves[0]?.san).toBe('?');
     expect(anonymous.board?.moves).toEqual([]);
-    expect(t.services.sessions.spectatorViews('w:room1').map(watchGameOf)[0]?.boards).toEqual([]);
-    // Spectators in the room see everything.
-    expect(game(id, carol).board).toMatchObject({ fogged: false });
-    expect(piecesOf(game(id, carol).board!.board, 'white')).toBe(16);
+    expect(watchGameOf(t.services.sessions.view(id, null)).boards).toEqual([]);
+    // Spectators in the room see no pieces either (any of them could be a player's second account)...
+    expect(game(id, carol).board).toMatchObject({ fogged: true });
+    expect(game(id, carol).board?.board.replaceAll(/[?/]/g, '')).toBe('');
+    expect(game(id, carol).moves[0]?.san).toBe('?');
 
     await send(bob, id, { type: 'resign' });
     const end = game(id, bob);
     expect(end).toMatchObject({ phase: 'over', board: { fogged: false } });
     expect(end.moves[0]?.san).toBe('e4');
+    // ...until it's over.
+    expect(game(id, carol).board).toMatchObject({ fogged: false });
+    expect(piecesOf(game(id, carol).board!.board, 'white')).toBe(16);
   });
 
   it('shows a non-fog duel as a mini board with guest letters in the room feed', async () => {
     const { alice, bob, id } = await start(config(MUTATORS), chaosFrom('4k3/8/8/8/8/8/8/A3K3 w - - 0 1', {}));
     await play(alice, bob, id, ['a1a2']);
-    const [mini] = t.services.sessions.spectatorViews('w:room1').map(watchGameOf);
+    const mini = watchGameOf(t.services.sessions.view(id, null));
     expect(mini?.boards).toEqual([
       expect.objectContaining({ fen: '4k3/8/8/8/8/8/A7/4K3 w - - 0 1', lastMove: { from: 'a1', to: 'a2' }, turn: 'black', check: false }),
     ]);

@@ -14,6 +14,7 @@ import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { describeSetup, modeInfo } from '../modes/registry';
 import { useOpenSession } from '../session/openSession';
 import { ExpiryRing } from './ExpiryRing';
+import { ShowMore, useShown } from './ShowMore';
 
 /** Accept a challenge and jump into the game. Shared by the lobby and the global toasts. */
 export function useAcceptChallenge(onDone?: () => void) {
@@ -113,5 +114,20 @@ export function ChallengeCard({ challenge, direction }: { challenge: ChallengeVi
         </Button>
       )}
     </motion.div>
+  );
+}
+/** Challenges sent to you: up to 3 big cards, the rest behind "Show more". */
+export function ChallengesToMe({ challenges }: { challenges: ChallengeView[] }) {
+  const { limit, more } = useShown(3);
+  const shown = challenges.slice(0, limit);
+  return (
+    <>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {shown.map((c) => (
+          <ChallengeCard key={c.id} challenge={c} direction="incoming" />
+        ))}
+      </div>
+      <ShowMore shown={shown.length} listed={challenges.length} total={challenges.length} onMore={more} />
+    </>
   );
 }
