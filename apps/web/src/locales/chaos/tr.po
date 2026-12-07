@@ -161,6 +161,11 @@ msgstr "Siyah"
 msgid "Blown up"
 msgstr "Havaya uçtu"
 
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgctxt "Chaos army status"
+msgid "Blown up"
+msgstr "Uçtu"
+
 #: apps/web/src/features/chaos/labels.ts
 msgid "Blue"
 msgstr "Mavi"
@@ -335,6 +340,10 @@ msgstr "Berabere"
 msgid "Each move has its own 30 second timer. If it runs out, a random move is played for you."
 msgstr "Her hamlenin kendi 30 saniyelik süresi var. Süre biterse senin yerine rastgele bir hamle oynanır."
 
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Empty seat"
+msgstr "Boş yer"
+
 #: apps/web/src/features/modes/chaos/index.ts
 msgid "Every game is different: check the chips before your first move."
 msgstr "Her oyun farklı: ilk hamleden önce etiketlere bak."
@@ -440,6 +449,11 @@ msgstr "Draft nasıl işler"
 msgid "King"
 msgstr "Şah"
 
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgctxt "Chaos army status"
+msgid "King lost"
+msgstr "Şah gitti"
+
 #: apps/web/src/features/chaos/labels.ts
 msgid "King of the Hill"
 msgstr "Tepenin Şahı"
@@ -467,6 +481,11 @@ msgstr "Son: <0>{lastArmy}</0> {lastSan} (süre)"
 #: apps/web/src/features/chaos/presets.ts
 msgid "Leave the line"
 msgstr "Sıradan çık"
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgctxt "Chaos army status"
+msgid "Left"
+msgstr "Ayrıldı"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "Left the game"
@@ -520,6 +539,11 @@ msgstr "Sırada: {upNext}, {seconds} sn sonra"
 #: apps/web/src/features/modes/chaosffa/index.ts
 msgid "No check"
 msgstr "Şah çekmek yok"
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgctxt "Chaos army status"
+msgid "No moves"
+msgstr "Hamle yok"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "No moves left"
@@ -697,6 +721,11 @@ msgstr "Pes ediyor musun?"
 msgid "Resigned"
 msgstr "Pes etti"
 
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgctxt "Chaos army status"
+msgid "Resigned"
+msgstr "Pes etti"
+
 #: apps/web/src/features/chaos/MutatorPicker.tsx
 msgid "Roll the dice"
 msgstr "Zar at"
@@ -857,6 +886,11 @@ msgstr "Üç ya da dört şah, tek tahta"
 #: apps/web/src/features/chaos/labels.ts
 msgid "Three-check"
 msgstr "Üç şah"
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgctxt "Chaos army status"
+msgid "Time up"
+msgstr "Süre bitti"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "timer"

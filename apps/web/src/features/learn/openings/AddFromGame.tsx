@@ -36,8 +36,7 @@ export function AddFromGame({ open, onOpenChange }: { open: boolean; onOpenChang
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          {/* px-8 keeps the centered title clear of the close button. */}
-          <DialogTitle className="px-8">
+          <DialogTitle>
             <Trans>Add a line from a game</Trans>
           </DialogTitle>
           <DialogDescription>

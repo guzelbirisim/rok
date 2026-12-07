@@ -155,6 +155,11 @@ msgstr "Noirs"
 msgid "Blown up"
 msgstr "Explosé"
 
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgctxt "Chaos army status"
+msgid "Blown up"
+msgstr "Explosé"
+
 #: apps/web/src/features/chaos/labels.ts
 msgid "Blue"
 msgstr "Bleu"
@@ -329,6 +334,10 @@ msgstr "Nulle"
 msgid "Each move has its own 30 second timer. If it runs out, a random move is played for you."
 msgstr "Chaque coup a son propre minuteur de 30 secondes. S'il expire, un coup aléatoire est joué pour toi."
 
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Empty seat"
+msgstr "Place vide"
+
 #: apps/web/src/features/modes/chaos/index.ts
 msgid "Every game is different: check the chips before your first move."
 msgstr "Chaque partie est différente : regarde les étiquettes avant ton premier coup."
@@ -434,6 +443,11 @@ msgstr "Comment marche le draft"
 msgid "King"
 msgstr "Roi"
 
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgctxt "Chaos army status"
+msgid "King lost"
+msgstr "Roi perdu"
+
 #: apps/web/src/features/chaos/labels.ts
 msgid "King of the Hill"
 msgstr "Roi de la colline"
@@ -461,6 +475,11 @@ msgstr "Dernier : <0>{lastArmy}</0> {lastSan} (minuteur)"
 #: apps/web/src/features/chaos/presets.ts
 msgid "Leave the line"
 msgstr "Quitter la file"
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgctxt "Chaos army status"
+msgid "Left"
+msgstr "Parti"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "Left the game"
@@ -514,6 +533,11 @@ msgstr "Ensuite : {upNext} dans {seconds} s"
 #: apps/web/src/features/modes/chaosffa/index.ts
 msgid "No check"
 msgstr "Pas d'échec"
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgctxt "Chaos army status"
+msgid "No moves"
+msgstr "Bloqué"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "No moves left"
@@ -691,6 +715,11 @@ msgstr "Abandonner ?"
 msgid "Resigned"
 msgstr "A abandonné"
 
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgctxt "Chaos army status"
+msgid "Resigned"
+msgstr "Abandon"
+
 #: apps/web/src/features/chaos/MutatorPicker.tsx
 msgid "Roll the dice"
 msgstr "Lancer les dés"
@@ -851,6 +880,11 @@ msgstr "Trois ou quatre rois, un échiquier"
 #: apps/web/src/features/chaos/labels.ts
 msgid "Three-check"
 msgstr "Trois échecs"
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgctxt "Chaos army status"
+msgid "Time up"
+msgstr "Temps écoulé"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "timer"

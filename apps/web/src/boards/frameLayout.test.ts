@@ -5,11 +5,13 @@ import {
   fitBoardWithRails,
   heightLeft,
   MIN_BOARD,
-  RAIL_GAP,
   RAIL_PAD,
   RAIL_PIECE,
+  type RailFit,
   railPiece,
   railSpacing,
+  railsAcross,
+  SLIM_RAIL,
 } from './frameLayout';
 
 describe('boardSizeFor', () => {
@@ -48,33 +50,41 @@ describe('railPiece', () => {
 });
 
 describe('fitBoardWithRails', () => {
-  const across = (fit: { size: number; thickness: number }) => fit.size + 2 * (fit.thickness + RAIL_GAP);
+  /** How tall the board and its rails stack up. */
+  const tall = (fit: RailFit) => (fit.axis === 'end' ? fit.size + 2 * (fit.piece + fit.pad + fit.gap) : fit.size);
 
   it('puts the rails along the sides of a short, wide box without shrinking the board', () => {
     const fit = fitBoardWithRails(540, 451);
-    expect(fit).toMatchObject({ axis: 'side', size: 451, piece: RAIL_PIECE.max, thickness: RAIL_PIECE.max + RAIL_PAD });
-    expect(across(fit)).toBeLessThanOrEqual(540);
+    expect(fit).toMatchObject({ axis: 'side', size: 451, piece: RAIL_PIECE.max, pad: RAIL_PAD });
+    expect(railsAcross(fit)).toBeLessThanOrEqual(540);
   });
 
-  it('puts them above and below the board in a tall, narrow box', () => {
+  it('slims the rails above and below a phone board down to the spare height, so the board keeps its size', () => {
+    // The computer game on a 360x640 phone: the board's column is 328 wide with 368 of height left.
+    const fit = fitBoardWithRails(328, 368);
+    expect(fit).toMatchObject({ axis: 'end', size: 328, piece: SLIM_RAIL.min, pad: SLIM_RAIL.pad });
+    expect(tall(fit)).toBeLessThanOrEqual(368);
+  });
+
+  it('lets rails above and below grow with the spare height, up to the size side rails would have', () => {
     const fit = fitBoardWithRails(310, 479);
-    expect(fit.axis).toBe('end');
-    expect(fit.size).toBe(310);
-    expect(across(fit)).toBeLessThanOrEqual(479);
+    expect(fit).toMatchObject({ axis: 'end', size: 310, piece: railPiece(310) });
+    expect(tall(fit)).toBeLessThanOrEqual(479);
   });
 
-  it('gives up only a little of a phone board, and both rails still fit', () => {
+  it('gives up only a little of a phone board with no spare height, and both rails still fit', () => {
     const fit = fitBoardWithRails(328, 285);
     expect(fit.axis).toBe('side');
-    expect(across(fit)).toBeLessThanOrEqual(328);
+    expect(railsAcross(fit)).toBeLessThanOrEqual(328);
     expect(fit.size).toBeGreaterThanOrEqual(285 * 0.92);
   });
 
   it('lets side rails reach into the gaps between columns', () => {
-    const tight = fitBoardWithRails(560, 588);
-    const roomy = fitBoardWithRails(560, 588, 20);
+    const tight = fitBoardWithRails(560, 500);
+    const roomy = fitBoardWithRails(560, 500, 20);
+    expect(roomy).toMatchObject({ axis: 'side', size: 500 });
     expect(roomy.size).toBeGreaterThan(tight.size);
-    expect(across(roomy)).toBeLessThanOrEqual(560 + 40);
+    expect(railsAcross(roomy)).toBeLessThanOrEqual(560 + 40);
   });
 
   it('never goes below a usable board', () => {

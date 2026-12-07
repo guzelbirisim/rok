@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
 import { CaptureRail, LeadChip } from './CaptureRail';
 import type { Rails, TrayView } from './captureTrays';
-import { boardSizeFor, fitBoardWithRails, heightLeft, RAIL_GAP, type RailFit } from './frameLayout';
+import { boardSizeFor, fitBoardWithRails, heightLeft, type RailFit, railsAcross } from './frameLayout';
 
 export interface GameFrameProps {
   /** The board. Render it at 100% of its box, e.g. `<Board8 reserve={0} className="w-full" … />`. */
@@ -21,8 +21,9 @@ export interface GameFrameProps {
   /** A column on the board's left (players, a bot card). Same rules as `side`. */
   left?: ReactNode;
   /**
-   * The captured pieces of both sides (`railsFor` in `captureTrays`), lying around the board: along its
-   * sides or above and below it, whichever keeps the board bigger. Picture-in-picture shows just the leads.
+   * The captured pieces of both sides (`railsFor` in `captureTrays`), lying around the board: along its sides
+   * where there is room sideways, otherwise slim rails above and below it in the height the board leaves over,
+   * so the board keeps its size. Picture-in-picture shows just the leads.
    */
   rails?: Rails;
   className?: string;
@@ -66,7 +67,7 @@ function StackedFrame({ board, top, bottom, controls, side, left, rails, classNa
   const fit: RailFit | null = column.width > 0 && rails ? fitBoardWithRails(column.width, height, overhang) : null;
   const size = fit ? fit.size : column.width > 0 ? boardSizeFor(column.width, height, false) : 0;
   // Rows line up with the board and its side rails, but never get too narrow for a name and a clock.
-  const across = fit?.axis === 'side' ? Math.min(column.width, size + 2 * (fit.thickness + RAIL_GAP)) : size;
+  const across = fit ? Math.min(column.width, railsAcross(fit)) : size;
   const rowStyle = { maxWidth: size > 0 ? Math.max(across, ROW_MIN_WIDTH) : undefined };
   // With columns beside it, the board's column is only as wide as the tallest board (and rails) the height
   // allows, and the three columns center together: spare width goes outside them, not between board and columns.
@@ -140,8 +141,7 @@ function StackedFrame({ board, top, bottom, controls, side, left, rails, classNa
 /** How wide the board's column needs to be for the biggest board `height` allows, with its side rails if it has any. */
 function heightBoundWidth(height: number, rails: boolean): number {
   if (!rails) return boardSizeFor(Number.MAX_SAFE_INTEGER, height, false);
-  const fit = fitBoardWithRails(Number.MAX_SAFE_INTEGER, height);
-  return fit.size + 2 * (fit.thickness + RAIL_GAP);
+  return railsAcross(fitBoardWithRails(Number.MAX_SAFE_INTEGER, height));
 }
 
 /**
@@ -149,13 +149,14 @@ function heightBoundWidth(height: number, rails: boolean): number {
  * player's right-hand corner: the opponent's at the top left, the viewer's at the bottom right.
  */
 function BoardTable({ board, rails, fit }: { board: ReactNode; rails: Rails; fit: RailFit }) {
-  const { size, piece, axis } = fit;
+  const { size, piece, pad, gap, axis } = fit;
   const rail = (tray: TrayView, near: boolean, style?: CSSProperties) => (
     <CaptureRail
       tray={tray}
       vertical={axis === 'side'}
       fromEnd={near}
       piece={piece}
+      pad={pad}
       length={size}
       className={axis === 'side' ? 'absolute' : undefined}
       style={style}
@@ -163,14 +164,14 @@ function BoardTable({ board, rails, fit }: { board: ReactNode; rails: Rails; fit
   );
   if (axis === 'end') {
     return (
-      <div className="flex shrink-0 flex-col" style={{ width: size, gap: RAIL_GAP }}>
+      <div className="flex shrink-0 flex-col" style={{ width: size, gap }}>
         {rail(rails.top, false)}
         <div style={{ width: size, height: size }}>{board}</div>
         {rail(rails.bottom, true)}
       </div>
     );
   }
-  const out = `calc(100% + ${RAIL_GAP}px)`;
+  const out = `calc(100% + ${gap}px)`;
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       {board}

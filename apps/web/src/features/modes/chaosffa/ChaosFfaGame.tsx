@@ -3,7 +3,7 @@ import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { ArmyId, OutReason } from '@rok/rules/chaos';
 import type { ChaosFfaView } from '@rok/shared';
-import { FlagIcon, SkullIcon, TimerIcon } from 'lucide-react';
+import { ArmchairIcon, FlagIcon, SkullIcon, TimerIcon } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { ChaosBoard } from '@/boards/ChaosBoard';
 import { ARMY_COLORS } from '@/boards/fourPlayerGeometry';
@@ -119,6 +119,16 @@ function MoveTimer({ game }: { game: ChaosFfaView }) {
   );
 }
 
+/** One or two short words: a phone's corner card is about 7 letters wide. */
+const CORNER_OUT_TEXT: Record<OutReason, MessageDescriptor> = {
+  kingCaptured: msg({ message: 'King lost', context: 'Chaos army status' }),
+  exploded: msg({ message: 'Blown up', context: 'Chaos army status' }),
+  stalemated: msg({ message: 'No moves', context: 'Chaos army status' }),
+  resigned: msg({ message: 'Resigned', context: 'Chaos army status' }),
+  timeout: msg({ message: 'Time up', context: 'Chaos army status' }),
+  abandoned: msg({ message: 'Left', context: 'Chaos army status' }),
+};
+
 /** A small badge in each army's cut corner: its color, who plays it ("You" for yours), and why it's out. */
 function ArmyCorner({
   army,
@@ -130,48 +140,45 @@ function ArmyCorner({
   army: ArmyId;
   out: OutReason | null;
   turn: boolean;
-  player?: string;
+  player: string;
   you: boolean;
 }) {
   const { t } = useLingui();
-  if (player !== undefined) {
-    return (
-      <div
-        style={{ '--army': colorOf(army) } as CSSProperties}
-        className={cn(
-          '@container grid size-full place-items-center rounded-xl border-3 border-ink bg-[color-mix(in_oklab,var(--army)_30%,var(--card))] py-[6%] text-center transition-shadow',
-          turn && 'border-(--army) shadow-[0_0_0_3px_var(--army),0_0_22px_-2px_var(--army)]',
-          out && 'bg-surface-3 opacity-80',
-        )}
-      >
-        <PlayerLabel army={t(ARMY_NAMES[army])} player={player} you={you} out={!!out} points={null} />
-        {out && (
-          <span className="arcade-label flex items-center gap-[4%] text-[max(8px,11cqw)] leading-tight">
-            <SkullIcon className="size-[1.2em]" aria-hidden />
-            {t(OUT_TEXT[out])}
-          </span>
-        )}
-      </div>
-    );
-  }
   return (
     <div
       style={{ '--army': colorOf(army) } as CSSProperties}
       className={cn(
-        'grid size-full place-items-center rounded-xl border-3 border-ink bg-[color-mix(in_oklab,var(--army)_30%,var(--card))] p-0.5 text-center',
-        turn && 'bg-(--army) text-ink',
+        '@container grid size-full place-items-center rounded-xl border-3 border-ink bg-[color-mix(in_oklab,var(--army)_30%,var(--card))] py-[6%] text-center transition-shadow',
+        turn && 'border-(--army) shadow-[0_0_0_3px_var(--army),0_0_22px_-2px_var(--army)]',
         out && 'bg-surface-3 opacity-80',
       )}
     >
-      <span className="arcade-label text-[clamp(8px,1.6vmin,12px)] leading-tight">
-        {out ? (
-          <>
-            <SkullIcon className="mx-auto mb-0.5 size-[1.4em]" aria-hidden />
-            {t(OUT_TEXT[out])}
-          </>
-        ) : (
-          t(ARMY_NAMES[army])
-        )}
+      <PlayerLabel army={t(ARMY_NAMES[army])} player={player} you={you} out={!!out} points={null} />
+      {out && (
+        // At most two lines, so a long word in some language can't spill past the card.
+        <span className="arcade-label flex max-w-full items-center justify-center gap-[4%] px-[4%] text-[length:max(8px,11cqw)] leading-tight">
+          <SkullIcon className="size-[1.2em] shrink-0 @max-[5.5rem]:hidden" aria-hidden />
+          <span className="line-clamp-2 min-w-0 break-words hyphens-auto">{t(CORNER_OUT_TEXT[out])}</span>
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** The corner of the army nobody plays (3 players): a dashed, muted card so the gap reads as on purpose. */
+function EmptyCorner({ army }: { army: FfaArmy }) {
+  const { t } = useLingui();
+  return (
+    <div className="@container grid size-full place-items-center rounded-xl border-3 border-dashed border-muted-foreground/45 bg-surface-3/40 text-center text-muted-foreground">
+      <span className="flex w-full min-w-0 flex-col items-center gap-[3%] px-[2%]">
+        {/* A phone's corner is too small for the icon and both lines. */}
+        <ArmchairIcon className="size-[max(12px,22cqw)] opacity-70 @max-[5.5rem]:hidden" aria-hidden />
+        <span className="max-w-full font-display text-[length:max(9px,13cqw)] leading-tight font-semibold text-balance">
+          <Trans>Empty seat</Trans>
+        </span>
+        <span className="max-w-full truncate font-display text-[length:max(8px,11cqw)] leading-tight font-semibold opacity-70">
+          {t(ARMY_NAMES[army])}
+        </span>
       </span>
     </div>
   );
@@ -194,17 +201,22 @@ function FfaPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewPro
     return game.board?.turn === army ? t`On turn` : t(ARMY_NAMES[army]);
   };
 
+  // With 3 players the fourth army's arm stays on the board, so its corner says why nobody sits there.
   const corners = Object.fromEntries(
-    game.config.armies.map((army) => [
+    FFA_ORDER.map((army) => [
       army,
-      <ArmyCorner
-        key={army}
-        army={army}
-        out={outOf(army)}
-        turn={game.board?.turn === army}
-        player={session.seats.find((s) => s.id === army)?.user?.name ?? t`Open seat`}
-        you={game.you === army}
-      />,
+      game.config.armies.includes(army) ? (
+        <ArmyCorner
+          key={army}
+          army={army}
+          out={outOf(army)}
+          turn={game.board?.turn === army}
+          player={session.seats.find((s) => s.id === army)?.user?.name ?? t`Open seat`}
+          you={game.you === army}
+        />
+      ) : (
+        <EmptyCorner key={army} army={army} />
+      ),
     ]),
   );
 

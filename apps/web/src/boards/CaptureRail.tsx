@@ -3,7 +3,7 @@ import { TRAY_ORDER, type TrayPiece } from '@rok/rules';
 import { type CSSProperties, useLayoutEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { type TrayView, trayLabel } from './captureTrays';
-import { RAIL_PAD, railSpacing } from './frameLayout';
+import { railSpacing } from './frameLayout';
 import { PieceArt } from './Pocket';
 import { FLIGHT_MS } from './pieceFlight';
 
@@ -17,6 +17,8 @@ export interface CaptureRailProps {
   fromEnd: boolean;
   /** Piece size in px (`railPiece`). */
   piece: number;
+  /** Room around each piece across the rail, for its tilt and shadow (`RailFit.pad`): the rail is `piece + pad` thick. */
+  pad: number;
   /** The rail's length in px, usually the board's edge. */
   length: number;
   className?: string;
@@ -39,7 +41,7 @@ const LEAD_MARGIN = { row: 'marginLeft', 'row-reverse': 'marginRight', column: '
  * queens, each kind overlapping a little with a slight tilt, and the material lead as a "+3" chip after them.
  * A piece that just flew in makes room smoothly and pops as it lands.
  */
-export function CaptureRail({ tray, vertical, fromEnd, piece, length, className, style }: CaptureRailProps) {
+export function CaptureRail({ tray, vertical, fromEnd, piece, pad, length, className, style }: CaptureRailProps) {
   const { i18n } = useLingui();
   const { id, color, counts, lead, pop, latest } = tray;
   const direction: Direction = vertical ? (fromEnd ? 'column-reverse' : 'column') : fromEnd ? 'row-reverse' : 'row';
@@ -48,12 +50,12 @@ export function CaptureRail({ tray, vertical, fromEnd, piece, length, className,
   const chip = lead > 0 ? Math.round(piece * 1.1) : 0;
   const { step, gap } = railSpacing(
     TRAY_ORDER.map((t) => counts[t]),
-    length - RAIL_PAD,
+    length - pad,
     piece,
     chip,
     vertical,
   );
-  const thickness = piece + RAIL_PAD;
+  const thickness = piece + pad;
   return (
     <div
       role="img"
@@ -70,7 +72,7 @@ export function CaptureRail({ tray, vertical, fromEnd, piece, length, className,
         flexDirection: direction,
         width: vertical ? thickness : length,
         height: vertical ? length : thickness,
-        padding: RAIL_PAD / 2,
+        padding: pad / 2,
       }}
     >
       {kinds.map((type, k) => (

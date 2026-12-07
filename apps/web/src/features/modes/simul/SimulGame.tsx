@@ -5,7 +5,7 @@ import { type MoveInput, moveToUci, START_FEN } from '@rok/rules';
 import { formatPoints, type SimulBoardView, type SimulView, waitsForHost } from '@rok/shared';
 import { Chess } from 'chess.js';
 import { EqualIcon, FlagIcon, LayoutGridIcon, SkipForwardIcon, XIcon } from 'lucide-react';
-import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Board8 } from '@/boards/Board8';
 import { type Rails, railsFor, useCaptureTrays } from '@/boards/captureTrays';
 import { GameFrame } from '@/boards/GameFrame';
@@ -13,6 +13,7 @@ import { MiniBoard, type MiniPlayer } from '@/boards/MiniBoard';
 import { MoveList } from '@/boards/MoveList';
 import { type PremoveControl, usePremove } from '@/boards/usePremove';
 import { localStore } from '@/lib/storage';
+import { useElementSize } from '@/lib/useElementSize';
 import { cn } from '@/lib/utils';
 import { useQueuedPremove } from '@/stores/premoves';
 import { useSettings } from '@/stores/settings';
@@ -241,13 +242,25 @@ function BoardPlay({
   });
 }
 
+/**
+ * Phone strips: at least 84px per mini (pieces stay readable on a 360px phone), more when the boards
+ * fit wider, at least 4 slots so a short simul doesn't eat the big board's height. Past 4 boards the
+ * strip swipes sideways.
+ */
+const STRIP_MIN_PX = 84;
+const STRIP_GAP_PX = 8;
+function stripWidth(count: number): string {
+  const slots = Math.max(count, 4);
+  return `max(${STRIP_MIN_PX}px, calc((100% - ${(slots - 1) * STRIP_GAP_PX}px) / ${slots}))`;
+}
+
 /** The other boards as minis; tap one to show it big. `side` is whose view they're drawn from. */
 function Rail({
   boards,
   current,
   side,
   onSelect,
-  players = true,
+  strip = false,
   premoved,
   className,
 }: {
@@ -255,8 +268,8 @@ function Rail({
   current: string | null;
   side: Side;
   onSelect?: (seat: string) => void;
-  /** Names and clocks above and below each mini; off on phone strips. */
-  players?: boolean;
+  /** The phone strip: one swipeable row, no names or clocks (the big board's seats show them). */
+  strip?: boolean;
   /** Boards where the host has a premove waiting. */
   premoved?: (seat: string) => boolean;
   className?: string;
@@ -264,8 +277,38 @@ function Rail({
   const { t } = useLingui();
   const ctx = useSeatContext();
   const host = side === 'host' && ctx.session.yourSeats.includes('host');
+  const row = useRef<HTMLDivElement | null>(null);
+  const [measure, { width }] = useElementSize<HTMLDivElement>();
+  const ref = useCallback(
+    (el: HTMLDivElement | null) => {
+      row.current = el;
+      measure(el);
+    },
+    [measure],
+  );
+  const shown = boards.findIndex((b) => b.seat === current);
+  // Keep the board shown big in view in the strip (Next, Auto next and N pick boards off screen). Also
+  // on resize: the strip has no width until the frame has laid out the screen.
+  useEffect(() => {
+    const mini = row.current?.children[shown];
+    if (!strip || !width || !row.current || !(mini instanceof HTMLElement)) return;
+    const left = mini.offsetLeft - row.current.offsetLeft - STRIP_GAP_PX;
+    const right = left + mini.offsetWidth + 2 * STRIP_GAP_PX - row.current.clientWidth;
+    if (left < row.current.scrollLeft) row.current.scrollTo({ left, behavior: 'smooth' });
+    else if (right > row.current.scrollLeft) row.current.scrollTo({ left: right, behavior: 'smooth' });
+  }, [strip, shown, width]);
   return (
-    <div className={cn('grid gap-x-2 gap-y-2', className)}>
+    <div
+      ref={ref}
+      className={cn(
+        strip
+          ? // The padding keeps the glow and selection rings inside the scroll box; the margin cancels it.
+            '-m-1 flex gap-2 overflow-x-auto p-1 [scrollbar-width:none]'
+          : 'grid gap-x-2 gap-y-2',
+        className,
+      )}
+      style={strip ? ({ '--mini': stripWidth(boards.length) } as CSSProperties) : undefined}
+    >
       {boards.map((b) => {
         const away = side === 'host' ? 'friend' : 'host';
         const theirOffer = host && b.drawOffer !== null && b.drawOffer !== b.hostColor;
@@ -278,13 +321,14 @@ function Rail({
             orientation={colorOf(b, side)}
             lastMove={b.lastMove}
             check={b.check ? b.turn : null}
-            top={players ? miniPlayer(ctx, b, away) : undefined}
-            bottom={players ? miniPlayer(ctx, b, side) : undefined}
+            top={strip ? undefined : miniPlayer(ctx, b, away)}
+            bottom={strip ? undefined : miniPlayer(ctx, b, side)}
             badge={boardBadge(b.outcome) ?? (theirOffer ? t`Draw?` : b.seat !== current && premoved?.(b.seat) ? t`Premove` : null)}
             glow={host && ctx.session.status === 'active' && waitsForHost(b)}
             selected={b.seat === current}
             onSelect={onSelect && (() => onSelect(b.seat))}
             label={t`Board ${number}: ${friend}`}
+            className={strip ? 'w-(--mini) shrink-0' : undefined}
           />
         );
       })}
@@ -304,13 +348,14 @@ function useScoreLine(score: SimulView['score']): string {
   return t`Host ${host} – ${friends}`;
 }
 
-function ScoreLine({ game, className }: { game: SimulView; className?: string }) {
+/** `small` on the host's phone row, so the score and Auto next share one line and the big board keeps its height. */
+function ScoreLine({ game, small, className }: { game: SimulView; small?: boolean; className?: string }) {
   const { t } = useLingui();
   const scoreLine = useScoreLine(game.score);
   const left = game.boards.filter((b) => b.outcome === null).length;
   return (
-    <div className={cn('flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1', className)}>
-      <span className="font-display text-lg leading-tight whitespace-nowrap">{scoreLine}</span>
+    <div className={cn('flex min-w-0 flex-wrap items-center gap-y-1', small ? 'gap-x-1.5' : 'gap-x-2', className)}>
+      <span className={cn('font-display leading-tight whitespace-nowrap', small ? 'text-base' : 'text-lg')}>{scoreLine}</span>
       <span className="arcade-label text-xs text-muted-foreground">
         {left > 0 ? t`${plural(left, { one: '# on', other: '# on' })}` : t`All done`}
       </span>
@@ -380,7 +425,7 @@ function useAutoJump(): [boolean, (on: boolean) => void] {
 function AutoJumpSwitch({ on, onChange, short }: { on: boolean; onChange: (on: boolean) => void; short?: boolean }) {
   const id = useId();
   return (
-    <span className="flex items-center gap-2">
+    <span className={cn('flex items-center', short ? 'gap-1.5' : 'gap-2')}>
       <Switch id={id} checked={on} onCheckedChange={onChange} />
       <label htmlFor={id} className="text-sm font-semibold leading-tight">
         {short ? <Trans>Auto next</Trans> : <Trans>Jump to the next board after I move</Trans>}
@@ -394,12 +439,8 @@ function AutoJumpSwitch({ on, onChange, short }: { on: boolean; onChange: (on: b
   );
 }
 
-/**
- * Up to 3 minis per row on wide side columns. Phone strips keep every board on one row, at least 4
- * slots wide so a short simul doesn't eat the big board's height.
- */
-const railColumns = (count: number, wide: boolean) =>
-  wide ? (count > 4 ? 'grid-cols-3' : 'grid-cols-2') : count > 5 ? 'grid-cols-6' : count > 4 ? 'grid-cols-5' : 'grid-cols-4';
+/** Up to 3 minis per row on wide side columns. */
+const railColumns = (count: number) => (count > 4 ? 'grid-cols-3' : 'grid-cols-2');
 
 /** The board shown big: the viewer's pick while it exists, else where the view says to start. */
 function shownBoard(game: SimulView, picked: string | null | undefined): SimulBoardView | undefined {
@@ -561,7 +602,7 @@ function HostView({ session, game, send, wide, clocks, frame }: GameViewProps<'s
                   side="host"
                   onSelect={setCurrent}
                   premoved={premoves.has}
-                  className={railColumns(game.boards.length, true)}
+                  className={railColumns(game.boards.length)}
                 />
               ),
               controls,
@@ -571,23 +612,15 @@ function HostView({ session, game, send, wide, clocks, frame }: GameViewProps<'s
               rails,
               top: (
                 <div className="flex flex-col gap-2">
-                  <Rail
-                    boards={game.boards}
-                    current={current}
-                    side="host"
-                    onSelect={setCurrent}
-                    premoved={premoves.has}
-                    players={false}
-                    className={railColumns(game.boards.length, false)}
-                  />
+                  <Rail boards={game.boards} current={current} side="host" onSelect={setCurrent} premoved={premoves.has} strip />
                   {seat('friend', 'sm')}
                 </div>
               ),
               bottom: (
                 <div className="flex flex-col gap-2">
                   {seat('host', 'sm')}
-                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                    <ScoreLine game={game} />
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                    <ScoreLine game={game} small />
                     {playing && <AutoJumpSwitch on={autoJump} onChange={setAutoJump} short />}
                   </div>
                 </div>
@@ -669,7 +702,7 @@ function FriendView({ session, game, send, wide, clocks, frame }: GameViewProps<
                   <span className="arcade-label text-sm text-muted-foreground">
                     <Trans>Other boards</Trans>
                   </span>
-                  <Rail boards={others} current={null} side="friend" className={railColumns(others.length, true)} />
+                  <Rail boards={others} current={null} side="friend" className={railColumns(others.length)} />
                 </>
               ),
               controls,
@@ -749,7 +782,7 @@ function SpectatorView({ session, game, send, wide, clocks, frame }: GameViewPro
                   current={board.seat}
                   side="host"
                   onSelect={setFocus}
-                  className={railColumns(game.boards.length, true)}
+                  className={railColumns(game.boards.length)}
                 />
               ),
             })
@@ -759,14 +792,7 @@ function SpectatorView({ session, game, send, wide, clocks, frame }: GameViewPro
               controls: back,
               top: (
                 <div className="flex flex-col gap-2">
-                  <Rail
-                    boards={game.boards}
-                    current={board.seat}
-                    side="host"
-                    onSelect={setFocus}
-                    players={false}
-                    className={railColumns(game.boards.length, false)}
-                  />
+                  <Rail boards={game.boards} current={board.seat} side="host" onSelect={setFocus} strip />
                   {seat('friend', 'sm')}
                 </div>
               ),

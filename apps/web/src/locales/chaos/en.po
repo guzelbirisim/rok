@@ -155,6 +155,11 @@ msgstr "Black"
 msgid "Blown up"
 msgstr "Blown up"
 
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgctxt "Chaos army status"
+msgid "Blown up"
+msgstr "Blown up"
+
 #: apps/web/src/features/chaos/labels.ts
 msgid "Blue"
 msgstr "Blue"
@@ -329,6 +334,10 @@ msgstr "Draw"
 msgid "Each move has its own 30 second timer. If it runs out, a random move is played for you."
 msgstr "Each move has its own 30 second timer. If it runs out, a random move is played for you."
 
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgid "Empty seat"
+msgstr "Empty seat"
+
 #: apps/web/src/features/modes/chaos/index.ts
 msgid "Every game is different: check the chips before your first move."
 msgstr "Every game is different: check the chips before your first move."
@@ -434,6 +443,11 @@ msgstr "How the draft works"
 msgid "King"
 msgstr "King"
 
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgctxt "Chaos army status"
+msgid "King lost"
+msgstr "King lost"
+
 #: apps/web/src/features/chaos/labels.ts
 msgid "King of the Hill"
 msgstr "King of the Hill"
@@ -461,6 +475,11 @@ msgstr "Last: <0>{lastArmy}</0> {lastSan} (timer)"
 #: apps/web/src/features/chaos/presets.ts
 msgid "Leave the line"
 msgstr "Leave the line"
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgctxt "Chaos army status"
+msgid "Left"
+msgstr "Left"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "Left the game"
@@ -514,6 +533,11 @@ msgstr "Next: {upNext} in {seconds}s"
 #: apps/web/src/features/modes/chaosffa/index.ts
 msgid "No check"
 msgstr "No check"
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgctxt "Chaos army status"
+msgid "No moves"
+msgstr "No moves"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "No moves left"
@@ -691,6 +715,11 @@ msgstr "Resign?"
 msgid "Resigned"
 msgstr "Resigned"
 
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgctxt "Chaos army status"
+msgid "Resigned"
+msgstr "Resigned"
+
 #: apps/web/src/features/chaos/MutatorPicker.tsx
 msgid "Roll the dice"
 msgstr "Roll the dice"
@@ -851,6 +880,11 @@ msgstr "Three or four kings, one board"
 #: apps/web/src/features/chaos/labels.ts
 msgid "Three-check"
 msgstr "Three-check"
+
+#: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
+msgctxt "Chaos army status"
+msgid "Time up"
+msgstr "Time up"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "timer"

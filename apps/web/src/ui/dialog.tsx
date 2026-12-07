@@ -19,8 +19,9 @@ export function DialogContent({
       <DialogPrimitive.Overlay className="data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/60 backdrop-blur-sm data-[state=closed]:animate-out data-[state=open]:animate-in" />
       <DialogPrimitive.Content
         data-slot="dialog-content"
+        data-close={showClose || undefined}
         className={cn(
-          'data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-90 data-[state=open]:zoom-in-90 fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto arcade-panel bg-popover p-6 text-popover-foreground outline-none duration-200 data-[state=closed]:animate-out data-[state=open]:animate-in',
+          'group/dialog data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-90 data-[state=open]:zoom-in-90 fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto arcade-panel bg-popover p-6 text-popover-foreground outline-none duration-200 data-[state=closed]:animate-out data-[state=open]:animate-in',
           className,
         )}
         {...props}
@@ -40,15 +41,27 @@ export function DialogContent({
 }
 
 export function DialogHeader({ className, ...props }: ComponentProps<'div'>) {
-  return <div className={cn('flex flex-col items-center gap-1 text-center', className)} {...props} />;
+  return <div data-slot="dialog-header" className={cn('flex flex-col items-center gap-1 text-center', className)} {...props} />;
 }
 
 export function DialogFooter({ className, ...props }: ComponentProps<'div'>) {
   return <div className={cn('flex flex-col-reverse gap-2 sm:flex-row sm:justify-end', className)} {...props} />;
 }
 
+/**
+ * The close button sits in the top right corner, inside the padding and over the first line: the title keeps
+ * clear of it (both sides in a centered header, so it stays centered), and a long word wraps instead of running under it.
+ */
 export function DialogTitle({ className, ...props }: ComponentProps<typeof DialogPrimitive.Title>) {
-  return <DialogPrimitive.Title className={cn('font-display text-2xl', className)} {...props} />;
+  return (
+    <DialogPrimitive.Title
+      className={cn(
+        'font-display text-2xl wrap-break-word group-data-close/dialog:pe-8 group-data-close/dialog:in-data-[slot=dialog-header]:ps-8',
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 export function DialogDescription({ className, ...props }: ComponentProps<typeof DialogPrimitive.Description>) {
