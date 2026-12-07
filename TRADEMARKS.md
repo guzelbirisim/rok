@@ -5,7 +5,7 @@ Rok's code is open source under the [GNU AGPL v3.0 or later](LICENSE). That lice
 ## What the brand is
 
 - The name **Rok** for a chess game, app, Discord Activity, website or service.
-- The **rook mascot**: the lime rook with cyan eyes, in any size or style. It appears in `apps/web/src/app/shell/RokLogo.tsx`, the mascot stickers in `apps/web/src/assets/stickers/` and the app icon.
+- The **rook mascot**: the lime rook with cyan eyes, in any size or style. It appears in `apps/web/src/app/shell/RokLogo.tsx`, the mascot stickers in `apps/web/src/assets/stickers/`, the Rok crew characters in `apps/web/src/assets/characters/` and the app icon.
 - The **store and Discord art** in `assets/discord/` (cover, background, preview video) and the Discord app icon.
 
 These are not licensed under the AGPL or any other open license in this repository, even where the files sit next to AGPL code. All rights are reserved by the Rok project owner.

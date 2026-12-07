@@ -1,33 +1,41 @@
 import { Trans } from '@lingui/react/macro';
-import { type ArmyId, decodeBoard, geometryOf, shapeOf } from '@rok/rules/chaos';
+import type { ArmyId } from '@rok/rules/chaos';
 import type { ChaosDuelView, ChaosFfaView } from '@rok/shared';
-import { type ReactNode, useMemo } from 'react';
+import type { ReactNode } from 'react';
 import { ChaosBoard } from '@/boards/ChaosBoard';
 import { Chip } from '@/ui/kit/Chip';
+import { type MoveCommand, useChaosPlay } from './useChaosPlay';
 import { useCountdown } from './useCountdown';
 
-/** The board to look at, nothing to play: picture-in-picture. */
-export function ChaosViewBoard({
+/**
+ * The board in picture-in-picture: nothing to play by hand, but it runs the same play as the full view
+ * (session `id`), so a premove queued there shows here and still plays when our turn comes.
+ */
+export function ChaosCompactBoard({
+  id,
   game,
+  send,
   bottom,
   overlay,
   className,
 }: {
+  id: string;
   game: ChaosDuelView | ChaosFfaView;
+  send: (command: MoveCommand) => Promise<boolean>;
   bottom: ArmyId;
   overlay?: ReactNode;
   className?: string;
 }) {
-  const geometry = geometryOf(shapeOf(game.config));
-  const cells = useMemo(() => (game.board ? decodeBoard(geometry, game.board.board) : []), [game.board, geometry]);
+  const play = useChaosPlay(id, game, send);
   return (
     <ChaosBoard
-      geometry={geometry}
-      cells={cells}
+      geometry={play.geometry}
+      cells={play.cells}
       bottom={bottom}
-      lastMove={game.board?.lastMove}
-      checks={game.board?.checks}
-      hill={game.config.variant === 'koth' ? geometry.hill : undefined}
+      premove={play.premove}
+      lastMove={play.lastMove}
+      checks={play.checks}
+      hill={play.hill}
       overlay={overlay}
       reserve={0}
       className={className}

@@ -14,9 +14,18 @@ export type ReactionEmote = (typeof REACTION_EMOTES)[number];
 
 /**
  * Every sticker and its pack (a cosmetic, `cosmetics.ts`), in the order the picker shows them. Ids are sent and
- * counted, so never rename one.
+ * counted, so never rename one. `rokCrew` is the free pack of animated characters (Rok, the King, a Pawn and a
+ * Knight); the other packs are still pictures.
  */
 export const STICKERS = {
+  rokLaugh: 'rokCrew',
+  rokNice: 'rokCrew',
+  pawnCry: 'rokCrew',
+  pawnShock: 'rokCrew',
+  kingAngry: 'rokCrew',
+  kingTip: 'rokCrew',
+  knightGg: 'rokCrew',
+  knightThink: 'rokCrew',
   gg: 'rokStickers',
   wow: 'rokStickers',
   laughing: 'rokStickers',

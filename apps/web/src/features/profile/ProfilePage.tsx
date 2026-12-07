@@ -24,6 +24,7 @@ import { Achievements } from './Achievements';
 import { ChesscomGames } from './ChesscomGames';
 import { ChesscomPlayerCard } from './ChesscomPlayerCard';
 import { winRate } from './chesscomView';
+import { EstimatedRating } from './EstimatedRating';
 import { type GridCell, questCellLabel, questDayText, questWeeks } from './questGrid';
 
 const USERNAME = /^[A-Za-z0-9_-]{3,25}$/;
@@ -52,6 +53,7 @@ export function ProfilePage({ userId }: { userId: string }) {
   return (
     <div className="flex flex-col gap-6 pt-1">
       <Header summary={s} isMe={isMe} history={history.data ?? null} />
+      {isMe && <EstimatedRating />}
       {isMe && (
         <Quests
           history={history.data ?? null}

@@ -36,7 +36,7 @@ info plus lazy views (render views inside `Suspense`; the session screen and lob
 | `SetupForm`      | `({ value, onChange })`: controlled settings form. Reuse `shared/TimeControlPicker` for clocks.                                                                          |
 | `minPlayers?`    | `(config) => number`: fewest seated players before the host can start a table (mirror the server's `minOccupied`). Default: every seat.                                  |
 | `GameView`       | `({ session, game, send, Seat, wide, frame })`: the board and your mode's controls. See below.                                                                          |
-| `CompactView`    | `({ session, game, Seat })`: picture-in-picture (~400x225): board, clocks and whose turn it is, nothing else.                                                            |
+| `CompactView`    | `({ session, game, send, Seat })`: picture-in-picture (~400x225): board, clocks and whose turn it is, nothing else. It runs the same move and premove hooks as `GameView`, so a premove queued there plays in PiP too. |
 | `ownsSeats?`     | `true` if `GameView` places `<Seat seatId>` cards itself (several boards, four corners). Otherwise the screen shows the other teams above your view and your team below. |
 | `activeSeats?`   | `(session, game) => seatIds` to glow as "their turn". Default: seats whose clock is running (so untimed games need it).                                                  |
 | `seatColor?`     | `(seatId) => 'white' \| 'black' \| undefined`: piece-color dot on seat cards.                                                                                            |

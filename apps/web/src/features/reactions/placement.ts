@@ -74,6 +74,16 @@ export function landingOf(place: ReactionPlace | null, turns: BoardTurns | null,
   return place.on === 'board' ? { on: 'board', x, y } : { on: 'frame', spot: nearestSpot([x, y]) };
 }
 
+/**
+ * Which side of a reaction its sender's name lines up with: near the board's left or right edge it grows inward
+ * (a long name centered there would run past the board and get cut), elsewhere it's centered (null).
+ */
+export function nameSide(landing: Landing): 'left' | 'right' | null {
+  const across =
+    landing.on === 'board' ? landing.x : landing.spot.edge === 'left' ? 0 : landing.spot.edge === 'right' ? 1 : landing.spot.along;
+  return across < 0.25 ? 'left' : across > 0.75 ? 'right' : null;
+}
+
 const ALL_EDGES: readonly Edge[] = ['top', 'right', 'bottom', 'left'];
 const SIDES: readonly Edge[] = ['left', 'right'];
 const TRIES = 8;

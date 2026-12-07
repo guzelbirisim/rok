@@ -50,11 +50,7 @@ function StructureRun({ structure, level, ex }: { structure: StructureLevel; lev
             <p className="text-sm font-bold text-muted-foreground">
               <Trans>Now play the position against the bot, once as each color.</Trans>
             </p>
-            <Button
-              size="lg"
-              onClick={() => setPhase({ kind: 'play', solved: r.solved, graded: r.graded })}
-              className="h-auto min-h-14 w-full whitespace-normal py-2 text-balance"
-            >
+            <Button size="lg" onClick={() => setPhase({ kind: 'play', solved: r.solved, graded: r.graded })} className="w-full">
               <Swords /> <Trans>Play both sides</Trans>
             </Button>
           </Panel>

@@ -206,6 +206,9 @@ export class GamesService {
       endedAt: now,
       ownerId: me.id,
       clientId: input.clientId ?? null,
+      // The help is the player's: a computer game has them on exactly one side.
+      ...(input.origin === 'computer' &&
+        input.assists && { meta: { assists: { [input.white.kind === 'me' ? 'white' : 'black']: input.assists } } }),
     });
   }
 }

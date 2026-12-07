@@ -1,3 +1,4 @@
+import { Trans } from '@lingui/react/macro';
 import { Cpu } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ExternalLink } from '@/ui/kit/ExternalLink';
@@ -9,10 +10,12 @@ export function EngineCredit({ className }: { className?: string }) {
   return (
     <p className={cn('inline-flex items-center gap-1.5 text-xs text-muted-foreground', className)}>
       <Cpu className="size-3.5" aria-hidden />
-      Powered by{' '}
-      <ExternalLink href={SOURCE_URL} className="font-semibold underline-offset-2 hover:underline">
-        Stockfish
-      </ExternalLink>
+      <Trans>
+        Powered by{' '}
+        <ExternalLink href={SOURCE_URL} className="font-semibold underline-offset-2 hover:underline">
+          Stockfish
+        </ExternalLink>
+      </Trans>
       (GPL-3.0)
     </p>
   );

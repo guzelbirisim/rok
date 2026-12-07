@@ -13,7 +13,7 @@ export const DEFAULT_LOCALE: Locale = 'en';
  * Discord or the browser, and must have every translation (`npm run i18n:check`). The others stay
  * English until their catalogs are translated (AGENTS.md, "Add a language").
  */
-export const READY_LOCALES: readonly Locale[] = ['en', 'tr'];
+export const READY_LOCALES: readonly Locale[] = ['en', 'tr', 'es', 'pt-BR', 'de', 'fr', 'ru'];
 
 /** Each locale by its language subtag; `pt` is Brazilian Portuguese, the Portuguese Discord offers. */
 const BY_LANGUAGE = new Map<string, Locale>(LOCALES.map((locale) => [locale.split('-')[0] as string, locale]));

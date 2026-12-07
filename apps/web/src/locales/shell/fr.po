@@ -9,849 +9,857 @@ msgstr ""
 
 #: apps/web/src/boards/Pocket.tsx
 msgid "{count, plural, one {# bishop} other {# bishops}}"
-msgstr ""
+msgstr "{count, plural, one {# fou} other {# fous}}"
 
 #: apps/web/src/ui/kit/StreakChip.tsx
 msgid "{count, plural, one {# day streak} other {# day streak}}"
-msgstr ""
+msgstr "{count, plural, one {Série de # jour} other {Série de # jours}}"
 
 #: apps/web/src/boards/Pocket.tsx
 msgid "{count, plural, one {# knight} other {# knights}}"
-msgstr ""
+msgstr "{count, plural, one {# cavalier} other {# cavaliers}}"
 
 #: apps/web/src/boards/Pocket.tsx
 msgid "{count, plural, one {# pawn} other {# pawns}}"
-msgstr ""
+msgstr "{count, plural, one {# pion} other {# pions}}"
 
 #: apps/web/src/boards/Pocket.tsx
 msgid "{count, plural, one {# queen} other {# queens}}"
-msgstr ""
+msgstr "{count, plural, one {# dame} other {# dames}}"
 
 #: apps/web/src/boards/Pocket.tsx
 msgid "{count, plural, one {# rook} other {# rooks}}"
-msgstr ""
+msgstr "{count, plural, one {# tour} other {# tours}}"
 
 #: apps/web/src/app/shell/CompactSummary.tsx
 msgid "{count, plural, one {Just you} other {# here}}"
-msgstr ""
+msgstr "{count, plural, one {Rien que toi} other {# ici}}"
 
 #: apps/web/src/ui/kit/star-label.ts
 msgid "{n} of {max, plural, one {# star} other {# stars}}"
-msgstr ""
+msgstr "{n} sur {max, plural, one {# étoile} other {# étoiles}}"
 
 #: apps/web/src/boards/FourPlayerBoard.tsx
 msgid "{name} {piece} on {square}"
-msgstr ""
+msgstr "{piece} de {name} en {square}"
 
 #: apps/web/src/lib/engine/levels.ts
 msgid "{rating}+"
-msgstr ""
+msgstr "{rating}+"
 
 #: apps/web/src/app/shell/RouteError.tsx
 msgid "A confused robot"
-msgstr ""
+msgstr "Un robot perplexe"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "A Draughts man that reached the last row: it steps and jumps diagonally in any direction."
-msgstr ""
+msgstr "Un pion de dames arrivé à la dernière rangée : il avance et saute en diagonale dans tous les sens."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "A game offer anyone in the room can accept, instead of one sent to a single friend."
-msgstr ""
+msgstr "Une proposition de partie que tout le monde dans le salon peut accepter, au lieu d'un seul ami."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "A game waiting for players. Sit in a free seat, then the host starts it when enough people are ready."
-msgstr ""
+msgstr "Une partie qui attend des joueurs. Prends une place libre, puis l'hôte lance la partie quand assez de monde est prêt."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "A guest piece from Chaos that moves like a queen or like a knight."
-msgstr ""
+msgstr "Une pièce invitée du Chaos qui se déplace comme une dame ou comme un cavalier."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "A guest piece from Chinese chess: moves like a rook, but captures by jumping over exactly one piece."
-msgstr ""
+msgstr "Une pièce invitée des échecs chinois : elle se déplace comme une tour, mais prend en sautant par-dessus exactement une pièce."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "A guest piece from draughts: steps diagonally forward and captures by jumping over a neighbor, maybe several times."
-msgstr ""
+msgstr "Une pièce invitée des dames : elle avance en diagonale et prend en sautant par-dessus une pièce voisine, parfois plusieurs fois."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "A guest piece that moves like a rook and digs under the board from the left edge to the right one."
-msgstr ""
+msgstr "Une pièce invitée qui se déplace comme une tour et creuse sous l'échiquier du bord gauche au bord droit."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "A king's home row. Boxed in by its own pawns, a rook or queen there can checkmate it."
-msgstr ""
+msgstr "La rangée de départ du roi. Enfermé par ses propres pions, il peut y être maté par une tour ou une dame."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "A pawn that just moved two squares can be captured by an enemy pawn beside it, as if it had moved only one."
-msgstr ""
+msgstr "Un pion qui vient d'avancer de deux cases peut être pris par un pion adverse à côté de lui, comme s'il n'avait avancé que d'une case."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "A pawn that reaches the last row turns into a queen, rook, bishop or knight. Most people pick a queen."
-msgstr ""
+msgstr "Un pion qui atteint la dernière rangée devient une dame, une tour, un fou ou un cavalier. La plupart choisissent la dame."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "A pawn with no friendly pawns on the files next to it, so only pieces can defend it."
-msgstr ""
+msgstr "Un pion sans pion allié sur les colonnes voisines : seules des pièces peuvent le défendre."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "A piece can't move without exposing a more valuable piece behind it, like its king or queen."
-msgstr ""
+msgstr "Une pièce ne peut pas bouger sans exposer une pièce plus précieuse derrière elle, comme son roi ou sa dame."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "A piece of a player who is out. It blocks the way and can be taken, but never moves."
-msgstr ""
+msgstr "Une pièce d'un joueur éliminé. Elle bloque le passage et peut être prise, mais ne bouge jamais."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "A piece that can be taken for free, because nothing protects it or a cheaper piece attacks it."
-msgstr ""
+msgstr "Une pièce qu'on peut prendre gratuitement, car rien ne la protège ou une pièce moins chère l'attaque."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "A pin in reverse: the valuable piece is in front, and when it moves you take the one behind."
-msgstr ""
+msgstr "Un clouage à l'envers : la pièce précieuse est devant, et quand elle bouge, tu prends celle de derrière."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "A safe square in the enemy half that no enemy pawn can ever attack. Great for a knight."
-msgstr ""
+msgstr "Une case sûre dans le camp adverse qu'aucun pion ennemi ne pourra jamais attaquer. Idéale pour un cavalier."
 
 #: apps/web/src/app/shell/ServerStatus.tsx
 msgid "A short update is coming after your game."
-msgstr ""
+msgstr "Une courte mise à jour arrive après ta partie."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "A special move: the king steps two squares toward a rook and the rook jumps over it. Only if neither has moved yet."
-msgstr ""
+msgstr "Un coup spécial : le roi se déplace de deux cases vers une tour et la tour saute par-dessus. Seulement si aucun des deux n'a encore bougé."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "A square that wins the game: if your king gets there, your pawn will promote whatever the other side does."
-msgstr ""
+msgstr "Une case gagnante : si ton roi l'atteint, ton pion sera promu quoi que fasse l'adversaire."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Abort"
-msgstr ""
+msgstr "Annuler"
 
 #: apps/web/src/lib/engine/levels.ts
 msgid "about {rating}"
-msgstr ""
+msgstr "environ {rating}"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Accuracy"
-msgstr ""
+msgstr "Précision"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Amazon"
-msgstr ""
+msgstr "Amazone"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Asking your opponent to undo your last move. If they say yes, you play that turn again."
-msgstr ""
+msgstr "Demander à ton adversaire d'annuler ton dernier coup. S'il accepte, tu rejoues ce tour."
 
 #: apps/web/src/ui/kit/UserAvatar.tsx
 msgid "away"
-msgstr ""
+msgstr "absent"
 
 #: apps/web/src/app/shell/ServerStatus.tsx
 msgid "Back in a few seconds."
-msgstr ""
+msgstr "De retour dans quelques secondes."
 
 #: apps/web/src/app/shell/ServerStatus.tsx
 msgid "Back in a few seconds. Your game is saved and the clocks are paused."
-msgstr ""
+msgstr "De retour dans quelques secondes. Ta partie est sauvegardée et les pendules sont en pause."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Back rank"
-msgstr ""
+msgstr "Dernière rangée"
 
 #: apps/web/src/lib/engine/levels.ts
 msgid "Beginner"
-msgstr ""
+msgstr "Débutant"
 
 #: apps/web/src/app/shell/nav.ts
 msgid "Beta"
-msgstr ""
+msgstr "Bêta"
 
 #: apps/web/src/boards/FourPlayerBoard.tsx
 msgctxt "piece in a sentence"
 msgid "bishop"
-msgstr ""
+msgstr "fou"
 
 #: apps/web/src/boards/Pocket.tsx
 msgid "Black pocket"
-msgstr ""
+msgstr "Réserve des Noirs"
 
 #: apps/web/src/ui/kit/move-tiles.ts
 msgid "Blunder"
-msgstr ""
+msgstr "Gaffe"
 
 #: apps/web/src/boards/MiniBoard.tsx
 msgid "Board"
-msgstr ""
+msgstr "Échiquier"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Bonus seconds added to your clock after every move you make. \"3+2\" means 3 minutes plus 2 seconds per move."
-msgstr ""
+msgstr "Secondes bonus ajoutées à ta pendule après chacun de tes coups. « 3+2 » veut dire 3 minutes plus 2 secondes par coup."
 
 #: apps/web/src/lib/trpc.ts
 msgid "Can't reach Rok right now. Check your connection and try again."
-msgstr ""
+msgstr "Impossible de joindre Rok. Vérifie ta connexion et réessaie."
 
 #: apps/web/src/app/shell/TopBar.tsx
 msgid "Can't reach the room"
-msgstr ""
+msgstr "Salon injoignable"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Cancel a game before both players have moved. Nobody wins or loses."
-msgstr ""
+msgstr "Annuler une partie avant que les deux joueurs aient joué. Personne ne gagne ni ne perd."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Cannon"
-msgstr ""
+msgstr "Canon"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Castling"
-msgstr ""
+msgstr "Roque"
 
 #: apps/web/src/lib/engine/levels.ts
 msgid "Casual"
-msgstr ""
+msgstr "Loisir"
 
 #: apps/web/src/app/shell/nav.ts
 msgid "Chaos"
-msgstr ""
+msgstr "Chaos"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Check"
-msgstr ""
+msgstr "Échec"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Checkmate"
-msgstr ""
+msgstr "Échec et mat"
 
 #: apps/web/src/ui/dialog.tsx
 msgid "Close"
-msgstr ""
+msgstr "Fermer"
 
 #: apps/web/src/lib/engine/levels.ts
 msgid "Club player"
-msgstr ""
+msgstr "Joueur de club"
 
 #: apps/web/src/lib/engine/RobotAvatar.tsx
 msgid "Computer level {level}, {name}"
-msgstr ""
+msgstr "Ordinateur niveau {level}, {name}"
 
 #: apps/web/src/features/experiments/SurveySlot.tsx
 msgid "Confusing"
-msgstr ""
+msgstr "Déroutante"
 
 #: apps/web/src/app/shell/AppShell.tsx
 msgid "Couldn't connect"
-msgstr ""
+msgstr "Connexion impossible"
 
 #: apps/web/src/boards/themes.ts
 msgid "Cream and mint, orange bezel"
-msgstr ""
+msgstr "Crème et menthe, cadre orange"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Daily quest"
-msgstr ""
+msgstr "Quête du jour"
 
 #: apps/web/src/boards/themes.ts
 msgid "Dark squares, lime glow"
-msgstr ""
+msgstr "Cases sombres, lueur citron vert"
 
 #: apps/web/src/boards/themes.ts
 msgid "Deep space with tiny stars"
-msgstr ""
+msgstr "Espace profond et petites étoiles"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Draughts king"
-msgstr ""
+msgstr "Dame de dames"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Draughts man"
-msgstr ""
+msgstr "Pion de dames"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Draw"
-msgstr ""
+msgstr "Nulle"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Drop"
-msgstr ""
+msgstr "Parachutage"
 
 #: apps/web/src/boards/Pocket.tsx
 msgid "Drop on {square}"
-msgstr ""
+msgstr "Parachuter en {square}"
 
 #: apps/web/src/lib/i18n/dnd.ts
 msgid "Dropped on {square}."
-msgstr ""
+msgstr "Posée sur {square}."
 
 #: apps/web/src/lib/i18n/dnd.ts
 msgid "Dropped."
-msgstr ""
+msgstr "Posée."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "En passant"
-msgstr ""
+msgstr "Prise en passant"
 
 #: apps/web/src/app/shell/RouteError.tsx
 msgid "Error code: {code}"
-msgstr ""
+msgstr "Code d'erreur : {code}"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Evaluation"
-msgstr ""
+msgstr "Évaluation"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Every filled bar in Advanced training counts. Two bars make one level."
-msgstr ""
+msgstr "Chaque barre remplie en entraînement avancé compte. Deux barres font un niveau."
 
 #: apps/web/src/lib/engine/levels.ts
 msgid "Expert"
-msgstr ""
+msgstr "Expert"
 
 #: apps/web/src/lib/engine/levels.ts
 msgid "First steps"
-msgstr ""
+msgstr "Premiers pas"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Follow a game live without playing in it."
-msgstr ""
+msgstr "Suivre une partie en direct sans y jouer."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Fork"
-msgstr ""
+msgstr "Fourchette"
 
 #: apps/web/src/boards/themes.ts
 msgid "Frosted glass, icy blue"
-msgstr ""
+msgstr "Verre givré, bleu glacier"
 
 #: apps/web/src/app/shell/FullscreenButton.tsx
 msgid "Full screen"
-msgstr ""
+msgstr "Plein écran"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Giving up the game. Your opponent wins."
-msgstr ""
+msgstr "Renoncer à la partie. Ton adversaire gagne."
 
 #: apps/web/src/app/shell/NotFound.tsx
 msgid "Go to today's quest"
-msgstr ""
+msgstr "Aller à la quête du jour"
 
 #: apps/web/src/ui/kit/move-tiles.ts
 msgid "Good"
-msgstr ""
+msgstr "Bon"
 
 #: apps/web/src/ui/kit/HelpSheet.tsx
 msgid "Got it, hide this tip"
-msgstr ""
+msgstr "Compris, masquer cette astuce"
 
 #: apps/web/src/ui/kit/HelpSheet.tsx
 msgid "Got it!"
-msgstr ""
+msgstr "Compris !"
 
 #: apps/web/src/lib/engine/levels.ts
 msgid "Grandmaster"
-msgstr ""
+msgstr "Grand maître"
 
 #: apps/web/src/features/experiments/SurveySlot.tsx
 msgid "Great"
-msgstr ""
+msgstr "Super"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Grey stone"
-msgstr ""
+msgstr "Pierre grise"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Hanging piece"
-msgstr ""
+msgstr "Pièce en prise"
 
 #: apps/web/src/app/shell/ServerStatus.tsx
 msgid "Hide this note"
-msgstr ""
+msgstr "Masquer ce message"
 
 #: apps/web/src/ui/kit/HelpSheet.tsx
 msgid "How {name} works"
-msgstr ""
+msgstr "Comment fonctionne {name}"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "How close your moves were to the computer's best moves, from 0 to 100."
-msgstr ""
+msgstr "À quel point tes coups étaient proches des meilleurs coups de l'ordinateur, de 0 à 100."
 
 #: apps/web/src/features/experiments/SurveySlot.tsx
 msgid "How did that game feel?"
-msgstr ""
+msgstr "Alors, cette partie ?"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "How much time each player gets for the whole game, like \"5+3\": 5 minutes each, plus 3 seconds per move."
-msgstr ""
+msgstr "Le temps dont dispose chaque joueur pour toute la partie, par exemple « 5+3 » : 5 minutes chacun, plus 3 secondes par coup."
 
 #: apps/web/src/ui/kit/HelpSheet.tsx
 msgid "How to play"
-msgstr ""
+msgstr "Comment jouer"
 
 #: apps/web/src/lib/engine/levels.ts
 msgid "Improving"
-msgstr ""
+msgstr "En progrès"
 
 #: apps/web/src/ui/kit/move-tiles.ts
 msgid "Inaccuracy"
-msgstr ""
+msgstr "Imprécision"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Increment"
-msgstr ""
+msgstr "Incrément"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Instead of moving, place a piece from your pocket on any empty square."
-msgstr ""
+msgstr "Au lieu de jouer un coup, pose une pièce de ta réserve sur n'importe quelle case vide."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Isolated pawn"
-msgstr ""
+msgstr "Pion isolé"
 
 #: apps/web/src/app/shell/CommunityLinks.tsx
 msgid "Join the Rok Discord"
-msgstr ""
+msgstr "Rejoins le Discord de Rok"
 
 #: apps/web/src/ui/kit/ConfirmButton.tsx
 msgid "Keep going"
-msgstr ""
+msgstr "Continuer"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Key square"
-msgstr ""
+msgstr "Case clé"
 
 #: apps/web/src/boards/FourPlayerBoard.tsx
 msgctxt "piece in a sentence"
 msgid "king"
-msgstr ""
+msgstr "roi"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Kings face each other with one square between. The side not to move wins the standoff and makes the other king give way."
-msgstr ""
+msgstr "Les rois se font face avec une case entre eux. Le camp qui n'a pas le trait gagne ce face-à-face et force l'autre roi à céder."
 
 #: apps/web/src/boards/FourPlayerBoard.tsx
 msgctxt "piece in a sentence"
 msgid "knight"
-msgstr ""
+msgstr "cavalier"
 
 #: apps/web/src/app/shell/nav.ts
 msgid "Learn"
-msgstr ""
+msgstr "Apprendre"
 
 #: apps/web/src/app/shell/CompactSummary.tsx
 msgid "Learning: {learning}"
-msgstr ""
+msgstr "En apprentissage : {learning}"
 
 #: apps/web/src/app/shell/FullscreenButton.tsx
 msgid "Leave full screen"
-msgstr ""
+msgstr "Quitter le plein écran"
 
 #: apps/web/src/lib/engine/levels.ts
 msgid "Level {level}"
-msgstr ""
+msgstr "Niveau {level}"
 
 #: apps/web/src/app/shell/NavLinks.tsx
 msgid "Main"
-msgstr ""
+msgstr "Menu principal"
 
 #: apps/web/src/boards/themes.ts
 msgid "Maple and walnut wood grain"
-msgstr ""
+msgstr "Veinures d'érable et de noyer"
 
 #: apps/web/src/lib/engine/levels.ts
 msgid "Master"
-msgstr ""
+msgstr "Maître"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Material"
-msgstr ""
+msgstr "Matériel"
 
 #: apps/web/src/ui/kit/move-tiles.ts
 msgid "Mistake"
-msgstr ""
+msgstr "Erreur"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Mole"
-msgstr ""
+msgstr "Taupe"
 
 #: apps/web/src/ui/kit/MoveTiles.tsx
 msgid "Move {move}: {quality}"
-msgstr ""
+msgstr "Coup {move} : {quality}"
 
 #: apps/web/src/lib/i18n/dnd.ts
 msgid "Move cancelled. The piece is back on {square}."
-msgstr ""
+msgstr "Coup annulé. La pièce est revenue sur {square}."
 
 #: apps/web/src/boards/MoveList.tsx
 msgid "No moves yet"
-msgstr ""
+msgstr "Aucun coup pour l'instant"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Nobody wins: both players agree to stop, or the position makes winning impossible."
-msgstr ""
+msgstr "Personne ne gagne : les deux joueurs acceptent d'arrêter, ou la position rend la victoire impossible."
 
 #: apps/web/src/ui/kit/move-tiles.ts
 msgid "Not checked yet"
-msgstr ""
+msgstr "Pas encore vérifié"
 
 #: apps/web/src/features/experiments/SurveySlot.tsx
 msgid "Not now"
-msgstr ""
+msgstr "Pas maintenant"
 
 #: apps/web/src/lib/i18n/dnd.ts
 msgid "Not over a square."
-msgstr ""
+msgstr "Hors des cases."
 
 #: apps/web/src/app/shell/NotFound.tsx
 msgid "Nothing here"
-msgstr ""
+msgstr "Rien ici"
 
 #: apps/web/src/boards/captureTrays.ts
 msgid "Nothing taken"
-msgstr ""
+msgstr "Aucune prise"
+
+#: apps/web/src/ui/sonner.tsx
+msgid "Notifications"
+msgstr "Notifications"
 
 #: apps/web/src/ui/kit/UserAvatar.tsx
 msgid "offline"
-msgstr ""
+msgstr "hors ligne"
 
 #: apps/web/src/features/experiments/SurveySlot.tsx
 msgctxt "survey answer: the game was fine"
 msgid "OK"
-msgstr ""
+msgstr "Correcte"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "One new winning position each day, the same for everyone. Win it in as few moves as you can."
-msgstr ""
+msgstr "Une nouvelle position gagnante chaque jour, la même pour tous. Gagne en le moins de coups possible."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "One piece attacks two enemy pieces at once. Your opponent can save only one of them."
-msgstr ""
+msgstr "Une pièce attaque deux pièces adverses à la fois. Ton adversaire ne peut en sauver qu'une."
 
 #: apps/web/src/ui/kit/UserAvatar.tsx
 msgid "online"
-msgstr ""
+msgstr "en ligne"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Open challenge"
-msgstr ""
+msgstr "Défi ouvert"
 
 #: apps/web/src/app/shell/CommunityLinks.tsx
 msgid "Open source on GitHub"
-msgstr ""
+msgstr "Open source sur GitHub"
 
 #: apps/web/src/app/shell/CompactSummary.tsx
 msgid "Open the Activity to play"
-msgstr ""
+msgstr "Ouvre l'Activité pour jouer"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Opposition"
-msgstr ""
+msgstr "Opposition"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Out of time"
-msgstr ""
+msgstr "Temps écoulé"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Outpost"
-msgstr ""
+msgstr "Avant-poste"
 
 #: apps/web/src/lib/i18n/dnd.ts
 msgid "Over {square}."
-msgstr ""
+msgstr "Sur {square}."
 
 #: apps/web/src/boards/FourPlayerBoard.tsx
 msgctxt "piece in a sentence"
 msgid "pawn"
-msgstr ""
+msgstr "pion"
 
 #: apps/web/src/boards/themes.ts
 msgid "Peach and coral, berry bezel"
-msgstr ""
+msgstr "Pêche et corail, cadre baie"
 
 #: apps/web/src/lib/i18n/dnd.ts
 msgid "Picked up the piece on {square}."
-msgstr ""
+msgstr "Pièce prise sur {square}."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Pieces your teammate captured, waiting for you to drop them onto your board."
-msgstr ""
+msgstr "Les pièces prises par ton coéquipier, prêtes à être parachutées sur ton échiquier."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Pin"
-msgstr ""
+msgstr "Clouage"
 
 #: apps/web/src/app/shell/nav.ts
 msgid "Play"
-msgstr ""
+msgstr "Jouer"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Play again with the same people and settings. Colors swap."
-msgstr ""
+msgstr "Rejouer avec les mêmes personnes et paramètres. Les couleurs sont inversées."
 
 #: apps/web/src/app/shell/SignInCard.tsx
 msgid "Play chess with your friends"
-msgstr ""
+msgstr "Joue aux échecs avec tes amis"
 
 #: apps/web/src/ui/kit/PlayerChip.tsx
 msgid "plays Black"
-msgstr ""
+msgstr "joue avec les Noirs"
 
 #: apps/web/src/ui/kit/PlayerChip.tsx
 msgid "plays White"
-msgstr ""
+msgstr "joue avec les Blancs"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Pocket"
-msgstr ""
+msgstr "Réserve"
+
+#: apps/web/src/lib/engine/EngineCredit.tsx
+msgid "Powered by <0>Stockfish</0>"
+msgstr "Propulsé par <0>Stockfish</0>"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Promotion"
-msgstr ""
+msgstr "Promotion"
 
 #: apps/web/src/boards/FourPlayerBoard.tsx
 msgctxt "piece in a sentence"
 msgid "queen"
-msgstr ""
+msgstr "dame"
 
 #: apps/web/src/app/shell/nav.ts
 msgid "Quest"
-msgstr ""
+msgstr "Quête"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Rematch"
-msgstr ""
+msgstr "Revanche"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Repertoire"
-msgstr ""
+msgstr "Répertoire"
 
 #: apps/web/src/app/shell/RouteError.tsx
 msgid "Report it"
-msgstr ""
+msgstr "Signaler"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Resign"
-msgstr ""
+msgstr "Abandonner"
 
 #: apps/web/src/app/shell/ServerStatus.tsx
 msgid "Rok is updating"
-msgstr ""
+msgstr "Rok se met à jour"
 
 #: apps/web/src/app/shell/ServerStatus.tsx
 msgid "Rok updates in a moment. New games start right after."
-msgstr ""
+msgstr "Rok se met à jour dans un instant. Les nouvelles parties reprennent juste après."
 
 #: apps/web/src/app/shell/TopBar.tsx
 msgid "Rok, today's quest"
-msgstr ""
+msgstr "Rok, la quête du jour"
 
 #: apps/web/src/boards/FourPlayerBoard.tsx
 msgctxt "piece in a sentence"
 msgid "rook"
-msgstr ""
+msgstr "tour"
 
 #: apps/web/src/app/shell/Splash.tsx
 msgid "Setting up the board…"
-msgstr ""
+msgstr "Installation de l'échiquier…"
 
 #: apps/web/src/app/shell/UserMenu.tsx
 msgid "Settings"
-msgstr ""
+msgstr "Paramètres"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Short for simultaneous: one player plays several opponents at once, each on their own board."
-msgstr ""
+msgstr "Un joueur affronte plusieurs adversaires à la fois, chacun sur son propre échiquier."
 
 #: apps/web/src/app/shell/TopBar.tsx
 msgid "Sign in"
-msgstr ""
+msgstr "Se connecter"
 
 #: apps/web/src/app/shell/AppShell.tsx
 msgid "Sign in to play"
-msgstr ""
+msgstr "Connecte-toi pour jouer"
 
 #: apps/web/src/app/shell/SignInCard.tsx
 msgid "Sign in with Discord"
-msgstr ""
+msgstr "Se connecter avec Discord"
 
 #: apps/web/src/app/shell/SignInCard.tsx
 msgid "Sign in with Discord to play, chat and climb the leaderboard."
-msgstr ""
+msgstr "Connecte-toi avec Discord pour jouer, discuter et grimper au classement."
 
 #: apps/web/src/app/shell/UserMenu.tsx
 msgid "Sign out"
-msgstr ""
+msgstr "Se déconnecter"
 
 #: apps/web/src/routes/auth.done.tsx
 msgid "Sign-in expired. Please try again."
-msgstr ""
+msgstr "Connexion expirée. Réessaie."
 
 #: apps/web/src/routes/auth.done.tsx
 msgid "Signing you in…"
-msgstr ""
+msgstr "Connexion en cours…"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Simul"
-msgstr ""
+msgstr "Simultanée"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Skewer"
-msgstr ""
+msgstr "Enfilade"
 
 #: apps/web/src/boards/themes.ts
 msgid "Sky and sea blue, navy bezel"
-msgstr ""
+msgstr "Bleu ciel et mer, cadre marine"
 
 #: apps/web/src/boards/themes.ts
 msgid "Soft candy squares"
-msgstr ""
+msgstr "Cases douces bonbon"
 
 #: apps/web/src/app/shell/RouteError.tsx
 msgid "Something broke"
-msgstr ""
+msgstr "Quelque chose a planté"
 
 #: apps/web/src/lib/trpc.ts
 msgid "Something went wrong"
-msgstr ""
+msgstr "Un problème est survenu"
 
 #: apps/web/src/app/shell/AppShell.tsx
 msgid "Something went wrong while signing in."
-msgstr ""
+msgstr "Un problème est survenu pendant la connexion."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Stalemate"
-msgstr ""
+msgstr "Pat"
 
 #: apps/web/src/lib/engine/levels.ts
 msgid "Strong club"
-msgstr ""
+msgstr "Bon joueur de club"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Table"
-msgstr ""
+msgstr "Table"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Takeback"
-msgstr ""
+msgstr "Reprise"
 
 #: apps/web/src/features/experiments/SurveySlot.tsx
 msgid "Thanks! That helps us make Rok better."
-msgstr ""
+msgstr "Merci ! Ça nous aide à améliorer Rok."
 
 #: apps/web/src/app/shell/RouteError.tsx
 msgid "That one's on us. Your streak and games are safe. Try again, and if it keeps happening, tell us what you were doing."
-msgstr ""
+msgstr "C'est notre faute. Ta série et tes parties sont en sécurité. Réessaie, et si ça continue, dis-nous ce que tu faisais."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "The computer's best moves from here, each with the moves it expects next and who comes out ahead."
-msgstr ""
+msgstr "Les meilleurs coups de l'ordinateur depuis cette position, avec la suite attendue et qui prend l'avantage."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "The computer's guess of who is better, in pawns. \"+2.5\" means White is ahead by about two and a half pawns."
-msgstr ""
+msgstr "L'estimation de l'ordinateur sur qui est mieux, en pions. « +2.5 » signifie que les Blancs ont environ deux pions et demi d'avance."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "The king is in check and has no way out. That ends the game and the attacker wins."
-msgstr ""
+msgstr "Le roi est en échec et ne peut pas s'en sortir. La partie s'arrête et l'attaquant gagne."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "The king is under attack. The player in check must get out of it right away."
-msgstr ""
+msgstr "Le roi est attaqué. Le joueur en échec doit s'en sortir tout de suite."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "The openings you choose to play, and the moves you know in them."
-msgstr ""
+msgstr "Les ouvertures que tu choisis de jouer, et les coups que tu y connais."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "The pieces you have left. Rough values: pawn 1, knight 3, bishop 3, rook 5, queen 9."
-msgstr ""
+msgstr "Les pièces qu'il te reste. Valeurs approximatives : pion 1, cavalier 3, fou 3, tour 5, dame 9."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "The player to move isn't in check but has no legal move. The game is a draw."
-msgstr ""
+msgstr "Le joueur au trait n'est pas en échec mais n'a aucun coup légal. La partie est nulle."
 
 #: apps/web/src/app/shell/NotFound.tsx
 msgid "This page wandered off the board."
-msgstr ""
+msgstr "Cette page s'est échappée de l'échiquier."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Time control"
-msgstr ""
+msgstr "Cadence"
 
 #: apps/web/src/ui/kit/HelpSheet.tsx
 msgid "Tips"
-msgstr ""
+msgstr "Astuces"
 
 #: apps/web/src/lib/i18n/dnd.ts
 msgid "To pick up a piece, press the space bar. Use the arrow keys to move it. Press space again to drop it, or Escape to cancel."
-msgstr ""
+msgstr "Pour prendre une pièce, appuie sur Espace. Déplace-la avec les flèches. Appuie à nouveau sur Espace pour la poser, ou sur Échap pour annuler."
 
 #: apps/web/src/features/experiments/SurveySlot.tsx
 msgid "Too slow"
-msgstr ""
+msgstr "Trop lente"
 
 #: apps/web/src/boards/captureTrays.ts
 msgid "Took {pieces}"
-msgstr ""
+msgstr "A pris {pieces}"
 
 #: apps/web/src/boards/captureTrays.ts
 msgid "Took {pieces}, up {lead}"
-msgstr ""
+msgstr "A pris {pieces}, +{lead}"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Top lines"
-msgstr ""
+msgstr "Meilleures variantes"
 
 #: apps/web/src/boards/themes.ts
 msgid "Tournament green cloth"
-msgstr ""
+msgstr "Tapis vert de tournoi"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Training level"
-msgstr ""
+msgstr "Niveau d'entraînement"
 
 #: apps/web/src/app/shell/AppShell.tsx
 #: apps/web/src/app/shell/RouteError.tsx
 msgid "Try again"
-msgstr ""
+msgstr "Réessayer"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Watch"
-msgstr ""
+msgstr "Regarder"
 
 #: apps/web/src/ui/kit/InfoHint.tsx
 msgid "What's this?"
-msgstr ""
+msgstr "C'est quoi ?"
 
 #: apps/web/src/boards/themes.ts
 msgid "White and jade stone"
-msgstr ""
+msgstr "Pierre blanche et jade"
 
 #: apps/web/src/boards/Pocket.tsx
 msgid "White pocket"
-msgstr ""
+msgstr "Réserve des Blancs"
 
 #: apps/web/src/app/shell/nav.ts
 msgctxt "nav tab for your profile"
 msgid "You"
-msgstr ""
+msgstr "Toi"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Your clock reached zero. You lose, unless your opponent has too few pieces left to ever checkmate."
-msgstr ""
+msgstr "Ta pendule est à zéro. Tu perds, sauf si ton adversaire n'a plus assez de pièces pour mater."
 
 #: apps/web/src/app/shell/UserMenu.tsx
 msgid "Your menu"
-msgstr ""
+msgstr "Ton menu"
 
 #: apps/web/src/app/shell/UserMenu.tsx
 msgid "Your menu: settings and sign out"
-msgstr ""
+msgstr "Ton menu : paramètres et déconnexion"
 
 #: apps/web/src/ui/kit/MoveTiles.tsx
 msgid "Your moves"
-msgstr ""
+msgstr "Tes coups"

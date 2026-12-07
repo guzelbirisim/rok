@@ -1,9 +1,12 @@
+import { useLingui } from '@lingui/react/macro';
 import { Toaster as Sonner, type ToasterProps } from 'sonner';
 
 /** App-wide toasts. Call `toast('Saved!')` / `toast.error(...)` from 'sonner' anywhere. */
 export function Toaster(props: ToasterProps) {
+  const { t } = useLingui();
   return (
     <Sonner
+      containerAriaLabel={t`Notifications`}
       theme="dark"
       position="top-center"
       toastOptions={{

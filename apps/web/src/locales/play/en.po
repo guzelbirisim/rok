@@ -323,6 +323,10 @@ msgstr "And {rest} more. Search to find someone."
 msgid "And that is you. Champion!"
 msgstr "And that is you. Champion!"
 
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Angry"
+msgstr "Angry"
+
 #: apps/web/src/features/play/ChallengeCard.tsx
 msgid "Anyone"
 msgstr "Anyone"
@@ -1270,6 +1274,10 @@ msgstr "Next page"
 msgid "Next round"
 msgstr "Next round"
 
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Nice one"
+msgstr "Nice one"
+
 #: apps/web/src/features/session/OfferBanner.tsx
 msgid "No"
 msgstr "No"
@@ -1697,6 +1705,10 @@ msgstr "resignation"
 msgid "Resigned"
 msgstr "Resigned"
 
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Respect"
+msgstr "Respect"
+
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Resume"
 msgstr "Resume"
@@ -1708,6 +1720,10 @@ msgstr "Resume when you want your next game."
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "Review"
 msgstr "Review"
+
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Rok crew"
+msgstr "Rok crew"
 
 #: apps/web/src/features/reactions/emotes.ts
 msgid "Rok stickers"
@@ -1782,6 +1798,10 @@ msgstr "Sent"
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Set up a game anyway"
 msgstr "Set up a game anyway"
+
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Shocked"
+msgstr "Shocked"
 
 #: apps/web/src/features/play/AloneInDm.tsx
 #: apps/web/src/features/play/Lobby.tsx
@@ -1902,6 +1922,10 @@ msgstr "Status"
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Stay here, your game opens by itself."
 msgstr "Stay here, your game opens by itself."
+
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Sticker packs"
+msgstr "Sticker packs"
 
 #: apps/web/src/features/reactions/ReactionButton.tsx
 msgid "Stickers"

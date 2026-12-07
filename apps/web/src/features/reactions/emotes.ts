@@ -1,6 +1,6 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
-import type { ReactionEmote, StickerId, StickerPackId } from '@rok/shared';
+import { type ReactionEmote, STICKERS, type StickerId, type StickerPackId } from '@rok/shared';
 import type { IllustrationName } from '@/assets/illustrations';
 
 /** Each emote's picture and its name for screen readers and the picker. */
@@ -15,8 +15,16 @@ export const EMOTES: Record<ReactionEmote, { art: IllustrationName; label: Messa
   crown: { art: 'crown', label: msg`Great move` },
 };
 
-/** Each sticker's name for screen readers and the picker (the art loads with `stickerArt`). */
+/** Each sticker's name for screen readers and the picker (the art loads with `useStickerArt`). */
 export const STICKER_LABELS: Record<StickerId, MessageDescriptor> = {
+  rokLaugh: msg`Laugh`,
+  rokNice: msg`Nice one`,
+  pawnCry: msg`Crying`,
+  pawnShock: msg`Shocked`,
+  kingAngry: msg`Angry`,
+  kingTip: msg`Respect`,
+  knightGg: msg`Good game`,
+  knightThink: msg`Thinking`,
   gg: msg`Good game`,
   wow: msg`Wow`,
   laughing: msg`Laugh`,
@@ -34,7 +42,17 @@ export const STICKER_LABELS: Record<StickerId, MessageDescriptor> = {
 };
 
 export const STICKER_PACK_NAMES: Record<StickerPackId, MessageDescriptor> = {
+  rokCrew: msg`Rok crew`,
   rokStickers: msg`Rok stickers`,
   chessStickers: msg`Chess stickers`,
   partyStickers: msg`Party stickers`,
 };
+
+/** Which sticker packs are animated characters, drawn in code (`assets/characters`) instead of pictures. */
+export const CHARACTER_PACKS: Record<StickerPackId, boolean> = {
+  rokCrew: true,
+  rokStickers: false,
+  chessStickers: false,
+  partyStickers: false,
+};
+export const isCharacter = (sticker: StickerId): boolean => CHARACTER_PACKS[STICKERS[sticker]];

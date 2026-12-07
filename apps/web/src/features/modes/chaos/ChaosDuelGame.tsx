@@ -13,7 +13,7 @@ import { Panel } from '@/ui/kit/Panel';
 import { useFirstTime } from '@/ui/kit/useFirstTime';
 import { Tip } from '@/ui/tooltip';
 import { ChaosPocket } from '../../chaos/ChaosPocket';
-import { ChaosViewBoard, DraftCompact } from '../../chaos/CompactParts';
+import { ChaosCompactBoard, DraftCompact } from '../../chaos/CompactParts';
 import { DraftPoolPanel, useDraftScreen } from '../../chaos/DraftScreen';
 import { DropCoach } from '../../chaos/DropCoach';
 import { ARMY_NAMES, mutatorsLabel } from '../../chaos/labels';
@@ -90,7 +90,7 @@ function DuelDraft({ session, game, send, Seat, wide, frame }: GameViewProps<'ch
 function DuelPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewProps<'chaos'>) {
   const { t } = useLingui();
   const { bottom, top } = sidesOf(game);
-  const play = useChaosPlay(game, send);
+  const play = useChaosPlay(session.id, game, send);
   const board = game.board;
   const playing = game.you !== null && session.status === 'active';
   const paused = session.flagPending !== null;
@@ -298,7 +298,7 @@ function DuelPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewPr
 }
 
 /** PiP: the board beside the two seats; the draft shows its countdown instead. */
-export function ChaosDuelCompact({ session, game, Seat }: CompactViewProps<'chaos'>) {
+export function ChaosDuelCompact({ session, game, send, Seat }: CompactViewProps<'chaos'>) {
   const { bottom, top } = sidesOf(game);
   return game.phase === 'draft' ? (
     <DraftCompact deadlineAt={game.draft?.deadlineAt ?? null} label={mutatorsLabel(game.config)}>
@@ -306,17 +306,19 @@ export function ChaosDuelCompact({ session, game, Seat }: CompactViewProps<'chao
       <Seat seatId={bottom} size="sm" />
     </DraftCompact>
   ) : (
-    <DuelCompactBoard session={session} game={game} Seat={Seat} />
+    <DuelCompactBoard session={session} game={game} send={send} Seat={Seat} />
   );
 }
 
-function DuelCompactBoard({ session, game, Seat }: CompactViewProps<'chaos'>) {
+function DuelCompactBoard({ session, game, send, Seat }: CompactViewProps<'chaos'>) {
   const { bottom, top } = sidesOf(game);
   return (
     <GameFrame
       board={
-        <ChaosViewBoard
+        <ChaosCompactBoard
+          id={session.id}
           game={game}
+          send={send}
           bottom={bottom}
           overlay={
             <>

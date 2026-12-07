@@ -15,6 +15,7 @@ export type CosmeticSource = { type: 'free' } | { type: 'achievement'; achieveme
 /**
  * `effects`: capture effect packs (blasts sized by the piece taken, with their own sounds), played on your boards only.
  * `stickers`: sticker packs for reactions in a game (`STICKERS` in `reactions.ts`); every owned pack shows in the picker.
+ * A pack of animated characters is a sticker pack too, so later ones can be earned or sold like any other.
  */
 export type CosmeticKind = 'pieces' | 'board' | 'effects' | 'stickers';
 
@@ -49,6 +50,7 @@ export const COSMETICS = [
   { id: 'ocean', kind: 'board', source: unlock('quest-streak-3') },
   { id: 'sunset', kind: 'board', source: unlock('tournament-win') },
   { id: 'arcadeBlast', kind: 'effects', source: { type: 'paid', sku: 'effects-arcade-blast' } },
+  { id: 'rokCrew', kind: 'stickers', source: free },
   { id: 'rokStickers', kind: 'stickers', source: free },
   { id: 'chessStickers', kind: 'stickers', source: unlock('first-win') },
   { id: 'partyStickers', kind: 'stickers', source: unlock('chaos-survivor') },

@@ -75,6 +75,7 @@ The server reads these environment variables at runtime:
 | `DRAIN_TOKEN` | optional, secret; when set, `POST /drain` needs `Authorization: Bearer <DRAIN_TOKEN>` |
 | `TELEMETRY_STORE` | optional; where raw anonymous client events go: `none` (default, metrics only), `stdout` (one JSON line per event with `"stream":"telemetry"` and a `ts`, for the log shipper to route to a 90-day stream) or `sqlite:/data/telemetry.db` (a separate SQLite file on the data volume, trimmed nightly to 90 days). `apps/server/scripts/telemetry-export.ts` turns a SQLite file into the stdout lines for a one-time move |
 | `SENTRY_DSN` | optional, secret; GlitchTip (Sentry protocol) DSN for server error reports, errors only and without ids or request data, tagged with the image's `ROK_VERSION` as release; unset, nothing is reported |
+| `ANNOUNCE_RELEASES` | optional; `1` only on the live instance: on start, the bot posts new releases' What's new notes to the official Rok server's #announcements (`dry-run` only logs them). Unset, nothing is posted. See `docs/ops/deploy.md` |
 
 The image already sets `NODE_ENV=production`, `HOST=0.0.0.0`, `PORT=3001` and `DATA_DIR=/data`. Put the variables above in an env file outside the repo (not your development `.env`: its `DATA_DIR`, `PORT` and `NODE_ENV` would override the image's), then run it with a volume for the database:
 

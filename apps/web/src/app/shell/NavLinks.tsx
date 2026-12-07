@@ -83,13 +83,14 @@ export function BottomTabs() {
       aria-label={t`Main`}
       className="fixed inset-x-0 bottom-0 z-30 border-t-3 border-ink bg-[color-mix(in_oklab,var(--background)_80%,var(--ink))] px-3 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden"
     >
-      <ul className="mx-auto grid max-w-md grid-cols-5 gap-1.5">
+      {/* Equal tabs, except that a label too long for a fifth (French "Apprendre") widens its own tab. */}
+      <ul className="mx-auto flex max-w-md gap-1.5">
         {NAV_ITEMS.map((item) => (
-          <li key={item.href}>
+          <li key={item.href} className="flex-1">
             <HrefLink
               href={item.href}
               aria-current={isActive(item) ? 'page' : undefined}
-              className="arcade-label relative flex min-h-13.5 flex-col items-center justify-center gap-1 rounded-[14px] border-3 border-transparent text-[11px] text-muted-foreground outline-none transition-transform focus-visible:ring-4 focus-visible:ring-ring/60 active:scale-95 aria-[current=page]:border-ink aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground"
+              className="arcade-label relative flex min-h-13.5 flex-col items-center justify-center gap-1 rounded-[14px] border-3 border-transparent px-1 text-[11px] text-muted-foreground outline-none transition-transform focus-visible:ring-4 focus-visible:ring-ring/60 active:scale-95 aria-[current=page]:border-ink aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground"
             >
               <item.icon className="size-5.5" strokeWidth={2.4} aria-hidden />
               {i18n._(item.label)}

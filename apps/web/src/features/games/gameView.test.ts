@@ -125,6 +125,8 @@ describe('history rows', () => {
     expect(rowChip(en, row({ origin: 'daily' }))).toBe('Quest');
     expect(rowChip(en, row({ origin: 'computer', black: { kind: 'ai', level: 5 } }))).toBe('Bot · Club player');
     expect(rowChip(en, row({ mode: 'bughouse' }))).toBe('Bughouse');
+    expect(rowChip(en, row({ mode: 'simul', timeControl: null }))).toBe('Simul');
+    expect(rowTint(row({ mode: 'simul' }))).toBe('mint');
     expect(rowChip(en, row({}))).toBe('Classic 3+2');
     expect(rowChip(en, row({ timeControl: null }))).toBe('Classic');
     const chaos = { variant: 'atomic', guests: false, fog: true, draft: false, label: 'Chaos · Atomic + Fog', reason: 'explosion' };

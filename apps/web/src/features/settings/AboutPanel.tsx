@@ -1,4 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro';
+import { CHANGELOG, releasedOn } from '@rok/shared';
 import { Link } from '@tanstack/react-router';
 import { InfoIcon } from 'lucide-react';
 import { BUILD_DATE, BUILD_VERSION, shortVersion } from '@/lib/buildInfo';
@@ -7,7 +8,6 @@ import { cn } from '@/lib/utils';
 import { DiscordIcon, GitHubIcon } from '@/ui/kit/BrandIcons';
 import { ExternalLink } from '@/ui/kit/ExternalLink';
 import { Panel } from '@/ui/kit/Panel';
-import { CHANGELOG, releasedOn } from './changelog';
 
 /** Settings > About: which build this is, where Rok lives, the legal pages and what changed lately. */
 export function AboutPanel() {
@@ -64,7 +64,7 @@ export function AboutPanel() {
 }
 
 function WhatsNewList() {
-  const { i18n, t } = useLingui();
+  const { i18n } = useLingui();
   return (
     <section className="flex flex-col gap-2 border-ink border-t-3 pt-3">
       <h3 className="arcade-label text-sm">
@@ -77,8 +77,8 @@ function WhatsNewList() {
           </span>
           <ul className="flex flex-col gap-1 pl-5 text-sm leading-snug font-semibold">
             {entry.notes.map((note) => (
-              <li key={note.id} className="list-disc">
-                {t(note)}
+              <li key={note} className="list-disc">
+                {i18n._(note)}
               </li>
             ))}
           </ul>

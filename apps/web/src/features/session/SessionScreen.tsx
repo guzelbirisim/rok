@@ -148,7 +148,7 @@ interface ModeBits {
     clocks: ClockPosition,
     frame: (slots: FrameSlots) => ReactNode,
   ) => ReactNode;
-  renderCompact: () => ReactNode;
+  renderCompact: (send: (command: ModeCommand) => Promise<boolean>) => ReactNode;
 }
 
 function modeBits(view: SessionView, i18n: I18n): ModeBits {
@@ -190,10 +190,10 @@ function modeBits(view: SessionView, i18n: I18n): ModeBits {
             <ui.GameView session={session} game={game} send={send} Seat={Seat} wide={wide} clocks={clocks} frame={frame} />
           </Suspense>
         ) : null,
-      renderCompact: () =>
+      renderCompact: (send) =>
         game ? (
           <Suspense fallback={<Skeleton className="h-full" />}>
-            <ui.CompactView session={session} game={game} Seat={Seat} />
+            <ui.CompactView session={session} game={game} send={send} Seat={Seat} />
           </Suspense>
         ) : null,
     };
@@ -295,7 +295,7 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
               </div>
             ) : (
               <>
-                {bits.renderCompact()}
+                {bits.renderCompact(send)}
                 <OfferBadge alerts={alerts} />
                 <ReactionCorner />
               </>

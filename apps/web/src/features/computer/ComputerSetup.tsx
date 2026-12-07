@@ -169,7 +169,7 @@ export function ComputerSetup({ onStart }: { onStart: (settings: ComputerSetting
         {/* Short windows (Discord's focused view during a call) keep Play in sight at the bottom of the screen. */}
         <Button
           size="lg"
-          className="sticky bottom-3 z-10 h-auto min-h-14 w-full py-2 leading-tight max-lg:hidden"
+          className="sticky bottom-3 z-10 h-auto min-h-14 w-full whitespace-normal py-2 text-balance leading-tight max-lg:hidden"
           onClick={() => onStart(s)}
         >
           <Play /> <Trans>Play {name}</Trans>
@@ -177,7 +177,7 @@ export function ComputerSetup({ onStart }: { onStart: (settings: ComputerSetting
       </Panel>
       {/* Phones: the bots and options are long, so Play stays in reach above the tab bar. */}
       <div className="sticky bottom-[calc(var(--shell-bottom)+0.75rem)] z-10 lg:hidden">
-        <Button size="lg" className="h-auto min-h-14 w-full py-2 leading-tight" onClick={() => onStart(s)}>
+        <Button size="lg" className="h-auto min-h-14 w-full whitespace-normal py-2 text-balance leading-tight" onClick={() => onStart(s)}>
           <Play /> <Trans>Play {name}</Trans>
         </Button>
       </div>
@@ -225,8 +225,11 @@ function BotCard({
         {level}
       </span>
       <RobotAvatar level={level} size="md" fill={selected ? '#ffffff' : undefined} className="size-12" />
-      {/* Long names (Turkish "Güçlü kulüp oyuncusu") wrap to two even lines instead of being cut off. */}
-      <span className="arcade-label line-clamp-2 w-full text-sm text-balance break-words lg:text-xs">{t(levelName(level))}</span>
+      {/* Long names (Turkish "Güçlü kulüp oyuncusu") wrap to two even lines instead of being cut off; on the five-column grid
+          the letter spacing goes so one long word ("Großmeister") still fits on a line. */}
+      <span className="arcade-label line-clamp-2 w-full text-sm text-balance break-words lg:text-xs lg:tracking-normal">
+        {t(levelName(level))}
+      </span>
       <span className={cn('text-xs font-bold', selected ? 'text-ink' : 'text-muted-foreground')}>{t(levelStrength(level))}</span>
       {beaten ? (
         <Stars value={record?.stars ?? 0} size="sm" />

@@ -332,6 +332,7 @@ function useSaveFinished(game: ComputerGame, setGame: Props['setGame'], user: Pu
       termination: end.termination,
       moveTimes: game.moveTimes,
       clientId: game.id,
+      assists: { hints: game.hintsUsed, takebacks: game.takebacksUsed },
     });
   }, [end, game, user, mutate, attempt]);
 
@@ -356,7 +357,7 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
   const wide = useMediaQuery(WIDE);
   const both = useMediaQuery(BOTH_SIDES);
   const g = useComputerGame({ game, setGame });
-  const premove = usePremove({ fen: g.fen, myColor: game.color, onMove: g.onMove, enabled: !game.end });
+  const premove = usePremove({ id: `computer:${game.id}`, fen: g.fen, myColor: game.color, onMove: g.onMove, enabled: !game.end });
   const save = useSaveFinished(game, setGame, user);
   const fens = useMemo(() => [START_FEN, ...g.steps.map((s) => s.fen)], [g.steps]);
   const opening = useOpening(fens);
@@ -740,31 +741,36 @@ function ControlButtons({
 }) {
   const { t } = useLingui();
   const size = wide ? 'md' : 'sm';
+  // Two columns leave long words (French "Abandonner") little room: the icon moves above the label, and labels
+  // wrap, instead of spilling out of the button.
+  const fit = wide
+    ? 'h-auto min-h-11 flex-wrap gap-x-1 gap-y-0.5 whitespace-normal px-1.5 py-1.5 text-balance text-center leading-tight'
+    : undefined;
   return (
     <div className={cn(wide ? 'grid grid-cols-2 gap-x-2.5 gap-y-3' : 'contents')}>
       {game.hints && (
         <Tip label={t`Show the best move`}>
-          <Button size={size} variant="accent" onClick={onHint} disabled={!canHint}>
+          <Button size={size} className={fit} variant="accent" onClick={onHint} disabled={!canHint}>
             <Lightbulb /> {hintBusy ? <Trans>Hmm...</Trans> : <Trans>Hint</Trans>}
           </Button>
         </Tip>
       )}
       {game.takebacks && (
         <Tip label={t`Undo your last move`}>
-          <Button size={size} variant="secondary" onClick={onTakeback} disabled={!canTakeback}>
+          <Button size={size} className={fit} variant="secondary" onClick={onTakeback} disabled={!canTakeback}>
             <Undo2 /> <Trans>Take back</Trans>
           </Button>
         </Tip>
       )}
       <Tip label={t`Offer a draw`}>
-        <Button size={size} variant="secondary" onClick={onDraw} disabled={!canDraw}>
+        <Button size={size} className={fit} variant="secondary" onClick={onDraw} disabled={!canDraw}>
           <Equal /> <Trans context="offer a draw">Draw</Trans>
         </Button>
       </Tip>
       <ConfirmButton
         size={size}
         variant="secondary"
-        className="text-warning"
+        className={cn('text-warning', fit)}
         title={t`Resign?`}
         description={t`The bot wins this one.`}
         illustration="raisedHand"

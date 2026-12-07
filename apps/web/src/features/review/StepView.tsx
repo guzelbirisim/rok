@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
 import { Button } from '@/ui/button';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/ui/drawer';
-import { GLOSSARY, Illustration, InfoHint, Meter, Panel, Term, type Tint } from '@/ui/kit';
+import { Illustration, InfoHint, Meter, Panel, Term, type Tint } from '@/ui/kit';
 import { EvalBar } from './EvalBar';
 import { EvalGraph } from './EvalGraph';
 import { BEST_ARROW, CLASSIFICATION, ERROR_GLOW, PLAYED_ARROW } from './labels';
@@ -346,7 +346,7 @@ function ExplainCard({
                 {explained?.copy.term && (
                   <>
                     {' · '}
-                    <Term id={explained.copy.term}>{t(GLOSSARY[explained.copy.term].title).toLocaleLowerCase(i18n.locale)}</Term>
+                    <Term id={explained.copy.term} />
                   </>
                 )}
               </span>

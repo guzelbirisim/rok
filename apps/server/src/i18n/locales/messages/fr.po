@@ -10,24 +10,24 @@ msgstr ""
 #. js-lingui-explicit-id
 #: apps/server/src/trpc/context.ts
 msgid "Rok is open in too many places. Close a tab and try again."
-msgstr ""
+msgstr "Rok est ouvert à trop d'endroits. Ferme un onglet et réessaie."
 
 #. js-lingui-explicit-id
 #: apps/server/src/trpc/init.ts
 msgid "Something went wrong on our side. Try again."
-msgstr ""
+msgstr "Un problème est survenu de notre côté. Réessaie."
 
 #. js-lingui-explicit-id
 #: apps/server/src/trpc/init.ts
 msgid "Sign in first"
-msgstr ""
+msgstr "Connecte-toi d'abord"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/games/router.ts
 #: apps/server/src/modules/share/service.ts
 #: apps/server/src/sessions/service.ts
 msgid "Game not found"
-msgstr ""
+msgstr "Partie introuvable"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/board.ts
@@ -35,64 +35,64 @@ msgstr ""
 #: apps/server/src/modes/chaosffa/mode.ts
 #: apps/server/src/sessions/service.ts
 msgid "This game is over"
-msgstr ""
+msgstr "Cette partie est terminée"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/lobby/service.ts
 #: apps/server/src/modules/tournaments/service.ts
 #: apps/server/src/sessions/service.ts
 msgid "Join the room first"
-msgstr ""
+msgstr "Rejoins d'abord le salon"
 
 #. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "That game mode doesn't exist"
-msgstr ""
+msgstr "Ce mode de jeu n'existe pas"
 
 #. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "Those game settings aren't valid"
-msgstr ""
+msgstr "Ces paramètres de partie ne sont pas valides"
 
 #. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "That seat doesn't exist"
-msgstr ""
+msgstr "Cette place n'existe pas"
 
 #. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "This game needs {min} to {max} players"
-msgstr ""
+msgstr "Cette partie demande de {min} à {max} joueurs"
 
 #. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "That seat is taken"
-msgstr ""
+msgstr "Cette place est prise"
 
 #. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "You're not sitting at this table"
-msgstr ""
+msgstr "Tu n'es pas assis à cette table"
 
 #. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "Only the host can start the game"
-msgstr ""
+msgstr "Seul l'hôte peut lancer la partie"
 
 #. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "Waiting for everyone to be ready"
-msgstr ""
+msgstr "En attente que tout le monde soit prêt"
 
 #. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "Waiting for more players"
-msgstr ""
+msgstr "En attente d'autres joueurs"
 
 #. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "The game hasn't started yet"
-msgstr ""
+msgstr "La partie n'a pas encore commencé"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/bughouse/mode.ts
@@ -103,704 +103,704 @@ msgstr ""
 #: apps/server/src/modes/standard/mode.ts
 #: apps/server/src/sessions/service.ts
 msgid "You're not playing in this game"
-msgstr ""
+msgstr "Tu ne joues pas dans cette partie"
 
 #. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "Time ran out, so the game is paused. Wait for the answer."
-msgstr ""
+msgstr "Temps écoulé, la partie est en pause. Attends la réponse."
 
 #. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "That move isn't valid"
-msgstr ""
+msgstr "Ce coup n'est pas valide"
 
 #. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "The game changed, try again"
-msgstr ""
+msgstr "La partie a changé, réessaie"
 
 #. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "Finish this game first"
-msgstr ""
+msgstr "Termine d'abord cette partie"
 
 #. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "You didn't play in this game"
-msgstr ""
+msgstr "Tu n'as pas joué dans cette partie"
 
 #. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "Tournament games don't have rematches"
-msgstr ""
+msgstr "Pas de revanche dans les parties de tournoi"
 
 #. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "In Winner stays the line decides who plays next, so no rematch."
-msgstr ""
+msgstr "En « Le gagnant reste », la file d'attente décide qui joue ensuite, donc pas de revanche."
 
 #. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "Someone left, so no rematch this time"
-msgstr ""
+msgstr "Quelqu'un est parti, pas de revanche cette fois"
 
 #. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "Nobody is out of time right now"
-msgstr ""
+msgstr "Personne n'a de temps écoulé pour l'instant"
 
 #. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "Only the other side can decide this"
-msgstr ""
+msgstr "Seul l'adversaire peut décider"
 
 #. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "The game is paused right now"
-msgstr ""
+msgstr "La partie est en pause pour l'instant"
 
 #. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "You can't give time right now"
-msgstr ""
+msgstr "Tu ne peux pas donner de temps pour l'instant"
 
 #. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "One gift every 3 seconds"
-msgstr ""
+msgstr "Un cadeau toutes les 3 secondes"
 
 #. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "{name} is already in {max} games. Finish one first."
-msgstr ""
+msgstr "{name} a déjà {max} parties en cours. Il faut d'abord en finir une."
 
 #. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "The game already started"
-msgstr ""
+msgstr "La partie a déjà commencé"
 
 #. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "You're already at a table. Stand up there first."
-msgstr ""
+msgstr "Tu es déjà à une table. Quitte-la d'abord."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/lobby/service.ts
 #: apps/server/src/sessions/service.ts
 msgid "Finish your game first."
-msgstr ""
+msgstr "Termine d'abord ta partie."
 
 #. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "This game uses a mode that no longer exists"
-msgstr ""
+msgstr "Cette partie utilise un mode qui n'existe plus"
 
 #. js-lingui-explicit-id
 #: apps/server/src/platform/deploy.ts
 msgid "A short update is coming. New games can start again in a few minutes."
-msgstr ""
+msgstr "Une courte mise à jour arrive. Tu pourras relancer des parties dans quelques minutes."
 
 #. js-lingui-explicit-id
 #: apps/server/src/platform/discord.ts
 msgid "Discord sent something we could not read. Try again later."
-msgstr ""
+msgstr "Discord a envoyé quelque chose d'illisible. Réessaie plus tard."
 
 #. js-lingui-explicit-id
 #: apps/server/src/platform/discord.ts
 msgid "Discord sign-in ran out. Reopen Rok and try again."
-msgstr ""
+msgstr "La connexion Discord a expiré. Rouvre Rok et réessaie."
 
 #. js-lingui-explicit-id
 #: apps/server/src/platform/discord.ts
 msgid "Discord didn't take the picture. Try again in a moment."
-msgstr ""
+msgstr "Discord n'a pas pris l'image. Réessaie dans un instant."
 
 #. js-lingui-explicit-id
 #: apps/server/src/platform/limits.ts
 msgid "Slow down a little, then try again in a minute."
-msgstr ""
+msgstr "Ralentis un peu, puis réessaie dans une minute."
 
 #. js-lingui-explicit-id
 #: apps/server/src/platform/rooms.ts
 msgid "You're not in this Activity"
-msgstr ""
+msgstr "Tu n'es pas dans cette activité"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/tournaments/service.ts
 msgid "Tournament not found"
-msgstr ""
+msgstr "Tournoi introuvable"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/tournaments/service.ts
 msgid "You're not in this tournament"
-msgstr ""
+msgstr "Tu ne participes pas à ce tournoi"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/tournaments/service.ts
 msgid "Everyone you pick has to be in the room"
-msgstr ""
+msgstr "Toutes les personnes choisies doivent être dans le salon"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/tournaments/service.ts
 msgid "{name}'s Arena"
-msgstr ""
+msgstr "Arène de {name}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/tournaments/service.ts
 msgid "{name}'s Round Robin"
-msgstr ""
+msgstr "Toutes rondes de {name}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/tournaments/service.ts
 msgid "The host picks who plays in a round robin"
-msgstr ""
+msgstr "L'hôte choisit qui joue dans un toutes rondes"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/tournaments/service.ts
 msgid "This arena is over"
-msgstr ""
+msgstr "Cette arène est terminée"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/tournaments/service.ts
 msgid "This tournament is over"
-msgstr ""
+msgstr "Ce tournoi est terminé"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/tournaments/service.ts
 msgid "A round robin needs at least 3 players"
-msgstr ""
+msgstr "Un toutes rondes demande au moins 3 joueurs"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/tournaments/service.ts
 msgid "Only arenas can be paused"
-msgstr ""
+msgstr "Seules les arènes peuvent être mises en pause"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/tournaments/service.ts
 msgid "Join again first"
-msgstr ""
+msgstr "Rejoins d'abord à nouveau"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/tournaments/service.ts
 msgid "Only the host can start it"
-msgstr ""
+msgstr "Seul l'hôte peut lancer"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/tournaments/service.ts
 msgid "It already started"
-msgstr ""
+msgstr "C'est déjà commencé"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/tournaments/service.ts
 msgid "Waiting for at least 2 players"
-msgstr ""
+msgstr "En attente d'au moins 2 joueurs"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/tournaments/service.ts
 msgid "Only round robins have rounds"
-msgstr ""
+msgstr "Seuls les toutes rondes ont des rondes"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/tournaments/service.ts
 msgid "Only the host can do that"
-msgstr ""
+msgstr "Seul l'hôte peut faire ça"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/tournaments/service.ts
 msgid "The tournament isn't running"
-msgstr ""
+msgstr "Le tournoi n'est pas en cours"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/share/service.ts
 msgid "Chaos games can't be shared as a picture yet. Share the link instead."
-msgstr ""
+msgstr "Les parties Chaos ne peuvent pas encore être partagées en image. Partage plutôt le lien."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/share/service.ts
 msgid "You just shared a game. Try again in a few seconds."
-msgstr ""
+msgstr "Tu viens de partager une partie. Réessaie dans quelques secondes."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/reactions/service.ts
 msgid "Open the game to send reactions"
-msgstr ""
+msgstr "Ouvre la partie pour envoyer des réactions"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/cosmetics/service.ts
 #: apps/server/src/modules/reactions/service.ts
 msgid "That one is still locked."
-msgstr ""
+msgstr "Celui-ci est encore verrouillé."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/reactions/service.ts
 msgid "Easy there! Wait a moment before the next one."
-msgstr ""
+msgstr "Doucement ! Attends un peu avant la suivante."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/reactions/service.ts
 msgid "Only the players and people in the room can react here."
-msgstr ""
+msgstr "Seuls les joueurs et les personnes du salon peuvent réagir ici."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/profile/router.ts
 msgid "User not found"
-msgstr ""
+msgstr "Utilisateur introuvable"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/lobby/service.ts
 msgid "That challenge is no longer open."
-msgstr ""
+msgstr "Ce défi n'est plus ouvert."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/lobby/service.ts
 msgid "This challenge expired."
-msgstr ""
+msgstr "Ce défi a expiré."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/lobby/service.ts
 msgid "{name} is in a game right now."
-msgstr ""
+msgstr "{name} est en pleine partie."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/lobby/service.ts
 msgid "You can't challenge yourself"
-msgstr ""
+msgstr "Tu ne peux pas te défier toi-même"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/lobby/service.ts
 msgid "They're not in this room anymore"
-msgstr ""
+msgstr "Ce joueur n'est plus dans ce salon"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/lobby/service.ts
 msgid "Challenges are for 1v1 games. Open a table instead."
-msgstr ""
+msgstr "Les défis, c'est pour les parties en 1 contre 1. Ouvre plutôt une table."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/lobby/service.ts
 msgid "You can have {max} open challenges at a time. Cancel one first."
-msgstr ""
+msgstr "Tu peux avoir {max} défis ouverts à la fois. Annules-en un d'abord."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/lobby/service.ts
 msgid "You can't accept your own challenge"
-msgstr ""
+msgstr "Tu ne peux pas accepter ton propre défi"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/lobby/service.ts
 msgid "This challenge is for someone else"
-msgstr ""
+msgstr "Ce défi est pour quelqu'un d'autre"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/lobby/service.ts
 msgid "{name} isn't in the room right now."
-msgstr ""
+msgstr "{name} n'est pas dans le salon pour l'instant."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/lobby/service.ts
 msgid "Open challenges can't be declined, just leave them"
-msgstr ""
+msgstr "Les défis ouverts ne se refusent pas, ignore-les simplement"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/lobby/service.ts
 msgid "You can't cancel someone else's challenge"
-msgstr ""
+msgstr "Tu ne peux pas annuler le défi de quelqu'un d'autre"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "Classic"
-msgstr ""
+msgstr "Classique"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "Bughouse"
-msgstr ""
+msgstr "Bughouse"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "Chaos Duel"
-msgstr ""
+msgstr "Duel Chaos"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "Chaos Free-for-all"
-msgstr ""
+msgstr "Chaos chacun pour soi"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "4 Player Chess"
-msgstr ""
+msgstr "Échecs à 4"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "Hand and brain"
-msgstr ""
+msgstr "Main et cerveau"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "Simul"
-msgstr ""
+msgstr "Simultanée"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "by checkmate"
-msgstr ""
+msgstr "par échec et mat"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "on time"
-msgstr ""
+msgstr "au temps"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "by resignation"
-msgstr ""
+msgstr "par abandon"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "by abandonment"
-msgstr ""
+msgstr "par forfait"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "by agreement"
-msgstr ""
+msgstr "d'un commun accord"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "by stalemate"
-msgstr ""
+msgstr "par pat"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "by insufficient material"
-msgstr ""
+msgstr "par matériel insuffisant"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "by repetition"
-msgstr ""
+msgstr "par répétition"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "by the 50-move rule"
-msgstr ""
+msgstr "par la règle des 50 coups"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "{players} drew"
-msgstr ""
+msgstr "{players} ont fait nulle"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "{winners} beat {losers}"
-msgstr ""
+msgstr "{winners} a battu {losers}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "{winners} won"
-msgstr ""
+msgstr "{winners} a gagné"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "{losers} lost"
-msgstr ""
+msgstr "{losers} a perdu"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "The arena {name} started"
-msgstr ""
+msgstr "L'arène {name} a commencé"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "The round robin {name} started"
-msgstr ""
+msgstr "Le tournoi toutes rondes {name} a commencé"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "{winner} won the arena {name}"
-msgstr ""
+msgstr "{winner} a gagné l'arène {name}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "{winner} won the round robin {name}"
-msgstr ""
+msgstr "{winner} a gagné le tournoi toutes rondes {name}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "The arena {name} is over"
-msgstr ""
+msgstr "L'arène {name} est terminée"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "The round robin {name} is over"
-msgstr ""
+msgstr "Le tournoi toutes rondes {name} est terminé"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "{count, plural, one {{players} is playing} other {{players} are playing}}"
-msgstr ""
+msgstr "{count, plural, one {{players} joue} other {{players} jouent}}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/launches.ts
 msgid "Play now!"
-msgstr ""
+msgstr "Jouer !"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/routes.ts
 msgid "Press Play now! to open Rok."
-msgstr ""
+msgstr "Appuie sur Jouer ! pour ouvrir Rok."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/games/service.ts
 msgid "A computer game needs you on one side"
-msgstr ""
+msgstr "Dans une partie contre l'ordinateur, tu dois jouer un des camps"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/games/service.ts
 msgid "That PGN didn't load: {reason}"
-msgstr ""
+msgstr "Impossible de charger ce PGN : {reason}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/games/service.ts
 msgid "Move times must match the number of moves"
-msgstr ""
+msgstr "Les temps doivent correspondre au nombre de coups"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/boards.ts
 msgid "Open Rok in a Discord server to see its board"
-msgstr ""
+msgstr "Ouvre Rok dans un serveur Discord pour voir son tableau"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/card-images.ts
 msgid "Latest game · {game}"
-msgstr ""
+msgstr "Dernière partie · {game}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/card-images.ts
 msgid "won"
-msgstr ""
+msgstr "a gagné"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/card-images.ts
 msgid "Draw"
-msgstr ""
+msgstr "Nulle"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/card-images.ts
 msgid "{moves, plural, one {# move} other {# moves}}"
-msgstr ""
+msgstr "{moves, plural, one {# coup} other {# coups}}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/card-images.ts
 msgid "Last move"
-msgstr ""
+msgstr "Dernier coup"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/card-images.ts
 msgid "Rok · Yesterday · {date}"
-msgstr ""
+msgstr "Rok · Hier · {date}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/card-images.ts
 msgid "{games, plural, one {# game} other {# games}} · {players, plural, one {# player} other {# players}}"
-msgstr ""
+msgstr "{games, plural, one {# partie} other {# parties}} · {players, plural, one {# joueur} other {# joueurs}}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/card-images.ts
 msgid "{wins, plural, one {# win} other {# wins}}"
-msgstr ""
+msgstr "{wins, plural, one {# victoire} other {# victoires}}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/card-images.ts
 msgid "in a row"
-msgstr ""
+msgstr "d'affilée"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/card-images.ts
 msgid "Arena champion"
-msgstr ""
+msgstr "Champion de l'Arène"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/card-images.ts
 msgid "Round robin champion"
-msgstr ""
+msgstr "Champion toutes rondes"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
 msgid "{name} is playing the Daily quest"
-msgstr ""
+msgstr "{name} joue la Quête du jour"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
 msgid "{name} played the Daily quest"
-msgstr ""
+msgstr "{name} a joué la Quête du jour"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
 msgid "{others, plural, one {{name} and # other are playing the Daily quest} other {{name} and # others are playing the Daily quest}}"
-msgstr ""
+msgstr "{others, plural, one {{name} et # autre jouent la Quête du jour} other {{name} et # autres jouent la Quête du jour}}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
 msgid "{others, plural, one {{name} and # other played the Daily quest} other {{name} and # others played the Daily quest}}"
-msgstr ""
+msgstr "{others, plural, one {{name} et # autre ont joué la Quête du jour} other {{name} et # autres ont joué la Quête du jour}}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
 msgid "Today's Daily quest is waiting!"
-msgstr ""
+msgstr "La Quête du jour t'attend !"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
 msgid "{name} opened Rok."
-msgstr ""
+msgstr "{name} a ouvert Rok."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
 msgid "No games yet today. Come play!"
-msgstr ""
+msgstr "Aucune partie aujourd'hui. Viens jouer !"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
 msgid "{left, plural, one {and # more game going on} other {and # more games going on}}"
-msgstr ""
+msgstr "{left, plural, one {et # autre partie en cours} other {et # autres parties en cours}}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
 msgid "and {left} more today"
-msgstr ""
+msgstr "et {left} de plus aujourd'hui"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
 msgid "Yesterday in Rok: {games, plural, one {# game} other {# games}}, {players, plural, one {# player} other {# players}}"
-msgstr ""
+msgstr "Hier sur Rok : {games, plural, one {# partie} other {# parties}}, {players, plural, one {# joueur} other {# joueurs}}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
 msgid "Here are yesterday's results:"
-msgstr ""
+msgstr "Voici les résultats d'hier :"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
 msgid "{name} ({wins, plural, one {# win} other {# wins}})"
-msgstr ""
+msgstr "{name} ({wins, plural, one {# victoire} other {# victoires}})"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
 msgid "Top winners: {names}"
-msgstr ""
+msgstr "Meilleurs vainqueurs : {names}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
 msgid "Longest streak: {name}, {wins} wins in a row"
-msgstr ""
+msgstr "Plus longue série : {name}, {wins} victoires d'affilée"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
 msgid "{left, plural, one {and # more tournament} other {and # more tournaments}}"
-msgstr ""
+msgstr "{left, plural, one {et # autre tournoi} other {et # autres tournois}}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
 msgid "Daily quest: {count} played"
-msgstr ""
+msgstr "Quête du jour : {count} joueurs"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
 msgid "best: {name}"
-msgstr ""
+msgstr "meilleur : {name}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
 msgid "{days} day streak 🔥"
-msgstr ""
+msgstr "Série de {days} jours 🔥"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
 msgid "Someone"
-msgstr ""
+msgstr "Quelqu'un"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts
 msgid "{name} clears it in {moves}"
-msgstr ""
+msgstr "{name} la réussit en {moves}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts
 msgid "Nobody cleared it yet"
-msgstr ""
+msgstr "Personne ne l'a encore réussie"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts
 msgid "Nobody played yet"
-msgstr ""
+msgstr "Personne n'a encore joué"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts
 msgid "This server"
-msgstr ""
+msgstr "Ce serveur"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts
 msgid "This chat"
-msgstr ""
+msgstr "Ce chat"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts
 msgid "Everyone"
-msgstr ""
+msgstr "Tout le monde"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts
 msgid "Rok · Quest #{number} · {scope}"
-msgstr ""
+msgstr "Rok · Quête n° {number} · {scope}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts
 msgid "server streak"
-msgstr ""
+msgstr "série du serveur"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts
 msgid "playing"
-msgstr ""
+msgstr "en jeu"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts
 msgid "missed"
-msgstr ""
+msgstr "raté"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts
 msgid "Be the first to clear it today"
-msgstr ""
+msgstr "Sois le premier à la réussir aujourd'hui"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts
 msgid "{more, plural, one {+# more player} other {+# more players}}"
-msgstr ""
+msgstr "{more, plural, one {+# autre joueur} other {+# autres joueurs}}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts
 msgid "Play today's quest in Rok"
-msgstr ""
+msgstr "Joue la quête du jour sur Rok"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/service.ts
 msgid "Finish quest #{number} first"
-msgstr ""
+msgstr "Termine d'abord la quête n° {number}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/service.ts
 msgid "You already played today. Come back tomorrow!"
-msgstr ""
+msgstr "Tu as déjà joué aujourd'hui. Reviens demain !"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/service.ts
 msgid "The board changed. Refresh and try again."
-msgstr ""
+msgstr "L'échiquier a changé. Actualise et réessaie."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/board.ts
@@ -809,184 +809,184 @@ msgstr ""
 #: apps/server/src/modes/fourplayer/mode.ts
 #: apps/server/src/modules/daily/service.ts
 msgid "That move isn't allowed"
-msgstr ""
+msgstr "Ce coup n'est pas autorisé"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/service.ts
 msgid "Finish the quest first to see how everyone did."
-msgstr ""
+msgstr "Termine d'abord la quête pour voir les résultats de tout le monde."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/service.ts
 msgid "You just shared a recap. Try again in a few seconds."
-msgstr ""
+msgstr "Tu viens de partager un récap. Réessaie dans quelques secondes."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/service.ts
 msgid "The computer couldn't find a move. Try again."
-msgstr ""
+msgstr "L'ordinateur n'a pas trouvé de coup. Réessaie."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/service.ts
 msgid "The computer is busy right now. Try again in a moment."
-msgstr ""
+msgstr "L'ordinateur est occupé. Réessaie dans un instant."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/service.ts
 msgid "The computer got stuck. Try that move again."
-msgstr ""
+msgstr "L'ordinateur est bloqué. Rejoue ce coup."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/service.ts
 msgid "Start quest #{number} first"
-msgstr ""
+msgstr "Commence d'abord la quête n° {number}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/service.ts
 msgid "Quest #{number} is already over"
-msgstr ""
+msgstr "La quête n° {number} est déjà terminée"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/client.ts
 msgid "chess.com is busy. Try again in a moment."
-msgstr ""
+msgstr "chess.com est occupé. Réessaie dans un instant."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/client.ts
 msgid "chess.com sent something we could not read. Try again later."
-msgstr ""
+msgstr "chess.com a envoyé une réponse illisible. Réessaie plus tard."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/client.ts
 msgid "Couldn't reach chess.com. Try again in a moment."
-msgstr ""
+msgstr "Impossible de joindre chess.com. Réessaie dans un instant."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/client.ts
 msgid "No chess.com player with that name"
-msgstr ""
+msgstr "Aucun joueur chess.com avec ce nom"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/client.ts
 msgid "chess.com answered with an error ({status}). Try again later."
-msgstr ""
+msgstr "chess.com a renvoyé une erreur ({status}). Réessaie plus tard."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/client.ts
 msgid "chess.com is slow right now. Try again in a moment."
-msgstr ""
+msgstr "chess.com est lent en ce moment. Réessaie dans un instant."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/service.ts
 msgid "Start linking first to get a code."
-msgstr ""
+msgstr "Lance d'abord la liaison pour obtenir un code."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/service.ts
 msgid "Your code expired. Start again to get a new one."
-msgstr ""
+msgstr "Ton code a expiré. Recommence pour en obtenir un nouveau."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/service.ts
 msgid "We couldn't find {code} in the Location of {username} on chess.com yet. Save your chess.com profile, wait a minute and try again."
-msgstr ""
+msgstr "On n'a pas encore trouvé {code} dans le champ Localisation de {username} sur chess.com. Enregistre ton profil chess.com, attends une minute et réessaie."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/service.ts
 msgid "Your code changed while we checked. Try again with the latest code."
-msgstr ""
+msgstr "Ton code a changé pendant la vérification. Réessaie avec le dernier code."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/service.ts
 msgid "That game isn't in this player's games for that month"
-msgstr ""
+msgstr "Cette partie ne figure pas parmi les parties de ce joueur pour ce mois"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/service.ts
 msgid "Only standard chess games can be imported"
-msgstr ""
+msgstr "Seules les parties d'échecs standard peuvent être importées"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/service.ts
 msgid "Couldn't read the moves of this game"
-msgstr ""
+msgstr "Impossible de lire les coups de cette partie"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/service.ts
 msgid "That month hasn't happened yet"
-msgstr ""
+msgstr "Ce mois n'est pas encore arrivé"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chaos/service.ts
 msgid "Join the line first"
-msgstr ""
+msgstr "Rejoins d'abord la file d'attente"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/auth/router.ts
 msgid "Discord sign-in failed, try again"
-msgstr ""
+msgstr "La connexion Discord a échoué, réessaie"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/board.ts
 msgid "There is no draw offer to answer"
-msgstr ""
+msgstr "Aucune proposition de nulle à laquelle répondre"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/board.ts
 msgid "That draw offer has changed"
-msgstr ""
+msgstr "Cette proposition de nulle a changé"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/board.ts
 msgid "Takebacks are off in tournament games"
-msgstr ""
+msgstr "Pas de reprise dans les parties de tournoi"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/board.ts
 msgid "You already asked to undo"
-msgstr ""
+msgstr "Tu as déjà demandé une reprise"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/board.ts
 msgid "Your opponent is asking to undo. Answer them first."
-msgstr ""
+msgstr "Ton adversaire demande une reprise. Réponds-lui d'abord."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/board.ts
 msgid "They said no. You can ask again after the next move."
-msgstr ""
+msgstr "Il a refusé. Tu pourras redemander après le prochain coup."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/board.ts
 msgid "Make a move first"
-msgstr ""
+msgstr "Joue d'abord un coup"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/board.ts
 msgid "There is no undo request to cancel"
-msgstr ""
+msgstr "Aucune demande de reprise à annuler"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/board.ts
 msgid "There is no undo request to answer"
-msgstr ""
+msgstr "Aucune demande de reprise à laquelle répondre"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/board.ts
 msgid "That undo request has changed"
-msgstr ""
+msgstr "Cette demande de reprise a changé"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/chaos/mode.ts
 #: apps/server/src/modes/standard/mode.ts
 msgid "White"
-msgstr ""
+msgstr "Blancs"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/chaos/mode.ts
 #: apps/server/src/modes/standard/mode.ts
 msgid "Black"
-msgstr ""
+msgstr "Noirs"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/bughouse/mode.ts
@@ -994,7 +994,7 @@ msgstr ""
 #: apps/server/src/modes/simul/mode.ts
 #: apps/server/src/modes/standard/mode.ts
 msgid "The position changed before your move arrived"
-msgstr ""
+msgstr "La position a changé avant l'arrivée de ton coup"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/bughouse/mode.ts
@@ -1002,7 +1002,7 @@ msgstr ""
 #: apps/server/src/modes/fourplayer/mode.ts
 #: apps/server/src/modes/standard/mode.ts
 msgid "It's not your turn"
-msgstr ""
+msgstr "Ce n'est pas ton tour"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/chaos/mode.ts
@@ -1010,293 +1010,293 @@ msgstr ""
 #: apps/server/src/modes/simul/mode.ts
 #: apps/server/src/modes/standard/mode.ts
 msgid "Too late to abort. You can resign instead."
-msgstr ""
+msgstr "Trop tard pour annuler. Tu peux abandonner à la place."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/chaos/mode.ts
 #: apps/server/src/modes/simul/mode.ts
 #: apps/server/src/modes/standard/mode.ts
 msgid "You already offered a draw"
-msgstr ""
+msgstr "Tu as déjà proposé nulle"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/simul/mode.ts
 msgid "Host"
-msgstr ""
+msgstr "Hôte"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/simul/mode.ts
 msgid "Board {n}"
-msgstr ""
+msgstr "Échiquier {n}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/simul/mode.ts
 msgid "That board isn't in this simul"
-msgstr ""
+msgstr "Cet échiquier ne fait pas partie de cette simultanée"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/simul/mode.ts
 msgid "This board is over"
-msgstr ""
+msgstr "Cet échiquier est terminé"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/bughouse/mode.ts
 #: apps/server/src/modes/simul/mode.ts
 msgid "You're not playing on that board"
-msgstr ""
+msgstr "Tu ne joues pas sur cet échiquier"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/simul/mode.ts
 msgid "Someone has to sit in the host seat"
-msgstr ""
+msgstr "Quelqu'un doit prendre la place de l'hôte"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/simul/mode.ts
 msgid "A simul needs at least {n} friends"
-msgstr ""
+msgstr "Une simultanée demande au moins {n} amis"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/simul/mode.ts
 msgid "It's not your turn on that board"
-msgstr ""
+msgstr "Ce n'est pas ton tour sur cet échiquier"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "You already picked the pawn"
-msgstr ""
+msgstr "Tu as déjà choisi le pion"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "You already picked the knight"
-msgstr ""
+msgstr "Tu as déjà choisi le cavalier"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "You already picked the bishop"
-msgstr ""
+msgstr "Tu as déjà choisi le fou"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "You already picked the rook"
-msgstr ""
+msgstr "Tu as déjà choisi la tour"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "You already picked the queen"
-msgstr ""
+msgstr "Tu as déjà choisi la dame"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "You already picked the king"
-msgstr ""
+msgstr "Tu as déjà choisi le roi"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "No pawn can move right now"
-msgstr ""
+msgstr "Aucun pion ne peut bouger pour l'instant"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "No knight can move right now"
-msgstr ""
+msgstr "Aucun cavalier ne peut bouger pour l'instant"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "No bishop can move right now"
-msgstr ""
+msgstr "Aucun fou ne peut bouger pour l'instant"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "No rook can move right now"
-msgstr ""
+msgstr "Aucune tour ne peut bouger pour l'instant"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "No queen can move right now"
-msgstr ""
+msgstr "Aucune dame ne peut bouger pour l'instant"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "No king can move right now"
-msgstr ""
+msgstr "Le roi ne peut pas bouger pour l'instant"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "Your brain said pawn. Move a pawn."
-msgstr ""
+msgstr "Ton cerveau a dit pion. Joue un pion."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "Your brain said knight. Move a knight."
-msgstr ""
+msgstr "Ton cerveau a dit cavalier. Joue un cavalier."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "Your brain said bishop. Move a bishop."
-msgstr ""
+msgstr "Ton cerveau a dit fou. Joue un fou."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "Your brain said rook. Move a rook."
-msgstr ""
+msgstr "Ton cerveau a dit tour. Joue une tour."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "Your brain said queen. Move a queen."
-msgstr ""
+msgstr "Ton cerveau a dit dame. Joue une dame."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "Your brain said king. Move the king."
-msgstr ""
+msgstr "Ton cerveau a dit roi. Joue le roi."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "White brain"
-msgstr ""
+msgstr "Cerveau des Blancs"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "White hand"
-msgstr ""
+msgstr "Main des Blancs"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "Black brain"
-msgstr ""
+msgstr "Cerveau des Noirs"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "Black hand"
-msgstr ""
+msgstr "Main des Noirs"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "The position changed before that arrived"
-msgstr ""
+msgstr "La position a changé avant que ça arrive"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "Only your brain picks the piece"
-msgstr ""
+msgstr "Seul ton cerveau choisit la pièce"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "Only your hand moves the pieces"
-msgstr ""
+msgstr "Seule ta main déplace les pièces"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "It's not your team's turn"
-msgstr ""
+msgstr "Ce n'est pas au tour de ton équipe"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "It's your team's turn"
-msgstr ""
+msgstr "C'est au tour de ton équipe"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "Wait for your brain to pick a piece"
-msgstr ""
+msgstr "Attends que ton cerveau choisisse une pièce"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/handbrain/mode.ts
 msgid "Your team already offered a draw"
-msgstr ""
+msgstr "Ton équipe a déjà proposé nulle"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/chaosffa/mode.ts
 #: apps/server/src/modes/fourplayer/mode.ts
 msgid "Red"
-msgstr ""
+msgstr "Rouge"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/chaosffa/mode.ts
 #: apps/server/src/modes/fourplayer/mode.ts
 msgid "Blue"
-msgstr ""
+msgstr "Bleu"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/chaosffa/mode.ts
 #: apps/server/src/modes/fourplayer/mode.ts
 msgid "Yellow"
-msgstr ""
+msgstr "Jaune"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/chaosffa/mode.ts
 #: apps/server/src/modes/fourplayer/mode.ts
 msgid "Green"
-msgstr ""
+msgstr "Vert"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/fourplayer/mode.ts
 msgid "The board changed before your move arrived"
-msgstr ""
+msgstr "L'échiquier a changé avant l'arrivée de ton coup"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/fourplayer/mode.ts
 msgid "The game is already over"
-msgstr ""
+msgstr "La partie est déjà terminée"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/chaosffa/mode.ts
 #: apps/server/src/modes/fourplayer/mode.ts
 msgid "You're already out of this game"
-msgstr ""
+msgstr "Tu es déjà éliminé de cette partie"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/fourplayer/mode.ts
 msgid "You can claim the win once nobody can catch you"
-msgstr ""
+msgstr "Tu pourras réclamer la victoire quand personne ne pourra te rattraper"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/chaos/core.ts
 msgid "The draft is over"
-msgstr ""
+msgstr "Le draft est terminé"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/chaos/core.ts
 msgid "You're not drafting in this game"
-msgstr ""
+msgstr "Tu ne participes pas au draft de cette partie"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/chaos/core.ts
 msgid "Chess960 shuffles your pieces for you"
-msgstr ""
+msgstr "En Chess960, tes pièces sont mélangées pour toi"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/chaos/core.ts
 #: apps/server/src/modes/chaos/mode.ts
 msgid "Finish the draft first"
-msgstr ""
+msgstr "Termine d'abord le draft"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/bughouse/mode.ts
 msgid "Board 1 White"
-msgstr ""
+msgstr "Échiquier 1 Blancs"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/bughouse/mode.ts
 msgid "Board 1 Black"
-msgstr ""
+msgstr "Échiquier 1 Noirs"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/bughouse/mode.ts
 msgid "Board 2 White"
-msgstr ""
+msgstr "Échiquier 2 Blancs"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/bughouse/mode.ts
 msgid "Board 2 Black"
-msgstr ""
+msgstr "Échiquier 2 Noirs"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/bughouse/mode.ts
 msgid "You can't drop that piece there"
-msgstr ""
+msgstr "Tu ne peux pas parachuter cette pièce ici"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modes/bughouse/mode.ts
 msgid "The game is over"
-msgstr ""
+msgstr "La partie est terminée"

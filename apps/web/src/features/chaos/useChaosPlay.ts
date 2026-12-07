@@ -3,6 +3,7 @@ import type { ChaosDuelView, ChaosFfaView } from '@rok/shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChaosPremove } from '@/boards/ChaosBoard';
 import { playSound } from '@/lib/sound';
+import { useQueuedPremove } from '@/stores/premoves';
 import { useSettings } from '@/stores/settings';
 import { usePendingWrite } from '../modes/shared/pendingWrite';
 import { applyLocally } from './moveInput';
@@ -34,16 +35,17 @@ export interface ChaosPlay {
   premove: ChaosPremove;
 }
 
-type MoveCommand = { type: 'move'; id: string; ply: number };
+export type MoveCommand = { type: 'move'; id: string; ply: number };
 
 const pieceCount = (cells: readonly BoardCell[]) => cells.reduce((n, cell) => (cell && cell !== 'fog' ? n + 1 : n), 0);
 
 /**
  * The board as this viewer plays it: the engine view decoded, our move shown before the server
  * confirms it, sounds as the game moves on, Crazyhouse drops picked from the pocket, and one premove
- * queued while another army moves (played the moment our turn comes if it's still legal).
+ * queued while another army moves (played the moment our turn comes if it's still legal). Both views
+ * run it with the session's `id`, so a premove queued in the full view stays through PiP and still plays there.
  */
-export function useChaosPlay(game: ChaosDuelView | ChaosFfaView, send: (command: MoveCommand) => Promise<boolean>): ChaosPlay {
+export function useChaosPlay(id: string, game: ChaosDuelView | ChaosFfaView, send: (command: MoveCommand) => Promise<boolean>): ChaosPlay {
   const board = game.board;
   const geometry = geometryOf(shapeOf(game.config));
   const decoded = useMemo(() => (board ? decodeBoard(geometry, board.board) : []), [board, geometry]);
@@ -55,10 +57,9 @@ export function useChaosPlay(game: ChaosDuelView | ChaosFfaView, send: (command:
   const stillIn = !!army && !!board && game.phase === 'play' && board.turn !== null && !board.armies.find((a) => a.id === army)?.out;
   const premoveOn = premovesOn && stillIn;
   const premoving = premoveOn && board?.turn !== army;
-  const [queued, setQueued] = useState<ViewMove | null>(null);
-  const [dropped, setDropped] = useState<ViewMove | null>(null);
   // Turning premoves off, being knocked out or the game ending forgets anything queued.
-  if (!premoveOn && queued) setQueued(null);
+  const [queued, setQueued] = useQueuedPremove<ViewMove>(id, premoveOn);
+  const [dropped, setDropped] = useState<ViewMove | null>(null);
 
   const candidates = useMemo(
     () => (premoving && board && army ? premoveCandidates(game.config, board, decoded, army) : NO_MOVES),
@@ -105,7 +106,7 @@ export function useChaosPlay(game: ChaosDuelView | ChaosFfaView, send: (command:
     const legal = matchPremove(queued, board.moves);
     if (legal) playRef.current(legal);
     else setDropped(queued);
-  }, [queued, board, army, pending]);
+  }, [queued, board, army, pending, setQueued]);
 
   useEffect(() => {
     if (!dropped) return;

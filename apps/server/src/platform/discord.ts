@@ -35,6 +35,18 @@ const guildSchema = z.object({
 });
 export type DiscordGuild = z.infer<typeof guildSchema>;
 
+/** Channel type of an announcement channel, whose messages other servers can follow. */
+export const ANNOUNCEMENT_CHANNEL = 5;
+
+const channelSchema = z.object({ id: z.string(), type: z.number().int() });
+export type DiscordChannel = z.infer<typeof channelSchema>;
+
+/** A bot message in a server channel: text and embeds (https://discord.com/developers/docs/resources/message#embed-object). */
+export interface BotMessage {
+  content?: string;
+  embeds?: readonly { title?: string; url?: string; description?: string; color?: number }[];
+}
+
 /** A non-2xx answer from Discord other than 404/204. */
 export class DiscordApiError extends Error {
   /** HTTP status Discord answered with, e.g. 403 when the bot lacks access. */
@@ -144,6 +156,27 @@ export class DiscordApi {
     const parsed = guildSchema.safeParse(raw);
     if (!parsed.success) throw new DiscordApiError(502, 'Discord sent a guild we could not read');
     return parsed.data;
+  }
+
+  /** A channel the bot can see (its type tells an announcement channel), or null when it's gone (404). */
+  async getChannel(channelId: string): Promise<DiscordChannel | null> {
+    const raw = await this.request<unknown>(`/channels/${encodeURIComponent(channelId)}`);
+    if (raw === null) return null;
+    const parsed = channelSchema.safeParse(raw);
+    if (!parsed.success) throw new DiscordApiError(502, 'Discord sent a channel we could not read');
+    return parsed.data;
+  }
+
+  /** Posts a message as the bot in a server channel; mentions in it never notify. Null when the channel is gone (404). */
+  async createMessage(channelId: string, message: BotMessage): Promise<SentMessage | null> {
+    const body = JSON.stringify({ ...message, allowed_mentions: { parse: [] } });
+    return sentOf(await this.request<unknown>(`/channels/${encodeURIComponent(channelId)}/messages`, { method: 'POST', body }));
+  }
+
+  /** Publishes a message of an announcement channel to every server that follows the channel. */
+  async crosspost(channelId: string, messageId: string): Promise<void> {
+    const path = `/channels/${encodeURIComponent(channelId)}/messages/${encodeURIComponent(messageId)}/crosspost`;
+    await this.request<unknown>(path, { method: 'POST' });
   }
 
   /**

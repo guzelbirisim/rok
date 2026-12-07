@@ -15,10 +15,10 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/ui/popover';
 import { Switch } from '@/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/ui/tabs';
 import { Tip } from '@/ui/tooltip';
-import { EMOTES, STICKER_LABELS, STICKER_PACK_NAMES } from './emotes';
+import { CHARACTER_PACKS, EMOTES, STICKER_LABELS, STICKER_PACK_NAMES } from './emotes';
 import { ReactionPicture } from './ReactionPicture';
 import { useReactions } from './ReactionsProvider';
-import { type StickerUrls, useStickerArt } from './useStickerArt';
+import { type StickerArt, useStickerArt } from './useStickerArt';
 
 /** Sticker packs in registry order, each with its stickers and how it's unlocked. */
 const PACKS = COSMETICS.flatMap((c) =>
@@ -29,6 +29,7 @@ const PACKS = COSMETICS.flatMap((c) =>
           free: c.source.type === 'free',
           unlockBy: c.source.type === 'achievement' ? c.source.achievementId : null,
           stickers: STICKER_IDS.filter((s) => STICKERS[s] === c.id),
+          characters: CHARACTER_PACKS[c.id as StickerPackId],
         },
       ]
     : [],
@@ -57,6 +58,7 @@ export function ReactionButton() {
   const aimId = useId();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState('emotes');
+  const [pack, setPack] = useState<string>(PACKS[0]?.id ?? '');
   const [drag, setDrag] = useState<Drag | null>(null);
   const mine = useQuery({ ...trpc.cosmetics.mine.queryOptions(), enabled: open });
   const art = useStickerArt(open);
@@ -103,6 +105,7 @@ export function ReactionButton() {
   if (!reactions) return null;
   const { on, cooling, canPlace, aimFirst } = reactions;
   const owned = mine.data?.owned;
+  const lockedPack = (p: (typeof PACKS)[number]) => (owned ? !owned.includes(p.id) : !p.free);
 
   const pick = (picked: ReactionArt) => {
     // A drag ends with a click on the pick too; the drop already sent it.
@@ -158,41 +161,71 @@ export function ReactionButton() {
                   ))}
                 </fieldset>
               </TabsContent>
-              <TabsContent value="stickers" className="flex flex-col gap-2">
-                {PACKS.map((pack) => {
-                  const locked = owned ? !owned.includes(pack.id) : !pack.free;
-                  const how = locked && pack.unlockBy ? t(ACHIEVEMENTS[pack.unlockBy].how) : null;
-                  return (
-                    <fieldset key={pack.id} aria-label={t(STICKER_PACK_NAMES[pack.id])} className="flex min-w-0 flex-col gap-1">
-                      <legend className="contents">
-                        <span className="flex items-center gap-1 arcade-label text-[11px] text-muted-foreground">
-                          {locked && <Lock className="size-3 shrink-0" aria-hidden />}
-                          {t(STICKER_PACK_NAMES[pack.id])}
-                        </span>
-                      </legend>
-                      {how && (
-                        <span className="text-[11px] leading-tight font-semibold text-muted-foreground">
-                          <Trans>To unlock: {how}</Trans>
-                        </span>
-                      )}
-                      <div className="grid grid-cols-6 gap-0.5">
-                        {pack.stickers.map((sticker) => (
-                          <Pick
-                            key={sticker}
-                            art={{ sticker }}
-                            label={STICKER_LABELS[sticker]}
-                            stickers={art}
-                            disabled={cooling || locked}
-                            locked={locked}
-                            onPick={pick}
-                            onPress={pressed}
-                            className="size-12 p-0.5"
-                          />
-                        ))}
-                      </div>
-                    </fieldset>
-                  );
-                })}
+              <TabsContent value="stickers">
+                {/* One pack at a time, picked by its first sticker, so the picker keeps one height however many packs there are. */}
+                <Tabs value={pack} onValueChange={setPack} className="gap-2">
+                  <TabsList aria-label={t`Sticker packs`} className="w-full justify-start">
+                    {PACKS.map((p) => {
+                      const name = t(STICKER_PACK_NAMES[p.id]);
+                      const first = p.stickers[0];
+                      return (
+                        <TabsTrigger
+                          key={p.id}
+                          value={p.id}
+                          aria-label={lockedPack(p) ? t`${name} (locked)` : name}
+                          title={name}
+                          className="rok-char-idle relative size-10 p-1 data-[state=active]:bg-surface-3 [&_svg]:size-3"
+                        >
+                          {first && (
+                            <ReactionPicture
+                              art={{ sticker: first }}
+                              stickers={art}
+                              className={cn(lockedPack(p) && 'opacity-50 grayscale')}
+                            />
+                          )}
+                          {lockedPack(p) && <Lock className="absolute right-0.5 bottom-0.5 text-foreground" aria-hidden />}
+                        </TabsTrigger>
+                      );
+                    })}
+                  </TabsList>
+                  {PACKS.map((p) => {
+                    const locked = lockedPack(p);
+                    const how = locked && p.unlockBy ? t(ACHIEVEMENTS[p.unlockBy].how) : null;
+                    return (
+                      <TabsContent key={p.id} value={p.id}>
+                        <fieldset aria-label={t(STICKER_PACK_NAMES[p.id])} className="flex min-w-0 flex-col gap-1">
+                          <legend className="contents">
+                            <span className="flex items-center gap-1 arcade-label text-[11px] text-muted-foreground">
+                              {locked && <Lock className="size-3 shrink-0" aria-hidden />}
+                              {t(STICKER_PACK_NAMES[p.id])}
+                            </span>
+                          </legend>
+                          {how && (
+                            <span className="text-[11px] leading-tight font-semibold text-muted-foreground">
+                              <Trans>To unlock: {how}</Trans>
+                            </span>
+                          )}
+                          <div className="grid grid-cols-6 gap-0.5">
+                            {p.stickers.map((sticker) => (
+                              <Pick
+                                key={sticker}
+                                art={{ sticker }}
+                                label={STICKER_LABELS[sticker]}
+                                stickers={art}
+                                disabled={cooling || locked}
+                                locked={locked}
+                                onPick={pick}
+                                onPress={pressed}
+                                // Characters hold still here until hovered or focused (`rok-char-idle`), so eight loops don't buzz at once.
+                                className={cn('size-12 p-0.5', p.characters && 'rok-char-idle')}
+                              />
+                            ))}
+                          </div>
+                        </fieldset>
+                      </TabsContent>
+                    );
+                  })}
+                </Tabs>
               </TabsContent>
               {canPlace && (
                 <div className="flex items-center justify-between gap-3">
@@ -254,7 +287,7 @@ function Pick({
 }: {
   art: ReactionArt;
   label: MessageDescriptor;
-  stickers: StickerUrls | null;
+  stickers: StickerArt | null;
   disabled: boolean;
   locked?: boolean;
   onPick: (art: ReactionArt) => void;

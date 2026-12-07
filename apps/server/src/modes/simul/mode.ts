@@ -20,7 +20,7 @@ import {
   type Termination,
   type TimeControl,
 } from '@rok/shared';
-import { type Actor, CommandRejected, type Mode, type SeatAssignment, type SeatSpec } from '../../sessions/types';
+import { type Actor, type BoardRecordContext, CommandRejected, type Mode, type SeatAssignment, type SeatSpec } from '../../sessions/types';
 import {
   type BoardGame,
   boardBasics,
@@ -41,6 +41,8 @@ export interface SimulBoard extends BoardGame, DrawState {
   /** The friend's seat; also the board's id in commands. */
   seat: string;
   hostColor: Color;
+  /** The board's stored game, once it is over and stored (absent in states from before boards kept it). */
+  gameId?: string;
 }
 
 export interface SimulState {
@@ -121,8 +123,27 @@ function boardView(b: SimulBoard, index: number, viewerColor: Color | null): Sim
     drawOffer: b.drawOffer?.by ?? null,
     drawOfferId: b.drawOffer?.id ?? null,
     canAbort: !b.outcome && b.moves.length < CLOCK_START_PLY,
+    gameId: b.gameId,
     legalMoves: viewerColor === basics.turn && !b.outcome ? board.moves({ verbose: true }).map(moveToUci) : [],
   };
+}
+
+/** A finished board as its own game (none for a called-off board); the board's own outcome is the authority. */
+function boardGame(b: SimulBoard, index: number, ctx: BoardRecordContext<SimulConfig>) {
+  const result = boardResult(b.outcome);
+  if (!result) return [];
+  const host = playerInfo(ctx.seats, SIMUL_HOST_SEAT);
+  const friend = playerInfo(ctx.seats, b.seat);
+  return boardRecord(
+    'simul',
+    b,
+    { ...ctx, result },
+    {
+      white: b.hostColor === 'white' ? host : friend,
+      black: b.hostColor === 'white' ? friend : host,
+      timeControl: ctx.config.timeControl,
+    },
+  ).map((record) => ({ ...record, sessionBoard: index }));
 }
 
 /**
@@ -258,22 +279,15 @@ export const simulMode: Mode<SimulConfig, SimulState, SimulCommand, SimulView> =
     };
   },
 
-  /** Every finished board is its own game in history; the board's own outcome is the authority. */
-  records: (state, ctx) =>
-    state.boards.flatMap((b, i) => {
-      const result = boardResult(b.outcome);
-      if (!result) return [];
-      const host = playerInfo(ctx.seats, SIMUL_HOST_SEAT);
-      const friend = playerInfo(ctx.seats, b.seat);
-      return boardRecord(
-        'simul',
-        b,
-        { ...ctx, result },
-        {
-          white: b.hostColor === 'white' ? host : friend,
-          black: b.hostColor === 'white' ? friend : host,
-          timeControl: ctx.config.timeControl,
-        },
-      ).map((record) => ({ ...record, sessionBoard: i }));
+  /** Each board goes to history as soon as it ends, so a friend can review theirs while the others play on. */
+  boardGames: {
+    pending: (state, ctx) => state.boards.flatMap((b, i) => (b.gameId ? [] : boardGame(b, i, ctx))),
+    stored: (state, gameIds) => ({
+      boards: state.boards.map((b, i) => {
+        const gameId = gameIds.get(i);
+        return gameId && gameId !== b.gameId ? { ...b, gameId } : b;
+      }),
     }),
+  },
+  records: (state, ctx) => state.boards.flatMap((b, i) => boardGame(b, i, ctx)),
 };

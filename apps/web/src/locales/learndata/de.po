@@ -10,525 +10,525 @@ msgstr ""
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Checkpoint"
-msgstr ""
+msgstr "Kontrollpunkt"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Six puzzles on what this unit taught. Solve four to pass."
-msgstr ""
+msgstr "Sechs Aufgaben zum Stoff dieser Einheit. Löse vier, um zu bestehen."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "How pieces move"
-msgstr ""
+msgstr "Wie die Figuren ziehen"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "The rook"
-msgstr ""
+msgstr "Der Turm"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "The rook moves in straight lines."
-msgstr ""
+msgstr "Der Turm zieht in geraden Linien."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "The bishop"
-msgstr ""
+msgstr "Der Läufer"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "The bishop slides on diagonals."
-msgstr ""
+msgstr "Der Läufer gleitet über die Diagonalen."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "The knight"
-msgstr ""
+msgstr "Der Springer"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "The knight jumps in an L."
-msgstr ""
+msgstr "Der Springer springt im L."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "The queen"
-msgstr ""
+msgstr "Die Dame"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "The queen moves like a rook and a bishop."
-msgstr ""
+msgstr "Die Dame zieht wie Turm und Läufer."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "The king"
-msgstr ""
+msgstr "Der König"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "The king takes one step at a time."
-msgstr ""
+msgstr "Der König geht immer nur einen Schritt."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Pawns"
-msgstr ""
+msgstr "Bauern"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Pawns march forward and promote."
-msgstr ""
+msgstr "Bauern ziehen nach vorn und wandeln sich um."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Captures and check"
-msgstr ""
+msgstr "Schlagen und Schach"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Taking pieces"
-msgstr ""
+msgstr "Figuren schlagen"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Land on an enemy piece to capture it."
-msgstr ""
+msgstr "Zieh auf eine gegnerische Figur, um sie zu schlagen."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Piece values"
-msgstr ""
+msgstr "Figurenwerte"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Pawn 1, knight 3, bishop 3, rook 5, queen 9."
-msgstr ""
+msgstr "Bauer 1, Springer 3, Läufer 3, Turm 5, Dame 9."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Check"
-msgstr ""
+msgstr "Schach"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Three ways out: move, block or capture."
-msgstr ""
+msgstr "Drei Auswege: wegziehen, dazwischenziehen oder schlagen."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Don't hang your pieces"
-msgstr ""
+msgstr "Lass keine Figuren hängen"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Attacked and not defended means lost."
-msgstr ""
+msgstr "Angegriffen und ungedeckt heißt verloren."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Castling and en passant"
-msgstr ""
+msgstr "Rochade und en passant"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Two special moves every player needs."
-msgstr ""
+msgstr "Zwei Spezialzüge, die jeder kennen muss."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Checkmate patterns"
-msgstr ""
+msgstr "Mattbilder"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Checkmate or stalemate?"
-msgstr ""
+msgstr "Schachmatt oder Patt?"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Tell a win from a draw."
-msgstr ""
+msgstr "Unterscheide Sieg und Remis."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 #: packages/shared/src/learn/puzzles.ts
 msgid "Back-rank mate"
-msgstr ""
+msgstr "Grundreihenmatt"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "A king stuck behind its own pawns."
-msgstr ""
+msgstr "Ein König, eingesperrt hinter seinen Bauern."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Queen and king mate"
-msgstr ""
+msgstr "Matt mit Dame und König"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Push the king to the edge together."
-msgstr ""
+msgstr "Dränge den König gemeinsam an den Rand."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "The rook ladder"
-msgstr ""
+msgstr "Die Turmtreppe"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Two rooks walk the king off the board."
-msgstr ""
+msgstr "Zwei Türme schieben den König vom Brett."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 #: packages/shared/src/learn/puzzles.ts
 msgid "Smothered mate"
-msgstr ""
+msgstr "Ersticktes Matt"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "A knight mates a king boxed in by its own pieces."
-msgstr ""
+msgstr "Ein Springer setzt einen von eigenen Figuren eingesperrten König matt."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 #: packages/shared/src/learn/coach.ts
 #: packages/shared/src/learn/puzzles.ts
 msgid "Forks"
-msgstr ""
+msgstr "Gabeln"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Double attack"
-msgstr ""
+msgstr "Doppelangriff"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "One move, two threats."
-msgstr ""
+msgstr "Ein Zug, zwei Drohungen."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Pawn forks"
-msgstr ""
+msgstr "Bauerngabeln"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "The smallest piece makes the cheapest fork."
-msgstr ""
+msgstr "Die kleinste Figur macht die billigste Gabel."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Queen forks"
-msgstr ""
+msgstr "Damengabeln"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "The queen hits in eight directions."
-msgstr ""
+msgstr "Die Dame greift in acht Richtungen an."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "The knight fork"
-msgstr ""
+msgstr "Die Springergabel"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "One knight, two targets."
-msgstr ""
+msgstr "Ein Springer, zwei Ziele."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "The royal fork"
-msgstr ""
+msgstr "Die königliche Gabel"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Fork the king and the queen."
-msgstr ""
+msgstr "Gabel König und Dame."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Pins and skewers"
-msgstr ""
+msgstr "Fesselungen und Spieße"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "What a pin is"
-msgstr ""
+msgstr "Was eine Fesselung ist"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "A piece that cannot move without losing something behind it."
-msgstr ""
+msgstr "Eine Figur, die nicht ziehen kann, ohne etwas dahinter zu verlieren."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Pile up on a pin"
-msgstr ""
+msgstr "Fesselung ausnutzen"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Attack a pinned piece again and again."
-msgstr ""
+msgstr "Greif eine gefesselte Figur immer wieder an."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Get out of a pin"
-msgstr ""
+msgstr "Fesselung lösen"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Break the pin before it costs you."
-msgstr ""
+msgstr "Löse die Fesselung, bevor sie dich etwas kostet."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Skewers"
-msgstr ""
+msgstr "Spieße"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "A pin in reverse: the big piece is in front."
-msgstr ""
+msgstr "Eine umgekehrte Fesselung: Die große Figur steht vorne."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Discovered attacks"
-msgstr ""
+msgstr "Abzugsangriffe"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Move one piece to unleash another."
-msgstr ""
+msgstr "Zieh eine Figur, um eine andere freizulegen."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Opening basics"
-msgstr ""
+msgstr "Grundlagen der Eröffnung"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Control the center"
-msgstr ""
+msgstr "Kontrolliere das Zentrum"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Pawns and pieces aim at the middle."
-msgstr ""
+msgstr "Bauern und Figuren zielen auf die Mitte."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Develop your pieces"
-msgstr ""
+msgstr "Entwickle deine Figuren"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Knights and bishops out first."
-msgstr ""
+msgstr "Springer und Läufer zuerst raus."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Castle early"
-msgstr ""
+msgstr "Früh rochieren"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Tuck the king away and connect the rooks."
-msgstr ""
+msgstr "Bring den König in Sicherheit und verbinde die Türme."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Don't rush the queen"
-msgstr ""
+msgstr "Keine Eile mit der Dame"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Why bringing the queen out early backfires."
-msgstr ""
+msgstr "Warum ein früher Damenausflug nach hinten losgeht."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Your first opening"
-msgstr ""
+msgstr "Deine erste Eröffnung"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "The Italian Game, move by move."
-msgstr ""
+msgstr "Die Italienische Partie, Zug um Zug."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Visualize the board"
-msgstr ""
+msgstr "Das Brett vorstellen"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Count the captures"
-msgstr ""
+msgstr "Schlagzüge zählen"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Guess the move"
-msgstr ""
+msgstr "Errate den Zug"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Calculate 3 moves deep"
-msgstr ""
+msgstr "3 Züge tief rechnen"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Pawn structures"
-msgstr ""
+msgstr "Bauernstrukturen"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Good and bad pieces"
-msgstr ""
+msgstr "Gute und schlechte Figuren"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "What do they want?"
-msgstr ""
+msgstr "Was will der Gegner?"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Making a plan"
-msgstr ""
+msgstr "Einen Plan machen"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Key squares"
-msgstr ""
+msgstr "Schlüsselfelder"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Opposition"
-msgstr ""
+msgstr "Opposition"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Rook endings"
-msgstr ""
+msgstr "Turmendspiele"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Bishop vs knight"
-msgstr ""
+msgstr "Läufer gegen Springer"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Your repertoire"
-msgstr ""
+msgstr "Dein Repertoire"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Opening traps"
-msgstr ""
+msgstr "Eröffnungsfallen"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Typical middlegames"
-msgstr ""
+msgstr "Typische Mittelspiele"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/catalog.ts
 msgid "Gambits"
-msgstr ""
+msgstr "Gambits"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/coach.ts
 msgid "Back-rank mates"
-msgstr ""
+msgstr "Grundreihenmatts"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/coach.ts
 #: packages/shared/src/learn/puzzles.ts
 msgid "Endgames"
-msgstr ""
+msgstr "Endspiele"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/coach.ts
 #: packages/shared/src/learn/puzzles.ts
 msgid "Pins"
-msgstr ""
+msgstr "Fesselungen"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/coach.ts
 msgid "Openings"
-msgstr ""
+msgstr "Eröffnungen"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/coach.ts
 msgid "Using your clock"
-msgstr ""
+msgstr "Deine Uhr nutzen"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/puzzles.ts
 msgid "Mate in 1"
-msgstr ""
+msgstr "Matt in 1"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/puzzles.ts
 msgid "Mate in 2"
-msgstr ""
+msgstr "Matt in 2"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/puzzles.ts
 msgid "Hanging pieces"
-msgstr ""
+msgstr "Hängende Figuren"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/puzzles.ts
 msgid "Mix"
-msgstr ""
+msgstr "Mix"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/puzzles.ts
 msgid "Fork"
-msgstr ""
+msgstr "Gabel"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/puzzles.ts
 msgid "Pin"
-msgstr ""
+msgstr "Fesselung"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/puzzles.ts
 msgid "Skewer"
-msgstr ""
+msgstr "Spieß"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/puzzles.ts
 msgid "Discovered attack"
-msgstr ""
+msgstr "Abzugsangriff"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/puzzles.ts
 msgid "Hanging piece"
-msgstr ""
+msgstr "Hängende Figur"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/puzzles.ts
 msgid "Endgame"
-msgstr ""
+msgstr "Endspiel"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/puzzles.ts
 msgid "Opening"
-msgstr ""
+msgstr "Eröffnung"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/puzzles.ts
 msgid "Trapped piece"
-msgstr ""
+msgstr "Gefangene Figur"
 
 #. js-lingui-explicit-id
 #: packages/shared/src/learn/puzzles.ts
 msgid "Mixed"
-msgstr ""
+msgstr "Gemischt"

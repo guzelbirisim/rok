@@ -74,7 +74,7 @@ export function LeaderboardPage() {
           onValueChange={(v) => {
             if (v) setPeriod(v as Period);
           }}
-          className="grid grid-cols-3"
+          className="grid grid-cols-[repeat(3,minmax(min-content,1fr))]"
           aria-label={t`Period`}
         >
           {PERIODS.map((p) => (

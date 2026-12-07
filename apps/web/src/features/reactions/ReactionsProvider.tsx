@@ -63,10 +63,10 @@ export const useReactions = () => useContext(ReactionsContext);
 const MAX_SHOWN = 6;
 const MAX_STICKERS = 3;
 /** How long each kind stays, matching its animation. */
-export const THROW_MS = 1800;
+export const THROW_MS = 1900;
 export const FLOAT_MS = 1900;
 export const STICKER_MS = 2900;
-const DURATION = { throw: THROW_MS, float: FLOAT_MS, sticker: STICKER_MS } as const;
+export const SHOWN_MS = { throw: THROW_MS, float: FLOAT_MS, sticker: STICKER_MS } as const;
 
 const AIM_KEY = 'chessdc.reactionAim';
 
@@ -131,7 +131,7 @@ export function ReactionsProvider({ session, children }: { session: Pick<Session
       const timer = window.setTimeout(() => {
         timers.current.delete(timer);
         setShown((list) => list.filter((r) => r.id !== reaction.id));
-      }, DURATION[motion]);
+      }, SHOWN_MS[motion]);
       timers.current.add(timer);
     },
     [sessionId],

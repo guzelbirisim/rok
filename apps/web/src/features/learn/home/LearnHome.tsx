@@ -125,7 +125,11 @@ export function ContinueButton({ overview, className }: { overview: LearnOvervie
   const next = overview.next;
   if (!next) return null;
   return (
-    <Button asChild size="lg" className={cn('text-base uppercase', className)}>
+    <Button
+      asChild
+      size="lg"
+      className={cn('h-auto min-h-14 whitespace-normal py-2 text-balance text-base uppercase leading-tight', className)}
+    >
       <HrefLink href={targetHref(next)}>
         <Play className="fill-current" />
         {next.label}

@@ -19,8 +19,8 @@ describe('cosmetics ownership', () => {
     expect(ownsCosmetic(paid, new Set(['wins-10', 'tournament-win']))).toBe(false);
   });
 
-  it('gives everyone the Rok stickers and unlocks the other packs with achievements', () => {
-    expect(ownedCosmetics([])).toContain('rokStickers');
+  it('gives everyone the Rok crew and Rok stickers and unlocks the other packs with achievements', () => {
+    expect(ownedCosmetics([])).toEqual(expect.arrayContaining(['rokCrew', 'rokStickers']));
     expect(ownedCosmetics([])).not.toContain('chessStickers');
     expect(ownedCosmetics(['first-win'])).toContain('chessStickers');
     expect(ownedCosmetics(['chaos-survivor'])).toContain('partyStickers');

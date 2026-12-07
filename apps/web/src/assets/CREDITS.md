@@ -53,6 +53,10 @@ Drawn for Rok (hand-written SVG). The plain chess stickers (`blunder`, `brillian
 
 The stickers with the lime rook mascot (all the others) are Rok brand assets, not open source: see `stickers/README.md` and [TRADEMARKS.md](../../../../TRADEMARKS.md).
 
+## Rok crew (`characters/`)
+
+Animated characters drawn for Rok in code (`index.tsx`, `characters.css`). Rok brand assets, not open source: see `characters/README.md` and [TRADEMARKS.md](../../../../TRADEMARKS.md).
+
 ## Chess pieces (`pieces/*/*.svg`)
 
 All sets are the 12 SVGs of a lichess set ([`public/piece/<set>`](https://github.com/lichess-org/lila/tree/master/public/piece), authors and licenses as in its `COPYING.md`), or derived from Chessnut here:

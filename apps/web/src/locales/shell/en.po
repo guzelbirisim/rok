@@ -514,6 +514,10 @@ msgstr "Nothing here"
 msgid "Nothing taken"
 msgstr "Nothing taken"
 
+#: apps/web/src/ui/sonner.tsx
+msgid "Notifications"
+msgstr "Notifications"
+
 #: apps/web/src/ui/kit/UserAvatar.tsx
 msgid "offline"
 msgstr "offline"
@@ -607,6 +611,10 @@ msgstr "plays White"
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Pocket"
 msgstr "Pocket"
+
+#: apps/web/src/lib/engine/EngineCredit.tsx
+msgid "Powered by <0>Stockfish</0>"
+msgstr "Powered by <0>Stockfish</0>"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Promotion"

@@ -1,11 +1,28 @@
 import { i18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
-import { formatPoints } from '@rok/shared';
+import { formatPoints, type SessionViewOf } from '@rok/shared';
 import { describeTimeControl } from '../shared/timeControl';
 import type { ModeInfo, ModeOffer } from '../types';
+import { useSimulBoards } from './boardStore';
 import { simulHowTo } from './howTo';
 
+/**
+ * The result panel's Replay and Review: the viewer's own board, or the board the host or a spectator
+ * has up (the first when they never picked one, as the screen shows it).
+ */
+function useSimulResultGameId(session: SessionViewOf<'simul'>): string | undefined {
+  const picked = useSimulBoards((s) => s.picked[session.id]);
+  const game = session.game;
+  if (!game) return undefined;
+  const seat = game.yourBoard ?? picked;
+  const board = game.boards.find((b) => b.seat === seat) ?? game.boards[0];
+  if (!board) return undefined;
+  // Results stored before boards carried their game id: one game per board with a result, in board order.
+  return board.gameId ?? session.gameIds[game.boards.filter((b) => b.outcome?.result).indexOf(board)];
+}
+
 export const simulInfo: ModeInfo<'simul'> = {
+  useResultGameId: useSimulResultGameId,
   id: 'simul',
   label: msg`Simul`,
   blurb: msg`One player takes on everyone at once`,

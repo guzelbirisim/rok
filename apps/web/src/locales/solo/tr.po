@@ -13,6 +13,81 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "Rok now speaks Spanish, Portuguese, German, French and Russian too."
+msgstr "Rok artık İspanyolca, Portekizce, Almanca, Fransızca ve Rusça da konuşuyor."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "Meet the Rok crew: animated stickers, free for everyone. The tomato got juicier too."
+msgstr "Rok ekibiyle tanış: herkese ücretsiz animasyonlu çıkartmalar. Domates de daha sulu oldu."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "After a few games against the computer, your You page shows your estimated rating."
+msgstr "Bilgisayara karşı birkaç oyundan sonra Sen sayfan tahmini puanını gösteriyor."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "Computer levels play more like real people, from first steps up to a new full-strength level 9."
+msgstr "Bilgisayar seviyeleri artık gerçek insanlar gibi oynuyor: ilk adımlardan yeni, tam güçteki 9. seviyeye kadar."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "Updates no longer cost you a game. Clocks pause while Rok restarts, and you land right back in your game."
+msgstr "Güncellemeler artık oyununa mal olmaz. Rok yeniden başlarken saatler durur ve oyununa geri dönersin."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "A small note tells you when an update is coming, so you can finish your game first."
+msgstr "Güncelleme yaklaşınca küçük bir not çıkar, böylece önce oyununu bitirebilirsin."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "Settings shows which version you're on and what's new."
+msgstr "Ayarlar hangi sürümde olduğunu ve yenilikleri gösterir."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "Send emoji reactions while you play or watch."
+msgstr "Oynarken ya da izlerken emoji tepkileri gönder."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "New piece sets and boards to unlock with achievements."
+msgstr "Başarımlarla açılan yeni taş setleri ve tahtalar."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "Clocks sit next to the board. Move them in Settings."
+msgstr "Saatler tahtanın yanında. Yerini Ayarlar'dan değiştirebilirsin."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "Rok reconnects faster after a hiccup, with a Try now button."
+msgstr "Rok kısa bir kopmadan sonra daha hızlı bağlanır, Şimdi dene düğmesiyle."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "Rok speaks Turkish. Pick it in Settings, or let it follow Discord."
+msgstr "Rok artık Türkçe. Ayarlar'dan seç ya da Discord'un dilini izlesin."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "Challenges expire after 2 minutes, so old ones don't pile up."
+msgstr "Meydan okumalar 2 dakika sonra düşer, eskiler birikmez."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "Every Learn lesson is open, with a Start here guide."
+msgstr "Öğren'deki her ders açık, Buradan başla rehberiyle."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "Lots of small fixes across Play, Chaos and Learn."
+msgstr "Oyna, Kaos ve Öğren'de bir sürü küçük düzeltme."
+
 #. placeholder {0}: outcome.tries
 #: apps/web/src/features/review/model.ts
 msgid "{0, plural, =1 {Fixed on the first try} =2 {Fixed on the second try} =3 {Fixed on the third try} other {Fixed on the last try}}"
@@ -135,11 +210,16 @@ msgstr "{count} kişi daha"
 msgid "{count} new achievements"
 msgstr "{count} yeni başarım"
 
+#: apps/web/src/features/profile/EstimatedRating.tsx
+msgid "{counted, plural, one {From # game.} other {From # games.}}"
+msgstr "{counted, plural, one {# oyuna göre.} other {# oyuna göre.}}"
+
 #: apps/web/src/features/games/gameView.ts
 msgid "{days} days ago"
 msgstr "{days} gün önce"
 
 #: apps/web/src/features/profile/Achievements.tsx
+#: apps/web/src/features/profile/EstimatedRating.tsx
 msgid "{done} of {total}"
 msgstr "{done}/{total}"
 
@@ -150,6 +230,14 @@ msgstr "{ending}. Yarın yine gel!"
 #: apps/web/src/features/review/RetryView.tsx
 msgid "{fixed} of {total} fixed"
 msgstr "{total} hatadan {fixed} tanesi düzeldi"
+
+#: apps/web/src/features/profile/EstimatedRating.tsx
+msgid "{games, plural, one {{change} in your last game} other {{change} in your last # games}}"
+msgstr "{games, plural, one {Son oyununda {change}} other {Son # oyununda {change}}}"
+
+#: apps/web/src/features/profile/EstimatedRating.tsx
+msgid "{games, plural, one {Steady over your last game} other {Steady over your last # games}}"
+msgstr "{games, plural, one {Son oyununda sabit} other {Son # oyununda sabit}}"
 
 #: apps/web/src/features/daily/daily.ts
 msgid "{h}h {m}m"
@@ -253,6 +341,10 @@ msgstr "{name} rakip pes edince kazandı"
 #: apps/web/src/features/replay/gameText.ts
 msgid "{name} won on time"
 msgstr "{name} süreyle kazandı"
+
+#: apps/web/src/features/profile/EstimatedRating.tsx
+msgid "{needed, plural, one {Play # more game to see your estimate} other {Play # more games to see your estimate}}"
+msgstr "{needed, plural, one {Tahminini görmek için # oyun daha oyna} other {Tahminini görmek için # oyun daha oyna}}"
 
 #: apps/web/src/features/daily/QuestParts.tsx
 msgid "{playing, plural, one {# playing} other {# playing}}"
@@ -434,6 +526,10 @@ msgstr "{san}: henüz bakılmadı"
 msgid "{seconds}s"
 msgstr "{seconds} sn"
 
+#: apps/web/src/features/profile/EstimatedRating.tsx
+msgid "{skipped, plural, one {# recent game with takebacks or hints didn't count.} other {# recent games with takebacks or hints didn't count.}}"
+msgstr "{skipped, plural, one {Geri alma ya da ipucu kullandığın son # oyun sayılmadı.} other {Geri alma ya da ipucu kullandığın son # oyun sayılmadı.}}"
+
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "{takebacks, plural, one {# takeback} other {# takebacks}}"
 msgstr "{takebacks, plural, one {# geri alma} other {# geri alma}}"
@@ -612,6 +708,10 @@ msgstr "İyi bir hamle ama biraz daha iyisi vardı."
 msgid "A free hobby service"
 msgstr "Ücretsiz bir hobi hizmeti"
 
+#: apps/web/src/features/profile/EstimatedRating.tsx
+msgid "A guess at the rating you'd have on a chess site, from your games against the computer levels and against friends who have an estimate too."
+msgstr "Bir satranç sitesinde alacağın puanın tahmini. Bilgisayar seviyelerine ve tahmini puanı olan arkadaşlarına karşı oyunlarından hesaplanır."
+
 #: apps/web/src/features/computer/bot.ts
 msgid "A new queen for me! Your move."
 msgstr "Bana yeni bir vezir! Sıra sende."
@@ -627,10 +727,6 @@ msgstr "bir taşı"
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "a random id for this visit, so notes from one visit can be read together. It lives only in memory, is new every time you open Rok, and is never linked to your account;"
 msgstr "bu ziyaret için rastgele bir kimlik, böylece bir ziyaretin notları birlikte okunabilir. Sadece bellekte yaşar, Rok'u her açışında yenilenir ve hesabınla asla ilişkilendirilmez;"
-
-#: apps/web/src/features/settings/changelog.ts
-msgid "A small note tells you when an update is coming, so you can finish your game first."
-msgstr "Güncelleme yaklaşınca küçük bir not çıkar, böylece önce oyununu bitirebilirsin."
 
 #: apps/web/src/features/review/labels.tsx
 msgid "A small slip. A better move was there."
@@ -961,10 +1057,6 @@ msgstr "Bullet"
 msgid "Careful!"
 msgstr "Dikkat!"
 
-#: apps/web/src/features/settings/changelog.ts
-msgid "Challenges expire after 2 minutes, so old ones don't pile up."
-msgstr "Meydan okumalar 2 dakika sonra düşer, eskiler birikmez."
-
 #: apps/web/src/features/profile/achievementCatalog.ts
 msgid "Champion"
 msgstr "Şampiyon"
@@ -1094,10 +1186,6 @@ msgstr "Saat"
 msgid "Clock position"
 msgstr "Saat yeri"
 
-#: apps/web/src/features/settings/changelog.ts
-msgid "Clocks sit next to the board. Move them in Settings."
-msgstr "Saatler tahtanın yanında. Yerini Ayarlar'dan değiştirebilirsin."
-
 #: apps/web/src/features/settings/WhatsNewNote.tsx
 msgid "Close"
 msgstr "Kapat"
@@ -1190,6 +1278,10 @@ msgstr "Bu yüklenemedi"
 #: apps/web/src/features/profile/ChesscomGames.tsx
 msgid "Couldn't load this month"
 msgstr "Bu ay yüklenemedi"
+
+#: apps/web/src/features/profile/EstimatedRating.tsx
+msgid "Couldn't load your estimated rating."
+msgstr "Tahmini puanın yüklenemedi."
 
 #: apps/web/src/features/games/GamesPage.tsx
 msgid "Couldn't load your games"
@@ -1336,6 +1428,10 @@ msgstr "Oyun sonu"
 msgid "Engine's top lines"
 msgstr "Motorun en iyi devamları"
 
+#: apps/web/src/features/profile/EstimatedRating.tsx
+msgid "Estimated rating"
+msgstr "Tahmini puan"
+
 #: apps/web/src/features/review/EvalBar.tsx
 msgid "Evaluation {value}"
 msgstr "Değerlendirme {value}"
@@ -1355,10 +1451,6 @@ msgstr "Bitirdiğin her oyun buraya gelir. Hamle hamle tekrar izle ya da hatalar
 #: apps/web/src/features/games/gameView.ts
 msgid "Every game you played, saved or imported"
 msgstr "Oynadığın, kaydettiğin ya da içe aktardığın her oyun"
-
-#: apps/web/src/features/settings/changelog.ts
-msgid "Every Learn lesson is open, with a Start here guide."
-msgstr "Öğren'deki her ders açık, Buradan başla rehberiyle."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Every note says:"
@@ -1510,6 +1602,18 @@ msgstr "Botlara karşı oyunlar"
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Games against the computer and coach training in progress (<0>chessdc.computer.*</0>, <1>chessdc.learn.*</1>), cached game reviews (<2>chessdc.review.*</2>) and small choices like <3>chessdc.simul.autoJump</3>."
 msgstr "Süren bilgisayar oyunları ve koç çalışmaları (<0>chessdc.computer.*</0>, <1>chessdc.learn.*</1>), önbelleğe alınmış oyun incelemeleri (<2>chessdc.review.*</2>) ve <3>chessdc.simul.autoJump</3> gibi küçük tercihler."
+
+#: apps/web/src/features/profile/EstimatedRating.tsx
+msgid "Games against the computer and friends count. Games with takebacks don't."
+msgstr "Bilgisayara ve arkadaşlarına karşı oyunlar sayılır. Geri alma kullandığın oyunlar sayılmaz."
+
+#: apps/web/src/features/profile/EstimatedRating.tsx
+msgid "Games counted"
+msgstr "Sayılan oyunlar"
+
+#: apps/web/src/features/profile/EstimatedRating.tsx
+msgid "Games with takebacks, or with 3 or more hints, don't count. 1 or 2 hints count half."
+msgstr "Geri alma ya da 3 veya daha fazla ipucu kullandığın oyunlar sayılmaz. 1 ya da 2 ipucu kullandığın oyunlar yarım sayılır."
 
 #: apps/web/src/features/games/gameView.ts
 msgid "Games you brought in from chess.com"
@@ -1878,10 +1982,6 @@ msgstr "Kaybetti"
 msgid "Lost on time"
 msgstr "Süreden kaybetti"
 
-#: apps/web/src/features/settings/changelog.ts
-msgid "Lots of small fixes across Play, Chaos and Learn."
-msgstr "Oyna, Kaos ve Öğren'de bir sürü küçük düzeltme."
-
 #: apps/web/src/features/review/ExploreView.tsx
 msgid "Make a move on the board"
 msgstr "Tahtada bir hamle yap"
@@ -1996,10 +2096,6 @@ msgstr "Yeni"
 #: apps/web/src/features/daily/NextIn.tsx
 msgid "New one in <0>{countdown}</0>"
 msgstr "Yenisi <0>{countdown}</0> sonra"
-
-#: apps/web/src/features/settings/changelog.ts
-msgid "New piece sets and boards to unlock with achievements."
-msgstr "Başarımlarla açılan yeni taş setleri ve tahtalar."
 
 #: apps/web/src/features/profile/ChesscomLink.tsx
 #: apps/web/src/features/review/RetryView.tsx
@@ -2206,6 +2302,10 @@ msgstr "Tek görev, tüm sunucu"
 msgid "One square per move you made: green is good, yellow with a dot is an inaccuracy, orange with a ? is a mistake, red with an ✕ is a blunder. Grey squares are still being checked."
 msgstr "Yaptığın her hamle için bir kare: yeşil iyi, noktalı sarı küçük hata, ? işaretli turuncu hata, ✕ işaretli kırmızı büyük hata. Gri kareler hâlâ kontrol ediliyor."
 
+#: apps/web/src/features/profile/EstimatedRating.tsx
+msgid "Only you"
+msgstr "Sadece sen"
+
 #: apps/web/src/features/profile/ChesscomPlayerCard.tsx
 msgid "Open"
 msgstr "Aç"
@@ -2362,6 +2462,10 @@ msgstr "Oyna"
 msgid "Play it anyway"
 msgstr "Yine de oyna"
 
+#: apps/web/src/features/profile/EstimatedRating.tsx
+msgid "Play level {level}"
+msgstr "Seviye {level} ile oyna"
+
 #: apps/web/src/features/replay/ReplayKit.tsx
 msgid "Play speed (+ and -)"
 msgstr "Oynatma hızı (+ ve -)"
@@ -2372,6 +2476,7 @@ msgstr "Oynatma hızı {speed}x, {next}x için dokun"
 
 #: apps/web/src/features/computer/ComputerPage.tsx
 #: apps/web/src/features/computer/ComputerSetup.tsx
+#: apps/web/src/features/profile/EstimatedRating.tsx
 msgid "Play the computer"
 msgstr "Bilgisayara karşı oyna"
 
@@ -2616,14 +2721,6 @@ msgstr "Rok, Discord ve web için ücretsiz bir hobi satranç uygulaması. Bir �
 msgid "Rok keeps only what it needs to run your games, quests and lessons. No ads, no selling, and nothing that follows you as a person."
 msgstr "Rok sadece oyunlarını, görevlerini ve derslerini çalıştırmak için gerekenleri tutar. Reklam yok, satış yok ve seni kişi olarak takip eden hiçbir şey yok."
 
-#: apps/web/src/features/settings/changelog.ts
-msgid "Rok reconnects faster after a hiccup, with a Try now button."
-msgstr "Rok kısa bir kopmadan sonra daha hızlı bağlanır, Şimdi dene düğmesiyle."
-
-#: apps/web/src/features/settings/changelog.ts
-msgid "Rok speaks Turkish. Pick it in Settings, or let it follow Discord."
-msgstr "Rok artık Türkçe. Ayarlar'dan seç ya da Discord'un dilini izlesin."
-
 #: apps/web/src/features/legal/TermsPage.tsx
 msgid "Rok uses other people's great work: the Stockfish engine (GPL-3.0, credited where it runs), Lichess puzzle and opening data (CC0), plus open-licensed fonts, pieces and illustrations. Each belongs to its authors under its own license."
 msgstr "Rok başkalarının harika emeğini kullanıyor: Stockfish motoru (GPL-3.0, çalıştığı yerde belirtilir), Lichess bulmaca ve açılış verileri (CC0), ayrıca açık lisanslı yazı tipleri, taşlar ve çizimler. Her biri kendi lisansıyla sahiplerine aittir."
@@ -2685,10 +2782,6 @@ msgstr "En iyi hamleleri ve oyunun nerede döndüğünü gör"
 msgid "Sees short tactics coming and rarely blunders."
 msgstr "Kısa taktikleri önceden görür, nadiren hata yapar."
 
-#: apps/web/src/features/settings/changelog.ts
-msgid "Send emoji reactions while you play or watch."
-msgstr "Oynarken ya da izlerken emoji tepkileri gönder."
-
 #: apps/web/src/features/replay/ShareActions.tsx
 msgid "Send this game to a Discord chat"
 msgstr "Bu oyunu bir Discord sohbetine gönder"
@@ -2710,10 +2803,6 @@ msgstr "Ayarlar"
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Settings are saved on this device."
 msgstr "Ayarlar bu cihaza kaydedilir."
-
-#: apps/web/src/features/settings/changelog.ts
-msgid "Settings shows which version you're on and what's new."
-msgstr "Ayarlar hangi sürümde olduğunu ve yenilikleri gösterir."
 
 #: apps/web/src/features/daily/ShareButton.tsx
 #: apps/web/src/features/replay/ShareActions.tsx
@@ -2805,6 +2894,10 @@ msgstr "Discord üzerinden giriş yapıldı"
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Signed in with Discord"
 msgstr "Discord ile giriş yapıldı"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Simul"
+msgstr "Simultane"
 
 #: apps/web/src/features/review/RetryView.tsx
 msgid "Skip this one"
@@ -2922,6 +3015,10 @@ msgstr "Adım adım bak"
 #: apps/web/src/features/review/StepView.tsx
 msgid "Step through it, or tap a tile or the graph."
 msgstr "Adım adım ilerle ya da bir kareye veya grafiğe dokun."
+
+#: apps/web/src/features/profile/EstimatedRating.tsx
+msgid "Still a wide guess. Play level {level} to narrow it down."
+msgstr "Tahmin hâlâ çok geniş. Daraltmak için seviye {level} ile oyna."
 
 #: apps/web/src/features/review/StepView.tsx
 msgid "Still checking this one..."
@@ -3388,6 +3485,7 @@ msgstr "{san} dene."
 #: apps/web/src/features/games/GamesPage.tsx
 #: apps/web/src/features/games/LoadError.tsx
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/profile/EstimatedRating.tsx
 #: apps/web/src/features/profile/ProfilePage.tsx
 #: apps/web/src/features/room/RoomError.tsx
 msgid "Try again"
@@ -3472,10 +3570,6 @@ msgstr "{extra} önde"
 #: apps/web/src/features/daily/material.ts
 msgid "Up {extra} for {missing}"
 msgstr "{missing} karşılığında {extra} önde"
-
-#: apps/web/src/features/settings/changelog.ts
-msgid "Updates no longer cost you a game. Clocks pause while Rok restarts, and you land right back in your game."
-msgstr "Güncellemeler artık oyununa mal olmaz. Rok yeniden başlarken saatler durur ve oyununa geri dönersin."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Usage data"
@@ -3902,6 +3996,10 @@ msgstr "Profilin artık onun puanını ve oyunlarını göstermez. İçe aktard�
 #: apps/web/src/features/profile/ProfilePage.tsx
 msgid "Your quests show up here."
 msgstr "Görevlerin burada görünür."
+
+#: apps/web/src/features/profile/EstimatedRating.tsx
+msgid "Your real level is likely inside the range. More games make it narrower."
+msgstr "Gerçek seviyen büyük ihtimalle bu aralıkta. Oynadıkça aralık daralır."
 
 #: apps/web/src/features/daily/QuestResult.tsx
 msgid "Your safety net caught one move, so 2 stars was the top today."

@@ -234,7 +234,7 @@ function PeopleHere({ outgoing, room, mode }: { outgoing: ChallengeView[]; room:
 
 const EMPTY_SEATS: Tint[] = ['sky', 'yellow', 'pink'];
 /** Long labels (Turkish) wrap inside the button; a smaller face on phones keeps them to two lines. */
-const INVITE_BUTTON = 'h-auto min-h-14 max-w-full whitespace-normal py-2 max-sm:px-4 max-sm:text-lg';
+const INVITE_BUTTON = 'max-w-full max-sm:px-4 max-sm:text-lg';
 
 /** Nobody else is here: invite someone, or play something solo meanwhile. */
 function JustYou({ room, me, onSetUp }: { room: RoomRef; me: PublicUser; onSetUp: () => void }) {
