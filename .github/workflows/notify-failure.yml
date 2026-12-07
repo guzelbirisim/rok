@@ -1,0 +1,48 @@
+# Posts failed runs of this repo's workflows to the güzel bir isim Discord (#github); passing runs stay
+# quiet. The DISCORD_CI_WEBHOOK secret comes from guzelbirisim/gbi-community (npm run github-hook).
+# List this repo's workflow names under `workflows`.
+name: Notify failures
+
+on:
+  workflow_run:
+    workflows: [CI, Docker]
+    types: [completed]
+  # Run it by hand to check the secret and the channel: it posts a test message.
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  notify:
+    # Only this repo's own branches: failed CI on a fork's pull request would let anyone post text to #github.
+    if: >-
+      github.event_name == 'workflow_dispatch' || (
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        contains(fromJSON('["failure","timed_out","startup_failure"]'), github.event.workflow_run.conclusion))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Post to Discord
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_CI_WEBHOOK }}
+          REPO: ${{ github.repository }}
+          WORKFLOW: ${{ github.event.workflow_run.name || 'Notify failures' }}
+          TITLE: ${{ github.event.workflow_run.display_title }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          ACTOR: ${{ github.event.workflow_run.actor.login }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion || 'test, nothing failed' }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then echo "No DISCORD_CI_WEBHOOK secret; skipping."; exit 0; fi
+          jq -n --arg repo "$REPO" --arg workflow "$WORKFLOW" --arg title "$TITLE" --arg branch "$BRANCH" \
+            --arg sha "${SHA:0:7}" --arg actor "$ACTOR" --arg url "$RUN_URL" --arg conclusion "$CONCLUSION" '{
+              username: "GitHub CI",
+              allowed_mentions: { parse: [] },
+              embeds: [{
+                title: "❌ \($repo): \($workflow) \($conclusion)",
+                url: $url,
+                description: "\($title)\n`\($branch)` @ `\($sha)` by \($actor)",
+                color: 15548997
+              }]
+            }' | curl -fsS -H 'Content-Type: application/json' --data-binary @- "$WEBHOOK"
