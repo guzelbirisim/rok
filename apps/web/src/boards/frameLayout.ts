@@ -23,54 +23,71 @@ export const RAIL_PIECE = { ratio: 0.6, min: 24, max: 32 } as const;
 export const RAIL_PAD = 4;
 /** Space between a rail and the board. */
 export const RAIL_GAP = 4;
+/**
+ * Rails above and below the board live in the height the board can't use (phones): they slim down to fit it,
+ * to `min` px pieces at most, with less room around them. Only below that does the board give up any height.
+ */
+export const SLIM_RAIL = { min: 16, pad: 2, gap: 2 } as const;
 
 /** Size of a captured piece in the rails beside a board `board` px wide. */
 export function railPiece(board: number): number {
   return Math.min(RAIL_PIECE.max, Math.max(RAIL_PIECE.min, Math.round((board / 8) * RAIL_PIECE.ratio)));
 }
 
-/** How thick a rail is beside a board `board` px wide. */
-export function railThickness(board: number): number {
-  return railPiece(board) + RAIL_PAD;
-}
-
 /**
  * 'side': rails along the board's left and right edges (wide screens with room to spare sideways).
- * 'end': rails above and below it, between the board and the player rows (phones).
+ * 'end': slim rails above and below it, between the board and the player rows (phones).
  */
 export type RailAxis = 'side' | 'end';
 
 export interface RailFit {
   size: number;
   axis: RailAxis;
+  /** Piece size in px. */
   piece: number;
-  thickness: number;
+  /** Room around each piece across the rail: the rail is `piece + pad` thick. */
+  pad: number;
+  /** Space between each rail and the board. */
+  gap: number;
 }
 
-/** Largest board edge up to `limit` that still leaves room for both rails in `room` across. */
+/** Largest board edge up to `limit` that still leaves room for both side rails in `room` across. */
 function largestWithRails(limit: number, room: number): number {
   // A board plus its rails only grows with the board, so a binary search finds the edge.
   let lo = 0;
   let hi = Math.max(0, Math.floor(limit));
   while (lo < hi) {
     const mid = Math.ceil((lo + hi) / 2);
-    if (mid + 2 * (railThickness(mid) + RAIL_GAP) <= room) lo = mid;
+    if (mid + 2 * (railPiece(mid) + RAIL_PAD + RAIL_GAP) <= room) lo = mid;
     else hi = mid - 1;
   }
   return lo;
 }
 
 /**
- * The board and its two capture rails in a box of `width` x `height`: the rails go along the sides or the
- * ends, whichever leaves the bigger board (sides on a tie). `overhang` is how far side rails may reach out
- * of the box on each side (into the gap between columns).
+ * The board and its two capture rails in a box of `width` x `height`. Side rails keep their full size and go
+ * where the box has room sideways; above and below, slim rails take only the height the board leaves over.
+ * Whichever keeps the board bigger wins (sides on a tie, for their bigger pieces), so at usual screen sizes
+ * the board is as big as it would be without rails. `overhang` is how far side rails may reach out of the
+ * box on each side (into the gap between columns).
  */
 export function fitBoardWithRails(width: number, height: number, overhang = 0): RailFit {
   const side = largestWithRails(height, width + 2 * overhang);
-  const end = largestWithRails(width, height);
-  const axis: RailAxis = side >= end ? 'side' : 'end';
-  const size = Math.max(MIN_BOARD, axis === 'side' ? side : end);
-  return { size, axis, piece: railPiece(size), thickness: railThickness(size) };
+  const slim = SLIM_RAIL.pad + SLIM_RAIL.gap;
+  const end = Math.floor(Math.min(width, height - 2 * (SLIM_RAIL.min + slim)));
+  if (side >= end) {
+    const size = Math.max(MIN_BOARD, side);
+    return { size, axis: 'side', piece: railPiece(size), pad: RAIL_PAD, gap: RAIL_GAP };
+  }
+  const size = Math.max(MIN_BOARD, end);
+  // The spare height, split between both rails, up to the size side rails would have.
+  const piece = Math.max(SLIM_RAIL.min, Math.min(railPiece(size), Math.floor((height - size) / 2) - slim));
+  return { size, axis: 'end', piece, pad: SLIM_RAIL.pad, gap: SLIM_RAIL.gap };
+}
+
+/** How far the board and its rails reach across: side rails add to the board's width, end rails don't. */
+export function railsAcross(fit: RailFit): number {
+  return fit.axis === 'side' ? fit.size + 2 * (fit.piece + fit.pad + fit.gap) : fit.size;
 }
 
 export interface RailSpacing {
