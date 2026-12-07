@@ -14,7 +14,11 @@ permissions: {}
 
 jobs:
   notify:
-    if: github.event_name == 'workflow_dispatch' || contains(fromJSON('["failure","timed_out","startup_failure"]'), github.event.workflow_run.conclusion)
+    # Only this repo's own branches: failed CI on a fork's pull request would let anyone post text to #github.
+    if: >-
+      github.event_name == 'workflow_dispatch' || (
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        contains(fromJSON('["failure","timed_out","startup_failure"]'), github.event.workflow_run.conclusion))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
