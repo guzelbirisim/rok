@@ -68,6 +68,8 @@ Before you call a change done: `npm run check` and `npm test` pass, and UI chang
 
 **Copy**: short, friendly, plain English, no em dashes. Use the same names everywhere: Bughouse, 4 Player Chess, Hand and brain, Arena, Round robin, Daily quest. Every piece of text a player sees is translatable: see "Translate text".
 
+**Privacy page**: `apps/web/src/features/legal/PrivacyPage.tsx` must match what Rok collects and stores. A new telemetry event needs a topic in `TELEMETRY_TOPICS` (`packages/shared/src/telemetry.ts`; the types force it), and a new topic needs its line on the page. Anything new the server keeps about players, anything new in local storage, cookies, or new posts in Discord: update the page in the same PR and bump `LAST_UPDATED` in `LegalPage.tsx`.
+
 **Comments**: explain why something non-obvious is done, not what the code does. No TODOs; finish the job or open an issue.
 
 ## Recipes

@@ -553,6 +553,10 @@ msgstr "<0>{win}S</0> <1>{loss}N</1> <2>{draw}R</2>"
 msgid "<0>Access records.</0> For security and to fix problems, the web server in front of Rok keeps a record of each request: your IP address, the time, the address asked for and your browser details. These records are deleted automatically after 72 hours at most."
 msgstr "<0>Zugriffsprotokolle.</0> Aus Sicherheitsgründen und zur Fehlerbehebung protokolliert der Webserver vor Rok jede Anfrage: deine IP-Adresse, die Uhrzeit, die angefragte Adresse und deine Browserdaten. Diese Protokolle werden spätestens nach 72 Stunden automatisch gelöscht."
 
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Achievements and cosmetics.</0> What you unlocked and what you picked to use, like a sticker pack."
+msgstr "<0>Erfolge und kosmetische Inhalte.</0> Was du freigeschaltet hast und was du zur Nutzung ausgewählt hast, etwa ein Sticker-Paket."
+
 #: apps/web/src/features/profile/ChesscomGames.tsx
 msgid "<0>Analyze</0> imports it and opens the review, where the computer shows the best moves and your mistakes."
 msgstr "<0>Analysieren</0> importiert die Partie und öffnet die Analyse, in der der Computer die besten Züge und deine Fehler zeigt."
@@ -580,6 +584,10 @@ msgstr "<0>chess.com, wenn du es verknüpfst.</0> Der chess.com-Benutzername, de
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "<0>chess.com</0>: only if you link an account. We read its public API with the username you gave."
 msgstr "<0>chess.com</0>: nur wenn du ein Konto verknüpfst. Wir lesen die öffentliche API mit dem Benutzernamen, den du angegeben hast."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>chessdc.recentReactions</0> and <1>chessdc.reactionAim</1>: the emojis and stickers you used last, and whether you pick a spot before sending one."
+msgstr "<0>chessdc.recentReactions</0> und <1>chessdc.reactionAim</1>: die Emojis und Sticker, die du zuletzt benutzt hast, und ob du vor dem Senden eine Stelle auswählst."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "<0>chessdc.settings</0>: board, pieces, sounds, tips and usage data settings. We don't keep settings on our server."
@@ -629,6 +637,10 @@ msgstr "<0>Bild</0> postet ein Bild des Bretts in die Discord-Chats, die du ausw
 msgid "<0>Rapid</0>: 10 minutes or more"
 msgstr "<0>Rapid</0>: 10 Minuten oder mehr"
 
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Reactions.</0> Emojis and stickers you send in a game go live to the people in it and aren't saved."
+msgstr "<0>Reaktionen.</0> Emojis und Sticker, die du in einer Partie sendest, gehen live an die Leute in dieser Partie und werden nicht gespeichert."
+
 #: apps/web/src/features/replay/ShareActions.tsx
 msgid "<0>Share</0> sends the game to a Discord chat."
 msgstr "<0>Teilen</0> sendet die Partie in einen Discord-Chat."
@@ -654,8 +666,8 @@ msgid "<0>Your Discord account.</0> When you sign in with Discord we get your Di
 msgstr "<0>Dein Discord-Konto.</0> Wenn du dich mit Discord anmeldest, erhalten wir deine Discord-Nutzer-ID, deinen Nutzernamen, Anzeigenamen und Avatar. Auf der Website fragen wir Discord nur nach der Berechtigung <1>identify</1>. In Discord fragt die Activity zusätzlich nach <2>rpc.activities.write</2>, damit Rok in deinem Discord-Status zeigen kann, was du spielst. Deine E-Mail oder dein Passwort sehen wir nie."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "<0>Your games.</0> Players, moves, move times, results and the server a game was played in. Anyone with a game's link can view it, and your profile page shows your name, avatar and games."
-msgstr "<0>Deine Partien.</0> Spieler, Züge, Zugzeiten, Ergebnisse und der Server, auf dem gespielt wurde. Alle mit dem Link einer Partie können sie ansehen, und deine Profilseite zeigt deinen Namen, Avatar und deine Partien."
+msgid "<0>Your games.</0> Players, moves, move times, results and the server a game was played in, and for games against the computer, how many hints and takebacks you used. Anyone with a game's link can view it, and your profile page shows your name, avatar and games. Your estimated rating is worked out from these games and only you see it."
+msgstr "<0>Deine Partien.</0> Spieler, Züge, Zugzeiten, Ergebnisse und der Server, auf dem eine Partie gespielt wurde, und bei Partien gegen den Computer, wie viele Tipps und Zugrücknahmen du genutzt hast. Jeder mit dem Link einer Partie kann sie ansehen, und deine Profilseite zeigt deinen Namen, Avatar und deine Partien. Deine geschätzte Wertung wird aus diesen Partien berechnet, und nur du siehst sie."
 
 #: apps/web/src/features/computer/ComputerSetup.tsx
 msgid "10+0 gives each side 10 minutes for the whole game. 5+3 gives 5 minutes, plus 3 seconds back after every move (the <0>increment</0>). Run out and you lose on time. None means no rush."
@@ -693,6 +705,10 @@ msgstr "Remis: Niemand hat gewonnen"
 #: apps/web/src/features/computer/bot.ts
 msgid "A draw. Fair enough!"
 msgstr "Remis. Passt schon!"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "A few technical notes, like the page to reopen after an update, stay in your browser's session storage and are gone when you close the tab."
+msgstr "Ein paar technische Notizen, etwa welche Seite nach einem Update wieder geöffnet wird, bleiben im Sitzungsspeicher deines Browsers und sind weg, wenn du den Tab schließt."
 
 #: apps/web/src/features/review/labels.tsx
 msgid "A fine move, though a slightly better one was there."
@@ -791,6 +807,10 @@ msgstr "Erfolg freigeschaltet!"
 #: apps/web/src/features/profile/Achievements.tsx
 msgid "Achievements"
 msgstr "Erfolge"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "achievements you unlock and the cosmetics you pick, like a sticker pack;"
+msgstr "Erfolge, die du freischaltest, und kosmetische Inhalte, die du auswählst, etwa ein Sticker-Paket;"
 
 #: apps/web/src/features/review/explainText.ts
 msgid "After {san}, {motif}"
@@ -1315,8 +1335,8 @@ msgid "Daily quest #{number}"
 msgstr "Tagesaufgabe #{number}"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "Daily quest starts and results (stars and a rough move count);"
-msgstr "Starts und Ergebnisse der Tagesaufgabe (Sterne und ungefähre Zugzahl);"
+msgid "Daily quest starts and results (stars and a rough move count), and when you share a quest recap or open the quest from a Play now! button;"
+msgstr "Starts und Ergebnisse der Tagesaufgabe (Sterne und eine ungefähre Zugzahl) und wann du einen Aufgaben-Rückblick teilst oder die Aufgabe über einen Button „Jetzt spielen!“ öffnest;"
 
 #: apps/web/src/features/profile/ProfilePage.tsx
 msgid "Day streak"
@@ -1594,8 +1614,8 @@ msgid "Games against the bots"
 msgstr "Partien gegen die Bots"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "Games against the computer and coach training in progress (<0>chessdc.computer.*</0>, <1>chessdc.learn.*</1>), cached game reviews (<2>chessdc.review.*</2>) and small choices like <3>chessdc.simul.autoJump</3>."
-msgstr "Laufende Partien gegen den Computer und Coach-Training (<0>chessdc.computer.*</0>, <1>chessdc.learn.*</1>), zwischengespeicherte Partieanalysen (<2>chessdc.review.*</2>) und kleine Einstellungen wie <3>chessdc.simul.autoJump</3>."
+msgid "Games against the computer and coach training in progress (<0>chessdc.computer.*</0>, <1>chessdc.learn.*</1>), cached game reviews (<2>chessdc.review.*</2>), small choices like <3>chessdc.simul.autoJump</3>, and the last What's new note you saw (<4>rok.whatsNewSeen</4>)."
+msgstr "Laufende Partien gegen den Computer und Coach-Training (<0>chessdc.computer.*</0>, <1>chessdc.learn.*</1>), zwischengespeicherte Partieanalysen (<2>chessdc.review.*</2>), kleine Einstellungen wie <3>chessdc.simul.autoJump</3> und der letzte Hinweis aus „Neuigkeiten“, den du gesehen hast (<4>rok.whatsNewSeen</4>)."
 
 #: apps/web/src/features/profile/EstimatedRating.tsx
 msgid "Games against the computer and friends count. Games with takebacks don't."
@@ -2004,8 +2024,8 @@ msgid "Mistake"
 msgstr "Fehler"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "modes and game settings you pick, challenges, tables, rematches and gifts of time, and how games end: the mode, the reason, your result, and the rough length;"
-msgstr "Modi und Spieleinstellungen, die du wählst, Herausforderungen, Tische, Revanchen und geschenkte Zeit, und wie Partien enden: Modus, Grund, dein Ergebnis und ungefähre Dauer;"
+msgid "modes and game settings you pick (Chaos ones too), challenges, tables, simuls, rematches, gifts of time and watching all games, and how games end: the mode, the reason, your result, and the rough length;"
+msgstr "Modi und Partieeinstellungen, die du wählst (auch die von Chaos), Herausforderungen, Tische, Simultanpartien, Revanchen, geschenkte Zeit und das Zuschauen bei allen Partien, und wie Partien enden: der Modus, der Grund, dein Ergebnis und die ungefähre Länge;"
 
 #: apps/web/src/features/profile/ChesscomGames.tsx
 msgid "Month"
@@ -2624,6 +2644,10 @@ msgstr "Wertungen"
 msgid "Reactions"
 msgstr "Reaktionen"
 
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "reactions you send in a game: which emoji or sticker, and whether you dropped it on a square;"
+msgstr "Reaktionen, die du in einer Partie sendest: welches Emoji oder welcher Sticker, und ob du es auf einem Feld abgelegt hast;"
+
 #: apps/web/src/features/legal/LegalPage.tsx
 msgid "Read it at rok.guzelbirisim.com{path}"
 msgstr "Lies es auf rok.guzelbirisim.com{path}"
@@ -2910,8 +2934,8 @@ msgid "Small boards of the room's other games beside yours"
 msgstr "Kleine Bretter der anderen Partien im Raum neben deinem"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "Some things are saved only on your device, in your browser's local storage, under keys that start with <0>chessdc.</0>:"
-msgstr "Manches wird nur auf deinem Gerät gespeichert, im lokalen Speicher deines Browsers, unter Schlüsseln, die mit <0>chessdc.</0> beginnen:"
+msgid "Some things are saved only on your device, in your browser's local storage:"
+msgstr "Manche Dinge werden nur auf deinem Gerät gespeichert, im lokalen Speicher deines Browsers:"
 
 #: apps/web/src/features/leaderboard/board.ts
 msgid "Someone here cleared the quest on {since}."
@@ -3720,8 +3744,8 @@ msgid "which help buttons and words you open, tips you close, and settings you c
 msgstr "welche Hilfe-Buttons und Begriffe du öffnest, welche Tipps du schließt und welche Einstellungen du änderst."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "which screens you open (like \"a lesson page\", never which game or person), and how long the app was open or hidden;"
-msgstr "welche Seiten du öffnest (etwa \"eine Lektionsseite\", nie welche Partie oder Person) und wie lange die App offen oder ausgeblendet war;"
+msgid "which screens you open (like \"a lesson page\", never which game or person), how long the app was open or hidden, and when you switch to full screen;"
+msgstr "welche Bildschirme du öffnest (etwa „eine Lektionsseite“, nie welche Partie oder Person), wie lange die App offen oder ausgeblendet war und wann du in den Vollbildmodus wechselst;"
 
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "While it's your opponent's turn, pick a piece and a square anyway. The move is played the instant your turn comes, if it's still allowed. Tap the piece again, tap elsewhere or press Escape to cancel it."

@@ -1,5 +1,10 @@
 import { Trans, useLingui } from '@lingui/react/macro';
+import { TELEMETRY_TOPICS, type TelemetryTopic } from '@rok/shared';
+import type { ReactNode } from 'react';
 import { Email, LegalPage, LegalSection } from './LegalPage';
+
+/** The topics the app sends notes about (`TELEMETRY_TOPICS`). */
+const SENT_TOPICS = new Set<TelemetryTopic>(Object.values(TELEMETRY_TOPICS));
 
 export function PrivacyPage() {
   const { t } = useLingui();
@@ -41,8 +46,14 @@ export function PrivacyPage() {
           </li>
           <li>
             <Trans>
-              <strong>Your games.</strong> Players, moves, move times, results and the server a game was played in. Anyone with a game's
-              link can view it, and your profile page shows your name, avatar and games.
+              <strong>Your games.</strong> Players, moves, move times, results and the server a game was played in, and for games against
+              the computer, how many hints and takebacks you used. Anyone with a game's link can view it, and your profile page shows your
+              name, avatar and games. Your estimated rating is worked out from these games and only you see it.
+            </Trans>
+          </li>
+          <li>
+            <Trans>
+              <strong>Reactions.</strong> Emojis and stickers you send in a game go live to the people in it and aren't saved.
             </Trans>
           </li>
           <li>
@@ -59,6 +70,11 @@ export function PrivacyPage() {
           <li>
             <Trans>
               <strong>Tournaments</strong> you host or join, with pairings and results.
+            </Trans>
+          </li>
+          <li>
+            <Trans>
+              <strong>Achievements and cosmetics.</strong> What you unlocked and what you picked to use, like a sticker pack.
             </Trans>
           </li>
           <li>
@@ -122,34 +138,7 @@ export function PrivacyPage() {
         <p>
           <Trans>And what the note is about:</Trans>
         </p>
-        <ul>
-          <li>
-            <Trans>
-              which screens you open (like "a lesson page", never which game or person), and how long the app was open or hidden;
-            </Trans>
-          </li>
-          <li>
-            <Trans>
-              how fast it loads and responds, connection drops, and errors (the kind of error, its message with numbers, ids and links
-              removed, and the code location);
-            </Trans>
-          </li>
-          <li>
-            <Trans>
-              modes and game settings you pick, challenges, tables, rematches and gifts of time, and how games end: the mode, the reason,
-              your result, and the rough length;
-            </Trans>
-          </li>
-          <li>
-            <Trans>Daily quest starts and results (stars and a rough move count);</Trans>
-          </li>
-          <li>
-            <Trans>lessons, puzzles, drills and opening courses you play, with stars or a rough score;</Trans>
-          </li>
-          <li>
-            <Trans>which help buttons and words you open, tips you close, and settings you change.</Trans>
-          </li>
-        </ul>
+        <UsageTopics />
         <p>
           <Trans>
             These notes never contain your Discord id, name or avatar, server, channel or message ids, your chess.com username, your IP
@@ -197,9 +186,7 @@ export function PrivacyPage() {
 
       <LegalSection title={t`What stays in your browser`}>
         <p>
-          <Trans>
-            Some things are saved only on your device, in your browser's local storage, under keys that start with <code>chessdc.</code>:
-          </Trans>
+          <Trans>Some things are saved only on your device, in your browser's local storage:</Trans>
         </p>
         <ul>
           <li>
@@ -214,11 +201,24 @@ export function PrivacyPage() {
           </li>
           <li>
             <Trans>
+              <code>chessdc.recentReactions</code> and <code>chessdc.reactionAim</code>: the emojis and stickers you used last, and whether
+              you pick a spot before sending one.
+            </Trans>
+          </li>
+          <li>
+            <Trans>
               Games against the computer and coach training in progress (<code>chessdc.computer.*</code>, <code>chessdc.learn.*</code>),
-              cached game reviews (<code>chessdc.review.*</code>) and small choices like <code>chessdc.simul.autoJump</code>.
+              cached game reviews (<code>chessdc.review.*</code>), small choices like <code>chessdc.simul.autoJump</code>, and the last
+              What's new note you saw (<code>rok.whatsNewSeen</code>).
             </Trans>
           </li>
         </ul>
+        <p>
+          <Trans>
+            A few technical notes, like the page to reopen after an update, stay in your browser's session storage and are gone when you
+            close the tab.
+          </Trans>
+        </p>
         <p>
           <Trans>
             We use two short-lived cookies, only while you sign in on the website. Both are HttpOnly and sent only to our sign-in addresses:{' '}
@@ -317,5 +317,48 @@ export function PrivacyPage() {
         </p>
       </LegalSection>
     </LegalPage>
+  );
+}
+
+/** One line per usage-data topic, in this order; surveys have their own section. */
+function UsageTopics() {
+  const lines: Record<Exclude<TelemetryTopic, 'surveys'>, ReactNode> = {
+    screens: (
+      <Trans>
+        which screens you open (like "a lesson page", never which game or person), how long the app was open or hidden, and when you switch
+        to full screen;
+      </Trans>
+    ),
+    performance: (
+      <Trans>
+        how fast it loads and responds, connection drops, and errors (the kind of error, its message with numbers, ids and links removed,
+        and the code location);
+      </Trans>
+    ),
+    games: (
+      <Trans>
+        modes and game settings you pick (Chaos ones too), challenges, tables, simuls, rematches, gifts of time and watching all games, and
+        how games end: the mode, the reason, your result, and the rough length;
+      </Trans>
+    ),
+    reactions: <Trans>reactions you send in a game: which emoji or sticker, and whether you dropped it on a square;</Trans>,
+    quest: (
+      <Trans>
+        Daily quest starts and results (stars and a rough move count), and when you share a quest recap or open the quest from a Play now!
+        button;
+      </Trans>
+    ),
+    learning: <Trans>lessons, puzzles, drills and opening courses you play, with stars or a rough score;</Trans>,
+    progress: <Trans>achievements you unlock and the cosmetics you pick, like a sticker pack;</Trans>,
+    help: <Trans>which help buttons and words you open, tips you close, and settings you change.</Trans>,
+  };
+  return (
+    <ul>
+      {(Object.entries(lines) as [TelemetryTopic, ReactNode][])
+        .filter(([topic]) => SENT_TOPICS.has(topic))
+        .map(([topic, line]) => (
+          <li key={topic}>{line}</li>
+        ))}
+    </ul>
   );
 }

@@ -559,6 +559,10 @@ msgstr "<0>{win}G</0> <1>{loss}M</1> <2>{draw}B</2>"
 msgid "<0>Access records.</0> For security and to fix problems, the web server in front of Rok keeps a record of each request: your IP address, the time, the address asked for and your browser details. These records are deleted automatically after 72 hours at most."
 msgstr "<0>Erişim kayıtları.</0> Güvenlik ve sorunları çözmek için Rok'un önündeki web sunucusu her isteğin kaydını tutar: IP adresin, zaman, istenen adres ve tarayıcı bilgilerin. Bu kayıtlar en geç 72 saat sonra kendiliğinden silinir."
 
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Achievements and cosmetics.</0> What you unlocked and what you picked to use, like a sticker pack."
+msgstr "<0>Başarımlar ve kozmetikler.</0> Neleri açtığın ve hangilerini kullanmayı seçtiğin, örneğin bir çıkartma paketi."
+
 #: apps/web/src/features/profile/ChesscomGames.tsx
 msgid "<0>Analyze</0> imports it and opens the review, where the computer shows the best moves and your mistakes."
 msgstr "<0>Analiz et</0> oyunu içe aktarır ve incelemeyi açar; orada bilgisayar en iyi hamleleri ve hatalarını gösterir."
@@ -586,6 +590,10 @@ msgstr "<0>chess.com, bağlarsan.</0> Girdiğin chess.com kullanıcı adı ve ar
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "<0>chess.com</0>: only if you link an account. We read its public API with the username you gave."
 msgstr "<0>chess.com</0>: sadece bir hesap bağlarsan. Verdiğin kullanıcı adıyla herkese açık API'sini okuruz."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>chessdc.recentReactions</0> and <1>chessdc.reactionAim</1>: the emojis and stickers you used last, and whether you pick a spot before sending one."
+msgstr "<0>chessdc.recentReactions</0> ve <1>chessdc.reactionAim</1>: en son kullandığın emojiler ve çıkartmalar, bir de göndermeden önce yer seçip seçmediğin."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "<0>chessdc.settings</0>: board, pieces, sounds, tips and usage data settings. We don't keep settings on our server."
@@ -635,6 +643,10 @@ msgstr "<0>Resim</0> tahtanın resmini seçtiğin Discord sohbetlerine gönderir
 msgid "<0>Rapid</0>: 10 minutes or more"
 msgstr "<0>Rapid</0>: 10 dakika veya daha fazla"
 
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Reactions.</0> Emojis and stickers you send in a game go live to the people in it and aren't saved."
+msgstr "<0>Tepkiler.</0> Oyunda gönderdiğin emojiler ve çıkartmalar oyundakilere anında gider ve kaydedilmez."
+
 #: apps/web/src/features/replay/ShareActions.tsx
 msgid "<0>Share</0> sends the game to a Discord chat."
 msgstr "<0>Paylaş</0> oyunu bir Discord sohbetine gönderir."
@@ -660,8 +672,8 @@ msgid "<0>Your Discord account.</0> When you sign in with Discord we get your Di
 msgstr "<0>Discord hesabın.</0> Discord ile giriş yaptığında Discord kullanıcı kimliğini, kullanıcı adını, görünen adını ve avatarını alırız. Web sitesinde Discord'dan sadece <1>identify</1> iznini isteriz. Discord içinde Etkinlik ayrıca <2>rpc.activities.write</2> iznini ister; bu, Rok'un ne oynadığını Discord durumunda göstermesini sağlar. E-postanı ya da şifreni asla görmeyiz."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "<0>Your games.</0> Players, moves, move times, results and the server a game was played in. Anyone with a game's link can view it, and your profile page shows your name, avatar and games."
-msgstr "<0>Oyunların.</0> Oyuncular, hamleler, hamle süreleri, sonuçlar ve oyunun oynandığı sunucu. Bir oyunun bağlantısına sahip olan herkes onu görebilir, profil sayfan da adını, avatarını ve oyunlarını gösterir."
+msgid "<0>Your games.</0> Players, moves, move times, results and the server a game was played in, and for games against the computer, how many hints and takebacks you used. Anyone with a game's link can view it, and your profile page shows your name, avatar and games. Your estimated rating is worked out from these games and only you see it."
+msgstr "<0>Oyunların.</0> Oyuncular, hamleler, hamle süreleri, sonuçlar ve oyunun oynandığı sunucu, bilgisayara karşı oyunlarda da kaç ipucu ve geri alma kullandığın. Bir oyunun bağlantısına sahip olan herkes onu görebilir, profil sayfan da adını, avatarını ve oyunlarını gösterir. Tahmini puanın bu oyunlardan hesaplanır ve onu sadece sen görürsün."
 
 #: apps/web/src/features/computer/ComputerSetup.tsx
 msgid "10+0 gives each side 10 minutes for the whole game. 5+3 gives 5 minutes, plus 3 seconds back after every move (the <0>increment</0>). Run out and you lose on time. None means no rush."
@@ -699,6 +711,10 @@ msgstr "Beraberlik: kimse kazanmadı"
 #: apps/web/src/features/computer/bot.ts
 msgid "A draw. Fair enough!"
 msgstr "Beraberlik. Olsun!"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "A few technical notes, like the page to reopen after an update, stay in your browser's session storage and are gone when you close the tab."
+msgstr "Güncellemeden sonra yeniden açılacak sayfa gibi birkaç teknik not, tarayıcının oturum depolamasında durur ve sekmeyi kapatınca silinir."
 
 #: apps/web/src/features/review/labels.tsx
 msgid "A fine move, though a slightly better one was there."
@@ -797,6 +813,10 @@ msgstr "Başarım açıldı!"
 #: apps/web/src/features/profile/Achievements.tsx
 msgid "Achievements"
 msgstr "Başarımlar"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "achievements you unlock and the cosmetics you pick, like a sticker pack;"
+msgstr "açtığın başarımlar ve seçtiğin kozmetikler, örneğin bir çıkartma paketi;"
 
 #: apps/web/src/features/review/explainText.ts
 msgid "After {san}, {motif}"
@@ -1321,8 +1341,8 @@ msgid "Daily quest #{number}"
 msgstr "Günlük görev #{number}"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "Daily quest starts and results (stars and a rough move count);"
-msgstr "Günlük görev başlangıçları ve sonuçları (yıldızlar ve yaklaşık hamle sayısı);"
+msgid "Daily quest starts and results (stars and a rough move count), and when you share a quest recap or open the quest from a Play now! button;"
+msgstr "Günlük görev başlangıçları ve sonuçları (yıldızlar ve yaklaşık hamle sayısı), ayrıca bir görev özetini paylaşman ya da görevi bir Şimdi oyna! düğmesinden açman;"
 
 #: apps/web/src/features/profile/ProfilePage.tsx
 msgid "Day streak"
@@ -1600,8 +1620,8 @@ msgid "Games against the bots"
 msgstr "Botlara karşı oyunlar"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "Games against the computer and coach training in progress (<0>chessdc.computer.*</0>, <1>chessdc.learn.*</1>), cached game reviews (<2>chessdc.review.*</2>) and small choices like <3>chessdc.simul.autoJump</3>."
-msgstr "Süren bilgisayar oyunları ve koç çalışmaları (<0>chessdc.computer.*</0>, <1>chessdc.learn.*</1>), önbelleğe alınmış oyun incelemeleri (<2>chessdc.review.*</2>) ve <3>chessdc.simul.autoJump</3> gibi küçük tercihler."
+msgid "Games against the computer and coach training in progress (<0>chessdc.computer.*</0>, <1>chessdc.learn.*</1>), cached game reviews (<2>chessdc.review.*</2>), small choices like <3>chessdc.simul.autoJump</3>, and the last What's new note you saw (<4>rok.whatsNewSeen</4>)."
+msgstr "Süren bilgisayar oyunları ve koç çalışmaları (<0>chessdc.computer.*</0>, <1>chessdc.learn.*</1>), önbelleğe alınmış oyun incelemeleri (<2>chessdc.review.*</2>), <3>chessdc.simul.autoJump</3> gibi küçük tercihler ve en son gördüğün Yenilikler notu (<4>rok.whatsNewSeen</4>)."
 
 #: apps/web/src/features/profile/EstimatedRating.tsx
 msgid "Games against the computer and friends count. Games with takebacks don't."
@@ -2010,8 +2030,8 @@ msgid "Mistake"
 msgstr "Hata"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "modes and game settings you pick, challenges, tables, rematches and gifts of time, and how games end: the mode, the reason, your result, and the rough length;"
-msgstr "seçtiğin modlar ve oyun ayarları, meydan okumalar, masalar, rövanşlar ve süre hediyeleri, ayrıca oyunların nasıl bittiği: mod, neden, sonucun ve yaklaşık uzunluk;"
+msgid "modes and game settings you pick (Chaos ones too), challenges, tables, simuls, rematches, gifts of time and watching all games, and how games end: the mode, the reason, your result, and the rough length;"
+msgstr "seçtiğin modlar ve oyun ayarları (Kaos'takiler de), meydan okumalar, masalar, simultaneler, rövanşlar, süre hediyeleri ve tüm oyunları izleme, ayrıca oyunların nasıl bittiği: mod, neden, sonucun ve yaklaşık uzunluk;"
 
 #: apps/web/src/features/profile/ChesscomGames.tsx
 msgid "Month"
@@ -2630,6 +2650,10 @@ msgstr "Puanlar"
 msgid "Reactions"
 msgstr "Tepkiler"
 
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "reactions you send in a game: which emoji or sticker, and whether you dropped it on a square;"
+msgstr "oyunda gönderdiğin tepkiler: hangi emoji ya da çıkartma olduğu ve bir kareye bırakıp bırakmadığın;"
+
 #: apps/web/src/features/legal/LegalPage.tsx
 msgid "Read it at rok.guzelbirisim.com{path}"
 msgstr "rok.guzelbirisim.com{path} adresinden oku"
@@ -2916,8 +2940,8 @@ msgid "Small boards of the room's other games beside yours"
 msgstr "Odadaki diğer oyunlar, seninkinin yanında küçük tahtalarda"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "Some things are saved only on your device, in your browser's local storage, under keys that start with <0>chessdc.</0>:"
-msgstr "Bazı şeyler sadece cihazında, tarayıcının yerel depolamasında, <0>chessdc.</0> ile başlayan anahtarlar altında saklanır:"
+msgid "Some things are saved only on your device, in your browser's local storage:"
+msgstr "Bazı şeyler sadece cihazında, tarayıcının yerel depolamasında saklanır:"
 
 #: apps/web/src/features/leaderboard/board.ts
 msgid "Someone here cleared the quest on {since}."
@@ -3726,8 +3750,8 @@ msgid "which help buttons and words you open, tips you close, and settings you c
 msgstr "açtığın yardım düğmeleri ve kelimeler, kapattığın ipuçları ve değiştirdiğin ayarlar."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "which screens you open (like \"a lesson page\", never which game or person), and how long the app was open or hidden;"
-msgstr "açtığın ekranlar (\"bir ders sayfası\" gibi, asla hangi oyun ya da kişi olduğu değil) ve uygulamanın ne kadar açık ya da gizli kaldığı;"
+msgid "which screens you open (like \"a lesson page\", never which game or person), how long the app was open or hidden, and when you switch to full screen;"
+msgstr "açtığın ekranlar (\"bir ders sayfası\" gibi, asla hangi oyun ya da kişi olduğu değil), uygulamanın ne kadar açık ya da gizli kaldığı ve tam ekrana ne zaman geçtiğin;"
 
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "While it's your opponent's turn, pick a piece and a square anyway. The move is played the instant your turn comes, if it's still allowed. Tap the piece again, tap elsewhere or press Escape to cancel it."
