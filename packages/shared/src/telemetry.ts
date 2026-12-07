@@ -344,6 +344,57 @@ export const telemetryEventSchema = z.discriminatedUnion('name', [
 
 export type TelemetryEvent = z.infer<typeof telemetryEventSchema>;
 export type TelemetryEventName = TelemetryEvent['name'];
+
+/** What a note is about, as the privacy page lists it; surveys have their own section there. */
+export type TelemetryTopic = 'screens' | 'performance' | 'games' | 'reactions' | 'quest' | 'learning' | 'progress' | 'help' | 'surveys';
+
+/**
+ * The topic of every event. The privacy page (`features/legal/PrivacyPage.tsx`) has one line per topic, so a new
+ * event needs a topic here, and a new topic needs its line there: the page can't fall behind what the app sends.
+ */
+export const TELEMETRY_TOPICS: Record<TelemetryEventName, TelemetryTopic> = {
+  app_launch: 'performance',
+  screen_view: 'screens',
+  app_hidden: 'screens',
+  app_visible: 'screens',
+  layout_change: 'screens',
+  fullscreen: 'screens',
+  client_error: 'performance',
+  ws_state: 'performance',
+  rtt_sample: 'performance',
+  long_tasks: 'performance',
+  vital: 'performance',
+  mode_pick: 'games',
+  setup_change: 'games',
+  challenge: 'games',
+  table: 'games',
+  game_start: 'games',
+  game_end: 'games',
+  keep_playing: 'games',
+  give_time: 'games',
+  rematch: 'games',
+  watch_all: 'games',
+  simul: 'games',
+  reaction: 'reactions',
+  chaos: 'games',
+  quest_start: 'quest',
+  quest_end: 'quest',
+  quest_recap_post: 'quest',
+  quest_play_now: 'quest',
+  lesson: 'learning',
+  puzzle: 'learning',
+  placement: 'learning',
+  exercise: 'learning',
+  openings: 'learning',
+  endgame: 'learning',
+  help_open: 'help',
+  setting: 'help',
+  tip_dismiss: 'help',
+  achievement_unlock: 'progress',
+  cosmetic_equip: 'progress',
+  survey_answer: 'surveys',
+  survey_dismiss: 'surveys',
+};
 export type TelemetryEnvelope = z.infer<z.ZodObject<typeof envelopeShape>>;
 /** Each event's own properties, keyed by name: what `track(name, props)` takes. */
 export type TelemetryEventProps = {
