@@ -243,6 +243,107 @@
       { "channel": "feedback", "emoji": "💡", "description": "Ideas, bugs and questions" }
     ]
   },
+  "emojis": [
+    { "name": "rok_laugh", "file": "assets/discord/server/emojis/rok_laugh.webp" },
+    { "name": "rok_nice", "file": "assets/discord/server/emojis/rok_nice.webp" },
+    { "name": "pawn_cry", "file": "assets/discord/server/emojis/pawn_cry.webp" },
+    { "name": "pawn_shock", "file": "assets/discord/server/emojis/pawn_shock.webp" },
+    { "name": "king_angry", "file": "assets/discord/server/emojis/king_angry.webp" },
+    { "name": "king_tip", "file": "assets/discord/server/emojis/king_tip.webp" },
+    { "name": "knight_gg", "file": "assets/discord/server/emojis/knight_gg.webp" },
+    { "name": "knight_think", "file": "assets/discord/server/emojis/knight_think.webp" },
+    { "name": "rok_gg", "file": "assets/discord/server/emojis/rok_gg.png" },
+    { "name": "rok_wow", "file": "assets/discord/server/emojis/rok_wow.png" },
+    { "name": "rok_laughing", "file": "assets/discord/server/emojis/rok_laughing.png" },
+    { "name": "rok_crying", "file": "assets/discord/server/emojis/rok_crying.png" },
+    { "name": "rok_thinking", "file": "assets/discord/server/emojis/rok_thinking.png" },
+    { "name": "rok_oops", "file": "assets/discord/server/emojis/rok_oops.png" },
+    { "name": "chess_brilliant", "file": "assets/discord/server/emojis/chess_brilliant.png" },
+    { "name": "chess_blunder", "file": "assets/discord/server/emojis/chess_blunder.png" },
+    { "name": "chess_check", "file": "assets/discord/server/emojis/chess_check.png" },
+    { "name": "chess_mate", "file": "assets/discord/server/emojis/chess_mate.png" },
+    { "name": "rok_party", "file": "assets/discord/server/emojis/rok_party.png" },
+    { "name": "rok_love", "file": "assets/discord/server/emojis/rok_love.png" },
+    { "name": "rok_grr", "file": "assets/discord/server/emojis/rok_grr.png" },
+    { "name": "rok_sleepy", "file": "assets/discord/server/emojis/rok_sleepy.png" }
+  ],
+  "stickers": [
+    {
+      "name": "Rok laugh",
+      "file": "assets/discord/server/stickers/rok_laugh.png",
+      "description": "Rok laughs so hard the tears fly",
+      "tag": "joy"
+    },
+    {
+      "name": "Rok nice",
+      "file": "assets/discord/server/stickers/rok_nice.png",
+      "description": "Rok winks and gives a thumbs up",
+      "tag": "thumbsup"
+    },
+    {
+      "name": "Pawn cry",
+      "file": "assets/discord/server/stickers/pawn_cry.png",
+      "description": "The Pawn bawls its eyes out",
+      "tag": "sob"
+    },
+    {
+      "name": "Pawn shock",
+      "file": "assets/discord/server/stickers/pawn_shock.png",
+      "description": "The Pawn jumps out of its skin",
+      "tag": "scream"
+    },
+    {
+      "name": "King angry",
+      "file": "assets/discord/server/stickers/king_angry.png",
+      "description": "The King fumes, steam and all",
+      "tag": "rage"
+    },
+    {
+      "name": "King tip",
+      "file": "assets/discord/server/stickers/king_tip.png",
+      "description": "The King tips his crown: respect",
+      "tag": "crown"
+    },
+    {
+      "name": "Knight GG",
+      "file": "assets/discord/server/stickers/knight_gg.png",
+      "description": "The Knight bows: good game",
+      "tag": "handshake"
+    },
+    {
+      "name": "Knight think",
+      "file": "assets/discord/server/stickers/knight_think.png",
+      "description": "The Knight ponders the next move",
+      "tag": "thinking"
+    },
+    { "name": "Rok GG", "file": "assets/discord/server/stickers/rok_gg.png", "description": "Rok says good game", "tag": "handshake" },
+    {
+      "name": "Rok wow",
+      "file": "assets/discord/server/stickers/rok_wow.png",
+      "description": "Rok can't believe that move",
+      "tag": "open_mouth"
+    },
+    {
+      "name": "Rok laughing",
+      "file": "assets/discord/server/stickers/rok_laughing.png",
+      "description": "Rok cracks up",
+      "tag": "laughing"
+    },
+    { "name": "Rok crying", "file": "assets/discord/server/stickers/rok_crying.png", "description": "Rok sheds a tear", "tag": "cry" },
+    {
+      "name": "Rok thinking",
+      "file": "assets/discord/server/stickers/rok_thinking.png",
+      "description": "Rok thinks it over",
+      "tag": "thinking"
+    },
+    { "name": "Rok oops", "file": "assets/discord/server/stickers/rok_oops.png", "description": "Rok made a slip", "tag": "sweat_smile" },
+    {
+      "name": "Brilliant",
+      "file": "assets/discord/server/stickers/chess_brilliant.png",
+      "description": "A brilliant move!!",
+      "tag": "sparkles"
+    }
+  ],
   "proposedWebhooks": [
     {
       "channel": "announcements",
