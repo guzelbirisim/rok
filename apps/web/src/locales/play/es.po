@@ -1059,6 +1059,10 @@ msgstr "Uniéndote a {seatName}"
 msgid "Joining…"
 msgstr "Uniéndote…"
 
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Jump to"
+msgstr "Ir a"
+
 #: apps/web/src/features/modes/simul/SimulGame.tsx
 msgid "Jump to the next board after I move"
 msgstr "Ir al siguiente tablero tras mover"
@@ -1655,6 +1659,10 @@ msgstr "Listo"
 msgid "Ready?"
 msgstr "¿Listo?"
 
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Recently used"
+msgstr "Usados recientemente"
+
 #: apps/web/src/features/session/Reconnecting.tsx
 msgid "Reconnecting…"
 msgstr "Reconectando…"
@@ -1787,10 +1795,6 @@ msgstr "Suma puntos"
 msgid "See results"
 msgstr "Ver resultados"
 
-#: apps/web/src/features/reactions/ReactionButton.tsx
-msgid "Send a reaction"
-msgstr "Enviar una reacción"
-
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Sent"
 msgstr "Enviado"
@@ -1922,14 +1926,6 @@ msgstr "Estado"
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Stay here, your game opens by itself."
 msgstr "Quédate aquí, tu partida se abrirá sola."
-
-#: apps/web/src/features/reactions/ReactionButton.tsx
-msgid "Sticker packs"
-msgstr "Packs de stickers"
-
-#: apps/web/src/features/reactions/ReactionButton.tsx
-msgid "Stickers"
-msgstr "Stickers"
 
 #: apps/web/src/features/play/TableList.tsx
 msgid "Tables"

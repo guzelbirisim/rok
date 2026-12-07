@@ -1053,6 +1053,10 @@ msgstr "Katılınıyor: {seatName}"
 msgid "Joining…"
 msgstr "Katılınıyor…"
 
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Jump to"
+msgstr "Bölüme git"
+
 #: apps/web/src/features/modes/simul/SimulGame.tsx
 msgid "Jump to the next board after I move"
 msgstr "Hamlemden sonra sıradaki tahtaya geç"
@@ -1649,6 +1653,10 @@ msgstr "Hazır"
 msgid "Ready?"
 msgstr "Hazır mısın?"
 
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Recently used"
+msgstr "Son kullanılanlar"
+
 #: apps/web/src/features/session/Reconnecting.tsx
 msgid "Reconnecting…"
 msgstr "Yeniden bağlanıyor…"
@@ -1781,10 +1789,6 @@ msgstr "Puan topla"
 msgid "See results"
 msgstr "Sonuçları gör"
 
-#: apps/web/src/features/reactions/ReactionButton.tsx
-msgid "Send a reaction"
-msgstr "Tepki gönder"
-
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Sent"
 msgstr "Gönderildi"
@@ -1916,14 +1920,6 @@ msgstr "Durum"
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Stay here, your game opens by itself."
 msgstr "Burada kal, oyunun kendiliğinden açılır."
-
-#: apps/web/src/features/reactions/ReactionButton.tsx
-msgid "Sticker packs"
-msgstr "Çıkartma paketleri"
-
-#: apps/web/src/features/reactions/ReactionButton.tsx
-msgid "Stickers"
-msgstr "Çıkartmalar"
 
 #: apps/web/src/features/play/TableList.tsx
 msgid "Tables"

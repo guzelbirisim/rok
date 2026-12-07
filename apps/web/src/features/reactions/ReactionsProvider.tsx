@@ -18,6 +18,7 @@ import { errorMessage, useTRPC } from '@/lib/trpc';
 import { useSettings } from '@/stores/settings';
 import { squaresBox } from './boardBox';
 import { type BoardTurns, motionOf, pickSpot, placeOf, type Spot } from './placement';
+import { useRecentReactions } from './recent';
 
 /** A reaction on screen right now, with the frame spot this screen picked for it in case it has no place. */
 export type ShownReaction = ReactionView & {
@@ -149,7 +150,15 @@ export function ReactionsProvider({ session, children }: { session: Pick<Session
       const wait = reactionWaitMs(next, now);
       if (wait > 0) setCoolUntil(now + wait);
       const what = art.sticker ? { sticker: art.sticker } : { emote: art.emote };
-      mutate({ sessionId, place, ...what }, { onSuccess: () => track('reaction', { ...what, placed: place !== undefined }) });
+      mutate(
+        { sessionId, place, ...what },
+        {
+          onSuccess: () => {
+            useRecentReactions.getState().remember(art);
+            track('reaction', { ...what, placed: place !== undefined });
+          },
+        },
+      );
     },
     [mutate, sessionId],
   );
