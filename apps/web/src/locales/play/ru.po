@@ -1059,6 +1059,10 @@ msgstr "Входим: {seatName}"
 msgid "Joining…"
 msgstr "Входим…"
 
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Jump to"
+msgstr "Перейти к разделу"
+
 #: apps/web/src/features/modes/simul/SimulGame.tsx
 msgid "Jump to the next board after I move"
 msgstr "После хода переходить к следующей доске"
@@ -1655,6 +1659,10 @@ msgstr "Готов"
 msgid "Ready?"
 msgstr "Готов?"
 
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Recently used"
+msgstr "Недавние"
+
 #: apps/web/src/features/session/Reconnecting.tsx
 msgid "Reconnecting…"
 msgstr "Переподключение…"
@@ -1787,10 +1795,6 @@ msgstr "Набирай очки"
 msgid "See results"
 msgstr "Результаты"
 
-#: apps/web/src/features/reactions/ReactionButton.tsx
-msgid "Send a reaction"
-msgstr "Отправить реакцию"
-
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Sent"
 msgstr "Отправлено"
@@ -1922,14 +1926,6 @@ msgstr "Статус"
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Stay here, your game opens by itself."
 msgstr "Оставайся здесь, твоя игра откроется сама."
-
-#: apps/web/src/features/reactions/ReactionButton.tsx
-msgid "Sticker packs"
-msgstr "Наборы стикеров"
-
-#: apps/web/src/features/reactions/ReactionButton.tsx
-msgid "Stickers"
-msgstr "Стикеры"
 
 #: apps/web/src/features/play/TableList.tsx
 msgid "Tables"
