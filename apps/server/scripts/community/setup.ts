@@ -1,11 +1,12 @@
 /**
  * Sets up the official Rok Discord server from spec.json (next to this file): roles, categories,
- * channels, Community settings, bot posts, AutoMod, Onboarding, the welcome screen and the icon.
- * Matches things by name, creates what's missing, updates what differs, and deletes only what the
- * spec's "remove" list names. Safe to run again.
+ * channels, Community settings, bot posts, AutoMod, Onboarding, the welcome screen, the icon, and
+ * the server's emojis and stickers. Matches things by name, creates what's missing, updates what
+ * differs, and deletes only what the spec's "remove" list names. Safe to run again.
  *
  *   npx tsx --env-file=.env apps/server/scripts/community/setup.ts --dry-run   # print the diff only
  *   npx tsx --env-file=.env apps/server/scripts/community/setup.ts             # apply it
+ *   npx tsx apps/server/scripts/community/setup.ts --validate   # check spec.json and the emoji and sticker files, offline
  *   ... --force-icon   also replace a server icon that's already set
  *
  * Reads DISCORD_BOT_TOKEN; the bot needs Administrator in the server. The bot never DMs anyone and
@@ -18,9 +19,8 @@ import { z } from 'zod';
 
 const API = 'https://discord.com/api/v10';
 const here = new URL('.', import.meta.url);
-const env = z.object({ DISCORD_BOT_TOKEN: z.string().min(1) }).parse(process.env);
-const dryRun = process.argv.includes('--dry-run');
-const forceIcon = process.argv.includes('--force-icon');
+/** Emoji and sticker files in spec.json are relative to the repository root. */
+const repoRoot = new URL('../../../../', here);
 
 const PERMS = {
   VIEW_CHANNEL: 1n << 10n,
@@ -110,7 +110,26 @@ const specSchema = z.object({
     ]),
   ),
   categories: z.array(z.object({ name: z.string(), overwrites: z.array(overwriteSpec), channels: z.array(channelSpec) })),
-  remove: z.array(z.object({ id: z.string(), name: z.string(), type: z.enum(['text', 'voice', 'category']) })),
+  remove: z.array(z.object({ id: z.string(), name: z.string(), type: z.enum(['text', 'voice', 'category', 'emoji', 'sticker']) })),
+  /** Custom emojis: 128x128, at most 256 KiB; an animated WebP or GIF becomes an animated emoji. */
+  emojis: z.array(
+    z.object({
+      name: z.string().regex(/^\w{2,32}$/),
+      file: z.string(),
+      /** Former names: an emoji found under one gets renamed. */
+      renamedFrom: z.array(z.string()).default([]),
+    }),
+  ),
+  /** Stickers: 320x320 PNG or APNG, at most 500 KiB. `tag` is the related emoji, by its Discord name (like "joy" for 😂). */
+  stickers: z.array(
+    z.object({
+      name: z.string().min(2).max(30),
+      file: z.string(),
+      description: z.string().min(2).max(100),
+      tag: z.string().min(1).max(200),
+      renamedFrom: z.array(z.string()).default([]),
+    }),
+  ),
   automod: z.array(
     z.object({
       name: z.string(),
@@ -155,6 +174,62 @@ const specSchema = z.object({
 const spec = specSchema.parse(JSON.parse(readFileSync(new URL('spec.json', here), 'utf8')));
 const G = spec.guildId;
 
+// ---------- emoji and sticker files ----------
+
+const EMOJI_MAX_BYTES = 256 * 1024;
+const STICKER_MAX_BYTES = 500 * 1024;
+
+/** Width, height and whether it moves, read from a PNG/APNG or WebP header. */
+function imageInfo(buf: Buffer): { type: 'png' | 'webp'; width: number; height: number; animated: boolean } {
+  if (buf.subarray(1, 4).toString('latin1') === 'PNG') {
+    // IHDR comes first; an APNG has an acTL chunk before the first IDAT.
+    const idat = buf.indexOf('IDAT', 8, 'latin1');
+    const actl = buf.indexOf('acTL', 8, 'latin1');
+    return { type: 'png', width: buf.readUInt32BE(16), height: buf.readUInt32BE(20), animated: actl !== -1 && actl < idat };
+  }
+  if (buf.subarray(0, 4).toString('latin1') === 'RIFF' && buf.subarray(8, 12).toString('latin1') === 'WEBP') {
+    if (buf.subarray(12, 16).toString('latin1') !== 'VP8X') throw new Error('only extended (VP8X) WebP files are supported');
+    const width = 1 + buf.readUIntLE(24, 3);
+    const height = 1 + buf.readUIntLE(27, 3);
+    return { type: 'webp', width, height, animated: ((buf[20] ?? 0) & 0b10) !== 0 };
+  }
+  throw new Error('not a PNG or WebP file');
+}
+
+/** Reads every emoji and sticker file and checks Discord's limits, so a bad file fails before anything is sent. */
+function loadExpressions() {
+  const problems: string[] = [];
+  const load = (file: string, size: number, maxBytes: number) => {
+    const buf = readFileSync(new URL(file, repoRoot));
+    const info = imageInfo(buf);
+    if (info.width !== size || info.height !== size) problems.push(`${file}: ${info.width}x${info.height}, needs ${size}x${size}`);
+    if (buf.length > maxBytes) problems.push(`${file}: ${buf.length} bytes, at most ${maxBytes}`);
+    return { buf, ...info };
+  };
+  const emojis = spec.emojis.map((e) => ({ ...e, ...load(e.file, 128, EMOJI_MAX_BYTES) }));
+  const stickers = spec.stickers.map((s) => ({ ...s, ...load(s.file, 320, STICKER_MAX_BYTES) }));
+  for (const s of stickers) if (s.type !== 'png') problems.push(`${s.file}: stickers must be PNG or APNG`);
+  for (const list of [spec.emojis, spec.stickers]) {
+    const names = list.map((x) => x.name);
+    for (const name of new Set(names.filter((n, i) => names.indexOf(n) !== i))) problems.push(`"${name}" is listed twice`);
+  }
+  if (problems.length) throw new Error(`Emoji and sticker files:\n  ${problems.join('\n  ')}`);
+  return { emojis, stickers };
+}
+const expressions = loadExpressions();
+
+if (process.argv.includes('--validate')) {
+  const animated = expressions.emojis.filter((e) => e.animated).length;
+  console.log(
+    `spec.json is valid: ${expressions.emojis.length} emojis (${animated} animated), ${expressions.stickers.length} stickers, all files within Discord's limits.`,
+  );
+  process.exit(0);
+}
+
+const env = z.object({ DISCORD_BOT_TOKEN: z.string().min(1) }).parse(process.env);
+const dryRun = process.argv.includes('--dry-run');
+const forceIcon = process.argv.includes('--force-icon');
+
 // ---------- Discord API ----------
 
 class ApiError extends Error {
@@ -165,16 +240,18 @@ class ApiError extends Error {
   }
 }
 
+/** Calls the API; a FormData body goes as multipart (sticker uploads), anything else as JSON. */
 async function call(method: string, path: string, body?: unknown): Promise<unknown> {
+  const form = body instanceof FormData;
   for (;;) {
     const res = await fetch(`${API}${path}`, {
       method,
       headers: {
         Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`,
-        'Content-Type': 'application/json',
+        ...(form ? {} : { 'Content-Type': 'application/json' }),
         'X-Audit-Log-Reason': 'Rok community setup',
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : form ? body : JSON.stringify(body),
     });
     if (res.status === 429) {
       const { retry_after } = z.object({ retry_after: z.number() }).parse(await res.json());
@@ -521,6 +598,7 @@ for (const d of deferred) await ensureChannel(d.cat, d.parentId, d.want, d.overw
 // ---------- removals ----------
 
 for (const r of spec.remove) {
+  if (r.type === 'emoji' || r.type === 'sticker') continue; // removed with the emojis and stickers below
   const have = channels.find((c) => c.id === r.id);
   if (!have) continue;
   if (have.name !== r.name || have.type !== CHANNEL_TYPES[r.type]) {
@@ -760,6 +838,63 @@ const newId = () => (nextSnowflake++).toString();
       stable(body.welcome_channels.map(({ channel_id, description, emoji_name }) => ({ channel_id, description, emoji_name })));
   // Discord doesn't report "enabled" back, so a matching screen counts as done.
   if (!same) await change('~ welcome screen', () => call('PATCH', `/guilds/${G}/welcome-screen`, body));
+}
+
+// ---------- emojis and stickers ----------
+
+// Matched by name (or a former name, which then gets renamed). Discord can't swap an emoji's or a sticker's
+// picture, so a new picture goes up under a new name, and the old one leaves through "remove".
+const haveEmojis = await get(`/guilds/${G}/emojis`, z.array(z.object({ id: z.string(), name: z.string().nullable() })));
+for (const want of expressions.emojis) {
+  const have = haveEmojis.find((e) => e.name === want.name) ?? haveEmojis.find((e) => e.name !== null && want.renamedFrom.includes(e.name));
+  if (have) {
+    if (have.name !== want.name)
+      await change(`~ emoji ${have.name} -> ${want.name}`, () => call('PATCH', `/guilds/${G}/emojis/${have.id}`, { name: want.name }));
+    continue;
+  }
+  const image = `data:image/${want.type};base64,${want.buf.toString('base64')}`;
+  await change(`+ emoji ${want.name}${want.animated ? ' (animated)' : ''}`, () =>
+    call('POST', `/guilds/${G}/emojis`, { name: want.name, image }),
+  );
+}
+
+const haveStickers = await get(
+  `/guilds/${G}/stickers`,
+  z.array(z.object({ id: z.string(), name: z.string(), description: z.string().nullable(), tags: z.string() })),
+);
+for (const want of expressions.stickers) {
+  const have = haveStickers.find((s) => s.name === want.name) ?? haveStickers.find((s) => want.renamedFrom.includes(s.name));
+  if (have) {
+    const diff = [
+      have.name !== want.name && `name ${have.name} -> ${want.name}`,
+      have.description !== want.description && 'description',
+      have.tags !== want.tag && `tag ${have.tags} -> ${want.tag}`,
+    ].filter((d): d is string => typeof d === 'string');
+    if (diff.length)
+      await change(`~ sticker ${want.name}: ${diff.join(', ')}`, () =>
+        call('PATCH', `/guilds/${G}/stickers/${have.id}`, { name: want.name, description: want.description, tags: want.tag }),
+      );
+    continue;
+  }
+  await change(`+ sticker ${want.name}${want.animated ? ' (animated)' : ''}`, () => {
+    const form = new FormData();
+    form.set('name', want.name);
+    form.set('description', want.description);
+    form.set('tags', want.tag);
+    form.set('file', new Blob([new Uint8Array(want.buf)], { type: 'image/png' }), want.file.slice(want.file.lastIndexOf('/') + 1));
+    return call('POST', `/guilds/${G}/stickers`, form);
+  });
+}
+
+for (const r of spec.remove) {
+  if (r.type !== 'emoji' && r.type !== 'sticker') continue;
+  const have = (r.type === 'emoji' ? haveEmojis : haveStickers).find((x) => x.id === r.id);
+  if (!have) continue;
+  if (have.name !== r.name) {
+    console.log(`! Not deleting ${r.type} ${r.id}: it's now "${have.name}", not "${r.name}".`);
+    continue;
+  }
+  await change(`- ${r.type} ${r.name} (${r.id})`, () => call('DELETE', `/guilds/${G}/${r.type}s/${r.id}`));
 }
 
 // ---------- icon ----------
