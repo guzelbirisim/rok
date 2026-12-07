@@ -205,7 +205,7 @@ export function ReactionButton() {
                               <Trans>To unlock: {how}</Trans>
                             </span>
                           )}
-                          <div className="grid grid-cols-6 gap-0.5">
+                          <div className="grid grid-cols-4 gap-1">
                             {p.stickers.map((sticker) => (
                               <Pick
                                 key={sticker}
@@ -217,7 +217,7 @@ export function ReactionButton() {
                                 onPick={pick}
                                 onPress={pressed}
                                 // Characters hold still here until hovered or focused (`rok-char-idle`), so eight loops don't buzz at once.
-                                className={cn('size-12 p-0.5', p.characters && 'rok-char-idle')}
+                                className={cn('aspect-square w-full p-1', p.characters && 'rok-char-idle')}
                               />
                             ))}
                           </div>

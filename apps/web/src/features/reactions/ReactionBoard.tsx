@@ -64,11 +64,12 @@ export function ReactionBoard({ turns, children }: { turns?: BoardTurns; childre
 }
 
 /**
- * Emote size: a bit under one square, within limits; animated characters take it too, so their faces read. A
- * sticker picture is tiny, about two thirds of a square, so it never hides pieces.
+ * Emote size: a bit under one square, within limits. Animated characters a touch bigger, so their faces read. A
+ * sticker picture stays small, about two thirds of a square, so it never hides pieces.
  */
 const EMOTE_SIZE = 'clamp(24px, 10cqw, 56px)';
-const STICKER_SIZE = 'clamp(24px, 8cqw, 44px)';
+const CHARACTER_SIZE = 'clamp(26px, 11cqw, 62px)';
+const STICKER_SIZE = 'clamp(26px, 9cqw, 48px)';
 /** The overlay reaches this far past the board on each side (`-inset-3`). */
 const BLEED_PX = 12;
 /** How far each kind reaches from its middle, in its sizes: a tomato's splat and flying drops, a sticker slapped on big. */
@@ -108,7 +109,7 @@ function Reaction({
 }) {
   const still = useReducedMotion() ?? false;
   const kind = motionOf(reaction);
-  const size = reaction.sticker && !isCharacter(reaction.sticker) ? STICKER_SIZE : EMOTE_SIZE;
+  const size = reaction.sticker ? (isCharacter(reaction.sticker) ? CHARACTER_SIZE : STICKER_SIZE) : EMOTE_SIZE;
   const reach = `calc(${size} * ${REACH[kind]})`;
   const art = <ReactionPicture art={reaction} stickers={stickers} className="drop-shadow-[0_3px_4px_rgb(0_0_0/0.4)]" />;
   // The name goes under it, or over it at the bottom of the board.
