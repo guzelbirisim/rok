@@ -85,6 +85,13 @@
       "when": 1796587821984,
       "tag": "0011_discord_communities",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1796624860137,
+      "tag": "0012_release_announcements",
+      "breakpoints": true
     }
   ]
 }

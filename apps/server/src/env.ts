@@ -55,6 +55,11 @@ const schema = z.object({
   SENTRY_DSN: z.union([z.literal(''), z.url()]).optional(),
   /** Version of this build (the image sets it), sent as the release of error reports. */
   ROK_VERSION: z.string().optional(),
+  /**
+   * `1`: on start, post each release's What's new notes not posted yet to the community server's #announcements
+   * (with the bot). `dry-run`: only log what would be posted. Unset, the default: nothing (development, tests).
+   */
+  ANNOUNCE_RELEASES: z.enum(['', '0', '1', 'dry-run']).optional(),
 });
 
 export type Env = z.infer<typeof schema>;

@@ -1,5 +1,8 @@
 import type { SessionView, SimulCommand, SimulConfig, SimulView } from '@rok/shared';
+import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { gameParticipants, games } from '../../modules/games/schema';
+import { gameSessions } from '../../sessions/schema';
 import type { SessionFinishedEvent } from '../../sessions/service';
 import { createLiveTestContext, type LiveTestContext, type Player, ROOM } from '../../sessions/testing';
 import type { Actor, ModeContext } from '../../sessions/types';
@@ -50,6 +53,27 @@ function finishedEvents(): SessionFinishedEvent[] {
   const seen: SessionFinishedEvent[] = [];
   t.services.events.on('session.finished', (e) => seen.push(e));
   return seen;
+}
+
+/** Every stored game of the session, as board index and game id. */
+const storedBoards = (id: string) =>
+  t.services.db
+    .select({ board: games.sessionBoard, id: games.id })
+    .from(games)
+    .where(eq(games.sessionId, id))
+    .all()
+    .sort((a, b) => a.board - b.board);
+
+/** Fool's mate on `board`: the friend there mates the host. */
+async function mateHost(host: Player, friend: Player, id: string, board: string) {
+  for (const [p, uci] of [
+    [host, 'f2f3'],
+    [friend, 'e7e5'],
+    [host, 'g2g4'],
+    [friend, 'd8h4'],
+  ] as const) {
+    await move(p, id, board, uci);
+  }
 }
 
 describe('simul sessions', () => {
@@ -195,6 +219,87 @@ describe('simul sessions', () => {
         black: { kind: 'user', user: expect.objectContaining({ id: '4' }) },
       }),
     ]);
+  });
+
+  it('stores each board in history as it ends, and the end of the simul stores none twice', async () => {
+    const { host, friends, id } = await startSimul();
+    const [bob, cat, dan] = friends as [Player, Player, Player];
+    await mateHost(host, bob, id, 'b1');
+
+    // The others play on, and Bob's game is already in his history.
+    expect(current(id).status).toBe('active');
+    const [first] = storedBoards(id);
+    expect(storedBoards(id)).toEqual([{ board: 0, id: first?.id }]);
+    expect(t.services.games.listForUser('2', 10).games).toEqual([
+      expect.objectContaining({ id: first?.id, result: '0-1', termination: 'checkmate' }),
+    ]);
+    expect(t.services.games.listForUser('3', 10).games).toEqual([]);
+    // Bob's board links to it right away.
+    expect(boardOf(id, 'b1').gameId).toBe(first?.id);
+    expect(boardOf(id, 'b2').gameId).toBeUndefined();
+
+    // More moves elsewhere don't store it again.
+    await move(host, id, 'b2', 'e2e4');
+    expect(storedBoards(id)).toHaveLength(1);
+
+    await send(cat, id, { type: 'resign', board: 'b2' });
+    expect(storedBoards(id).map((g) => g.board)).toEqual([0, 1]);
+    await send(dan, id, { type: 'abort', board: 'b3' });
+
+    // b3 was called off: no game. The session's games are the boards stored as they ended.
+    const end = current(id);
+    expect(end.status).toBe('finished');
+    expect(storedBoards(id).map((g) => g.id)).toEqual(end.gameIds);
+    expect(end.gameIds[0]).toBe(first?.id);
+    expect(game(end).boards.map((b) => b.gameId)).toEqual([...end.gameIds, undefined]);
+  });
+
+  it('does not store a board again when the simul ends after a restart', async () => {
+    const { host, friends, id } = await startSimul(untimed, 2);
+    const [bob, cat] = friends as [Player, Player];
+    await mateHost(host, bob, id, 'b1');
+    const before = storedBoards(id);
+    expect(before).toHaveLength(1);
+
+    await t.restart(60_000);
+    for (const p of [host, bob, cat]) await p.join();
+    for (const p of [host, bob, cat]) await p.watch(id);
+    expect(boardOf(id, 'b1').outcome).toEqual({ result: '0-1', termination: 'checkmate' });
+    await move(host, id, 'b2', 'e2e4');
+    expect(storedBoards(id)).toEqual(before);
+
+    await send(cat, id, { type: 'resign', board: 'b2' });
+    const end = current(id);
+    expect(end.status).toBe('finished');
+    expect(end.gameIds).toHaveLength(2);
+    expect(end.gameIds[0]).toBe(before[0]?.id);
+    expect(storedBoards(id).map((g) => g.id)).toEqual(end.gameIds);
+  });
+
+  it('stores a board that ended before a restart on a server that did not store it', async () => {
+    const { host, friends, id } = await startSimul(untimed, 2);
+    const [bob, cat] = friends as [Player, Player];
+    await mateHost(host, bob, id, 'b1');
+    // The previous release kept neither the game nor its id on the board.
+    const row = t.services.db.select().from(gameSessions).where(eq(gameSessions.id, id)).get()!;
+    const state = row.state as SimulState;
+    const old = { boards: state.boards.map(({ gameId: _, ...b }) => b) };
+    t.services.db.update(gameSessions).set({ state: old }).where(eq(gameSessions.id, id)).run();
+    t.services.db.delete(gameParticipants).run();
+    t.services.db.delete(games).run();
+
+    await t.restart(60_000, { crash: true });
+    for (const p of [host, bob, cat]) await p.join();
+    for (const p of [host, bob, cat]) await p.watch(id);
+    expect(boardOf(id, 'b1').gameId).toBeUndefined();
+    await move(host, id, 'b2', 'e2e4');
+    const [first] = storedBoards(id);
+    expect(storedBoards(id)).toEqual([{ board: 0, id: first?.id }]);
+    expect(boardOf(id, 'b1').gameId).toBe(first?.id);
+
+    await send(cat, id, { type: 'resign', board: 'b2' });
+    expect(current(id).gameIds).toEqual(storedBoards(id).map((g) => g.id));
+    expect(storedBoards(id)).toHaveLength(2);
   });
 
   it('resumes after a restart with every board and clock where it was', async () => {

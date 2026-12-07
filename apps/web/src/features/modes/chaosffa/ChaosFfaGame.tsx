@@ -12,7 +12,7 @@ import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { InfoHint } from '@/ui/kit/InfoHint';
 import { Meter } from '@/ui/kit/Meter';
 import { Panel } from '@/ui/kit/Panel';
-import { ChaosViewBoard, DraftCompact } from '../../chaos/CompactParts';
+import { ChaosCompactBoard, DraftCompact } from '../../chaos/CompactParts';
 import { DraftPoolPanel, useDraftScreen } from '../../chaos/DraftScreen';
 import { ARMY_NAMES, mutatorsLabel } from '../../chaos/labels';
 import { MutatorChips } from '../../chaos/MutatorChips';
@@ -181,7 +181,7 @@ function FfaPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewPro
   const { t } = useLingui();
   const bottom = bottomOf(game);
   const order = seatOrder(game);
-  const play = useChaosPlay(game, send);
+  const play = useChaosPlay(session.id, game, send);
   const outOf = (army: ArmyId) => game.board?.armies.find((a) => a.id === army)?.out ?? null;
   const myOut = game.you ? outOf(game.you) : null;
   const playing = game.you !== null && session.status === 'active' && !myOut;
@@ -341,7 +341,7 @@ function FfaPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewPro
 }
 
 /** PiP: the cross board beside the players in turn order. */
-export function ChaosFfaCompact({ session, game, Seat }: CompactViewProps<'chaosffa'>) {
+export function ChaosFfaCompact({ session, game, send, Seat }: CompactViewProps<'chaosffa'>) {
   const order = seatOrder(game);
   // The bar in each army's color doubles as the legend for the tiny board.
   const seats = order.map((army) => <Seat key={army} seatId={army} size="sm" bar />);
@@ -355,8 +355,10 @@ export function ChaosFfaCompact({ session, game, Seat }: CompactViewProps<'chaos
   return (
     <div className="flex h-full items-center gap-2 p-1">
       <div className="w-[calc(100dvh-12px)] shrink-0">
-        <ChaosViewBoard
+        <ChaosCompactBoard
+          id={session.id}
           game={game}
+          send={send}
           bottom={bottomOf(game)}
           overlay={<CenterEndBadge result={session.result} />}
           className="rounded-xl p-0.5 [--board-reserve:12px]"

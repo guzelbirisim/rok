@@ -45,6 +45,17 @@ function useOptimisticMove(game: StandardView, send: GameViewProps<'standard'>['
   return { shown: pending, onMove };
 }
 
+/**
+ * Our moves and the queued premove. Both views run it, so a premove queued in the full view stays
+ * through PiP and still plays there when our turn comes.
+ */
+function useStandardPlay(session: GameViewProps<'standard'>['session'], game: StandardView, send: GameViewProps<'standard'>['send']) {
+  const { shown, onMove } = useOptimisticMove(game, send);
+  const playing = game.you !== null && session.status === 'active';
+  const premove = usePremove({ id: session.id, fen: shown?.fen ?? game.fen, myColor: game.you, onMove, enabled: playing });
+  return { shown, onMove, playing, premove };
+}
+
 /** The position after ply `index` (-1 = the start), replayed from the game's UCI moves. */
 function positionAt(game: StandardView, index: number): { fen: string; lastMove: { from: string; to: string } | null } {
   const chess = new Chess(game.initialFen);
@@ -75,10 +86,8 @@ function useMoveViewer(game: StandardView) {
 /** Board, move list, draw offers, abort and resign for classic 1v1 chess, laid out by the screen's frame. */
 export function StandardGame({ session, game, send, frame }: GameViewProps<'standard'>) {
   const { t } = useLingui();
-  const { shown, onMove } = useOptimisticMove(game, send);
+  const { shown, onMove, playing, premove } = useStandardPlay(session, game, send);
   const viewer = useMoveViewer(game);
-  const playing = game.you !== null && session.status === 'active';
-  const premove = usePremove({ fen: shown?.fen ?? game.fen, myColor: game.you, onMove, enabled: playing });
   // A clock ran out: nothing but the answer to it counts until the game goes on.
   const paused = session.flagPending !== null;
   const ucis = game.moves.map((m) => m.uci);
@@ -174,9 +183,10 @@ export function StandardGame({ session, game, send, frame }: GameViewProps<'stan
 }
 
 /** PiP: the board at full height beside the two seats. */
-export function StandardCompact({ game, Seat }: CompactViewProps<'standard'>) {
+export function StandardCompact({ session, game, send, Seat }: CompactViewProps<'standard'>) {
   const top = game.you === 'black' ? 'white' : 'black';
   const bottom = top === 'white' ? 'black' : 'white';
+  const { shown, premove } = useStandardPlay(session, game, send);
   const { trays } = useCaptureTrays(
     game.initialFen,
     game.moves.map((m) => m.uci),
@@ -185,9 +195,10 @@ export function StandardCompact({ game, Seat }: CompactViewProps<'standard'>) {
     <GameFrame
       board={
         <Board8
-          fen={game.fen}
+          fen={shown?.fen ?? game.fen}
           orientation={game.you ?? 'white'}
-          lastMove={game.lastMove}
+          premove={premove}
+          lastMove={shown ? { from: shown.from, to: shown.to } : game.lastMove}
           reserve={0}
           className="w-full rounded-xl p-0.5"
           overlay={

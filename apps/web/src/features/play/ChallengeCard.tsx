@@ -62,7 +62,7 @@ export function ChallengeCard({ challenge, direction }: { challenge: ChallengeVi
       animate={{ scale: 1, opacity: 1 }}
       style={tintStyle(ui.tint)}
       className={cn(
-        'relative flex min-w-0 items-center gap-3',
+        'relative flex min-w-0 flex-wrap items-center gap-3',
         // Incoming challenges stand out on their own; your own ones are rows inside the "Your challenges" panel.
         direction === 'incoming' &&
           'arcade-panel bg-[color-mix(in_oklab,var(--tint)_14%,var(--card))] p-3 shadow-[0_6px_0_var(--ink),0_0_0_3px_var(--tint)]',
@@ -75,44 +75,48 @@ export function ChallengeCard({ challenge, direction }: { challenge: ChallengeVi
           <UsersIcon className="size-5" />
         </span>
       )}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="arcade-label truncate text-base">
+      <div className="flex min-w-32 flex-1 flex-col">
+        {/* Long names wrap to a second line rather than losing most of the name to an ellipsis. */}
+        <span className="arcade-label line-clamp-2 text-base leading-tight wrap-break-word">
           {direction === 'incoming' ? challenge.from.name : (challenge.to?.name ?? t`Anyone`)}
         </span>
-        <span className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
+        <span className="flex flex-wrap items-center gap-x-1.5 text-sm font-semibold text-muted-foreground">
           <Illustration name={ui.illustration} className="size-5 drop-shadow-none" />
           {t(ui.label)} · <span className="text-(--tint)">{t(describeSetup(challenge.setup))}</span>
         </span>
       </div>
-      <ExpiryRing challenge={challenge} />
-      {direction === 'incoming' ? (
-        <div className="flex gap-2">
-          {challenge.to && (
-            <Button
-              size="icon-sm"
-              variant="secondary"
-              aria-label={t`Decline`}
-              disabled={decline.isPending}
-              onClick={() => decline.mutate({ id: challenge.id })}
-            >
-              <XIcon />
+      {/* On narrow screens the timer and buttons move under the name together instead of squeezing it. */}
+      <div className="ml-auto flex items-center gap-2">
+        <ExpiryRing challenge={challenge} />
+        {direction === 'incoming' ? (
+          <>
+            {challenge.to && (
+              <Button
+                size="icon-sm"
+                variant="secondary"
+                aria-label={t`Decline`}
+                disabled={decline.isPending}
+                onClick={() => decline.mutate({ id: challenge.id })}
+              >
+                <XIcon />
+              </Button>
+            )}
+            <Button size="sm" disabled={accept.isPending} onClick={() => accept.mutate({ id: challenge.id })}>
+              {challenge.to ? <CheckIcon /> : <SwordsIcon />} <Trans>Play</Trans>
             </Button>
-          )}
-          <Button size="sm" disabled={accept.isPending} onClick={() => accept.mutate({ id: challenge.id })}>
-            {challenge.to ? <CheckIcon /> : <SwordsIcon />} <Trans>Play</Trans>
+          </>
+        ) : (
+          <Button
+            size="icon-sm"
+            variant="secondary"
+            aria-label={t`Cancel challenge`}
+            disabled={cancel.isPending}
+            onClick={() => cancel.mutate({ id: challenge.id })}
+          >
+            <XIcon />
           </Button>
-        </div>
-      ) : (
-        <Button
-          size="icon-sm"
-          variant="secondary"
-          aria-label={t`Cancel challenge`}
-          disabled={cancel.isPending}
-          onClick={() => cancel.mutate({ id: challenge.id })}
-        >
-          <XIcon />
-        </Button>
-      )}
+        )}
+      </div>
     </motion.div>
   );
 }

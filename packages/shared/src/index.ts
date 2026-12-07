@@ -1,4 +1,5 @@
 export * from './achievements';
+export * from './changelog';
 export * from './chesscom';
 export * from './cosmetics';
 export * from './daily';
@@ -14,6 +15,7 @@ export * from './modes/handbrain';
 export * from './modes/simul';
 export * from './modes/standard';
 export * from './quest';
+export * from './rating';
 export * from './reactions';
 export * from './rooms';
 export * from './server';

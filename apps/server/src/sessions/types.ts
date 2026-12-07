@@ -104,6 +104,9 @@ export interface RecordContext<Config> {
   endedAt: number;
 }
 
+/** What a board that ends before its session needs for its record: no session result exists yet. */
+export type BoardRecordContext<Config> = Omit<RecordContext<Config>, 'result'>;
+
 /**
  * A game mode plugin. The session engine owns seating, clocks, timers, persistence, presence,
  * spectators, rematches and results; a mode only knows its rules.
@@ -201,6 +204,18 @@ export interface Mode<Config, State, Command, View> {
    * Never called for aborted results.
    */
   records?(state: State, ctx: RecordContext<Config>): SessionGameRecord[];
+  /**
+   * Multi-board modes whose boards end on their own (Simul): each finished board is stored as soon
+   * as it ends instead of with the session, and the state notes its game id so views can link to it.
+   * `records` must return the same boards (same `sessionBoard`) at the end: storing is idempotent per
+   * board, so none is stored twice.
+   */
+  boardGames?: {
+    /** Finished boards with no game id noted yet, each with its `sessionBoard` index. */
+    pending(state: State, ctx: BoardRecordContext<Config>): SessionGameRecord[];
+    /** The state with each board's stored game id noted, by `sessionBoard`. */
+    stored(state: State, gameIds: ReadonlyMap<number, string>): State;
+  };
 }
 
 /** A mode with its types erased, as the engine and the registry hold it. */

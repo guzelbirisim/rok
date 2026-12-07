@@ -14,6 +14,7 @@ import { MoveList } from '@/boards/MoveList';
 import { type PremoveControl, usePremove } from '@/boards/usePremove';
 import { localStore } from '@/lib/storage';
 import { cn } from '@/lib/utils';
+import { useQueuedPremove } from '@/stores/premoves';
 import { useSettings } from '@/stores/settings';
 import { Button } from '@/ui/button';
 import { Chip } from '@/ui/kit/Chip';
@@ -28,7 +29,7 @@ import { ClockBar } from '../../session/ClockBar';
 import { clockAtReceipt } from '../../session/clockMath';
 import { BoardEndMarks } from '../../session/FinalMarks';
 import { MoveStrip } from '../../session/MoveStrip';
-import { CompactResult } from '../../session/ResultPanel';
+import { CompactResult, StoredGameLinks } from '../../session/ResultPanel';
 import { LOW_MS, type SeatContextValue, useSeatContext } from '../../session/Seat';
 import { seatLine } from '../../session/seatLine';
 import { ACTION_BUTTON, ActionRow, RESIGN_BUTTON } from '../shared/GameActions';
@@ -44,6 +45,14 @@ type Side = 'host' | 'friend';
 const other = (color: Color): Color => (color === 'white' ? 'black' : 'white');
 const colorOf = (board: SimulBoardView, side: Side): Color => (side === 'host' ? board.hostColor : other(board.hostColor));
 const seatOf = (board: SimulBoardView, side: Side) => (side === 'host' ? 'host' : board.seat);
+
+/** Sends a move on `board` without showing it first (a premove played on a board that isn't shown big). */
+function sendMove(send: Send, board: SimulBoardView, move: MoveInput): boolean {
+  const uci = moveToUci(move);
+  if (!board.legalMoves.includes(uci)) return false;
+  void send({ type: 'move', board: board.seat, uci, ply: board.moves.length });
+  return true;
+}
 
 const AUTO_JUMP_KEY = 'chessdc.simul.autoJump';
 
@@ -160,6 +169,7 @@ interface BoardParts {
  * once (optimistic), its two seats, and capture rails that count that move too.
  */
 function BoardPlay({
+  sessionId,
   board,
   side,
   send,
@@ -169,6 +179,7 @@ function BoardPlay({
   playRef,
   children,
 }: {
+  sessionId: string;
   board: SimulBoardView;
   /** The viewer's side on this board; null for spectators. */
   side: Side | null;
@@ -196,7 +207,13 @@ function BoardPlay({
     return true;
   }
   if (playRef) playRef.current = onMove;
-  const premove = usePremove({ fen: pending?.fen ?? board.fen, myColor: color, onMove, enabled: premoves && board.outcome === null });
+  const premove = usePremove({
+    id: `${sessionId}:${board.seat}`,
+    fen: pending?.fen ?? board.fen,
+    myColor: color,
+    onMove,
+    enabled: premoves && board.outcome === null,
+  });
   const premoveControl = hostPremove ? hostPremove(board.moves.length + (pending ? 1 : 0)) : premoves ? premove : undefined;
   const ucis = board.moves.map((m) => m.uci);
   if (pending) ucis.push(pending.uci);
@@ -398,20 +415,26 @@ function usePickedBoard(sessionId: string): [string | null, (seat: string | null
 }
 
 const DROP_FLASH_MS = 450;
+const NO_HOST_PREMOVES: Record<string, HostPremove> = {};
 
 /**
  * The host's premoves, one per board. A premove waits on its board while the host looks at other
  * boards and plays there as soon as that board's friend replies (dropped if it's no longer legal).
+ * Both views run it, so premoves queued in the full view stay through PiP and still play there.
  */
-function useHostPremoves(boards: SimulBoardView[], enabled: boolean, play: (board: SimulBoardView, move: MoveInput) => boolean) {
+function useHostPremoves(
+  sessionId: string,
+  boards: SimulBoardView[],
+  enabled: boolean,
+  play: (board: SimulBoardView, move: MoveInput) => boolean,
+) {
   const on = useSettings((s) => s.premoves) && enabled;
-  const [queued, setQueued] = useState<Record<string, HostPremove>>({});
+  // Turning premoves off (or the simul ending) forgets everything queued.
+  const [stored, setQueued] = useQueuedPremove<Record<string, HostPremove>>(`${sessionId}:host`, on);
+  const queued = stored ?? NO_HOST_PREMOVES;
   const [dropped, setDropped] = useState<{ seat: string; premove: HostPremove } | null>(null);
   const playRef = useRef(play);
   playRef.current = play;
-
-  // Turning premoves off (or the simul ending) forgets everything queued.
-  if (!on && Object.keys(queued).length > 0) setQueued({});
 
   useEffect(() => {
     let left = queued;
@@ -426,7 +449,7 @@ function useHostPremoves(boards: SimulBoardView[], enabled: boolean, play: (boar
       if (!played) setDropped({ seat: board.seat, premove });
     }
     if (left !== queued) setQueued(left);
-  }, [boards, queued]);
+  }, [boards, queued, setQueued]);
 
   useEffect(() => {
     if (!dropped) return;
@@ -444,7 +467,7 @@ function useHostPremoves(boards: SimulBoardView[], enabled: boolean, play: (boar
         dropped: dropped?.seat === board.seat ? dropped.premove : null,
         set: (premove) =>
           setQueued((all) => {
-            const { [board.seat]: _, ...rest } = all;
+            const { [board.seat]: _, ...rest } = all ?? NO_HOST_PREMOVES;
             return premove ? { ...rest, [board.seat]: { ...premove, after: shownPlies } } : rest;
           }),
       }),
@@ -463,14 +486,10 @@ function HostView({ session, game, send, wide, clocks, frame }: GameViewProps<'s
   const next = nextWaitingBoard(game.boards, current);
   const playing = session.status === 'active';
   const playShown = useRef<((move: MoveInput) => boolean) | null>(null);
-  const premoves = useHostPremoves(game.boards, playing, (b, move) => {
+  const premoves = useHostPremoves(session.id, game.boards, playing, (b, move) =>
     // The shown board plays it like a tap, so it shows at once and Auto next jumps on.
-    if (b.seat === current) return playShown.current?.(move) ?? false;
-    const uci = moveToUci(move);
-    if (!b.legalMoves.includes(uci)) return false;
-    send({ type: 'move', board: b.seat, uci, ply: b.moves.length });
-    return true;
-  });
+    b.seat === current ? (playShown.current?.(move) ?? false) : sendMove(send, b, move),
+  );
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -503,6 +522,7 @@ function HostView({ session, game, send, wide, clocks, frame }: GameViewProps<'s
 
   return (
     <BoardPlay
+      sessionId={session.id}
       board={board}
       side="host"
       send={send}
@@ -579,7 +599,7 @@ function HostView({ session, game, send, wide, clocks, frame }: GameViewProps<'s
   );
 }
 
-/** A friend's line about their own board once it's over, while the others play on. */
+/** A friend's line about their own board once it's over, while the others play on, with its stored game. */
 function YourBoardDone({ board }: { board: SimulBoardView }) {
   const { t } = useLingui();
   const outcome = boardOutcomeFor(board, false);
@@ -595,6 +615,11 @@ function YourBoardDone({ board }: { board: SimulBoardView }) {
       <span className="text-sm text-muted-foreground">
         <Trans>The simul goes on until every board is over.</Trans>
       </span>
+      {board.gameId && (
+        <span className="flex flex-wrap gap-2 pt-1">
+          <StoredGameLinks mode="simul" gameId={board.gameId} size="sm" />
+        </span>
+      )}
     </Panel>
   );
 }
@@ -614,7 +639,7 @@ function FriendView({ session, game, send, wide, clocks, frame }: GameViewProps<
   const byBoard = clocks === 'board';
 
   return (
-    <BoardPlay board={board} side="friend" send={send} premoves={playing}>
+    <BoardPlay sessionId={session.id} board={board} side="friend" send={send} premoves={playing}>
       {({ big, seat, rails }) =>
         wide
           ? frame({
@@ -695,7 +720,7 @@ function SpectatorView({ session, game, send, wide, clocks, frame }: GameViewPro
     });
   }
   return (
-    <BoardPlay board={board} side={null} send={send}>
+    <BoardPlay sessionId={session.id} board={board} side={null} send={send}>
       {({ big, seat, rails }) =>
         wide
           ? frame({
@@ -764,21 +789,35 @@ export function SimulGame(props: GameViewProps<'simul'>) {
 }
 
 /** PiP: one board (yours, the one picked on the full screen, or the first waiting for the host) with its two players and the score. */
-export function SimulCompact({ session, game }: CompactViewProps<'simul'>) {
+export function SimulCompact({ session, game, send }: CompactViewProps<'simul'>) {
   const { t } = useLingui();
   const scoreLine = useScoreLine(game.score);
   const picked = useSimulBoards((s) => s.picked[session.id]);
   const board = shownBoard(game, game.role === 'friend' ? null : picked);
+  // Premoves queued in the full view still play here: the host's on any board, a friend's on theirs.
+  const playing = session.status === 'active';
+  const hostPremoves = useHostPremoves(session.id, game.boards, playing && game.role === 'host', (b, move) => sendMove(send, b, move));
+  const yours = game.role === 'friend' ? game.boards.find((b) => b.seat === game.yourBoard) : undefined;
+  const friendPremove = usePremove({
+    id: `${session.id}:${game.yourBoard}`,
+    fen: yours?.fen ?? START_FEN,
+    myColor: yours ? colorOf(yours, 'friend') : null,
+    onMove: (move) => !!yours && sendMove(send, yours, move),
+    enabled: playing && yours?.outcome === null,
+  });
   // Before the early return: hooks run on every render. A missing board replays nothing.
   const { trays } = useCaptureTrays(board?.initialFen ?? START_FEN, board?.moves.map((m) => m.uci) ?? [], { source: board?.seat });
   if (!board) return null;
   const side: Side = game.role === 'friend' ? 'friend' : 'host';
   const waiting = game.role === 'host' ? game.boards.filter(waitsForHost).length : 0;
+  const premove =
+    game.role === 'host' ? hostPremoves.control(board)(board.moves.length) : board.seat === game.yourBoard ? friendPremove : undefined;
   return (
     <GameFrame
       board={
         <Board8
           fen={board.fen}
+          premove={premove}
           orientation={colorOf(board, side)}
           lastMove={board.lastMove}
           sounds={false}

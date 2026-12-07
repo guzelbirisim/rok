@@ -8,6 +8,7 @@ import { gamesRouter } from '../modules/games/router';
 import { learnRouter } from '../modules/learn/router';
 import { lobbyRouter } from '../modules/lobby/router';
 import { profileRouter } from '../modules/profile/router';
+import { ratingRouter } from '../modules/rating/router';
 import { reactionsRouter } from '../modules/reactions/router';
 import { roomsRouter } from '../modules/rooms/router';
 import { serverRouter } from '../modules/server/router';
@@ -24,6 +25,7 @@ export const appRouter = router({
   chesscom: chesscomRouter,
   share: shareRouter,
   profile: profileRouter,
+  rating: ratingRouter,
   daily: dailyRouter,
   lobby: lobbyRouter,
   sessions: sessionsRouter,

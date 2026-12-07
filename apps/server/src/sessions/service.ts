@@ -799,7 +799,7 @@ export class SessionService {
     const running = result || data.flagPending ? [] : mode.runningClocks(applied.state);
     const next: SessionData = {
       ...data,
-      state: applied.state,
+      state: result ? applied.state : this.storeEndedBoards(live, applied.state, now),
       clocks: data.clocks && advanceClocks(data.clocks, now, applied.turnEndedFor ?? [], running),
       rev: data.rev + 1,
       abandoned: abandonedSeat ? [...data.abandoned, abandonedSeat] : data.abandoned,
@@ -811,6 +811,26 @@ export class SessionService {
       return;
     }
     this.update(live, next);
+  }
+
+  /**
+   * Stores the boards that ended while the session goes on (Mode.boardGames) and returns the state
+   * noting their game ids, before that state is persisted. A board ended before a restart by a server
+   * that didn't store it has no id noted yet, so it is stored at the next change.
+   */
+  private storeEndedBoards(live: LiveSession, state: unknown, now: number): unknown {
+    const { mode, data } = live;
+    if (!mode.boardGames) return state;
+    const pending = mode.boardGames.pending(state, {
+      sessionId: data.id,
+      config: data.config,
+      seats: data.seats,
+      guildId: data.guildId,
+      startedAt: data.startedAt ?? now,
+      endedAt: now,
+    });
+    if (pending.length === 0) return state;
+    return mode.boardGames.stored(state, new Map(pending.map((r) => [r.sessionBoard ?? 0, this.games.record(r).id])));
   }
 
   /** Stores a change to a session that goes on, then reschedules and tells everyone. */
@@ -851,9 +871,12 @@ export class SessionService {
             startedAt,
             endedAt: now,
           });
-    const gameIds = (records ?? []).map((r) => this.games.record(r).id);
+    // Boards stored as they ended come back with the id they got then.
+    const stored = (records ?? []).map((r) => [r.sessionBoard ?? 0, this.games.record(r).id] as const);
+    const gameIds = stored.map(([, id]) => id);
     const ended: SessionData = {
       ...data,
+      state: live.mode.boardGames && stored.length > 0 ? live.mode.boardGames.stored(data.state, new Map(stored)) : data.state,
       status: result.kind === 'aborted' ? 'aborted' : 'finished',
       result,
       gameIds,

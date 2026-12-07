@@ -1,16 +1,19 @@
 import type { StickerId } from '@rok/shared';
-import { useEffect, useState } from 'react';
+import { type ComponentType, useEffect, useState } from 'react';
 
-/** Each sticker's picture URL. */
-export type StickerUrls = Record<StickerId, string>;
-let urls: StickerUrls | null = null;
-let loading: Promise<StickerUrls> | null = null;
+/** Each sticker's art: a picture's URL, or an animated character drawn in code. */
+export interface StickerArt {
+  urls: Partial<Record<StickerId, string>>;
+  characters: Partial<Record<StickerId, ComponentType>>;
+}
+let loaded: StickerArt | null = null;
+let loading: Promise<StickerArt> | null = null;
 
-function load(): Promise<StickerUrls> {
+function load(): Promise<StickerArt> {
   loading ??= import('./stickerArt').then(
     (m) => {
-      urls = m.STICKER_URLS;
-      return urls;
+      loaded = m.STICKER_ART;
+      return loaded;
     },
     (err: unknown) => {
       loading = null;
@@ -20,14 +23,14 @@ function load(): Promise<StickerUrls> {
   return loading;
 }
 
-/** The sticker pictures, or null until their chunk has loaded; `want` starts loading it. */
-export function useStickerArt(want: boolean): StickerUrls | null {
-  const [art, setArt] = useState(urls);
+/** The sticker art, or null until its chunk has loaded; `want` starts loading it. */
+export function useStickerArt(want: boolean): StickerArt | null {
+  const [art, setArt] = useState(loaded);
   useEffect(() => {
     if (!want || art) return;
     let live = true;
     load()
-      .then((loaded) => live && setArt(loaded))
+      .then((next) => live && setArt(next))
       .catch((err: unknown) => console.warn('Stickers unavailable', err));
     return () => {
       live = false;

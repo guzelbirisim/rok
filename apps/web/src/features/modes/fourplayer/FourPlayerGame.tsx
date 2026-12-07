@@ -74,6 +74,17 @@ function useMoveSounds(game: FourPlayerView) {
   }, [game]);
 }
 
+/**
+ * Our moves and the queued premove. Both views run it, so a premove queued in the full view stays
+ * through PiP and still plays there when our turn comes.
+ */
+function useFourPlay(session: GameViewProps<'fourplayer'>['session'], game: FourPlayerView, send: GameViewProps<'fourplayer'>['send']) {
+  const { pieces, lastMove, onMove, pending } = useOptimisticMove(game, send);
+  const playing = game.you !== null && session.status === 'active' && game.players[game.you].status === 'active';
+  const premove = useFourPremove(session.id, game, onMove, playing && !pending);
+  return { pieces, lastMove, onMove, pending, playing, premove };
+}
+
 function leaderOf(game: Pick<FourPlayerView, 'variant' | 'players'>): FourArmy | null {
   if (game.variant !== 'ffa') return null;
   const best = Math.max(...FOUR_ARMIES.map((a) => game.players[a].points));
@@ -312,10 +323,8 @@ export function FourPlayerGame({ session, game, send, Seat, wide, clocks, frame 
   const { t } = useLingui();
   const bottom = game.you ?? 'red';
   const sides = sidesFor(bottom);
-  const { pieces, lastMove, onMove, pending } = useOptimisticMove(game, send);
+  const { pieces, lastMove, onMove, pending, playing, premove } = useFourPlay(session, game, send);
   useMoveSounds(game);
-  const playing = game.you !== null && session.status === 'active' && game.players[game.you].status === 'active';
-  const premove = useFourPremove(game, onMove, playing && !pending);
   const checked = FOUR_ARMIES.filter((a) => game.players[a].inCheck);
   const endMarks = useMemo(() => endMarksOf(game.pieces, game.outcome, game.lastMove), [game.pieces, game.outcome, game.lastMove]);
   // A 1v1v1 leaves one seat empty: it has no player card, only its empty corner on the board.
@@ -424,8 +433,9 @@ export function FourPlayerGame({ session, game, send, Seat, wide, clocks, frame 
 }
 
 /** PiP: the board beside the players in turn order, and why it ended once it's over. */
-export function FourPlayerCompact({ session, game, Seat }: CompactViewProps<'fourplayer'>) {
+export function FourPlayerCompact({ session, game, send, Seat }: CompactViewProps<'fourplayer'>) {
   const bottom = game.you ?? 'red';
+  const { pieces, lastMove, premove } = useFourPlay(session, game, send);
   useMoveSounds(game);
   const endMarks = useMemo(() => endMarksOf(game.pieces, game.outcome, game.lastMove), [game.pieces, game.outcome, game.lastMove]);
   const armies = FOUR_ARMIES.filter((army) => game.players[army].reason !== 'empty');
@@ -433,9 +443,10 @@ export function FourPlayerCompact({ session, game, Seat }: CompactViewProps<'fou
     <div className="flex h-full items-center gap-2 p-1">
       <div className="relative w-[calc(100dvh-12px)] shrink-0">
         <FourPlayerBoard
-          pieces={game.pieces}
+          pieces={pieces}
           bottom={bottom}
-          lastMove={game.lastMove}
+          premove={premove}
+          lastMove={lastMove}
           checked={FOUR_ARMIES.filter((a) => game.players[a].inCheck)}
           endMarks={endMarks}
           reserve={12}

@@ -17,9 +17,10 @@ import { Board8 } from '@/boards/Board8';
 import { LeadChip } from '@/boards/CaptureRail';
 import { railsFor, useCaptureTrays } from '@/boards/captureTrays';
 import { usePieces } from '@/boards/pieces';
-import { type PremoveControl, usePremove } from '@/boards/usePremove';
+import { type Premove, type PremoveControl, usePremove } from '@/boards/usePremove';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { cn } from '@/lib/utils';
+import { useQueuedPremove } from '@/stores/premoves';
 import { useSettings } from '@/stores/settings';
 import { Button } from '@/ui/button';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
@@ -87,14 +88,13 @@ const DROP_FLASH_MS = 450;
  * picks, plays as soon as the called piece allows it, and is dropped (short red flash) when the call
  * was another piece or the move is no longer legal.
  */
-function useHandPremove(game: HandBrainView, onMove: (move: MoveInput) => boolean, enabled: boolean): PremoveControl {
+function useHandPremove(id: string, game: HandBrainView, onMove: (move: MoveInput) => boolean, enabled: boolean): PremoveControl {
   const premovesOn = useSettings((s) => s.premoves);
   const color = premovesOn && enabled && game.you ? game.you.color : null;
-  const [current, setCurrent] = useState<PremoveControl['current']>(null);
-  const [dropped, setDropped] = useState<PremoveControl['dropped']>(null);
+  const [current, setCurrent] = useQueuedPremove<Premove>(id, color !== null);
+  const [dropped, setDropped] = useState<Premove | null>(null);
   const onMoveRef = useRef(onMove);
   onMoveRef.current = onMove;
-  if (color === null && current !== null) setCurrent(null);
 
   const myTurn = game.turn === color;
   const legal = game.legalMoves;
@@ -104,7 +104,7 @@ function useHandPremove(game: HandBrainView, onMove: (move: MoveInput) => boolea
     if (decision.kind === 'wait') return;
     setCurrent(null);
     if (decision.kind === 'drop' || !onMoveRef.current(decision.move)) setDropped(current);
-  }, [current, myTurn, legal]);
+  }, [current, myTurn, legal, setCurrent]);
 
   useEffect(() => {
     if (!dropped) return;
@@ -113,6 +113,26 @@ function useHandPremove(game: HandBrainView, onMove: (move: MoveInput) => boolea
   }, [dropped]);
 
   return { color, current, dropped, set: setCurrent };
+}
+
+/**
+ * Our moves and the queued premove: the 2v1 solo player's like in normal chess, a hand's waiting for the
+ * brain's call. Both views run it, so a premove queued in the full view stays through PiP and still plays there.
+ */
+function useHandBrainPlay(session: Session, game: HandBrainView, send: Send) {
+  const { shown, onMove } = useOptimisticMove(game, send);
+  const playing = game.you !== null && session.status === 'active';
+  const live = playing && session.flagPending === null;
+  const soloPremove = usePremove({
+    id: `${session.id}:solo`,
+    fen: shown?.fen ?? game.fen,
+    myColor: game.you?.color ?? null,
+    onMove,
+    enabled: live && !!game.you?.solo,
+  });
+  const handPremove = useHandPremove(`${session.id}:hand`, game, onMove, live && game.you?.role === 'hand' && !game.you.solo);
+  const premove = game.you?.solo ? soloPremove : game.you?.role === 'hand' ? handPremove : undefined;
+  return { shown, onMove, playing, live, premove };
 }
 
 /** A team as one card: both names, the shared clock, and which job the viewer has. `alone`: one player plays both jobs (2v1). */
@@ -457,7 +477,7 @@ function Controls({ game, send, paused, wide }: { game: HandBrainView; send: Sen
   const { t } = useLingui();
   const you = game.you?.color ?? null;
   // A row of icon-and-word buttons on phones: the board gets the height.
-  const row = !wide && 'h-10 flex-row gap-1.5 text-xs [&_svg]:size-4';
+  const row = !wide && 'h-10 min-h-10 flex-row gap-1.5 py-0 text-xs [&_svg]:size-4';
   return (
     <ActionRow>
       {game.canAbort && (
@@ -495,26 +515,15 @@ function Controls({ game, send, paused, wide }: { game: HandBrainView; send: Sen
 
 /** Both teams as cards, the board with the called piece's squares glowing, the brain's picker or the hand's call, and team buttons. */
 export function HandBrainGame({ session, game, send, Seat, wide, clocks, frame }: GameViewProps<'handbrain'>) {
-  const { shown, onMove } = useOptimisticMove(game, send);
-  const playing = game.you !== null && session.status === 'active';
+  const { shown, onMove, playing, live, premove } = useHandBrainPlay(session, game, send);
   const short = useMediaQuery('(max-height: 700px)');
   // Short phones (360x640): your own team as a slim line, since the tray right under it already says your job.
   const byBoard = clocks === 'board';
   const ownSize = !wide && playing && short ? 'sm' : byBoard ? 'bar' : 'md';
-  const live = playing && session.flagPending === null;
   const bottom = game.you?.color ?? 'white';
   const handMoving = !shown && game.legalMoves.length > 0;
   const solo = soloPlayer(session);
   const soloTeam: Color | null = solo?.team === 'white' || solo?.team === 'black' ? solo.team : null;
-  // Premoves: the 2v1 solo player like in normal chess; a hand waits for the brain's call, then plays if it fits.
-  const soloPremove = usePremove({
-    fen: shown?.fen ?? game.fen,
-    myColor: game.you?.color ?? null,
-    onMove,
-    enabled: live && !!game.you?.solo,
-  });
-  const handPremove = useHandPremove(game, onMove, live && game.you?.role === 'hand' && !game.you.solo);
-  const premove = game.you?.solo ? soloPremove : game.you?.role === 'hand' ? handPremove : undefined;
   const ucis = game.moves.map((m) => m.uci);
   if (shown) ucis.push(shown.uci);
   const captures = useCaptureTrays(game.initialFen, ucis);
@@ -571,9 +580,10 @@ export function HandBrainGame({ session, game, send, Seat, wide, clocks, frame }
 }
 
 /** PiP: the board, both teams' seats and the called piece. */
-export function HandBrainCompact({ session, game, Seat }: CompactViewProps<'handbrain'>) {
+export function HandBrainCompact({ session, game, send, Seat }: CompactViewProps<'handbrain'>) {
   const { t } = useLingui();
   const bottom = game.you?.color ?? 'white';
+  const { shown, premove } = useHandBrainPlay(session, game, send);
   const soloTeam = soloPlayer(session)?.team ?? null;
   const { trays } = useCaptureTrays(
     game.initialFen,
@@ -592,9 +602,10 @@ export function HandBrainCompact({ session, game, Seat }: CompactViewProps<'hand
     <div className="flex h-full items-center gap-2 p-1">
       <div className="h-full shrink-0">
         <Board8
-          fen={game.fen}
+          fen={shown?.fen ?? game.fen}
           orientation={bottom}
-          lastMove={game.lastMove}
+          premove={premove}
+          lastMove={shown ? { from: shown.from, to: shown.to } : game.lastMove}
           reserve={12}
           className="max-h-full w-auto rounded-xl p-0.5"
           overlay={

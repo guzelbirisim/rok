@@ -46,6 +46,8 @@ const WEB_AREAS: Record<string, string[]> = {
 const SERVER_CONTENT = ['school', 'learn', 'endgames', 'exercises', 'openings', 'coach', 'puzzles'].map((m) => `modules/${m}`);
 /** Learn labels shared by server and website (unit and lesson titles, skills, puzzle themes). */
 const SHARED_LEARN = '<rootDir>/packages/shared/src/learn';
+/** Shared files a website area translates too: the release notes, with the Settings screen that shows them. */
+const SHARED_IN_WEB: Record<string, string[]> = { solo: ['<rootDir>/packages/shared/src/changelog.ts'] };
 
 const TESTS = ['**/*.test.ts', '**/*.test.tsx'];
 const under = (root: string, dirs: string[]) => dirs.map((dir) => `<rootDir>/${root}/${dir}`);
@@ -55,7 +57,11 @@ const AREAS = {
   ...Object.fromEntries(
     Object.entries(WEB_AREAS).map(([area, dirs]) => [
       area,
-      { path: `<rootDir>/${WEB}/locales/${area}/{locale}`, include: under(WEB, dirs), exclude: TESTS },
+      {
+        path: `<rootDir>/${WEB}/locales/${area}/{locale}`,
+        include: [...under(WEB, dirs), ...(SHARED_IN_WEB[area] ?? [])],
+        exclude: TESTS,
+      },
     ]),
   ),
   shell: {

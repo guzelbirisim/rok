@@ -22,7 +22,7 @@ export const buttonVariants = cva(
       size: {
         sm: 'h-9 rounded-[11px] px-3 text-xs [--press-depth:3px] [&_svg]:size-4',
         md: 'h-11 rounded-[14px] px-5 text-sm [--press-depth:4px] [&_svg]:size-5',
-        lg: 'h-14 rounded-2xl px-7 font-display text-xl font-normal normal-case tracking-normal [--press-depth:6px] [&_svg]:size-6',
+        lg: 'min-h-14 whitespace-normal rounded-2xl px-7 py-2 text-balance text-center font-display text-xl leading-tight font-normal normal-case tracking-normal [--press-depth:6px] [&_svg]:size-6',
         icon: 'size-11 rounded-[14px] [--press-depth:4px] [&_svg]:size-5',
         'icon-sm': 'size-9 rounded-xl [--press-depth:3px] [&_svg]:size-4',
       },

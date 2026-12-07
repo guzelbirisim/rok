@@ -1,11 +1,12 @@
 import { Trans, useLingui } from '@lingui/react/macro';
+import { CHANGELOG } from '@rok/shared';
 import { XIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { localStore } from '@/lib/storage';
 import { Button } from '@/ui/button';
 import { Illustration } from '@/ui/kit/Illustration';
 import { Panel } from '@/ui/kit/Panel';
-import { CHANGELOG, entryToShow } from './changelog';
+import { entryToShow } from './changelog';
 
 const SEEN_KEY = 'rok.whatsNewSeen';
 /** On screen this long, the note counts as seen; a screen that flashes by while a route loads doesn't use it up. */
@@ -18,7 +19,7 @@ const returning = localStore.get('chessdc.settings') !== null;
  * mounts it only there). It counts as seen once it has been on screen a moment; the X just puts it away.
  */
 export default function WhatsNewNote() {
-  const { t } = useLingui();
+  const { i18n, t } = useLingui();
   const [entry] = useState(() => entryToShow(CHANGELOG, localStore.get(SEEN_KEY), returning));
   const [open, setOpen] = useState(entry !== null);
   useEffect(() => {
@@ -46,8 +47,8 @@ export default function WhatsNewNote() {
       </div>
       <ul className="flex flex-col gap-1.5 pr-1 pl-5 text-sm leading-snug font-semibold">
         {entry.notes.map((note) => (
-          <li key={note.id} className="list-disc">
-            {t(note)}
+          <li key={note} className="list-disc">
+            {i18n._(note)}
           </li>
         ))}
       </ul>

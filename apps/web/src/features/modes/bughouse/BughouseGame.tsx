@@ -56,6 +56,15 @@ function colorOn(game: BughouseView, id: BughouseBoardId): Side | null {
   return seat ? (seat.endsWith('white') ? 'white' : 'black') : null;
 }
 
+/** Our play on both boards (a 2v1 solo player has both). Both views run it, so a premove queued in the full view stays through PiP and still plays there. */
+function useBoardPlays(session: Session, game: BughouseView, send: GameViewProps<'bughouse'>['send']): Record<BughouseBoardId, BoardPlay> {
+  const playing = game.you !== null && session.status === 'active';
+  return {
+    a: useBoardPlay(session.id, game.boards.a, colorOn(game, 'a'), game.legal.a, playing, send),
+    b: useBoardPlay(session.id, game.boards.b, colorOn(game, 'b'), game.legal.b, playing, send),
+  };
+}
+
 /** Plays a sound when someone drops a piece on the shown board (Board8 only knows normal moves). */
 function useDropSounds(board: BughouseBoardView, enabled = true) {
   const last = board.moves.at(-1)?.uci;
@@ -315,10 +324,7 @@ export function BughouseGame({ session, game, send, Seat, wide, clocks, frame }:
   const playing = you !== null && session.status === 'active';
   const paused = session.flagPending !== null;
   const short = useMediaQuery('(max-height: 640px)');
-  const plays: Record<BughouseBoardId, BoardPlay> = {
-    a: useBoardPlay(game.boards.a, colorOn(game, 'a'), game.legal.a, playing, send),
-    b: useBoardPlay(game.boards.b, colorOn(game, 'b'), game.legal.b, playing, send),
-  };
+  const plays = useBoardPlays(session, game, send);
   const homeId: BughouseBoardId = you?.board ?? 'a';
   const homeColor: Side = you?.color ?? 'white';
   const orientationOf = (id: BughouseBoardId): Side => colorOn(game, id) ?? (id === homeId ? homeColor : other(homeColor));
@@ -677,7 +683,7 @@ function ViewBoard({
 }
 
 /** PiP: one board with its two seats and pockets: the viewer's (in a 2v1, the one where their move is due). */
-export function BughouseCompact({ session, game, Seat }: CompactViewProps<'bughouse'>) {
+export function BughouseCompact({ session, game, send, Seat }: CompactViewProps<'bughouse'>) {
   const { t } = useLingui();
   const home = game.you?.board ?? 'a';
   const due = (['a', 'b'] as const).find(
@@ -685,6 +691,7 @@ export function BughouseCompact({ session, game, Seat }: CompactViewProps<'bugho
   );
   const id = due ?? home;
   const board = game.boards[id];
+  const play = useBoardPlays(session, game, send)[id];
   const bottom: Side = colorOn(game, id) ?? (id === home ? (game.you?.color ?? 'white') : other(game.you?.color ?? 'white'));
   const top = other(bottom);
   const note = otherBoardNote(game.outcome, id, teamLabel);
@@ -692,11 +699,14 @@ export function BughouseCompact({ session, game, Seat }: CompactViewProps<'bugho
     <div className="flex h-full items-center gap-2 p-1">
       <div className="relative h-full shrink-0 [--board-reserve:12px]">
         <Board8
-          fen={board.fen}
+          fen={play.shown?.fen ?? board.fen}
           orientation={bottom}
-          lastMove={highlight(board.lastMove)}
+          premove={play.color ? play.premove : undefined}
+          lastMove={play.shown?.lastMove ?? highlight(board.lastMove)}
+          squareStyles={squareStyles(board, play)}
           overlay={
             <>
+              <QueuedDropMark play={play} orientation={bottom} />
               <FlagOverlay compact />
               <EndMarks game={game} board={board} orientation={bottom} />
             </>

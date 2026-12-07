@@ -146,6 +146,17 @@ export interface GameMeta {
   reason?: string;
   /** Daily quest games: the stars the attempt earned (`questStars`, capped at 2 when the safety net was used). */
   quest?: { stars: QuestStars; safetyNetUsed: boolean };
+  /**
+   * Help each side used (the estimated rating counts such games less). Absent on games stored before it
+   * was recorded and on saves from older clients; a side missing from it used none that was recorded.
+   */
+  assists?: Partial<Record<Color, GameAssists>>;
+}
+
+/** Help one side used in a game: hints shown, and takebacks they asked for and got. */
+export interface GameAssists {
+  hints: number;
+  takebacks: number;
 }
 
 export interface GameSummary {
@@ -193,5 +204,7 @@ export const saveGameInputSchema = z.object({
     .string()
     .regex(/^[A-Za-z0-9_-]{8,64}$/)
     .optional(),
+  /** Computer games: help the player used. Optional, so older clients keep saving. */
+  assists: z.object({ hints: z.number().int().min(0).max(9999), takebacks: z.number().int().min(0).max(9999) }).optional(),
 });
 export type SaveGameInput = z.infer<typeof saveGameInputSchema>;

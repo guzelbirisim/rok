@@ -32,7 +32,10 @@ import {
 
 export { CLOCK_START_PLY };
 
-export interface StandardState extends BoardGame, DrawState, UndoState {}
+export interface StandardState extends BoardGame, DrawState, UndoState {
+  /** Takebacks each side asked for and got, for the stored game. Missing in sessions persisted before it existed. */
+  takebacksTaken?: Record<Color, number>;
+}
 
 const SEATS: SeatSpec[] = [
   { id: 'white', team: 'white', role: 'player', label: /*i18n*/ 'White', clock: 'white' },
@@ -95,6 +98,7 @@ export const standardMode: Mode<StandardConfig, StandardState, StandardCommand, 
     undoOffers: 0,
     undoDeclined: null,
     takebacks: !ctx.tournament,
+    takebacksTaken: { white: 0, black: 0 },
     outcome: null,
   }),
 
@@ -122,7 +126,12 @@ export const standardMode: Mode<StandardConfig, StandardState, StandardCommand, 
         const next = undoAfter(state, color, command);
         if (!('accepted' in next)) return { state: board.derive(state, next) };
         // Clocks keep their times; the side to move after the takeback simply starts ticking.
-        return { state: board.takeBack(state, next.accepted, ctx.now, { drawOffer: null, ...UNDO_CLEARED }) };
+        const asker = otherSide(color);
+        const taken = { white: 0, black: 0, ...state.takebacksTaken };
+        taken[asker]++;
+        return {
+          state: board.takeBack(state, next.accepted, ctx.now, { drawOffer: null, ...UNDO_CLEARED, takebacksTaken: taken }),
+        };
       }
     }
   },
@@ -169,10 +178,16 @@ export const standardMode: Mode<StandardConfig, StandardState, StandardCommand, 
     };
   },
 
-  records: (state, ctx) =>
-    boardRecord('standard', state, ctx, {
+  records: (state, ctx) => {
+    const taken = state.takebacksTaken ?? { white: 0, black: 0 };
+    return boardRecord('standard', state, ctx, {
       white: playerInfo(ctx.seats, 'white'),
       black: playerInfo(ctx.seats, 'black'),
       timeControl: ctx.config.timeControl,
-    }),
+    }).map((record) => ({
+      ...record,
+      // Live games have no hints; the estimated rating reads the takebacks.
+      meta: { assists: { white: { hints: 0, takebacks: taken.white }, black: { hints: 0, takebacks: taken.black } } },
+    }));
+  },
 };

@@ -1,0 +1,446 @@
+/*
+ * Animations for the Rok crew (`index.tsx`). Every part's resting transform is its key pose, so with the
+ * animations off it shows a still frame that still reads: under reduced motion, and in the reaction picker
+ * until a pick is hovered or focused (`rok-char-idle` on the pick).
+ */
+.rok-char {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.rok-char * {
+  transform-box: fill-box;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rok-char * {
+    /* biome-ignore lint/complexity/noImportantStyles: must beat each part's own animation rule */
+    animation: none !important;
+  }
+}
+.rok-char-idle:not(:hover, :focus-visible) .rok-char * {
+  /* biome-ignore lint/complexity/noImportantStyles: must beat each part's own animation rule */
+  animation: none !important;
+}
+
+@keyframes rok-flash {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes rok-twinkle {
+  0%,
+  30%,
+  75%,
+  100% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.1) rotate(45deg);
+    opacity: 1;
+  }
+}
+
+/* Rok laughs */
+.rok-laugh .fig {
+  transform-origin: 50% 100%;
+  animation: rok-laugh 0.46s ease-in-out infinite;
+}
+.rok-laugh .ha {
+  animation: rok-flash 0.46s ease-in-out infinite;
+}
+.rok-laugh .tl {
+  transform: translate(-4px, -3px);
+  animation: rok-tear-left 0.46s ease-out infinite;
+}
+.rok-laugh .tr {
+  transform: translate(4px, -3px);
+  animation: rok-tear-right 0.46s ease-out infinite;
+}
+@keyframes rok-laugh {
+  0%,
+  100% {
+    transform: rotate(-4deg) scale(1.03, 0.95);
+  }
+  50% {
+    transform: translateY(-3px) rotate(4deg) scale(0.97, 1.04);
+  }
+}
+@keyframes rok-tear-left {
+  0% {
+    transform: translate(5px, 5px) scale(0.5);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-9px, -7px) scale(1.05);
+    opacity: 0;
+  }
+}
+@keyframes rok-tear-right {
+  0% {
+    transform: translate(-5px, 5px) scale(0.5);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(9px, -7px) scale(1.05);
+    opacity: 0;
+  }
+}
+
+/* Rok: thumbs up */
+.rok-nice .fig {
+  transform-origin: 50% 100%;
+  animation: rok-hop 0.8s ease-in-out infinite;
+}
+.rok-nice .hand {
+  transform-origin: 30% 100%;
+  animation: rok-thumb 0.8s ease-in-out infinite;
+}
+.rok-nice .sp {
+  transform-origin: 50% 50%;
+  animation: rok-twinkle 0.8s ease-in-out infinite;
+}
+@keyframes rok-hop {
+  0%,
+  30%,
+  100% {
+    transform: none;
+  }
+  55% {
+    transform: translateY(-3px) scale(0.98, 1.03);
+  }
+}
+@keyframes rok-thumb {
+  0%,
+  75%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(5px) rotate(14deg);
+  }
+  55% {
+    transform: translateY(-4px) rotate(-10deg);
+  }
+}
+
+/* The Pawn cries */
+.rok-cry .fig {
+  transform-origin: 50% 100%;
+  animation: rok-sob 0.55s ease-in-out infinite;
+}
+.rok-cry .st {
+  animation: rok-flow 0.4s linear infinite;
+}
+.rok-cry .dl,
+.rok-cry .dr {
+  animation: rok-fall 0.55s ease-in infinite;
+}
+.rok-cry .dr {
+  animation-delay: -0.27s;
+}
+@keyframes rok-sob {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(1.5px) scale(1.03, 0.96);
+  }
+}
+@keyframes rok-flow {
+  to {
+    stroke-dashoffset: -10;
+  }
+}
+@keyframes rok-fall {
+  0% {
+    transform: translateY(-5px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+
+/* The Pawn is shocked */
+.rok-shock .fig {
+  transform-origin: 50% 100%;
+  animation: rok-jump 1s cubic-bezier(0.3, 0.7, 0.4, 1) infinite;
+}
+.rok-shock .ey {
+  transform-origin: 50% 50%;
+  animation: rok-eyes 1s ease-out infinite;
+}
+.rok-shock .burst {
+  transform-origin: 50% 50%;
+  animation: rok-burst 1s ease-out infinite;
+}
+.rok-shock .sw {
+  animation: rok-sweat 1s ease-in infinite;
+}
+@keyframes rok-jump {
+  0%,
+  58%,
+  100% {
+    transform: none;
+  }
+  12% {
+    transform: scale(1.08, 0.9);
+  }
+  28% {
+    transform: translateY(-9px) scale(0.92, 1.1);
+  }
+  45% {
+    transform: scale(1.06, 0.94);
+  }
+}
+@keyframes rok-eyes {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  28%,
+  50% {
+    transform: scale(1.25);
+  }
+}
+@keyframes rok-burst {
+  0%,
+  15% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes rok-sweat {
+  0%,
+  30% {
+    opacity: 0;
+    transform: none;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+}
+
+/* The King is angry */
+.rok-angry .fig {
+  animation: rok-rage 0.14s linear infinite;
+}
+.rok-angry .flush {
+  opacity: 0.45;
+  animation: rok-heat 1.1s ease-in-out infinite;
+}
+.rok-angry .crown {
+  transform-origin: 50% 100%;
+  animation: rok-crown-hop 0.55s ease-in-out infinite;
+}
+.rok-angry .s1,
+.rok-angry .s2 {
+  transform-origin: 50% 100%;
+  animation: rok-steam 1s ease-out infinite;
+}
+.rok-angry .s2 {
+  animation-delay: -0.5s;
+}
+@keyframes rok-rage {
+  0%,
+  100% {
+    transform: translateX(-1.6px);
+  }
+  50% {
+    transform: translateX(1.6px);
+  }
+}
+@keyframes rok-heat {
+  0%,
+  100% {
+    opacity: 0.1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+@keyframes rok-crown-hop {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(-4px) rotate(-6deg);
+  }
+  60% {
+    transform: translateY(-2px) rotate(5deg);
+  }
+}
+@keyframes rok-steam {
+  0% {
+    transform: translateY(6px) scale(0.4);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-14px) scale(1.25);
+    opacity: 0;
+  }
+}
+
+/* The King tips his crown */
+.rok-tip .fig {
+  transform-origin: 50% 100%;
+  animation: rok-nod 1.5s ease-in-out infinite;
+}
+.rok-tip .crown {
+  transform-origin: 100% 100%;
+  transform: translate(3px, -11px) rotate(16deg);
+  animation: rok-tip 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.rok-tip .sp {
+  transform-origin: 50% 50%;
+  animation: rok-twinkle 1.5s ease-in-out infinite;
+}
+@keyframes rok-nod {
+  0%,
+  12%,
+  88%,
+  100% {
+    transform: none;
+  }
+  35%,
+  65% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes rok-tip {
+  0%,
+  12%,
+  88%,
+  100% {
+    transform: none;
+  }
+  35%,
+  65% {
+    transform: translate(3px, -11px) rotate(16deg);
+  }
+}
+
+/* The Knight bows: GG */
+.rok-gg .kn {
+  transform-origin: 50% 100%;
+  transform: rotate(-18deg);
+  animation: rok-bow 1.4s ease-in-out infinite;
+}
+.rok-gg .badge {
+  transform-origin: 50% 50%;
+  animation: rok-badge 1.4s cubic-bezier(0.3, 1.6, 0.5, 1) infinite;
+}
+@keyframes rok-bow {
+  0%,
+  15%,
+  90%,
+  100% {
+    transform: none;
+  }
+  38%,
+  68% {
+    transform: rotate(-18deg);
+  }
+}
+@keyframes rok-badge {
+  0%,
+  15%,
+  90%,
+  100% {
+    transform: scale(0.85) rotate(4deg);
+  }
+  40%,
+  68% {
+    transform: scale(1.12) rotate(-6deg);
+  }
+}
+
+/* The Knight thinks */
+.rok-think .kn {
+  transform-origin: 50% 100%;
+  animation: rok-ponder 2.2s ease-in-out infinite;
+}
+.rok-think .pu {
+  animation: rok-look 2.2s ease-in-out infinite;
+}
+.rok-think .d1,
+.rok-think .d2,
+.rok-think .q {
+  transform-origin: 50% 50%;
+}
+.rok-think .d1 {
+  animation: rok-dot 1.1s ease-in-out infinite;
+}
+.rok-think .d2 {
+  animation: rok-dot 1.1s ease-in-out -0.8s infinite;
+}
+.rok-think .q {
+  animation: rok-wonder 1.1s ease-in-out infinite;
+}
+@keyframes rok-ponder {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes rok-look {
+  0%,
+  40%,
+  100% {
+    transform: none;
+  }
+  50%,
+  90% {
+    transform: translate(1.6px, 0.4px);
+  }
+}
+@keyframes rok-dot {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.7);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+@keyframes rok-wonder {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: scale(1.18) rotate(10deg);
+  }
+}

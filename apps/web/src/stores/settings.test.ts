@@ -24,6 +24,7 @@ describe('settings migration', () => {
   it('keeps a known language and drops the rest', () => {
     expect(sanitizeSettings({ language: 'tr' })).toEqual({ language: 'tr' });
     expect(sanitizeSettings({ language: 'auto' })).toEqual({ language: 'auto' });
-    expect(sanitizeSettings({ language: 'de' })).toEqual({});
+    expect(sanitizeSettings({ language: 'de' })).toEqual({ language: 'de' });
+    expect(sanitizeSettings({ language: 'xx' })).toEqual({});
   });
 });

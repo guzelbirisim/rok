@@ -59,3 +59,18 @@ Fixed ceilings: WebSocket messages 64 KiB, 40 subscriptions per socket, 20 socke
 ## Where Rok is used
 
 The server keeps the Discord servers, group DMs and DMs Rok is used in (`discord_communities`, in `chessdc.db` only, never in logs or metrics): each id with its kind (`guild`, `group_dm`, `dm`, `private` for a DM or group DM Discord didn't tell apart, `unknown` for older ids nothing classified), first and last seen, and for servers the name, icon, approximate member and online counts and preferred language, from the bot where it is installed, else the server's public preview (`name_source` `bot`, `preview`, `none`; group DMs take name and size from their interactions). It looks a server up at most once a day, when it is used; a server Rok can no longer see keeps its last name. To print the table: `DATA_DIR=/data node --import tsx apps/server/scripts/communities.ts` (read-only; its output holds names, so keep it out of tickets and chats). Metrics carry counts only: `rok_communities_known{context, name_source}` and `rok_active_communities{window, context}`. `rok_active_servers{window}` keeps its name and labels but now counts only ids known to be servers (it used to count Daily quest group DMs too), so dashboard queries need no change.
+
+## Release announcements
+
+With `ANNOUNCE_RELEASES=1`, the server posts each release's What's new notes (the changelog in `packages/shared/src/changelog.ts`, the same list Settings > About shows) to `#announcements` in the official Rok Discord server, in English, as one short embed with the release date, the notes and a link to `PUBLIC_URL`. `#announcements` is an Announcement channel, so the server also publishes the post to the servers that follow it.
+
+| | |
+|---|---|
+| Flag | `ANNOUNCE_RELEASES`: `1` posts, `dry-run` only logs what it would post, unset (default) or `0` does nothing. Set `1` only on the live instance, never in development, staging or tests. |
+| Credentials | the bot (`DISCORD_BOT_TOKEN`), no webhook or new secret. The bot needs View Channel and Send Messages in `#announcements` (its Rok role has Administrator today). |
+| When | once on every start, after migrations and the listen, in the background (a slow or failing Discord never holds up the start). |
+| What | every changelog entry not posted yet and released in the last 14 days, oldest first. Older entries are never posted, so a fresh database doesn't post the history again. |
+| At most once | each posted entry is recorded in `release_announcements` (`chessdc.db`) before the post goes out. If Discord refuses the post (4xx, for example missing access), the row is removed and the next start tries again. If the answer is lost (network error, Discord 5xx), the row stays and the entry is never retried: check the channel and post it by hand if it's missing. A failed publish is only logged: publish the message by hand in Discord. |
+| Logs | `Announced release <id> in #announcements.`; failures log a warning and go to GlitchTip with `job=release-announcement`. |
+
+A release worth announcing adds an entry at the top of the changelog (id = release day, `YYYY-MM-DD`, `.2` for a second release that day) before it ships; the next start of the new image posts it. To post an entry again, delete its row from `release_announcements` and restart.

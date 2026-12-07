@@ -2,6 +2,7 @@ import { fourPlayer } from '@rok/rules';
 import type { FourPlayerView } from '@rok/shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FourPremove, FourPremoveControl } from '@/boards/FourPlayerBoard';
+import { useQueuedPremove } from '@/stores/premoves';
 import { useSettings } from '@/stores/settings';
 
 const DROP_FLASH_MS = 450;
@@ -20,20 +21,17 @@ function boardOf(game: FourPlayerView): fourPlayer.Board {
 /**
  * One premove for 4 Player Chess, like Classic's: while the other armies are on turn the player queues a move;
  * it's played the moment their turn comes if it's still legal, otherwise dropped with a short red flash.
- * Off when the Premoves setting is off, for spectators and once the player is out.
+ * Off when the Premoves setting is off, for spectators and once the player is out. `id` is the session's.
  */
-export function useFourPremove(game: FourPlayerView, onMove: (uci: string) => void, enabled: boolean): FourPremoveControl {
+export function useFourPremove(id: string, game: FourPlayerView, onMove: (uci: string) => void, enabled: boolean): FourPremoveControl {
   const premovesOn = useSettings((s) => s.premoves);
   const you = game.you;
   const on = premovesOn && enabled && you !== null && game.turn !== null && game.players[you].status === 'active';
   const waiting = on && game.turn !== you;
-  const [current, setCurrent] = useState<FourPremove | null>(null);
+  const [current, setCurrent] = useQueuedPremove<FourPremove>(id, on);
   const [dropped, setDropped] = useState<FourPremove | null>(null);
   const onMoveRef = useRef(onMove);
   onMoveRef.current = onMove;
-
-  // Turning premoves off, leaving the game or the game ending forgets anything queued.
-  if (!on && current !== null) setCurrent(null);
 
   const targets = useMemo(() => (waiting && you ? fourPlayer.premoveTargets(boardOf(game), you) : NONE), [waiting, you, game]);
 
@@ -44,7 +42,7 @@ export function useFourPremove(game: FourPlayerView, onMove: (uci: string) => vo
     const uci = fourPlayer.premoveToPlay(game.legalMoves, current.from, current.to);
     if (uci) onMoveRef.current(uci);
     else setDropped(current);
-  }, [current, on, game.turn, game.you, game.legalMoves]);
+  }, [current, on, game.turn, game.you, game.legalMoves, setCurrent]);
 
   useEffect(() => {
     if (!dropped) return;
@@ -52,5 +50,5 @@ export function useFourPremove(game: FourPlayerView, onMove: (uci: string) => vo
     return () => window.clearTimeout(timer);
   }, [dropped]);
 
-  return useMemo(() => ({ targets, current, dropped, set: setCurrent }), [targets, current, dropped]);
+  return useMemo(() => ({ targets, current, dropped, set: setCurrent }), [targets, current, dropped, setCurrent]);
 }

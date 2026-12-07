@@ -520,6 +520,10 @@ msgstr "Burada bir şey yok"
 msgid "Nothing taken"
 msgstr "Hiç taş almadı"
 
+#: apps/web/src/ui/sonner.tsx
+msgid "Notifications"
+msgstr "Bildirimler"
+
 #: apps/web/src/ui/kit/UserAvatar.tsx
 msgid "offline"
 msgstr "çevrimdışı"
@@ -613,6 +617,10 @@ msgstr "Beyazla oynuyor"
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Pocket"
 msgstr "Cep"
+
+#: apps/web/src/lib/engine/EngineCredit.tsx
+msgid "Powered by <0>Stockfish</0>"
+msgstr "<0>Stockfish</0> ile güçlendirildi"
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Promotion"

@@ -102,6 +102,7 @@ const MODE_LABELS: Record<string, MessageDescriptor> = {
   vote: msg`Vote chess`,
   bughouse: msg`Bughouse`,
   fourplayer: msg`4 Player Chess`,
+  simul: msg`Simul`,
 };
 
 type RowGame = Pick<GameSummary, 'origin' | 'mode' | 'timeControl' | 'white' | 'black' | 'result' | 'termination' | 'moveCount'> &
@@ -125,7 +126,13 @@ export function rowChip(i18n: I18n, g: Pick<GameSummary, 'origin' | 'mode' | 'ti
 }
 
 // Vote chess is gone, but its stored games still show in history.
-const MODE_TINTS: Record<string, Tint> = { bughouse: 'bughouse', vote: 'pink', handbrain: 'handbrain', fourplayer: 'fourplayer' };
+const MODE_TINTS: Record<string, Tint> = {
+  bughouse: 'bughouse',
+  vote: 'pink',
+  handbrain: 'handbrain',
+  fourplayer: 'fourplayer',
+  simul: 'mint',
+};
 
 /** The chip's color: lime quests, mode colors for friend games (mint for Chaos), blue bots. */
 export function rowTint(g: Pick<GameSummary, 'origin' | 'mode' | 'meta'>): Tint {

@@ -155,7 +155,7 @@ export function BotCard({
       <div className="flex min-w-0 items-center gap-3">
         <RobotAvatar level={level} size="sm" thinking={thinking} />
         <div className="flex min-w-0 flex-col">
-          <span className="arcade-label truncate text-base text-foreground">
+          <span className="arcade-label line-clamp-2 text-base leading-tight text-foreground">
             <Trans>{name} bot</Trans>
           </span>
           <span className="truncate text-xs font-bold text-muted-foreground">{line}</span>

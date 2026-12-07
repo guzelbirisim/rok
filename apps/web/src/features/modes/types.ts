@@ -96,6 +96,8 @@ export type FrameMoves = Pick<MoveListProps, 'sans' | 'current' | 'onSelect' | '
 export interface CompactViewProps<M extends ModeId> {
   session: SessionViewOf<M>;
   game: ModeViews[M];
+  /** As in GameViewProps. Nothing is played by hand here, but a premove queued in the full view still plays in PiP. */
+  send: (command: ModeCommands[M]) => Promise<boolean>;
   Seat: ComponentType<SeatProps>;
 }
 
@@ -167,6 +169,11 @@ export interface ModeInfo<M extends ModeId> {
   canRematch?: (session: SessionViewOf<M>) => boolean;
   /** False when the mode's stored games can't be replayed or reviewed on a board: the result panel hides those links. */
   replays?: false;
+  /**
+   * A hook: the stored game the result panel's Replay and Review open, for modes that store several
+   * (Simul: the viewer's own board). Default: the session's first stored game.
+   */
+  useResultGameId?: (session: SessionViewOf<M>) => string | undefined;
   /**
    * The replay screen for this mode's stored games (`/games/$id`), as a `lazy()` component so the
    * mode's boards load only there. Without it, stored games replay as standard chess from their moves.

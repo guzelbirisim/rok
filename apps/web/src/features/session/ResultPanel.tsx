@@ -1,7 +1,7 @@
 import type { I18n, MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import type { SessionView } from '@rok/shared';
+import type { ModeId, SessionView } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { DoorOpenIcon, FilmIcon, RotateCcwIcon, SearchIcon, TrophyIcon } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
@@ -106,9 +106,14 @@ function RematchButton({ session, size }: { session: SessionView; size: ActionSi
  */
 const SHORT_PHONE_ICON_ONLY = '[@media(max-height:700px)_and_(max-width:639px)]:sr-only';
 
+const firstGameId = (session: SessionView) => session.gameIds[0];
+
 function ResultActions({ session, onLeave, size = 'md' }: { session: SessionView; onLeave: () => void; size?: ActionSize }) {
   const ui = modeInfo(session.mode);
-  const gameId = ui.replays === false ? undefined : session.gameIds[0];
+  // The mode's hook takes its own mode's session, which `session.mode` picked (TypeScript can't correlate the union).
+  const useGameId = (ui.useResultGameId ?? firstGameId) as (session: SessionView) => string | undefined;
+  const storedId = useGameId(session);
+  const gameId = ui.replays === false ? undefined : storedId;
   const rematch = withModeUi(session, (mode, s) => mode.canRematch?.(s) ?? true);
   return (
     <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-3">
@@ -120,29 +125,7 @@ function ResultActions({ session, onLeave, size = 'md' }: { session: SessionView
           </HrefLink>
         </Button>
       )}
-      {gameId && (
-        <>
-          <Button asChild variant="secondary" size={size}>
-            <HrefLink href={`/games/${gameId}`}>
-              <FilmIcon />{' '}
-              <span className={SHORT_PHONE_ICON_ONLY}>
-                <Trans>Replay</Trans>
-              </span>
-            </HrefLink>
-          </Button>
-          {/* The engine review reads plain chess: modes with their own replay screen have none, unless their records stay chess. */}
-          {(!ui.ReplayView || ui.reviews) && (
-            <Button asChild variant="secondary" size={size}>
-              <HrefLink href={`/games/${gameId}/review`}>
-                <SearchIcon />{' '}
-                <span className={SHORT_PHONE_ICON_ONLY}>
-                  <Trans>Review</Trans>
-                </span>
-              </HrefLink>
-            </Button>
-          )}
-        </>
-      )}
+      {gameId && <StoredGameLinks mode={session.mode} gameId={gameId} size={size} />}
       <Button variant="quiet" size={size} onClick={onLeave}>
         <DoorOpenIcon />{' '}
         <span className={SHORT_PHONE_ICON_ONLY}>
@@ -150,6 +133,34 @@ function ResultActions({ session, onLeave, size = 'md' }: { session: SessionView
         </span>
       </Button>
     </div>
+  );
+}
+
+/** Replay and Review for a stored game of `mode`. */
+export function StoredGameLinks({ mode, gameId, size = 'md' }: { mode: ModeId; gameId: string; size?: ActionSize }) {
+  const ui = modeInfo(mode);
+  return (
+    <>
+      <Button asChild variant="secondary" size={size}>
+        <HrefLink href={`/games/${gameId}`}>
+          <FilmIcon />{' '}
+          <span className={SHORT_PHONE_ICON_ONLY}>
+            <Trans>Replay</Trans>
+          </span>
+        </HrefLink>
+      </Button>
+      {/* The engine review reads plain chess: modes with their own replay screen have none, unless their records stay chess. */}
+      {(!ui.ReplayView || ui.reviews) && (
+        <Button asChild variant="secondary" size={size}>
+          <HrefLink href={`/games/${gameId}/review`}>
+            <SearchIcon />{' '}
+            <span className={SHORT_PHONE_ICON_ONLY}>
+              <Trans>Review</Trans>
+            </span>
+          </HrefLink>
+        </Button>
+      )}
+    </>
   );
 }
 
@@ -199,7 +210,7 @@ export function ResultPanel({ session, justEnded, onLeave }: ResultPanelProps) {
           <span className="flex min-w-0 flex-col [@media(max-height:700px)]:flex-row [@media(max-height:700px)]:flex-wrap [@media(max-height:700px)]:items-baseline [@media(max-height:700px)]:gap-x-2">
             <span className="flex min-w-0 items-center gap-2">
               {winColor && <SideMark color={winColor} />}
-              <span className={cn('arcade-title truncate text-xl leading-tight', justEnded && 'animate-title-slam')}>
+              <span className={cn('arcade-title line-clamp-2 text-balance text-xl leading-tight', justEnded && 'animate-title-slam')}>
                 {headline(session, outcome, i18n)}
               </span>
             </span>

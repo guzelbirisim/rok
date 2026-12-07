@@ -70,3 +70,5 @@ if (env.METRICS_PORT) {
 }
 // Daily aggregates now and every night, with the raw event store's 90-day trim.
 services.telemetry.start();
+// After the migrations and the listen, in the background: a slow Discord never holds up the start.
+void services.announcements.announce();

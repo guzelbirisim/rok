@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
+import { motionOf } from './placement';
 import { ReactionPicture } from './ReactionPicture';
-import { FLOAT_MS, useReactions } from './ReactionsProvider';
+import { SHOWN_MS, useReactions } from './ReactionsProvider';
 import { useStickerArt } from './useStickerArt';
 
 /** Most reactions the corner shows at once. */
@@ -22,7 +23,8 @@ export function ReactionCorner() {
           key={r.id}
           className="size-6 drop-shadow-[0_2px_2px_rgb(0_0_0/0.4)]"
           animate={{ opacity: [0, 1, 1, 0] }}
-          transition={{ duration: FLOAT_MS / 1000, times: [0, 0.1, 0.8, 1] }}
+          // As long as the reaction stays, so a sticker never holds an empty slot; linear between the keyframes.
+          transition={{ duration: SHOWN_MS[motionOf(r)] / 1000, times: [0, 0.1, 0.8, 1], ease: 'linear' }}
         >
           <ReactionPicture art={r} stickers={art} />
         </motion.div>

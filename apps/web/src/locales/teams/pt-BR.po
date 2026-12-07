@@ -10,1123 +10,1123 @@ msgstr ""
 #. placeholder {0}: game.players[army].points
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "{0, plural, one {# point} other {# points}}"
-msgstr ""
+msgstr "{0, plural, one {# ponto} other {# pontos}}"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "{army} +{points} capture"
-msgstr ""
+msgstr "{army} +{points} captura"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "{army} +{points} checkmate!"
-msgstr ""
+msgstr "{army} +{points} xeque-mate!"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "{army} +{points} double check!"
-msgstr ""
+msgstr "{army} +{points} xeque duplo!"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "{army} +{points} draw"
-msgstr ""
+msgstr "{army} +{points} empate"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "{army} +{points} last one standing"
-msgstr ""
+msgstr "{army} +{points} último sobrevivente"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "{army} +{points} stalemate"
-msgstr ""
+msgstr "{army} +{points} afogamento"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "{army} +{points} triple check!"
-msgstr ""
+msgstr "{army} +{points} xeque triplo!"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 #: apps/web/src/features/modes/fourplayer/FourPlayerReplay.tsx
 msgid "{army} claimed the win"
-msgstr ""
+msgstr "{army} reivindicou a vitória"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "{army} is checkmated"
-msgstr ""
+msgstr "{army} levou xeque-mate"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "{army} is stalemated"
-msgstr ""
+msgstr "{army} está afogado"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "{army} left"
-msgstr ""
+msgstr "{army} saiu"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerReplay.tsx
 msgid "{army} left the game"
-msgstr ""
+msgstr "{army} saiu da partida"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "{army} lost their king"
-msgstr ""
+msgstr "{army} perdeu o rei"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 #: apps/web/src/features/modes/fourplayer/FourPlayerReplay.tsx
 msgid "{army} ran out of time"
-msgstr ""
+msgstr "{army} ficou sem tempo"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 #: apps/web/src/features/modes/fourplayer/FourPlayerReplay.tsx
 msgid "{army} resigned"
-msgstr ""
+msgstr "{army} abandonou"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "{army} sits out"
-msgstr ""
+msgstr "{army} fica de fora"
 
 #: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
 msgid "{fallen} has no legal move but isn't in check"
-msgstr ""
+msgstr "{fallen} não tem lance legal, mas não está em xeque"
 
 #: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
 msgid "{fallen} is checkmated"
-msgstr ""
+msgstr "{fallen} levou xeque-mate"
 
 #: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
 msgid "{fallen} left the game"
-msgstr ""
+msgstr "{fallen} saiu da partida"
 
 #: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
 msgid "{fallen} lost their king"
-msgstr ""
+msgstr "{fallen} perdeu o rei"
 
 #: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
 msgid "{fallen} ran out of time"
-msgstr ""
+msgstr "{fallen} ficou sem tempo"
 
 #: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
 msgid "{fallen} resigned"
-msgstr ""
+msgstr "{fallen} abandonou"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "{name} · Blue + Green"
-msgstr ""
+msgstr "{name} · Azul + Verde"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "{name} · Red + Yellow"
-msgstr ""
+msgstr "{name} · Vermelho + Amarelo"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "{name}, on turn"
-msgstr ""
+msgstr "{name}, na vez"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "{name}, open ground"
-msgstr ""
+msgstr "{name}, área livre"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "{name}, out"
-msgstr ""
+msgstr "{name}, fora"
 
 #. placeholder {0}: player.points
 #: apps/web/src/features/modes/fourplayer/ArmyBadge.tsx
 msgid "{name}: {0, plural, one {# point} other {# points}}"
-msgstr ""
+msgstr "{name}: {0, plural, one {# ponto} other {# pontos}}"
 
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "{name}: {words}"
-msgstr ""
+msgstr "{name}: {words}"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerReplay.tsx
 msgid "{names} won"
-msgstr ""
+msgstr "{names} venceu"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerReplay.tsx
 msgid "{points} pts"
-msgstr ""
+msgstr "{points} pts"
 
 #: apps/web/src/features/modes/bughouse/BughouseReplay.tsx
 msgid "{smallName}, tap to make it big"
-msgstr ""
+msgstr "{smallName}, toque para aumentar"
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "{soloName} plays both boards"
-msgstr ""
+msgstr "{soloName} joga nos dois tabuleiros"
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "{team}"
-msgstr ""
+msgstr "{team}"
 
 #: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
 msgid "{team} win the game!"
-msgstr ""
+msgstr "{team} vence a partida!"
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "{variant} · {clock}"
-msgstr ""
+msgstr "{variant} · {clock}"
 
 #: apps/web/src/features/modes/bughouse/BughouseReplay.tsx
 msgid "{winner} won"
-msgstr ""
+msgstr "{winner} venceu"
 
 #: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
 msgid "{winners} claimed the win: nobody could catch up"
-msgstr ""
+msgstr "{winners} garantiu a vitória: ninguém podia alcançar"
 
 #: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
 msgid "{winners} tie for first with {points} points!"
-msgstr ""
+msgstr "{winners} empatam em primeiro com {points} pontos!"
 
 #: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
 msgid "{winners} wins with {points} points!"
-msgstr ""
+msgstr "{winners} vence com {points} pontos!"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerSetup.tsx
 msgid "<0>1v1v1:</0> three players in Free for all. Nobody sits in the fourth seat, so its corner is empty and turns skip it."
-msgstr ""
+msgstr "<0>1v1v1:</0> três jogadores no Cada um por si. Ninguém ocupa o quarto lugar, então o canto dele fica vazio e a vez pula ele."
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerSetup.tsx
 msgid "<0>Free for all:</0> everyone plays for themselves. Take pieces and checkmate players to score points. Most points at the end wins."
-msgstr ""
+msgstr "<0>Cada um por si:</0> cada um joga por si. Capture peças e dê xeque-mate nos jogadores para marcar pontos. Quem tiver mais pontos no final vence."
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerSetup.tsx
 msgid "<0>Teams:</0> Red and Yellow against Blue and Green. You can't take your partner. The first team to checkmate one opponent wins."
-msgstr ""
+msgstr "<0>Equipes:</0> Vermelho e Amarelo contra Azul e Verde. Você não pode capturar seu parceiro. A primeira equipe a dar xeque-mate em um adversário vence."
 
 #: apps/web/src/features/modes/bughouse/index.ts
 #: apps/web/src/features/modes/handbrain/index.ts
 msgid "2 v 2"
-msgstr ""
+msgstr "2 contra 2"
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "2v1"
-msgstr ""
+msgstr "2x1"
 
 #: apps/web/src/features/modes/handbrain/index.ts
 msgid "2v1: {name} plays Black alone, as brain and hand at once. To change who plays alone, sit on the other team."
-msgstr ""
+msgstr "2v1: {name} joga de Pretas sozinho, como cérebro e mão ao mesmo tempo. Para mudar quem joga sozinho, sente na outra equipe."
 
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "2v1: {name} plays both boards for {team}, one clock on each. To change who plays alone, sit on the other team."
-msgstr ""
+msgstr "2x1: {name} joga nos dois tabuleiros por {team}, com um relógio em cada. Para mudar quem joga sozinho, sente na outra equipe."
 
 #: apps/web/src/features/modes/handbrain/index.ts
 msgid "2v1: {name} plays White alone, as brain and hand at once. To change who plays alone, sit on the other team."
-msgstr ""
+msgstr "2v1: {name} joga de Brancas sozinho, como cérebro e mão ao mesmo tempo. Para mudar quem joga sozinho, sente na outra equipe."
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "3 or 4 players"
-msgstr ""
+msgstr "3 ou 4 jogadores"
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "4 Player Chess"
-msgstr ""
+msgstr "Xadrez a 4"
 
 #: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
 msgid "50 moves in a row without a capture or a pawn move"
-msgstr ""
+msgstr "50 lances seguidos sem captura nem lance de peão"
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "A checkmated player is out and their army turns grey. Grey pieces never move and are worth 0. If someone resigns or runs out of time, their king keeps wandering on its own."
-msgstr ""
+msgstr "Quem leva xeque-mate está fora e seu exército fica cinza. Peças cinza nunca se movem e valem 0. Se alguém abandonar ou ficar sem tempo, o rei dele continua vagando sozinho."
 
 #: apps/web/src/features/modes/bughouse/teamEnding.ts
 msgid "A player left the other board. {team} wins."
-msgstr ""
+msgstr "Um jogador saiu do outro tabuleiro. {team} vence."
 
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "A promoted pawn goes back to being a pawn when it gets captured."
-msgstr ""
+msgstr "Um peão promovido volta a ser peão quando é capturado."
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Abort"
-msgstr ""
+msgstr "Abortar"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Abort, nobody wins or loses"
-msgstr ""
+msgstr "Abortar, ninguém ganha nem perde"
 
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "All four clocks run at the same time, so play fast."
-msgstr ""
+msgstr "Os quatro relógios correm ao mesmo tempo, então jogue rápido."
 
 #: apps/web/src/features/modes/handbrain/pieces.ts
 msgctxt "piece in a sentence"
 msgid "bishop"
-msgstr ""
+msgstr "bispo"
 
 #: apps/web/src/features/modes/handbrain/pieces.ts
 msgctxt "piece label"
 msgid "Bishop"
-msgstr ""
+msgstr "Bispo"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Bishop or rook"
-msgstr ""
+msgstr "Bispo ou torre"
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "Black · {team}"
-msgstr ""
+msgstr "Pretas · {team}"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Black · plays alone"
-msgstr ""
+msgstr "Pretas · jogam sozinhas"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Black · you move"
-msgstr ""
+msgstr "Pretas · você move"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Black · you pick"
-msgstr ""
+msgstr "Pretas · você escolhe"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Black called {name}"
-msgstr ""
+msgstr "Pretas pediram {name}"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Black plays alone and is thinking"
-msgstr ""
+msgstr "Pretas jogam sozinhas e estão pensando"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Black team"
-msgstr ""
+msgstr "Equipe das pretas"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Black's brain is thinking"
-msgstr ""
+msgstr "O cérebro das pretas está pensando"
 
 #: apps/web/src/features/modes/fourplayer/names.ts
 msgctxt "4 Player Chess army"
 msgid "Blue"
-msgstr ""
+msgstr "Azul"
 
 #: apps/web/src/features/modes/fourplayer/names.ts
 msgid "Blue + Green"
-msgstr ""
+msgstr "Azul + Verde"
 
 #: apps/web/src/features/modes/bughouse/BughouseReplay.tsx
 msgid "Board 1"
-msgstr ""
+msgstr "Tabuleiro 1"
 
 #: apps/web/src/features/modes/bughouse/BughouseReplay.tsx
 msgid "Board 2"
-msgstr ""
+msgstr "Tabuleiro 2"
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "Both of you lose this match."
-msgstr ""
+msgstr "Vocês dois perdem esta partida."
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "Both of your boards lose this match."
-msgstr ""
+msgstr "Seus dois tabuleiros perdem esta partida."
 
 #: apps/web/src/features/modes/handbrain/howTo.ts
 msgid "Brain and hand"
-msgstr ""
+msgstr "Cérebro e mão"
 
 #: apps/web/src/features/modes/handbrain/HandBrainReplay.tsx
 msgid "Brain called {piece}"
-msgstr ""
+msgstr "Cérebro escolheu {piece}"
 
 #: apps/web/src/features/modes/handbrain/howTo.ts
 msgid "Brain: name the piece that has the best move, and keep the plan to yourself."
-msgstr ""
+msgstr "Cérebro: diga a peça que tem o melhor lance e guarde o plano para você."
 
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "Bughouse"
-msgstr ""
+msgstr "Bughouse"
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "by claiming the win"
-msgstr ""
+msgstr "reivindicando a vitória"
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "by taking a king"
-msgstr ""
+msgstr "capturando um rei"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Call a piece ahead"
-msgstr ""
+msgstr "Escolher uma peça antes"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Call ahead"
-msgstr ""
+msgstr "Escolher antes"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Call your next piece now and it counts the moment they move, if it can move then. Your hand sees it and can queue a move with it."
-msgstr ""
+msgstr "Escolha sua próxima peça agora. Ela vale assim que o adversário jogar, se puder se mover. Sua mão vê e pode deixar um lance pronto com ela."
 
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "Captures go to your partner"
-msgstr ""
+msgstr "Suas capturas vão para seu parceiro"
 
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "Careful with trades: a piece you lose goes to your opponent's partner."
-msgstr ""
+msgstr "Cuidado com as trocas: a peça que você perde vai para o parceiro do adversário."
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Check two kings at once"
-msgstr ""
+msgstr "Dê xeque em dois reis ao mesmo tempo"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Checkmate a player"
-msgstr ""
+msgstr "Dê xeque-mate em um jogador"
 
 #: apps/web/src/features/modes/bughouse/teamEnding.ts
 msgid "Checkmate on the other board. {team} wins."
-msgstr ""
+msgstr "Xeque-mate no outro tabuleiro. {team} vence."
 
 #: apps/web/src/features/modes/handbrain/howTo.ts
 msgid "Checkmate wins for the whole team. Either partner can offer a draw or resign for the team."
-msgstr ""
+msgstr "Xeque-mate dá a vitória para a equipe toda. Qualquer parceiro pode oferecer empate ou abandonar pela equipe."
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Claim win"
-msgstr ""
+msgstr "Reivindicar vitória"
 
 #: apps/web/src/features/modes/fourplayer/ArmyBadge.tsx
 msgctxt "4 Player Chess army status"
 msgid "Claimed"
-msgstr ""
+msgstr "Garantiu"
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Don't pick a fight with one player: the other two get free shots at you both."
-msgstr ""
+msgstr "Não brigue com um só jogador: os outros dois atacam vocês dois à vontade."
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgctxt "button"
 msgid "Draw"
-msgstr ""
+msgstr "Empate"
 
 #: apps/web/src/features/modes/bughouse/BughouseReplay.tsx
 #: apps/web/src/features/modes/fourplayer/FourPlayerReplay.tsx
 msgctxt "game result"
 msgid "Draw"
-msgstr ""
+msgstr "Empate"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Draw offered"
-msgstr ""
+msgstr "Empate oferecido"
 
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "Drop a piece instead of moving"
-msgstr ""
+msgstr "Coloque uma peça em vez de mover"
 
 #: apps/web/src/features/modes/handbrain/howTo.ts
 msgid "Each team has a brain and a hand. White moves first, like in normal chess."
-msgstr ""
+msgstr "Cada equipe tem um cérebro e uma mão. As brancas jogam primeiro, como no xadrez normal."
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "Ended on the other board"
-msgstr ""
+msgstr "Terminou no outro tabuleiro"
 
 #: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
 msgid "Everyone ties on {points} points."
-msgstr ""
+msgstr "Todos empatam com {points} pontos."
 
 #: apps/web/src/features/modes/fourplayer/ArmyBadge.tsx
 msgctxt "4 Player Chess army status"
 msgid "Flagged"
-msgstr ""
+msgstr "Sem tempo"
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Four armies share one big board shaped like a plus sign. Everyone plays at once, one move at a time. With three players it is a 1v1v1 and one corner stays empty."
-msgstr ""
+msgstr "Quatro exércitos dividem um tabuleiro grande em forma de cruz. Todos jogam na mesma partida, um lance por vez. Com três jogadores é um 1v1v1 e um canto fica vazio."
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Four armies, one board"
-msgstr ""
+msgstr "Quatro exércitos, um tabuleiro"
 
 #: apps/web/src/features/modes/bughouse/BughouseSetup.tsx
 msgid "Four players on two boards. Each gets this much time, and all four clocks run at once."
-msgstr ""
+msgstr "Quatro jogadores em dois tabuleiros. Cada um tem este tempo, e os quatro relógios correm ao mesmo tempo."
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerSetup.tsx
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Free for all"
-msgstr ""
+msgstr "Cada um por si"
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Free for all ends when one player is left; they get 20 for every wandering king. Most points wins. With two players left, the leader can press Claim win once nobody can catch up."
-msgstr ""
+msgstr "O Cada um por si termina quando sobra um jogador; ele ganha 20 por cada rei vagando. Mais pontos vence. Com dois jogadores restantes, quem lidera pode tocar em Reivindicar vitória quando ninguém mais puder alcançá-lo."
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerSetup.tsx
 msgid "Free for all or Teams?"
-msgstr ""
+msgstr "Cada um por si ou Equipes?"
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Free for all: collect points"
-msgstr ""
+msgstr "Cada um por si: junte pontos"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerSetup.tsx
 msgid "Game type"
-msgstr ""
+msgstr "Tipo de jogo"
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "Give up for your team"
-msgstr ""
+msgstr "Desistir pela sua equipe"
 
 #: apps/web/src/features/modes/bughouse/hintTexts.ts
 msgid "Go fast"
-msgstr ""
+msgstr "Joga rápido"
 
 #: apps/web/src/features/modes/fourplayer/names.ts
 msgctxt "4 Player Chess army"
 msgid "Green"
-msgstr ""
+msgstr "Verde"
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Grey armies"
-msgstr ""
+msgstr "Exércitos cinza"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Grey pieces are worth 0. Checking with a queen gives less for double checks."
-msgstr ""
+msgstr "Peças cinza valem 0. Xeque duplo com a dama vale menos."
 
 #: apps/web/src/features/modes/handbrain/index.ts
 msgid "Hand and brain"
-msgstr ""
+msgstr "Mão e cérebro"
 
 #: apps/web/src/features/modes/handbrain/howTo.ts
 msgid "Hand: with that piece, look for checks and captures first."
-msgstr ""
+msgstr "Mão: com essa peça, procure primeiro xeques e capturas."
 
 #: apps/web/src/features/modes/bughouse/hintTexts.ts
 msgid "Hold on"
-msgstr ""
+msgstr "Espera aí"
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "How it ends"
-msgstr ""
+msgstr "Como termina"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "How points work"
-msgstr ""
+msgstr "Como funcionam os pontos"
 
 #: apps/web/src/features/modes/bughouse/hintTexts.ts
 msgid "I need a bishop"
-msgstr ""
+msgstr "Preciso de um bispo"
 
 #: apps/web/src/features/modes/bughouse/hintTexts.ts
 msgid "I need a knight"
-msgstr ""
+msgstr "Preciso de um cavalo"
 
 #: apps/web/src/features/modes/bughouse/hintTexts.ts
 msgid "I need a pawn"
-msgstr ""
+msgstr "Preciso de um peão"
 
 #: apps/web/src/features/modes/bughouse/hintTexts.ts
 msgid "I need a queen"
-msgstr ""
+msgstr "Preciso de uma dama"
 
 #: apps/web/src/features/modes/bughouse/hintTexts.ts
 msgid "I need a rook"
-msgstr ""
+msgstr "Preciso de uma torre"
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "In Teams, keep an eye on your partner's king. Sometimes you can block a mate before their turn comes."
-msgstr ""
+msgstr "Em Equipes, fique de olho no rei do seu parceiro. Às vezes dá para bloquear um mate antes da vez dele."
 
 #: apps/web/src/features/modes/bughouse/BughouseReplay.tsx
 msgid "It was played before Bughouse replays were kept."
-msgstr ""
+msgstr "Ela foi jogada antes de os replays de Bughouse serem salvos."
 
 #: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
 msgid "It's a draw."
-msgstr ""
+msgstr "Empate."
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Keep your king safe early. Three armies can reach it."
-msgstr ""
+msgstr "Proteja seu rei cedo. Três exércitos podem alcançá-lo."
 
 #: apps/web/src/features/modes/handbrain/pieces.ts
 msgctxt "piece in a sentence"
 msgid "king"
-msgstr ""
+msgstr "rei"
 
 #: apps/web/src/features/modes/handbrain/pieces.ts
 msgctxt "piece label"
 msgid "King"
-msgstr ""
+msgstr "Rei"
 
 #: apps/web/src/features/modes/fourplayer/ArmyBadge.tsx
 msgctxt "4 Player Chess army status"
 msgid "King lost"
-msgstr ""
+msgstr "Rei perdido"
 
 #: apps/web/src/features/modes/handbrain/pieces.ts
 msgctxt "piece in a sentence"
 msgid "knight"
-msgstr ""
+msgstr "cavalo"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Knight"
-msgstr ""
+msgstr "Cavalo"
 
 #: apps/web/src/features/modes/handbrain/pieces.ts
 msgctxt "piece label"
 msgid "Knight"
-msgstr ""
+msgstr "Cavalo"
 
 #: apps/web/src/features/modes/fourplayer/ArmyBadge.tsx
 msgctxt "4 Player Chess army status"
 msgid "Left"
-msgstr ""
+msgstr "Saiu"
 
 #: apps/web/src/features/modes/fourplayer/ArmyBadge.tsx
 msgctxt "4 Player Chess army status"
 msgid "Mated"
-msgstr ""
+msgstr "Levou mate"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerSetup.tsx
 msgid "Most points wins. Play with 4, or with 3 for a 1v1v1: the empty seat's corner starts with no pieces."
-msgstr ""
+msgstr "Mais pontos vence. Jogue com 4, ou com 3 num 1v1v1: o canto do lugar vazio começa sem peças."
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Move a <0>{name}</0>!"
-msgstr ""
+msgstr "Mova a peça: <0>{name}</0>!"
 
 #: apps/web/src/features/modes/bughouse/BughouseReplay.tsx
 #: apps/web/src/features/modes/fourplayer/FourPlayerReplay.tsx
 msgid "Moves"
-msgstr ""
+msgstr "Lances"
 
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "No move left? If a dropped piece could still block the check, or you just can't move, it isn't over: wait for your partner to send a piece. Your clock keeps running."
-msgstr ""
+msgstr "Sem lances? Se uma peça colocada ainda puder bloquear o xeque, ou se você só não puder mover, não acabou: espere seu parceiro mandar uma peça. Seu relógio continua correndo."
 
 #: apps/web/src/features/modes/bughouse/BughouseReplay.tsx
 msgid "No replay for this game"
-msgstr ""
+msgstr "Sem replay para esta partida"
 
 #: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
 msgid "Not enough pieces left to checkmate anyone"
-msgstr ""
+msgstr "Não restam peças suficientes para dar mate em ninguém"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Offer a draw for your team"
-msgstr ""
+msgstr "Oferecer empate pela sua equipe"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Offered"
-msgstr ""
+msgstr "Oferecido"
 
 #: apps/web/src/features/modes/handbrain/howTo.ts
 msgid "On your team's turn, the brain taps a piece type, like Knight. Only pieces that can move light up."
-msgstr ""
+msgstr "Na vez da sua equipe, o cérebro toca num tipo de peça, como Cavalo. Só acendem as peças que podem se mover."
 
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "On your turn you can tap a piece in your pocket, then any empty square, to place it there. Pawns can never be dropped on the first or last row."
-msgstr ""
+msgstr "Na sua vez, toque numa peça da sua reserva e depois em qualquer casa vazia para colocá-la ali. Peões nunca podem ser colocados na primeira ou na última fileira."
 
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "One board decides it"
-msgstr ""
+msgstr "Um tabuleiro decide"
 
 #: apps/web/src/features/modes/handbrain/howTo.ts
 msgid "One clock per team"
-msgstr ""
+msgstr "Um relógio por equipe"
 
 #: apps/web/src/features/modes/handbrain/index.ts
 msgid "One thinks, one moves"
-msgstr ""
+msgstr "Um pensa, o outro joga"
 
 #: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
 msgid "Only one player is left"
-msgstr ""
+msgstr "Só resta um jogador"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Only pieces with a legal move light up."
-msgstr ""
+msgstr "Só acendem as peças com lance legal."
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgctxt "empty seat"
 msgid "Open"
-msgstr ""
+msgstr "Livre"
 
 #: apps/web/src/features/modes/fourplayer/ArmyBadge.tsx
 msgctxt "4 Player Chess army status"
 msgid "Open ground"
-msgstr ""
+msgstr "Terreno livre"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Open seat"
-msgstr ""
+msgstr "Lugar livre"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Open seats"
-msgstr ""
+msgstr "Lugares livres"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Optional. Tap again to take it back."
-msgstr ""
+msgstr "Opcional. Toque de novo para desfazer."
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "Other board"
-msgstr ""
+msgstr "Outro tabuleiro"
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "Out of time"
-msgstr ""
+msgstr "Sem tempo"
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "Partner"
-msgstr ""
+msgstr "Parceiro"
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "Partner board"
-msgstr ""
+msgstr "Tabuleiro do parceiro"
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "Partner chat"
-msgstr ""
+msgstr "Chat com o parceiro"
 
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "Pass pieces to your partner"
-msgstr ""
+msgstr "Passe peças para seu parceiro"
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "Paused"
-msgstr ""
+msgstr "Pausado"
 
 #: apps/web/src/features/modes/handbrain/pieces.ts
 msgctxt "piece in a sentence"
 msgid "pawn"
-msgstr ""
+msgstr "peão"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Pawn"
-msgstr ""
+msgstr "Peão"
 
 #: apps/web/src/features/modes/handbrain/pieces.ts
 msgctxt "piece label"
 msgid "Pawn"
-msgstr ""
+msgstr "Peão"
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Pawns walk toward the middle. They become a queen on your 8th row in Free for all, or the 11th row in Teams. Any opponent can put you in check."
-msgstr ""
+msgstr "Os peões andam para o meio. Viram dama na sua 8ª fileira no Cada um por si, ou na 11ª em Equipes. Qualquer adversário pode te dar xeque."
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Pick"
-msgstr ""
+msgstr "Escolher"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Pick a piece"
-msgstr ""
+msgstr "Escolha uma peça"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Picking"
-msgstr ""
+msgstr "Escolhendo"
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Pieces move like normal chess"
-msgstr ""
+msgstr "As peças se movem como no xadrez normal"
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "Pieces your partner captured for you. On your turn, tap one and then an empty square to drop it instead of moving. Pawns can't go on the first or last row."
-msgstr ""
+msgstr "Peças que seu parceiro capturou para você. Na sua vez, toque em uma e depois em uma casa vazia para colocá-la em vez de mover. Peões não podem ir na primeira nem na última fileira."
 
 #: apps/web/src/features/modes/handbrain/HandBrainReplay.tsx
 msgid "Played alone: {piece}"
-msgstr ""
+msgstr "Jogou sozinho: {piece}"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Points"
-msgstr ""
+msgstr "Pontos"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Points go to whoever makes the capture or the checkmate. Most points at the end wins."
-msgstr ""
+msgstr "Os pontos vão para quem faz a captura ou o xeque-mate. Quem tiver mais pontos no fim vence."
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Premove set: it plays on your turn. Tap elsewhere to cancel."
-msgstr ""
+msgstr "Pré-lance definido: ele é jogado na sua vez. Toque em outro lugar para cancelar."
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Premoves"
-msgstr ""
+msgstr "Pré-lances"
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Premoves help in a big game: while the others play, tap a piece and a square to queue your next move."
-msgstr ""
+msgstr "Pré-lances ajudam numa partida grande: enquanto os outros jogam, toque numa peça e numa casa para deixar seu próximo lance na fila."
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Promoted queen"
-msgstr ""
+msgstr "Dama promovida"
 
 #: apps/web/src/features/modes/handbrain/pieces.ts
 msgctxt "piece in a sentence"
 msgid "queen"
-msgstr ""
+msgstr "dama"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Queen"
-msgstr ""
+msgstr "Dama"
 
 #: apps/web/src/features/modes/handbrain/pieces.ts
 msgctxt "piece label"
 msgid "Queen"
-msgstr ""
+msgstr "Dama"
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "Quick messages your partner sees right away. Tap a piece to ask them to capture one for you."
-msgstr ""
+msgstr "Mensagens rápidas que seu parceiro vê na hora. Toque em uma peça para pedir que ele capture uma para você."
 
 #: apps/web/src/features/modes/fourplayer/names.ts
 msgctxt "4 Player Chess army"
 msgid "Red"
-msgstr ""
+msgstr "Vermelho"
 
 #: apps/web/src/features/modes/fourplayer/names.ts
 msgid "Red + Yellow"
-msgstr ""
+msgstr "Vermelho + Amarelo"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerSetup.tsx
 msgid "Red + Yellow vs Blue + Green. Needs all 4 seats; partners sit across from each other."
-msgstr ""
+msgstr "Vermelho + Amarelo vs Azul + Verde. Precisa dos 4 lugares; parceiros ficam um de frente para o outro."
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Red and Yellow play against Blue and Green. You can never take your partner. The first team to checkmate one opponent wins. A stuck player who is not in check means a draw."
-msgstr ""
+msgstr "Vermelho e Amarelo jogam contra Azul e Verde. Você nunca pode capturar seu parceiro. A primeira equipe a dar xeque-mate em um adversário vence. Um jogador sem lances que não está em xeque significa empate."
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Red, Blue, Yellow and Green each start on their own side. Turns go clockwise: Red, then Blue, then Yellow, then Green."
-msgstr ""
+msgstr "Vermelho, Azul, Amarelo e Verde começam cada um do seu lado. A vez gira no sentido horário: Vermelho, depois Azul, depois Amarelo, depois Verde."
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Resign"
-msgstr ""
+msgstr "Abandonar"
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Resign for your team?"
-msgstr ""
+msgstr "Abandonar pela sua equipe?"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Resign?"
-msgstr ""
+msgstr "Abandonar?"
 
 #: apps/web/src/features/modes/fourplayer/ArmyBadge.tsx
 msgctxt "4 Player Chess army status"
 msgid "Resigned"
-msgstr ""
+msgstr "Abandonou"
 
 #: apps/web/src/features/modes/handbrain/pieces.ts
 msgctxt "piece in a sentence"
 msgid "rook"
-msgstr ""
+msgstr "torre"
 
 #: apps/web/src/features/modes/handbrain/pieces.ts
 msgctxt "piece label"
 msgid "Rook"
-msgstr ""
+msgstr "Torre"
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "Sent to your partner"
-msgstr ""
+msgstr "Enviado ao seu parceiro"
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 #: apps/web/src/features/modes/bughouse/BughouseReplay.tsx
 msgid "Show this board big"
-msgstr ""
+msgstr "Mostrar este tabuleiro grande"
 
 #: apps/web/src/features/modes/fourplayer/ArmyBadge.tsx
 msgctxt "4 Player Chess army status"
 msgid "Stalemated"
-msgstr ""
+msgstr "Afogado"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerReplay.tsx
 msgid "Start position"
-msgstr ""
+msgstr "Posição inicial"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Stuck on your turn, not in check"
-msgstr ""
+msgstr "Sem lances na sua vez, sem estar em xeque"
 
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "Stuck? Wait for help"
-msgstr ""
+msgstr "Travado? Espere ajuda"
 
 #: apps/web/src/features/modes/handbrain/howTo.ts
 msgid "Swap roles in the rematch to try both jobs."
-msgstr ""
+msgstr "Troquem de papel na revanche para testar os dois."
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Take pieces for points: pawn 1, knight 3, bishop 5, rook 5, queen 9 (a promoted queen is 1). Checkmate a player for 20. Checking two kings with one move is worth 5."
-msgstr ""
+msgstr "Capture peças para ganhar pontos: peão 1, cavalo 3, bispo 5, torre 5, dama 9 (dama promovida vale 1). Dar xeque-mate num jogador vale 20. Dar xeque em dois reis com um lance vale 5."
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Tap the piece again, tap anywhere else or right-click to cancel. You can turn premoves off in Settings."
-msgstr ""
+msgstr "Toque na peça de novo, toque em outro lugar ou clique com o botão direito para cancelar. Você pode desativar os pré-lances nas Configurações."
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "Team chat"
-msgstr ""
+msgstr "Chat da equipe"
 
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "Team lime"
-msgstr ""
+msgstr "Equipe lima"
 
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "Team pink"
-msgstr ""
+msgstr "Equipe rosa"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerSetup.tsx
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Teams"
-msgstr ""
+msgstr "Equipes"
 
 #: apps/web/src/features/modes/bughouse/hints.tsx
 msgid "Tell your partner"
-msgstr ""
+msgstr "Avise seu parceiro"
 
 #: apps/web/src/features/modes/bughouse/hintTexts.ts
 msgid "Thanks!"
-msgstr ""
+msgstr "Valeu!"
 
 #: apps/web/src/features/modes/handbrain/HandBrainSetup.tsx
 msgid "The brain names a piece, the hand moves one of them. Each team shares one clock."
-msgstr ""
+msgstr "O cérebro diz uma peça, a mão move uma delas. Cada equipe divide um relógio."
 
 #: apps/web/src/features/modes/handbrain/howTo.ts
 msgid "The brain picks a piece"
-msgstr ""
+msgstr "O cérebro escolhe uma peça"
 
 #: apps/web/src/features/modes/handbrain/howTo.ts
 msgid "The hand moves it"
-msgstr ""
+msgstr "A mão move"
 
 #: apps/web/src/features/modes/handbrain/howTo.ts
 msgid "The hand must move a piece of that type. Which one and where is up to the hand."
-msgstr ""
+msgstr "A mão tem que mover uma peça desse tipo. Qual e para onde, a mão decide."
 
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "The match ends as soon as either board ends by checkmate, running out of time or resigning. Whoever wins that board wins for their team."
-msgstr ""
+msgstr "A partida acaba assim que qualquer tabuleiro termina por xeque-mate, tempo esgotado ou abandono. Quem vence esse tabuleiro vence pela equipe."
 
 #: apps/web/src/features/modes/bughouse/teamEnding.ts
 msgid "The other board resigned. {team} wins."
-msgstr ""
+msgstr "O outro tabuleiro abandonou. {team} vence."
 
 #: apps/web/src/features/modes/handbrain/index.ts
 msgid "The other team offers a draw"
-msgstr ""
+msgstr "A outra equipe oferece empate"
 
 #: apps/web/src/features/modes/fourplayer/FourEndBanner.tsx
 msgid "The same position came up three times"
-msgstr ""
+msgstr "A mesma posição se repetiu três vezes"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Their brain is thinking"
-msgstr ""
+msgstr "O cérebro deles está pensando"
 
 #: apps/web/src/features/modes/handbrain/HandBrainReplay.tsx
 msgid "This game was played before the brains' calls were kept, so only the moves show."
-msgstr ""
+msgstr "Esta partida foi jogada antes de as escolhas dos cérebros serem salvas, então só aparecem os lances."
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerReplay.tsx
 msgid "This game was saved before 4 Player Chess kept replays, so there are no moves to show."
-msgstr ""
+msgstr "Esta partida foi salva antes de o Xadrez a 4 guardar replays, então não há lances para mostrar."
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Three players: this is a 1v1v1. The empty seat's corner starts with no pieces."
-msgstr ""
+msgstr "Três jogadores: é um 1v1v1. O canto do lugar vazio começa sem peças."
 
 #: apps/web/src/features/modes/bughouse/teamEnding.ts
 msgid "Time ran out on both boards. It's a draw."
-msgstr ""
+msgstr "O tempo acabou nos dois tabuleiros. Empate."
 
 #: apps/web/src/features/modes/bughouse/teamEnding.ts
 msgid "Time ran out on the other board. {team} wins."
-msgstr ""
+msgstr "O tempo acabou no outro tabuleiro. {team} vence."
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Turn order"
-msgstr ""
+msgstr "Ordem dos turnos"
 
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "Two boards, two teams of two. Every piece you capture goes to your partner, who can drop it onto their board."
-msgstr ""
+msgstr "Dois tabuleiros, duas equipes de dois. Cada peça que você captura vai para seu parceiro, que pode colocá-la no tabuleiro dele."
 
 #: apps/web/src/features/modes/handbrain/howTo.ts
 msgid "Two teams of two. One player on each team thinks, the other moves."
-msgstr ""
+msgstr "Duas equipes de dois. Em cada equipe, um pensa e o outro move."
 
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "Use the chat buttons to tell your partner which piece you need."
-msgstr ""
+msgstr "Use os botões do chat para dizer ao seu parceiro de qual peça você precisa."
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "Waiting for a piece"
-msgstr ""
+msgstr "Esperando uma peça"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Waiting for your brain"
-msgstr ""
+msgstr "Esperando seu cérebro"
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "What do these buttons do?"
-msgstr ""
+msgstr "O que esses botões fazem?"
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "What's 2v1?"
-msgstr ""
+msgstr "O que é 2x1?"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "What's a premove?"
-msgstr ""
+msgstr "O que é pré-lance?"
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "What's the pocket?"
-msgstr ""
+msgstr "O que é a reserva?"
 
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "When you capture a piece, it lands in your partner's pocket in their color. Pieces your partner captures land in yours."
-msgstr ""
+msgstr "Quando você captura uma peça, ela vai para a reserva do seu parceiro, na cor dele. As peças que seu parceiro captura vão para a sua."
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "While the others play, tap one of your pieces and then a square to queue your next move. It plays the moment your turn comes, if it's still allowed."
-msgstr ""
+msgstr "Enquanto os outros jogam, toque em uma das suas peças e depois em uma casa para deixar seu próximo lance na fila. Ele é jogado assim que chegar sua vez, se ainda for permitido."
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "While your opponent thinks, you can premove: queue one move or drop. It plays the moment it's your turn, if it's still allowed. Tap anywhere else to cancel it."
-msgstr ""
+msgstr "Enquanto o adversário pensa, você pode fazer um pré-lance: deixe um lance ou colocação na fila. Ele é jogado assim que for sua vez, se ainda for permitido. Toque em outro lugar para cancelar."
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "White · {team}"
-msgstr ""
+msgstr "Brancas · {team}"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "White · plays alone"
-msgstr ""
+msgstr "Brancas · jogam sozinhas"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "White · you move"
-msgstr ""
+msgstr "Brancas · você move"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "White · you pick"
-msgstr ""
+msgstr "Brancas · você escolhe"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "White called {name}"
-msgstr ""
+msgstr "Brancas escolheram {name}"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "White plays alone and is thinking"
-msgstr ""
+msgstr "Brancas jogam sozinhas e estão pensando"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "White team"
-msgstr ""
+msgstr "Equipe das brancas"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "White's brain is thinking"
-msgstr ""
+msgstr "O cérebro das brancas está pensando"
 
 #: apps/web/src/features/modes/handbrain/howTo.ts
 msgid "Win together"
-msgstr ""
+msgstr "Vençam juntos"
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "With three players, the one alone on a team plays both of its boards, each with its own clock. Pieces they capture on one board land in their own pocket on the other board."
-msgstr ""
+msgstr "Com três jogadores, quem está sozinho na equipe joga nos dois tabuleiros dela, cada um com seu próprio relógio. As peças que ele captura em um tabuleiro vão para a reserva dele no outro."
 
 #: apps/web/src/features/modes/fourplayer/names.ts
 msgctxt "4 Player Chess army"
 msgid "Yellow"
-msgstr ""
+msgstr "Amarelo"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "you"
-msgstr ""
+msgstr "você"
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 #: apps/web/src/features/modes/fourplayer/ArmyBadge.tsx
 msgid "You"
-msgstr ""
+msgstr "Você"
 
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "You and your partner sit at different boards with opposite colors. If you are White on board 1, your partner is Black on board 2."
-msgstr ""
+msgstr "Você e seu parceiro ficam em tabuleiros diferentes, com cores opostas. Se você joga de brancas no tabuleiro 1, seu parceiro joga de pretas no tabuleiro 2."
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "You choose which one and where. Only moves with that kind of piece work, and they light up when you tap."
-msgstr ""
+msgstr "Você escolhe qual e para onde. Só valem lances com esse tipo de peça, e eles acendem quando você toca."
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "You play alone in this 2v1, so you're brain and hand at once: just move, like in normal chess."
-msgstr ""
+msgstr "Você joga sozinho neste 2 contra 1, então é cérebro e mão ao mesmo tempo: é só jogar, como no xadrez normal."
 
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "You play as a team"
-msgstr ""
+msgstr "Vocês jogam em equipe"
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "You play both boards"
-msgstr ""
+msgstr "Você joga nos dois tabuleiros"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "You said {name}. Hand's turn!"
-msgstr ""
+msgstr "Você disse {name}. Vez da mão!"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "You're {name}"
-msgstr ""
+msgstr "Você é {name}"
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Your army is at the bottom"
-msgstr ""
+msgstr "Seu exército está embaixo"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Your army turns grey and your king wanders off on its own. Your points still count."
-msgstr ""
+msgstr "Seu exército fica cinza e seu rei passa a andar sozinho. Seus pontos continuam valendo."
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "Your board"
-msgstr ""
+msgstr "Seu tabuleiro"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 #: apps/web/src/features/modes/handbrain/index.ts
 msgid "Your brain called {called}"
-msgstr ""
+msgstr "Seu cérebro escolheu {called}"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Your brain called this piece ahead. You can premove: drag a {called} now and it plays the moment it's your turn, if it's still allowed."
-msgstr ""
+msgstr "Seu cérebro escolheu esta peça antes. Você pode fazer pré-lance: arraste uma peça do tipo {called} agora e ela é jogada assim que for sua vez, se ainda for permitido."
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Your brain is choosing which kind of piece you move. Then it's your turn to pick the move."
-msgstr ""
+msgstr "Seu cérebro está escolhendo que tipo de peça você vai mover. Depois é sua vez de escolher o lance."
 
 #: apps/web/src/features/modes/handbrain/index.ts
 msgid "Your brain says: {piece}"
-msgstr ""
+msgstr "Seu cérebro diz: {piece}"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Your move"
-msgstr ""
+msgstr "Sua vez"
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "Your move here"
-msgstr ""
+msgstr "Sua vez aqui"
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "Your other board"
-msgstr ""
+msgstr "Seu outro tabuleiro"
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Your partner loses this one too."
-msgstr ""
+msgstr "Seu parceiro também perde esta."
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "Your pocket"
-msgstr ""
+msgstr "Sua reserva"
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Your team loses this one."
-msgstr ""
+msgstr "Sua equipe perde esta."
 
 #: apps/web/src/features/modes/handbrain/howTo.ts
 msgid "Your team's clock runs while the brain picks and while the hand moves."
-msgstr ""
+msgstr "O relógio da sua equipe corre enquanto o cérebro escolhe e enquanto a mão move."

@@ -1,6 +1,7 @@
 // Every table, so Drizzle (queries, drizzle-kit, test databases) sees the whole schema.
 // Modules add one line here for their schema.ts.
 export * from '../modules/achievements/schema';
+export * from '../modules/announcements/schema';
 export * from '../modules/chesscom/schema';
 export * from '../modules/coach/schema';
 export * from '../modules/communities/schema';

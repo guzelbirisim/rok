@@ -71,6 +71,8 @@ export interface SimulBoardView {
   /** UCI moves the viewer may play on this board now; empty unless it's their turn here. */
   legalMoves: string[];
   outcome: { result: GameResult | null; termination: Termination } | null;
+  /** The board's stored game (Replay, Review), once it is over and stored. Absent from older servers. */
+  gameId?: string;
 }
 
 export interface SimulView {

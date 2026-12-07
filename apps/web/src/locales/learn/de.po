@@ -9,737 +9,737 @@ msgstr ""
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 msgid "[[{hintSan}]] brings your king closer."
-msgstr ""
+msgstr "[[{hintSan}]] bringt deinen König näher."
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 msgid "[[{hintSan}]] shrinks it to the orange line."
-msgstr ""
+msgstr "[[{hintSan}]] verkleinert den Bereich bis zur orangen Linie."
 
 #: apps/web/src/features/learn/openings/trainer.ts
 msgid "[[{san}]] is a popular choice here too. That leads to the *{name}*. This course plays [[{courseSan}]]. Try it."
-msgstr ""
+msgstr "[[{san}]] ist hier auch beliebt. Das führt zur *{name}*. Dieser Kurs spielt [[{courseSan}]]. Probier es."
 
 #: apps/web/src/features/learn/openings/trainer.ts
 msgid "[[{san}]] is a popular choice here too. This course plays [[{courseSan}]]. Try it."
-msgstr ""
+msgstr "[[{san}]] ist hier auch beliebt. Dieser Kurs spielt [[{courseSan}]]. Probier es."
 
 #: apps/web/src/features/learn/openings/trainer.ts
 msgid "[[{san}]] is playable, Stockfish says. It's just not this course's move. Try [[{courseSan}]]."
-msgstr ""
+msgstr "[[{san}]] ist laut Stockfish spielbar. Es ist nur nicht der Zug dieses Kurses. Probier [[{courseSan}]]."
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "[[{san}]] isn't a common move here. Stockfish is taking a look…"
-msgstr ""
+msgstr "[[{san}]] ist hier kein üblicher Zug. Stockfish schaut es sich an…"
 
 #: apps/web/src/features/learn/coach/PlanPage.tsx
 msgid "{analyzed} of {min} games analyzed"
-msgstr ""
+msgstr "{analyzed} von {min} Partien analysiert"
 
 #: apps/web/src/features/learn/lesson/LessonPlayer.tsx
 msgid "{collected} of {targets} collected"
-msgstr ""
+msgstr "{collected} von {targets} gesammelt"
 
 #: apps/web/src/features/learn/coach/planView.ts
 msgid "{count, plural, one {# puzzle} other {# puzzles}}"
-msgstr ""
+msgstr "{count, plural, one {# Aufgabe} other {# Aufgaben}}"
 
 #: apps/web/src/features/learn/coach/planView.ts
 msgid "{count, plural, one {# puzzle} other {# puzzles}} · from your own games"
-msgstr ""
+msgstr "{count, plural, one {# Aufgabe} other {# Aufgaben}} · aus deinen eigenen Partien"
 
 #: apps/web/src/features/learn/openings/trainer.ts
 msgid "{days, plural, one {It comes back tomorrow.} other {It comes back in # days.}}"
-msgstr ""
+msgstr "{days, plural, one {Sie kommt morgen wieder.} other {Sie kommt in # Tagen wieder.}}"
 
 #: apps/web/src/features/learn/home/UnitNode.tsx
 msgid "{done} of {total}"
-msgstr ""
+msgstr "{done} von {total}"
 
 #: apps/web/src/features/learn/home/UnitNode.tsx
 msgid "{done} of {total} · keep going"
-msgstr ""
+msgstr "{done} von {total} · weiter so"
 
 #: apps/web/src/features/learn/home/UnitSheet.tsx
 msgid "{done} of {total} lessons done. Start anywhere, and replay any lesson to earn more stars."
-msgstr ""
+msgstr "{done} von {total} Lektionen fertig. Fang irgendwo an und wiederhole Lektionen für mehr Sterne."
 
 #: apps/web/src/features/learn/openings/OpeningsPage.tsx
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "{due, plural, one {# position to review today} other {# positions to review today}}"
-msgstr ""
+msgstr "{due, plural, one {# Stellung heute zu wiederholen} other {# Stellungen heute zu wiederholen}}"
 
 #: apps/web/src/features/learn/openings/RepertoireSkill.tsx
 msgid "{due, plural, one {Review # position} other {Review # positions}}"
-msgstr ""
+msgstr "{due, plural, one {# Stellung wiederholen} other {# Stellungen wiederholen}}"
 
 #: apps/web/src/features/learn/openings/repertoireView.ts
 msgid "{due} due"
-msgstr ""
+msgstr "{due} fällig"
 
 #: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
 msgid "{found} of {total} found"
-msgstr ""
+msgstr "{found} von {total} gefunden"
 
 #: apps/web/src/features/learn/exercises/GuessScreen.tsx
 msgid "{hero} played [[{move}]]!"
-msgstr ""
+msgstr "{hero} spielte [[{move}]]!"
 
 #: apps/web/src/features/learn/exercises/GuessScreen.tsx
 msgid "{hero} played [[{move}]]."
-msgstr ""
+msgstr "{hero} spielte [[{move}]]."
 
 #: apps/web/src/features/learn/endgames/endgameRules.ts
 msgid "{hold} moves and still a draw. You held it!"
-msgstr ""
+msgstr "{hold} Züge und immer noch Remis. Du hast es gehalten!"
 
 #: apps/web/src/features/learn/lesson/LessonPlayer.tsx
 msgid "{jumps, plural, one {All stars in # move. Perfect!} other {All stars in # moves. Perfect!}}"
-msgstr ""
+msgstr "{jumps, plural, one {Alle Sterne in # Zug. Perfekt!} other {Alle Sterne in # Zügen. Perfekt!}}"
 
 #: apps/web/src/features/learn/lesson/LessonPlayer.tsx
 msgid "{jumps, plural, one {All stars in # move.} other {All stars in # moves.}} {par} is perfect: try Start over next time."
-msgstr ""
+msgstr "{jumps, plural, one {Alle Sterne in # Zug.} other {Alle Sterne in # Zügen.}} {par} ist perfekt: Probier nächstes Mal Neu starten."
 
 #: apps/web/src/features/learn/openings/RepertoireSkill.tsx
 msgid "{learned} of {need}"
-msgstr ""
+msgstr "{learned} von {need}"
 
 #: apps/web/src/features/learn/openings/RepertoireSkill.tsx
 msgid "{learned} of {need} positions learned"
-msgstr ""
+msgstr "{learned} von {need} Stellungen gelernt"
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 #: apps/web/src/features/learn/openings/OpeningsPage.tsx
 msgid "{learned} of {total} moves learned"
-msgstr ""
+msgstr "{learned} von {total} Zügen gelernt"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "{learnedCards, plural, one {# position learned} other {# positions learned}}"
-msgstr ""
+msgstr "{learnedCards, plural, one {# Stellung gelernt} other {# Stellungen gelernt}}"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "{learnedCards} of {nextLevelAt} positions learned for level {nextLevel}"
-msgstr ""
+msgstr "{learnedCards} von {nextLevelAt} Stellungen für Stufe {nextLevel} gelernt"
 
 #: apps/web/src/features/learn/coach/PlanPage.tsx
 msgid "{left, plural, one {Play # more game and the coach will show what to practice, with a plan for the week.} other {Play # more games and the coach will show what to practice, with a plan for the week.}}"
-msgstr ""
+msgstr "{left, plural, one {Spiel noch # Partie, dann zeigt dir der Coach, was du üben solltest, mit einem Wochenplan.} other {Spiel noch # Partien, dann zeigt dir der Coach, was du üben solltest, mit einem Wochenplan.}}"
 
 #: apps/web/src/features/learn/home/SkillPage.tsx
 msgid "{levels} of 5 levels passed"
-msgstr ""
+msgstr "{levels} von 5 Stufen geschafft"
 
 #: apps/web/src/features/learn/endgames/endgameRules.ts
 msgid "{limit} moves without a capture or a pawn move: a draw by the 50-move rule."
-msgstr ""
+msgstr "{limit} Züge ohne Schlagen oder Bauernzug: Remis durch die 50-Züge-Regel."
 
 #: apps/web/src/features/learn/openings/OpeningsPage.tsx
 msgid "{lines, plural, one {# line} other {# lines}}"
-msgstr ""
+msgstr "{lines, plural, one {# Variante} other {# Varianten}}"
 
 #: apps/web/src/features/learn/exercises/PlayBothSides.tsx
 msgid "{mine} of {moves} moves"
-msgstr ""
+msgstr "{mine} von {moves} Zügen"
 
 #: apps/web/src/features/learn/exercises/PlayBothSides.tsx
 msgid "{mine} of {moves} moves · checking the position…"
-msgstr ""
+msgstr "{mine} von {moves} Zügen · Stellung wird geprüft…"
 
 #: apps/web/src/features/learn/coach/PlanPage.tsx
 msgid "{minutes, plural, one {about # minute} other {about # minutes}}"
-msgstr ""
+msgstr "{minutes, plural, one {etwa # Minute} other {etwa # Minuten}}"
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 msgid "{moves, plural, one {# move} other {# moves}}"
-msgstr ""
+msgstr "{moves, plural, one {# Zug} other {# Züge}}"
 
 #: apps/web/src/features/learn/openings/AddFromGame.tsx
 msgid "{name} · as Black"
-msgstr ""
+msgstr "{name} · mit Schwarz"
 
 #: apps/web/src/features/learn/openings/AddFromGame.tsx
 msgid "{name} · as White"
-msgstr ""
+msgstr "{name} · mit Weiß"
 
 #: apps/web/src/features/learn/lesson/LessonPlayer.tsx
 msgid "{par} is perfect"
-msgstr ""
+msgstr "{par} ist perfekt"
 
 #: apps/web/src/features/learn/coach/dangerText.ts
 msgid "{piece} on {square}"
-msgstr ""
+msgstr "{piece} auf {square}"
 
 #: apps/web/src/features/learn/coach/dangerText.ts
 msgid "{piece} on {square} can be taken: {san} wins it."
-msgstr ""
+msgstr "{piece} auf {square} kann geschlagen werden: {san} gewinnt die Figur."
 
 #: apps/web/src/features/learn/coach/dangerText.ts
 msgid "{pieces} can be taken."
-msgstr ""
+msgstr "{pieces} können geschlagen werden."
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "{positions, plural, one {# position} other {# positions}}"
-msgstr ""
+msgstr "{positions, plural, one {# Stellung} other {# Stellungen}}"
 
 #: apps/web/src/features/learn/openings/AddFromGame.tsx
 msgid "{positions, plural, one {Add # position} other {Add # positions}}"
-msgstr ""
+msgstr "{positions, plural, one {# Stellung hinzufügen} other {# Stellungen hinzufügen}}"
 
 #: apps/web/src/features/learn/coach/planView.ts
 msgid "{progress} of {count} done"
-msgstr ""
+msgstr "{progress} von {count} erledigt"
 
 #: apps/web/src/features/learn/openings/TrapsScreen.tsx
 msgid "{puzzlePrompt} This position comes from a real game's opening."
-msgstr ""
+msgstr "{puzzlePrompt} Diese Stellung stammt aus der Eröffnung einer echten Partie."
 
 #: apps/web/src/features/learn/exercises/StructuresScreen.tsx
 msgid "{questions} questions, then you play it from both sides against the bot."
-msgstr ""
+msgstr "{questions} Fragen, dann spielst du die Stellung mit beiden Farben gegen den Bot."
 
 #: apps/web/src/features/learn/openings/ReviewPage.tsx
 msgid "{right} of {total} right"
-msgstr ""
+msgstr "{right} von {total} richtig"
 
 #: apps/web/src/features/learn/openings/ReviewPage.tsx
 msgid "{right} right"
-msgstr ""
+msgstr "{right} richtig"
 
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 #: apps/web/src/features/learn/exercises/LevelResult.tsx
 msgid "{score} of {total}"
-msgstr ""
+msgstr "{score} von {total}"
 
 #: apps/web/src/features/learn/openings/ReviewPage.tsx
 msgid "{shownIndex} of {total}"
-msgstr ""
+msgstr "{shownIndex} von {total}"
 
 #: apps/web/src/features/learn/lesson/LessonPlayer.tsx
 msgid "{solved} of {graded}"
-msgstr ""
+msgstr "{solved} von {graded}"
 
 #: apps/web/src/features/learn/exercises/StructuresScreen.tsx
 msgid "{solved} of {graded} right"
-msgstr ""
+msgstr "{solved} von {graded} richtig"
 
 #: apps/web/src/features/learn/lesson/SchoolLesson.tsx
 msgid "{solved} of {graded} solved"
-msgstr ""
+msgstr "{solved} von {graded} gelöst"
 
 #: apps/web/src/features/learn/puzzles/placement.ts
 msgid "{solved} of {total} solved. You can skip ahead: Advanced training is now your next step."
-msgstr ""
+msgstr "{solved} von {total} gelöst. Du kannst vorspringen: Fortgeschrittenes Training ist jetzt dein nächster Schritt."
 
 #: apps/web/src/features/learn/puzzles/placement.ts
 msgid "{solved} of {total} solved. You need {need} to skip ahead. The chess school will get you there, and you can try again any time."
-msgstr ""
+msgstr "{solved} von {total} gelöst. Zum Vorspringen brauchst du {need}. Die Schachschule bringt dich dahin, und du kannst es jederzeit nochmal versuchen."
 
 #: apps/web/src/features/learn/puzzles/PlacementPage.tsx
 msgid "{solved} solved so far"
-msgstr ""
+msgstr "Bisher {solved} gelöst"
 
 #: apps/web/src/features/learn/home/SchoolPage.tsx
 msgid "{stars} of {maxStars}"
-msgstr ""
+msgstr "{stars} von {maxStars}"
 
 #: apps/web/src/features/learn/home/LearnHome.tsx
 #: apps/web/src/features/learn/home/SchoolPage.tsx
 msgid "{stars} of {maxStars} stars"
-msgstr ""
+msgstr "{stars} von {maxStars} Sternen"
 
 #: apps/web/src/features/learn/coach/PlanPage.tsx
 msgid "{streak, plural, one {Practice streak: # week.} other {Practice streak: # weeks.}}"
-msgstr ""
+msgstr "{streak, plural, one {Übungsserie: # Woche.} other {Übungsserie: # Wochen.}}"
 
 #: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
 msgid "{streak} in a row"
-msgstr ""
+msgstr "{streak} in Folge"
 
 #: apps/web/src/features/learn/home/links.ts
 msgid "{summary} {steps, plural, one {# short step} other {# short steps}}, {minutes, plural, one {about # minute} other {about # minutes}}."
-msgstr ""
+msgstr "{summary} {steps, plural, one {# kurzer Schritt} other {# kurze Schritte}}, {minutes, plural, one {etwa # Minute} other {etwa # Minuten}}."
 
 #: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
 msgid "{tapped}. Right!"
-msgstr ""
+msgstr "{tapped}. Richtig!"
 
 #: apps/web/src/features/learn/coach/planView.ts
 msgid "{theme} puzzles"
-msgstr ""
+msgstr "Aufgaben: {theme}"
 
 #: apps/web/src/features/learn/coach/PlanPage.tsx
 msgid "{title} score"
-msgstr ""
+msgstr "Punkte: {title}"
 
 #: apps/web/src/features/learn/home/AdvancedPage.tsx
 msgid "{title}, {levels} of 5 levels passed"
-msgstr ""
+msgstr "{title}, {levels} von 5 Stufen geschafft"
 
 #: apps/web/src/features/learn/coach/planView.ts
 msgid "{title}, level {level}"
-msgstr ""
+msgstr "{title}, Stufe {level}"
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "{title}, move {moveNo} of {moveCount}"
-msgstr ""
+msgstr "{title}, Zug {moveNo} von {moveCount}"
 
 #: apps/web/src/features/learn/home/UnitNode.tsx
 msgid "{title}, open lessons"
-msgstr ""
+msgstr "{title}, Lektionen öffnen"
 
 #: apps/web/src/features/learn/home/UnitNode.tsx
 msgid "{title}, start here"
-msgstr ""
+msgstr "{title}, hier starten"
 
 #: apps/web/src/features/learn/lesson/SchoolLesson.tsx
 msgid "{unitTitle} · checkpoint"
-msgstr ""
+msgstr "{unitTitle} · Zwischentest"
 
 #: apps/web/src/features/learn/lesson/SchoolLesson.tsx
 msgid "{unitTitle} · lesson {lessonNumber}"
-msgstr ""
+msgstr "{unitTitle} · Lektion {lessonNumber}"
 
 #: apps/web/src/features/learn/openings/ReviewPage.tsx
 msgid "*{title}*. Black to move. What do you play?"
-msgstr ""
+msgstr "*{title}*. Schwarz am Zug. Was spielst du?"
 
 #: apps/web/src/features/learn/openings/ReviewPage.tsx
 msgid "*{title}*. White to move. What do you play?"
-msgstr ""
+msgstr "*{title}*. Weiß am Zug. Was spielst du?"
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "A draw"
-msgstr ""
+msgstr "Remis"
 
 #: apps/web/src/features/learn/endgames/endgameRules.ts
 msgid "A draw. You held it!"
-msgstr ""
+msgstr "Remis. Du hast es gehalten!"
 
 #: apps/web/src/features/learn/exercises/CountingScreen.tsx
 msgid "A mix of everything."
-msgstr ""
+msgstr "Von allem etwas."
 
 #: apps/web/src/features/learn/endgames/endgameRules.ts
 msgid "A new queen, and it is safe. That is the win."
-msgstr ""
+msgstr "Eine neue Dame, und sie steht sicher. Das ist der Sieg."
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "A position counts as learned once you got it right in a review. Levels need 5, 15, 30, 50 and 80 learned positions. Levels show in Advanced training."
-msgstr ""
+msgstr "Eine Stellung gilt als gelernt, sobald du sie in einer Wiederholung richtig hattest. Für die Stufen brauchst du 5, 15, 30, 50 und 80 gelernte Stellungen. Stufen siehst du im Training für Fortgeschrittene."
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "A repertoire is the openings you choose to play. Add a course or a line from one of your games, then review a few positions a day."
-msgstr ""
+msgstr "Dein Repertoire sind die Eröffnungen, die du spielen willst. Füge einen Kurs oder eine Variante aus einer deiner Partien hinzu und wiederhole dann jeden Tag ein paar Stellungen."
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "Add <0>{suggested}</0> to my repertoire"
-msgstr ""
+msgstr "<0>{suggested}</0> zu meinem Repertoire hinzufügen"
 
 #: apps/web/src/features/learn/openings/RepertoireSkill.tsx
 msgid "Add a course"
-msgstr ""
+msgstr "Kurs hinzufügen"
 
 #: apps/web/src/features/learn/openings/OpeningsPage.tsx
 msgid "Add a course or a line from your games, then review a few positions a day."
-msgstr ""
+msgstr "Füge einen Kurs oder eine Variante aus deinen Partien hinzu und wiederhole dann jeden Tag ein paar Stellungen."
 
 #: apps/web/src/features/learn/openings/AddFromGame.tsx
 msgid "Add a line from a game"
-msgstr ""
+msgstr "Variante aus Partie hinzufügen"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "Add a line from one of your games"
-msgstr ""
+msgstr "Variante aus einer deiner Partien hinzufügen"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "Add from a game"
-msgstr ""
+msgstr "Aus Partie hinzufügen"
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "Add to my repertoire"
-msgstr ""
+msgstr "Zu meinem Repertoire hinzufügen"
 
 #: apps/web/src/features/learn/home/LearnHome.tsx
 msgid "Advanced"
-msgstr ""
+msgstr "Fortgeschritten"
 
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "Advanced · level {level} · {number} of {total}"
-msgstr ""
+msgstr "Fortgeschritten · Stufe {level} · {number} von {total}"
 
 #: apps/web/src/features/learn/home/AdvancedPage.tsx
 #: apps/web/src/features/learn/home/SkillPage.tsx
 #: apps/web/src/features/learn/openings/RepertoireSkill.tsx
 msgid "Advanced training"
-msgstr ""
+msgstr "Training für Fortgeschrittene"
 
 #: apps/web/src/features/learn/coach/planView.ts
 msgid "Advanced training · {minutes, plural, one {# minute} other {# minutes}}"
-msgstr ""
+msgstr "Training für Fortgeschrittene · {minutes, plural, one {# Minute} other {# Minuten}}"
 
 #: apps/web/src/features/learn/home/AdvancedPage.tsx
 msgid "After the chess school"
-msgstr ""
+msgstr "Nach der Schachschule"
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "Again"
-msgstr ""
+msgstr "Nochmal"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "All caught up today"
-msgstr ""
+msgstr "Für heute alles erledigt"
 
 #: apps/web/src/features/learn/openings/ReviewPage.tsx
 msgid "All done"
-msgstr ""
+msgstr "Alles erledigt"
 
 #: apps/web/src/features/learn/coach/PlanPage.tsx
 msgid "All done. See you Monday!"
-msgstr ""
+msgstr "Alles erledigt. Bis Montag!"
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "All openings"
-msgstr ""
+msgstr "Alle Eröffnungen"
 
 #: apps/web/src/features/learn/exercises/Options.tsx
 #: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
 #: apps/web/src/features/learn/lesson/LessonPlayer.tsx
 msgid "Answers"
-msgstr ""
+msgstr "Antworten"
 
 #: apps/web/src/features/learn/openings/OpeningsPage.tsx
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "As Black"
-msgstr ""
+msgstr "Mit Schwarz"
 
 #: apps/web/src/features/learn/openings/OpeningsPage.tsx
 msgid "As White"
-msgstr ""
+msgstr "Mit Weiß"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "As White: <0>{first}</0>"
-msgstr ""
+msgstr "Mit Weiß: <0>{first}</0>"
 
 #: apps/web/src/features/learn/exercises/CountingScreen.tsx
 msgid "Attack"
-msgstr ""
+msgstr "Angriff"
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "Back to learning"
-msgstr ""
+msgstr "Zurück zum Lernen"
 
 #: apps/web/src/features/learn/lesson/SchoolLesson.tsx
 msgid "Back to the map"
-msgstr ""
+msgstr "Zurück zur Karte"
 
 #: apps/web/src/features/learn/exercises/CountingScreen.tsx
 msgid "Batteries: pieces lined up behind each other."
-msgstr ""
+msgstr "Batterien: Figuren hintereinander aufgereiht."
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Before every move, ask three questions: can anyone give check, can anything be taken, and what does the other side want to do next? Strong players do this every move."
-msgstr ""
+msgstr "Stell dir vor jedem Zug drei Fragen: Kann jemand Schach geben, kann etwas geschlagen werden, und was will die andere Seite als Nächstes? Starke Spieler machen das bei jedem Zug."
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Before you move, look for danger"
-msgstr ""
+msgstr "Vor dem Zug: Gefahr suchen"
 
 #: apps/web/src/features/learn/exercises/CountingScreen.tsx
 msgid "Before you take, count who attacks the square and who defends it. The board is locked: work it out first."
-msgstr ""
+msgstr "Bevor du schlägst, zähl, wer das Feld angreift und wer es verteidigt. Das Brett ist gesperrt: Rechne es erst im Kopf durch."
 
 #: apps/web/src/features/learn/openings/AddFromGame.tsx
 msgid "Black"
-msgstr ""
+msgstr "Schwarz"
 
 #: apps/web/src/features/learn/exercises/GuessScreen.tsx
 msgid "Black played [[{move}]]!"
-msgstr ""
+msgstr "Schwarz hat [[{move}]] gespielt!"
 
 #: apps/web/src/features/learn/exercises/GuessScreen.tsx
 msgid "Black played [[{move}]]."
-msgstr ""
+msgstr "Schwarz hat [[{move}]] gespielt."
 
 #: apps/web/src/features/learn/openings/ReviewPage.tsx
 msgid "Black to move"
-msgstr ""
+msgstr "Schwarz am Zug"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "Black to move · what do you play?"
-msgstr ""
+msgstr "Schwarz am Zug · was spielst du?"
 
 #: apps/web/src/features/learn/puzzles/puzzle.ts
 msgid "Black to move. Find the mate."
-msgstr ""
+msgstr "Schwarz am Zug. Finde das Matt."
 
 #: apps/web/src/features/learn/puzzles/puzzle.ts
 msgid "Black to move. Mate in 1."
-msgstr ""
+msgstr "Schwarz am Zug. Matt in 1."
 
 #: apps/web/src/features/learn/puzzles/puzzle.ts
 msgid "Black to move. Mate in 2."
-msgstr ""
+msgstr "Schwarz am Zug. Matt in 2."
 
 #: apps/web/src/features/learn/puzzles/puzzle.ts
 msgid "Black to move. Win something."
-msgstr ""
+msgstr "Schwarz am Zug. Gewinne etwas."
 
 #: apps/web/src/features/learn/exercises/StructuresScreen.tsx
 msgid "Black wants"
-msgstr ""
+msgstr "Schwarz will"
 
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "Black wins"
-msgstr ""
+msgstr "Schwarz gewinnt"
 
 #: apps/web/src/features/learn/exercises/PlayBothSides.tsx
 msgid "Bot level {bot} · playing as Black"
-msgstr ""
+msgstr "Bot-Stufe {bot} · du spielst Schwarz"
 
 #: apps/web/src/features/learn/exercises/PlayBothSides.tsx
 msgid "Bot level {bot} · playing as White"
-msgstr ""
+msgstr "Bot-Stufe {bot} · du spielst Weiß"
 
 #: apps/web/src/features/learn/home/links.ts
 msgid "Calculation"
-msgstr ""
+msgstr "Berechnung"
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Captures"
-msgstr ""
+msgstr "Schlagzüge"
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 msgid "Careful: if the king has no moves and isn't in check, it's a stalemate and a draw."
-msgstr ""
+msgstr "Vorsicht: Hat der König keine Züge und steht nicht im Schach, ist es Patt und damit Remis."
 
 #: apps/web/src/features/learn/openings/ReviewPage.tsx
 msgid "Check for more"
-msgstr ""
+msgstr "Nach neuen suchen"
 
 #: apps/web/src/features/learn/home/links.ts
 msgid "Checkmate a lone king against perfect defense, in as few moves as you can."
-msgstr ""
+msgstr "Setze einen einzelnen König gegen perfekte Verteidigung in möglichst wenigen Zügen matt."
 
 #: apps/web/src/features/learn/endgames/endgameRules.ts
 msgid "Checkmate! Nicely done."
-msgstr ""
+msgstr "Schachmatt! Gut gemacht."
 
 #: apps/web/src/features/learn/endgames/endgameRules.ts
 msgid "Checkmate. The bot found it."
-msgstr ""
+msgstr "Schachmatt. Der Bot hat es gefunden."
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Checks"
-msgstr ""
+msgstr "Schachs"
 
 #: apps/web/src/features/learn/home/LearnHome.tsx
 #: apps/web/src/features/learn/home/SchoolPage.tsx
 #: apps/web/src/features/learn/lesson/SchoolLesson.tsx
 msgid "Chess school"
-msgstr ""
+msgstr "Schachschule"
 
 #: apps/web/src/features/learn/coach/planView.ts
 msgid "Chess school · {minutes, plural, one {# minute} other {# minutes}}"
-msgstr ""
+msgstr "Schachschule · {minutes, plural, one {# Minute} other {# Minuten}}"
 
 #: apps/web/src/features/learn/exercises/logic.ts
 msgid "Close: {hero} played {played}"
-msgstr ""
+msgstr "Knapp: {hero} spielte {played}"
 
 #: apps/web/src/features/learn/exercises/logic.ts
 msgid "Close: the game went {played}"
-msgstr ""
+msgstr "Knapp: In der Partie kam {played}"
 
 #: apps/web/src/features/learn/home/AdvancedPage.tsx
 msgid "coming later"
-msgstr ""
+msgstr "kommt später"
 
 #: apps/web/src/features/learn/home/SkillPage.tsx
 msgid "Coming later"
-msgstr ""
+msgstr "Kommt später"
 
 #: apps/web/src/features/learn/lesson/SchoolLesson.tsx
 msgid "Could not save your stars."
-msgstr ""
+msgstr "Deine Sterne konnten nicht gespeichert werden."
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Couldn't save the game. {saveError}"
-msgstr ""
+msgstr "Partie konnte nicht gespeichert werden. {saveError}"
 
 #: apps/web/src/features/learn/puzzles/PlacementPage.tsx
 msgid "Couldn't save the result. {saveError}"
-msgstr ""
+msgstr "Ergebnis konnte nicht gespeichert werden. {saveError}"
 
 #: apps/web/src/features/learn/exercises/CountingScreen.tsx
 msgid "Count the captures"
-msgstr ""
+msgstr "Schlagzüge zählen"
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "Course not found"
-msgstr ""
+msgstr "Kurs nicht gefunden"
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Danger check"
-msgstr ""
+msgstr "Gefahrencheck"
 
 #: apps/web/src/features/learn/coach/dangerText.ts
 msgid "Deal with the check first."
-msgstr ""
+msgstr "Kümmere dich zuerst um das Schach."
 
 #: apps/web/src/features/learn/exercises/CountingScreen.tsx
 msgid "Defend"
-msgstr ""
+msgstr "Verteidiger"
 
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "Defend as Black"
-msgstr ""
+msgstr "Verteidige mit Schwarz"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "Dismiss"
-msgstr ""
+msgstr "Ausblenden"
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 msgid "Done"
-msgstr ""
+msgstr "Fertig"
 
 #: apps/web/src/features/learn/coach/PlanPage.tsx
 msgctxt "completed"
 msgid "Done"
-msgstr ""
+msgstr "Erledigt"
 
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgctxt "game result"
 msgid "Draw"
-msgstr ""
+msgstr "Remis"
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 msgid "Drill not found"
-msgstr ""
+msgstr "Übung nicht gefunden"
 
 #: apps/web/src/features/learn/coach/planView.ts
 msgid "Drill: {title}"
-msgstr ""
+msgstr "Übung: {title}"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "Due today"
-msgstr ""
+msgstr "Heute fällig"
 
 #: apps/web/src/features/learn/home/AdvancedPage.tsx
 msgid "Each bar is a level, from easier to harder: tap a skill to play the next one, or tap any bar. Skills with a lock are coming later."
-msgstr ""
+msgstr "Jeder Balken ist eine Stufe, von leicht bis schwer: Tippe auf eine Fähigkeit, um die nächste zu spielen, oder auf einen beliebigen Balken. Fähigkeiten mit Schloss kommen später."
 
 #: apps/web/src/features/learn/home/links.ts
 msgid "Endgame drill"
-msgstr ""
+msgstr "Endspielübung"
 
 #: apps/web/src/features/learn/coach/planView.ts
 msgid "Endgame drill · {minutes, plural, one {# minute} other {# minutes}}"
-msgstr ""
+msgstr "Endspielübung · {minutes, plural, one {# Minute} other {# Minuten}}"
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 msgid "Endgame drill · {number} of {drills}"
-msgstr ""
+msgstr "Endspielübung · {number} von {drills}"
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 msgid "Endgame drills"
-msgstr ""
+msgstr "Endspielübungen"
 
 #: apps/web/src/features/learn/home/links.ts
 msgid "Endgame theory"
-msgstr ""
+msgstr "Endspieltheorie"
 
 #: apps/web/src/features/learn/exercises/CountingScreen.tsx
 msgid "Every attacker and defender is worth the same."
-msgstr ""
+msgstr "Jeder Angreifer und Verteidiger zählt gleich viel."
 
 #: apps/web/src/features/learn/openings/ReviewPage.tsx
 msgid "Every position in your repertoire is up to date. Come back tomorrow."
-msgstr ""
+msgstr "Alle Stellungen in deinem Repertoire sind aktuell. Komm morgen wieder."
 
 #: apps/web/src/features/learn/home/AdvancedPage.tsx
 msgid "Every skill and level is open. New to chess? The chess school is the best place to start."
-msgstr ""
+msgstr "Alle Fähigkeiten und Stufen sind offen. Neu im Schach? Die Schachschule ist der beste Einstieg."
 
 #: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
 msgid "Every threat found, with {misses, plural, one {# miss} other {# misses}}."
-msgstr ""
+msgstr "Alle Drohungen gefunden, mit {misses, plural, one {# Fehlversuch} other {# Fehlversuchen}}."
 
 #: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
 msgid "Every threat found!"
-msgstr ""
+msgstr "Alle Drohungen gefunden!"
 
 #: apps/web/src/features/learn/exercises/logic.ts
 msgid "Exactly what {hero} played"
-msgstr ""
+msgstr "Genau das hat {hero} gespielt"
 
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "Exercise not found"
-msgstr ""
+msgstr "Übung nicht gefunden"
 
 #: apps/web/src/features/learn/home/SkillPage.tsx
 msgid "Exercises are on the way"
-msgstr ""
+msgstr "Übungen sind unterwegs"
 
 #: apps/web/src/features/learn/home/links.ts
 msgid "Find the winning move. Your level goes up as you solve them."
-msgstr ""
+msgstr "Finde den Gewinnzug. Deine Stufe steigt, je mehr du löst."
 
 #: apps/web/src/features/learn/lesson/LessonPlayer.tsx
 msgid "Finish"
-msgstr ""
+msgstr "Fertig"
 
 #: apps/web/src/features/learn/coach/PlanPage.tsx
 msgid "Finish the plan for a <0>practice streak</0>, separate from your quest streak."
-msgstr ""
+msgstr "Schließ den Plan ab für eine <0>Trainingsserie</0>, getrennt von deiner Aufgabenserie."
 
 #: apps/web/src/features/learn/coach/PlanPage.tsx
 msgid "Finish this week's plan to keep it."
-msgstr ""
+msgstr "Schließ den Plan dieser Woche ab, um sie zu halten."
 
 #: apps/web/src/features/learn/endgames/parts.tsx
 msgid "For these positions the result with best play is known exactly, and the bot always picks the toughest defense."
-msgstr ""
+msgstr "In diesen Stellungen ist das Ergebnis bei bestem Spiel genau bekannt, und der Bot wählt immer die zäheste Verteidigung."
 
 #: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
 msgid "From your games"
-msgstr ""
+msgstr "Aus deinen Partien"
 
 #: apps/web/src/features/learn/coach/PlanPage.tsx
 msgid "From your last 20 games"
-msgstr ""
+msgstr "Aus deinen letzten 20 Partien"
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Game over. Start a new one to keep practicing."
-msgstr ""
+msgstr "Partie vorbei. Starte eine neue, um weiter zu üben."
 
 #: apps/web/src/features/learn/puzzles/PlacementPage.tsx
 msgid "Go to Advanced training"
-msgstr ""
+msgstr "Zum Fortgeschrittenentraining"
 
 #: apps/web/src/features/learn/puzzles/PlacementPage.tsx
 msgid "Go to school"
-msgstr ""
+msgstr "Zur Schule"
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 msgid "Goal · move {moves}"
-msgstr ""
+msgstr "Ziel · Zug {moves}"
 
 #: apps/web/src/features/learn/exercises/PiecesScreen.tsx
 msgid "Good and bad pieces · level {level}"
-msgstr ""
+msgstr "Gute und schlechte Figuren · Stufe {level}"
 
 #: apps/web/src/features/learn/lesson/LessonPlayer.tsx
 msgid "Good move!"
-msgstr ""
+msgstr "Guter Zug!"
 
 #: apps/web/src/features/learn/exercises/GuessScreen.tsx
 msgid "Guess the move"
-msgstr ""
+msgstr "Errate den Zug"
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Hide the coach"
-msgstr ""
+msgstr "Coach ausblenden"
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
@@ -747,137 +747,137 @@ msgstr ""
 #: apps/web/src/features/learn/openings/TrapsScreen.tsx
 #: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
 msgid "Hint"
-msgstr ""
+msgstr "Tipp"
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 msgid "Hint (costs a star)"
-msgstr ""
+msgstr "Tipp (kostet einen Stern)"
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 #: apps/web/src/features/learn/lesson/LessonPlayer.tsx
 msgid "Hint shown"
-msgstr ""
+msgstr "Tipp angezeigt"
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 msgid "Hold the draw"
-msgstr ""
+msgstr "Remis halten"
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Idea: [[{san}]] is a good move here."
-msgstr ""
+msgstr "Idee: [[{san}]] ist hier ein guter Zug."
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Idea: [[{san}]]. {reason}"
-msgstr ""
+msgstr "Idee: [[{san}]]. {reason}"
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 #: apps/web/src/features/learn/openings/OpeningsPage.tsx
 msgid "In your repertoire"
-msgstr ""
+msgstr "In deinem Repertoire"
 
 #: apps/web/src/features/learn/exercises/CountingScreen.tsx
 msgid "Is {san} safe?"
-msgstr ""
+msgstr "Ist {san} sicher?"
 
 #: apps/web/src/features/learn/openings/trainer.ts
 msgid "It comes back later today."
-msgstr ""
+msgstr "Kommt heute später wieder."
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 #: apps/web/src/features/learn/home/SkillPage.tsx
 #: apps/web/src/features/learn/lesson/SchoolLesson.tsx
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "It may have been a typo in the link."
-msgstr ""
+msgstr "Vielleicht ist im Link ein Tippfehler."
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "Its positions leave your reviews, unless another line uses them too."
-msgstr ""
+msgstr "Ihre Stellungen fallen aus deinen Wiederholungen, außer eine andere Variante nutzt sie auch."
 
 #: apps/web/src/features/learn/exercises/logic.ts
 msgid "Just as good. {hero} played {played}"
-msgstr ""
+msgstr "Genauso gut. {hero} spielte {played}"
 
 #: apps/web/src/features/learn/exercises/logic.ts
 msgid "Just as good. The game went {played}"
-msgstr ""
+msgstr "Genauso gut. In der Partie kam {played}"
 
 #: apps/web/src/features/learn/openings/AddFromGame.tsx
 msgid "Keep <0>{played}</0>"
-msgstr ""
+msgstr "<0>{played}</0> behalten"
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 msgid "King and pawn"
-msgstr ""
+msgstr "König und Bauer"
 
 #: apps/web/src/features/learn/puzzles/PlacementPage.tsx
 msgid "Know the basics? Solve {pass} of {total} to skip ahead to Advanced training. No hints in this one."
-msgstr ""
+msgstr "Kennst du die Grundlagen? Löse {pass} von {total}, um direkt zum Fortgeschrittenentraining zu springen. Hier gibt es keine Tipps."
 
 #: apps/web/src/features/learn/home/AdvancedPage.tsx
 msgid "Know the basics? Take a quick check"
-msgstr ""
+msgstr "Kennst du die Grundlagen? Mach einen kurzen Test"
 
 #: apps/web/src/features/learn/home/SchoolPage.tsx
 msgid "Know the basics? Take a quick check to skip ahead"
-msgstr ""
+msgstr "Kennst du die Grundlagen? Mach einen kurzen Test und spring weiter"
 
 #: apps/web/src/features/learn/home/LearnHome.tsx
 msgid "Learn"
-msgstr ""
+msgstr "Lernen"
 
 #: apps/web/src/features/learn/home/SkillPage.tsx
 msgid "Learn · {column} · level {current}"
-msgstr ""
+msgstr "Lernen · {column} · Stufe {current}"
 
 #: apps/web/src/features/learn/openings/RepertoireSkill.tsx
 msgid "Learn · Openings · level {level}"
-msgstr ""
+msgstr "Lernen · Eröffnungen · Stufe {level}"
 
 #: apps/web/src/features/learn/openings/OpeningsPage.tsx
 msgid "Learn · Practice"
-msgstr ""
+msgstr "Lernen · Üben"
 
 #: apps/web/src/features/learn/home/links.ts
 msgid "Learn an opening move by move, then keep it fresh with reviews."
-msgstr ""
+msgstr "Lerne eine Eröffnung Zug für Zug und halte sie mit Wiederholungen frisch."
 
 #: apps/web/src/features/learn/home/LearnHome.tsx
 msgid "Learn is not here"
-msgstr ""
+msgstr "Lernen ist hier nicht verfügbar"
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 #: apps/web/src/features/learn/openings/repertoireView.ts
 msgctxt "repertoire"
 msgid "Learned"
-msgstr ""
+msgstr "Gelernt"
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 #: apps/web/src/features/learn/openings/repertoireView.ts
 msgctxt "repertoire"
 msgid "Learning"
-msgstr ""
+msgstr "Lernphase"
 
 #: apps/web/src/features/learn/home/LearnHome.tsx
 msgid "Learning: {next}"
-msgstr ""
+msgstr "Aktuell: {next}"
 
 #: apps/web/src/features/learn/home/UnitSheet.tsx
 msgid "Lesson {n}:"
-msgstr ""
+msgstr "Lektion {n}:"
 
 #: apps/web/src/features/learn/lesson/LessonPlayer.tsx
 msgid "Lesson complete. Well played!"
-msgstr ""
+msgstr "Lektion geschafft. Gut gespielt!"
 
 #: apps/web/src/features/learn/lesson/SchoolLesson.tsx
 msgid "Lesson not found"
-msgstr ""
+msgstr "Lektion nicht gefunden"
 
 #: apps/web/src/features/learn/coach/planView.ts
 msgid "Lesson: {title}"
-msgstr ""
+msgstr "Lektion: {title}"
 
 #: apps/web/src/features/learn/exercises/GuessScreen.tsx
 #: apps/web/src/features/learn/exercises/LevelResult.tsx
@@ -885,109 +885,109 @@ msgstr ""
 #: apps/web/src/features/learn/openings/RepertoireSkill.tsx
 #: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
 msgid "Level {level}"
-msgstr ""
+msgstr "Stufe {level}"
 
 #: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
 msgid "Level {level} · {moves} moves"
-msgstr ""
+msgstr "Stufe {level} · {moves} Züge"
 
 #: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
 msgid "Level {level} · {moves} moves · no board peeking"
-msgstr ""
+msgstr "Stufe {level} · {moves} Züge · ohne aufs Brett zu schauen"
 
 #: apps/web/src/features/learn/exercises/CountingScreen.tsx
 #: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
 msgid "Level {level} · {number} of {count}"
-msgstr ""
+msgstr "Stufe {level} · {number} von {count}"
 
 #: apps/web/src/features/learn/exercises/LevelResult.tsx
 msgid "Level {level} done. On to level {nextLevel}?"
-msgstr ""
+msgstr "Stufe {level} geschafft. Weiter mit Stufe {nextLevel}?"
 
 #: apps/web/src/features/learn/openings/RepertoireSkill.tsx
 msgid "Level {n}"
-msgstr ""
+msgstr "Stufe {n}"
 
 #: apps/web/src/features/learn/exercises/LevelResult.tsx
 msgid "Level 5 done. Great work!"
-msgstr ""
+msgstr "Stufe 5 geschafft. Super gemacht!"
 
 #: apps/web/src/features/learn/openings/TrapsScreen.tsx
 msgid "Level not found"
-msgstr ""
+msgstr "Stufe nicht gefunden"
 
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "Level not passed yet"
-msgstr ""
+msgstr "Stufe noch nicht geschafft"
 
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "Level passed"
-msgstr ""
+msgstr "Stufe geschafft"
 
 #: apps/web/src/features/learn/home/AdvancedPage.tsx
 msgid "Levels"
-msgstr ""
+msgstr "Stufen"
 
 #: apps/web/src/features/learn/openings/TrapsScreen.tsx
 msgid "Library puzzles from Lichess games that went wrong early. They don't change your puzzle level. Spot the <0>loose piece</0> or the mate."
-msgstr ""
+msgstr "Aufgaben aus Lichess-Partien, die früh schiefgingen. Sie ändern deine Aufgaben-Stufe nicht. Finde die <0>ungedeckte Figur</0> oder das Matt."
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "Line done!"
-msgstr ""
+msgstr "Variante geschafft!"
 
 #: apps/web/src/features/learn/openings/OpeningsPage.tsx
 msgid "Loading…"
-msgstr ""
+msgstr "Lädt…"
 
 #: apps/web/src/features/learn/home/PracticePage.tsx
 msgid "Locked"
-msgstr ""
+msgstr "Gesperrt"
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Looking for threats…"
-msgstr ""
+msgstr "Suche nach Drohungen…"
 
 #: apps/web/src/features/learn/exercises/logic.ts
 msgid "Matched"
-msgstr ""
+msgstr "Getroffen"
 
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "Missed on the first try. Retry to practice, then go on."
-msgstr ""
+msgstr "Beim ersten Versuch verfehlt. Übe nochmal, dann geht's weiter."
 
 #: apps/web/src/features/learn/exercises/GuessScreen.tsx
 msgid "Move {moveNo}. What would {hero} play? Make your move on the board."
-msgstr ""
+msgstr "Zug {moveNo}. Was würde {hero} spielen? Mach deinen Zug auf dem Brett."
 
 #: apps/web/src/features/learn/exercises/GuessScreen.tsx
 msgid "Move {moveNo}. What would Black play? Make your move on the board."
-msgstr ""
+msgstr "Zug {moveNo}. Was würde Schwarz spielen? Mach deinen Zug auf dem Brett."
 
 #: apps/web/src/features/learn/exercises/GuessScreen.tsx
 msgid "Move {moveNo}. What would White play? Make your move on the board."
-msgstr ""
+msgstr "Zug {moveNo}. Was würde Weiß spielen? Mach deinen Zug auf dem Brett."
 
 #: apps/web/src/features/learn/exercises/GuessScreen.tsx
 msgid "move {number} of {count}"
-msgstr ""
+msgstr "Zug {number} von {count}"
 
 #: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
 #: apps/web/src/features/learn/lesson/LessonPlayer.tsx
 msgid "Moves"
-msgstr ""
+msgstr "Züge"
 
 #: apps/web/src/features/learn/exercises/PlayBothSides.tsx
 msgid "Moves played"
-msgstr ""
+msgstr "Gespielte Züge"
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "Moves so far"
-msgstr ""
+msgstr "Bisherige Züge"
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "New game"
-msgstr ""
+msgstr "Neue Partie"
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
@@ -996,325 +996,325 @@ msgstr ""
 #: apps/web/src/features/learn/openings/ReviewPage.tsx
 #: apps/web/src/features/learn/openings/TrapsScreen.tsx
 msgid "Next"
-msgstr ""
+msgstr "Weiter"
 
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "Next exercise"
-msgstr ""
+msgstr "Nächste Übung"
 
 #: apps/web/src/features/learn/lesson/SchoolLesson.tsx
 msgid "Next lesson"
-msgstr ""
+msgstr "Nächste Lektion"
 
 #: apps/web/src/features/learn/exercises/LevelResult.tsx
 msgid "Next level"
-msgstr ""
+msgstr "Nächste Stufe"
 
 #: apps/web/src/features/learn/exercises/GuessScreen.tsx
 msgid "Next move"
-msgstr ""
+msgstr "Nächster Zug"
 
 #: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
 msgid "Next moves"
-msgstr ""
+msgstr "Nächste Züge"
 
 #: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
 msgid "Next position"
-msgstr ""
+msgstr "Nächste Stellung"
 
 #: apps/web/src/features/learn/puzzles/PlacementPage.tsx
 #: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
 msgid "Next puzzle"
-msgstr ""
+msgstr "Nächste Aufgabe"
 
 #: apps/web/src/features/learn/coach/dangerText.ts
 msgid "No big threats. Your move is free."
-msgstr ""
+msgstr "Keine großen Drohungen. Du kannst frei ziehen."
 
 #: apps/web/src/features/learn/coach/dangerText.ts
 msgid "No checks for either side right now."
-msgstr ""
+msgstr "Gerade kann keine Seite Schach geben."
 
 #: apps/web/src/features/learn/exercises/ExerciseGate.tsx
 msgid "No exercises yet"
-msgstr ""
+msgstr "Noch keine Übungen"
 
 #: apps/web/src/features/learn/openings/AddFromGame.tsx
 msgid "No games"
-msgstr ""
+msgstr "Keine Partien"
 
 #: apps/web/src/features/learn/endgames/useEndgameGame.ts
 msgid "No hint right now. Try again."
-msgstr ""
+msgstr "Gerade kein Tipp verfügbar. Versuch es nochmal."
 
 #: apps/web/src/features/learn/endgames/useEndgameGame.ts
 msgid "No moves left."
-msgstr ""
+msgstr "Keine Züge mehr."
 
 #: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
 msgid "No puzzles"
-msgstr ""
+msgstr "Keine Aufgaben"
 
 #: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
 msgid "Not {tapped}. It's on {answer}."
-msgstr ""
+msgstr "Nicht {tapped}. Sie steht auf {answer}."
 
 #: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
 msgid "Not a threat."
-msgstr ""
+msgstr "Keine Drohung."
 
 #: apps/web/src/features/learn/exercises/CountingScreen.tsx
 msgid "Not quite: {answer}"
-msgstr ""
+msgstr "Nicht ganz: {answer}"
 
 #: apps/web/src/features/learn/exercises/logic.ts
 msgid "Not quite: {hero} played {played}"
-msgstr ""
+msgstr "Nicht ganz: {hero} spielte {played}"
 
 #: apps/web/src/features/learn/exercises/logic.ts
 msgid "Not quite: the game went {played}"
-msgstr ""
+msgstr "Nicht ganz: In der Partie kam {played}"
 
 #: apps/web/src/features/learn/lesson/LessonPlayer.tsx
 msgid "Not quite. Try again."
-msgstr ""
+msgstr "Nicht ganz. Versuch es noch mal."
 
 #: apps/web/src/features/learn/openings/ReviewPage.tsx
 msgid "Not this one"
-msgstr ""
+msgstr "Nicht dieser"
 
 #: apps/web/src/features/learn/lesson/LessonPlayer.tsx
 msgid "Not this one. The answer was [[{san}]]."
-msgstr ""
+msgstr "Nicht dieser. Richtig war [[{san}]]."
 
 #: apps/web/src/features/learn/puzzles/PlacementPage.tsx
 msgid "Not this one. Watch the solution."
-msgstr ""
+msgstr "Nicht dieser. Sieh dir die Lösung an."
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 msgid "Not this time"
-msgstr ""
+msgstr "Diesmal nicht"
 
 #: apps/web/src/features/learn/lesson/LessonPlayer.tsx
 msgid "Not this time. Try the puzzles again."
-msgstr ""
+msgstr "Diesmal nicht. Versuch die Aufgaben noch mal."
 
 #: apps/web/src/features/learn/openings/TrapsScreen.tsx
 msgid "Not this time. Watch the solution, then carry on."
-msgstr ""
+msgstr "Diesmal nicht. Sieh dir die Lösung an und mach dann weiter."
 
 #: apps/web/src/features/learn/puzzles/copy.ts
 msgid "Not this time. Watch the solution."
-msgstr ""
+msgstr "Diesmal nicht. Sieh dir die Lösung an."
 
 #: apps/web/src/features/learn/puzzles/copy.ts
 msgid "Not this time. Watch the solution. Level {change}."
-msgstr ""
+msgstr "Diesmal nicht. Sieh dir die Lösung an. Stufe {change}."
 
 #: apps/web/src/features/learn/puzzles/PlacementPage.tsx
 msgid "Not yet"
-msgstr ""
+msgstr "Noch nicht"
 
 #: apps/web/src/features/learn/coach/dangerText.ts
 msgid "Nothing of yours can be taken for free."
-msgstr ""
+msgstr "Keine deiner Figuren kann gratis geschlagen werden."
 
 #: apps/web/src/features/learn/openings/ReviewPage.tsx
 msgid "Nothing to review"
-msgstr ""
+msgstr "Nichts zu wiederholen"
 
 #: apps/web/src/features/learn/openings/ReviewPage.tsx
 msgid "Nothing to review today"
-msgstr ""
+msgstr "Heute nichts zu wiederholen"
 
 #: apps/web/src/features/learn/exercises/PlayBothSides.tsx
 msgid "Now as Black"
-msgstr ""
+msgstr "Jetzt als Schwarz"
 
 #: apps/web/src/features/learn/exercises/StructuresScreen.tsx
 msgid "Now play the position against the bot, once as each color."
-msgstr ""
+msgstr "Spiel die Stellung jetzt gegen den Bot, einmal mit jeder Farbe."
 
 #: apps/web/src/features/learn/exercises/GuessScreen.tsx
 msgid "of {possible} so far · move {number} of {count}"
-msgstr ""
+msgstr "von bisher {possible} · Zug {number} von {count}"
 
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "One more bar filled."
-msgstr ""
+msgstr "Ein weiterer Balken gefüllt."
 
 #: apps/web/src/features/learn/puzzles/PlacementPage.tsx
 msgid "One puzzle from each school unit after the first, plus a mate in 2."
-msgstr ""
+msgstr "Eine Aufgabe aus jeder Schuleinheit nach der ersten, plus ein Matt in 2."
 
 #: apps/web/src/features/learn/coach/planView.ts
 msgid "Open"
-msgstr ""
+msgstr "Öffnen"
 
 #: apps/web/src/features/learn/openings/OpeningsPage.tsx
 msgctxt "button"
 msgid "Open"
-msgstr ""
+msgstr "Öffnen"
 
 #: apps/web/src/features/learn/openings/RepertoireSkill.tsx
 msgid "Open your repertoire"
-msgstr ""
+msgstr "Dein Repertoire öffnen"
 
 #: apps/web/src/features/learn/openings/TrapsScreen.tsx
 msgid "Opening puzzle"
-msgstr ""
+msgstr "Eröffnungsaufgabe"
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "Opening trainer"
-msgstr ""
+msgstr "Eröffnungstrainer"
 
 #: apps/web/src/features/learn/coach/planView.ts
 msgid "Opening trainer · {minutes, plural, one {# minute} other {# minutes}}"
-msgstr ""
+msgstr "Eröffnungstrainer · {minutes, plural, one {# Minute} other {# Minuten}}"
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "Opening trainer · quiz"
-msgstr ""
+msgstr "Eröffnungstrainer · Quiz"
 
 #: apps/web/src/features/learn/openings/TrapsScreen.tsx
 msgid "Opening traps"
-msgstr ""
+msgstr "Eröffnungsfallen"
 
 #: apps/web/src/features/learn/openings/TrapsScreen.tsx
 msgid "Opening traps · level {level}"
-msgstr ""
+msgstr "Eröffnungsfallen · Stufe {level}"
 
 #: apps/web/src/features/learn/openings/TrapsScreen.tsx
 msgid "Opening traps · level {level} · {current} of {items}"
-msgstr ""
+msgstr "Eröffnungsfallen · Stufe {level} · {current} von {items}"
 
 #: apps/web/src/features/learn/openings/TrapsScreen.tsx
 msgid "Opening traps: {trapTitle}"
-msgstr ""
+msgstr "Eröffnungsfallen: {trapTitle}"
 
 #: apps/web/src/features/learn/openings/TrapsScreen.tsx
 msgid "Opening traps: a puzzle"
-msgstr ""
+msgstr "Eröffnungsfallen: eine Aufgabe"
 
 #: apps/web/src/features/learn/coach/planView.ts
 msgid "Opening: {title}"
-msgstr ""
+msgstr "Eröffnung: {title}"
 
 #: apps/web/src/features/learn/home/links.ts
 #: apps/web/src/features/learn/openings/OpeningsPage.tsx
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "Openings"
-msgstr ""
+msgstr "Eröffnungen"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "Openings · Advanced"
-msgstr ""
+msgstr "Eröffnungen · Fortgeschritten"
 
 #: apps/web/src/features/learn/openings/OpeningsPage.tsx
 msgid "Openings not found"
-msgstr ""
+msgstr "Eröffnungen nicht gefunden"
 
 #: apps/web/src/features/learn/openings/AddFromGame.tsx
 msgid "Other game"
-msgstr ""
+msgstr "Andere Partie"
 
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "Pass 4 of 5 on the first try to fill the bar."
-msgstr ""
+msgstr "Schaffe 4 von 5 im ersten Versuch, um den Balken zu füllen."
 
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "Passed. Play it again any time."
-msgstr ""
+msgstr "Bestanden. Spiel es jederzeit noch mal."
 
 #: apps/web/src/features/learn/exercises/StructuresScreen.tsx
 msgid "Pawn structures · level {level}"
-msgstr ""
+msgstr "Bauernstrukturen · Stufe {level}"
 
 #: apps/web/src/features/learn/endgames/parts.tsx
 msgid "Perfect defense"
-msgstr ""
+msgstr "Perfekte Verteidigung"
 
 #: apps/web/src/features/learn/lesson/SchoolLesson.tsx
 msgid "Perfect!"
-msgstr ""
+msgstr "Perfekt!"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "Pick a course"
-msgstr ""
+msgstr "Kurs wählen"
 
 #: apps/web/src/features/learn/openings/AddFromGame.tsx
 msgid "Pick a game. Rok keeps its opening moves and Stockfish checks yours."
-msgstr ""
+msgstr "Wähle eine Partie. Rok übernimmt die Eröffnungszüge und Stockfish prüft deine."
 
 #: apps/web/src/features/learn/exercises/CountingScreen.tsx
 msgid "Pieces worth different amounts."
-msgstr ""
+msgstr "Figuren mit unterschiedlichem Wert."
 
 #: apps/web/src/features/learn/exercises/CountingScreen.tsx
 msgid "Pinned pieces: counting alone can be wrong."
-msgstr ""
+msgstr "Gefesselte Figuren: Nur zählen kann täuschen."
 
 #: apps/web/src/features/learn/puzzles/PlacementPage.tsx
 msgid "Placement check"
-msgstr ""
+msgstr "Einstufungstest"
 
 #: apps/web/src/features/learn/puzzles/PlacementPage.tsx
 msgid "Placement check · puzzle {shown} of {total}"
-msgstr ""
+msgstr "Einstufungstest · Aufgabe {shown} von {total}"
 
 #: apps/web/src/features/learn/coach/planView.ts
 msgid "Play"
-msgstr ""
+msgstr "Spielen"
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "Play [[{stepSan}]] ({number})"
-msgstr ""
+msgstr "Spiel [[{stepSan}]] ({number})"
 
 #: apps/web/src/features/learn/home/links.ts
 msgid "Play a bot while the coach checks for danger before every move."
-msgstr ""
+msgstr "Spiel gegen einen Bot, während der Coach vor jedem Zug nach Gefahren sucht."
 
 #: apps/web/src/features/learn/openings/AddFromGame.tsx
 msgid "Play a game first. Games against friends, bots and imports all count."
-msgstr ""
+msgstr "Spiel zuerst eine Partie. Partien gegen Freunde, Bots und importierte zählen alle."
 
 #: apps/web/src/features/learn/coach/PlanPage.tsx
 msgid "Play a training game"
-msgstr ""
+msgstr "Trainingspartie spielen"
 
 #: apps/web/src/features/learn/exercises/LevelResult.tsx
 #: apps/web/src/features/learn/lesson/LessonPlayer.tsx
 #: apps/web/src/features/learn/lesson/SchoolLesson.tsx
 msgid "Play again"
-msgstr ""
+msgstr "Nochmal spielen"
 
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "Play as White"
-msgstr ""
+msgstr "Als Weiß spielen"
 
 #: apps/web/src/features/learn/exercises/StructuresScreen.tsx
 msgid "Play both sides"
-msgstr ""
+msgstr "Beide Seiten spielen"
 
 #: apps/web/src/features/learn/exercises/PlayBothSides.tsx
 msgid "Play it from both sides"
-msgstr ""
+msgstr "Spiel es von beiden Seiten"
 
 #: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
 msgid "Play it in your head"
-msgstr ""
+msgstr "Spiel es im Kopf"
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "Play the line again"
-msgstr ""
+msgstr "Variante nochmal spielen"
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "Popular here"
-msgstr ""
+msgstr "Hier beliebt"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "Positions you get right come back later. Ones you miss come back tomorrow."
-msgstr ""
+msgstr "Stellungen, die du richtig hast, kommen später wieder. Verpasste kommen morgen wieder."
 
 #: apps/web/src/features/learn/coach/PlanPage.tsx
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
@@ -1322,884 +1322,884 @@ msgstr ""
 #: apps/web/src/features/learn/home/PracticePage.tsx
 #: apps/web/src/features/learn/openings/OpeningsPage.tsx
 msgid "Practice"
-msgstr ""
+msgstr "Üben"
 
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "Practice only: the other side is graded."
-msgstr ""
+msgstr "Nur Übung: Die andere Seite wird bewertet."
 
 #: apps/web/src/features/learn/coach/PlanPage.tsx
 msgid "Practice streak"
-msgstr ""
+msgstr "Übungsserie"
 
 #: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
 msgid "Progress from {from} to {to}"
-msgstr ""
+msgstr "Fortschritt von {from} bis {to}"
 
 #: apps/web/src/features/learn/home/PracticePage.tsx
 #: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
 msgid "Puzzle level"
-msgstr ""
+msgstr "Aufgabenstufe"
 
 #: apps/web/src/features/learn/home/PracticePage.tsx
 msgid "Puzzle level {level}"
-msgstr ""
+msgstr "Aufgabenstufe {level}"
 
 #: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
 msgid "puzzle streak"
-msgstr ""
+msgstr "Aufgabenserie"
 
 #: apps/web/src/features/learn/home/links.ts
 #: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
 msgid "Puzzles"
-msgstr ""
+msgstr "Aufgaben"
 
 #: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
 msgid "Puzzles from your own games don't change your level."
-msgstr ""
+msgstr "Aufgaben aus deinen eigenen Partien ändern deine Stufe nicht."
 
 #: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
 msgid "Puzzles get harder as you solve them."
-msgstr ""
+msgstr "Die Aufgaben werden schwerer, je mehr du löst."
 
 #: apps/web/src/features/learn/lesson/LessonPlayer.tsx
 msgid "Puzzles solved"
-msgstr ""
+msgstr "Gelöste Aufgaben"
 
 #: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
 msgid "Puzzles, level {level}"
-msgstr ""
+msgstr "Aufgaben, Stufe {level}"
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 msgid "Queen mate"
-msgstr ""
+msgstr "Damenmatt"
 
 #: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
 msgid "Question 1 of 2"
-msgstr ""
+msgstr "Frage 1 von 2"
 
 #: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
 msgid "Question 1: {tapped}. Right!"
-msgstr ""
+msgstr "Frage 1: {tapped}. Richtig!"
 
 #: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
 msgid "Question 1: it was on {answer}."
-msgstr ""
+msgstr "Frage 1: Es war auf {answer}."
 
 #: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
 msgid "Question 2 of 2"
-msgstr ""
+msgstr "Frage 2 von 2"
 
 #: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
 msgid "Question 2: it was {rightText}."
-msgstr ""
+msgstr "Frage 2: Es war {rightText}."
 
 #: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
 msgid "Question 2: Right!"
-msgstr ""
+msgstr "Frage 2: Richtig!"
 
 #: apps/web/src/features/learn/exercises/StructuresScreen.tsx
 msgid "Questions"
-msgstr ""
+msgstr "Fragen"
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "Quiz again"
-msgstr ""
+msgstr "Nochmal abfragen"
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "Quiz done! Moves you get right on two different days count as *learned*."
-msgstr ""
+msgstr "Abfrage fertig! Züge, die du an zwei verschiedenen Tagen richtig hast, gelten als *gelernt*."
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "Quiz me on it"
-msgstr ""
+msgstr "Frag mich ab"
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "Quiz: find {number}?"
-msgstr ""
+msgstr "Abfrage: Finde {number}?"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "Remove"
-msgstr ""
+msgstr "Entfernen"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "Remove {name}"
-msgstr ""
+msgstr "{name} entfernen"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "Remove {name}?"
-msgstr ""
+msgstr "{name} entfernen?"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "Repertoire levels"
-msgstr ""
+msgstr "Repertoire-Stufen"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 #: apps/web/src/features/learn/openings/RepertoireSkill.tsx
 msgid "Repertoire not found"
-msgstr ""
+msgstr "Repertoire nicht gefunden"
 
 #: apps/web/src/features/learn/openings/ReviewPage.tsx
 msgid "Repertoire review done"
-msgstr ""
+msgstr "Repertoire-Wiederholung fertig"
 
 #: apps/web/src/features/learn/openings/ReviewPage.tsx
 msgid "Repertoire review, {position} of {total}"
-msgstr ""
+msgstr "Repertoire-Wiederholung, {position} von {total}"
 
 #: apps/web/src/features/learn/lesson/SchoolLesson.tsx
 msgid "Replay any time to earn more stars."
-msgstr ""
+msgstr "Spiel jederzeit nochmal, um mehr Sterne zu holen."
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Resign"
-msgstr ""
+msgstr "Aufgeben"
 
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "Result if both play perfectly"
-msgstr ""
+msgstr "Ergebnis bei perfektem Spiel beider Seiten"
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "Retry"
-msgstr ""
+msgstr "Nochmal"
 
 #: apps/web/src/features/learn/openings/ReviewPage.tsx
 msgctxt "repertoire"
 msgid "Review"
-msgstr ""
+msgstr "Wiederholen"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "Review now"
-msgstr ""
+msgstr "Jetzt wiederholen"
 
 #: apps/web/src/features/learn/openings/ReviewPage.tsx
 msgid "Right!"
-msgstr ""
+msgstr "Richtig!"
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "Right! [[{san}]]."
-msgstr ""
+msgstr "Richtig! [[{san}]]."
 
 #: apps/web/src/features/learn/exercises/CountingScreen.tsx
 msgid "Right! {attack, plural, one {# attacks} other {# attack}}, {defend, plural, one {# defends} other {# defend}}."
-msgstr ""
+msgstr "Richtig! {attack, plural, one {# greift an} other {# greifen an}}, {defend, plural, one {# verteidigt} other {# verteidigen}}."
 
 #: apps/web/src/features/learn/openings/ReviewPage.tsx
 msgid "Right! {comeBack}"
-msgstr ""
+msgstr "Richtig! {comeBack}"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "Rok also notices when a game leaves your repertoire, and offers to add the move you should have played."
-msgstr ""
+msgstr "Rok merkt auch, wenn eine Partie dein Repertoire verlässt, und bietet an, den Zug hinzuzufügen, den du hättest spielen sollen."
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 msgid "Rook mate"
-msgstr ""
+msgstr "Turmmatt"
 
 #: apps/web/src/features/learn/openings/ReviewPage.tsx
 msgid "Round done: *{right} of {total}* right. Right answers come back later, misses tomorrow."
-msgstr ""
+msgstr "Runde fertig: *{right} von {total}* richtig. Richtige Antworten kommen später wieder, Fehler morgen."
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Saved to your games. The coach will look at it for your weak spots."
-msgstr ""
+msgstr "In deinen Partien gespeichert. Der Coach sucht darin nach deinen Schwächen."
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Saving…"
-msgstr ""
+msgstr "Speichern…"
 
 #: apps/web/src/features/learn/home/LearnHome.tsx
 msgid "School"
-msgstr ""
+msgstr "Schule"
 
 #: apps/web/src/features/learn/home/SchoolPage.tsx
 msgid "School map"
-msgstr ""
+msgstr "Schulkarte"
 
 #: apps/web/src/features/learn/home/AdvancedPage.tsx
 msgid "Score 7 of 10 in a level to fill its bar. You can play the levels in any order."
-msgstr ""
+msgstr "Schaffe 7 von 10 in einer Stufe, um ihren Balken zu füllen. Du kannst die Stufen in beliebiger Reihenfolge spielen."
 
 #: apps/web/src/features/learn/coach/PlanPage.tsx
 msgid "Scores come from the reviews of your games and update after each one."
-msgstr ""
+msgstr "Die Punkte stammen aus den Analysen deiner Partien und werden nach jeder aktualisiert."
 
 #: apps/web/src/features/learn/exercises/PlayBothSides.tsx
 msgid "See your result"
-msgstr ""
+msgstr "Ergebnis ansehen"
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Show the coach"
-msgstr ""
+msgstr "Dem Coach zeigen"
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Show the idea"
-msgstr ""
+msgstr "Idee zeigen"
 
 #: apps/web/src/features/learn/home/SkillPage.tsx
 msgid "Skill not found"
-msgstr ""
+msgstr "Fähigkeit nicht gefunden"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "Skill: Your repertoire · level {level}"
-msgstr ""
+msgstr "Fähigkeit: Dein Repertoire · Stufe {level}"
 
 #: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
 msgid "Solve a puzzle and it goes up, miss one and it drops. Harder puzzles are worth more. Everyone starts at 600."
-msgstr ""
+msgstr "Löst du eine Aufgabe, steigt sie, verpasst du eine, sinkt sie. Schwerere Aufgaben zählen mehr. Alle starten bei 600."
 
 #: apps/web/src/features/learn/lesson/SchoolLesson.tsx
 msgid "Solve at least 4 of 6 to pass. Try again!"
-msgstr ""
+msgstr "Löse mindestens 4 von 6, um zu bestehen. Versuch es nochmal!"
 
 #: apps/web/src/features/learn/home/PracticePage.tsx
 msgid "Solve puzzles to raise it, miss them and it drops. Everyone starts at 600."
-msgstr ""
+msgstr "Löse Aufgaben, um sie zu steigern, verpasst du sie, sinkt sie. Alle starten bei 600."
 
 #: apps/web/src/features/learn/puzzles/copy.ts
 msgid "Solved with a hint. Half points."
-msgstr ""
+msgstr "Mit Tipp gelöst. Halbe Punkte."
 
 #: apps/web/src/features/learn/puzzles/copy.ts
 msgid "Solved with a hint. Half points. Level {change}."
-msgstr ""
+msgstr "Mit Tipp gelöst. Halbe Punkte. Stufe {change}."
 
 #: apps/web/src/features/learn/openings/TrapsScreen.tsx
 msgid "Solved with a hint. It counts once you find it alone."
-msgstr ""
+msgstr "Mit Tipp gelöst. Es zählt, sobald du es allein findest."
 
 #: apps/web/src/features/learn/puzzles/PlacementPage.tsx
 msgid "Solved!"
-msgstr ""
+msgstr "Gelöst!"
 
 #: apps/web/src/features/learn/puzzles/copy.ts
 msgid "Solved! Nice one."
-msgstr ""
+msgstr "Gelöst! Gut gemacht."
 
 #: apps/web/src/features/learn/puzzles/copy.ts
 msgid "Solved! Nice one. Level {change}."
-msgstr ""
+msgstr "Gelöst! Gut gemacht. Stufe {change}."
 
 #: apps/web/src/features/learn/openings/TrapsScreen.tsx
 msgid "Solved! That is how opening mistakes get punished."
-msgstr ""
+msgstr "Gelöst! So werden Eröffnungsfehler bestraft."
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 msgid "squares left for the king"
-msgstr ""
+msgstr "Felder übrig für den König"
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 msgid "squares left for the king, {hintBoxSize} after {hintSan}"
-msgstr ""
+msgstr "Felder übrig für den König, {hintBoxSize} nach {hintSan}"
 
 #: apps/web/src/features/learn/endgames/endgameRules.ts
 msgid "Stalemate: no moves and no check. That is a draw, and you held it."
-msgstr ""
+msgstr "Patt: keine Züge und kein Schach. Das ist Remis, und du hast es gehalten."
 
 #: apps/web/src/features/learn/endgames/endgameRules.ts
 msgid "Stalemate! The king has no move and isn't in check, so it's a draw. Leave it a square next time."
-msgstr ""
+msgstr "Patt! Der König hat keinen Zug und steht nicht im Schach, also Remis. Lass ihm nächstes Mal ein Feld."
 
 #: apps/web/src/features/learn/lesson/LessonPlayer.tsx
 msgid "Stars"
-msgstr ""
+msgstr "Sterne"
 
 #: apps/web/src/features/learn/coach/planView.ts
 msgid "Start"
-msgstr ""
+msgstr "Start"
 
 #: apps/web/src/features/learn/home/UnitNode.tsx
 #: apps/web/src/features/learn/home/UnitSheet.tsx
 msgid "Start here"
-msgstr ""
+msgstr "Hier starten"
 
 #: apps/web/src/features/learn/lesson/LessonPlayer.tsx
 msgid "Start over"
-msgstr ""
+msgstr "Neu starten"
 
 #: apps/web/src/features/learn/layout/StepBar.tsx
 msgid "Steps"
-msgstr ""
+msgstr "Schritte"
 
 #: apps/web/src/features/learn/openings/ReviewPage.tsx
 msgid "Stockfish agrees: [[{san}]] gives away about {percent}% of your winning chances."
-msgstr ""
+msgstr "Stockfish stimmt zu: [[{san}]] verschenkt etwa {percent}% deiner Gewinnchancen."
 
 #: apps/web/src/features/learn/openings/trainer.ts
 msgid "Stockfish doesn't like [[{san}]] here: it gives away about {percent}% of your winning chances. This course plays [[{courseSan}]]."
-msgstr ""
+msgstr "Stockfish mag [[{san}]] hier nicht: Der Zug verschenkt etwa {percent}% deiner Gewinnchancen. Dieser Kurs spielt [[{courseSan}]]."
 
 #: apps/web/src/features/learn/openings/AddFromGame.tsx
 msgid "Stockfish is checking your moves…"
-msgstr ""
+msgstr "Stockfish prüft deine Züge…"
 
 #: apps/web/src/features/learn/openings/AddFromGame.tsx
 msgid "Stockfish is happy with all your moves."
-msgstr ""
+msgstr "Stockfish ist mit all deinen Zügen zufrieden."
 
 #: apps/web/src/features/learn/openings/AddFromGame.tsx
 msgid "Stockfish prefers {best} here. Your {played} gives away about {drop}% of your winning chances."
-msgstr ""
+msgstr "Stockfish bevorzugt hier {best}. Dein {played} verschenkt etwa {drop}% deiner Gewinnchancen."
 
 #: apps/web/src/features/learn/openings/ReviewPage.tsx
 msgid "Stockfish says [[{san}]] is playable, but it isn't your repertoire move."
-msgstr ""
+msgstr "Laut Stockfish ist [[{san}]] spielbar, aber es ist nicht dein Repertoirezug."
 
 #: apps/web/src/features/learn/home/links.ts
 msgid "Strategy"
-msgstr ""
+msgstr "Strategie"
 
 #: apps/web/src/features/learn/endgames/parts.tsx
 msgid "Strong defense"
-msgstr ""
+msgstr "Starke Verteidigung"
 
 #: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
 msgid "Strong players ask this every single move."
-msgstr ""
+msgstr "Starke Spieler fragen das bei jedem Zug."
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Stuck? The coach has an idea for your move."
-msgstr ""
+msgstr "Du kommst nicht weiter? Der Coach hat eine Idee für deinen Zug."
 
 #: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
 msgid "Tap every threat"
-msgstr ""
+msgstr "Tippe jede Drohung an"
 
 #: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
 msgid "Tap the square on the board."
-msgstr ""
+msgstr "Tippe auf das Feld auf dem Brett."
 
 #: apps/web/src/features/learn/exercises/StructuresScreen.tsx
 msgid "Test yourself"
-msgstr ""
+msgstr "Teste dich"
 
 #: apps/web/src/features/learn/endgames/endgameRules.ts
 msgid "That ended in a draw."
-msgstr ""
+msgstr "Das endete Remis."
 
 #: apps/web/src/features/learn/endgames/endgameRules.ts
 msgid "That lets Black escape: the win is gone."
-msgstr ""
+msgstr "Damit entkommt Schwarz: Der Gewinn ist weg."
 
 #: apps/web/src/features/learn/endgames/endgameRules.ts
 msgid "That lets White win. Watch the bot finish it, then try again."
-msgstr ""
+msgstr "Damit gewinnt Weiß. Sieh zu, wie der Bot es beendet, dann versuch es nochmal."
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "That’s the whole line. Now hide the hints and *quiz yourself* on it."
-msgstr ""
+msgstr "Das ist die ganze Variante. Blende jetzt die Tipps aus und *frag dich selbst ab*."
 
 #: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
 msgid "The board now shows the real position."
-msgstr ""
+msgstr "Das Brett zeigt jetzt die echte Stellung."
 
 #: apps/web/src/features/learn/endgames/useEndgameGame.ts
 msgid "The bot could not answer."
-msgstr ""
+msgstr "Der Bot konnte nicht antworten."
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "The bot is thinking. The check runs on your turn."
-msgstr ""
+msgstr "Der Bot denkt. Die Prüfung läuft, wenn du am Zug bist."
 
 #: apps/web/src/features/learn/endgames/parts.tsx
 msgid "The bot plays the best defense in every position. Only correct technique wins."
-msgstr ""
+msgstr "Der Bot verteidigt in jeder Stellung optimal. Nur die richtige Technik gewinnt."
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "The bot won"
-msgstr ""
+msgstr "Der Bot hat gewonnen"
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 msgid "The box"
-msgstr ""
+msgstr "Die Box"
 
 #: apps/web/src/features/learn/coach/PlanPage.tsx
 msgid "The coach is looking at {pending} of your games right now. This page updates by itself."
-msgstr ""
+msgstr "Der Coach schaut sich gerade {pending} deiner Partien an. Diese Seite aktualisiert sich von selbst."
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "The coach is resting. Show it again any time."
-msgstr ""
+msgstr "Der Coach macht Pause. Du kannst ihn jederzeit wieder einblenden."
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "The coach runs the same three checks strong players do, until it becomes a habit. Turn it off any time."
-msgstr ""
+msgstr "Der Coach macht die gleichen drei Prüfungen wie starke Spieler, bis es zur Gewohnheit wird. Du kannst ihn jederzeit ausschalten."
 
 #: apps/web/src/features/learn/exercises/PlayBothSides.tsx
 msgid "The computer didn't start ({reason})."
-msgstr ""
+msgstr "Der Computer ist nicht gestartet ({reason})."
 
 #: apps/web/src/features/learn/endgames/parts.tsx
 msgid "The engine defends. Very strong, not quite perfect."
-msgstr ""
+msgstr "Die Engine verteidigt. Sehr stark, aber nicht ganz perfekt."
 
 #: apps/web/src/features/learn/endgames/endgameRules.ts
 msgid "The new queen falls or stalemates: a draw."
-msgstr ""
+msgstr "Die neue Dame fällt oder es ist Patt: Remis."
 
 #: apps/web/src/features/learn/endgames/endgameRules.ts
 msgid "The pawn is gone. Nothing left to win with: a draw."
-msgstr ""
+msgstr "Der Bauer ist weg. Nichts mehr zum Gewinnen: Remis."
 
 #: apps/web/src/features/learn/endgames/endgameRules.ts
 msgid "The pawn is gone. You held the draw!"
-msgstr ""
+msgstr "Der Bauer ist weg. Du hast das Remis gehalten!"
 
 #: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
 msgid "The pieces are hidden. Follow the moves from the starting position, then answer the questions."
-msgstr ""
+msgstr "Die Figuren sind versteckt. Verfolge die Züge ab der Grundstellung und beantworte dann die Fragen."
 
 #: apps/web/src/features/learn/exercises/PlayBothSides.tsx
 msgid "The position slipped. Look again at what Black wants and try the plan next time."
-msgstr ""
+msgstr "Die Stellung ist gekippt. Schau dir nochmal an, was Schwarz will, und versuch beim nächsten Mal den Plan."
 
 #: apps/web/src/features/learn/exercises/PlayBothSides.tsx
 msgid "The position slipped. Look again at what White wants and try the plan next time."
-msgstr ""
+msgstr "Die Stellung ist gekippt. Schau dir nochmal an, was Weiß will, und versuch beim nächsten Mal den Plan."
 
 #: apps/web/src/features/learn/puzzles/copy.ts
 msgid "The ringed piece is the one to move."
-msgstr ""
+msgstr "Die markierte Figur musst du ziehen."
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 msgid "The squares the black king can still reach without crossing the rank or file of your queen. Shrink it every move."
-msgstr ""
+msgstr "Die Felder, die der schwarze König noch erreicht, ohne die Reihe oder Linie deiner Dame zu überqueren. Verkleinere sie mit jedem Zug."
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 msgid "The squares the black king can still reach without crossing the rank or file of your rook. Shrink it every move."
-msgstr ""
+msgstr "Die Felder, die der schwarze König noch erreicht, ohne die Reihe oder Linie deines Turms zu überqueren. Verkleinere sie mit jedem Zug."
 
 #: apps/web/src/features/learn/endgames/parts.tsx
 msgid "The tablebase is out of reach right now, so the chess engine defends. It is very strong but not perfect."
-msgstr ""
+msgstr "Die Endspieldatenbank ist gerade nicht erreichbar, daher verteidigt die Engine. Sie ist sehr stark, aber nicht perfekt."
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "Their reply…"
-msgstr ""
+msgstr "Gegnerische Antwort…"
 
 #: apps/web/src/features/learn/coach/dangerText.ts
 msgid "They could check with {theirs}."
-msgstr ""
+msgstr "Der Gegner könnte mit {theirs} Schach geben."
 
 #: apps/web/src/features/learn/coach/dangerText.ts
 msgid "They threaten {san}, checkmate!"
-msgstr ""
+msgstr "Der Gegner droht {san}, Schachmatt!"
 
 #: apps/web/src/features/learn/coach/dangerText.ts
 msgid "They threaten {san}, forking {a} and {b}."
-msgstr ""
+msgstr "Der Gegner droht {san}, eine Gabel auf {a} und {b}."
 
 #: apps/web/src/features/learn/coach/dangerText.ts
 msgid "They threaten {san}, pinning {pinned} to {to}."
-msgstr ""
+msgstr "Der Gegner droht {san} und fesselt {pinned} an {to}."
 
 #: apps/web/src/features/learn/coach/dangerText.ts
 msgid "They threaten {san}, winning {piece} on {square}."
-msgstr ""
+msgstr "Der Gegner droht {san} und gewinnt {piece} auf {square}."
 
 #: apps/web/src/features/learn/coach/dangerText.ts
 msgid "They want to play {san}, which attacks {piece}."
-msgstr ""
+msgstr "Der Gegner will {san} spielen und greift damit {piece} an."
 
 #: apps/web/src/features/learn/coach/dangerText.ts
 msgid "They want to play {san}. Can you stop it?"
-msgstr ""
+msgstr "Der Gegner will {san} spielen. Kannst du das verhindern?"
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Thinking…"
-msgstr ""
+msgstr "Denkt nach…"
 
 #: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
 msgid "This one is rated {rating}. Puzzles get harder as you solve them."
-msgstr ""
+msgstr "Diese Aufgabe hat die Wertung {rating}. Aufgaben werden schwerer, je mehr du löst."
 
 #: apps/web/src/features/learn/home/SkillPage.tsx
 msgid "This skill is planned but not built yet."
-msgstr ""
+msgstr "Diese Fähigkeit ist geplant, aber noch nicht fertig."
 
 #: apps/web/src/features/learn/home/SkillPage.tsx
 msgid "This skill is still being written. Check back soon."
-msgstr ""
+msgstr "Diese Fähigkeit wird noch geschrieben. Schau bald wieder vorbei."
 
 #: apps/web/src/features/learn/coach/PlanPage.tsx
 msgid "This week's plan"
-msgstr ""
+msgstr "Plan dieser Woche"
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Threats"
-msgstr ""
+msgstr "Drohungen"
 
 #: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
 msgid "Threats found"
-msgstr ""
+msgstr "Gefundene Drohungen"
 
 #: apps/web/src/features/learn/coach/planView.ts
 #: apps/web/src/features/learn/home/links.ts
 msgid "Training game"
-msgstr ""
+msgstr "Trainingspartie"
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Training game vs {botName} bot"
-msgstr ""
+msgstr "Trainingspartie gegen Bot {botName}"
 
 #: apps/web/src/features/learn/home/AdvancedPage.tsx
 msgid "Training level"
-msgstr ""
+msgstr "Trainingsstufe"
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Training mode"
-msgstr ""
+msgstr "Trainingsmodus"
 
 #: apps/web/src/features/learn/openings/TrapsScreen.tsx
 msgid "Traps work because people play fast in the opening. Now you know these, you won't fall for them."
-msgstr ""
+msgstr "Fallen funktionieren, weil man in der Eröffnung schnell spielt. Jetzt kennst du sie und tappst nicht mehr hinein."
 
 #: apps/web/src/features/learn/endgames/DrillPage.tsx
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "Try [[{hintSan}]]."
-msgstr ""
+msgstr "Versuch [[{hintSan}]]."
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 #: apps/web/src/features/learn/exercises/LevelResult.tsx
 #: apps/web/src/features/learn/exercises/PlayBothSides.tsx
 #: apps/web/src/features/learn/puzzles/PlacementPage.tsx
 msgid "Try again"
-msgstr ""
+msgstr "Nochmal versuchen"
 
 #: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
 msgid "Try another theme, or Mix for all of them."
-msgstr ""
+msgstr "Probier ein anderes Thema oder Mix für alle."
 
 #: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
 msgid "Try Mix"
-msgstr ""
+msgstr "Mix probieren"
 
 #: apps/web/src/features/learn/lesson/SchoolLesson.tsx
 msgid "Try saving again"
-msgstr ""
+msgstr "Erneut speichern"
 
 #: apps/web/src/features/learn/exercises/PlayBothSides.tsx
 msgid "unknown error"
-msgstr ""
+msgstr "unbekannter Fehler"
 
 #: apps/web/src/features/learn/openings/AddFromGame.tsx
 msgid "Unknown opening"
-msgstr ""
+msgstr "Unbekannte Eröffnung"
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "Unnamed line"
-msgstr ""
+msgstr "Unbenannte Variante"
 
 #: apps/web/src/features/learn/home/SchoolPage.tsx
 msgid "Up next"
-msgstr ""
+msgstr "Als Nächstes"
 
 #: apps/web/src/features/learn/openings/AddFromGame.tsx
 msgid "Use <0>{best}</0>"
-msgstr ""
+msgstr "<0>{best}</0> nehmen"
 
 #: apps/web/src/features/learn/exercises/VisualizeScreen.tsx
 msgid "Visualize the board"
-msgstr ""
+msgstr "Das Brett vorstellen"
 
 #: apps/web/src/features/learn/coach/planView.ts
 msgid "vs {bot} bot, coach on"
-msgstr ""
+msgstr "gegen Bot {bot}, Coach an"
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "vs {botName} bot"
-msgstr ""
+msgstr "gegen Bot {botName}"
 
 #: apps/web/src/features/learn/openings/AddFromGame.tsx
 msgid "vs {opponent}"
-msgstr ""
+msgstr "gegen {opponent}"
 
 #: apps/web/src/features/learn/puzzles/copy.ts
 msgid "Watch their move first."
-msgstr ""
+msgstr "Schau dir zuerst den gegnerischen Zug an."
 
 #: apps/web/src/features/learn/coach/PlanPage.tsx
 msgid "Weak spots"
-msgstr ""
+msgstr "Schwächen"
 
 #: apps/web/src/features/learn/coach/PlanPage.tsx
 msgid "Weeks in a row (Monday to Sunday) in which you finished all three steps of the plan."
-msgstr ""
+msgstr "Wochen in Folge (Montag bis Sonntag), in denen du alle drei Schritte des Plans geschafft hast."
 
 #: apps/web/src/features/learn/exercises/PlayBothSides.tsx
 msgid "Well held! The position stayed about as good as when you started."
-msgstr ""
+msgstr "Gut gehalten! Die Stellung ist etwa so gut geblieben wie am Anfang."
 
 #: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
 msgid "What do they want?"
-msgstr ""
+msgstr "Was will der Gegner?"
 
 #: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
 msgid "What does Black want?"
-msgstr ""
+msgstr "Was will Schwarz?"
 
 #: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
 msgid "What does White want?"
-msgstr ""
+msgstr "Was will Weiß?"
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "What players rated 1800 and up on Lichess chose in this position. The course move is first."
-msgstr ""
+msgstr "Was Spieler mit 1800+ Wertung auf Lichess in dieser Stellung gewählt haben. Der Kurszug steht oben."
 
 #: apps/web/src/features/learn/home/links.ts
 msgid "What your recent games say you should practice, and a plan for the week."
-msgstr ""
+msgstr "Was du laut deinen letzten Partien üben solltest, plus ein Wochenplan."
 
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "What's that word?"
-msgstr ""
+msgstr "Was heißt das?"
 
 #: apps/web/src/features/learn/openings/AddFromGame.tsx
 msgid "White"
-msgstr ""
+msgstr "Weiß"
 
 #: apps/web/src/features/learn/exercises/GuessScreen.tsx
 msgid "White played [[{move}]]!"
-msgstr ""
+msgstr "Weiß hat [[{move}]] gespielt!"
 
 #: apps/web/src/features/learn/exercises/GuessScreen.tsx
 msgid "White played [[{move}]]."
-msgstr ""
+msgstr "Weiß hat [[{move}]] gespielt."
 
 #: apps/web/src/features/learn/openings/ReviewPage.tsx
 msgid "White to move"
-msgstr ""
+msgstr "Weiß am Zug"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "White to move · what do you play?"
-msgstr ""
+msgstr "Weiß am Zug · was spielst du?"
 
 #: apps/web/src/features/learn/puzzles/puzzle.ts
 msgid "White to move. Find the mate."
-msgstr ""
+msgstr "Weiß am Zug. Finde das Matt."
 
 #: apps/web/src/features/learn/puzzles/puzzle.ts
 msgid "White to move. Mate in 1."
-msgstr ""
+msgstr "Weiß am Zug. Matt in 1."
 
 #: apps/web/src/features/learn/puzzles/puzzle.ts
 msgid "White to move. Mate in 2."
-msgstr ""
+msgstr "Weiß am Zug. Matt in 2."
 
 #: apps/web/src/features/learn/puzzles/puzzle.ts
 msgid "White to move. Win something."
-msgstr ""
+msgstr "Weiß am Zug. Gewinne etwas."
 
 #: apps/web/src/features/learn/exercises/StructuresScreen.tsx
 msgid "White wants"
-msgstr ""
+msgstr "Weiß will"
 
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "White wins"
-msgstr ""
+msgstr "Weiß gewinnt"
 
 #: apps/web/src/features/learn/exercises/Feedback.tsx
 msgid "Why?"
-msgstr ""
+msgstr "Warum?"
 
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "With perfect play this side can't do better than a draw. See how long you last."
-msgstr ""
+msgstr "Bei perfektem Spiel schafft diese Seite höchstens ein Remis. Mal sehen, wie lange du durchhältst."
 
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "With perfect play this side loses. See how long you last."
-msgstr ""
+msgstr "Bei perfektem Spiel verliert diese Seite. Mal sehen, wie lange du durchhältst."
 
 #: apps/web/src/features/learn/lesson/LessonPlayer.tsx
 msgid "Words:"
-msgstr ""
+msgstr "Begriffe:"
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "Yes, [[{san}]]."
-msgstr ""
+msgstr "Ja, [[{san}]]."
 
 #: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
 msgid "Yes, that is a threat."
-msgstr ""
+msgstr "Ja, das ist eine Drohung."
 
 #: apps/web/src/features/learn/exercises/PlayBothSides.tsx
 msgid "You are Black. Play {moves} moves with this plan: {plan}"
-msgstr ""
+msgstr "Du bist Schwarz. Spiel {moves} Züge mit diesem Plan: {plan}"
 
 #: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
 msgid "You are Black. White just played {san}. Before you pick your move, find every threat."
-msgstr ""
+msgstr "Du bist Schwarz. Weiß hat gerade {san} gespielt. Finde alle Drohungen, bevor du ziehst."
 
 #: apps/web/src/features/learn/coach/dangerText.ts
 msgid "You are in check, so that comes first."
-msgstr ""
+msgstr "Du stehst im Schach, das geht vor."
 
 #: apps/web/src/features/learn/coach/dangerText.ts
 msgid "You are in check! Move the king, block or capture."
-msgstr ""
+msgstr "Du stehst im Schach! Zieh den König, blocke oder schlag."
 
 #: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
 msgid "You are White. Black just played {san}. Before you pick your move, find every threat."
-msgstr ""
+msgstr "Du bist Weiß. Schwarz hat gerade {san} gespielt. Finde alle Drohungen, bevor du deinen Zug wählst."
 
 #: apps/web/src/features/learn/exercises/PlayBothSides.tsx
 msgid "You are White. Play {moves} moves with this plan: {plan}"
-msgstr ""
+msgstr "Du bist Weiß. Spiel {moves} Züge mit diesem Plan: {plan}"
 
 #: apps/web/src/features/learn/coach/dangerText.ts
 msgid "You can check with {mine}."
-msgstr ""
+msgstr "Du kannst mit {mine} Schach geben."
 
 #: apps/web/src/features/learn/coach/dangerText.ts
 msgid "You can check with {mine}. They could check with {theirs}."
-msgstr ""
+msgstr "Du kannst mit {mine} Schach geben. Dein Gegner könnte mit {theirs} Schach geben."
 
 #: apps/web/src/features/learn/lesson/SchoolLesson.tsx
 msgid "You earned"
-msgstr ""
+msgstr "Verdient:"
 
 #: apps/web/src/features/learn/puzzles/copy.ts
 msgid "You missed a back-rank mate like this against {opponent} on {day}. This puzzle is from that game."
-msgstr ""
+msgstr "Du hast am {day} gegen {opponent} ein ähnliches Grundreihenmatt verpasst. Diese Aufgabe stammt aus der Partie."
 
 #: apps/web/src/features/learn/puzzles/copy.ts
 msgid "You missed a back-rank mate like this against {opponent} today. This puzzle is from that game."
-msgstr ""
+msgstr "Du hast heute gegen {opponent} ein ähnliches Grundreihenmatt verpasst. Diese Aufgabe stammt aus der Partie."
 
 #: apps/web/src/features/learn/puzzles/copy.ts
 msgid "You missed a fork like this against {opponent} on {day}. This puzzle is from that game."
-msgstr ""
+msgstr "Du hast am {day} gegen {opponent} eine ähnliche Gabel verpasst. Diese Aufgabe stammt aus der Partie."
 
 #: apps/web/src/features/learn/puzzles/copy.ts
 msgid "You missed a fork like this against {opponent} today. This puzzle is from that game."
-msgstr ""
+msgstr "Du hast heute gegen {opponent} eine ähnliche Gabel verpasst. Diese Aufgabe stammt aus der Partie."
 
 #: apps/web/src/features/learn/puzzles/copy.ts
 msgid "You missed a pin like this against {opponent} on {day}. This puzzle is from that game."
-msgstr ""
+msgstr "Du hast am {day} gegen {opponent} eine ähnliche Fesselung verpasst. Diese Aufgabe stammt aus der Partie."
 
 #: apps/web/src/features/learn/puzzles/copy.ts
 msgid "You missed a pin like this against {opponent} today. This puzzle is from that game."
-msgstr ""
+msgstr "Du hast heute gegen {opponent} eine ähnliche Fesselung verpasst. Diese Aufgabe stammt aus der Partie."
 
 #: apps/web/src/features/learn/puzzles/copy.ts
 msgid "You missed a winning move like this against {opponent} on {day}. This puzzle is from that game."
-msgstr ""
+msgstr "Du hast am {day} gegen {opponent} einen ähnlichen Gewinnzug verpasst. Diese Aufgabe stammt aus der Partie."
 
 #: apps/web/src/features/learn/puzzles/copy.ts
 msgid "You missed a winning move like this against {opponent} today. This puzzle is from that game."
-msgstr ""
+msgstr "Du hast heute gegen {opponent} einen ähnlichen Gewinnzug verpasst. Diese Aufgabe stammt aus der Partie."
 
 #: apps/web/src/features/learn/exercises/LevelResult.tsx
 msgid "You need {need} of {total} to pass. Try a fresh set."
-msgstr ""
+msgstr "Du brauchst {need} von {total} zum Bestehen. Versuch eine neue Runde."
 
 #: apps/web/src/features/learn/puzzles/PlacementPage.tsx
 msgid "You passed!"
-msgstr ""
+msgstr "Bestanden!"
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "You won!"
-msgstr ""
+msgstr "Gewonnen!"
 
 #: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
 msgid "You've done every puzzle near your level here"
-msgstr ""
+msgstr "Du hast hier alle Aufgaben auf deinem Niveau gelöst"
 
 #: apps/web/src/features/learn/openings/OpeningsPage.tsx
 msgid "Your <0>repertoire</0>"
-msgstr ""
+msgstr "Dein <0>Repertoire</0>"
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "Your <0>repertoire</0> brings these positions back for short reviews."
-msgstr ""
+msgstr "Dein <0>Repertoire</0> holt diese Stellungen für kurze Wiederholungen zurück."
 
 #: apps/web/src/features/learn/openings/RepertoireSkill.tsx
 msgid "Your <0>repertoire</0> is the openings you play. Each level asks for more positions you know by heart: answer a position right in a review and it counts as learned."
-msgstr ""
+msgstr "Dein <0>Repertoire</0> sind die Eröffnungen, die du spielst. Jede Stufe verlangt mehr Stellungen, die du auswendig kennst: Löst du eine Stellung in der Wiederholung richtig, gilt sie als gelernt."
 
 #: apps/web/src/features/learn/puzzles/PlacementPage.tsx
 msgid "Your answers"
-msgstr ""
+msgstr "Deine Antworten"
 
 #: apps/web/src/features/learn/coach/dangerText.ts
 msgctxt "danger check"
 msgid "your bishop"
-msgstr ""
+msgstr "dein Läufer"
 
 #: apps/web/src/features/learn/exercises/GuessScreen.tsx
 msgid "Your guesses"
-msgstr ""
+msgstr "Deine Schätzungen"
 
 #: apps/web/src/features/learn/coach/dangerText.ts
 msgctxt "danger check"
 msgid "your king"
-msgstr ""
+msgstr "dein König"
 
 #: apps/web/src/features/learn/coach/dangerText.ts
 msgctxt "danger check"
 msgid "your knight"
-msgstr ""
+msgstr "dein Springer"
 
 #: apps/web/src/features/learn/endgames/endgameRules.ts
 msgid "Your last piece is gone, so the game is a draw."
-msgstr ""
+msgstr "Deine letzte Figur ist weg, also ist es Remis."
 
 #: apps/web/src/features/learn/puzzles/copy.ts
 msgid "Your move. Take your time."
-msgstr ""
+msgstr "Du bist dran. Lass dir Zeit."
 
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "Your move. What does this course play here?"
-msgstr ""
+msgstr "Du bist dran. Was spielt dieser Kurs hier?"
 
 #: apps/web/src/features/learn/openings/AddFromGame.tsx
 msgid "Your opening moves, up to where the game left the known lines."
-msgstr ""
+msgstr "Deine Eröffnungszüge, bis die Partie die bekannten Varianten verlassen hat."
 
 #: apps/web/src/features/learn/coach/dangerText.ts
 msgctxt "danger check"
 msgid "your pawn"
-msgstr ""
+msgstr "dein Bauer"
 
 #: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
 msgid "Your puzzle level"
-msgstr ""
+msgstr "Deine Aufgabenstufe"
 
 #: apps/web/src/features/learn/coach/dangerText.ts
 msgctxt "danger check"
 msgid "your queen"
-msgstr ""
+msgstr "deine Dame"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 #: apps/web/src/features/learn/openings/RepertoireSkill.tsx
 #: apps/web/src/features/learn/openings/ReviewPage.tsx
 msgid "Your repertoire"
-msgstr ""
+msgstr "Dein Repertoire"
 
 #: apps/web/src/features/learn/openings/ReviewPage.tsx
 msgid "Your repertoire · review"
-msgstr ""
+msgstr "Dein Repertoire · Wiederholung"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "Your repertoire is empty"
-msgstr ""
+msgstr "Dein Repertoire ist leer"
 
 #: apps/web/src/features/learn/openings/ReviewPage.tsx
 msgid "Your repertoire plays {expectedMoves}. {comeBack}"
-msgstr ""
+msgstr "Dein Repertoire spielt {expectedMoves}. {comeBack}"
 
 #: apps/web/src/features/learn/coach/dangerText.ts
 msgctxt "danger check"
 msgid "your rook"
-msgstr ""
+msgstr "dein Turm"
 
 #: apps/web/src/features/learn/exercises/GuessScreen.tsx
 msgid "Your score"
-msgstr ""
+msgstr "Deine Punkte"
 
 #: apps/web/src/features/learn/coach/PlanPage.tsx
 #: apps/web/src/features/learn/home/links.ts
 msgid "Your weak spots"
-msgstr ""
+msgstr "Deine Schwächen"

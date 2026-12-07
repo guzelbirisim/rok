@@ -4,6 +4,7 @@ import { EnginePool } from './engine/pool';
 import { type Env, SERVER_ROOT } from './env';
 import { modes } from './modes';
 import { AchievementsService } from './modules/achievements/service';
+import { ReleaseAnnouncer } from './modules/announcements/service';
 import { LoginHandoffs } from './modules/auth/handoff';
 import { ChaosQueueService } from './modules/chaos/service';
 import { ChesscomService } from './modules/chesscom/service';
@@ -21,6 +22,7 @@ import { LobbyService } from './modules/lobby/service';
 import { OpeningsService } from './modules/openings/service';
 import { ProfileService } from './modules/profile/service';
 import { PuzzlesService } from './modules/puzzles/service';
+import { RatingService } from './modules/rating/service';
 import { ReactionService } from './modules/reactions/service';
 import { RoomBoardsService } from './modules/rooms/service';
 import { SchoolService } from './modules/school/service';
@@ -59,6 +61,8 @@ export interface Services {
   chesscom: ChesscomService;
   share: ShareService;
   profile: ProfileService;
+  /** The estimated rating on your own You page. */
+  rating: RatingService;
   engine: ChessEngine;
   daily: DailyService;
   sessions: SessionService;
@@ -75,6 +79,8 @@ export interface Services {
   plays: CommunityPlays;
   /** Discord servers, group DMs and DMs Rok is used in, with server names and counts (owner's view). */
   communities: CommunitiesService;
+  /** Posts new releases' What's new notes to the community server's #announcements (ANNOUNCE_RELEASES). */
+  announcements: ReleaseAnnouncer;
   learn: LearnService;
   school: SchoolService;
   puzzles: PuzzlesService;
@@ -122,6 +128,13 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
   const chaosQueue = new ChaosQueueService({ rooms, events, sessions, time: systemTime });
   const plays = new CommunityPlays({ db, events, rooms, sessions, users, time: systemTime });
   const communities = new CommunitiesService({ db, discord, time: systemTime });
+  const announcements = new ReleaseAnnouncer({
+    db,
+    discord,
+    time: systemTime,
+    mode: env.ANNOUNCE_RELEASES === '1' ? 'post' : env.ANNOUNCE_RELEASES === 'dry-run' ? 'dry-run' : 'off',
+    siteUrl: env.PUBLIC_URL,
+  });
   metrics.watch({
     rooms: () => rooms.size,
     largestRoom: () => rooms.largest(),
@@ -178,6 +191,7 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     chesscom,
     share: new ShareService({ publicUrl: env.PUBLIC_URL, games, discord }),
     profile: new ProfileService({ db, users, chesscom }),
+    rating: new RatingService({ db, learn }),
     engine,
     daily,
     sessions,
@@ -189,6 +203,7 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     launches: new LaunchIntents(),
     plays,
     communities,
+    announcements,
     learn,
     school: new SchoolService({ puzzles }),
     puzzles,

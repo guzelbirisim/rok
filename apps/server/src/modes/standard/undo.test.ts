@@ -129,7 +129,10 @@ describe('takebacks', () => {
     await play(alice, bob, id, ['g2g4', 'd8h4']);
     const end = current(id);
     expect(end.result).toMatchObject({ kind: 'win', winners: ['black'], reason: 'checkmate' });
-    expect(t.services.games.get(end.gameIds[0] ?? '')?.moves).toEqual(['f2f3', 'e7e5', 'g2g4', 'd8h4']);
+    const game = t.services.games.get(end.gameIds[0] ?? '');
+    expect(game?.moves).toEqual(['f2f3', 'e7e5', 'g2g4', 'd8h4']);
+    // The estimated rating skips games with takebacks, so the record says who took one.
+    expect(game?.meta?.assists).toEqual({ white: { hints: 0, takebacks: 1 }, black: { hints: 0, takebacks: 0 } });
   });
 
   it('is off in tournament games', async () => {

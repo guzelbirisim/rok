@@ -2,8 +2,9 @@ import { msg } from '@lingui/core/macro';
 import { createContext, type ReactNode, use } from 'react';
 import { cn } from '@/lib/utils';
 
-/** A tall game button (Draw, Undo, Resign): icon over a short label, sharing the row's width equally. */
-export const ACTION_BUTTON = 'h-14 min-w-0 flex-1 flex-col gap-1 px-1.5 text-[11px] [&_svg]:size-5';
+/** A tall game button (Draw, Undo, Resign): icon over a short label, sharing the row's width equally; a long label wraps. */
+export const ACTION_BUTTON =
+  'h-auto min-h-14 min-w-0 flex-1 flex-col gap-1 whitespace-normal px-1 py-1 text-center text-[11px] leading-[1.1] [&_svg]:size-5';
 
 /** Resign stands out from the other game buttons without being a red call to action. */
 export const RESIGN_BUTTON = cn(ACTION_BUTTON, 'text-warning');

@@ -203,7 +203,13 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
   }
 
   const shownFen = pending?.fen ?? attempt.fen;
-  const premove = usePremove({ fen: shownFen, myColor: attempt.color, onMove, enabled: attempt.status === 'playing' });
+  const premove = usePremove({
+    id: `daily:${attempt.number}`,
+    fen: shownFen,
+    myColor: attempt.color,
+    onMove,
+    enabled: attempt.status === 'playing',
+  });
 
   const board8 = (
     <FinalPauseContext value={pausing}>

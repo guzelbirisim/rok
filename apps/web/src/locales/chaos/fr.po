@@ -9,976 +9,976 @@ msgstr ""
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "{a} vs {b}"
-msgstr ""
+msgstr "{a} contre {b}"
 
 #: apps/web/src/features/chaos/DraftScreen.tsx
 msgid "{army} choosing"
-msgstr ""
+msgstr "{army} choisit"
 
 #: apps/web/src/features/chaos/DraftScreen.tsx
 msgid "{army} ready"
-msgstr ""
+msgstr "{army} prêt"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "{army} to move"
-msgstr ""
+msgstr "Trait à {army}"
 
 #: apps/web/src/features/modes/chaos/ChaosReplay.tsx
 msgid "{count} of 3 checks"
-msgstr ""
+msgstr "{count} échecs sur 3"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "{intro} Each move has 30 seconds."
-msgstr ""
+msgstr "{intro} Tu as 30 secondes par coup."
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "{name} (you)"
-msgstr ""
+msgstr "{name} (toi)"
 
 #: apps/web/src/features/modes/chaos/index.ts
 msgid "{name} offers a draw"
-msgstr ""
+msgstr "{name} propose nulle"
 
 #: apps/web/src/features/chaos/ChaosPocket.tsx
 msgid "{name}: {count}"
-msgstr ""
+msgstr "{name} : {count}"
 
 #: apps/web/src/features/chaos/boardText.ts
 msgid "{owner} {piece} on {square}"
-msgstr ""
+msgstr "{piece} {owner} en {square}"
 
 #: apps/web/src/features/modes/chaosffa/index.ts
 msgid "{rules}"
-msgstr ""
+msgstr "{rules}"
 
 #: apps/web/src/features/modes/chaos/index.ts
 msgid "{rules} · {clock}"
-msgstr ""
+msgstr "{rules} · {clock}"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "{rules} · {clock} · anyone here"
-msgstr ""
+msgstr "{rules} · {clock} · tout le monde ici"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "{rules} · 3 or 4 players"
-msgstr ""
+msgstr "{rules} · 3 ou 4 joueurs"
 
 #: apps/web/src/features/chaos/DraftScreen.tsx
 msgid "{secondsLeft} seconds left"
-msgstr ""
+msgstr "{secondsLeft} secondes restantes"
 
 #: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
 msgid "{side} · {checks} of 3 checks"
-msgstr ""
+msgstr "{side} · {checks} échecs sur 3"
 
 #: apps/web/src/features/chaos/boardText.ts
 msgid "{square}, hidden by fog"
-msgstr ""
+msgstr "{square}, dans le brouillard"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "{streakName}: {wins, plural, one {# win in a row} other {# wins in a row}}"
-msgstr ""
+msgstr "{streakName} : {wins, plural, one {# victoire d'affilée} other {# victoires d'affilée}}"
 
 #: apps/web/src/features/modes/chaos/index.ts
 msgid "1 v 1"
-msgstr ""
+msgstr "1 contre 1"
 
 #: apps/web/src/features/modes/chaosffa/index.ts
 msgid "3 or 4"
-msgstr ""
+msgstr "3 ou 4"
 
 #: apps/web/src/features/chaos/ChaosPreview.tsx
 msgid "3 or 4 armies, everyone for themselves. The last king standing wins."
-msgstr ""
+msgstr "3 ou 4 armées, chacun pour soi. Le dernier roi debout gagne."
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 #: apps/web/src/features/modes/chaosffa/index.ts
 msgid "30 seconds a move"
-msgstr ""
+msgstr "30 secondes par coup"
 
 #: apps/web/src/features/chaos/ChaosPreview.tsx
 msgid "A capture blows up every piece next to it, except pawns."
-msgstr ""
+msgstr "Une prise fait exploser toutes les pièces voisines, sauf les pions."
 
 #: apps/web/src/features/modes/chaosffa/index.ts
 msgid "A player who is out, resigns or has no move leaves their pieces behind as grey stones. They block the way and can be taken, but never move."
-msgstr ""
+msgstr "Un joueur éliminé, qui abandonne ou n'a plus de coup laisse ses pièces en pierres grises. Elles bloquent le passage et peuvent être prises, mais ne bougent jamais."
 
 #: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
 msgid "Abort"
-msgstr ""
+msgstr "Annuler"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Amazon"
-msgstr ""
+msgstr "Amazone"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Antichess"
-msgstr ""
+msgstr "Antichess"
 
 #: apps/web/src/features/chaos/DraftScreen.tsx
 msgid "Armies are being drafted"
-msgstr ""
+msgstr "Draft des armées en cours"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "as the last king standing"
-msgstr ""
+msgstr "en dernier roi debout"
 
 #: apps/web/src/features/chaos/labels.ts
 #: apps/web/src/features/chaos/presets.ts
 msgid "Atomic"
-msgstr ""
+msgstr "Atomique"
 
 #: apps/web/src/features/chaos/DraftScreen.tsx
 msgid "Auto place"
-msgstr ""
+msgstr "Placement auto"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "Back in"
-msgstr ""
+msgstr "Reprendre"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "Beta"
-msgstr ""
+msgstr "Bêta"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Bishop"
-msgstr ""
+msgstr "Fou"
 
 #: apps/web/src/features/chaos/ChaosPreview.tsx
 #: apps/web/src/features/chaos/labels.ts
 #: apps/web/src/features/modes/chaos/ChaosSetup.tsx
 msgid "Black"
-msgstr ""
+msgstr "Noirs"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "Blown up"
-msgstr ""
+msgstr "Explosé"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Blue"
-msgstr ""
+msgstr "Bleu"
 
 #: apps/web/src/features/chaos/DraftScreen.tsx
 msgid "Buy one {name} for {points, plural, one {# point} other {# points}}"
-msgstr ""
+msgstr "Acheter un {name} pour {points, plural, one {# point} other {# points}}"
 
 #: apps/web/src/features/chaos/DraftScreen.tsx
 msgid "Buy one {name} for {points} points, you have {count}"
-msgstr ""
+msgstr "Acheter un {name} pour {points} points, tu en as {count}"
 
 #: apps/web/src/features/chaos/DraftScreen.tsx
 msgid "Buy your army"
-msgstr ""
+msgstr "Achète ton armée"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "by blowing up the king"
-msgstr ""
+msgstr "en faisant exploser le roi"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "by losing every piece"
-msgstr ""
+msgstr "en perdant toutes ses pièces"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "by reaching the hill"
-msgstr ""
+msgstr "en atteignant le centre"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "by taking every pawn"
-msgstr ""
+msgstr "en prenant tous les pions"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "by taking the king"
-msgstr ""
+msgstr "en prenant le roi"
 
 #: apps/web/src/features/chaos/boardText.ts
 msgid "Cancel"
-msgstr ""
+msgstr "Annuler"
 
 #: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
 msgid "Cancel the game before it gets going. Nobody wins or loses."
-msgstr ""
+msgstr "Annule la partie avant qu'elle démarre. Personne ne gagne ni ne perd."
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Cannon"
-msgstr ""
+msgstr "Canon"
 
 #: apps/web/src/features/chaos/DropCoach.tsx
 msgid "Captured pieces join your army. Drag one onto the board."
-msgstr ""
+msgstr "Les pièces prises rejoignent ton armée. Fais-en glisser une sur l'échiquier."
 
 #: apps/web/src/features/chaos/copy.ts
 msgid "Captures explode and take out every piece next to them, except pawns. Kings can't capture. Blow up the enemy king to win."
-msgstr ""
+msgstr "Chaque prise explose et élimine toutes les pièces voisines, sauf les pions. Les rois ne peuvent pas prendre. Fais exploser le roi adverse pour gagner."
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "Challenge"
-msgstr ""
+msgstr "Défier"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "Challenge {name}"
-msgstr ""
+msgstr "Défier {name}"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "Challenge a friend"
-msgstr ""
+msgstr "Défier un ami"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "Challenge is up! Anyone here can take it."
-msgstr ""
+msgstr "Défi lancé ! N'importe qui ici peut le relever."
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "Challenge sent to {name}"
-msgstr ""
+msgstr "Défi envoyé à {name}"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 #: apps/web/src/features/chaos/ChaosPreview.tsx
 msgid "Change rules"
-msgstr ""
+msgstr "Changer les règles"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "Chaos"
-msgstr ""
+msgstr "Chaos"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Chaos · {rules}"
-msgstr ""
+msgstr "Chaos · {rules}"
 
 #: apps/web/src/features/modes/chaos/index.ts
 msgid "Chaos Duel"
-msgstr ""
+msgstr "Duel Chaos"
 
 #: apps/web/src/features/modes/chaosffa/index.ts
 msgid "Chaos Free-for-all"
-msgstr ""
+msgstr "Chaos chacun pour soi"
 
 #: apps/web/src/features/chaos/copy.ts
 msgid "Check the enemy king three times to win."
-msgstr ""
+msgstr "Mets le roi adverse en échec trois fois pour gagner."
 
 #: apps/web/src/features/modes/chaos/index.ts
 msgid "Chess with a twist. Each game picks its rules; they show as chips above the board. Tap one to read it."
-msgstr ""
+msgstr "Les échecs, avec une surprise. Chaque partie tire ses règles, affichées en étiquettes au-dessus de l'échiquier. Touches-en une pour la lire."
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Chess960"
-msgstr ""
+msgstr "Chess960"
 
 #: apps/web/src/features/chaos/DraftScreen.tsx
 msgid "Chess960 shuffles your back row, so you only buy."
-msgstr ""
+msgstr "Le Chess960 mélange ta dernière rangée, tu ne fais qu'acheter."
 
 #: apps/web/src/features/chaos/seats.ts
 msgid "Choosing an army"
-msgstr ""
+msgstr "Choisit une armée"
 
 #: apps/web/src/features/chaos/labels.ts
 #: apps/web/src/features/chaos/presets.ts
 #: apps/web/src/features/modes/chaos/index.ts
 msgid "Crazyhouse"
-msgstr ""
+msgstr "Crazyhouse"
 
 #: apps/web/src/features/chaos/CustomSheet.tsx
 #: apps/web/src/features/chaos/presets.ts
 msgid "Custom"
-msgstr ""
+msgstr "Personnalisé"
 
 #: apps/web/src/features/chaos/CustomSheet.tsx
 msgid "Custom duel"
-msgstr ""
+msgstr "Duel personnalisé"
 
 #: apps/web/src/features/modes/chaosffa/index.ts
 msgid "Don't pick a fight with one player: the others get free shots at you both."
-msgstr ""
+msgstr "Ne t'acharne pas sur un seul joueur : les autres vous attaqueront tous les deux sans risque."
 
 #: apps/web/src/features/chaos/CustomSheet.tsx
 msgid "Done"
-msgstr ""
+msgstr "Terminé"
 
 #: apps/web/src/features/chaos/labels.ts
 #: apps/web/src/features/chaos/presets.ts
 msgid "Draft"
-msgstr ""
+msgstr "Draft"
 
 #: apps/web/src/features/chaos/CompactParts.tsx
 msgid "Draft {seconds}s"
-msgstr ""
+msgstr "Draft {seconds} s"
 
 #: apps/web/src/features/chaos/MutatorPicker.tsx
 msgid "Draft does not mix with {variantName}."
-msgstr ""
+msgstr "Le Draft ne se combine pas avec {variantName}."
 
 #: apps/web/src/features/chaos/seats.ts
 msgid "Draft: pick your army"
-msgstr ""
+msgstr "Draft : choisis ton armée"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Draughts king"
-msgstr ""
+msgstr "Dame de dames"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Draughts man"
-msgstr ""
+msgstr "Pion de dames"
 
 #: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
 msgctxt "offer"
 msgid "Draw"
-msgstr ""
+msgstr "Nulle"
 
 #: apps/web/src/features/modes/chaosffa/index.ts
 msgid "Each move has its own 30 second timer. If it runs out, a random move is played for you."
-msgstr ""
+msgstr "Chaque coup a son propre minuteur de 30 secondes. S'il expire, un coup aléatoire est joué pour toi."
 
 #: apps/web/src/features/modes/chaos/index.ts
 msgid "Every game is different: check the chips before your first move."
-msgstr ""
+msgstr "Chaque partie est différente : regarde les étiquettes avant ton premier coup."
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "Every move has its own 30 second timer. If it runs out, a random move is played for that player."
-msgstr ""
+msgstr "Chaque coup a son propre minuteur de 30 secondes. S'il expire, un coup aléatoire est joué pour ce joueur."
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "Everyone gets in line. The first two play, the winner stays on and the loser goes to the back."
-msgstr ""
+msgstr "Tout le monde fait la queue. Les deux premiers jouent, le gagnant reste et le perdant retourne au bout de la file."
 
 #: apps/web/src/features/chaos/MutatorPicker.tsx
 msgid "Extras"
-msgstr ""
+msgstr "Extras"
 
 #: apps/web/src/features/chaos/DraftScreen.tsx
 msgid "Fill up"
-msgstr ""
+msgstr "Compléter"
 
 #: apps/web/src/features/chaos/labels.ts
 #: apps/web/src/features/chaos/presets.ts
 #: apps/web/src/features/modes/chaos/index.ts
 msgid "Fog"
-msgstr ""
+msgstr "Brouillard"
 
 #: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
 msgid "Fog: you see what your pieces reach"
-msgstr ""
+msgstr "Brouillard : tu vois ce que tes pièces atteignent"
 
 #: apps/web/src/features/chaos/presets.ts
 msgid "Free-for-all"
-msgstr ""
+msgstr "Chacun pour soi"
 
 #: apps/web/src/features/chaos/CustomSheet.tsx
 msgid "Free-for-all rules"
-msgstr ""
+msgstr "Règles du chacun pour soi"
 
 #: apps/web/src/features/chaos/presets.ts
 msgid "Get in line"
-msgstr ""
+msgstr "Rejoindre la file"
 
 #: apps/web/src/features/chaos/copy.ts
 msgid "Get your king to one of the four middle squares to win. Checkmate wins too."
-msgstr ""
+msgstr "Amène ton roi sur une des quatre cases centrales pour gagner. Le mat fait gagner aussi."
 
 #: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
 msgid "Give up this game. Your opponent wins."
-msgstr ""
+msgstr "Abandonne cette partie. Ton adversaire gagne."
 
 #: apps/web/src/features/chaos/boardText.ts
 msgid "Go to {square}"
-msgstr ""
+msgstr "Aller en {square}"
 
 #: apps/web/src/features/chaos/DropCoach.tsx
 msgid "Got it"
-msgstr ""
+msgstr "Compris"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Green"
-msgstr ""
+msgstr "Vert"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Grey stone"
-msgstr ""
+msgstr "Pierre grise"
 
 #: apps/web/src/features/modes/chaosffa/index.ts
 msgid "Grey stones"
-msgstr ""
+msgstr "Pierres grises"
 
 #: apps/web/src/features/modes/chaosffa/index.ts
 msgid "Guard your king from every side. Anyone can reach it."
-msgstr ""
+msgstr "Protège ton roi de tous les côtés. Tout le monde peut l'atteindre."
 
 #: apps/web/src/features/chaos/ChaosPreview.tsx
 msgid "Guest pieces join in. The Mole digs off one edge and pops up on the other!"
-msgstr ""
+msgstr "Des pièces invitées s'en mêlent. La Taupe creuse d'un bord et ressort de l'autre !"
 
 #: apps/web/src/features/chaos/labels.ts
 #: apps/web/src/features/chaos/presets.ts
 #: apps/web/src/features/modes/chaos/index.ts
 msgid "Guests"
-msgstr ""
+msgstr "Invités"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Horde"
-msgstr ""
+msgstr "Horde"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "How Chaos works"
-msgstr ""
+msgstr "Comment marche Chaos"
 
 #: apps/web/src/features/modes/chaos/index.ts
 #: apps/web/src/features/modes/chaosffa/index.ts
 msgid "How it ends"
-msgstr ""
+msgstr "Comment ça se termine"
 
 #: apps/web/src/features/chaos/DraftScreen.tsx
 msgid "How the draft works"
-msgstr ""
+msgstr "Comment marche le draft"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "King"
-msgstr ""
+msgstr "Roi"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "King of the Hill"
-msgstr ""
+msgstr "Roi de la colline"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "King taken"
-msgstr ""
+msgstr "Roi pris"
 
 #: apps/web/src/features/modes/chaosffa/index.ts
 msgid "Kings can walk into danger and nobody has to escape check. Take a king and that player is out. Pawns become queens on the middle row."
-msgstr ""
+msgstr "Les rois peuvent aller sur une case attaquée et personne n'est obligé de parer un échec. Prends un roi et son joueur est éliminé. Les pions deviennent dames sur la rangée centrale."
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Knight"
-msgstr ""
+msgstr "Cavalier"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "Last: <0>{lastArmy}</0> {lastSan}"
-msgstr ""
+msgstr "Dernier : <0>{lastArmy}</0> {lastSan}"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "Last: <0>{lastArmy}</0> {lastSan} (timer)"
-msgstr ""
+msgstr "Dernier : <0>{lastArmy}</0> {lastSan} (minuteur)"
 
 #: apps/web/src/features/chaos/presets.ts
 msgid "Leave the line"
-msgstr ""
+msgstr "Quitter la file"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "Left the game"
-msgstr ""
+msgstr "A quitté la partie"
 
 #: apps/web/src/features/chaos/copy.ts
 msgid "Lose all your pieces to win. If you can capture, you must. No check: the king is a normal piece."
-msgstr ""
+msgstr "Perds toutes tes pièces pour gagner. Si tu peux prendre, tu dois prendre. Pas d'échec : le roi est une pièce normale."
 
 #: apps/web/src/features/chaos/CustomSheet.tsx
 msgid "Mix any rules you like. Tap the \"?\" next to a row to see what it does."
-msgstr ""
+msgstr "Mélange les règles que tu veux. Touche le « ? » à côté d'une ligne pour voir ce qu'elle fait."
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Mole"
-msgstr ""
+msgstr "Taupe"
 
 #: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "Moves"
-msgstr ""
+msgstr "Coups"
 
 #: apps/web/src/features/chaos/copy.ts
 msgid "Moves like a queen or like a knight. The strongest piece around."
-msgstr ""
+msgstr "Se déplace comme une dame ou comme un cavalier. La pièce la plus forte du jeu."
 
 #: apps/web/src/features/chaos/copy.ts
 msgid "Moves like a rook, but sliding off the left edge brings it back on the right, and the other way round."
-msgstr ""
+msgstr "Se déplace comme une tour, mais en sortant par le bord gauche, elle revient par la droite, et inversement."
 
 #: apps/web/src/features/chaos/copy.ts
 msgid "Moves like a rook. To capture it must jump over exactly one piece, of any color, onto the target."
-msgstr ""
+msgstr "Se déplace comme une tour. Pour prendre, elle doit sauter par-dessus exactement une pièce, de n'importe quelle couleur, jusqu'à la cible."
 
 #: apps/web/src/features/modes/chaosffa/index.ts
 msgid "Mutators"
-msgstr ""
+msgstr "Modificateurs"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "New rules for the next duels"
-msgstr ""
+msgstr "Nouvelles règles pour les prochains duels"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "New rules we are trying out. Things may change. Tell us what is fun!"
-msgstr ""
+msgstr "De nouvelles règles qu'on teste. Ça peut changer. Dis-nous ce qui est fun !"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "Next: {upNext} in {seconds}s"
-msgstr ""
+msgstr "Ensuite : {upNext} dans {seconds} s"
 
 #: apps/web/src/features/modes/chaosffa/index.ts
 msgid "No check"
-msgstr ""
+msgstr "Pas d'échec"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "No moves left"
-msgstr ""
+msgstr "Plus aucun coup"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "Nobody in line yet. Be the first!"
-msgstr ""
+msgstr "Personne dans la file. Sois le premier !"
 
 #: apps/web/src/features/chaos/copy.ts
 msgid "Normal chess rules."
-msgstr ""
+msgstr "Règles normales des échecs."
 
 #: apps/web/src/features/chaos/DraftScreen.tsx
 msgid "Not yet"
-msgstr ""
+msgstr "Pas encore"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "Now: {nowPlaying}"
-msgstr ""
+msgstr "En cours : {nowPlaying}"
 
 #: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
 msgid "Offer a draw: if they agree, nobody wins"
-msgstr ""
+msgstr "Propose nulle : s'il accepte, personne ne gagne"
 
 #: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
 msgid "Offered"
-msgstr ""
+msgstr "Proposée"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "On turn"
-msgstr ""
+msgstr "Au trait"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "Open seat"
-msgstr ""
+msgstr "Place libre"
 
 #: apps/web/src/features/chaos/presets.ts
 msgid "Open table"
-msgstr ""
+msgstr "Ouvrir une table"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "Out · {why}"
-msgstr ""
+msgstr "Éliminé · {why}"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "Out of time"
-msgstr ""
+msgstr "Temps écoulé"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Pawn"
-msgstr ""
+msgstr "Pion"
 
 #: apps/web/src/features/chaos/boardText.ts
 msgid "Pick a piece"
-msgstr ""
+msgstr "Choisis une pièce"
 
 #: apps/web/src/features/chaos/boardText.ts
 msgid "Pick a piece!"
-msgstr ""
+msgstr "Choisis une pièce !"
 
 #: apps/web/src/features/modes/chaos/index.ts
 msgid "Pick a twist"
-msgstr ""
+msgstr "Choisis une surprise"
 
 #: apps/web/src/features/chaos/CustomSheet.tsx
 msgid "Pick the rules for your next game."
-msgstr ""
+msgstr "Choisis les règles de ta prochaine partie."
 
 #: apps/web/src/features/chaos/DraftScreen.tsx
 msgid "Pieces for sale"
-msgstr ""
+msgstr "Pièces à vendre"
 
 #: apps/web/src/features/chaos/copy.ts
 msgid "Pieces from other games join both armies: Amazon, Cannon, Mole and Draughts men."
-msgstr ""
+msgstr "Des pièces d'autres jeux rejoignent les deux armées : Amazone, Canon, Taupe et pions de dames."
 
 #: apps/web/src/features/modes/chaos/index.ts
 msgid "Pieces from other games join both armies."
-msgstr ""
+msgstr "Des pièces venues d'autres jeux rejoignent les deux armées."
 
 #: apps/web/src/features/modes/chaos/index.ts
 msgid "Pieces you capture join your army. Drag one from your pocket onto the board."
-msgstr ""
+msgstr "Les pièces que tu prends rejoignent ton armée. Fais-en glisser une de ta réserve vers l'échiquier."
 
 #: apps/web/src/features/chaos/copy.ts
 msgid "Pieces you capture join your army. On your turn, drop one onto an empty square instead of moving."
-msgstr ""
+msgstr "Les pièces que tu prends rejoignent ton armée. À ton tour, parachutes-en une sur une case vide au lieu de jouer."
 
 #: apps/web/src/features/chaos/ChaosPreview.tsx
 msgid "Pieces you take join your army. Drop them back in!"
-msgstr ""
+msgstr "Les pièces que tu prends rejoignent ton armée. Parachute-les !"
 
 #: apps/web/src/features/chaos/presets.ts
 msgid "Play Atomic"
-msgstr ""
+msgstr "Jouer en Atomique"
 
 #: apps/web/src/features/chaos/presets.ts
 msgid "Play Chaos"
-msgstr ""
+msgstr "Jouer en Chaos"
 
 #: apps/web/src/features/chaos/presets.ts
 msgid "Play Crazyhouse"
-msgstr ""
+msgstr "Jouer en Crazyhouse"
 
 #: apps/web/src/features/chaos/presets.ts
 msgid "Play Custom"
-msgstr ""
+msgstr "Jouer en Personnalisé"
 
 #: apps/web/src/features/chaos/presets.ts
 msgid "Play Draft"
-msgstr ""
+msgstr "Jouer en Draft"
 
 #: apps/web/src/features/chaos/presets.ts
 msgid "Play Fog"
-msgstr ""
+msgstr "Jouer en Brouillard"
 
 #: apps/web/src/features/chaos/presets.ts
 msgid "Play Guests"
-msgstr ""
+msgstr "Jouer avec invités"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "Playing"
-msgstr ""
+msgstr "En partie"
 
 #: apps/web/src/features/chaos/ChaosPocket.tsx
 msgid "Pocket"
-msgstr ""
+msgstr "Réserve"
 
 #: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
 msgid "Pocket hidden by fog"
-msgstr ""
+msgstr "Réserve cachée par le brouillard"
 
 #: apps/web/src/features/chaos/DraftScreen.tsx
 msgid "Points left"
-msgstr ""
+msgstr "Points restants"
 
 #: apps/web/src/features/chaos/DraftScreen.tsx
 msgid "Points you don't spend are spent for you when you tap Ready or the time runs out."
-msgstr ""
+msgstr "Les points non dépensés le sont pour toi quand tu touches Prêt ou que le temps est écoulé."
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Queen"
-msgstr ""
+msgstr "Dame"
 
 #: apps/web/src/features/chaos/ChaosPreview.tsx
 #: apps/web/src/features/modes/chaos/ChaosSetup.tsx
 msgid "Random"
-msgstr ""
+msgstr "Aléatoire"
 
 #: apps/web/src/features/chaos/DraftScreen.tsx
 #: apps/web/src/features/chaos/seats.ts
 msgid "Ready"
-msgstr ""
+msgstr "Prêt"
 
 #: apps/web/src/features/chaos/seats.ts
 msgid "Ready, waiting for {names}"
-msgstr ""
+msgstr "Prêt, en attente de {names}"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Red"
-msgstr ""
+msgstr "Rouge"
 
 #: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "Resign"
-msgstr ""
+msgstr "Abandonner"
 
 #: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "Resign?"
-msgstr ""
+msgstr "Abandonner ?"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "Resigned"
-msgstr ""
+msgstr "A abandonné"
 
 #: apps/web/src/features/chaos/MutatorPicker.tsx
 msgid "Roll the dice"
-msgstr ""
+msgstr "Lancer les dés"
 
 #: apps/web/src/features/chaos/MutatorPicker.tsx
 msgid "Roll the dice picks random rules you can still change. A secret roll stays hidden until the game starts."
-msgstr ""
+msgstr "Lancer les dés choisit des règles au hasard, que tu peux encore modifier. Un tirage secret reste caché jusqu'au début de la partie."
 
 #: apps/web/src/features/chaos/MutatorChips.tsx
 msgid "Rolled"
-msgstr ""
+msgstr "Tiré au dé"
 
 #: apps/web/src/features/chaos/MutatorChips.tsx
 msgid "Rolled with the dice"
-msgstr ""
+msgstr "Tiré aux dés"
 
 #: apps/web/src/features/chaos/MutatorPicker.tsx
 msgid "Rolling"
-msgstr ""
+msgstr "Tirage"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Rook"
-msgstr ""
+msgstr "Tour"
 
 #: apps/web/src/features/chaos/MutatorPicker.tsx
 msgid "Rule roulette"
-msgstr ""
+msgstr "Roulette des règles"
 
 #: apps/web/src/features/chaos/MutatorPicker.tsx
 msgid "Rules"
-msgstr ""
+msgstr "Règles"
 
 #: apps/web/src/features/chaos/MutatorChips.tsx
 msgid "Rules this game"
-msgstr ""
+msgstr "Règles de cette partie"
 
 #: apps/web/src/features/chaos/ChaosRulesButton.tsx
 msgid "Rules: {rules}"
-msgstr ""
+msgstr "Règles : {rules}"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "Seconds left for this move"
-msgstr ""
+msgstr "Secondes restantes pour ce coup"
 
 #: apps/web/src/features/chaos/MutatorPicker.tsx
 msgid "Secret roll"
-msgstr ""
+msgstr "Tirage secret"
 
 #: apps/web/src/features/chaos/MutatorPicker.tsx
 msgid "Secret roll on"
-msgstr ""
+msgstr "Tirage secret activé"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "Secret rules, rolled when the game starts."
-msgstr ""
+msgstr "Règles secrètes, tirées au début de la partie."
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "Secret rules, rolled when the game starts. Could be anything!"
-msgstr ""
+msgstr "Règles secrètes, tirées au début de la partie. Tout est possible !"
 
 #: apps/web/src/features/chaos/DraftScreen.tsx
 msgid "Sell one {name}"
-msgstr ""
+msgstr "Vendre un {name}"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "Sent"
-msgstr ""
+msgstr "Envoyé"
 
 #: apps/web/src/features/chaos/copy.ts
 msgid "Spend 39 points in 60 seconds on an army and set it up. Your king is free. The other army stays secret."
-msgstr ""
+msgstr "Dépense 39 points en 60 secondes pour une armée et place-la. Ton roi est gratuit. L'armée adverse reste secrète."
 
 #: apps/web/src/features/chaos/ChaosPreview.tsx
 msgid "Spend 39 points on your own army. The other one stays secret."
-msgstr ""
+msgstr "Dépense 39 points pour ton armée. Celle d'en face reste secrète."
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Standard"
-msgstr ""
+msgstr "Standard"
 
 #: apps/web/src/features/modes/chaosffa/index.ts
 msgid "Standard or Atomic rules, plus Guests, Fog and Draft if the host turned them on. Tap a chip above the board to read it."
-msgstr ""
+msgstr "Règles Standard ou Atomique, plus Invités, Brouillard et Draft si l'hôte les a activés. Touche une étiquette au-dessus de l'échiquier pour la lire."
 
 #: apps/web/src/features/chaos/copy.ts
 msgid "Steps and jumps one square in any diagonal direction, forward or back."
-msgstr ""
+msgstr "Avance et saute d'une case en diagonale, en avant ou en arrière."
 
 #: apps/web/src/features/chaos/copy.ts
 msgid "Steps one square diagonally forward. It captures by jumping over a neighbor onto the empty square behind, and may keep jumping. It becomes a Draughts king on the last row."
-msgstr ""
+msgstr "Avance d'une case en diagonale. Il prend en sautant par-dessus une pièce voisine vers la case vide derrière, et peut continuer à sauter. Il devient une dame de dames sur la dernière rangée."
 
 #: apps/web/src/features/chaos/boardText.ts
 msgid "Stop on {square}"
-msgstr ""
+msgstr "S'arrêter en {square}"
 
 #: apps/web/src/features/modes/chaos/index.ts
 msgid "Strange rules, one on one"
-msgstr ""
+msgstr "Règles étranges, en tête-à-tête"
 
 #: apps/web/src/features/chaos/labels.ts
 #: apps/web/src/features/chaos/presets.ts
 msgid "Surprise"
-msgstr ""
+msgstr "Surprise"
 
 #: apps/web/src/features/chaos/DraftScreen.tsx
 msgid "Tap a piece to buy it, the red minus to sell. Drag pieces on your rows to move them."
-msgstr ""
+msgstr "Touche une pièce pour l'acheter, le moins rouge pour la vendre. Fais glisser les pièces sur tes rangées pour les déplacer."
 
 #: apps/web/src/features/modes/chaos/index.ts
 msgid "Tap Play Chaos for a surprise, or pick a tile: Guests, Fog, Atomic, Crazyhouse or Draft. Custom mixes them."
-msgstr ""
+msgstr "Touche Jouer Chaos pour une surprise, ou choisis une tuile : Invités, Brouillard, Atomique, Crazyhouse ou Draft. Personnalisé les mélange."
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "That duel couldn't start, so those two went to the back of the line."
-msgstr ""
+msgstr "Ce duel n'a pas pu commencer, ces deux joueurs retournent au bout de la file."
 
 #: apps/web/src/features/chaos/copy.ts
 msgid "The back row is shuffled, the same for both sides. Castling still works."
-msgstr ""
+msgstr "La dernière rangée est mélangée, pareil pour les deux camps. Le roque reste possible."
 
 #: apps/web/src/features/modes/chaosffa/index.ts
 msgid "The last king on the board wins."
-msgstr ""
+msgstr "Le dernier roi sur l'échiquier gagne."
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "The line"
-msgstr ""
+msgstr "La file"
 
 #: apps/web/src/features/modes/chaos/index.ts
 msgid "The rules decide: checkmate, a blown up king, three checks and more."
-msgstr ""
+msgstr "Les règles décident : échec et mat, roi qui explose, trois échecs et plus encore."
 
 #: apps/web/src/features/chaos/ChaosRulesButton.tsx
 msgid "The rules for this game. Each one is explained below."
-msgstr ""
+msgstr "Les règles de cette partie. Chacune est expliquée ci-dessous."
 
 #: apps/web/src/features/chaos/ChaosPreview.tsx
 msgid "The rules stay a secret until the game starts."
-msgstr ""
+msgstr "Les règles restent secrètes jusqu'au début de la partie."
 
 #: apps/web/src/features/chaos/ChaosPreview.tsx
 msgid "The winner stays on. The loser goes to the back of the line."
-msgstr ""
+msgstr "Le gagnant reste. Le perdant retourne au bout de la file."
 
 #: apps/web/src/features/chaos/ChaosRulesButton.tsx
 msgid "This game's rules"
-msgstr ""
+msgstr "Règles de cette partie"
 
 #: apps/web/src/features/modes/chaosffa/index.ts
 msgid "Three or four armies on one plus-shaped board, everyone for themselves. Take a king to knock its player out. The last king standing wins."
-msgstr ""
+msgstr "Trois ou quatre armées sur un échiquier en forme de croix, chacun pour soi. Prends un roi pour éliminer son joueur. Le dernier roi debout gagne."
 
 #: apps/web/src/features/modes/chaosffa/index.ts
 msgid "Three or four kings, one board"
-msgstr ""
+msgstr "Trois ou quatre rois, un échiquier"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Three-check"
-msgstr ""
+msgstr "Trois échecs"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "timer"
-msgstr ""
+msgstr "minuteur"
 
 #: apps/web/src/features/modes/chaosffa/index.ts
 msgid "Turns go clockwise around the board. With three players one side stays empty."
-msgstr ""
+msgstr "On joue dans le sens des aiguilles d'une montre. À trois joueurs, un côté reste vide."
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "Up for some chaos?"
-msgstr ""
+msgstr "Envie d'un peu de chaos ?"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "Use my Custom rules"
-msgstr ""
+msgstr "Utiliser mes règles perso"
 
 #: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
 msgid "Waiting for their answer"
-msgstr ""
+msgstr "En attente de sa réponse"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "Watch"
-msgstr ""
+msgstr "Regarder"
 
 #: apps/web/src/features/chaos/MutatorPicker.tsx
 msgid "What are the extras?"
-msgstr ""
+msgstr "C'est quoi, les extras ?"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "What are the rules?"
-msgstr ""
+msgstr "Quelles sont les règles ?"
 
 #: apps/web/src/features/chaos/MutatorChips.tsx
 msgid "What is {name}?"
-msgstr ""
+msgstr "C'est quoi, {name} ?"
 
 #: apps/web/src/features/chaos/MutatorChips.tsx
 #: apps/web/src/features/chaos/MutatorPicker.tsx
 msgid "What is {variantName}?"
-msgstr ""
+msgstr "C'est quoi, {variantName} ?"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "What to play"
-msgstr ""
+msgstr "À quoi jouer"
 
 #: apps/web/src/features/chaos/ChaosPreview.tsx
 #: apps/web/src/features/chaos/labels.ts
 #: apps/web/src/features/modes/chaos/ChaosSetup.tsx
 msgid "White"
-msgstr ""
+msgstr "Blancs"
 
 #: apps/web/src/features/chaos/copy.ts
 msgid "White is 36 pawns and wins by checkmate. Black wins by taking every pawn."
-msgstr ""
+msgstr "Les Blancs ont 36 pions et gagnent par mat. Les Noirs gagnent en prenant tous les pions."
 
 #: apps/web/src/features/chaos/presets.ts
 msgid "Winner stays"
-msgstr ""
+msgstr "Le gagnant reste"
 
 #: apps/web/src/features/modes/chaos/index.ts
 msgid "With Fog on, keep pieces near your king."
-msgstr ""
+msgstr "Avec le Brouillard, garde des pièces près de ton roi."
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "with three checks"
-msgstr ""
+msgstr "avec trois échecs"
 
 #: apps/web/src/features/modes/chaos/ChaosReplay.tsx
 msgid "Won {reason}"
-msgstr ""
+msgstr "Gagné : {reason}"
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Yellow"
-msgstr ""
+msgstr "Jaune"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "you"
-msgstr ""
+msgstr "toi"
 
 #: apps/web/src/features/chaos/ChaosPreview.tsx
 msgid "You only see the squares your pieces can reach."
-msgstr ""
+msgstr "Tu ne vois que les cases que tes pièces peuvent atteindre."
 
 #: apps/web/src/features/chaos/copy.ts
 msgid "You only see what your pieces can reach. No check: take the enemy king to win."
-msgstr ""
+msgstr "Tu ne vois que les cases que tes pièces atteignent. Pas d'échec : prends le roi adverse pour gagner."
 
 #: apps/web/src/features/modes/chaos/index.ts
 msgid "You only see what your pieces can reach. Take the king to win."
-msgstr ""
+msgstr "Tu ne vois que les cases que tes pièces peuvent atteindre. Prends le roi pour gagner."
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "You're out ({outReason}). Watch who takes the last king."
-msgstr ""
+msgstr "Tu es éliminé ({outReason}). Regarde qui prendra le dernier roi."
 
 #: apps/web/src/features/modes/chaosffa/index.ts
 msgid "Your army is at the bottom"
-msgstr ""
+msgstr "Ton armée est en bas"
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "Your army turns to grey stones and you're out. The others play on."
-msgstr ""
+msgstr "Ton armée se change en pierres grises et tu es éliminé. Les autres continuent."
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "Your challenges"
-msgstr ""
+msgstr "Tes défis"
 
 #: apps/web/src/features/modes/chaos/ChaosSetup.tsx
 msgid "Your color"
-msgstr ""
+msgstr "Ta couleur"
 
 #: apps/web/src/features/chaos/ChaosPreview.tsx
 msgid "Your color: {color}"
-msgstr ""
+msgstr "Ta couleur : {color}"
 
 #: apps/web/src/features/chaos/ChaosPreview.tsx
 msgid "Your mix for the next duel."
-msgstr ""
+msgstr "Ton mélange pour le prochain duel."
 
 #: apps/web/src/features/modes/chaosffa/ChaosFfaGame.tsx
 msgid "Your move"
-msgstr ""
+msgstr "À toi"
 
 #: apps/web/src/features/modes/chaos/ChaosDuelGame.tsx
 msgid "Your opponent wins this one."
-msgstr ""
+msgstr "Ton adversaire remporte celle-ci."
 
 #: apps/web/src/features/chaos/ChaosPocket.tsx
 msgid "Your pocket"
-msgstr ""
+msgstr "Ta réserve"

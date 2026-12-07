@@ -143,7 +143,9 @@ export function Term({ id, children, className }: { id: TermId; children?: React
   const { i18n } = useLingui();
   const entry = GLOSSARY[id];
   const compact = useIsCompact();
-  const text = children ?? i18n._(entry.title).toLocaleLowerCase(i18n.locale);
+  const title = i18n._(entry.title);
+  // German capitalizes its nouns, so its terms keep the catalog's case.
+  const text = children ?? (i18n.locale === 'de' ? title : title.toLocaleLowerCase(i18n.locale));
   if (compact) return <span className={className}>{text}</span>;
   return (
     <HintPopover

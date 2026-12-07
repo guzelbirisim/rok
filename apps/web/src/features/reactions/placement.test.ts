@@ -3,6 +3,7 @@ import {
   type BoardTurns,
   fromScreen,
   landingOf,
+  nameSide,
   nearestSpot,
   pickSpot,
   placeOf,
@@ -104,5 +105,22 @@ describe('pickSpot', () => {
       if (spot.edge === 'right' || Math.abs(spot.along - 0.6) > 0.15) far += 1;
     }
     expect(far).toBeGreaterThan(90);
+  });
+});
+
+describe('nameSide', () => {
+  it("keeps the sender's name growing inward near the board's left and right edges", () => {
+    // a5 and h5 as White sees them: a centered long name would run past the board there.
+    expect(nameSide({ on: 'board', x: square(0, 4)[0], y: square(0, 4)[1] })).toBe('left');
+    expect(nameSide({ on: 'board', x: square(7, 4)[0], y: square(7, 4)[1] })).toBe('right');
+    expect(nameSide({ on: 'frame', spot: { edge: 'left', along: 0.5 } })).toBe('left');
+    expect(nameSide({ on: 'frame', spot: { edge: 'right', along: 0.5 } })).toBe('right');
+    expect(nameSide({ on: 'frame', spot: { edge: 'top', along: 0.15 } })).toBe('left');
+    expect(nameSide({ on: 'frame', spot: { edge: 'bottom', along: 0.85 } })).toBe('right');
+  });
+
+  it('centers it in the middle of the board', () => {
+    expect(nameSide({ on: 'board', x: square(3, 3)[0], y: square(3, 3)[1] })).toBeNull();
+    expect(nameSide({ on: 'frame', spot: { edge: 'top', along: 0.5 } })).toBeNull();
   });
 });

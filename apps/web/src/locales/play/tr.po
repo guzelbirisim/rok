@@ -317,6 +317,10 @@ msgstr "Ve {rest} kişi daha. Birini bulmak için ara."
 msgid "And that is you. Champion!"
 msgstr "O da sensin. Şampiyon!"
 
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Angry"
+msgstr "Sinirli"
+
 #: apps/web/src/features/play/ChallengeCard.tsx
 msgid "Anyone"
 msgstr "Herkes"
@@ -1264,6 +1268,10 @@ msgstr "Sonraki sayfa"
 msgid "Next round"
 msgstr "Sonraki tur"
 
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Nice one"
+msgstr "Süper"
+
 #: apps/web/src/features/session/OfferBanner.tsx
 msgid "No"
 msgstr "Hayır"
@@ -1691,6 +1699,10 @@ msgstr "terk"
 msgid "Resigned"
 msgstr "Pes etti"
 
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Respect"
+msgstr "Saygılar"
+
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Resume"
 msgstr "Devam et"
@@ -1702,6 +1714,10 @@ msgstr "Sıradaki oyununu istediğinde devam et."
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "Review"
 msgstr "İncele"
+
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Rok crew"
+msgstr "Rok ekibi"
 
 #: apps/web/src/features/reactions/emotes.ts
 msgid "Rok stickers"
@@ -1776,6 +1792,10 @@ msgstr "Gönderildi"
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Set up a game anyway"
 msgstr "Yine de oyun kur"
+
+#: apps/web/src/features/reactions/emotes.ts
+msgid "Shocked"
+msgstr "Şok oldum"
 
 #: apps/web/src/features/play/AloneInDm.tsx
 #: apps/web/src/features/play/Lobby.tsx
@@ -1896,6 +1916,10 @@ msgstr "Durum"
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Stay here, your game opens by itself."
 msgstr "Burada kal, oyunun kendiliğinden açılır."
+
+#: apps/web/src/features/reactions/ReactionButton.tsx
+msgid "Sticker packs"
+msgstr "Çıkartma paketleri"
 
 #: apps/web/src/features/reactions/ReactionButton.tsx
 msgid "Stickers"
