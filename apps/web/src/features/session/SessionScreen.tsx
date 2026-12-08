@@ -122,10 +122,11 @@ export function SessionScreen({ id, rail }: { id: string; rail?: SessionRail }) 
 
 function SessionSkeleton() {
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-3 pt-2">
+    // The board placeholder fits the screen's height like the real board, so a game screen never scrolls while it loads.
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-3 pt-2 [--board-reserve:calc(var(--shell-top)+var(--shell-bottom)+15rem)]">
       <Skeleton className="h-12" />
       <Skeleton className="h-16" />
-      <Skeleton className="aspect-square" />
+      <Skeleton className="board-fit mx-auto aspect-square" />
       <Skeleton className="h-16" />
     </div>
   );
