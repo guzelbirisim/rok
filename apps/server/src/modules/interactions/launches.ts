@@ -31,7 +31,7 @@ export function playNowRow(locale: Locale, path?: string): object {
 }
 
 /**
- * Someone opened Rok from Discord: the App Launcher's Launch command or a Play now! button. Its token
+ * Someone opened Rok from Discord: the App Launcher's /rok, /quest or a Play now! button. Its token
  * lets the app send and edit follow-up messages in that chat for 15 minutes, with no bot in the server.
  */
 export interface Launch {

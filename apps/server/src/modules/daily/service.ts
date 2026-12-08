@@ -16,6 +16,7 @@ import {
   type Locale,
   type PlayerInfo,
   type PublicUser,
+  type QuestStars,
   questStars,
   type Termination,
 } from '@rok/shared';
@@ -69,6 +70,16 @@ export const DAILY_RULES: DailyRules = {
 };
 
 type AttemptRow = typeof dailyAttempts.$inferSelect;
+
+/** A player's Daily quest today, as Discord's /status and /share tell it. */
+export interface DailyQuestStatus {
+  number: number;
+  /** Their attempt today; null when they haven't started it (or never signed in to Rok). */
+  attempt: { status: DailyStatus; stars: QuestStars; playerMoves: number } | null;
+  streak: number;
+  /** Today's players in the chat it was asked from (a server, else a DM or group DM), and how many cleared it. */
+  community: { played: number; cleared: number };
+}
 
 export interface DailyServiceDeps {
   db: Db;
@@ -557,6 +568,31 @@ export class DailyService {
       wins: days.filter((d) => d.status === 'won').length,
       bestStreak: bestStreakOf(days),
     };
+  }
+
+  /** Reads only: today's attempt and streak of `userId`, and how `communityId` (if any) is doing today. */
+  questStatus(userId: string, communityId: string | null): DailyQuestStatus {
+    const day = dayNumberAt(this.now());
+    const row = this.attempt(userId, day);
+    const players = communityId ? this.boards.dayPlayers(day, communityId) : [];
+    return {
+      number: day,
+      attempt: row
+        ? { status: row.status, stars: questStars(row.status, row.playerMoves, row.safetyNetUsed), playerMoves: row.playerMoves }
+        : null,
+      streak: this.streak(userId),
+      community: { played: players.length, cleared: players.filter((p) => p.status === 'won').length },
+    };
+  }
+
+  /**
+   * Today's recap picture of a Discord chat, for `userId`'s /share there once they finished. Sharing
+   * makes them one of the chat's players (as a launch there does), so the picture and its cards count them.
+   */
+  shareRecap(userId: string, communityId: string, scope: 'server' | 'chat', locale: Locale): Promise<Buffer> {
+    const now = this.now();
+    this.boards.noteMember(communityId, userId, now);
+    return recapPng(this.boards.recapData(dayNumberAt(now), communityId, scope), locale);
   }
 
   private view(row: AttemptRow): DailyAttemptView {

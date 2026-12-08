@@ -2,7 +2,7 @@ import { generateKeyPairSync, type KeyObject, sign } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../../app';
-import { discordCommunities } from '../../db/schema';
+import { dailyAttempts, discordCommunities } from '../../db/schema';
 import { createTestContext, type TestContext } from '../../testing';
 import { LAUNCH_INTENT_TTL_MS, LaunchIntents, parsePlayCustomId } from './launches';
 import { freshTimestamp, INTERACTION_DEDUPE_MS, SeenInteractions } from './routes';
@@ -77,8 +77,12 @@ describe('POST /api/discord/interactions', () => {
     expect(res.json()).toEqual({ type: 1 });
   });
 
-  it('launches the Activity from the entry point command', async () => {
+  it('launches the Activity from the entry point command, called launch or rok, with its follow-ups', async () => {
+    const launched = vi.spyOn(t.services.daily.cards, 'launched');
     expect((await send({ type: 2, data: { type: 4, name: 'launch' }, user: { id: '7' } })).json()).toEqual({ type: 12 });
+    const rok = { type: 2, token: 'tok-rok', channel_id: 'c1', data: { type: 4, name: 'rok' }, user: { id: '7', username: 'ada' } };
+    expect((await send(rok)).json()).toEqual({ type: 12 });
+    expect(launched).toHaveBeenCalledWith(expect.objectContaining({ token: 'tok-rok', userId: '7', channelId: 'c1' }));
   });
 
   it('launches the Activity from Play now! and opens its path once at sign-in', async () => {
@@ -128,6 +132,97 @@ describe('POST /api/discord/interactions', () => {
       { id: 'gdm1', kind: 'group_dm', name: 'Chess night', nameSource: 'interaction', memberCount: 3, locale: null },
       { id: 'pc1', kind: 'private', name: null, nameSource: 'none', memberCount: null, locale: null },
     ]);
+  });
+});
+
+describe('slash commands', () => {
+  const command = (name: string, userId = '42', extra: object = {}) => ({
+    type: 2,
+    token: `tok-${name}`,
+    guild_id: 'g1',
+    channel_id: 'c1',
+    data: { type: 1, name },
+    member: { user: { id: userId, username: `user${userId}`, global_name: 'Alice' } },
+    ...extra,
+  });
+  const row = { type: 1, components: [{ type: 2, style: 1, label: 'Play now!', custom_id: 'rok:play:/daily' }] };
+
+  /** Starts today's quest for `userId`, then sets `change` on the attempt. */
+  async function attempt(userId: string, change: Partial<typeof dailyAttempts.$inferInsert>) {
+    const { number } = await t.signIn(userId, 'Alice').api.daily.start();
+    t.services.db.update(dailyAttempts).set(change).run();
+    return number;
+  }
+
+  it('/quest opens the Activity at the Daily quest, with the launch follow-ups', async () => {
+    const launched = vi.spyOn(t.services.daily.cards, 'launched');
+    expect((await send(command('quest'))).json()).toEqual({ type: 12 });
+    expect(t.services.launches.take('42')).toBe('/daily');
+    expect(launched).toHaveBeenCalledWith(expect.objectContaining({ token: 'tok-quest', userId: '42', guildId: 'g1' }));
+  });
+
+  it("/status tells someone who hasn't played (or never signed in) so, only to them", async () => {
+    const number = t.services.daily.questStatus('nobody', null).number;
+    const res = (await send(command('status', '99'))).json();
+    expect(res).toEqual({
+      type: 4,
+      data: { content: `📅 You haven't played Daily quest #${number} yet.`, components: [row], flags: 64 },
+    });
+  });
+
+  it('/status shows your result, streak and the server, in your language', async () => {
+    const number = await attempt('42', { status: 'won', playerMoves: 18, endedAt: Date.now() });
+    // Someone who opened Rok in the server before: they count among its players.
+    t.services.daily.boards.noteMember('g1', '42', Date.now());
+    const res = (await send(command('status'))).json();
+    expect(res).toMatchObject({ type: 4, data: { flags: 64, components: [row] } });
+    expect(res.data.content).toBe(
+      [
+        `📅 Daily quest #${number}: you cleared it in 18 moves! ⭐⭐⭐`,
+        '1 day streak 🔥',
+        '-# In this server today: 1 played, 1 cleared it',
+      ].join('\n'),
+    );
+    const tr = (await send(command('status', '42', { locale: 'tr' }))).json();
+    expect(tr.data.content).toContain(`Günlük görev #${number}`);
+    expect(tr.data.components[0].components[0].label).toBe('Şimdi oyna!');
+  });
+
+  it('/share posts a finished quest in the channel and adds the recap picture after', async () => {
+    const number = await attempt('42', { status: 'won', playerMoves: 18, endedAt: Date.now() });
+    const edit = vi.spyOn(t.discord, 'editFollowUp').mockResolvedValue({ id: 'm1', attachmentId: 'a1' });
+    const res = (await send(command('share'))).json();
+    expect(res).toEqual({
+      type: 4,
+      data: {
+        content: `📅 **Alice** cleared Daily quest #${number} in 18 moves ⭐⭐⭐\n-# 1 day streak 🔥`,
+        components: [row],
+        allowed_mentions: { parse: [] },
+      },
+    });
+    await vi.waitFor(() => expect(edit).toHaveBeenCalled());
+    expect(edit).toHaveBeenCalledWith(
+      'tok-share',
+      '@original',
+      expect.objectContaining({ content: res.data.content, image: expect.objectContaining({ filename: 'recap.png' }) }),
+    );
+  });
+
+  it('/share nudges, only to you, before the quest is done', async () => {
+    const unplayed = (await send(command('share', '99'))).json();
+    expect(unplayed).toMatchObject({ type: 4, data: { flags: 64, components: [row] } });
+    expect(unplayed.data.content).toMatch(/^Play Daily quest #\d+ first/);
+    await t.signIn('42', 'Alice').api.daily.start();
+    const playing = (await send(command('share'))).json();
+    expect(playing).toMatchObject({ type: 4, data: { flags: 64, components: [row] } });
+    expect(playing.data.content).toMatch(/^Finish Daily quest #\d+ first/);
+  });
+
+  it('answers an unknown command with the fallback', async () => {
+    expect((await send(command('wordle'))).json()).toEqual({
+      type: 4,
+      data: { content: 'Press Play now! to open Rok.', flags: 64 },
+    });
   });
 });
 

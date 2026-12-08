@@ -408,6 +408,82 @@ msgid "You can't cancel someone else's challenge"
 msgstr "You can't cancel someone else's challenge"
 
 #. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "Play chess with your friends: Classic, Chaos, 4 Player Chess and more"
+msgstr "Play chess with your friends: Classic, Chaos, 4 Player Chess and more"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "Play today's Daily quest"
+msgstr "Play today's Daily quest"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "See your progress in today's Daily quest"
+msgstr "See your progress in today's Daily quest"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "Share your Daily quest result in this chat"
+msgstr "Share your Daily quest result in this chat"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+#: apps/server/src/modules/interactions/commands.ts
+msgid "{days} day streak 🔥"
+msgstr "{days} day streak 🔥"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "In this server today: {played, plural, one {# played} other {# played}}, {cleared, plural, one {# cleared it} other {# cleared it}}"
+msgstr "In this server today: {played, plural, one {# played} other {# played}}, {cleared, plural, one {# cleared it} other {# cleared it}}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "In this chat today: {played, plural, one {# played} other {# played}}, {cleared, plural, one {# cleared it} other {# cleared it}}"
+msgstr "In this chat today: {played, plural, one {# played} other {# played}}, {cleared, plural, one {# cleared it} other {# cleared it}}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "You haven't played Daily quest #{number} yet."
+msgstr "You haven't played Daily quest #{number} yet."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "Daily quest #{number}: you cleared it in {moves, plural, one {# move} other {# moves}}!"
+msgstr "Daily quest #{number}: you cleared it in {moves, plural, one {# move} other {# moves}}!"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "Daily quest #{number}: not cleared this time, after {moves, plural, one {# move} other {# moves}}."
+msgstr "Daily quest #{number}: not cleared this time, after {moves, plural, one {# move} other {# moves}}."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "Daily quest #{number}: you're still playing, {moves, plural, one {# move} other {# moves}} so far."
+msgstr "Daily quest #{number}: you're still playing, {moves, plural, one {# move} other {# moves}} so far."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "{name} cleared Daily quest #{number} in {moves, plural, one {# move} other {# moves}}"
+msgstr "{name} cleared Daily quest #{number} in {moves, plural, one {# move} other {# moves}}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "{name} played Daily quest #{number} but didn't clear it ({moves, plural, one {# move} other {# moves}})"
+msgstr "{name} played Daily quest #{number} but didn't clear it ({moves, plural, one {# move} other {# moves}})"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "Finish Daily quest #{number} first, then share your result."
+msgstr "Finish Daily quest #{number} first, then share your result."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "Play Daily quest #{number} first, then share your result."
+msgstr "Play Daily quest #{number} first, then share your result."
+
+#. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "Classic"
 msgstr "Classic"
@@ -551,6 +627,12 @@ msgstr "Play now!"
 #: apps/server/src/modules/interactions/routes.ts
 msgid "Press Play now! to open Rok."
 msgstr "Press Play now! to open Rok."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+#: apps/server/src/modules/interactions/routes.ts
+msgid "Someone"
+msgstr "Someone"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/games/service.ts
@@ -711,16 +793,6 @@ msgstr "Daily quest: {count} played"
 #: apps/server/src/modules/daily/cards.ts
 msgid "best: {name}"
 msgstr "best: {name}"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/daily/cards.ts
-msgid "{days} day streak 🔥"
-msgstr "{days} day streak 🔥"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/daily/cards.ts
-msgid "Someone"
-msgstr "Someone"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts

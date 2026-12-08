@@ -402,6 +402,82 @@ msgid "You can't cancel someone else's challenge"
 msgstr "Başkasının meydan okumasını geri alamazsın"
 
 #. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "Play chess with your friends: Classic, Chaos, 4 Player Chess and more"
+msgstr "Arkadaşlarınla satranç oyna: Klasik, Kaos, 4 Kişilik Satranç ve daha fazlası"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "Play today's Daily quest"
+msgstr "Bugünün Günlük görevini oyna"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "See your progress in today's Daily quest"
+msgstr "Bugünkü Günlük görevde ne durumda olduğunu gör"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "Share your Daily quest result in this chat"
+msgstr "Günlük görev sonucunu bu sohbette paylaş"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+#: apps/server/src/modules/interactions/commands.ts
+msgid "{days} day streak 🔥"
+msgstr "{days} günlük seri 🔥"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "In this server today: {played, plural, one {# played} other {# played}}, {cleared, plural, one {# cleared it} other {# cleared it}}"
+msgstr "Bugün bu sunucuda: {played, plural, one {# kişi oynadı} other {# kişi oynadı}}, {cleared, plural, one {# kişi geçti} other {# kişi geçti}}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "In this chat today: {played, plural, one {# played} other {# played}}, {cleared, plural, one {# cleared it} other {# cleared it}}"
+msgstr "Bugün bu sohbette: {played, plural, one {# kişi oynadı} other {# kişi oynadı}}, {cleared, plural, one {# kişi geçti} other {# kişi geçti}}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "You haven't played Daily quest #{number} yet."
+msgstr "#{number} numaralı Günlük görevi henüz oynamadın."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "Daily quest #{number}: you cleared it in {moves, plural, one {# move} other {# moves}}!"
+msgstr "Günlük görev #{number}: {moves, plural, one {# hamlede} other {# hamlede}} geçtin!"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "Daily quest #{number}: not cleared this time, after {moves, plural, one {# move} other {# moves}}."
+msgstr "Günlük görev #{number}: bu sefer geçemedin, {moves, plural, one {# hamle} other {# hamle}} oynadın."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "Daily quest #{number}: you're still playing, {moves, plural, one {# move} other {# moves}} so far."
+msgstr "Günlük görev #{number}: hâlâ oynuyorsun, şimdiye kadar {moves, plural, one {# hamle} other {# hamle}}."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "{name} cleared Daily quest #{number} in {moves, plural, one {# move} other {# moves}}"
+msgstr "{name}, #{number} numaralı Günlük görevi {moves, plural, one {# hamlede} other {# hamlede}} geçti"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "{name} played Daily quest #{number} but didn't clear it ({moves, plural, one {# move} other {# moves}})"
+msgstr "{name}, #{number} numaralı Günlük görevi oynadı ama geçemedi ({moves, plural, one {# hamle} other {# hamle}})"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "Finish Daily quest #{number} first, then share your result."
+msgstr "Önce #{number} numaralı Günlük görevi bitir, sonra sonucunu paylaş."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "Play Daily quest #{number} first, then share your result."
+msgstr "Önce #{number} numaralı Günlük görevi oyna, sonra sonucunu paylaş."
+
+#. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "Classic"
 msgstr "Klasik"
@@ -545,6 +621,12 @@ msgstr "Şimdi oyna!"
 #: apps/server/src/modules/interactions/routes.ts
 msgid "Press Play now! to open Rok."
 msgstr "Rok'u açmak için Şimdi oyna!'ya bas."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+#: apps/server/src/modules/interactions/routes.ts
+msgid "Someone"
+msgstr "Biri"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/games/service.ts
@@ -705,16 +787,6 @@ msgstr "Günlük görev: {count} kişi oynadı"
 #: apps/server/src/modules/daily/cards.ts
 msgid "best: {name}"
 msgstr "en iyi: {name}"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/daily/cards.ts
-msgid "{days} day streak 🔥"
-msgstr "{days} günlük seri 🔥"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/daily/cards.ts
-msgid "Someone"
-msgstr "Biri"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts

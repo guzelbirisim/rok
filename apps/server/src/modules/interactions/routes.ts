@@ -1,12 +1,16 @@
 import { createPublicKey, type KeyObject, verify } from 'node:crypto';
+import type { Locale } from '@rok/shared';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { i18nFor } from '../../i18n';
 import { channelLocale, userLocale } from '../../i18n/discord';
+import type { AppMessage } from '../../platform/discord';
+import { captureError } from '../../platform/errors';
 import { metrics } from '../../platform/metrics';
 import type { Services } from '../../services';
 import type { Sighting } from '../communities/service';
-import { type Launch, parsePlayCustomId } from './launches';
+import { COMMAND_TYPE, DAILY_PATH, shareContent, shareNudge, statusContent } from './commands';
+import { type Launch, parsePlayCustomId, playNowRow } from './launches';
 
 /** DER header of an Ed25519 SubjectPublicKeyInfo; the raw 32-byte key follows it. */
 const ED25519_SPKI_PREFIX = Buffer.from('302a300506032b6570032100', 'hex');
@@ -60,7 +64,6 @@ export class SeenInteractions {
 const PING = 1;
 const APPLICATION_COMMAND = 2;
 const MESSAGE_COMPONENT = 3;
-const PRIMARY_ENTRY_POINT = 4;
 
 const RESPONSE = { PONG: 1, MESSAGE: 4, LAUNCH_ACTIVITY: 12 } as const;
 const EPHEMERAL = 64;
@@ -86,7 +89,7 @@ const interactionSchema = z.object({
     .optional(),
   /** Where it was used: 0 a server, 1 a DM with the app, 2 a DM or group DM between people. */
   context: z.number().int().optional(),
-  data: z.object({ custom_id: z.string().optional(), type: z.number().int().optional() }).optional(),
+  data: z.object({ custom_id: z.string().optional(), type: z.number().int().optional(), name: z.string().optional() }).optional(),
   member: z.object({ user: discordUser }).optional(),
   user: discordUser.optional(),
   // The user's Discord language and the server's preferred one (see i18n/discord.ts).
@@ -114,6 +117,18 @@ function sightingOf(interaction: Interaction): Sighting | null {
   return { id: channelId, kind: 'private' };
 }
 
+/** The chat an interaction came from: its server, else the DM or group DM channel. */
+interface Community {
+  id: string;
+  scope: 'server' | 'chat';
+}
+
+function communityOf(interaction: Interaction): Community | null {
+  if (interaction.guild_id) return { id: interaction.guild_id, scope: 'server' };
+  const channelId = interaction.channel_id ?? interaction.channel?.id;
+  return channelId ? { id: channelId, scope: 'chat' } : null;
+}
+
 /** What a launch's follow-up messages need; null when Discord left something out. */
 function launchOf(interaction: Interaction): Launch | null {
   const user = interaction.member?.user ?? interaction.user;
@@ -130,27 +145,38 @@ function launchOf(interaction: Interaction): Launch | null {
 }
 
 /**
- * Discord interactions (Developer Portal > Interactions Endpoint URL): the app's Launch command (its
- * handler set to APP_HANDLER, see scripts/discord-entry-point.ts) and Play now! buttons on Rok's
- * messages open the Activity. Each launch then gets its follow-ups: the card telling what the
- * community plays, and yesterday's summary (`DailyCards`).
+ * Discord interactions (Developer Portal > Interactions Endpoint URL): Rok's commands (`commands.ts`,
+ * synced to Discord by scripts/discord-commands.ts) and Play now! buttons on Rok's messages. The entry
+ * point /rok, /quest and Play now! open the Activity, and each launch then gets its follow-ups: the card
+ * telling what the community plays, and yesterday's summary (`DailyCards`). /status and /share answer
+ * with the Daily quest.
  * Only mounted when DISCORD_PUBLIC_KEY is set, since requests can't be verified without it.
  */
-export function registerInteractionRoutes(app: FastifyInstance, { env, launches, daily, communities }: Services): void {
+export function registerInteractionRoutes(app: FastifyInstance, { env, launches, daily, communities, discord }: Services): void {
   if (!env.DISCORD_PUBLIC_KEY) return;
   const key = interactionKey(env.DISCORD_PUBLIC_KEY);
-  /** Launches answered in this request; follow-ups wait until Discord has the answer. */
-  const answered = new WeakMap<FastifyRequest, Launch>();
+  /** Work for after this request's answer: Discord refuses follow-ups and edits until it has the answer. */
+  const afterReply = new WeakMap<FastifyRequest, () => void>();
   const seen = new SeenInteractions();
+
+  /** Adds the chat's recap picture to a /share reply once it is posted; drawing it may not fit Discord's 3 seconds. */
+  const addShareRecap = async (token: string, userId: string, community: Community, locale: Locale, message: AppMessage) => {
+    try {
+      const png = await daily.shareRecap(userId, community.id, community.scope, locale);
+      await discord.editFollowUp(token, '@original', { ...message, image: { png, filename: 'recap.png' } });
+    } catch (err) {
+      console.warn('Share recap skipped:', err instanceof Error ? err.message : err);
+      captureError(err, { job: 'discord-share' });
+    }
+  };
 
   // Its own scope, so only this route keeps the raw body the signature covers.
   void app.register(async (scope) => {
     scope.removeAllContentTypeParsers();
     scope.addContentTypeParser('*', { parseAs: 'buffer' }, (_req, body, done) => done(null, body));
-    // A follow-up is refused until the interaction has its first answer, so it starts once that is sent.
     scope.addHook('onResponse', async (req, reply) => {
-      const launch = answered.get(req);
-      if (launch && reply.statusCode === 200) daily.cards.launched(launch);
+      const job = afterReply.get(req);
+      if (job && reply.statusCode === 200) job();
     });
 
     scope.post('/api/discord/interactions', async (req, reply) => {
@@ -178,20 +204,53 @@ export function registerInteractionRoutes(app: FastifyInstance, { env, launches,
       if (interaction.type === PING) return { type: RESPONSE.PONG };
       const sighting = sightingOf(interaction);
       if (sighting) communities.seen(sighting);
-      const launch = () => {
+      const user = interaction.member?.user ?? interaction.user;
+      const userId = user?.id;
+      /** Opens the Activity, at `path` if given (handed out at the Activity's sign-in), else at its home. */
+      const launch = (path: string | null = null) => {
+        if (userId && path) launches.remember(userId, path);
         const details = launchOf(interaction);
-        if (details) answered.set(req, details);
+        if (details) afterReply.set(req, () => daily.cards.launched(details));
         return { type: RESPONSE.LAUNCH_ACTIVITY };
       };
-      if (interaction.type === APPLICATION_COMMAND && interaction.data?.type === PRIMARY_ENTRY_POINT) return launch();
-      const play = interaction.type === MESSAGE_COMPONENT ? parsePlayCustomId(interaction.data?.custom_id ?? '') : null;
-      if (play) {
-        const userId = interaction.member?.user.id ?? interaction.user?.id;
-        if (userId && play.path) launches.remember(userId, play.path);
-        return launch();
+      const fallback = () => {
+        const i18n = i18nFor(userLocale(interaction));
+        return { type: RESPONSE.MESSAGE, data: { content: i18n._('Press Play now! to open Rok.'), flags: EPHEMERAL } };
+      };
+
+      if (interaction.type === MESSAGE_COMPONENT) {
+        const play = parsePlayCustomId(interaction.data?.custom_id ?? '');
+        return play ? launch(play.path) : fallback();
       }
-      const i18n = i18nFor(userLocale(interaction));
-      return { type: RESPONSE.MESSAGE, data: { content: i18n._('Press Play now! to open Rok.'), flags: EPHEMERAL } };
+      if (interaction.type !== APPLICATION_COMMAND) return fallback();
+      // The entry point opens Rok whatever it is called (it was "launch" before it became /rok).
+      if (interaction.data?.type === COMMAND_TYPE.PRIMARY_ENTRY_POINT) return launch();
+      const name = interaction.data?.type === COMMAND_TYPE.CHAT_INPUT ? interaction.data.name : undefined;
+      if (name === 'quest') return launch(DAILY_PATH);
+      if (!userId || (name !== 'status' && name !== 'share')) return fallback();
+
+      const community = communityOf(interaction);
+      const quest = daily.questStatus(userId, community?.id ?? null);
+      if (name === 'status') {
+        const locale = userLocale(interaction);
+        const content = statusContent(i18nFor(locale), quest, community?.scope ?? 'chat');
+        return { type: RESPONSE.MESSAGE, data: { content, components: [playNowRow(locale, DAILY_PATH)], flags: EPHEMERAL } };
+      }
+      if (quest.attempt === null || quest.attempt.status === 'playing') {
+        const locale = userLocale(interaction);
+        const content = shareNudge(i18nFor(locale), quest);
+        return { type: RESPONSE.MESSAGE, data: { content, components: [playNowRow(locale, DAILY_PATH)], flags: EPHEMERAL } };
+      }
+      const locale = channelLocale(interaction);
+      const i18n = i18nFor(locale);
+      const message: AppMessage = {
+        content: shareContent(i18n, user?.global_name ?? user?.username ?? i18n._('Someone'), quest),
+        components: [playNowRow(locale, DAILY_PATH)],
+      };
+      const token = interaction.token;
+      if (token && community) afterReply.set(req, () => void addShareRecap(token, userId, community, locale, message));
+      // Display names are anyone's text: nothing in them may ping.
+      return { type: RESPONSE.MESSAGE, data: { ...message, allowed_mentions: { parse: [] } } };
     });
   });
 }

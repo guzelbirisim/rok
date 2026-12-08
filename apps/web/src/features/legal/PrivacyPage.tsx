@@ -232,9 +232,11 @@ export function PrivacyPage() {
         <p>
           <Trans>
             When someone opens Rok in a Discord chat, Rok may reply there with the Daily quest card, which it updates for about 15 minutes,
-            and once a day with yesterday's summary. These show players' display names and may mention players. When you share a recap or a
-            game, you pick the chats in Discord's own share window; Rok uploads the picture to Discord for you and doesn't keep your Discord
-            sign-in.
+            and once a day with yesterday's summary. These show players' display names and may mention players. When you use{' '}
+            <code>/share</code>, Rok posts your Daily quest result in that chat with your display name and the chat's recap picture, and
+            counts you among that chat's players on its Daily quest posts. <code>/status</code> only shows you what Rok already has. When
+            you share a recap or a game, you pick the chats in Discord's own share window; Rok uploads the picture to Discord for you and
+            doesn't keep your Discord sign-in.
           </Trans>
         </p>
       </LegalSection>
