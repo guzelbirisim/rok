@@ -408,6 +408,82 @@ msgid "You can't cancel someone else's challenge"
 msgstr "Нельзя отменить чужой вызов"
 
 #. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "Play chess with your friends: Classic, Chaos, 4 Player Chess and more"
+msgstr "Играй в шахматы с друзьями: Классика, Хаос, Шахматы на четверых и не только"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "Play today's Daily quest"
+msgstr "Пройди сегодняшнее Ежедневное задание"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "See your progress in today's Daily quest"
+msgstr "Посмотри свой прогресс в сегодняшнем Ежедневном задании"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "Share your Daily quest result in this chat"
+msgstr "Поделись результатом Ежедневного задания в этом чате"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+#: apps/server/src/modules/interactions/commands.ts
+msgid "{days} day streak 🔥"
+msgstr "Серия: {days} дн. 🔥"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "In this server today: {played, plural, one {# played} other {# played}}, {cleared, plural, one {# cleared it} other {# cleared it}}"
+msgstr "На этом сервере сегодня: {played, plural, one {# игрок сыграл} few {# игрока сыграли} many {# игроков сыграли} other {# игрока сыграли}}, {cleared, plural, one {# прошёл} few {# прошли} many {# прошли} other {# прошли}}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "In this chat today: {played, plural, one {# played} other {# played}}, {cleared, plural, one {# cleared it} other {# cleared it}}"
+msgstr "В этом чате сегодня: {played, plural, one {# игрок сыграл} few {# игрока сыграли} many {# игроков сыграли} other {# игрока сыграли}}, {cleared, plural, one {# прошёл} few {# прошли} many {# прошли} other {# прошли}}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "You haven't played Daily quest #{number} yet."
+msgstr "Ежедневное задание #{number} ещё не сыграно."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "Daily quest #{number}: you cleared it in {moves, plural, one {# move} other {# moves}}!"
+msgstr "Ежедневное задание #{number}: пройдено за {moves, plural, one {# ход} few {# хода} many {# ходов} other {# хода}}!"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "Daily quest #{number}: not cleared this time, after {moves, plural, one {# move} other {# moves}}."
+msgstr "Ежедневное задание #{number}: в этот раз не пройдено, после {moves, plural, one {# хода} few {# ходов} many {# ходов} other {# хода}}."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "Daily quest #{number}: you're still playing, {moves, plural, one {# move} other {# moves}} so far."
+msgstr "Ежедневное задание #{number}: ты ещё играешь, пока {moves, plural, one {# ход} few {# хода} many {# ходов} other {# хода}}."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "{name} cleared Daily quest #{number} in {moves, plural, one {# move} other {# moves}}"
+msgstr "{name}: Ежедневное задание #{number} пройдено за {moves, plural, one {# ход} few {# хода} many {# ходов} other {# хода}}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "{name} played Daily quest #{number} but didn't clear it ({moves, plural, one {# move} other {# moves}})"
+msgstr "{name}: Ежедневное задание #{number} сыграно, но не пройдено ({moves, plural, one {# ход} few {# хода} many {# ходов} other {# хода}})"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "Finish Daily quest #{number} first, then share your result."
+msgstr "Сначала закончи Ежедневное задание #{number}, потом делись результатом."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "Play Daily quest #{number} first, then share your result."
+msgstr "Сначала сыграй в Ежедневное задание #{number}, потом делись результатом."
+
+#. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
 msgid "Classic"
 msgstr "Классика"
@@ -551,6 +627,12 @@ msgstr "Играть!"
 #: apps/server/src/modules/interactions/routes.ts
 msgid "Press Play now! to open Rok."
 msgstr "Нажми «Играть!», чтобы открыть Rok."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+#: apps/server/src/modules/interactions/routes.ts
+msgid "Someone"
+msgstr "Кто-то"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/games/service.ts
@@ -711,16 +793,6 @@ msgstr "Ежедневное задание: сыграли {count}"
 #: apps/server/src/modules/daily/cards.ts
 msgid "best: {name}"
 msgstr "лучший: {name}"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/daily/cards.ts
-msgid "{days} day streak 🔥"
-msgstr "Серия: {days} дн. 🔥"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/daily/cards.ts
-msgid "Someone"
-msgstr "Кто-то"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts
