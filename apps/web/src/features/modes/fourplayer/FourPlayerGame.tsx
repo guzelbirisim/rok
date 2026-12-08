@@ -181,7 +181,8 @@ function EventTicker({ game }: { game: FourPlayerView }) {
             initial={{ scale: 0.6, opacity: 0, y: 8 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 420, damping: 20 }}
+            // The spring bounces it up into place, but its size eases out: growing past 1 would make the side column scroll.
+            transition={{ type: 'spring', stiffness: 420, damping: 20, scale: { duration: 0.2, ease: 'easeOut' } }}
             style={{ '--army': ARMY_COLORS[event.army] } as CSSProperties}
             className="flex min-w-0 items-center gap-1.5 rounded-full bg-[color-mix(in_oklab,var(--army)_24%,var(--card))] py-1 pr-3 pl-1.5"
           >

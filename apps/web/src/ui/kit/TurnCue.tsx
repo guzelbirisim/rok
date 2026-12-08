@@ -34,13 +34,16 @@ export function turnCueCard(cue: TurnCue): string {
   );
 }
 
-/** The ring that spreads out from the viewer's card when the cue plays. Its card needs `relative`. */
+/**
+ * The ring that spreads out from the viewer's card when the cue plays. Its card needs `relative`. The ring is
+ * an outline on a box the card's size: outlines never make a scroll container scroll, a bigger box would.
+ */
 export function TurnCueRing({ cue }: { cue: TurnCue }) {
   return (
     <span
       key={cue.key}
       aria-hidden
-      className="pointer-events-none absolute -inset-[3px] animate-turn-ring rounded-[inherit] border-3 border-primary"
+      className="pointer-events-none absolute inset-0 animate-turn-ring rounded-[inherit] outline-3 outline-primary"
     />
   );
 }

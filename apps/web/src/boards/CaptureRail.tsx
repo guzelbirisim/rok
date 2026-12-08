@@ -33,6 +33,8 @@ const SHADOW = 'drop-shadow(0 2px 1.5px rgb(0 0 0 / 0.55))';
 const RIM = 'drop-shadow(0 0 1px rgb(255 255 255 / 0.95)) drop-shadow(0 0 1px rgb(255 255 255 / 0.5))';
 /** The edge of a slot farthest from where the rail starts: each piece sits there, overlapping the one before. */
 const FAR_EDGE = { row: 'right', 'row-reverse': 'left', column: 'bottom', 'column-reverse': 'top' } as const;
+/** The edge of a slot on the side where the rail starts: where the rail's first piece sits. */
+const START_EDGE = { row: 'left', 'row-reverse': 'right', column: 'top', 'column-reverse': 'bottom' } as const;
 /** The margin that separates the lead chip from the pieces before it. */
 const LEAD_MARGIN = { row: 'marginLeft', 'row-reverse': 'marginRight', column: 'marginTop', 'column-reverse': 'marginBottom' } as const;
 
@@ -83,6 +85,7 @@ export function CaptureRail({ tray, vertical, fromEnd, piece, pad, length, class
               key={i}
               type={type}
               index={i}
+              first={k === 0 && i === 0}
               color={color}
               piece={piece}
               direction={direction}
@@ -101,6 +104,8 @@ export function CaptureRail({ tray, vertical, fromEnd, piece, pad, length, class
 interface SlotProps {
   type: TrayPiece;
   index: number;
+  /** The rail's first slot: nothing lies before it to overlap. */
+  first: boolean;
   color: TrayView['color'];
   piece: number;
   direction: Direction;
@@ -112,7 +117,7 @@ interface SlotProps {
   newest: boolean;
 }
 
-function Slot({ type, index, color, piece, direction, size, landing, newest }: SlotProps) {
+function Slot({ type, index, first, color, piece, direction, size, landing, newest }: SlotProps) {
   const ref = useRef<HTMLDivElement>(null);
   const vertical = direction.startsWith('column');
   const along = vertical ? 'height' : 'width';
@@ -132,12 +137,15 @@ function Slot({ type, index, color, piece, direction, size, landing, newest }: S
   const art = <PieceArt role={type} color={color} className="size-full" />;
   return (
     <div ref={ref} className={cn('relative shrink-0', newest && 'z-10')} style={{ [along]: size, [vertical ? 'width' : 'height']: piece }}>
-      {/* The flight aims at this unrotated box; `data-tilt` lets the flying piece settle at the same angle. */}
+      {/* The flight aims at this unrotated box; `data-tilt` lets the flying piece settle at the same angle.
+          A piece hangs over the slot before it, but the first slot has none: while it opens from 0 its piece
+          would hang past the rail's start (off the board's side, making the page scroll), so it sits at its
+          start edge instead, the same place once the slot is open. */}
       <span
         data-tray-icon
         data-tilt={tilt}
         className="absolute"
-        style={{ [FAR_EDGE[direction]]: 0, [vertical ? 'left' : 'top']: 0, width: piece, height: piece }}
+        style={{ [first ? START_EDGE[direction] : FAR_EDGE[direction]]: 0, [vertical ? 'left' : 'top']: 0, width: piece, height: piece }}
       >
         {newest && (
           <span
