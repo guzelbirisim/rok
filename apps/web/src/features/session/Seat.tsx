@@ -5,6 +5,7 @@ import { type CSSProperties, createContext, useContext } from 'react';
 import { cn } from '@/lib/utils';
 import { Clock } from '@/ui/kit/Clock';
 import { type PieceColor, PlayerCard, SideMark } from '@/ui/kit/PlayerChip';
+import { TURN_CUE_GLOW, type TurnCue, TurnCueRing, TurnCueText, turnCueCard } from '@/ui/kit/TurnCue';
 import { TINTS, type Tint } from '@/ui/kit/tints';
 import type { SeatProps } from '../modes/types';
 import { ClockBar } from './ClockBar';
@@ -22,6 +23,8 @@ export interface SeatContextValue {
   teamTint: (team: string) => Tint;
   /** "+30 s" sits by the opponent's clock; false when the wide screen's button column has it instead. */
   giveTimeInSeat: boolean;
+  /** The viewer's turn cue; the viewer's own active seat shows it. */
+  cue: TurnCue | null;
 }
 
 const SeatContext = createContext<SeatContextValue | null>(null);
@@ -82,7 +85,9 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, noClock, class
   const tint = ctx.teamTint(seat.team);
   const isActive = active.includes(seatId);
   const isYou = session.yourSeats.includes(seatId);
-  const style = { '--tint': TINTS[tint], '--glow': bar ? TINTS[tint] : 'var(--primary)' } as CSSProperties;
+  // The cue goes on the viewer's own seat while it's up to them (a Hand and brain brain who already picked waits).
+  const cue = isYou && isActive ? ctx.cue : null;
+  const style = { '--tint': TINTS[tint] } as CSSProperties;
   const giveTime = ctx.giveTimeInSeat && session.giveTimeTo === seat.clock && !!clockReading;
   const clock =
     clockReading && !noClock ? (
@@ -91,6 +96,7 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, noClock, class
         running={clockReading.running}
         since={clockReading.since}
         lowMs={LOW_MS}
+        yours={isYou}
         size={size === 'sm' || size === 'tile' ? 'sm' : 'md'}
         className={CLOCK_SIZES[size]}
       />
@@ -107,7 +113,9 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, noClock, class
         color={color}
         clock={clockReading ?? null}
         lowMs={LOW_MS}
+        yours={isYou}
         active={isActive}
+        cue={cue}
         away={!!seat.user && !seat.connected}
         // Spectators get the side in words too ("White · to move"): they have no "You" to go by.
         subtitle={subtitle ?? (session.yourSeats.length === 0 ? line : undefined)}
@@ -126,11 +134,12 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, noClock, class
         title={seat.user?.name ?? t`Open seat`}
         className={cn(
           'flex min-w-0 flex-col items-center gap-1 rounded-[14px] border-3 border-ink bg-card px-1.5 pt-1.5 pb-2 shadow-[0_4px_0_var(--ink)] transition-colors',
-          'data-active:bg-(--tint) data-active:text-ink',
+          cue ? [turnCueCard(cue), TURN_CUE_GLOW] : 'data-active:bg-(--tint) data-active:text-ink',
           !seat.user && 'border-dashed opacity-70',
           className,
         )}
       >
+        {cue && <TurnCueRing cue={cue} />}
         <span className="flex w-full min-w-0 items-center justify-center gap-1">
           {seat.user && color && <SideMark color={color} size="xs" />}
           <span className="arcade-label min-w-0 truncate text-center text-[11px] leading-tight">
@@ -171,14 +180,15 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, noClock, class
         className={cn(
           // The turn ring is drawn inside the border: picture-in-picture's column clips anything outside it.
           'flex h-8 min-w-0 items-center gap-1 rounded-[10px] border-2 border-ink bg-card py-1 pr-1 pl-1 whitespace-nowrap',
-          'data-active:border-t-(--glow) data-active:border-r-(--glow) data-active:border-b-(--glow) data-active:shadow-[inset_0_0_0_1px_var(--glow)]',
-          !bar && 'data-active:border-l-(--glow)',
+          !cue && 'data-active:border-t-white/60 data-active:border-r-white/60 data-active:border-b-white/60',
+          !cue && !bar && 'data-active:border-l-white/60',
           bar && 'border-l-6 border-l-(--tint)',
+          cue && turnCueCard(cue),
           className,
         )}
       >
         {color && <SideMark color={color} size="xs" />}
-        <span className="arcade-label min-w-[3.5ch] flex-1 truncate pl-0.5 text-xs">{name}</span>
+        <span className="arcade-label min-w-[3.5ch] flex-1 truncate pl-0.5 text-xs">{cue ? <TurnCueText kind={cue.kind} /> : name}</span>
         {clock}
       </div>
     );
@@ -191,6 +201,7 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, noClock, class
         color={color}
         connection={connection}
         active={isActive}
+        cue={cue}
         clock={
           // Pinned to the clock's top edge: the second line keeps its room for the color and whose move it is,
           // and the card stays the same height, so the board never pays for it. md and lg only: PiP and partner boards use sm.
@@ -205,7 +216,9 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, noClock, class
         }
         subtitle={line}
         className={cn(
-          'shadow-[0_6px_0_var(--ink)] data-active:shadow-[0_6px_0_var(--ink),0_0_0_3px_var(--glow),0_0_30px_color-mix(in_oklab,var(--glow)_30%,transparent)]',
+          cue
+            ? 'shadow-[0_6px_0_var(--ink),0_0_0_3px_var(--primary),0_0_30px_color-mix(in_oklab,var(--primary)_55%,transparent)]'
+            : 'shadow-[0_6px_0_var(--ink)] data-active:shadow-[0_6px_0_var(--ink),0_0_0_2px_rgb(255_255_255/0.55)]',
           size === 'lg' && 'px-3.5 py-3 @max-[22rem]:flex-wrap',
           bar && 'border-l-[10px] border-l-(--tint)',
         )}

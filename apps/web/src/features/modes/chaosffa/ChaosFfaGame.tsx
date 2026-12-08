@@ -12,15 +12,17 @@ import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { InfoHint } from '@/ui/kit/InfoHint';
 import { Meter } from '@/ui/kit/Meter';
 import { Panel } from '@/ui/kit/Panel';
+import { type TurnCue, TurnCueRing, turnCueCard } from '@/ui/kit/TurnCue';
 import { ChaosCompactBoard, DraftCompact } from '../../chaos/CompactParts';
 import { DraftPoolPanel, useDraftScreen } from '../../chaos/DraftScreen';
 import { ARMY_NAMES, mutatorsLabel } from '../../chaos/labels';
 import { MutatorChips } from '../../chaos/MutatorChips';
 import { draftSeatLine } from '../../chaos/seats';
 import { useChaosPlay } from '../../chaos/useChaosPlay';
-import { useCountdown } from '../../chaos/useCountdown';
+import { useCountdown, useCountdownTicks } from '../../chaos/useCountdown';
 import { CenterEndBadge } from '../../session/FinalMarks';
 import { CompactResult } from '../../session/ResultPanel';
+import { useSeatContext } from '../../session/Seat';
 import { PlayerLabel } from '../fourplayer/ArmyBadge';
 import { RESIGN_BUTTON } from '../shared/GameActions';
 import type { CompactViewProps, GameViewProps } from '../types';
@@ -95,6 +97,7 @@ function MoveTimer({ game }: { game: ChaosFfaView }) {
   const { t } = useLingui();
   const seconds = useCountdown(game.deadlineAt);
   const turn = game.board?.turn;
+  useCountdownTicks(seconds, !!turn && turn === game.you);
   if (!turn || seconds === null) return null;
   const army = t(ARMY_NAMES[turn]);
   return (
@@ -134,12 +137,15 @@ function ArmyCorner({
   army,
   out,
   turn,
+  cue,
   player,
   you,
 }: {
   army: ArmyId;
   out: OutReason | null;
   turn: boolean;
+  /** The viewer's turn cue, on their own corner. */
+  cue: TurnCue | null;
   player: string;
   you: boolean;
 }) {
@@ -148,12 +154,15 @@ function ArmyCorner({
     <div
       style={{ '--army': colorOf(army) } as CSSProperties}
       className={cn(
-        '@container grid size-full place-items-center rounded-xl border-3 border-ink bg-[color-mix(in_oklab,var(--army)_30%,var(--card))] py-[6%] text-center transition-shadow',
-        turn && 'border-(--army) shadow-[0_0_0_3px_var(--army),0_0_22px_-2px_var(--army)]',
+        '@container relative grid size-full place-items-center rounded-xl border-3 border-ink bg-[color-mix(in_oklab,var(--army)_30%,var(--card))] py-[6%] text-center transition-shadow',
+        cue
+          ? [turnCueCard(cue), 'shadow-[0_0_0_3px_var(--primary),0_0_26px_color-mix(in_oklab,var(--primary)_60%,transparent)]']
+          : turn && 'border-(--army) shadow-[0_0_0_3px_var(--army),0_0_22px_-2px_var(--army)]',
         out && 'bg-surface-3 opacity-80',
       )}
     >
-      <PlayerLabel army={t(ARMY_NAMES[army])} player={player} you={you} out={!!out} points={null} />
+      {cue && <TurnCueRing cue={cue} />}
+      <PlayerLabel army={t(ARMY_NAMES[army])} turn={cue ? t`Your move` : undefined} player={player} you={you} out={!!out} points={null} />
       {out && (
         // At most two lines, so a long word in some language can't spill past the card.
         <span className="arcade-label flex max-w-full items-center justify-center gap-[4%] px-[4%] text-[length:max(8px,11cqw)] leading-tight">
@@ -192,6 +201,7 @@ function FfaPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewPro
   const outOf = (army: ArmyId) => game.board?.armies.find((a) => a.id === army)?.out ?? null;
   const myOut = game.you ? outOf(game.you) : null;
   const playing = game.you !== null && session.status === 'active' && !myOut;
+  const { cue } = useSeatContext();
   const subtitle = (army: ArmyId) => {
     const out = outOf(army);
     if (out) {
@@ -211,6 +221,7 @@ function FfaPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewPro
           army={army}
           out={outOf(army)}
           turn={game.board?.turn === army}
+          cue={game.you === army ? cue : null}
           player={session.seats.find((s) => s.id === army)?.user?.name ?? t`Open seat`}
           you={game.you === army}
         />

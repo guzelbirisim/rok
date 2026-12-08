@@ -1103,6 +1103,7 @@ msgstr "Ton cerveau choisit quel type de pièce tu joues. Ensuite, c'est à toi 
 msgid "Your brain says: {piece}"
 msgstr "Ton cerveau dit : {piece}"
 
+#: apps/web/src/features/modes/fourplayer/ArmyBadge.tsx
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Your move"
 msgstr "À toi"

@@ -3,6 +3,7 @@ import { ChessKingIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
+import { type TurnCue, TurnCueRing, TurnCueText, turnCueCard } from './TurnCue';
 import { type Connection, UserAvatar } from './UserAvatar';
 
 export type PieceColor = 'white' | 'black';
@@ -71,31 +72,41 @@ export interface PlayerCardProps {
   clock?: ReactNode;
   /** Second line: rating, material, "thinking...". */
   subtitle?: ReactNode;
-  /** Highlight when it's this player's turn. */
+  /** Highlight when it's this player's turn: a thin outline. */
   active?: boolean;
+  /** The viewer's own turn: the card lights up lime and says so (see `TurnCue`). */
+  cue?: TurnCue | null;
   className?: string;
 }
 
 /** Player row for game screens: avatar, name, color, connection and a clock slot on the right. Slimmer in picture-in-picture. */
-export function PlayerCard({ user, color, connection, clock, subtitle, active, className }: PlayerCardProps) {
+export function PlayerCard({ user, color, connection, clock, subtitle, active, cue, className }: PlayerCardProps) {
   const compact = useIsCompact();
   return (
     <div
       data-active={active || undefined}
       className={cn(
-        'flex min-w-0 items-center border-3 border-ink bg-card transition-[box-shadow] data-active:shadow-[0_0_0_3px_var(--primary),0_0_24px_rgb(184_255_60/0.25)]',
+        'flex min-w-0 items-center border-3 border-ink bg-card transition-[box-shadow]',
+        cue
+          ? [turnCueCard(cue), 'shadow-[0_0_0_3px_var(--primary),0_0_28px_color-mix(in_oklab,var(--primary)_55%,transparent)]']
+          : 'data-active:shadow-[0_0_0_2px_rgb(255_255_255/0.55)]',
         compact ? 'gap-1.5 rounded-[10px] px-1.5 py-1' : 'gap-3 rounded-[18px] px-2.5 py-2',
         connection === 'offline' && 'opacity-70',
         className,
       )}
     >
+      {cue && <TurnCueRing cue={cue} />}
       <UserAvatar user={user} size={compact ? 'xs' : 'md'} connection={connection} />
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="flex min-w-0 items-center gap-1.5">
           {color && <SideMark color={color} size={compact ? 'xs' : 'md'} />}
-          <span className={cn('truncate font-display leading-tight', compact ? 'text-sm' : 'text-lg')}>{user.name}</span>
+          <span className={cn('truncate font-display leading-tight', compact ? 'text-sm' : 'text-lg')}>
+            {cue && compact ? <TurnCueText kind={cue.kind} /> : user.name}
+          </span>
         </span>
-        {subtitle && !compact && <span className="truncate text-sm text-muted-foreground">{subtitle}</span>}
+        {(cue || subtitle) && !compact && (
+          <span className="truncate text-sm text-muted-foreground">{cue ? <TurnCueText kind={cue.kind} /> : subtitle}</span>
+        )}
       </div>
       {clock}
     </div>

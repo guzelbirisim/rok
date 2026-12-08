@@ -111,6 +111,7 @@ function wav(samples) {
   header.writeUInt32LE(RATE * 2, 28);
   header.writeUInt16LE(2, 32);
   header.writeUInt16LE(16, 34);
+  header.write('data', 36);
   header.writeUInt32LE(data.length, 40);
   return Buffer.concat([header, data]);
 }
@@ -162,10 +163,11 @@ const sounds = {
     });
     return normalize(out, 0.6);
   },
+  // The last seconds of a Chaos move timer or draft: a small wood block, one per second.
   tick() {
-    const out = buffer(0.05);
-    chirp(out, 0, { from: 2400, to: 1800, length: 0.03, gain: 0.6 });
-    return normalize(out, 0.45);
+    const out = buffer(0.09);
+    knock(out, 0, { pitch: 900, bright: 0.3, gain: 0.8, seed: 71 });
+    return normalize(out, 0.5);
   },
   click() {
     const out = buffer(0.06);
@@ -254,6 +256,47 @@ const sounds = {
     bell(out, 0.1, { freq: 1318.5, length: 0.3, gain: 0.4, decay: 0.09 });
     bell(out, 0.17, { freq: 1975.5, length: 0.25, gain: 0.3, decay: 0.08 });
     return normalize(out, 0.6);
+  },
+  // Your turn: a wooden double knock, higher than a move, like knuckles on a door.
+  yourTurn() {
+    const out = buffer(0.32);
+    knock(out, 0, { pitch: 340, bright: 0.8, gain: 1, seed: 31 });
+    knock(out, 0.13, { pitch: 340, bright: 0.8, gain: 0.85, seed: 32 });
+    return normalize(out, 0.8);
+  },
+  // A game you sit in starts: a soft whoosh up under a quick rising chord.
+  gameStart() {
+    const out = buffer(0.8);
+    chirp(out, 0, { from: 300, to: 900, length: 0.22, gain: 0.18 });
+    [523.25, 783.99, 1046.5].forEach((freq, i) => {
+      bell(out, 0.08 + i * 0.07, { freq, length: i === 2 ? 0.6 : 0.3, gain: 0.45, decay: i === 2 ? 0.22 : 0.1 });
+    });
+    return normalize(out, 0.7);
+  },
+  // Your clock under ten seconds: two quick high beeps.
+  lowTime() {
+    const out = buffer(0.3);
+    bell(out, 0, { freq: 1760, length: 0.1, gain: 0.5, decay: 0.035 });
+    bell(out, 0.13, { freq: 1760, length: 0.14, gain: 0.5, decay: 0.045 });
+    return normalize(out, 0.55);
+  },
+  // Someone takes a seat at your table: a pop going up. `left` is its mirror, going down.
+  joined() {
+    const out = buffer(0.3);
+    chirp(out, 0, { from: 420, to: 980, length: 0.09, gain: 0.5 });
+    bell(out, 0.07, { freq: 1318.5, length: 0.22, gain: 0.3, decay: 0.07 });
+    return normalize(out, 0.55);
+  },
+  left() {
+    const out = buffer(0.24);
+    chirp(out, 0, { from: 760, to: 300, length: 0.16, gain: 0.5 });
+    return normalize(out, 0.5);
+  },
+  // Someone else's reaction: a soft bubble pop.
+  reaction() {
+    const out = buffer(0.08);
+    chirp(out, 0, { from: 320, to: 1150, length: 0.06, gain: 0.6 });
+    return normalize(out, 0.45);
   },
 };
 

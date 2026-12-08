@@ -1535,6 +1535,10 @@ msgstr "Choisis de {rrMin} à {rrMax} joueurs. D'autres amis peuvent d'abord rej
 msgid "Pick a game below, then tap Challenge next to a friend or open it for anyone here."
 msgstr "Choisis une partie ci-dessous, puis touche Défier à côté d'un ami ou ouvre-la à tous ici."
 
+#: apps/web/src/features/session/turnCue.ts
+msgid "Pick a piece"
+msgstr "Choisis une pièce"
+
 #: apps/web/src/features/reactions/ReactionButton.tsx
 msgid "Pick a spot first"
 msgstr "Choisis d'abord un endroit"
@@ -2469,6 +2473,7 @@ msgstr "Ta partie en cours et toutes celles qui restent comptent comme des défa
 
 #: apps/web/src/features/session/seatLine.ts
 #: apps/web/src/features/session/SessionScreen.tsx
+#: apps/web/src/features/session/turnCue.ts
 msgid "Your move"
 msgstr "À toi"
 

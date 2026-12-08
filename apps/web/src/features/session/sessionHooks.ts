@@ -8,14 +8,14 @@ import { clockAtReceipt } from './clockMath';
 
 const WARN_MS = 10_000;
 
-/** One tick sound when the viewer's running clock drops under ten seconds. */
+/** One warning sound when the viewer's running clock drops under ten seconds. */
 export function useLowTimeWarning(session: SessionView, receivedAt: number, offset: number): void {
   const mine = session.seats.find((s) => session.yourSeats.includes(s.id) && session.clocks?.[s.clock]?.running);
   const reading = mine ? session.clocks?.[mine.clock] : undefined;
   const ms = reading ? clockAtReceipt(reading.remainingMs, true, receivedAt, session.serverNow, offset) : null;
   useEffect(() => {
     if (ms === null || ms < WARN_MS) return;
-    const timer = setTimeout(() => playSound('tick'), ms - WARN_MS);
+    const timer = setTimeout(() => playSound('lowTime'), ms - WARN_MS);
     return () => clearTimeout(timer);
   }, [ms]);
 }

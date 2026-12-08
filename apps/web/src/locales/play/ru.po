@@ -1535,6 +1535,10 @@ msgstr "Выбери от {rrMin} до {rrMax} игроков. Сначала в
 msgid "Pick a game below, then tap Challenge next to a friend or open it for anyone here."
 msgstr "Выбери игру ниже, затем нажми «Вызвать» рядом с другом или открой её для всех здесь."
 
+#: apps/web/src/features/session/turnCue.ts
+msgid "Pick a piece"
+msgstr "Выбери фигуру"
+
 #: apps/web/src/features/reactions/ReactionButton.tsx
 msgid "Pick a spot first"
 msgstr "Сначала выбери место"
@@ -2469,6 +2473,7 @@ msgstr "Текущая и все оставшиеся партии засчит�
 
 #: apps/web/src/features/session/seatLine.ts
 #: apps/web/src/features/session/SessionScreen.tsx
+#: apps/web/src/features/session/turnCue.ts
 msgid "Your move"
 msgstr "Твой ход"
 

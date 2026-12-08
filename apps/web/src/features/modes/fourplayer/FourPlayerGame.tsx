@@ -14,10 +14,11 @@ import { Clock } from '@/ui/kit/Clock';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { InfoHint } from '@/ui/kit/InfoHint';
 import { Panel } from '@/ui/kit/Panel';
+import type { TurnCue } from '@/ui/kit/TurnCue';
 import type { BoardTurns } from '../../reactions/placement';
 import { CenterEndBadge } from '../../session/FinalMarks';
 import { CompactResult } from '../../session/ResultPanel';
-import { LOW_MS, useSeatClock } from '../../session/Seat';
+import { LOW_MS, useSeatClock, useSeatContext } from '../../session/Seat';
 import { ACTION_BUTTON, ActionRow, RESIGN_BUTTON } from '../shared/GameActions';
 import type { CompactViewProps, GameViewProps } from '../types';
 import { ArmyBadge } from './ArmyBadge';
@@ -96,6 +97,8 @@ function leaderOf(game: Pick<FourPlayerView, 'variant' | 'players'>): FourArmy |
 interface CornerPlayer {
   name: string;
   you: boolean;
+  /** The viewer's turn cue, on their own corner. */
+  cue?: TurnCue | null;
   clock?: ReactNode;
 }
 
@@ -230,6 +233,7 @@ function PointsHint() {
 /** A seat's clock as a corner tile shows it: plain digits sized to the tile. */
 function CornerClock({ seatId }: { seatId: string }) {
   const reading = useSeatClock(seatId);
+  const { session } = useSeatContext();
   if (!reading) return null;
   return (
     <Clock
@@ -237,6 +241,7 @@ function CornerClock({ seatId }: { seatId: string }) {
       running={reading.running}
       since={reading.since}
       lowMs={LOW_MS}
+      yours={session.yourSeats.includes(seatId)}
       size="sm"
       className="h-auto min-w-0 rounded-[0.4em] border-0 px-[0.3em] py-[0.15em] text-[length:max(10px,17cqw)] leading-none [&>svg]:hidden"
     />
@@ -338,6 +343,7 @@ export function FourPlayerGame({ session, game, send, Seat, wide, clocks, frame 
   const banner = game.outcome && <FourEndBanner variant={game.variant} outcome={game.outcome} players={game.players} />;
   const byBoard = clocks === 'board';
   // Every corner says who plays that army, with its clock, and marks yours.
+  const { cue } = useSeatContext();
   const players = Object.fromEntries(
     order.map((army) => {
       const seat = session.seats.find((s) => s.id === army);
@@ -346,6 +352,7 @@ export function FourPlayerGame({ session, game, send, Seat, wide, clocks, frame 
         {
           name: seat?.user?.name ?? t`Open seat`,
           you: game.you === army,
+          cue: game.you === army ? cue : null,
           clock: session.clocks ? <CornerClock seatId={army} /> : undefined,
         },
       ];

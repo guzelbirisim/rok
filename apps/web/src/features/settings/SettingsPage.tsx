@@ -2,21 +2,23 @@ import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { READY_LOCALES } from '@rok/shared';
-import { Languages, LogIn, LogOut, RotateCcw } from 'lucide-react';
+import { Languages, LogIn, LogOut, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 import { toast } from 'sonner';
 import { ChesscomAccount } from '@/features/profile/ChesscomLink';
 import { useClockPosition } from '@/features/session/clockPosition';
 import { isDiscord } from '@/lib/discord';
 import { isLanguageSetting, LOCALE_NAMES } from '@/lib/i18n/locale';
-import { playSound } from '@/lib/sound';
+import { previewSound } from '@/lib/sound';
 import { track } from '@/lib/telemetry';
+import { cn } from '@/lib/utils';
 import { useSession } from '@/stores/session';
-import { CLOCK_POSITIONS, type ClockPosition, useSettings } from '@/stores/settings';
+import { CLOCK_POSITIONS, type ClockPosition, SOUND_CATEGORIES, type SoundCategory, useSettings } from '@/stores/settings';
 import { Button } from '@/ui/button';
 import { InfoHint } from '@/ui/kit/InfoHint';
 import { Panel } from '@/ui/kit/Panel';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
+import { Slider } from '@/ui/slider';
 import { Switch } from '@/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
 import { AboutPanel } from './AboutPanel';
@@ -110,6 +112,9 @@ function SwitchRow({
   info,
   checked,
   onCheckedChange,
+  action,
+  disabled,
+  className,
   children,
 }: {
   title: ReactNode;
@@ -118,12 +123,16 @@ function SwitchRow({
   info?: ReactNode;
   checked: boolean;
   onCheckedChange: (on: boolean) => void;
+  /** A small button before the switch, like a sound's play button. */
+  action?: ReactNode;
+  disabled?: boolean;
+  className?: string;
   /** Extra content under the row, like "Reset tips". */
   children?: ReactNode;
 }) {
   const id = useId();
   return (
-    <div className="flex flex-col gap-2 border-ink border-b-2 py-3 last:border-b-0">
+    <div className={cn('flex flex-col gap-2 border-ink border-b-2 py-3 last:border-b-0', className)}>
       <div className="flex items-center gap-4">
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="flex items-center gap-1.5">
@@ -136,27 +145,81 @@ function SwitchRow({
             {hint}
           </label>
         </div>
-        <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
+        {action}
+        <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} disabled={disabled} />
       </div>
       {children}
     </div>
   );
 }
 
+const SOUND_KINDS: Record<SoundCategory, { title: MessageDescriptor; hint: MessageDescriptor }> = {
+  moves: { title: msg({ message: 'Moves', context: 'sound setting' }), hint: msg`Moves, captures and checks` },
+  turn: { title: msg({ message: 'Your turn', context: 'sound setting' }), hint: msg`A knock when it's your move` },
+  alerts: { title: msg`Alerts`, hint: msg`Challenges, offers, game start and low time` },
+  results: { title: msg({ message: 'Results', context: 'sound setting' }), hint: msg`Wins, losses, stars and streaks` },
+  interface: { title: msg({ message: 'Buttons', context: 'sound setting' }), hint: msg`A pop on some buttons` },
+  reactions: { title: msg({ message: 'Reactions', context: 'sound setting' }), hint: msg`Emotes other players send` },
+};
+
+/** The master volume (0 is off), then a switch and a play button for each kind of sound. */
 function SoundSetting() {
-  const sound = useSettings((s) => s.sound);
+  const { t, i18n } = useLingui();
+  const volume = useSettings((s) => s.volume);
+  const muted = useSettings((s) => s.mutedSounds);
   const set = useSettings((s) => s.set);
+  const off = volume === 0;
+  const VolumeIcon = off ? VolumeX : Volume2;
   return (
-    <SwitchRow
-      title={<Trans>Sounds</Trans>}
-      hint={<Trans>Moves, captures, and the victory jingle</Trans>}
-      checked={sound}
-      onCheckedChange={(on) => {
-        set({ sound: on });
-        track('setting', { key: 'sound', value: on });
-        if (on) playSound('click');
-      }}
-    />
+    <>
+      <div className="flex flex-col border-ink border-b-2 py-3">
+        <span className="font-extrabold">
+          <Trans>Sound volume</Trans>
+        </span>
+        <span className="text-xs font-semibold text-muted-foreground">
+          <Trans>0 turns every sound off</Trans>
+        </span>
+        <div className="mt-1 flex items-center gap-3">
+          <VolumeIcon className={cn('size-5 shrink-0', off && 'text-muted-foreground')} aria-hidden />
+          <Slider
+            label={t`Sound volume`}
+            value={[volume]}
+            max={100}
+            step={5}
+            onValueChange={([value = 0]) => set({ volume: value })}
+            onValueCommit={([value = 0]) => {
+              track('setting', { key: 'volume', value: `v${Math.round(value / 10) * 10}` });
+              // A sample at the new level; the slider's last tap is the gesture that lets it play.
+              previewSound('moves');
+            }}
+          />
+          <span className="w-12 shrink-0 text-right font-extrabold tabular-nums">{i18n.number(volume / 100, { style: 'percent' })}</span>
+        </div>
+      </div>
+      {SOUND_CATEGORIES.map((kind) => {
+        const title = t(SOUND_KINDS[kind].title);
+        return (
+          <SwitchRow
+            key={kind}
+            className="pl-3"
+            title={title}
+            hint={t(SOUND_KINDS[kind].hint)}
+            checked={!muted.includes(kind)}
+            disabled={off}
+            action={
+              <Button variant="secondary" size="icon-sm" aria-label={t`Play ${title}`} disabled={off} onClick={() => previewSound(kind)}>
+                <Play />
+              </Button>
+            }
+            onCheckedChange={(on) => {
+              set({ mutedSounds: on ? muted.filter((k) => k !== kind) : [...muted, kind] });
+              track('setting', { key: 'soundCategory', value: `${kind}:${on ? 'on' : 'off'}` });
+              if (on) previewSound(kind);
+            }}
+          />
+        );
+      })}
+    </>
   );
 }
 

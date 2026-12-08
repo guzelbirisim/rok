@@ -19,6 +19,8 @@ export interface MiniPlayer {
   clock?: { ms: number; running: boolean; since?: number } | null;
   /** Their turn: bold name and a dot. */
   active?: boolean;
+  /** The viewer plays this side: only their running clock and turn dot are lime. */
+  you?: boolean;
   /** The color they play: a small disc before the name, so spectators see who is White and who is Black. */
   color?: 'white' | 'black';
 }
@@ -114,17 +116,20 @@ const BoardSvg = memo(function BoardSvg({
 function MiniRow({ player }: { player: MiniPlayer }) {
   return (
     <span className="flex min-w-0 items-center gap-1 text-xs leading-tight">
-      <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', player.active ? 'bg-primary' : 'bg-transparent')} />
+      <span
+        aria-hidden
+        className={cn('size-1.5 shrink-0 rounded-full', player.active ? (player.you ? 'bg-primary' : 'bg-white') : 'bg-transparent')}
+      />
       {player.color && <SideMark color={player.color} size="xs" className="size-3 rounded-[3px] border" />}
       <span className={cn('min-w-0 flex-1 truncate', player.active ? 'font-extrabold' : 'font-semibold text-muted-foreground')}>
         {player.name}
       </span>
-      {player.clock && <MiniClock ms={player.clock.ms} running={player.clock.running} since={player.clock.since} />}
+      {player.clock && <MiniClock ms={player.clock.ms} running={player.clock.running} since={player.clock.since} yours={!!player.you} />}
     </span>
   );
 }
 
-function MiniClock({ ms, running, since }: { ms: number; running: boolean; since?: number }) {
+function MiniClock({ ms, running, since, yours }: { ms: number; running: boolean; since?: number; yours: boolean }) {
   // Restart the local countdown from every new reading.
   const [anchor, setAnchor] = useState(() => ({ ms, running, since, at: since ?? Date.now() }));
   if (anchor.ms !== ms || anchor.running !== running || anchor.since !== since) setAnchor({ ms, running, since, at: since ?? Date.now() });
@@ -136,7 +141,8 @@ function MiniClock({ ms, running, since }: { ms: number; running: boolean; since
       aria-live="off"
       className={cn(
         'shrink-0 rounded-[5px] px-1 font-extrabold tabular-nums',
-        running ? 'bg-primary text-primary-foreground' : 'bg-ink text-white',
+        // Lime only ever means the viewer's own turn; anyone else's running clock is white.
+        running ? (yours ? 'bg-primary text-primary-foreground' : 'bg-white text-ink') : 'bg-ink text-white',
         left < 20_000 && (running ? 'bg-destructive text-ink' : 'text-destructive'),
       )}
     >

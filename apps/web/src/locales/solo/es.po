@@ -9,6 +9,26 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/shared/src/changelog.ts
+msgid "Type /rok in any Discord chat to play. /quest opens the Daily quest, /status shows how you did and /share posts your result."
+msgstr "Escribe /rok en cualquier chat de Discord para jugar. /quest abre la Misión diaria, /status muestra cómo te fue y /share publica tu resultado."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "It's clearer when it's your move: your bar lights up, and a knock plays if you looked away."
+msgstr "Ahora se nota más cuando te toca: tu barra se ilumina y suena un golpecito de madera si estabas mirando a otro lado."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "Rok has sound now: moves, your turn, game start and more. Set the volume or turn kinds off in Settings."
+msgstr "Rok ahora tiene sonido: jugadas, tu turno, inicio de partida y más. Ajusta el volumen o desactiva tipos de sonido en Ajustes."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "Emojis and stickers are in one list, with the ones you used last on top."
+msgstr "Los emojis y stickers están en una sola lista, con los que usaste por última vez arriba."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
 msgid "Rok now speaks Spanish, Portuguese, German, French and Russian too."
 msgstr "Rok ahora también habla español, portugués, alemán, francés y ruso."
 
@@ -669,6 +689,10 @@ msgstr "<0>Tu cuenta de Discord.</0> Al iniciar sesión con Discord obtenemos tu
 msgid "<0>Your games.</0> Players, moves, move times, results and the server a game was played in, and for games against the computer, how many hints and takebacks you used. Anyone with a game's link can view it, and your profile page shows your name, avatar and games. Your estimated rating is worked out from these games and only you see it."
 msgstr "<0>Tus partidas.</0> Jugadores, jugadas, tiempos de cada jugada, resultados y el servidor donde se jugó cada partida y, en las partidas contra la computadora, cuántas pistas y jugadas deshechas usaste. Cualquiera con el enlace de una partida puede verla, y tu página de perfil muestra tu nombre, avatar y partidas. Tu puntuación estimada se calcula a partir de estas partidas y solo la ves tú."
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "0 turns every sound off"
+msgstr "0 apaga todos los sonidos"
+
 #: apps/web/src/features/computer/ComputerSetup.tsx
 msgid "10+0 gives each side 10 minutes for the whole game. 5+3 gives 5 minutes, plus 3 seconds back after every move (the <0>increment</0>). Run out and you lose on time. None means no rush."
 msgstr "10+0 da a cada lado 10 minutos para toda la partida. 5+3 da 5 minutos, más 3 segundos tras cada jugada (el <0>incremento</0>). Si te quedas sin tiempo, pierdes. Sin reloj significa sin prisa."
@@ -722,6 +746,10 @@ msgstr "Un servicio gratuito por afición"
 msgid "A guess at the rating you'd have on a chess site, from your games against the computer levels and against friends who have an estimate too."
 msgstr "Una estimación de la puntuación que tendrías en una web de ajedrez, según tus partidas contra los niveles de la computadora y contra amigos que también tienen estimación."
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "A knock when it's your move"
+msgstr "Un toc toc cuando te toca"
+
 #: apps/web/src/features/computer/bot.ts
 msgid "A new queen for me! Your move."
 msgstr "¡Una dama nueva para mí! Te toca."
@@ -733,6 +761,10 @@ msgstr "Un número que indica lo bien que juega alguien. Sube al ganar y baja al
 #: apps/web/src/features/review/explainText.ts
 msgid "a piece"
 msgstr "una pieza"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "A pop on some buttons"
+msgstr "Un pop en algunos botones"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "a random id for this visit, so notes from one visit can be read together. It lives only in memory, is new every time you open Rok, and is never linked to your account;"
@@ -843,6 +875,10 @@ msgstr "Otra vez"
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Age"
 msgstr "Edad"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Alerts"
+msgstr "Avisos"
 
 #: apps/web/src/features/games/gameView.ts
 msgid "All"
@@ -1067,9 +1103,18 @@ msgstr "Compilado el"
 msgid "Bullet"
 msgstr "Bullet"
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgctxt "sound setting"
+msgid "Buttons"
+msgstr "Botones"
+
 #: apps/web/src/features/daily/DailyGame.tsx
 msgid "Careful!"
 msgstr "¡Cuidado!"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Challenges, offers, game start and low time"
+msgstr "Desafíos, ofertas, inicio de partida y poco tiempo"
 
 #: apps/web/src/features/profile/achievementCatalog.ts
 msgid "Champion"
@@ -1423,6 +1468,10 @@ msgstr "Cada casilla es un día: el número son tus estrellas, ✕ es una misió
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Emojis players and watchers throw during a game"
 msgstr "Emojis que lanzan jugadores y espectadores durante la partida"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Emotes other players send"
+msgstr "Emotes que mandan otros jugadores"
 
 #: apps/web/src/features/replay/ReplayKit.tsx
 #: apps/web/src/features/review/parts.tsx
@@ -2067,6 +2116,11 @@ msgstr "Insignias de jugadas"
 msgid "Moves"
 msgstr "Jugadas"
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgctxt "sound setting"
+msgid "Moves"
+msgstr "Jugadas"
+
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "Moves and more"
 msgstr "Jugadas y más"
@@ -2084,8 +2138,8 @@ msgid "Moves used"
 msgstr "Jugadas usadas"
 
 #: apps/web/src/features/settings/SettingsPage.tsx
-msgid "Moves, captures, and the victory jingle"
-msgstr "Jugadas, capturas y la melodía de victoria"
+msgid "Moves, captures and checks"
+msgstr "Jugadas, capturas y jaques"
 
 #: apps/web/src/features/computer/bot.ts
 msgid "Much better for the bot"
@@ -2447,6 +2501,10 @@ msgstr "Jugar {firstMove}"
 msgid "Play {name}"
 msgstr "Jugar contra {name}"
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Play {title}"
+msgstr "Escuchar {title}"
+
 #: apps/web/src/features/games/GamesPage.tsx
 msgid "Play a friend"
 msgstr "Juega con un amigo"
@@ -2644,6 +2702,11 @@ msgstr "Puntuaciones"
 msgid "Reactions"
 msgstr "Reacciones"
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgctxt "sound setting"
+msgid "Reactions"
+msgstr "Reacciones"
+
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "reactions you send in a game: which emoji or sticker, and whether you dropped it on a square;"
 msgstr "las reacciones que envías en una partida: qué emoji o sticker, y si lo soltaste sobre una casilla;"
@@ -2696,6 +2759,11 @@ msgstr "rendición"
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
 msgid "result"
 msgstr "resultado"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgctxt "sound setting"
+msgid "Results"
+msgstr "Resultados"
 
 #: apps/web/src/features/computer/ComputerGame.tsx
 #: apps/web/src/features/review/ExploreView.tsx
@@ -2958,8 +3026,8 @@ msgid "Sometimes we try two versions of a small design choice, like where the cl
 msgstr "A veces probamos dos versiones de un pequeño detalle de diseño, como dónde van los relojes, para ver cuál funciona mejor. Cada sala (una actividad de Discord o una sala del sitio web) recibe una versión, así que todos los que juegan juntos ven la misma pantalla. Solo cambian el aspecto y los textos, nunca las reglas, los relojes, el emparejamiento, las puntuaciones ni los resultados. Si eliges algo tú mismo en Ajustes, manda tu elección."
 
 #: apps/web/src/features/settings/SettingsPage.tsx
-msgid "Sounds"
-msgstr "Sonidos"
+msgid "Sound volume"
+msgstr "Volumen"
 
 #: apps/web/src/features/settings/AboutPanel.tsx
 msgid "Source code"
@@ -3852,6 +3920,10 @@ msgstr "Gana con menos jugadas para más estrellas. Solo cuentan tus jugadas. Si
 msgid "wins"
 msgstr "victorias"
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Wins, losses, stars and streaks"
+msgstr "Victorias, derrotas, estrellas y rachas"
+
 #: apps/web/src/features/games/gameView.ts
 msgid "with {mates} vs {opponent}"
 msgstr "con {mates} contra {opponent}"
@@ -4026,3 +4098,8 @@ msgstr "Tu red de seguridad atrapó una jugada, así que hoy el máximo era 2 es
 #: apps/web/src/features/daily/DailyGame.tsx
 msgid "Your time"
 msgstr "Tu tiempo"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgctxt "sound setting"
+msgid "Your turn"
+msgstr "Te toca"

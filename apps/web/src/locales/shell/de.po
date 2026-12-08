@@ -576,6 +576,10 @@ msgstr "Bauer"
 msgid "Peach and coral, berry bezel"
 msgstr "Pfirsich und Koralle, beerenfarbener Rahmen"
 
+#: apps/web/src/ui/kit/TurnCue.tsx
+msgid "Pick a piece"
+msgstr "Wähle eine Figur"
+
 #: apps/web/src/lib/i18n/dnd.ts
 msgid "Picked up the piece on {square}."
 msgstr "Figur auf {square} aufgenommen."
@@ -859,6 +863,10 @@ msgstr "Dein Menü"
 #: apps/web/src/app/shell/UserMenu.tsx
 msgid "Your menu: settings and sign out"
 msgstr "Dein Menü: Einstellungen und Abmelden"
+
+#: apps/web/src/ui/kit/TurnCue.tsx
+msgid "Your move"
+msgstr "Du bist dran"
 
 #: apps/web/src/ui/kit/MoveTiles.tsx
 msgid "Your moves"

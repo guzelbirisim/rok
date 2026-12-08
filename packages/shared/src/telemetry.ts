@@ -147,7 +147,9 @@ export const TELEMETRY_PLATFORMS = ['desktop', 'mobile', 'chrome', 'safari', 'fi
 export const TELEMETRY_LAYOUTS = ['focused', 'pip', 'grid', 'web'] as const;
 export const TELEMETRY_LAUNCHES = ['normal', 'play-now', 'link'] as const;
 export const TELEMETRY_SETTING_KEYS = [
-  'sound',
+  // `volume`: the master volume in steps of 10 (`v0` to `v100`); `soundCategory`: a kind and its new state (`turn:off`).
+  'volume',
+  'soundCategory',
   'boardTheme',
   'pieceSet',
   'pieceAnimation',

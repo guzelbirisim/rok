@@ -576,6 +576,10 @@ msgstr "pawn"
 msgid "Peach and coral, berry bezel"
 msgstr "Peach and coral, berry bezel"
 
+#: apps/web/src/ui/kit/TurnCue.tsx
+msgid "Pick a piece"
+msgstr "Pick a piece"
+
 #: apps/web/src/lib/i18n/dnd.ts
 msgid "Picked up the piece on {square}."
 msgstr "Picked up the piece on {square}."
@@ -859,6 +863,10 @@ msgstr "Your menu"
 #: apps/web/src/app/shell/UserMenu.tsx
 msgid "Your menu: settings and sign out"
 msgstr "Your menu: settings and sign out"
+
+#: apps/web/src/ui/kit/TurnCue.tsx
+msgid "Your move"
+msgstr "Your move"
 
 #: apps/web/src/ui/kit/MoveTiles.tsx
 msgid "Your moves"

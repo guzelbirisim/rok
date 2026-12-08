@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { Clock } from '@/ui/kit/Clock';
 import { type PieceColor, SideMark } from '@/ui/kit/PlayerChip';
+import { TURN_CUE_GLOW, TURN_OTHER_CARD, type TurnCue, TurnCueRing, TurnCueText, turnCueCard } from '@/ui/kit/TurnCue';
 
 export interface ClockReading {
   ms: number;
@@ -13,7 +14,8 @@ export interface ClockReading {
 
 /**
  * The slim seat bar right above or below the board (Clock position "next to the board"): piece color,
- * name and the clock in big digits, glowing while it's this side's move. `extra` sits before the clock ("+30 s").
+ * name and the clock in big digits. On turn it gets a thin outline; `cue` (the viewer's own turn) lights it up.
+ * `extra` sits before the clock ("+30 s").
  */
 export function ClockBar({
   name,
@@ -21,6 +23,8 @@ export function ClockBar({
   clock,
   lowMs,
   active,
+  yours,
+  cue,
   away,
   subtitle,
   extra,
@@ -32,11 +36,15 @@ export function ClockBar({
   clock: ClockReading | null;
   lowMs: number;
   active: boolean;
+  /** Whether this is the viewer's own seat: only their running clock is lime. */
+  yours: boolean;
+  /** The viewer's turn, shown on their own bar. */
+  cue?: TurnCue | null;
   away?: boolean;
   /** A short second line (a team's job in Hand and brain). */
   subtitle?: ReactNode;
   extra?: ReactNode;
-  /** May set `--glow` (the turn glow, default the primary color) and `--tint` (a bar at the left with `className`). */
+  /** May set `--tint` (a bar at the left with `className`). */
   style?: CSSProperties;
   className?: string;
 }) {
@@ -46,15 +54,21 @@ export function ClockBar({
       style={style}
       data-active={active || undefined}
       className={cn(
-        'flex h-12 min-w-0 items-center gap-2 rounded-[14px] border-3 border-ink bg-card py-1 pr-1 pl-2.5 [--glow:var(--primary)]',
-        'shadow-[0_4px_0_var(--ink)] transition-shadow data-active:shadow-[0_4px_0_var(--ink),0_0_0_3px_var(--glow),0_0_22px_color-mix(in_oklab,var(--glow)_35%,transparent)]',
+        'flex h-12 min-w-0 items-center gap-2 rounded-[14px] border-3 border-ink bg-card py-1 pr-1 pl-2.5',
+        'shadow-[0_4px_0_var(--ink)] transition-shadow',
+        cue ? [turnCueCard(cue), TURN_CUE_GLOW] : TURN_OTHER_CARD,
         className,
       )}
     >
+      {cue && <TurnCueRing cue={cue} />}
       {color && <SideMark color={color} />}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="arcade-label truncate text-sm leading-tight">{name}</span>
-        {subtitle && <span className="truncate text-[11px] leading-tight font-bold text-muted-foreground">{subtitle}</span>}
+        {(cue || subtitle) && (
+          <span className="truncate text-[11px] leading-tight font-bold text-muted-foreground">
+            {cue ? <TurnCueText kind={cue.kind} /> : subtitle}
+          </span>
+        )}
       </span>
       {away && <WifiOffIcon className="size-4 shrink-0 text-warning" aria-label={t`Away`} />}
       {extra}
@@ -64,6 +78,7 @@ export function ClockBar({
           running={clock.running}
           since={clock.since}
           lowMs={lowMs}
+          yours={yours}
           className="h-[2.375rem] min-w-[5.5rem] rounded-[10px] px-2 text-[26px] [&>svg]:hidden"
         />
       )}

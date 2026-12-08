@@ -12,9 +12,15 @@ export const EFFECTS_PACKS = ['arcadeBlast'] as const satisfies readonly Effects
 /** Where the game screen puts the clocks: slim bars right above and below the board, or the big seat cards in a side panel. */
 export const CLOCK_POSITIONS = ['board', 'panel'] as const;
 export type ClockPosition = (typeof CLOCK_POSITIONS)[number];
+/** Kinds of sound effect, each with its own switch (`playSound` knows which kind each sound is). */
+export const SOUND_CATEGORIES = ['moves', 'turn', 'alerts', 'results', 'interface', 'reactions'] as const;
+export type SoundCategory = (typeof SOUND_CATEGORIES)[number];
 
 export interface Settings {
-  sound: boolean;
+  /** Master volume of sound effects, 0 to 100; 0 is off. */
+  volume: number;
+  /** Kinds of sound turned off; every other kind plays (so a kind added later starts on). */
+  mutedSounds: SoundCategory[];
   /** Board colors. Signed in, it follows the board equipped on your account (`features/settings/cosmetics`). */
   boardTheme: BoardThemeId;
   /** Piece art; signed in, it follows the set equipped on your account. */
@@ -50,7 +56,8 @@ interface SettingsStore extends Settings {
 }
 
 const DEFAULTS: Settings = {
-  sound: true,
+  volume: 100,
+  mutedSounds: [],
   boardTheme: DEFAULT_BOARD_THEME,
   pieceSet: 'chessnut',
   pieceAnimation: true,
@@ -78,10 +85,11 @@ export const useSettings = create<SettingsStore>()(
     }),
     {
       name: 'chessdc.settings',
-      version: 2,
+      version: 3,
       migrate: migrateSettings,
       partialize: ({
-        sound,
+        volume,
+        mutedSounds,
         boardTheme,
         pieceSet,
         pieceAnimation,
@@ -95,7 +103,8 @@ export const useSettings = create<SettingsStore>()(
         usageData,
         language,
       }) => ({
-        sound,
+        volume,
+        mutedSounds,
         boardTheme,
         pieceSet,
         pieceAnimation,
@@ -117,14 +126,18 @@ export const useSettings = create<SettingsStore>()(
 
 /**
  * Upgrades stored settings from an older version. Version 2 replaced every board theme, so any
- * version 1 theme (mint, ocean, candy, grape) becomes the new default.
+ * version 1 theme (mint, ocean, candy, grape) becomes the new default. Version 3 replaced the sound
+ * switch with a volume: sound off becomes volume 0.
  */
 export function migrateSettings(persisted: unknown, version: number): unknown {
-  if (version < 2 && typeof persisted === 'object' && persisted !== null) {
-    const { boardTheme: _old, ...rest } = persisted as Record<string, unknown>;
-    return { ...rest, boardTheme: DEFAULT_BOARD_THEME };
+  if (typeof persisted !== 'object' || persisted === null) return persisted;
+  let out = persisted as Record<string, unknown>;
+  if (version < 2) out = { ...out, boardTheme: DEFAULT_BOARD_THEME };
+  if (version < 3) {
+    const { sound, ...rest } = out;
+    out = sound === false ? { ...rest, volume: 0 } : rest;
   }
-  return persisted;
+  return out;
 }
 
 /** Keeps only valid stored values; the rest fall back to the defaults. */
@@ -132,7 +145,8 @@ export function sanitizeSettings(value: unknown): Partial<Settings> {
   if (typeof value !== 'object' || value === null) return {};
   const v = value as Record<string, unknown>;
   const out: Partial<Settings> = {};
-  if (typeof v.sound === 'boolean') out.sound = v.sound;
+  if (typeof v.volume === 'number' && Number.isFinite(v.volume)) out.volume = Math.round(Math.min(100, Math.max(0, v.volume)));
+  if (Array.isArray(v.mutedSounds)) out.mutedSounds = SOUND_CATEGORIES.filter((c) => (v.mutedSounds as unknown[]).includes(c));
   if (typeof v.pieceAnimation === 'boolean') out.pieceAnimation = v.pieceAnimation;
   if (v.effectsPack === null || (typeof v.effectsPack === 'string' && (EFFECTS_PACKS as readonly string[]).includes(v.effectsPack)))
     out.effectsPack = v.effectsPack as EffectsPackId | null;

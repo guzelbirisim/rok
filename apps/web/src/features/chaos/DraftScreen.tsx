@@ -29,7 +29,7 @@ import { Panel } from '@/ui/kit/Panel';
 import { SWITCH_COPY } from './copy';
 import { arrange, buy, canBuy, type Draft, fillUp, pointsLeft, sell, swap } from './draftLogic';
 import { ARMY_NAMES, PIECE_NAMES } from './labels';
-import { useCountdown } from './useCountdown';
+import { useCountdown, useCountdownTicks } from './useCountdown';
 
 type DraftCommand = { type: 'buy'; purchase: Purchase } | { type: 'place'; placement: Placed[] | null } | { type: 'ready'; ready: boolean };
 
@@ -64,6 +64,7 @@ export function useDraftScreen(
   const guests = game.config.guests;
   const shuffled = draft.placement === 'shuffled';
   const seconds = useCountdown(draft.deadlineAt);
+  useCountdownTicks(seconds, !!mine && !mine.ready);
   const geometry = geometryOf(shapeOf(game.config));
 
   const [local, setLocal] = useState<Draft>(() => {

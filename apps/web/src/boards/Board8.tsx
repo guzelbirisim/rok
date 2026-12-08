@@ -169,7 +169,7 @@ export function Board8({
   const flying = useFlights(allFlights, id, usePieces(), (flight) => {
     // A soft clack as a taken piece lands on its rail; a twinkle as a promoted piece lands on its square.
     if (flight.direction === 'in') fx.promoted(squareEl(flight.square), sounds);
-    else if (sounds) playSound('click', { rate: 0.8 });
+    else if (sounds) playSound('clack');
   });
   const pieces = flying.pieces;
 

@@ -38,9 +38,11 @@ import { Meter } from '@/ui/kit/Meter';
 import { Panel } from '@/ui/kit/Panel';
 import { Stars } from '@/ui/kit/Stars';
 import { StreakChip } from '@/ui/kit/StreakChip';
+import { TurnCueEdge } from '@/ui/kit/TurnCue';
 import { BoardEndMarks, ShowResultButton } from '../session/FinalMarks';
 import { FinalPauseContext, useFinalPause } from '../session/finalPause';
 import { isBoardReason } from '../session/finalPosition';
+import { useTurnCue } from '../session/turnCue';
 import { attemptOutcome, formatDuration, questTime } from './daily';
 import { BotCard, MoveBudget, PanelLabel, PartyChips, PartyPanel } from './QuestParts';
 import { GREAT_MOVE_DROP, NO_PARTY, partyCounts, partyRows, starsOnTrackText } from './quest';
@@ -126,6 +128,8 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
   const steps = useMemo(() => replayMoves(attempt.initialFen, attempt.moves).steps, [attempt]);
   const thinking = pending !== null;
   const playing = attempt.status === 'playing';
+  // The quest has no player card: your side of the board lights up, and the chime comes only when you looked away.
+  const cue = useTurnCue(playing && !thinking ? 'move' : null, { live: playing, busy: false });
   const timeMs = questTime({ timeMs: attempt.timeMs, playing, turnStarted, now, movedAt: pending?.at ?? null });
   const onTrack = starsOnTrack(attempt.playerMoves, attempt.safetyNetUsed);
   const lastBotMove = attempt.moves.length >= 2 && attempt.moves.length % 2 === 0 ? steps.at(-1)?.san : undefined;
@@ -229,6 +233,7 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
   const boardWithSticker = (
     <div className="relative h-full w-full">
       {board8}
+      <TurnCueEdge cue={cue} />
       {sticker > 0 && (
         <span
           key={sticker}
@@ -279,7 +284,7 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
           <MovesCount used={attempt.playerMoves} />
           <MoveBudget used={attempt.playerMoves} className="h-3.5" />
           <Stars value={onTrack.stars} size="sm" />
-          <span className="truncate text-xs font-bold text-muted-foreground">
+          <span className={cn('truncate text-xs font-bold text-muted-foreground', cue && !caught && 'text-primary')}>
             {caught && playing && !thinking ? (
               <Trans>Safety net! Try another move.</Trans>
             ) : !playing ? (

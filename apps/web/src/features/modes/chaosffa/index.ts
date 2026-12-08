@@ -1,7 +1,7 @@
 import { msg } from '@lingui/core/macro';
 import type { Tint } from '@/ui/kit/tints';
 import { CHAOS_RESULT_REASONS, FFA_DEFAULT_MUTATORS, mutatorsLabel } from '../../chaos/labels';
-import { chaosActiveSeats, chaosDraftStatus } from '../../chaos/seats';
+import { chaosActiveSeats, chaosDraftStatus, chaosYourTurn } from '../../chaos/seats';
 import type { ModeInfo } from '../types';
 
 const ARMY_TINTS: Record<string, Tint> = { red: 'coral', blue: 'blue', yellow: 'yellow', green: 'green' };
@@ -61,6 +61,7 @@ export const chaosFfaInfo: ModeInfo<'chaosffa'> = {
   },
   ownsSeats: true,
   activeSeats: chaosActiveSeats,
+  yourTurn: chaosYourTurn,
   statusText: chaosDraftStatus,
   replays: false,
   teamTint: (team) => ARMY_TINTS[team] ?? 'mint',
