@@ -18,6 +18,15 @@ export interface ChangelogEntry {
 /** What's new, newest first. Add an entry for every release players should hear about. */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: '2026-12-08',
+    notes: [
+      /*i18n*/ 'Type /rok in any Discord chat to play. /quest opens the Daily quest, /status shows how you did and /share posts your result.',
+      /*i18n*/ "It's clearer when it's your move: your bar lights up, and a knock plays if you looked away.",
+      /*i18n*/ 'Rok has sound now: moves, your turn, game start and more. Set the volume or turn kinds off in Settings.',
+      /*i18n*/ 'Emojis and stickers are in one list, with the ones you used last on top.',
+    ],
+  },
+  {
     id: '2026-12-07',
     notes: [
       /*i18n*/ 'Rok now speaks Spanish, Portuguese, German, French and Russian too.',

@@ -9,6 +9,13 @@ export function chaosActiveSeats(session: { status: SessionStatus }, game: Chaos
   return game.board?.turn ? [game.board.turn] : [];
 }
 
+/** The viewer's turn on the board; choosing an army in the draft isn't a turn. */
+export function chaosYourTurn(session: { status: SessionStatus }, game: ChaosDuelView | ChaosFfaView): { kind: 'move' } | null {
+  return session.status === 'active' && game.phase === 'play' && game.you !== null && game.board?.turn === game.you
+    ? { kind: 'move' }
+    : null;
+}
+
 /** The status chip during the draft: what you still have to do, or who you're waiting for. */
 export function chaosDraftStatus(session: { seats: SeatView[] }, game: ChaosDuelView | ChaosFfaView): MessageDescriptor | null {
   if (game.phase !== 'draft' || !game.draft || !game.you) return null;

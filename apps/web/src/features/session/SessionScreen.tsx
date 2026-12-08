@@ -9,6 +9,7 @@ import { type ReactNode, Suspense, useCallback, useEffect, useRef } from 'react'
 import { toast } from 'sonner';
 import { GameFrame } from '@/boards/GameFrame';
 import { MoveList } from '@/boards/MoveList';
+import { playSound } from '@/lib/sound';
 import { track } from '@/lib/telemetry';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { useMediaQuery } from '@/lib/useMediaQuery';
@@ -24,6 +25,7 @@ import { HowToPlayButton } from '@/ui/kit/HelpSheet';
 import { Illustration } from '@/ui/kit/Illustration';
 import { InfoHint } from '@/ui/kit/InfoHint';
 import { Panel } from '@/ui/kit/Panel';
+import { TurnCueEdge, type TurnKind } from '@/ui/kit/TurnCue';
 import { tintStyle } from '@/ui/kit/tints';
 import { Skeleton } from '@/ui/skeleton';
 import { Tip } from '@/ui/tooltip';
@@ -50,7 +52,10 @@ import { ReconnectingOverlay } from './Reconnecting';
 import { ResultPanel } from './ResultPanel';
 import { defaultTeamTint, Seat, type SeatContextValue, SeatProvider } from './Seat';
 import { useLowTimeWarning, useRichPresence } from './sessionHooks';
+import { useTableSounds } from './tableSounds';
 import { defaultTeamLabel } from './teams';
+import { busyTurns } from './turnChime';
+import { useTurnCue } from './turnCue';
 import { type SessionFeed, useSessionFeed } from './useSessionFeed';
 import { useSessionTelemetry } from './useSessionTelemetry';
 import { WaitingRoom } from './WaitingRoom';
@@ -134,6 +139,8 @@ interface ModeBits {
   /** The mode's own words for the status chip while the game is on (a draft), or null. */
   status: string | null;
   active: string[];
+  /** What the viewer has to do now, for the "your turn" cue; null while it isn't up to them. */
+  turn: { kind: TurnKind; quiet?: boolean } | null;
   minPlayers: number;
   seatColor: SeatContextValue['seatColor'];
   teamTint: SeatContextValue['teamTint'];
@@ -160,6 +167,15 @@ function modeBits(view: SessionView, i18n: I18n): ModeBits {
     const active =
       game && ui.activeSeats ? ui.activeSeats(session, game) : session.seats.filter((s) => running.includes(s.clock)).map((s) => s.id);
     const status = game && session.status === 'active' ? (ui.statusText?.(session, game) ?? null) : null;
+    const mine = active.some((id) => session.yourSeats.includes(id));
+    const turn =
+      game && session.status === 'active' && !session.flagPending
+        ? ui.yourTurn
+          ? ui.yourTurn(session, game)
+          : mine
+            ? { kind: 'move' as const }
+            : null
+        : null;
     const teamLabel = ui.teamLabel ?? defaultTeamLabel;
     return {
       label: i18n._(ui.label),
@@ -167,6 +183,7 @@ function modeBits(view: SessionView, i18n: I18n): ModeBits {
       ui: { illustration: ui.illustration, tint: ui.tint, ownsSeats: ui.ownsSeats, howTo: ui.howTo, home: ui.home },
       status: status && i18n._(status),
       active,
+      turn,
       minPlayers: ui.minPlayers?.(session.config) ?? session.seats.length,
       seatColor: ui.seatColor,
       teamTint: ui.teamTint ?? defaultTeamTint(session),
@@ -236,12 +253,21 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
   const next = view.rematch.nextSessionId;
   const autoOpen = useAutoOpenSession();
   useEffect(() => {
-    if (next) void autoOpen(next);
+    if (next)
+      void autoOpen(next).then((opened) => {
+        if (opened) playSound('gameStart');
+      });
   }, [next, autoOpen]);
 
   useLowTimeWarning(view, feed.receivedAt, feed.offset);
+  useTableSounds(view);
   useRichPresence(view, bits.label);
   useSessionTelemetry(view);
+  const cue = useTurnCue(bits.turn?.kind ?? null, {
+    live: view.status === 'active',
+    busy: busyTurns(view.seats, viewerTeams(view)),
+    quiet: bits.turn?.quiet,
+  });
 
   // Offers for this viewer: the mode's (draw, takeback, a partner's call), a gift of time, a rematch.
   const offers = bits.offers(send);
@@ -272,6 +298,7 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
     teamTint: bits.teamTint,
     // Wide screens with the clocks by the board have a button column for it.
     giveTimeInSeat: !(wide && boardClocks),
+    cue,
   };
 
   const toLobby = () => void navigate({ to: `/${bits.ui.home ?? 'play'}` });
@@ -399,6 +426,7 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
     const board = (
       <div className="relative size-full">
         <ReactionBoard turns={slots.boardTurns}>{slots.board}</ReactionBoard>
+        <TurnCueEdge cue={cue} />
         <OfferLayer alerts={alerts} />
       </div>
     );

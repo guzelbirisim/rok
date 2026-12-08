@@ -66,7 +66,7 @@ export function PlayWatcher() {
     const target = gameToOpen(lobby.live, me.id, before?.live ?? null, where.current);
     if (target) {
       void autoOpen(target).then((opened) => {
-        if (opened) playSound('notify');
+        if (opened) playSound('gameStart');
       });
     }
 

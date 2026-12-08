@@ -576,6 +576,10 @@ msgstr "peón"
 msgid "Peach and coral, berry bezel"
 msgstr "Melocotón y coral, marco de frutos rojos"
 
+#: apps/web/src/ui/kit/TurnCue.tsx
+msgid "Pick a piece"
+msgstr "Elige una pieza"
+
 #: apps/web/src/lib/i18n/dnd.ts
 msgid "Picked up the piece on {square}."
 msgstr "Has cogido la pieza de {square}."
@@ -859,6 +863,10 @@ msgstr "Tu menú"
 #: apps/web/src/app/shell/UserMenu.tsx
 msgid "Your menu: settings and sign out"
 msgstr "Tu menú: ajustes y cerrar sesión"
+
+#: apps/web/src/ui/kit/TurnCue.tsx
+msgid "Your move"
+msgstr "Te toca"
 
 #: apps/web/src/ui/kit/MoveTiles.tsx
 msgid "Your moves"

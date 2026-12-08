@@ -64,11 +64,13 @@ import { Illustration } from '@/ui/kit/Illustration';
 import { Meter } from '@/ui/kit/Meter';
 import { Panel } from '@/ui/kit/Panel';
 import { PlayerCard } from '@/ui/kit/PlayerChip';
+import { TurnCueEdge } from '@/ui/kit/TurnCue';
 import { Tip } from '@/ui/tooltip';
 import { motifText } from '../review/explainText';
 import { BoardEndMarks, ShowResultButton } from '../session/FinalMarks';
 import { FinalPauseContext, useFinalPause } from '../session/finalPause';
 import { isBoardReason } from '../session/finalPosition';
+import { useTurnCue } from '../session/turnCue';
 import { botAcceptsDraw, botLine, whosBetter } from './bot';
 import {
   agreedDraw,
@@ -357,6 +359,8 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
   const wide = useMediaQuery(WIDE);
   const both = useMediaQuery(BOTH_SIDES);
   const g = useComputerGame({ game, setGame });
+  // The bot answers in a moment, so the chime only comes when you looked away.
+  const cue = useTurnCue(g.myTurn ? 'move' : null, { live: !game.end, busy: false });
   const premove = usePremove({ id: `computer:${game.id}`, fen: g.fen, myColor: game.color, onMove: g.onMove, enabled: !game.end });
   const save = useSaveFinished(game, setGame, user);
   const fens = useMemo(() => [START_FEN, ...g.steps.map((s) => s.fen)], [g.steps]);
@@ -376,7 +380,7 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
   const showEnd = endedHere && !pausing;
   useCelebration(showEnd && outcome === 'win');
   useEffect(() => {
-    if (showEnd && outcome !== 'win') playSound(outcome === 'draw' ? 'notify' : 'lose');
+    if (showEnd && outcome !== 'win') playSound(outcome === 'draw' ? 'draw' : 'lose');
   }, [showEnd, outcome]);
 
   const speech = useMemo(() => {
@@ -413,7 +417,7 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
           <div className="h-full shrink-0">{board}</div>
           <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
             <RobotAvatar level={game.level} size="sm" thinking={g.thinking} />
-            <span className="font-display text-lg leading-tight">
+            <span className={cn('font-display text-lg leading-tight', cue && 'text-primary')}>
               {pausing ? null : outcome === 'win' ? (
                 <Trans>You won!</Trans>
               ) : outcome === 'loss' ? (
@@ -438,18 +442,9 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
   }
 
   const clockFor = (side: keyof ClockTimes) =>
-    g.clocks ? <Clock ms={g.clocks[side]} running={!game.end && toMove === side} size="sm" /> : undefined;
+    g.clocks ? <Clock ms={g.clocks[side]} running={!game.end && toMove === side} yours={side === game.color} size="sm" /> : undefined;
   const me = user ?? { name: t`You`, avatarUrl: '' };
-  const myCard = (
-    <PlayerCard
-      user={me}
-      color={game.color}
-      active={g.myTurn}
-      subtitle={g.myTurn ? t`Your move` : undefined}
-      clock={clockFor(game.color)}
-      className="py-1.5"
-    />
-  );
+  const myCard = <PlayerCard user={me} color={game.color} active={g.myTurn} cue={cue} clock={clockFor(game.color)} className="py-1.5" />;
   const controls = !game.end && (
     <ControlButtons
       game={game}
@@ -533,7 +528,12 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
     <FinalPauseContext value={pausing}>
       <div className="flex flex-col gap-4">
         <GameFrame
-          board={board}
+          board={
+            <div className="relative size-full">
+              {board}
+              <TurnCueEdge cue={cue} />
+            </div>
+          }
           rails={railsFor(captures.trays, game.color)}
           top={both ? undefined : botRow(true)}
           bottom={myCardBeside ? undefined : myCard}

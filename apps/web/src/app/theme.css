@@ -173,6 +173,34 @@
   --animate-streak-bump: streak-bump 400ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
   --animate-board-shake: board-shake 240ms ease-in-out;
   --animate-title-slam: title-slam 300ms cubic-bezier(0.2, 1.2, 0.4, 1) both;
+  /* The viewer's turn: the card grows a little once while a ring spreads out from it. Two names for the same
+     pulse, so switching between them replays it on the same element. */
+  --animate-turn-pulse: turn-pulse 650ms cubic-bezier(0.3, 1.4, 0.5, 1);
+  --animate-turn-pulse-again: turn-pulse-again 650ms cubic-bezier(0.3, 1.4, 0.5, 1);
+  --animate-turn-ring: turn-ring 900ms ease-out both;
+}
+
+@keyframes turn-pulse {
+  40% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes turn-pulse-again {
+  40% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes turn-ring {
+  0% {
+    opacity: 1;
+    inset: -3px;
+  }
+  100% {
+    opacity: 0;
+    inset: -20px;
+  }
 }
 
 @keyframes low-time {

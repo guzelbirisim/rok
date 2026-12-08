@@ -1529,6 +1529,10 @@ msgstr "{rrMin} ile {rrMax} arası oyuncu seç. Önce odaya başka arkadaşlar d
 msgid "Pick a game below, then tap Challenge next to a friend or open it for anyone here."
 msgstr "Aşağıdan bir oyun seç, sonra bir arkadaşının yanındaki Meydan oku'ya dokun ya da buradaki herkese aç."
 
+#: apps/web/src/features/session/turnCue.ts
+msgid "Pick a piece"
+msgstr "Bir taş seç"
+
 #: apps/web/src/features/reactions/ReactionButton.tsx
 msgid "Pick a spot first"
 msgstr "Önce yer seç"
@@ -2463,6 +2467,7 @@ msgstr "Şu anki oyunun ve kalan tüm oyunların yenilgi sayılır."
 
 #: apps/web/src/features/session/seatLine.ts
 #: apps/web/src/features/session/SessionScreen.tsx
+#: apps/web/src/features/session/turnCue.ts
 msgid "Your move"
 msgstr "Sıra sende"
 

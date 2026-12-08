@@ -2,7 +2,7 @@ import { i18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { lazy } from 'react';
 import { CHAOS_RESULT_REASONS, DUEL_DEFAULT_MUTATORS, mutatorsLabel } from '../../chaos/labels';
-import { chaosActiveSeats, chaosDraftStatus } from '../../chaos/seats';
+import { chaosActiveSeats, chaosDraftStatus, chaosYourTurn } from '../../chaos/seats';
 import { othersName } from '../../session/offers';
 import { drawOffer } from '../shared/offers';
 import { describeTimeControl } from '../shared/timeControl';
@@ -55,6 +55,7 @@ export const chaosInfo: ModeInfo<'chaos'> = {
   seatColor: (seatId) => (seatId === 'white' || seatId === 'black' ? seatId : undefined),
   ownsSeats: true,
   activeSeats: chaosActiveSeats,
+  yourTurn: chaosYourTurn,
   statusText: chaosDraftStatus,
   // Winner stays picks the next pair itself; the server refuses rematches there.
   canRematch: (session) => !session.config.winnerStays,

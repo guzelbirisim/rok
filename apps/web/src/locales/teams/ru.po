@@ -1103,6 +1103,7 @@ msgstr "Твой мозг выбирает, какой фигурой ходит
 msgid "Your brain says: {piece}"
 msgstr "Твой мозг говорит: {piece}"
 
+#: apps/web/src/features/modes/fourplayer/ArmyBadge.tsx
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Your move"
 msgstr "Твой ход"

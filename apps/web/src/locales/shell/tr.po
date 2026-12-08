@@ -582,6 +582,10 @@ msgstr "piyon"
 msgid "Peach and coral, berry bezel"
 msgstr "Şeftali ve mercan, mürdüm çerçeve"
 
+#: apps/web/src/ui/kit/TurnCue.tsx
+msgid "Pick a piece"
+msgstr "Bir taş seç"
+
 #: apps/web/src/lib/i18n/dnd.ts
 msgid "Picked up the piece on {square}."
 msgstr "{square} karesindeki taşı aldın."
@@ -865,6 +869,10 @@ msgstr "Menün"
 #: apps/web/src/app/shell/UserMenu.tsx
 msgid "Your menu: settings and sign out"
 msgstr "Menün: ayarlar ve çıkış"
+
+#: apps/web/src/ui/kit/TurnCue.tsx
+msgid "Your move"
+msgstr "Sıra sende"
 
 #: apps/web/src/ui/kit/MoveTiles.tsx
 msgid "Your moves"

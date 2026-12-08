@@ -12,6 +12,7 @@ import { skipToken, useMutation } from '@tanstack/react-query';
 import { useSubscription } from '@trpc/tanstack-react-query';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { playSound } from '@/lib/sound';
 import { localStore } from '@/lib/storage';
 import { track } from '@/lib/telemetry';
 import { errorMessage, useTRPC } from '@/lib/trpc';
@@ -70,6 +71,8 @@ export const STICKER_MS = 2900;
 export const SHOWN_MS = { throw: THROW_MS, float: FLOAT_MS, sticker: STICKER_MS } as const;
 
 const AIM_KEY = 'chessdc.reactionAim';
+/** Reactions landing closer together than this share one pop. */
+const POP_GAP_MS = 300;
 
 // One budget per player, like the server's (it counts across games).
 let budget: ReactionBudget | null = null;
@@ -101,6 +104,7 @@ export function ReactionsProvider({ session, children }: { session: Pick<Session
   const [canPlace, setCanPlace] = useState(false);
   const board = useRef<BoardSpot>({ el: null, turns: null });
   const timers = useRef(new Set<number>());
+  const lastPop = useRef(0);
 
   useEffect(() => {
     const pending = timers.current;
@@ -119,6 +123,12 @@ export function ReactionsProvider({ session, children }: { session: Pick<Session
   const onData = useCallback(
     (reaction: ReactionView) => {
       const motion = motionOf(reaction);
+      // One pop per burst: a crowd of spectators shouldn't sound like popcorn.
+      const now = Date.now();
+      if (!reaction.mine && now - lastPop.current > POP_GAP_MS) {
+        lastPop.current = now;
+        playSound('reaction');
+      }
       setShown((list) =>
         withReaction(list, {
           ...reaction,

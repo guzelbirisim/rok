@@ -28,8 +28,17 @@ export const handBrainInfo: ModeInfo<'handbrain'> = {
       ? msg`2v1: ${name} plays White alone, as brain and hand at once. To change who plays alone, sit on the other team.`
       : msg`2v1: ${name} plays Black alone, as brain and hand at once. To change who plays alone, sit on the other team.`;
   },
-  // The whole team is on turn: both partners glow and see "Your move".
+  // The whole team is on turn: both partners' cards glow.
   activeSeats: (session, game) => (session.status === 'active' ? [`${game.turn}-brain`, `${game.turn}-hand`] : []),
+  // The cue goes to whoever has to act: the brain picks, then the hand moves. The brain's call already
+  // sounds for the hand, so the hand's cue doesn't chime too.
+  yourTurn: (session, game) => {
+    const you = game.you;
+    if (session.status !== 'active' || !you || game.turn !== you.color) return null;
+    if (you.solo) return { kind: 'move' };
+    if (game.phase === 'pick') return you.role === 'brain' ? { kind: 'pick' } : null;
+    return you.role === 'hand' ? { kind: 'move', quiet: true } : null;
+  },
   seatColor: (seatId) => (seatId.startsWith('white') ? 'white' : 'black'),
   teamTint: (team) => (team === 'white' ? 'sky' : 'coral'),
   howTo: handBrainHowTo,

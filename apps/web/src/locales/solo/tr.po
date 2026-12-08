@@ -15,6 +15,26 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/shared/src/changelog.ts
+msgid "Type /rok in any Discord chat to play. /quest opens the Daily quest, /status shows how you did and /share posts your result."
+msgstr "Oynamak için herhangi bir Discord sohbetine /rok yaz. /quest Günlük görevi açar, /status nasıl gittiğini gösterir, /share da sonucunu paylaşır."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "It's clearer when it's your move: your bar lights up, and a knock plays if you looked away."
+msgstr "Sıranın sende olduğu artık daha belli: çubuğun yanar, başka yere bakıyorsan bir tık sesi gelir."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "Rok has sound now: moves, your turn, game start and more. Set the volume or turn kinds off in Settings."
+msgstr "Rok'ta artık ses var: hamleler, sıranın gelmesi, oyunun başlaması ve dahası. Ayarlar'dan sesi ayarlayabilir ya da türlerini kapatabilirsin."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "Emojis and stickers are in one list, with the ones you used last on top."
+msgstr "Emojiler ve çıkartmalar artık tek listede, en son kullandıkların en üstte."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
 msgid "Rok now speaks Spanish, Portuguese, German, French and Russian too."
 msgstr "Rok artık İspanyolca, Portekizce, Almanca, Fransızca ve Rusça da konuşuyor."
 
@@ -675,6 +695,10 @@ msgstr "<0>Discord hesabın.</0> Discord ile giriş yaptığında Discord kullan
 msgid "<0>Your games.</0> Players, moves, move times, results and the server a game was played in, and for games against the computer, how many hints and takebacks you used. Anyone with a game's link can view it, and your profile page shows your name, avatar and games. Your estimated rating is worked out from these games and only you see it."
 msgstr "<0>Oyunların.</0> Oyuncular, hamleler, hamle süreleri, sonuçlar ve oyunun oynandığı sunucu, bilgisayara karşı oyunlarda da kaç ipucu ve geri alma kullandığın. Bir oyunun bağlantısına sahip olan herkes onu görebilir, profil sayfan da adını, avatarını ve oyunlarını gösterir. Tahmini puanın bu oyunlardan hesaplanır ve onu sadece sen görürsün."
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "0 turns every sound off"
+msgstr "0 tüm sesleri kapatır"
+
 #: apps/web/src/features/computer/ComputerSetup.tsx
 msgid "10+0 gives each side 10 minutes for the whole game. 5+3 gives 5 minutes, plus 3 seconds back after every move (the <0>increment</0>). Run out and you lose on time. None means no rush."
 msgstr "10+0 iki tarafa da tüm oyun için 10 dakika verir. 5+3 ise 5 dakika verir, artı her hamleden sonra 3 saniye geri gelir (<0>ek süre</0>). Süren biterse süreden kaybedersin. Yok, acele yok demek."
@@ -728,6 +752,10 @@ msgstr "Ücretsiz bir hobi hizmeti"
 msgid "A guess at the rating you'd have on a chess site, from your games against the computer levels and against friends who have an estimate too."
 msgstr "Bir satranç sitesinde alacağın puanın tahmini. Bilgisayar seviyelerine ve tahmini puanı olan arkadaşlarına karşı oyunlarından hesaplanır."
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "A knock when it's your move"
+msgstr "Sıra sana gelince tak tak"
+
 #: apps/web/src/features/computer/bot.ts
 msgid "A new queen for me! Your move."
 msgstr "Bana yeni bir vezir! Sıra sende."
@@ -739,6 +767,10 @@ msgstr "Birinin ne kadar iyi oynadığını gösteren bir sayı. Kazandıkça ar
 #: apps/web/src/features/review/explainText.ts
 msgid "a piece"
 msgstr "bir taşı"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "A pop on some buttons"
+msgstr "Bazı düğmelerde küçük bir ses"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "a random id for this visit, so notes from one visit can be read together. It lives only in memory, is new every time you open Rok, and is never linked to your account;"
@@ -849,6 +881,10 @@ msgstr "Tekrar"
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Age"
 msgstr "Yaş"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Alerts"
+msgstr "Uyarılar"
 
 #: apps/web/src/features/games/gameView.ts
 msgid "All"
@@ -1073,9 +1109,18 @@ msgstr "Derleme tarihi"
 msgid "Bullet"
 msgstr "Bullet"
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgctxt "sound setting"
+msgid "Buttons"
+msgstr "Düğmeler"
+
 #: apps/web/src/features/daily/DailyGame.tsx
 msgid "Careful!"
 msgstr "Dikkat!"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Challenges, offers, game start and low time"
+msgstr "Meydan okumalar, teklifler, oyun başlangıcı ve azalan süre"
 
 #: apps/web/src/features/profile/achievementCatalog.ts
 msgid "Champion"
@@ -1429,6 +1474,10 @@ msgstr "Her kare bir gün: sayı yıldızların, ✕ geçemediğin bir görev, b
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Emojis players and watchers throw during a game"
 msgstr "Oyun sırasında oyuncuların ve izleyicilerin attığı emojiler"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Emotes other players send"
+msgstr "Diğer oyuncuların gönderdiği ifadeler"
 
 #: apps/web/src/features/replay/ReplayKit.tsx
 #: apps/web/src/features/review/parts.tsx
@@ -2073,6 +2122,11 @@ msgstr "Hamle rozetleri"
 msgid "Moves"
 msgstr "Hamleler"
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgctxt "sound setting"
+msgid "Moves"
+msgstr "Hamleler"
+
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "Moves and more"
 msgstr "Hamleler ve fazlası"
@@ -2090,8 +2144,8 @@ msgid "Moves used"
 msgstr "Kullanılan hamleler"
 
 #: apps/web/src/features/settings/SettingsPage.tsx
-msgid "Moves, captures, and the victory jingle"
-msgstr "Hamleler, taş almalar ve zafer müziği"
+msgid "Moves, captures and checks"
+msgstr "Hamleler, almalar ve şahlar"
 
 #: apps/web/src/features/computer/bot.ts
 msgid "Much better for the bot"
@@ -2453,6 +2507,10 @@ msgstr "{firstMove} oyna"
 msgid "Play {name}"
 msgstr "{name} ile oyna"
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Play {title}"
+msgstr "{title} sesini çal"
+
 #: apps/web/src/features/games/GamesPage.tsx
 msgid "Play a friend"
 msgstr "Bir arkadaşla oyna"
@@ -2650,6 +2708,11 @@ msgstr "Puanlar"
 msgid "Reactions"
 msgstr "Tepkiler"
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgctxt "sound setting"
+msgid "Reactions"
+msgstr "Tepkiler"
+
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "reactions you send in a game: which emoji or sticker, and whether you dropped it on a square;"
 msgstr "oyunda gönderdiğin tepkiler: hangi emoji ya da çıkartma olduğu ve bir kareye bırakıp bırakmadığın;"
@@ -2702,6 +2765,11 @@ msgstr "pes etme"
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
 msgid "result"
 msgstr "sonuç"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgctxt "sound setting"
+msgid "Results"
+msgstr "Sonuçlar"
 
 #: apps/web/src/features/computer/ComputerGame.tsx
 #: apps/web/src/features/review/ExploreView.tsx
@@ -2964,8 +3032,8 @@ msgid "Sometimes we try two versions of a small design choice, like where the cl
 msgstr "Bazen küçük bir tasarım seçiminin, mesela saatlerin nerede durduğunun, iki halini deneyip hangisinin daha iyi çalıştığına bakarız. Her oda (bir Discord Etkinliği ya da bir web sitesi odası) tek bir hal alır, yani birlikte oynayan herkes aynı ekranı görür. Sadece görünüm ve yazılar değişir; kurallar, saatler, eşleştirme, puanlar ya da skorlar asla değişmez. Ayarlar'dan kendin bir şey seçersen senin seçimin geçerli olur."
 
 #: apps/web/src/features/settings/SettingsPage.tsx
-msgid "Sounds"
-msgstr "Sesler"
+msgid "Sound volume"
+msgstr "Ses seviyesi"
 
 #: apps/web/src/features/settings/AboutPanel.tsx
 msgid "Source code"
@@ -3858,6 +3926,10 @@ msgstr "Daha az hamleyle kazan, daha çok yıldız al. Sadece kendi hamlelerin s
 msgid "wins"
 msgstr "galibiyet"
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Wins, losses, stars and streaks"
+msgstr "Galibiyetler, yenilgiler, yıldızlar ve seriler"
+
 #: apps/web/src/features/games/gameView.ts
 msgid "with {mates} vs {opponent}"
 msgstr "{mates} ile birlikte, rakip: {opponent}"
@@ -4032,3 +4104,8 @@ msgstr "Güvenlik ağın bir hamleyi yakaladı, bugün en fazla 2 yıldız vard�
 #: apps/web/src/features/daily/DailyGame.tsx
 msgid "Your time"
 msgstr "Süren"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgctxt "sound setting"
+msgid "Your turn"
+msgstr "Sıra sende"

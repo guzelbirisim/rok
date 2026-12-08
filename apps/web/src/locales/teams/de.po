@@ -1103,6 +1103,7 @@ msgstr "Dein Hirn wählt, welche Figurenart du ziehst. Dann wählst du den Zug."
 msgid "Your brain says: {piece}"
 msgstr "Dein Hirn sagt: {piece}"
 
+#: apps/web/src/features/modes/fourplayer/ArmyBadge.tsx
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Your move"
 msgstr "Du bist dran"

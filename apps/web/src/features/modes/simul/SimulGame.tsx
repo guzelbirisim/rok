@@ -24,6 +24,7 @@ import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { InfoHint } from '@/ui/kit/InfoHint';
 import { Panel } from '@/ui/kit/Panel';
 import { PlayerCard, SideMark } from '@/ui/kit/PlayerChip';
+import { TurnCueText, turnCueCard } from '@/ui/kit/TurnCue';
 import { Switch } from '@/ui/switch';
 import { Tip } from '@/ui/tooltip';
 import { ClockBar } from '../../session/ClockBar';
@@ -81,7 +82,13 @@ function nameOn(ctx: SeatContextValue, board: SimulBoardView, side: Side): strin
 function miniPlayer(ctx: SeatContextValue, board: SimulBoardView, side: Side): MiniPlayer {
   const clock = readClock(ctx, side === 'host' ? board.hostClock : board.friendClock);
   const color = colorOf(board, side);
-  return { name: nameOn(ctx, board, side), color, clock, active: board.outcome === null && board.turn === color };
+  return {
+    name: nameOn(ctx, board, side),
+    color,
+    clock,
+    active: board.outcome === null && board.turn === color,
+    you: ctx.session.yourSeats.includes(seatOf(board, side)),
+  };
 }
 
 type SeatSize = 'bar' | 'md' | 'sm';
@@ -98,6 +105,7 @@ function BoardSeat({ board, side, size = 'md' }: { board: SimulBoardView; side: 
   const clock = readClock(ctx, side === 'host' ? board.hostClock : board.friendClock);
   const active = ctx.session.status === 'active' && board.outcome === null && board.turn === color;
   const you = ctx.session.yourSeats.includes(seatId);
+  const cue = you && active ? ctx.cue : null;
   const name = you ? t`You` : seat.user.name;
   if (size === 'bar') {
     return (
@@ -106,7 +114,9 @@ function BoardSeat({ board, side, size = 'md' }: { board: SimulBoardView; side: 
         color={color}
         clock={clock}
         lowMs={LOW_MS}
+        yours={you}
         active={active}
+        cue={cue}
         away={!seat.connected}
         subtitle={side === 'host' ? t`Host` : t`Board ${boardNumber}`}
       />
@@ -117,16 +127,20 @@ function BoardSeat({ board, side, size = 'md' }: { board: SimulBoardView; side: 
       <div
         data-active={active || undefined}
         title={seat.user.name}
-        className="flex h-8 min-w-0 items-center gap-1.5 rounded-[10px] border-2 border-ink bg-card py-1 pr-1 pl-2 whitespace-nowrap data-active:border-primary data-active:shadow-[inset_0_0_0_1px_var(--primary)]"
+        className={cn(
+          'flex h-8 min-w-0 items-center gap-1.5 rounded-[10px] border-2 border-ink bg-card py-1 pr-1 pl-2 whitespace-nowrap',
+          cue ? turnCueCard(cue) : 'data-active:border-white/60',
+        )}
       >
         <SideMark color={color} size="xs" />
-        <span className="arcade-label min-w-0 flex-1 truncate text-xs">{name}</span>
+        <span className="arcade-label min-w-0 flex-1 truncate text-xs">{cue ? <TurnCueText kind={cue.kind} /> : name}</span>
         {clock && (
           <Clock
             ms={clock.ms}
             running={clock.running}
             since={clock.since}
             lowMs={LOW_MS}
+            yours={you}
             size="sm"
             className="h-6 min-w-0 rounded-lg border-2 px-1.5 text-sm [&>svg]:hidden"
           />
@@ -140,12 +154,15 @@ function BoardSeat({ board, side, size = 'md' }: { board: SimulBoardView; side: 
       color={color}
       connection={seat.connected ? 'online' : 'away'}
       active={active}
-      clock={clock && <Clock ms={clock.ms} running={clock.running} since={clock.since} lowMs={LOW_MS} className="[&>svg]:hidden" />}
+      cue={cue}
+      clock={
+        clock && <Clock ms={clock.ms} running={clock.running} since={clock.since} lowMs={LOW_MS} yours={you} className="[&>svg]:hidden" />
+      }
       subtitle={seatLine(
         { color, active, you, connected: seat.connected, label: side === 'host' ? t`Host` : t`Board ${boardNumber}` },
         i18n,
       )}
-      className="shadow-[0_6px_0_var(--ink)]"
+      className={cue ? undefined : 'shadow-[0_6px_0_var(--ink)]'}
     />
   );
 }

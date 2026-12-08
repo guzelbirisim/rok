@@ -576,6 +576,10 @@ msgstr "pion"
 msgid "Peach and coral, berry bezel"
 msgstr "Pêche et corail, cadre baie"
 
+#: apps/web/src/ui/kit/TurnCue.tsx
+msgid "Pick a piece"
+msgstr "Choisis une pièce"
+
 #: apps/web/src/lib/i18n/dnd.ts
 msgid "Picked up the piece on {square}."
 msgstr "Pièce prise sur {square}."
@@ -859,6 +863,10 @@ msgstr "Ton menu"
 #: apps/web/src/app/shell/UserMenu.tsx
 msgid "Your menu: settings and sign out"
 msgstr "Ton menu : paramètres et déconnexion"
+
+#: apps/web/src/ui/kit/TurnCue.tsx
+msgid "Your move"
+msgstr "À toi"
 
 #: apps/web/src/ui/kit/MoveTiles.tsx
 msgid "Your moves"

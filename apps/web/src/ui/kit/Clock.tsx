@@ -18,6 +18,8 @@ export interface ClockProps {
   since?: number;
   /** Below this, the clock turns red and pulses. */
   lowMs?: number;
+  /** False for someone else's clock: running, it's white, since lime only ever means the viewer's turn. */
+  yours?: boolean;
   size?: 'sm' | 'md' | 'lg';
   className?: string;
 }
@@ -54,8 +56,11 @@ function useCountdown(ms: number, running: boolean, since: number | undefined, f
   return frozen ? anchor.left : clockLeft(anchor.left, running, anchor.at, now);
 }
 
-/** Chess clock: Bungee digits in an ink box, lime while running, red and pulsing when low. Shrinks to fit picture-in-picture. */
-export function Clock({ ms, running = false, since, lowMs = 20_000, size = 'md', className }: ClockProps) {
+/**
+ * Chess clock: Bungee digits in an ink box; while running lime for the viewer's own clock and white for
+ * anyone else's, red and pulsing when low. Shrinks to fit picture-in-picture.
+ */
+export function Clock({ ms, running = false, since, lowMs = 20_000, yours = true, size = 'md', className }: ClockProps) {
   const left = useCountdown(
     ms,
     running,
@@ -70,9 +75,10 @@ export function Clock({ ms, running = false, since, lowMs = 20_000, size = 'md',
       aria-live="off"
       data-running={running || undefined}
       data-low={low || undefined}
+      data-other={!yours || undefined}
       className={cn(
         'inline-flex shrink-0 items-center justify-end gap-1.5 border-3 border-ink bg-ink font-display leading-none text-white tabular-nums transition-colors',
-        'data-running:bg-primary data-running:text-primary-foreground',
+        'data-running:bg-primary data-running:text-primary-foreground data-other:not-data-low:data-running:bg-white data-other:not-data-low:data-running:text-ink',
         'data-low:text-destructive data-low:data-running:animate-low-time data-low:data-running:bg-destructive data-low:data-running:text-ink',
         compact ? 'h-7 min-w-0 rounded-lg border-2 px-1.5 text-base' : SIZES[size],
         className,

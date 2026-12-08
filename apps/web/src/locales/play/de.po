@@ -1535,6 +1535,10 @@ msgstr "Wähle {rrMin} bis {rrMax} Spieler. Vorher können noch mehr Freunde dem
 msgid "Pick a game below, then tap Challenge next to a friend or open it for anyone here."
 msgstr "Wähle unten eine Partie und tippe dann neben einem Freund auf Herausfordern oder öffne sie für alle hier."
 
+#: apps/web/src/features/session/turnCue.ts
+msgid "Pick a piece"
+msgstr "Wähle eine Figur"
+
 #: apps/web/src/features/reactions/ReactionButton.tsx
 msgid "Pick a spot first"
 msgstr "Wähle zuerst einen Platz"
@@ -2469,6 +2473,7 @@ msgstr "Deine aktuelle Partie und alle restlichen zählen als Niederlagen."
 
 #: apps/web/src/features/session/seatLine.ts
 #: apps/web/src/features/session/SessionScreen.tsx
+#: apps/web/src/features/session/turnCue.ts
 msgid "Your move"
 msgstr "Du bist dran"
 

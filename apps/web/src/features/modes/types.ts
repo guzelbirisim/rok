@@ -6,6 +6,7 @@ import type { Rails } from '@/boards/captureTrays';
 import type { MoveListProps } from '@/boards/MoveList';
 import type { HelpStep } from '@/ui/kit/HelpSheet';
 import type { PieceColor } from '@/ui/kit/PlayerChip';
+import type { TurnKind } from '@/ui/kit/TurnCue';
 import type { Tint } from '@/ui/kit/tints';
 import type { BoardTurns } from '../reactions/placement';
 import type { ClockPosition } from '../session/clockPosition';
@@ -147,6 +148,12 @@ export interface ModeInfo<M extends ModeId> {
   ownsSeats?: boolean;
   /** Seats to glow as "their turn". Default: seats whose clock is running. */
   activeSeats?: (session: SessionViewOf<M>, game: ModeViews[M]) => string[];
+  /**
+   * What the viewer has to do now, for the "your turn" cue: `move`, or `pick` (a Hand and brain brain); null
+   * while it isn't up to them. `quiet` skips the chime when another alert already sounds for it. Default:
+   * `move` while one of the viewer's seats is active.
+   */
+  yourTurn?: (session: SessionViewOf<M>, game: ModeViews[M]) => { kind: TurnKind; quiet?: boolean } | null;
   /** Piece color dot shown on a seat card. */
   seatColor?: (seatId: string) => PieceColor | undefined;
   /** Accent for a team's seat cards. Default: a palette by team order. */

@@ -1107,6 +1107,7 @@ msgstr "Beynin hangi tür taşı oynatacağını seçiyor. Sonra hamleyi seçme 
 msgid "Your brain says: {piece}"
 msgstr "Beynin diyor ki: {piece}"
 
+#: apps/web/src/features/modes/fourplayer/ArmyBadge.tsx
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "Your move"
 msgstr "Sıra sende"
