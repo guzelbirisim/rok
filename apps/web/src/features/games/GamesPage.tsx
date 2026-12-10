@@ -1,8 +1,8 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { GameSummary } from '@rok/shared';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { ChevronDown, Sparkles, Undo2 } from 'lucide-react';
+import { ChevronDown, Link2, Sparkles, Undo2 } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
@@ -15,6 +15,7 @@ import { ModeTile } from '@/ui/kit/ModeTile';
 import { Stars } from '@/ui/kit/Stars';
 import { Skeleton } from '@/ui/skeleton';
 import { Tip } from '@/ui/tooltip';
+import { ChesscomLinkButton } from '../profile/ChesscomLink';
 import { canReview } from '../replay/modeReplay';
 import {
   formatGameDate,
@@ -213,23 +214,40 @@ function ListSkeleton() {
   );
 }
 
-function EmptyGames({ filter }: { filter: GamesFilter }) {
+/** Imports start on the profile, from a linked chess.com account: link it right here if it isn't yet. */
+function NothingImported() {
   const { t } = useLingui();
-  if (filter === 'import')
-    return (
-      <EmptyState
-        illustration="books"
-        title={t`Nothing imported yet`}
-        description={t`Link your chess.com account in Settings, then bring your games in from your profile.`}
-        action={
+  const trpc = useTRPC();
+  const linked = useQuery(trpc.chesscom.link.queryOptions()).data?.linked;
+  return (
+    <EmptyState
+      illustration="books"
+      title={t`Nothing imported yet`}
+      description={
+        linked
+          ? t`Open your profile to bring in your chess.com games.`
+          : t`Link your chess.com account, then bring your games in from your profile.`
+      }
+      action={
+        linked ? (
           <Button asChild>
-            <Link to="/settings">
-              <Trans>Open settings</Trans>
+            <Link to="/profile">
+              <Trans>Open your profile</Trans>
             </Link>
           </Button>
-        }
-      />
-    );
+        ) : (
+          <ChesscomLinkButton>
+            <Link2 /> <Trans>Link chess.com</Trans>
+          </ChesscomLinkButton>
+        )
+      }
+    />
+  );
+}
+
+function EmptyGames({ filter }: { filter: GamesFilter }) {
+  const { t } = useLingui();
+  if (filter === 'import') return <NothingImported />;
   if (filter === 'daily')
     return (
       <EmptyState

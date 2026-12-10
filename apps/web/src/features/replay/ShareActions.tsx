@@ -5,23 +5,21 @@ import { type GameRecord, gamePath } from '@rok/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ClipboardCopy, Download, Image, Link2, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { copyText, useCanCopy } from '@/lib/clipboard';
 import { canSharePictures, discordAccessToken, isDiscord, loadDiscordSdk } from '@/lib/discord';
 import { sharePicture } from '@/lib/sharePicture';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { useSession } from '@/stores/session';
 import { Button } from '@/ui/button';
 import { InfoHint } from '@/ui/kit';
+import { SelectableText } from '@/ui/kit/SelectableText';
 import { Tip } from '@/ui/tooltip';
 import { gameTitleLine, resultLine } from './gameText';
 import { gamePgn, pgnFileName } from './replay';
 
 async function copy(text: string, done: string): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(text);
-    toast.success(done);
-  } catch {
-    toast.error(i18n._(msg`Couldn't copy. Your browser blocked it.`));
-  }
+  if (await copyText(text)) toast.success(done);
+  else toast.error(i18n._(msg`Couldn't copy. Your browser blocked it.`));
 }
 
 function download(text: string, fileName: string): void {
@@ -44,27 +42,32 @@ export function ShareActions({ game, chess = true }: { game: GameRecord; chess?:
   const publicUrl = info.data?.publicUrl ?? location.origin;
   const link = publicUrl + gamePath(game.id);
   const pgn = () => gamePgn(game, link);
+  const canCopy = useCanCopy();
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Tip label={t`Copy a link anyone can open to watch this game`}>
-        <Button size="sm" variant="secondary" onClick={() => void copy(link, t`Link copied!`)}>
-          <Link2 /> <Trans>Copy link</Trans>
-        </Button>
-      </Tip>
+      {canCopy ? (
+        <Tip label={t`Copy a link anyone can open to watch this game`}>
+          <Button size="sm" variant="secondary" onClick={() => void copy(link, t`Link copied!`)}>
+            <Link2 /> <Trans>Copy link</Trans>
+          </Button>
+        </Tip>
+      ) : (
+        <SelectableText>{link}</SelectableText>
+      )}
+      {chess && canCopy && (
+        <Tip label={t`Copy the moves as text other chess apps can read`}>
+          <Button size="sm" variant="secondary" onClick={() => void copy(pgn(), t`PGN copied!`)}>
+            <ClipboardCopy /> <Trans>Copy PGN</Trans>
+          </Button>
+        </Tip>
+      )}
       {chess && (
-        <>
-          <Tip label={t`Copy the moves as text other chess apps can read`}>
-            <Button size="sm" variant="secondary" onClick={() => void copy(pgn(), t`PGN copied!`)}>
-              <ClipboardCopy /> <Trans>Copy PGN</Trans>
-            </Button>
-          </Tip>
-          <Tip label={t`Save the moves as a .pgn file`}>
-            <Button size="sm" variant="secondary" onClick={() => download(pgn(), pgnFileName(game))}>
-              <Download /> PGN
-            </Button>
-          </Tip>
-        </>
+        <Tip label={t`Save the moves as a .pgn file`}>
+          <Button size="sm" variant="secondary" onClick={() => download(pgn(), pgnFileName(game))}>
+            <Download /> PGN
+          </Button>
+        </Tip>
       )}
       {isDiscord && <DiscordShare game={game} />}
       {canSharePictures && chess && <SharePicture game={game} />}

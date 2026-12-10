@@ -1150,6 +1150,11 @@ msgstr "Değişiklikler ve iletişim"
 msgid "Chaos survivor"
 msgstr "Kaostan sağ çıkan"
 
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgctxt "verify a code"
+msgid "Check"
+msgstr "Kontrol et"
+
 #: apps/web/src/features/profile/ChesscomPlayerCard.tsx
 msgid "Check the spelling and try again."
 msgstr "Yazımı kontrol edip tekrar dene."
@@ -1267,10 +1272,6 @@ msgstr "Kapat"
 msgid "Code copied!"
 msgstr "Kod kopyalandı!"
 
-#: apps/web/src/features/profile/ChesscomLink.tsx
-msgid "Come back and check"
-msgstr "Geri gel ve kontrol et"
-
 #: apps/web/src/features/settings/AboutPanel.tsx
 msgid "Community server"
 msgstr "Topluluk sunucusu"
@@ -1317,14 +1318,12 @@ msgid "Copy the moves as text other chess apps can read"
 msgstr "Hamleleri diğer satranç uygulamalarının okuyabileceği metin olarak kopyala"
 
 #: apps/web/src/features/profile/ChesscomLink.tsx
-msgid "Copy your code"
-msgstr "Kodunu kopyala"
-
-#: apps/web/src/features/profile/ChesscomLink.tsx
 msgid "Couldn't copy. Select the code and copy it by hand."
 msgstr "Kopyalanamadı. Kodu seçip elle kopyala."
 
+#: apps/web/src/features/daily/ShareButton.tsx
 #: apps/web/src/features/replay/ShareActions.tsx
+#: apps/web/src/features/room/InviteButton.tsx
 msgid "Couldn't copy. Your browser blocked it."
 msgstr "Kopyalanamadı. Tarayıcın engelledi."
 
@@ -1842,10 +1841,6 @@ msgstr "Botun kendi hesabına göre kazanma ihtimali. İyi hamleler onu eritir. 
 msgid "I'll go first."
 msgstr "Önce ben oynarım."
 
-#: apps/web/src/features/profile/ChesscomLink.tsx
-msgid "I've saved it"
-msgstr "Kaydettim"
-
 #: apps/web/src/features/legal/TermsPage.tsx
 msgid "If these terms change, we'll update this page and the date at the top. Using Rok after that means you accept the new terms. See also our <0>Privacy Policy</0>. Questions? Email <1/>."
 msgstr "Bu şartlar değişirse bu sayfayı ve en üstteki tarihi güncelleriz. Sonrasında Rok'u kullanman yeni şartları kabul ettiğin anlamına gelir. <0>Gizlilik Politikamıza</0> da göz at. Sorun mu var? <1/> adresine e-posta at."
@@ -1994,17 +1989,22 @@ msgstr "Sorumluluk"
 msgid "Link"
 msgstr "Bağla"
 
+#: apps/web/src/features/games/GamesPage.tsx
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Link chess.com"
+msgstr "chess.com'u bağla"
+
 #: apps/web/src/features/replay/ShareActions.tsx
 msgid "Link copied!"
 msgstr "Bağlantı kopyalandı!"
 
-#: apps/web/src/features/games/GamesPage.tsx
-msgid "Link your chess.com account in Settings, then bring your games in from your profile."
-msgstr "Ayarlar'dan chess.com hesabını bağla, sonra oyunlarını profilinden içe aktar."
-
 #: apps/web/src/features/profile/ProfilePage.tsx
 msgid "Link your chess.com account to show your rating here and import your games."
 msgstr "Puanını burada göstermek ve oyunlarını içe aktarmak için chess.com hesabını bağla."
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Link your chess.com account, then bring your games in from your profile."
+msgstr "chess.com hesabını bağla, sonra oyunlarını profilinden içe aktar."
 
 #: apps/web/src/features/profile/ChesscomLink.tsx
 msgid "Linked as {linkedName}. Your rating and games show on your profile."
@@ -2396,13 +2396,21 @@ msgstr "Aç"
 msgid "Open chess.com settings"
 msgstr "chess.com ayarlarını aç"
 
-#: apps/web/src/features/games/GamesPage.tsx
-msgid "Open settings"
-msgstr "Ayarları aç"
-
 #: apps/web/src/features/review/ReviewPage.tsx
 msgid "Open the game"
 msgstr "Oyunu aç"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Open your chess.com profile settings"
+msgstr "chess.com profil ayarlarını aç"
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Open your profile"
+msgstr "Profilini aç"
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Open your profile to bring in your chess.com games."
+msgstr "chess.com oyunlarını içe aktarmak için profilini aç."
 
 #: apps/web/src/features/review/ReportView.tsx
 msgctxt "game phase"
@@ -2443,10 +2451,6 @@ msgstr "Süre bitti ama kimsede mat edecek kadar taş kalmamıştı."
 #: apps/web/src/features/profile/ProfilePage.tsx
 msgid "Past quests"
 msgstr "Geçmiş görevler"
-
-#: apps/web/src/features/profile/ChesscomLink.tsx
-msgid "Paste it in Location on chess.com, then save"
-msgstr "chess.com'da Konum alanına yapıştır, sonra kaydet"
 
 #: apps/web/src/features/replay/ReplayKit.tsx
 msgctxt "replay"
@@ -2632,6 +2636,10 @@ msgstr "Gizlilik Politikası"
 #: apps/web/src/features/profile/ChesscomLink.tsx
 msgid "Prove it's you, {name}"
 msgstr "Bu hesabın senin olduğunu kanıtla, {name}"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Put this code in Location"
+msgstr "Bu kodu Konum alanına yaz"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Puzzle and opening data come from public datasets. They contain no personal data."
@@ -2853,6 +2861,10 @@ msgstr "Aynı pozisyon üç kez"
 #: apps/web/src/features/replay/ShareActions.tsx
 msgid "Save the moves as a .pgn file"
 msgstr "Hamleleri .pgn dosyası olarak kaydet"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Save, then press Check"
+msgstr "Kaydet, sonra Kontrol et'e bas"
 
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "Saving your game..."

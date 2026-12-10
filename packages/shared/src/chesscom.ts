@@ -13,6 +13,9 @@ export const CHESSCOM_FIRST_YEAR = 2007;
 export const chesscomUsernameInputSchema = z.object({ username: chesscomUsernameSchema });
 export type ChesscomUsernameInput = z.infer<typeof chesscomUsernameInputSchema>;
 
+/** The account to check. Optional only for clients from the previous release, which send nothing. */
+export const chesscomLinkVerifyInputSchema = chesscomUsernameInputSchema.optional();
+
 export const chesscomMonthInputSchema = z.object({
   username: chesscomUsernameSchema,
   year: z.number().int().min(CHESSCOM_FIRST_YEAR).max(9999),
@@ -93,9 +96,8 @@ export interface ChesscomImportResult {
 
 export interface ChesscomPendingLink {
   username: string;
-  /** Put this in the chess.com profile Location field. */
+  /** Put this in the chess.com profile Location field. It never changes for the same user and account. */
   code: string;
-  expiresAt: number;
 }
 
 export interface ChesscomLink {

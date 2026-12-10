@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../../app';
-import { createTestContext, type TestContext, type TestUser } from '../../testing';
+import { createTestContext, type TestContext, type TestUser, testEnv } from '../../testing';
 import { moveTimesFromPgn, openingName, parseTimeControl } from './mapping';
-import { LINK_CODE_TTL_MS } from './service';
+import { ChesscomService, linkCode, linkCodeKey } from './service';
 
 const PGN = `[Event "Live Chess"]
 [Site "Chess.com"]
@@ -121,12 +121,30 @@ describe('username validation', () => {
   });
 });
 
+describe('link codes', () => {
+  const key = linkCodeKey(testEnv.SESSION_SECRET);
+
+  it('is the same for the same user and account, whatever the case', () => {
+    expect(linkCode(key, '1', 'Alice')).toMatch(/^rok-[A-Z2-9]{4}$/);
+    expect(linkCode(key, '1', 'ALICE')).toBe(linkCode(key, '1', 'alice'));
+  });
+
+  it('differs across users, accounts and server secrets', () => {
+    const code = linkCode(key, '1', 'alice');
+    expect(linkCode(key, '2', 'alice')).not.toBe(code);
+    expect(linkCode(key, '1', 'bob')).not.toBe(code);
+    expect(linkCode(linkCodeKey('another-secret-another-secret-123'), '1', 'alice')).not.toBe(code);
+  });
+});
+
 describe('linking', () => {
+  const aliceCode = () => linkCode(linkCodeKey(testEnv.SESSION_SECRET), '1', 'alice');
+
   /** Starts verifying while chess.com is slow; `answer()` lets chess.com reply. */
   async function verifyWhileSlow(user: TestUser) {
     const { promise, resolve } = Promise.withResolvers<void>();
     chesscom.hold = promise;
-    const verifying = user.api.chesscom.linkVerify();
+    const verifying = user.api.chesscom.linkVerify({ username: 'alice' });
     // Let the request reach chess.com before the test changes anything.
     await new Promise((r) => setImmediate(r));
     return {
@@ -147,29 +165,70 @@ describe('linking', () => {
     expect(await alice.api.chesscom.link()).toEqual({ linked: null, pending: null });
   });
 
-  it('keeps a newer code when an older verification finishes late', async () => {
+  it('ignores a verification that finishes after starting another account', async () => {
+    // Seen before, so starting it again answers from the cache while the check still waits for chess.com.
+    await alice.api.chesscom.linkStart({ username: 'svgpic' });
     chesscom.location = (await alice.api.chesscom.linkStart({ username: 'alice' })).code;
     const { verifying, answer } = await verifyWhileSlow(alice);
-    const fresh = alice.api.chesscom.linkStart({ username: 'alice' });
+    const other = await alice.api.chesscom.linkStart({ username: 'svgpic' });
     answer();
-    const newer = await fresh;
     await expect(verifying).rejects.toMatchObject({ code: 'PRECONDITION_FAILED' });
-    expect(await alice.api.chesscom.link()).toEqual({ linked: null, pending: newer });
+    expect(await alice.api.chesscom.link()).toEqual({ linked: null, pending: other });
+  });
+
+  it('still links when the same account is started again during a check', async () => {
+    chesscom.location = (await alice.api.chesscom.linkStart({ username: 'alice' })).code;
+    const { verifying, answer } = await verifyWhileSlow(alice);
+    const again = alice.api.chesscom.linkStart({ username: 'ALICE' });
+    answer();
+    await again;
+    await expect(verifying).resolves.toMatchObject({ username: 'Alice' });
   });
 
   it('links only once the code shows up in the Location field', async () => {
     const { code, username } = await alice.api.chesscom.linkStart({ username: 'ALICE' });
-    expect(code).toMatch(/^rok-[A-Z2-9]{4}$/);
+    expect(code).toBe(aliceCode());
     expect(username).toBe('Alice');
 
-    await expect(alice.api.chesscom.linkVerify()).rejects.toMatchObject({ code: 'CONFLICT', message: expect.stringContaining(code) });
+    await expect(alice.api.chesscom.linkVerify({ username: 'Alice' })).rejects.toMatchObject({
+      code: 'CONFLICT',
+      message: `We couldn't find ${code} in the Location of Alice on chess.com yet. Save your chess.com profile, wait a minute and try again.`,
+    });
 
     // The profile was cached by linkStart; verify must read it fresh.
     chesscom.location = `Istanbul ${code.toLowerCase()}`;
-    await expect(alice.api.chesscom.linkVerify()).resolves.toMatchObject({ username: 'Alice' });
+    await expect(alice.api.chesscom.linkVerify({ username: 'Alice' })).resolves.toMatchObject({ username: 'Alice' });
 
     expect((await t.anon.profile.summary({ userId: '1' })).chesscom).toMatchObject({ username: 'Alice' });
     expect(await alice.api.chesscom.link()).toMatchObject({ linked: { username: 'Alice' }, pending: null });
+  });
+
+  it('says so when the Location holds an older code', async () => {
+    const code = aliceCode();
+    const older = code === 'rok-23RX' ? 'rok-23RY' : 'rok-23RX';
+    chesscom.location = `Istanbul ${older.toLowerCase()}`;
+    await expect(alice.api.chesscom.linkVerify({ username: 'alice' })).rejects.toMatchObject({
+      code: 'CONFLICT',
+      message: `Your Location says ${older}, an older code. Replace it with ${code}.`,
+    });
+  });
+
+  it('verifies by username without starting first, also on a restarted server', async () => {
+    const restarted = () => new ChesscomService(t.services.db, t.services.games, { contact: 'tests', secret: testEnv.SESSION_SECRET });
+    const code = (await restarted().linkStart('1', 'alice')).code;
+    expect(code).toBe(aliceCode());
+    chesscom.location = code;
+    await expect(restarted().linkVerify('1', 'alice')).resolves.toMatchObject({ username: 'Alice' });
+    expect((await t.anon.profile.summary({ userId: '1' })).chesscom).toMatchObject({ username: 'Alice' });
+  });
+
+  it('falls back to the started account for a client that sends no username', async () => {
+    await expect(alice.api.chesscom.linkVerify()).rejects.toMatchObject({
+      code: 'PRECONDITION_FAILED',
+      message: 'Start linking first to get a code.',
+    });
+    chesscom.location = (await alice.api.chesscom.linkStart({ username: 'alice' })).code;
+    await expect(alice.api.chesscom.linkVerify()).resolves.toMatchObject({ username: 'Alice' });
   });
 
   it('keeps the same code when starting again for the same account', async () => {
@@ -179,28 +238,13 @@ describe('linking', () => {
     expect(await alice.api.chesscom.link()).toEqual({ linked: null, pending: again });
   });
 
-  it('rejects verifying without a code or after it expired', async () => {
-    await expect(alice.api.chesscom.linkVerify()).rejects.toMatchObject({
-      code: 'PRECONDITION_FAILED',
-      message: 'Start linking first to get a code.',
-    });
-    const { code } = await alice.api.chesscom.linkStart({ username: 'alice' });
-    chesscom.location = code;
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(Date.now() + LINK_CODE_TTL_MS + 1);
-    expect((await alice.api.chesscom.link()).pending).toBeNull();
-    await expect(alice.api.chesscom.linkVerify()).rejects.toMatchObject({
-      code: 'PRECONDITION_FAILED',
-      message: expect.stringContaining('expired'),
-    });
-    expect((await t.anon.profile.summary({ userId: '1' })).chesscom).toBeNull();
-  });
-
   it('moves the account to whoever verifies it last, and unlinks', async () => {
     chesscom.location = (await alice.api.chesscom.linkStart({ username: 'alice' })).code;
-    await alice.api.chesscom.linkVerify();
-    chesscom.location = (await other.api.chesscom.linkStart({ username: 'alice' })).code;
-    await other.api.chesscom.linkVerify();
+    await alice.api.chesscom.linkVerify({ username: 'alice' });
+    const otherCode = (await other.api.chesscom.linkStart({ username: 'alice' })).code;
+    expect(otherCode).not.toBe(aliceCode());
+    chesscom.location = otherCode;
+    await other.api.chesscom.linkVerify({ username: 'alice' });
     expect((await t.anon.profile.summary({ userId: '1' })).chesscom).toBeNull();
     expect((await t.anon.profile.summary({ userId: '2' })).chesscom).toMatchObject({ username: 'Alice' });
 

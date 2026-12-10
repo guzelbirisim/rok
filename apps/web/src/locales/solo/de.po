@@ -1144,6 +1144,11 @@ msgstr "Änderungen und Kontakt"
 msgid "Chaos survivor"
 msgstr "Chaos überlebt"
 
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgctxt "verify a code"
+msgid "Check"
+msgstr "Prüfen"
+
 #: apps/web/src/features/profile/ChesscomPlayerCard.tsx
 msgid "Check the spelling and try again."
 msgstr "Prüf die Schreibweise und versuch es noch mal."
@@ -1261,10 +1266,6 @@ msgstr "Schließen"
 msgid "Code copied!"
 msgstr "Code kopiert!"
 
-#: apps/web/src/features/profile/ChesscomLink.tsx
-msgid "Come back and check"
-msgstr "Komm zurück und prüfe"
-
 #: apps/web/src/features/settings/AboutPanel.tsx
 msgid "Community server"
 msgstr "Community-Server"
@@ -1311,14 +1312,12 @@ msgid "Copy the moves as text other chess apps can read"
 msgstr "Kopiere die Züge als Text, den andere Schach-Apps lesen können"
 
 #: apps/web/src/features/profile/ChesscomLink.tsx
-msgid "Copy your code"
-msgstr "Code kopieren"
-
-#: apps/web/src/features/profile/ChesscomLink.tsx
 msgid "Couldn't copy. Select the code and copy it by hand."
 msgstr "Kopieren fehlgeschlagen. Markiere den Code und kopiere ihn von Hand."
 
+#: apps/web/src/features/daily/ShareButton.tsx
 #: apps/web/src/features/replay/ShareActions.tsx
+#: apps/web/src/features/room/InviteButton.tsx
 msgid "Couldn't copy. Your browser blocked it."
 msgstr "Kopieren fehlgeschlagen. Dein Browser hat es blockiert."
 
@@ -1836,10 +1835,6 @@ msgstr "Wie wahrscheinlich der Bot nach eigener Einschätzung gewinnt. Gute Züg
 msgid "I'll go first."
 msgstr "Ich fange an."
 
-#: apps/web/src/features/profile/ChesscomLink.tsx
-msgid "I've saved it"
-msgstr "Hab ich gespeichert"
-
 #: apps/web/src/features/legal/TermsPage.tsx
 msgid "If these terms change, we'll update this page and the date at the top. Using Rok after that means you accept the new terms. See also our <0>Privacy Policy</0>. Questions? Email <1/>."
 msgstr "Wenn sich diese Bedingungen ändern, aktualisieren wir diese Seite und das Datum oben. Wenn du Rok danach nutzt, akzeptierst du die neuen Bedingungen. Siehe auch unsere <0>Datenschutzerklärung</0>. Fragen? Schreib an <1/>."
@@ -1988,17 +1983,22 @@ msgstr "Haftung"
 msgid "Link"
 msgstr "Verknüpfen"
 
+#: apps/web/src/features/games/GamesPage.tsx
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Link chess.com"
+msgstr "chess.com verknüpfen"
+
 #: apps/web/src/features/replay/ShareActions.tsx
 msgid "Link copied!"
 msgstr "Link kopiert!"
 
-#: apps/web/src/features/games/GamesPage.tsx
-msgid "Link your chess.com account in Settings, then bring your games in from your profile."
-msgstr "Verknüpfe dein chess.com-Konto in den Einstellungen und importiere dann deine Partien über dein Profil."
-
 #: apps/web/src/features/profile/ProfilePage.tsx
 msgid "Link your chess.com account to show your rating here and import your games."
 msgstr "Verknüpfe dein chess.com-Konto, um hier deine Wertung zu zeigen und deine Partien zu importieren."
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Link your chess.com account, then bring your games in from your profile."
+msgstr "Verknüpfe dein chess.com-Konto und importiere dann deine Partien über dein Profil."
 
 #: apps/web/src/features/profile/ChesscomLink.tsx
 msgid "Linked as {linkedName}. Your rating and games show on your profile."
@@ -2390,13 +2390,21 @@ msgstr "Öffnen"
 msgid "Open chess.com settings"
 msgstr "chess.com-Einstellungen öffnen"
 
-#: apps/web/src/features/games/GamesPage.tsx
-msgid "Open settings"
-msgstr "Einstellungen öffnen"
-
 #: apps/web/src/features/review/ReviewPage.tsx
 msgid "Open the game"
 msgstr "Partie öffnen"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Open your chess.com profile settings"
+msgstr "Öffne deine chess.com-Profileinstellungen"
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Open your profile"
+msgstr "Profil öffnen"
+
+#: apps/web/src/features/games/GamesPage.tsx
+msgid "Open your profile to bring in your chess.com games."
+msgstr "Öffne dein Profil, um deine chess.com-Partien zu importieren."
 
 #: apps/web/src/features/review/ReportView.tsx
 msgctxt "game phase"
@@ -2437,10 +2445,6 @@ msgstr "Zeit abgelaufen, aber niemand hatte genug Material für ein Matt."
 #: apps/web/src/features/profile/ProfilePage.tsx
 msgid "Past quests"
 msgstr "Frühere Aufgaben"
-
-#: apps/web/src/features/profile/ChesscomLink.tsx
-msgid "Paste it in Location on chess.com, then save"
-msgstr "Füge es auf chess.com bei Standort ein und speichere"
 
 #: apps/web/src/features/replay/ReplayKit.tsx
 msgctxt "replay"
@@ -2626,6 +2630,10 @@ msgstr "Datenschutzerklärung"
 #: apps/web/src/features/profile/ChesscomLink.tsx
 msgid "Prove it's you, {name}"
 msgstr "Beweise, dass du es bist, {name}"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Put this code in Location"
+msgstr "Trag diesen Code bei Standort ein"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Puzzle and opening data come from public datasets. They contain no personal data."
@@ -2847,6 +2855,10 @@ msgstr "Dreimal dieselbe Stellung"
 #: apps/web/src/features/replay/ShareActions.tsx
 msgid "Save the moves as a .pgn file"
 msgstr "Züge als .pgn-Datei speichern"
+
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Save, then press Check"
+msgstr "Speichere und tippe dann auf Prüfen"
 
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "Saving your game..."

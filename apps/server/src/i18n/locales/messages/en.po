@@ -955,8 +955,8 @@ msgstr "Start linking first to get a code."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/service.ts
-msgid "Your code expired. Start again to get a new one."
-msgstr "Your code expired. Start again to get a new one."
+msgid "Your Location says {older}, an older code. Replace it with {code}."
+msgstr "Your Location says {older}, an older code. Replace it with {code}."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/service.ts
