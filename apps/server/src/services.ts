@@ -122,7 +122,7 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
   const rooms = new RoomService(discord, events, deploy, overrides.roomGraceMs, overrides.roomThrottleMs);
   const users = new UsersService(db);
   const games = new GamesService(db);
-  const chesscom = new ChesscomService(db, games, { contact: env.CHESSCOM_CONTACT });
+  const chesscom = new ChesscomService(db, games, { contact: env.CHESSCOM_CONTACT, secret: env.SESSION_SECRET });
   const engine = overrides.engine ?? new EnginePool();
   const sessions = new SessionService({ db, events, rooms, games, modes, time: systemTime, random: Math.random, engine, deploy });
   const lobby = new LobbyService({ rooms, events, sessions, time: systemTime });

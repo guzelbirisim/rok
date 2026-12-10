@@ -7,6 +7,7 @@ import { CheckIcon, CopyIcon, CpuIcon, DoorOpenIcon, GraduationCapIcon, LinkIcon
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { useCanCopy } from '@/lib/clipboard';
 import { isDiscord, isDiscordDm } from '@/lib/discord';
 import { playSound } from '@/lib/sound';
 import { track } from '@/lib/telemetry';
@@ -17,6 +18,7 @@ import { Button } from '@/ui/button';
 import { TipBanner } from '@/ui/kit/HelpSheet';
 import { InfoHint } from '@/ui/kit/InfoHint';
 import { Panel } from '@/ui/kit/Panel';
+import { SelectableText } from '@/ui/kit/SelectableText';
 import { type Tint, tintStyle } from '@/ui/kit/tints';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { Skeleton } from '@/ui/skeleton';
@@ -137,6 +139,7 @@ function LobbyHeader({ room }: { room: RoomRef }) {
   const { t } = useLingui();
   const leave = useWebRoom((s) => s.leave);
   const navigate = useNavigate();
+  const canCopy = useCanCopy();
   const code = room.kind === 'web' ? room.code : '';
   return (
     <header className="flex flex-wrap items-center gap-3">
@@ -145,12 +148,21 @@ function LobbyHeader({ room }: { room: RoomRef }) {
       </h1>
       {room.kind === 'web' ? (
         <span className="flex items-center gap-2">
-          <Tip label={t`Copy invite link`}>
-            <Button variant="secondary" size="sm" aria-label={t`Copy invite link for room ${code}`} onClick={() => void inviteToRoom(room)}>
-              <LinkIcon className="text-accent" /> <span className="font-display text-sm tracking-widest normal-case">{room.code}</span>
-              <CopyIcon className="opacity-60" />
-            </Button>
-          </Tip>
+          {canCopy ? (
+            <Tip label={t`Copy invite link`}>
+              <Button
+                variant="secondary"
+                size="sm"
+                aria-label={t`Copy invite link for room ${code}`}
+                onClick={() => void inviteToRoom(room)}
+              >
+                <LinkIcon className="text-accent" /> <span className="font-display text-sm tracking-widest normal-case">{room.code}</span>
+                <CopyIcon className="opacity-60" />
+              </Button>
+            </Tip>
+          ) : (
+            <SelectableText className="font-display tracking-widest">{room.code}</SelectableText>
+          )}
           <InfoHint title={msg`Your room`} side="bottom">
             <Trans>Everyone with this code plays in the same lobby. Tap the code to copy an invite link and send it to friends.</Trans>
           </InfoHint>
@@ -241,6 +253,7 @@ function JustYou({ room, me, onSetUp }: { room: RoomRef; me: PublicUser; onSetUp
   const { t } = useLingui();
   const web = room.kind === 'web';
   const share = web && typeof navigator.share === 'function';
+  const canCopy = useCanCopy();
   const invite = () => {
     if (share && web)
       void navigator.share({ title: t`Play chess on Rok`, url: inviteLink(location.origin, room.code) }).catch(() => undefined);
@@ -279,15 +292,16 @@ function JustYou({ room, me, onSetUp }: { room: RoomRef; me: PublicUser; onSetUp
               <UserPlusIcon /> <Trans>Invite friends</Trans>
             </Button>
           )}
-          {web && !share && (
+          {web && !share && canCopy && (
             <Button size="lg" onClick={() => void inviteToRoom(room)} className={INVITE_BUTTON}>
               <LinkIcon /> <Trans>Copy invite link</Trans>
             </Button>
           )}
+          {web && !canCopy && <SelectableText>{inviteLink(location.origin, room.code)}</SelectableText>}
         </div>
         {/* With a share sheet, copying the link is the small extra, beside "anyway", so phones keep one big button. */}
         <div className="flex flex-wrap gap-3">
-          {web && share && (
+          {web && share && canCopy && (
             <Button variant="secondary" size="sm" onClick={() => void inviteToRoom(room)}>
               <LinkIcon /> <Trans>Copy invite link</Trans>
             </Button>

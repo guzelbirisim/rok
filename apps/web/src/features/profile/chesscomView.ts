@@ -5,8 +5,8 @@ import { CalendarDays, type LucideIcon, Rocket, Timer, Zap } from 'lucide-react'
 import type { Outcome } from '@/features/games/gameView';
 import type { Tint } from '@/ui/kit/tints';
 
-/** Where chess.com members edit their Location field. */
-export const CHESSCOM_SETTINGS_URL = 'https://www.chess.com/settings';
+/** The chess.com page with the Location field. */
+export const CHESSCOM_SETTINGS_URL = 'https://www.chess.com/settings/profile';
 
 export const TIME_CLASSES: readonly { id: ChesscomTimeClass; label: MessageDescriptor; icon: LucideIcon; tint: Tint }[] = [
   { id: 'rapid', label: msg`Rapid`, icon: Timer, tint: 'green' },

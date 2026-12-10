@@ -23,6 +23,7 @@ import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { Skeleton } from '@/ui/skeleton';
 import { Achievements } from './Achievements';
 import { ChesscomGames } from './ChesscomGames';
+import { ChesscomLinkButton } from './ChesscomLink';
 import { ChesscomPlayerCard } from './ChesscomPlayerCard';
 import { winRate } from './chesscomView';
 import { EstimatedRating } from './EstimatedRating';
@@ -79,11 +80,9 @@ export function ProfilePage({ userId }: { userId: string }) {
             <span className="min-w-0 flex-1 text-sm font-semibold text-muted-foreground">
               <Trans>Link your chess.com account to show your rating here and import your games.</Trans>
             </span>
-            <Button asChild size="sm" variant="accent">
-              <Link to="/settings">
-                <Trans>Link</Trans>
-              </Link>
-            </Button>
+            <ChesscomLinkButton size="sm" variant="accent">
+              <Trans>Link</Trans>
+            </ChesscomLinkButton>
           </Panel>
         ) : (
           <Panel className="flex items-center gap-3 p-4 text-sm font-semibold text-muted-foreground">

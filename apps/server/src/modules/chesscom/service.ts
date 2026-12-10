@@ -1,4 +1,4 @@
-import { randomInt } from 'node:crypto';
+import { createHmac } from 'node:crypto';
 import type {
   ChesscomGamesPage,
   ChesscomImportInput,
@@ -19,19 +19,33 @@ import { ChesscomClient, type FetchFn } from './client';
 import { displayName, isImportable, toGameSummary, toImportedGame, toPlayer } from './mapping';
 import { chesscomImports, chesscomLinks } from './schema';
 
-export const LINK_CODE_TTL_MS = 30 * 60_000;
+// 32 letters, so each byte of the HMAC maps onto one evenly.
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+/** Any Rok link code, ours or an older one, as it may sit in a Location field. */
+const ANY_CODE = /rok-[A-Z2-9]{4}/i;
 // Avatars are only fetched from chess.com's own image hosts.
 const AVATAR_HOST = /(^|\.)chesscomfiles\.com$|(^|\.)chess\.com$/;
 
-function linkCode(): string {
+/** A key used only for link codes, derived from the session secret. */
+export function linkCodeKey(secret: string): Buffer {
+  return createHmac('sha256', secret).update('chesscom-link').digest();
+}
+
+/**
+ * The code that proves `userId` owns the chess.com account `username`. It depends only on the two and the
+ * server secret, so a code someone saved on chess.com stays right across restarts and deploys.
+ */
+export function linkCode(key: Buffer, userId: string, username: string): string {
+  const mac = createHmac('sha256', key).update(`${userId}:${username.toLowerCase()}`).digest();
   let code = 'rok-';
-  for (let i = 0; i < 4; i++) code += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)];
+  for (let i = 0; i < 4; i++) code += CODE_ALPHABET[mac[i]! % CODE_ALPHABET.length];
   return code;
 }
 
 export interface ChesscomServiceOptions {
   contact: string;
+  /** Server secret the link codes are derived from. */
+  secret: string;
   fetch?: FetchFn;
   now?: () => number;
 }
@@ -42,13 +56,20 @@ export class ChesscomService {
   private readonly games: GamesService;
   private readonly client: ChesscomClient;
   private readonly now: () => number;
-  /** userId → code waiting to show up on chess.com. Short-lived, so memory is enough. */
+  private readonly codeKey: Buffer;
+  /**
+   * userId → the account they last started linking, so Settings can show the steps again after a reload.
+   * Only a convenience: the code never changes, and the client verifies by username.
+   */
   private readonly pending = new Map<string, ChesscomPendingLink>();
+  /** userId → bumped by unlinking or starting another account, which makes a check already on its way stale. */
+  private readonly epochs = new Map<string, number>();
 
   constructor(db: Db, games: GamesService, opts: ChesscomServiceOptions) {
     this.db = db;
     this.games = games;
     this.now = opts.now ?? (() => Date.now());
+    this.codeKey = linkCodeKey(opts.secret);
     this.client = new ChesscomClient({ contact: opts.contact, fetch: opts.fetch, now: this.now });
   }
 
@@ -58,47 +79,53 @@ export class ChesscomService {
   }
 
   linkStatus(userId: string): ChesscomLinkStatus {
-    const p = this.pending.get(userId);
-    return { linked: this.getLink(userId), pending: p && p.expiresAt > this.now() ? p : null };
+    return { linked: this.getLink(userId), pending: this.pending.get(userId) ?? null };
   }
 
   async linkStart(userId: string, username: string): Promise<ChesscomPendingLink> {
     const name = displayName(await this.client.profile(username));
-    const now = this.now();
-    for (const [id, p] of this.pending) if (p.expiresAt <= now) this.pending.delete(id);
-    // Same account again: keep the code, the user may have pasted it already.
     const current = this.pending.get(userId);
-    const code = current && current.username.toLowerCase() === name.toLowerCase() ? current.code : linkCode();
-    const link = { username: name, code, expiresAt: now + LINK_CODE_TTL_MS };
+    if (current && current.username.toLowerCase() !== name.toLowerCase()) this.bumpEpoch(userId);
+    const link = { username: name, code: linkCode(this.codeKey, userId, name) };
     this.pending.set(userId, link);
     return link;
   }
 
-  async linkVerify(userId: string): Promise<ChesscomLink> {
-    const p = this.pending.get(userId);
-    if (!p) throw new UserError('PRECONDITION_FAILED', /*i18n*/ 'Start linking first to get a code.');
-    if (p.expiresAt <= this.now()) {
-      this.pending.delete(userId);
-      throw new UserError('PRECONDITION_FAILED', /*i18n*/ 'Your code expired. Start again to get a new one.');
-    }
-    const profile = await this.client.profile(p.username, { fresh: true });
-    if (!profile.location?.toUpperCase().includes(p.code.toUpperCase())) {
+  /**
+   * Links `username` once its code shows up in the chess.com Location. Without a username (a client from the
+   * previous release) it checks the account this server last saw the user start linking.
+   */
+  async linkVerify(userId: string, username?: string): Promise<ChesscomLink> {
+    const target = username ?? this.pending.get(userId)?.username;
+    if (!target) throw new UserError('PRECONDITION_FAILED', /*i18n*/ 'Start linking first to get a code.');
+    const epoch = this.epoch(userId);
+    const profile = await this.client.profile(target, { fresh: true });
+    const name = displayName(profile);
+    const code = linkCode(this.codeKey, userId, name);
+    const location = profile.location?.toUpperCase() ?? '';
+    if (!location.includes(code.toUpperCase())) {
+      const found = ANY_CODE.exec(location)?.[0];
+      if (found) {
+        const older = `rok-${found.slice(4)}`;
+        throw new UserError('CONFLICT', /*i18n*/ 'Your Location says {older}, an older code. Replace it with {code}.', { older, code });
+      }
       throw new UserError(
         'CONFLICT',
         /*i18n*/ "We couldn't find {code} in the Location of {username} on chess.com yet. Save your chess.com profile, wait a minute and try again.",
-        { code: p.code, username: p.username },
+        { code, username: name },
       );
     }
-    // chess.com answered after a wait: unlink or a new linkStart may have replaced this challenge meanwhile.
-    if (this.pending.get(userId) !== p || p.expiresAt <= this.now()) {
+    // chess.com answered after a wait: the user may have unlinked or moved on to another account meanwhile.
+    if (this.epoch(userId) !== epoch) {
       throw new UserError('PRECONDITION_FAILED', /*i18n*/ 'Your code changed while we checked. Try again with the latest code.');
     }
     this.pending.delete(userId);
-    return this.saveLink(userId, displayName(profile));
+    return this.saveLink(userId, name);
   }
 
   unlink(userId: string): void {
     this.pending.delete(userId);
+    this.bumpEpoch(userId);
     this.db.delete(chesscomLinks).where(eq(chesscomLinks.userId, userId)).run();
   }
 
@@ -163,6 +190,14 @@ export class ChesscomService {
       tx.insert(chesscomLinks).values({ userId, username, usernameKey, linkedAt }).run();
     });
     return { username, linkedAt };
+  }
+
+  private epoch(userId: string): number {
+    return this.epochs.get(userId) ?? 0;
+  }
+
+  private bumpEpoch(userId: string): void {
+    this.epochs.set(userId, this.epoch(userId) + 1);
   }
 
   private importedId(userId: string, url: string): string | null {

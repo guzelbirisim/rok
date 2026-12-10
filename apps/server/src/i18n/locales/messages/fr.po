@@ -955,8 +955,8 @@ msgstr "Lance d'abord la liaison pour obtenir un code."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/service.ts
-msgid "Your code expired. Start again to get a new one."
-msgstr "Ton code a expiré. Recommence pour en obtenir un nouveau."
+msgid "Your Location says {older}, an older code. Replace it with {code}."
+msgstr "Ton champ Localisation contient {older}, un ancien code. Remplace-le par {code}."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/service.ts

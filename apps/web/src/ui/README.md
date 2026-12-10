@@ -74,6 +74,7 @@ Kit components take a `tint` from `TINTS` (`@/ui/kit/tints`): any mode name (`pl
 | Illustration  | `<Illustration name="trophy" className="size-16" float />`                                                                                                 |
 | ConfirmButton | `<ConfirmButton variant="danger" title="Resign?" confirmLabel="Resign" onConfirm={resign}><Flag /> Resign</ConfirmButton>` asks "are you sure?" in a dialog |
 | ExternalLink  | `<ExternalLink href="https://lichess.org/…">Open</ExternalLink>` (works inside Discord's iframe); imperative: `openExternal(url)` from `@/lib/external`      |
+| SelectableText | `<SelectableText>{link}</SelectableText>` ink box whose text one tap selects whole: show it in place of a Copy button where `useCanCopy()` is false |
 | BrandIcons    | `<DiscordIcon className="size-4" />`, `<GitHubIcon />`: the Discord and GitHub marks (Simple Icons, CC0), only beside links to a Discord server or the repo |
 | JoinServerCard | `<JoinServerCard form="card\|row" onJoin={…} onDismiss={…} />` Rok, "Join the Rok server", a Discord Join button that opens the community invite (`COMMUNITY_INVITE`; renders nothing without one) and an X. Screens use `CommunityInvite` / `FirstWinInvite` from `features/community`, which decide when it shows (members, Join, dismissals, not in picture-in-picture) and send its telemetry |
 
@@ -129,6 +130,7 @@ Add more by dropping the 3D PNG into `src/assets/illustrations`, exporting it fr
 | Media    | `useMediaQuery('(min-width: 1024px)')` from `@/lib/useMediaQuery`; element size: `const [ref, { width, height }] = useElementSize()` from `@/lib/useElementSize` |
 | Text     | `<Trans>Sign out</Trans>` and `const { t } = useLingui()` from `@lingui/react/macro`; ``msg`…` `` from `@lingui/core/macro` for text outside components. Patterns: AGENTS.md, "Translate text". Current language: `useLingui().i18n.locale`; language names: `LOCALE_NAMES` from `@/lib/i18n/locale` |
 | Storage  | `localStore.get/set/remove` from `@/lib/storage`: never throws (blocked storage in iframes, private mode); `set` returns false when it couldn't save |
+| Clipboard | `if (await copyText(text)) toast(…)` from `@/lib/clipboard`, called straight from the click: the async API, then a hidden textarea with `execCommand('copy')`; true only if it copied. `useCanCopy()` turns false once the frame forbids `clipboard-write` and the fallback failed too: hide Copy buttons then and show the text in a `SelectableText` |
 
 ## Layout rules
 
