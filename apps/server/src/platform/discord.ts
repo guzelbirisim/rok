@@ -167,6 +167,11 @@ export class DiscordApi {
     return parsed.data;
   }
 
+  /** Whether a user is in a server the bot is in (`GET /guilds/{id}/members/{user}`); 404 means not. Other failures throw. */
+  async isGuildMember(guildId: string, userId: string): Promise<boolean> {
+    return (await this.request<unknown>(`/guilds/${encodeURIComponent(guildId)}/members/${encodeURIComponent(userId)}`)) !== null;
+  }
+
   /** Posts a message as the bot in a server channel; mentions in it never notify. Null when the channel is gone (404). */
   async createMessage(channelId: string, message: BotMessage): Promise<SentMessage | null> {
     const body = JSON.stringify({ ...message, allowed_mentions: { parse: [] } });

@@ -2,6 +2,7 @@ import { achievementsRouter } from '../modules/achievements/router';
 import { authRouter } from '../modules/auth/router';
 import { chaosRouter } from '../modules/chaos/router';
 import { chesscomRouter } from '../modules/chesscom/router';
+import { communityRouter } from '../modules/community/router';
 import { cosmeticsRouter } from '../modules/cosmetics/router';
 import { dailyRouter } from '../modules/daily/router';
 import { gamesRouter } from '../modules/games/router';
@@ -36,6 +37,7 @@ export const appRouter = router({
   achievements: achievementsRouter,
   cosmetics: cosmeticsRouter,
   server: serverRouter,
+  community: communityRouter,
 });
 
 export type AppRouter = typeof appRouter;

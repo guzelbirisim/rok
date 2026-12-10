@@ -33,6 +33,8 @@ export const QUOTAS = {
   telemetrySession: { burst: 20, perMinute: 20 },
   /** Tablebase API calls for positions not cached yet; a rook ending drill needs a few a minute. */
   tablebase: { burst: 30, perMinute: 10 },
+  /** Rok server membership checks: answers are cached, but each miss is a Discord call on the bot token. */
+  communityMembership: { burst: 20, perMinute: 6 },
 } as const satisfies Record<string, Quota>;
 
 export type QuotaName = keyof typeof QUOTAS;

@@ -22,6 +22,7 @@ import { Illustration } from '@/ui/kit/Illustration';
 import { Term } from '@/ui/kit/InfoHint';
 import { Panel } from '@/ui/kit/Panel';
 import { type PieceColor, SideMark } from '@/ui/kit/PlayerChip';
+import { FirstWinInvite } from '../community/CommunityInvite';
 import { SurveySlot } from '../experiments/SurveySlot';
 import { modeInfo, withModeUi } from '../modes/registry';
 import { FinalPauseContext } from './finalPause';
@@ -169,13 +170,15 @@ export interface ResultPanelProps {
   /** True when the game ended while this screen was open: celebrate. False when opened afterwards. */
   justEnded: boolean;
   onLeave: () => void;
+  /** A first win ever, won just now (`useFirstWin`): the Rok server invite goes under the buttons. */
+  firstWin: boolean;
 }
 
 /**
  * End of game, where the game's buttons were (under the board, or in the right column), so the final
  * position stays in view. When it just happened it pops in with confetti or a wobbly sad face.
  */
-export function ResultPanel({ session, justEnded, onLeave }: ResultPanelProps) {
+export function ResultPanel({ session, justEnded, onLeave, firstWin }: ResultPanelProps) {
   const { i18n } = useLingui();
   const { seatColor } = useSeatContext();
   const outcome = outcomeFor(session);
@@ -224,6 +227,7 @@ export function ResultPanel({ session, justEnded, onLeave }: ResultPanelProps) {
           </span>
         </span>
         <ResultActions session={session} onLeave={onLeave} size="sm" />
+        {justEnded && <FirstWinInvite occasion={session.id} first={firstWin} />}
         {justEnded && outcome !== 'aborted' && outcome !== 'watched' && <SurveySlot after="game" occasion={session.id} />}
       </Panel>
     </motion.div>

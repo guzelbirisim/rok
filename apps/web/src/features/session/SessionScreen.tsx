@@ -29,6 +29,7 @@ import { TurnCueEdge, type TurnKind } from '@/ui/kit/TurnCue';
 import { tintStyle } from '@/ui/kit/tints';
 import { Skeleton } from '@/ui/skeleton';
 import { Tip } from '@/ui/tooltip';
+import { useFirstWin } from '../community/CommunityInvite';
 import { withModeUi } from '../modes/registry';
 import { ActionsColumn } from '../modes/shared/GameActions';
 import type { FrameSlots, ModeUi } from '../modes/types';
@@ -47,7 +48,7 @@ import { MoveStrip } from './MoveStrip';
 import { OfferBadge, OfferLayer, useOfferAlerts } from './OfferBanner';
 import { giftNotice, rematchAsk, type ShownOffer } from './offers';
 import { useAutoOpenSession } from './openSession';
-import { bannerFor, type SessionBanner, viewerTeams } from './outcome';
+import { bannerFor, outcomeFor, type SessionBanner, viewerTeams } from './outcome';
 import { ReconnectingOverlay } from './Reconnecting';
 import { ResultPanel } from './ResultPanel';
 import { defaultTeamTint, Seat, type SeatContextValue, SeatProvider } from './Seat';
@@ -249,6 +250,8 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
   const justEnded = useJustEnded(view);
   // A game that ended with a move on the board holds its final position for a moment before the result comes in.
   const { pausing, skip } = useFinalPause(view.id, justEnded && endedOnBoard(view));
+  // Asked during the final pause, so the result panel shows with the invite already in it.
+  const firstWin = useFirstWin(justEnded && outcomeFor(view) === 'win');
 
   // Everyone agreed to a rematch: follow it.
   const next = view.rematch.nextSessionId;
@@ -407,7 +410,7 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
     />
   );
 
-  const result = view.result && !pausing && <ResultPanel session={view} justEnded={justEnded} onLeave={leaveAndGo} />;
+  const result = view.result && !pausing && <ResultPanel session={view} justEnded={justEnded} onLeave={leaveAndGo} firstWin={firstWin} />;
 
   const seatColumn = (seats: typeof topSeats, size: 'bar' | 'md' | 'lg') => (
     <div className={cn('flex flex-col', size === 'lg' ? 'gap-4' : 'gap-2')}>

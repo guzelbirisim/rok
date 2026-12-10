@@ -10,6 +10,7 @@ import { ChaosQueueService } from './modules/chaos/service';
 import { ChesscomService } from './modules/chesscom/service';
 import { CoachService } from './modules/coach/service';
 import { CommunitiesService } from './modules/communities/service';
+import { CommunityMembershipService } from './modules/community/service';
 import { CosmeticsService } from './modules/cosmetics/service';
 import { DailyService } from './modules/daily/service';
 import { EndgamesService } from './modules/endgames/service';
@@ -79,6 +80,8 @@ export interface Services {
   plays: CommunityPlays;
   /** Discord servers, group DMs and DMs Rok is used in, with server names and counts (owner's view). */
   communities: CommunitiesService;
+  /** Whether a player is in the official Rok server (the website's invite card), cached in memory. */
+  community: CommunityMembershipService;
   /** Posts new releases' What's new notes to the community server's #announcements (ANNOUNCE_RELEASES). */
   announcements: ReleaseAnnouncer;
   learn: LearnService;
@@ -203,6 +206,7 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     launches: new LaunchIntents(),
     plays,
     communities,
+    community: new CommunityMembershipService({ discord, time: systemTime }),
     announcements,
     learn,
     school: new SchoolService({ puzzles }),

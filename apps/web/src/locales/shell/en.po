@@ -412,9 +412,18 @@ msgstr "Instead of moving, place a piece from your pocket on any empty square."
 msgid "Isolated pawn"
 msgstr "Isolated pawn"
 
+#: apps/web/src/ui/kit/JoinServerCard.tsx
+msgctxt "join a Discord server"
+msgid "Join"
+msgstr "Join"
+
 #: apps/web/src/app/shell/CommunityLinks.tsx
 msgid "Join the Rok Discord"
 msgstr "Join the Rok Discord"
+
+#: apps/web/src/ui/kit/JoinServerCard.tsx
+msgid "Join the Rok server"
+msgstr "Join the Rok server"
 
 #: apps/web/src/ui/kit/ConfirmButton.tsx
 msgid "Keep going"
@@ -486,6 +495,10 @@ msgstr "Move {move}: {quality}"
 msgid "Move cancelled. The piece is back on {square}."
 msgstr "Move cancelled. The piece is back on {square}."
 
+#: apps/web/src/ui/kit/JoinServerCard.tsx
+msgid "News, tournaments and Rok stickers for your chats"
+msgstr "News, tournaments and Rok stickers for your chats"
+
 #: apps/web/src/boards/MoveList.tsx
 msgid "No moves yet"
 msgstr "No moves yet"
@@ -499,6 +512,7 @@ msgid "Not checked yet"
 msgstr "Not checked yet"
 
 #: apps/web/src/features/experiments/SurveySlot.tsx
+#: apps/web/src/ui/kit/JoinServerCard.tsx
 msgid "Not now"
 msgstr "Not now"
 

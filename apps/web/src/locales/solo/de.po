@@ -606,6 +606,10 @@ msgid "<0>chess.com</0>: only if you link an account. We read its public API wit
 msgstr "<0>chess.com</0>: nur wenn du ein Konto verknüpfst. Wir lesen die öffentliche API mit dem Benutzernamen, den du angegeben hast."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>chessdc.communityCard</0>: when you last closed the invite to Rok's Discord server or tapped Join, and which days it was shown, so it doesn't keep coming back."
+msgstr "<0>chessdc.communityCard</0>: wann du die Einladung zu Roks Discord-Server zuletzt geschlossen oder auf Beitreten getippt hast und an welchen Tagen sie angezeigt wurde, damit sie nicht ständig wiederkommt."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "<0>chessdc.recentReactions</0> and <1>chessdc.reactionAim</1>: the emojis and stickers you used last, and whether you pick a spot before sending one."
 msgstr "<0>chessdc.recentReactions</0> und <1>chessdc.reactionAim</1>: die Emojis und Sticker, die du zuletzt benutzt hast, und ob du vor dem Senden eine Stelle auswählst."
 
@@ -680,6 +684,10 @@ msgstr "<0>gegen </0>{name} <1>({rating})</1>"
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "<0>Where you open Rok in Discord.</0> The Discord server and channel ids, so friends in the same channel share a room, and for server leaderboards, server tournaments and the Daily quest posts."
 msgstr "<0>Wo du Rok in Discord öffnest.</0> Die IDs von Discord-Server und Kanal, damit Freunde im selben Kanal einen Raum teilen, sowie für Server-Bestenlisten, Server-Turniere und die Tagesaufgaben-Posts."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Whether you're in Rok's Discord server.</0> When you're signed in, Rok asks Discord whether you're in its community server, only to stop showing you the invite to it. The answer is kept in memory for a few minutes and never saved."
+msgstr "<0>Ob du auf Roks Discord-Server bist.</0> Wenn du angemeldet bist, fragt Rok bei Discord nach, ob du auf seinem Community-Server bist, nur damit dir die Einladung dorthin nicht mehr angezeigt wird. Die Antwort bleibt ein paar Minuten im Arbeitsspeicher und wird nie dauerhaft gespeichert."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "<0>Your Discord account.</0> When you sign in with Discord we get your Discord user id, username, display name and avatar. On the website we ask Discord for the <1>identify</1> permission only. Inside Discord the Activity also asks for <2>rpc.activities.write</2>, which lets Rok show what you're playing in your Discord status. We never see your email or password."
@@ -3798,6 +3806,10 @@ msgstr "Wenn die Notizen gespeichert werden, bleiben sie bis zu 90 Tage erhalten
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Where and how long"
 msgstr "Wo und wie lange"
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "where the invite to Rok's Discord server showed, and whether you tapped Join or closed it;"
+msgstr "wo die Einladung zu Roks Discord-Server angezeigt wurde und ob du auf Beitreten getippt oder sie geschlossen hast;"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "whether Rok opened normally, from a shared link, or from a Play now! button."

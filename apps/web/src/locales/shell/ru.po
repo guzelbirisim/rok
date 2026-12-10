@@ -412,9 +412,18 @@ msgstr "Вместо хода поставь фигуру из запаса на
 msgid "Isolated pawn"
 msgstr "Изолированная пешка"
 
+#: apps/web/src/ui/kit/JoinServerCard.tsx
+msgctxt "join a Discord server"
+msgid "Join"
+msgstr "Вступить"
+
 #: apps/web/src/app/shell/CommunityLinks.tsx
 msgid "Join the Rok Discord"
 msgstr "Вступай в Discord Rok"
+
+#: apps/web/src/ui/kit/JoinServerCard.tsx
+msgid "Join the Rok server"
+msgstr "Вступай на сервер Rok"
 
 #: apps/web/src/ui/kit/ConfirmButton.tsx
 msgid "Keep going"
@@ -486,6 +495,10 @@ msgstr "Ход {move}: {quality}"
 msgid "Move cancelled. The piece is back on {square}."
 msgstr "Ход отменён. Фигура вернулась на {square}."
 
+#: apps/web/src/ui/kit/JoinServerCard.tsx
+msgid "News, tournaments and Rok stickers for your chats"
+msgstr "Новости, турниры и стикеры Rok для твоих чатов"
+
 #: apps/web/src/boards/MoveList.tsx
 msgid "No moves yet"
 msgstr "Ходов пока нет"
@@ -499,6 +512,7 @@ msgid "Not checked yet"
 msgstr "Ещё не проверено"
 
 #: apps/web/src/features/experiments/SurveySlot.tsx
+#: apps/web/src/ui/kit/JoinServerCard.tsx
 msgid "Not now"
 msgstr "Не сейчас"
 

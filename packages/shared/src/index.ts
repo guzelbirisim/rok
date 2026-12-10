@@ -1,6 +1,7 @@
 export * from './achievements';
 export * from './changelog';
 export * from './chesscom';
+export * from './community';
 export * from './cosmetics';
 export * from './daily';
 export * from './experiments';

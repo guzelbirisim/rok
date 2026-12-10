@@ -75,6 +75,7 @@ const examples: { [N in TelemetryEventName]: TelemetryEventProps[N] } = {
   tip_dismiss: { id: 'lobby-first-visit' },
   achievement_unlock: { achievement: 'first-win' },
   cosmetic_equip: { item: 'gold' },
+  community_card: { action: 'joined', place: 'first_win' },
   survey_answer: { survey: 'gameFeel', choice: 'confusing' },
   survey_dismiss: { survey: 'gameFeel' },
 };
@@ -107,6 +108,15 @@ describe('telemetry schema', () => {
     expect(accepts(make('lesson', { ...examples.lesson, id: 'school/pieces/alice' }))).toBe(false);
     expect(accepts({ ...make('quest_start'), lang: 'en-US' })).toBe(false);
     expect(accepts({ ...make('quest_start'), sid: 'alice' })).toBe(false);
+  });
+
+  it('takes only the community invite places and actions', () => {
+    for (const place of ['first_win', 'quest', 'you', 'whats_new'] as const) {
+      for (const action of ['shown', 'joined', 'dismissed'] as const) expect(accepts(make('community_card', { action, place }))).toBe(true);
+    }
+    expect(accepts(make('community_card', { action: 'clicked' as 'joined', place: 'quest' }))).toBe(false);
+    expect(accepts(make('community_card', { action: 'shown', place: 'settings' as 'quest' }))).toBe(false);
+    expect(accepts({ ...make('community_card'), guildId: '1578899395435438200' })).toBe(false);
   });
 
   it('accepts only masked error messages and origin-free frames', () => {

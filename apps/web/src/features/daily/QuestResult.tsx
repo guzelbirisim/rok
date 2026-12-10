@@ -21,6 +21,7 @@ import { MoveTiles } from '@/ui/kit/MoveTiles';
 import { Panel } from '@/ui/kit/Panel';
 import { Stars } from '@/ui/kit/Stars';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
+import { CommunityInvite } from '../community/CommunityInvite';
 import { endingText, formatDuration, shareLine } from './daily';
 import { NextIn } from './NextIn';
 import { PanelLabel } from './QuestParts';
@@ -147,6 +148,7 @@ export function QuestResult({ attempt, streak, board, nextAt, fresh }: Props) {
           <RecapButton number={attempt.number} />
           {won && <NextIn at={nextAt} className="ml-2" />}
         </div>
+        <CommunityInvite place="quest" form="card" className="max-w-md" />
       </div>
       <Podium board={board} meId={me?.id ?? null} />
     </div>
