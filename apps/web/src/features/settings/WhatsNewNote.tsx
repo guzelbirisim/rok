@@ -2,6 +2,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { CHANGELOG } from '@rok/shared';
 import { XIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { CommunityInvite } from '@/features/community/CommunityInvite';
 import { localStore } from '@/lib/storage';
 import { Button } from '@/ui/button';
 import { Illustration } from '@/ui/kit/Illustration';
@@ -52,6 +53,7 @@ export default function WhatsNewNote() {
           </li>
         ))}
       </ul>
+      <CommunityInvite place="whats_new" form="row" />
     </Panel>
   );
 }

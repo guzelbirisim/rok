@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ACHIEVEMENT_IDS } from './achievements';
+import { COMMUNITY_CARD_PLACES } from './community';
 import { COSMETIC_IDS } from './cosmetics';
 import { EXPERIMENT_IDS, type ExperimentVariants, SURVEY_IDS, SURVEYS, type SurveyChoice, variantsOf } from './experiments';
 import { DRILL_IDS, OPENING_COURSE_IDS, parseLearnItem } from './learn/catalog';
@@ -336,6 +337,8 @@ export const telemetryEventSchema = z.discriminatedUnion('name', [
   // Achievements and cosmetics: registry ids only.
   event('achievement_unlock', { achievement: z.enum(ACHIEVEMENT_IDS) }),
   event('cosmetic_equip', { item: z.enum(COSMETIC_IDS) }),
+  /** The "Join the Rok server" invite: shown (once per place a day), Join tapped, or closed. */
+  event('community_card', { action: z.enum(['shown', 'joined', 'dismissed']), place: z.enum(COMMUNITY_CARD_PLACES) }),
   // Surveys: one of the survey's fixed choices, never free text.
   event('survey_answer', { survey: z.enum(SURVEY_IDS), choice: z.enum(SURVEY_CHOICES) }).refine(
     (e) => (SURVEYS[e.survey].choices as readonly string[]).includes(e.choice),
@@ -348,7 +351,17 @@ export type TelemetryEvent = z.infer<typeof telemetryEventSchema>;
 export type TelemetryEventName = TelemetryEvent['name'];
 
 /** What a note is about, as the privacy page lists it; surveys have their own section there. */
-export type TelemetryTopic = 'screens' | 'performance' | 'games' | 'reactions' | 'quest' | 'learning' | 'progress' | 'help' | 'surveys';
+export type TelemetryTopic =
+  | 'screens'
+  | 'performance'
+  | 'games'
+  | 'reactions'
+  | 'quest'
+  | 'learning'
+  | 'progress'
+  | 'community'
+  | 'help'
+  | 'surveys';
 
 /**
  * The topic of every event. The privacy page (`features/legal/PrivacyPage.tsx`) has one line per topic, so a new
@@ -394,6 +407,7 @@ export const TELEMETRY_TOPICS: Record<TelemetryEventName, TelemetryTopic> = {
   tip_dismiss: 'help',
   achievement_unlock: 'progress',
   cosmetic_equip: 'progress',
+  community_card: 'community',
   survey_answer: 'surveys',
   survey_dismiss: 'surveys',
 };

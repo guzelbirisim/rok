@@ -6,6 +6,7 @@ import { Link } from '@tanstack/react-router';
 import { Flame, Handshake, History, Link2, Search, Settings, Trophy, X } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import type { IllustrationName } from '@/assets/illustrations';
+import { CommunityInvite } from '@/features/community/CommunityInvite';
 import { formatGameDate } from '@/features/games/gameView';
 import { LoadError } from '@/features/games/LoadError';
 import { errorMessage, useTRPC } from '@/lib/trpc';
@@ -53,6 +54,7 @@ export function ProfilePage({ userId }: { userId: string }) {
   return (
     <div className="flex flex-col gap-6 pt-1">
       <Header summary={s} isMe={isMe} history={history.data ?? null} />
+      {isMe && <CommunityInvite place="you" form="row" />}
       {isMe && <EstimatedRating />}
       {isMe && (
         <Quests

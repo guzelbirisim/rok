@@ -9,6 +9,8 @@ import { releaseAnnouncements } from './schema';
 
 /** #announcements in the official Rok server (`guildId` in scripts/community/spec.json), an announcement channel. */
 export const ANNOUNCEMENTS_CHANNEL_ID = '1578911472652652724';
+/** The official Rok server itself (`guildId` in scripts/community/spec.json), whose invite the website offers. */
+export const ROK_GUILD_ID = '1578899395435438200';
 /** Older releases are never posted, so a fresh database doesn't post the whole history again. */
 export const MAX_AGE_MS = 14 * 24 * 3600_000;
 /** Rok's accent (`--accent` in the website's theme.css). */

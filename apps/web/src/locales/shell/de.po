@@ -412,9 +412,18 @@ msgstr "Statt zu ziehen, setzt du eine Figur aus deiner Reserve auf ein leeres F
 msgid "Isolated pawn"
 msgstr "Isolierter Bauer"
 
+#: apps/web/src/ui/kit/JoinServerCard.tsx
+msgctxt "join a Discord server"
+msgid "Join"
+msgstr "Beitreten"
+
 #: apps/web/src/app/shell/CommunityLinks.tsx
 msgid "Join the Rok Discord"
 msgstr "Rok-Discord beitreten"
+
+#: apps/web/src/ui/kit/JoinServerCard.tsx
+msgid "Join the Rok server"
+msgstr "Tritt dem Rok-Server bei"
 
 #: apps/web/src/ui/kit/ConfirmButton.tsx
 msgid "Keep going"
@@ -486,6 +495,10 @@ msgstr "Zug {move}: {quality}"
 msgid "Move cancelled. The piece is back on {square}."
 msgstr "Zug abgebrochen. Die Figur steht wieder auf {square}."
 
+#: apps/web/src/ui/kit/JoinServerCard.tsx
+msgid "News, tournaments and Rok stickers for your chats"
+msgstr "News, Turniere und Rok-Sticker für deine Chats"
+
 #: apps/web/src/boards/MoveList.tsx
 msgid "No moves yet"
 msgstr "Noch keine Züge"
@@ -499,6 +512,7 @@ msgid "Not checked yet"
 msgstr "Noch nicht geprüft"
 
 #: apps/web/src/features/experiments/SurveySlot.tsx
+#: apps/web/src/ui/kit/JoinServerCard.tsx
 msgid "Not now"
 msgstr "Jetzt nicht"
 

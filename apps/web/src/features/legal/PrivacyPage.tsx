@@ -96,6 +96,12 @@ export function PrivacyPage() {
               log copy is deleted after 72 hours, and the server's own log files are overwritten as they fill up.
             </Trans>
           </li>
+          <li>
+            <Trans>
+              <strong>Whether you're in Rok's Discord server.</strong> When you're signed in, Rok asks Discord whether you're in its
+              community server, only to stop showing you the invite to it. The answer is kept in memory for a few minutes and never saved.
+            </Trans>
+          </li>
         </ul>
       </LegalSection>
 
@@ -210,6 +216,12 @@ export function PrivacyPage() {
               Games against the computer and coach training in progress (<code>chessdc.computer.*</code>, <code>chessdc.learn.*</code>),
               cached game reviews (<code>chessdc.review.*</code>), small choices like <code>chessdc.simul.autoJump</code>, and the last
               What's new note you saw (<code>rok.whatsNewSeen</code>).
+            </Trans>
+          </li>
+          <li>
+            <Trans>
+              <code>chessdc.communityCard</code>: when you last closed the invite to Rok's Discord server or tapped Join, and which days it
+              was shown, so it doesn't keep coming back.
             </Trans>
           </li>
         </ul>
@@ -352,6 +364,7 @@ function UsageTopics() {
     ),
     learning: <Trans>lessons, puzzles, drills and opening courses you play, with stars or a rough score;</Trans>,
     progress: <Trans>achievements you unlock and the cosmetics you pick, like a sticker pack;</Trans>,
+    community: <Trans>where the invite to Rok's Discord server showed, and whether you tapped Join or closed it;</Trans>,
     help: <Trans>which help buttons and words you open, tips you close, and settings you change.</Trans>,
   };
   return (

@@ -75,6 +75,7 @@ Kit components take a `tint` from `TINTS` (`@/ui/kit/tints`): any mode name (`pl
 | ConfirmButton | `<ConfirmButton variant="danger" title="Resign?" confirmLabel="Resign" onConfirm={resign}><Flag /> Resign</ConfirmButton>` asks "are you sure?" in a dialog |
 | ExternalLink  | `<ExternalLink href="https://lichess.org/…">Open</ExternalLink>` (works inside Discord's iframe); imperative: `openExternal(url)` from `@/lib/external`      |
 | BrandIcons    | `<DiscordIcon className="size-4" />`, `<GitHubIcon />`: the Discord and GitHub marks (Simple Icons, CC0), only beside links to a Discord server or the repo |
+| JoinServerCard | `<JoinServerCard form="card\|row" onJoin={…} onDismiss={…} />` Rok, "Join the Rok server", a Discord Join button that opens the community invite (`COMMUNITY_INVITE`; renders nothing without one) and an X. Screens use `CommunityInvite` / `FirstWinInvite` from `features/community`, which decide when it shows (members, Join, dismissals, not in picture-in-picture) and send its telemetry |
 
 ### Beginner helpers
 

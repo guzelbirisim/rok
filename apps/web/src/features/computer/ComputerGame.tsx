@@ -66,6 +66,7 @@ import { Panel } from '@/ui/kit/Panel';
 import { PlayerCard } from '@/ui/kit/PlayerChip';
 import { TurnCueEdge } from '@/ui/kit/TurnCue';
 import { Tip } from '@/ui/tooltip';
+import { FirstWinInvite, useFirstWin } from '../community/CommunityInvite';
 import { motifText } from '../review/explainText';
 import { BoardEndMarks, ShowResultButton } from '../session/FinalMarks';
 import { FinalPauseContext, useFinalPause } from '../session/finalPause';
@@ -378,6 +379,7 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
   const endedHere = game.end !== null && restored !== game.id;
   const { pausing, skip } = useFinalPause(game.id, endedHere && isBoardReason(game.end?.termination ?? ''));
   const showEnd = endedHere && !pausing;
+  const firstWin = useFirstWin(endedHere && outcome === 'win' && game.savedId !== null);
   useCelebration(showEnd && outcome === 'win');
   useEffect(() => {
     if (showEnd && outcome !== 'win') playSound(outcome === 'draw' ? 'draw' : 'lose');
@@ -479,6 +481,7 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
         // Phones show it in the button row under the card instead, where the in-game one was.
         onTakeback={wide ? continueGame : undefined}
         compact={!wide}
+        firstWin={firstWin}
       />
     ));
   // Nothing needs the engine once the game is over, so its loading banner would only take room from the board.
@@ -847,6 +850,7 @@ function ResultCard({
   onSetup,
   onTakeback,
   compact,
+  firstWin,
 }: {
   game: ComputerGame;
   saving: boolean;
@@ -860,6 +864,8 @@ function ResultCard({
   onTakeback?: () => void;
   /** Phones: a shorter card, so the board keeps its size. */
   compact: boolean;
+  /** A first win ever, won just now: the Rok server invite goes under the buttons. */
+  firstWin: boolean;
 }) {
   const { t } = useLingui();
   const outcome = outcomeOf(game);
@@ -949,6 +955,7 @@ function ResultCard({
             </Button>
           )}
         </div>
+        <FirstWinInvite occasion={game.id} first={firstWin} />
       </Panel>
     </motion.div>
   );

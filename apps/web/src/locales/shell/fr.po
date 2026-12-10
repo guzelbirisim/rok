@@ -412,9 +412,18 @@ msgstr "Au lieu de jouer un coup, pose une pièce de ta réserve sur n'importe q
 msgid "Isolated pawn"
 msgstr "Pion isolé"
 
+#: apps/web/src/ui/kit/JoinServerCard.tsx
+msgctxt "join a Discord server"
+msgid "Join"
+msgstr "Rejoindre"
+
 #: apps/web/src/app/shell/CommunityLinks.tsx
 msgid "Join the Rok Discord"
 msgstr "Rejoins le Discord de Rok"
+
+#: apps/web/src/ui/kit/JoinServerCard.tsx
+msgid "Join the Rok server"
+msgstr "Rejoins le serveur Rok"
 
 #: apps/web/src/ui/kit/ConfirmButton.tsx
 msgid "Keep going"
@@ -486,6 +495,10 @@ msgstr "Coup {move} : {quality}"
 msgid "Move cancelled. The piece is back on {square}."
 msgstr "Coup annulé. La pièce est revenue sur {square}."
 
+#: apps/web/src/ui/kit/JoinServerCard.tsx
+msgid "News, tournaments and Rok stickers for your chats"
+msgstr "Actus, tournois et autocollants Rok pour tes discussions"
+
 #: apps/web/src/boards/MoveList.tsx
 msgid "No moves yet"
 msgstr "Aucun coup pour l'instant"
@@ -499,6 +512,7 @@ msgid "Not checked yet"
 msgstr "Pas encore vérifié"
 
 #: apps/web/src/features/experiments/SurveySlot.tsx
+#: apps/web/src/ui/kit/JoinServerCard.tsx
 msgid "Not now"
 msgstr "Pas maintenant"
 

@@ -418,9 +418,18 @@ msgstr "Hamle yerine cebindeki bir taşı boş bir kareye koymak."
 msgid "Isolated pawn"
 msgstr "Yalnız piyon"
 
+#: apps/web/src/ui/kit/JoinServerCard.tsx
+msgctxt "join a Discord server"
+msgid "Join"
+msgstr "Katıl"
+
 #: apps/web/src/app/shell/CommunityLinks.tsx
 msgid "Join the Rok Discord"
 msgstr "Rok Discord'una katıl"
+
+#: apps/web/src/ui/kit/JoinServerCard.tsx
+msgid "Join the Rok server"
+msgstr "Rok sunucusuna katıl"
 
 #: apps/web/src/ui/kit/ConfirmButton.tsx
 msgid "Keep going"
@@ -492,6 +501,10 @@ msgstr "Hamle {move}: {quality}"
 msgid "Move cancelled. The piece is back on {square}."
 msgstr "Hamle iptal edildi. Taş {square} karesine döndü."
 
+#: apps/web/src/ui/kit/JoinServerCard.tsx
+msgid "News, tournaments and Rok stickers for your chats"
+msgstr "Haberler, turnuvalar ve sohbetlerin için Rok çıkartmaları"
+
 #: apps/web/src/boards/MoveList.tsx
 msgid "No moves yet"
 msgstr "Henüz hamle yok"
@@ -505,6 +518,7 @@ msgid "Not checked yet"
 msgstr "Henüz bakılmadı"
 
 #: apps/web/src/features/experiments/SurveySlot.tsx
+#: apps/web/src/ui/kit/JoinServerCard.tsx
 msgid "Not now"
 msgstr "Şimdi değil"
 

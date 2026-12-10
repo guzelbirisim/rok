@@ -412,9 +412,18 @@ msgstr "En vez de mover, coloca una pieza de tu reserva en cualquier casilla vac
 msgid "Isolated pawn"
 msgstr "Peón aislado"
 
+#: apps/web/src/ui/kit/JoinServerCard.tsx
+msgctxt "join a Discord server"
+msgid "Join"
+msgstr "Únete"
+
 #: apps/web/src/app/shell/CommunityLinks.tsx
 msgid "Join the Rok Discord"
 msgstr "Únete al Discord de Rok"
+
+#: apps/web/src/ui/kit/JoinServerCard.tsx
+msgid "Join the Rok server"
+msgstr "Únete al servidor de Rok"
 
 #: apps/web/src/ui/kit/ConfirmButton.tsx
 msgid "Keep going"
@@ -486,6 +495,10 @@ msgstr "Jugada {move}: {quality}"
 msgid "Move cancelled. The piece is back on {square}."
 msgstr "Jugada cancelada. La pieza vuelve a {square}."
 
+#: apps/web/src/ui/kit/JoinServerCard.tsx
+msgid "News, tournaments and Rok stickers for your chats"
+msgstr "Novedades, torneos y stickers de Rok para tus chats"
+
 #: apps/web/src/boards/MoveList.tsx
 msgid "No moves yet"
 msgstr "Aún no hay jugadas"
@@ -499,6 +512,7 @@ msgid "Not checked yet"
 msgstr "Aún sin revisar"
 
 #: apps/web/src/features/experiments/SurveySlot.tsx
+#: apps/web/src/ui/kit/JoinServerCard.tsx
 msgid "Not now"
 msgstr "Ahora no"
 
