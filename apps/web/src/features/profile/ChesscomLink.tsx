@@ -1,8 +1,9 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { ChesscomPendingLink } from '@rok/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { TRPCClientError } from '@trpc/client';
 import { Check, ClipboardCopy, ExternalLink as ExternalIcon, Link2, Unlink } from 'lucide-react';
-import { type FormEvent, type ReactNode, useState } from 'react';
+import { type FormEvent, type ReactNode, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { copyText, useCanCopy } from '@/lib/clipboard';
 import { burstConfetti } from '@/lib/confetti';
@@ -222,6 +223,13 @@ function StartStep({ onStarted }: { onStarted: (link: ChesscomPendingLink) => vo
   );
 }
 
+/**
+ * chess.com's public data shows a saved Location only after a few minutes, so a "not there yet" answer is
+ * checked again every minute for a while, as long as the page is in view.
+ */
+const RECHECK_MS = 60_000;
+const RECHECKS = 15;
+
 function VerifyStep({ pending, onRestart, onLinked }: { pending: ChesscomPendingLink; onRestart: () => void; onLinked: () => void }) {
   const { t } = useLingui();
   const trpc = useTRPC();
@@ -239,6 +247,22 @@ function VerifyStep({ pending, onRestart, onLinked }: { pending: ChesscomPending
       },
     }),
   );
+  const [rechecks, setRechecks] = useState(0);
+  const notYet = verify.error instanceof TRPCClientError && verify.error.data?.code === 'CONFLICT';
+  const rechecking = notYet && rechecks < RECHECKS;
+  useEffect(() => {
+    if (!rechecking || verify.isPending) return;
+    const id = window.setTimeout(() => {
+      if (document.visibilityState === 'visible') verify.mutate({ username: pending.username });
+      setRechecks((n) => n + 1);
+    }, RECHECK_MS);
+    return () => window.clearTimeout(id);
+  }, [rechecking, verify.isPending, verify.mutate, pending.username]);
+
+  function check() {
+    setRechecks(0);
+    verify.mutate({ username: pending.username });
+  }
 
   async function copyCode() {
     if (await copyText(pending.code)) {
@@ -284,13 +308,18 @@ function VerifyStep({ pending, onRestart, onLinked }: { pending: ChesscomPending
           </div>
         </Step>
         <Step n={3} title={t`Save, then press Check`}>
-          <Button className="self-start" onClick={() => verify.mutate({ username: pending.username })} disabled={verify.isPending}>
+          <Button className="self-start" onClick={check} disabled={verify.isPending}>
             <Check /> {verify.isPending ? <Trans>Checking…</Trans> : <Trans context="verify a code">Check</Trans>}
           </Button>
           {/* In place, not a toast: it says what to fix on chess.com, and the player may need it a while. */}
           {verify.isError && !verify.isPending && (
             <p role="alert" className="text-sm font-semibold text-warning">
               {errorMessage(verify.error)}
+            </p>
+          )}
+          {rechecking && !verify.isPending && (
+            <p className="text-sm text-muted-foreground">
+              <Trans>Checking again every minute while this stays open.</Trans>
             </p>
           )}
         </Step>

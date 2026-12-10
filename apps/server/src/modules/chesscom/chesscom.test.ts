@@ -192,7 +192,7 @@ describe('linking', () => {
 
     await expect(alice.api.chesscom.linkVerify({ username: 'Alice' })).rejects.toMatchObject({
       code: 'CONFLICT',
-      message: `We couldn't find ${code} in the Location of Alice on chess.com yet. Save your chess.com profile, wait a minute and try again.`,
+      message: `We can't see ${code} in the Location of Alice on chess.com yet. If you just saved it, chess.com takes a few minutes to show it, and we'll keep checking.`,
     });
 
     // The profile was cached by linkStart; verify must read it fresh.
@@ -209,7 +209,7 @@ describe('linking', () => {
     chesscom.location = `Istanbul ${older.toLowerCase()}`;
     await expect(alice.api.chesscom.linkVerify({ username: 'alice' })).rejects.toMatchObject({
       code: 'CONFLICT',
-      message: `Your Location says ${older}, an older code. Replace it with ${code}.`,
+      message: `chess.com still shows ${older} in your Location. Put ${code} there instead. If you just saved it, chess.com takes a few minutes to show it, and we'll keep checking.`,
     });
   });
 

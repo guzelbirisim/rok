@@ -1163,6 +1163,10 @@ msgstr "Yazımı kontrol edip tekrar dene."
 msgid "Check! Your move."
 msgstr "Şah! Sıra sende."
 
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Checking again every minute while this stays open."
+msgstr "Bu pencere açık kaldıkça her dakika yeniden kontrol ediyoruz."
+
 #: apps/web/src/features/review/parts.tsx
 msgid "Checking move {move} of {moves}"
 msgstr "{moves} hamlenin {move}. hamlesine bakılıyor"

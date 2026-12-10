@@ -1157,6 +1157,10 @@ msgstr "Проверь написание и попробуй ещё раз."
 msgid "Check! Your move."
 msgstr "Шах! Твой ход."
 
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Checking again every minute while this stays open."
+msgstr "Пока это окно открыто, проверяем каждую минуту."
+
 #: apps/web/src/features/review/parts.tsx
 msgid "Checking move {move} of {moves}"
 msgstr "Проверяем ход {move} из {moves}"

@@ -103,15 +103,21 @@ export class ChesscomService {
     const name = displayName(profile);
     const code = linkCode(this.codeKey, userId, name);
     const location = profile.location?.toUpperCase() ?? '';
+    // chess.com's public API shows a saved Location only after a few minutes (about 7 measured on 10 Dec 2026),
+    // so both messages say so, and the web keeps checking.
     if (!location.includes(code.toUpperCase())) {
       const found = ANY_CODE.exec(location)?.[0];
       if (found) {
         const older = `rok-${found.slice(4)}`;
-        throw new UserError('CONFLICT', /*i18n*/ 'Your Location says {older}, an older code. Replace it with {code}.', { older, code });
+        throw new UserError(
+          'CONFLICT',
+          /*i18n*/ "chess.com still shows {older} in your Location. Put {code} there instead. If you just saved it, chess.com takes a few minutes to show it, and we'll keep checking.",
+          { older, code },
+        );
       }
       throw new UserError(
         'CONFLICT',
-        /*i18n*/ "We couldn't find {code} in the Location of {username} on chess.com yet. Save your chess.com profile, wait a minute and try again.",
+        /*i18n*/ "We can't see {code} in the Location of {username} on chess.com yet. If you just saved it, chess.com takes a few minutes to show it, and we'll keep checking.",
         { code, username: name },
       );
     }

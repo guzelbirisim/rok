@@ -1157,6 +1157,10 @@ msgstr "Prüf die Schreibweise und versuch es noch mal."
 msgid "Check! Your move."
 msgstr "Schach! Du bist am Zug."
 
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Checking again every minute while this stays open."
+msgstr "Wir prüfen jede Minute erneut, solange das hier offen bleibt."
+
 #: apps/web/src/features/review/parts.tsx
 msgid "Checking move {move} of {moves}"
 msgstr "Prüfe Zug {move} von {moves}"

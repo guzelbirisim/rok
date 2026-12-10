@@ -11,5 +11,9 @@ if (area && !AREA_NAMES.includes(area)) {
 }
 const cli = join(dirname(createRequire(import.meta.url).resolve('@lingui/cli')), 'lingui.js');
 const env = area ? { ...process.env, LINGUI_AREA: area } : process.env;
-const { status } = spawnSync(process.execPath, [cli, 'extract', '--clean'], { stdio: 'inherit', env });
-process.exit(status ?? 1);
+// Twice: with `orderBy: 'message'`, a new message is sorted by its empty translation on the first pass and by
+// its filled-in English on the next, so one pass leaves the catalogs out of sync with `i18n:check`.
+for (let pass = 0; pass < 2; pass++) {
+  const { status } = spawnSync(process.execPath, [cli, 'extract', '--clean'], { stdio: pass ? 'ignore' : 'inherit', env });
+  if (status !== 0) process.exit(status ?? 1);
+}

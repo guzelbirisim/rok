@@ -949,13 +949,13 @@ msgstr "Kod almak için önce bağlamaya başla."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/service.ts
-msgid "Your Location says {older}, an older code. Replace it with {code}."
-msgstr "Konum alanında eski bir kod var: {older}. Onu {code} ile değiştir."
+msgid "chess.com still shows {older} in your Location. Put {code} there instead. If you just saved it, chess.com takes a few minutes to show it, and we'll keep checking."
+msgstr "chess.com Konum alanında hâlâ {older} görünüyor. Yerine {code} yaz. Az önce kaydettiysen chess.com'un bunu göstermesi birkaç dakika sürüyor, biz kontrol etmeye devam edeceğiz."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/service.ts
-msgid "We couldn't find {code} in the Location of {username} on chess.com yet. Save your chess.com profile, wait a minute and try again."
-msgstr "{username} adlı chess.com hesabının Konum alanında henüz {code} kodunu bulamadık. chess.com profilini kaydet, bir dakika bekle ve tekrar dene."
+msgid "We can't see {code} in the Location of {username} on chess.com yet. If you just saved it, chess.com takes a few minutes to show it, and we'll keep checking."
+msgstr "chess.com'da {username} hesabının Konum alanında henüz {code} görünmüyor. Az önce kaydettiysen chess.com'un bunu göstermesi birkaç dakika sürüyor, biz kontrol etmeye devam edeceğiz."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/service.ts
