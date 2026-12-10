@@ -1157,6 +1157,10 @@ msgstr "Check the spelling and try again."
 msgid "Check! Your move."
 msgstr "Check! Your move."
 
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Checking again every minute while this stays open."
+msgstr "Checking again every minute while this stays open."
+
 #: apps/web/src/features/review/parts.tsx
 msgid "Checking move {move} of {moves}"
 msgstr "Checking move {move} of {moves}"

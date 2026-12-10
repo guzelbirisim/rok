@@ -1157,6 +1157,10 @@ msgstr "Confira a grafia e tente de novo."
 msgid "Check! Your move."
 msgstr "Xeque! Sua vez."
 
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Checking again every minute while this stays open."
+msgstr "Verificando de novo a cada minuto enquanto isto estiver aberto."
+
 #: apps/web/src/features/review/parts.tsx
 msgid "Checking move {move} of {moves}"
 msgstr "Analisando lance {move} de {moves}"

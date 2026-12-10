@@ -1157,6 +1157,10 @@ msgstr "Vérifie l'orthographe et réessaie."
 msgid "Check! Your move."
 msgstr "Échec ! À toi de jouer."
 
+#: apps/web/src/features/profile/ChesscomLink.tsx
+msgid "Checking again every minute while this stays open."
+msgstr "On vérifie à nouveau chaque minute tant que cette fenêtre reste ouverte."
+
 #: apps/web/src/features/review/parts.tsx
 msgid "Checking move {move} of {moves}"
 msgstr "Analyse du coup {move} sur {moves}"

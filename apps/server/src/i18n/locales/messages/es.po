@@ -955,13 +955,13 @@ msgstr "Empieza a vincular para obtener un código."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/service.ts
-msgid "Your Location says {older}, an older code. Replace it with {code}."
-msgstr "Tu Ubicación dice {older}, un código antiguo. Cámbialo por {code}."
+msgid "chess.com still shows {older} in your Location. Put {code} there instead. If you just saved it, chess.com takes a few minutes to show it, and we'll keep checking."
+msgstr "chess.com todavía muestra {older} en tu Ubicación. Pon {code} en su lugar. Si acabas de guardarlo, chess.com tarda unos minutos en mostrarlo y seguiremos comprobando."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/service.ts
-msgid "We couldn't find {code} in the Location of {username} on chess.com yet. Save your chess.com profile, wait a minute and try again."
-msgstr "Aún no encontramos {code} en la Ubicación de {username} en chess.com. Guarda tu perfil de chess.com, espera un minuto e inténtalo de nuevo."
+msgid "We can't see {code} in the Location of {username} on chess.com yet. If you just saved it, chess.com takes a few minutes to show it, and we'll keep checking."
+msgstr "Aún no vemos {code} en la Ubicación de {username} en chess.com. Si acabas de guardarlo, chess.com tarda unos minutos en mostrarlo y seguiremos comprobando."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/chesscom/service.ts
