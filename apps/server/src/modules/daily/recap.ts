@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { I18n } from '@lingui/core';
 import { renderAsync } from '@resvg/resvg-js';
@@ -55,6 +56,105 @@ export function verifyRecap(key: Buffer, number: number, scope: string, sig: str
 // module keeps Bungee as TTF (unwrapped from Fontsource's WOFF; OFL, see fonts/OFL.txt).
 export const FONT_FILES = ['bungee-latin.ttf', 'bungee-latin-ext.ttf'].map((f) => fileURLToPath(new URL(`./fonts/${f}`, import.meta.url)));
 
+interface Face {
+  /** The advance width in em of the code point's glyph, if the face has one. */
+  advance(cp: number): number | undefined;
+  /** The advance of the missing-glyph box. */
+  notdef: number;
+}
+
+/** A TrueType face's advance widths, from its Unicode BMP cmap (format 4) and hmtx tables. */
+function readFace(file: string): Face {
+  const b = readFileSync(file);
+  const tables = new Map<string, number>();
+  for (let i = 0; i < b.readUInt16BE(4); i++) tables.set(b.toString('latin1', 12 + 16 * i, 16 + 16 * i), b.readUInt32BE(20 + 16 * i));
+  const at = (tag: string) => {
+    const offset = tables.get(tag);
+    if (offset === undefined) throw new Error(`${file} has no ${tag} table`);
+    return offset;
+  };
+  const em = b.readUInt16BE(at('head') + 18);
+  const metrics = b.readUInt16BE(at('hhea') + 34);
+  const hmtx = at('hmtx');
+  const width = (glyph: number) => b.readUInt16BE(hmtx + 4 * Math.min(glyph, metrics - 1)) / em;
+  const cmap = at('cmap');
+  let sub = -1;
+  for (let i = 0; i < b.readUInt16BE(cmap + 2); i++) {
+    const record = cmap + 4 + 8 * i;
+    if (b.readUInt16BE(record) === 3 && b.readUInt16BE(record + 2) === 1) sub = cmap + b.readUInt32BE(record + 4);
+  }
+  if (sub < 0 || b.readUInt16BE(sub) !== 4) throw new Error(`${file} has no format 4 Unicode cmap`);
+  const segments = b.readUInt16BE(sub + 6) / 2;
+  const ends = sub + 14;
+  const starts = ends + 2 * segments + 2;
+  const deltas = starts + 2 * segments;
+  const ranges = deltas + 2 * segments;
+  const glyphOf = (cp: number) => {
+    if (cp > 0xffff) return 0;
+    for (let s = 0; s < segments; s++) {
+      if (cp > b.readUInt16BE(ends + 2 * s)) continue;
+      const start = b.readUInt16BE(starts + 2 * s);
+      if (cp < start) return 0;
+      const delta = b.readUInt16BE(deltas + 2 * s);
+      const range = b.readUInt16BE(ranges + 2 * s);
+      if (range === 0) return (cp + delta) & 0xffff;
+      const glyph = b.readUInt16BE(ranges + 2 * s + range + 2 * (cp - start));
+      return glyph === 0 ? 0 : (glyph + delta) & 0xffff;
+    }
+    return 0;
+  };
+  return {
+    advance: (cp) => {
+      const glyph = glyphOf(cp);
+      return glyph === 0 ? undefined : width(glyph);
+    },
+    notdef: width(0),
+  };
+}
+
+let faces: Face[] | undefined;
+const advances = new Map<number, number>();
+
+/** A code point's advance in em: from the first face that has it, as resvg falls back, else the missing-glyph box. */
+function advance(cp: number): number {
+  let em = advances.get(cp);
+  if (em === undefined) {
+    faces ??= FONT_FILES.map(readFace);
+    em = faces.map((f) => f.advance(cp)).find((a) => a !== undefined) ?? faces[0]?.notdef ?? 1;
+    advances.set(cp, em);
+  }
+  return em;
+}
+
+const graphemes = new Intl.Segmenter('en', { granularity: 'grapheme' });
+
+/** Bungee text measured as `textIn` draws it in one language. */
+export interface Measure {
+  /** Width in pixels of `body` at `size`, with `spacing` (letter-spacing) after every character; kerning aside. */
+  width(body: string, size: number, spacing?: number): number;
+  /** `body`, shortened with "…" if needed so it draws within `room` pixels. */
+  fit(body: string, size: number, room: number, spacing?: number): string;
+}
+
+/** Measures Bungee text as `textIn` draws it in this language, so text can be fitted to the room it has. */
+export function measureIn(locale: string): Measure {
+  const width = (body: string, size: number, spacing = 0) => {
+    let w = 0;
+    for (const ch of body.toLocaleUpperCase(locale)) w += advance(ch.codePointAt(0) ?? 0) * size + spacing;
+    return w;
+  };
+  const fit = (body: string, size: number, room: number, spacing = 0) => {
+    if (width(body, size, spacing) <= room) return body;
+    let kept = '';
+    for (const { segment } of graphemes.segment(body)) {
+      if (width(`${kept}${segment}…`, size, spacing) > room) break;
+      kept += segment;
+    }
+    return `${kept.trimEnd()}…`;
+  };
+  return { width, fit };
+}
+
 // ---- drawing (shared with the Discord card pictures in card-images.ts) ------------------------------
 
 export const C = {
@@ -108,13 +208,9 @@ function scopeLabel(i18n: I18n, scope: RecapData['scope']): string {
   return scope === 'chat' ? i18n._('This chat') : i18n._('Everyone');
 }
 
-/** Shortens text to about `max` characters (Bungee is wide, so names get a tight budget). */
-export function clip(s: string, max: number): string {
-  return s.length > max ? `${s.slice(0, max - 1)}…` : s;
-}
-
 export function recapSvg(data: RecapData, i18n: I18n): string {
   const text = textIn(i18n.locale);
+  const { fit, width } = measureIn(i18n.locale);
   const p: string[] = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${RECAP_WIDTH}" height="${RECAP_HEIGHT}" viewBox="0 0 ${RECAP_WIDTH} ${RECAP_HEIGHT}">`,
     `<rect width="${RECAP_WIDTH}" height="${RECAP_HEIGHT}" fill="${C.bg}"/>`,
@@ -125,9 +221,19 @@ export function recapSvg(data: RecapData, i18n: I18n): string {
     p.push(`<rect x="0" y="${y}" width="${RECAP_WIDTH}" height="1" fill="#ffffff" fill-opacity="0.04"/>`);
 
   const heading = i18n._('Rok · Quest #{number} · {scope}', { number: data.number, scope: scopeLabel(i18n, data.scope) });
-  p.push(text(28, 44, 12, C.cyan, heading, 'letter-spacing="0.5"'));
-  const title = clip(recapTitle(i18n, data), 26);
-  p.push(text(30, 85, 30, C.ink, title), text(28, 82, 30, C.lime, title));
+  // The streak box starts at 666.
+  const room = data.serverStreak ? 620 : 744;
+  p.push(text(28, 44, 12, C.cyan, fit(heading, 12, room, 0.5), 'letter-spacing="0.5"'));
+  // The headline steps down a size or two, then shortens the name, so the move count stays readable.
+  let headline = recapTitle(i18n, data);
+  const size = [30, 26].find((s) => width(headline, s) <= room - 2) ?? 22;
+  const best = data.rows[0];
+  if (best && width(headline, size) > room - 2) {
+    const name = fit(best.name, size, room - 2 - (width(headline, size) - width(best.name, size)));
+    headline = recapTitle(i18n, { ...data, rows: [{ ...best, name }] });
+  }
+  const title = fit(headline, size, room - 2);
+  p.push(text(30, 85, size, C.ink, title), text(28, 82, size, C.lime, title));
 
   if (data.serverStreak) {
     const lit = data.serverStreak.days > 0;
@@ -136,10 +242,12 @@ export function recapSvg(data: RecapData, i18n: I18n): string {
       `<rect x="666" y="24" width="106" height="62" rx="16" fill="${C.panel}" stroke="${C.ink}" stroke-width="3"/>`,
       `<path d="${FLAME_PATH}" transform="translate(684 34) scale(1.2)" fill="${lit ? C.orange : C.dim}" stroke="${C.ink}" stroke-width="1.6"/>`,
       text(716, 62, 26, lit ? C.orange : C.muted, String(data.serverStreak.days)),
-      text(719, 79, 8, C.muted, i18n._('server streak'), 'text-anchor="middle"'),
+      text(719, 79, 8, C.muted, fit(i18n._('server streak'), 8, 96), 'text-anchor="middle"'),
     );
   }
 
+  // A row: rank, avatar, name up to the stars at 250, stars, two lines of 30 move tiles from 318
+  // (DAILY_MAX_MOVES is 60) ending by 687, then "playing" or "missed" right-aligned at 762.
   const top = 108;
   const rowH = 44;
   data.rows.slice(0, RECAP_ROWS).forEach((row, i) => {
@@ -151,35 +259,36 @@ export function recapSvg(data: RecapData, i18n: I18n): string {
     p.push(
       `<rect x="72" y="${mid - 12}" width="24" height="24" rx="7" fill="${AVATAR[i % AVATAR.length]}" stroke="${C.ink}" stroke-width="2"/>`,
       text(84, mid + 5, 12, C.ink, row.name[0] ?? '?', 'text-anchor="middle"'),
-      text(108, mid + 5, 13, C.text, clip(row.name, 11)),
+      text(108, mid + 5, 13, C.text, fit(row.name, 13, 134)),
     );
     for (let s = 0; s < 3; s++) {
       p.push(
-        `<path d="${STAR_PATH}" transform="translate(${190 + s * 20} ${mid - 7}) scale(0.6)" fill="${s < row.stars ? C.star : C.dim}"/>`,
+        `<path d="${STAR_PATH}" transform="translate(${250 + s * 20} ${mid - 7}) scale(0.6)" fill="${s < row.stars ? C.star : C.dim}"/>`,
       );
     }
-    // Tiles: up to 40 on a line, wrapping to a second.
     const tiles = row.quality ?? Array.from({ length: row.playerMoves }, () => null);
-    const perLine = 40;
+    const perLine = 30;
     const lines = Math.ceil(tiles.length / perLine);
     tiles.slice(0, perLine * 2).forEach((q, t) => {
       const line = Math.floor(t / perLine);
-      const tx = 268 + (t % perLine) * 12.4;
+      const tx = 318 + (t % perLine) * 12.4;
       const ty = mid - (lines > 1 ? 11 : 4) + line * 12;
       p.push(`<rect x="${tx}" y="${ty}" width="9" height="9" rx="2" fill="${q === null ? C.dim : TILE[tileKind(q)]}"/>`);
     });
-    if (row.status === 'playing') p.push(text(762, mid + 5, 9, C.cyan, i18n._('playing'), 'text-anchor="end"'));
-    else if (!won) p.push(text(762, mid + 5, 9, C.muted, i18n._('missed'), 'text-anchor="end"'));
+    if (row.status === 'playing') p.push(text(762, mid + 5, 9, C.cyan, fit(i18n._('playing'), 9, 66), 'text-anchor="end"'));
+    else if (!won) p.push(text(762, mid + 5, 9, C.muted, fit(i18n._('missed'), 9, 66), 'text-anchor="end"'));
   });
-  if (data.rows.length === 0) p.push(text(400, 220, 14, C.muted, i18n._('Be the first to clear it today'), 'text-anchor="middle"'));
+  if (data.rows.length === 0)
+    p.push(text(400, 220, 14, C.muted, fit(i18n._('Be the first to clear it today'), 14, 744), 'text-anchor="middle"'));
 
   if (data.more > 0) {
-    p.push(text(28, 384, 10, C.muted, i18n._('{more, plural, one {+# more player} other {+# more players}}', { more: data.more })));
+    const more = i18n._('{more, plural, one {+# more player} other {+# more players}}', { more: data.more });
+    p.push(text(28, 384, 10, C.muted, fit(more, 10, 476)));
   }
   p.push(
     `<rect x="516" y="366" width="258" height="34" rx="10" fill="${C.ink}"/>`,
     `<rect x="516" y="364" width="258" height="30" rx="10" fill="${C.lime}" stroke="${C.ink}" stroke-width="2"/>`,
-    text(645, 384, 10, C.ink, i18n._("Play today's quest in Rok"), 'text-anchor="middle"'),
+    text(645, 384, 10, C.ink, fit(i18n._("Play today's quest in Rok"), 10, 238), 'text-anchor="middle"'),
     '</svg>',
   );
   return p.join('');

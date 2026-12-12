@@ -1,5 +1,6 @@
 import { generateKeyPairSync, type KeyObject, sign } from 'node:crypto';
 import { setImmediate as nextTurn } from 'node:timers/promises';
+import { Resvg } from '@resvg/resvg-js';
 import { START_FEN } from '@rok/rules';
 import { eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
@@ -15,7 +16,7 @@ import { CommunityPlays, type DayPlay } from '../interactions/plays';
 import type { CommunityPlay } from '../interactions/schema';
 import { gameCardSvg, podiumSvg } from './card-images';
 import { CARD_EDIT_GAP_MS, CARD_TOKEN_MS, cardContent, drawnGame, summaryContent, TOKEN_SWEEP_MS } from './cards';
-import { recapSvg } from './recap';
+import { FONT_FILES, measureIn, recapSvg, textIn } from './recap';
 import { EVAL_BUCKETS } from './schedule';
 import { dailyCards, dailySummaries } from './schema';
 import { DailyService } from './service';
@@ -812,6 +813,26 @@ describe('next-day summary', () => {
 });
 
 describe('recap image', () => {
+  it('fits names to the room they have, as the font draws them', () => {
+    // A long name ran into the stars when names were cut by character count (Bungee is wider than that guessed).
+    const drawnWidth = (locale: string, body: string, size: number) => {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="60">${textIn(locale)(0, 40, size, '#fff', body)}</svg>`;
+      const box = new Resvg(svg, { font: { loadSystemFonts: false, fontFiles: FONT_FILES, defaultFontFamily: 'Bungee' } }).getBBox();
+      return box ? box.x + box.width : 0;
+    };
+    for (const [locale, name] of [
+      ['en', 'unitythemaker'],
+      ['en', 'WWWWWWWWWWWWWWWWWWWW'],
+      ['en', 'kimulenbu the magnificent'],
+      ['tr', 'şişli gökhan ışıkçıoğlu'],
+    ] as const) {
+      const fitted = measureIn(locale).fit(name, 13, 134);
+      expect(drawnWidth(locale, fitted, 13), `${locale} ${fitted}`).toBeLessThanOrEqual(134);
+    }
+    expect(measureIn('en').fit('unitythemaker', 13, 134)).toBe('unitythemaker');
+    expect(measureIn('en').fit('WWWWWWWWWWWWWWWWWWWW', 13, 134)).toMatch(/^W+…$/);
+  });
+
   it('shows players still playing with a tile per move, never the moves', async () => {
     const alice = t.signIn('111', 'alice');
     const bob = t.signIn('222', 'bob');
