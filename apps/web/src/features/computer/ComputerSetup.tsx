@@ -19,7 +19,7 @@ import { CLOCK_CHOICES, type ClockChoice, type ComputerSettings, loadSettings } 
 
 /** Picked options are white with ink text, like the canvas bot picker. */
 const SEGMENT =
-  'min-h-10 px-2 data-[state=on]:bg-white data-[state=on]:text-ink data-[state=on]:[--press-edge:var(--ink)] data-[state=on]:[--press-depth:2px]';
+  'min-h-10 px-2 data-[state=on]:bg-white data-[state=on]:text-ink data-[state=on]:[--press-edge:var(--ink)] data-[state=on]:[--press-depth:2px] [@media(max-height:639px)]:min-h-9 [@media(max-height:639px)]:px-1.5 [@media(max-height:639px)]:text-xs';
 
 /** The bot picker: one card per level, and a panel with the chosen bot and the game options. */
 export function ComputerSetup({ onStart }: { onStart: (settings: ComputerSettings) => void }) {
@@ -47,7 +47,10 @@ export function ComputerSetup({ onStart }: { onStart: (settings: ComputerSetting
           </h1>
         </header>
         {/* Five across on wide screens keeps all nine bots in two rows, so short windows don't scroll. */}
-        <fieldset aria-label={t`Bot`} className="grid grid-cols-2 gap-x-3 gap-y-4 min-[560px]:grid-cols-3 lg:grid-cols-5">
+        <fieldset
+          aria-label={t`Bot`}
+          className="grid grid-cols-2 gap-x-3 gap-y-4 min-[560px]:grid-cols-3 lg:grid-cols-5 [@media(max-height:639px)]:gap-y-3"
+        >
           {AI_LEVELS.map((l) => (
             <BotCard
               key={l.level}
@@ -66,7 +69,8 @@ export function ComputerSetup({ onStart }: { onStart: (settings: ComputerSetting
         <EngineCredit />
       </div>
 
-      <Panel className="flex flex-col gap-3 self-start p-4">
+      {/* Short windows (Discord's focused view, 1030x583) tighten the panel so long languages fit without scrolling. */}
+      <Panel className="flex flex-col gap-3 self-start p-4 [@media(max-height:639px)]:gap-2 [@media(max-height:639px)]:p-3">
         <div className="flex items-center gap-3">
           <RobotAvatar level={level} size="md" />
           <div className="flex min-w-0 flex-col">
@@ -169,7 +173,7 @@ export function ComputerSetup({ onStart }: { onStart: (settings: ComputerSetting
         {/* Short windows (Discord's focused view during a call) keep Play in sight at the bottom of the screen. */}
         <Button
           size="lg"
-          className="sticky bottom-3 z-10 h-auto min-h-14 w-full whitespace-normal py-2 text-balance leading-tight max-lg:hidden"
+          className="sticky bottom-3 z-10 h-auto min-h-14 w-full whitespace-normal py-2 text-balance leading-tight max-lg:hidden [@media(max-height:639px)]:min-h-12 [@media(max-height:639px)]:py-1.5 [@media(max-height:639px)]:text-base"
           onClick={() => onStart(s)}
         >
           <Play /> <Trans>Play {name}</Trans>
@@ -216,7 +220,7 @@ function BotCard({
       onClick={onSelect}
       style={levelStyle(level)}
       className={cn(
-        'press-3d arcade-edge relative flex min-w-0 flex-col items-center gap-0.5 rounded-[18px] bg-card px-2 pt-4 pb-2.5 text-center outline-none [--press-depth:5px] focus-visible:ring-4 focus-visible:ring-ring/60 lg:px-1.5',
+        'press-3d arcade-edge relative flex min-w-0 flex-col items-center gap-0.5 rounded-[18px] bg-card px-2 pt-4 pb-2.5 text-center outline-none [--press-depth:5px] focus-visible:ring-4 focus-visible:ring-ring/60 lg:px-1.5 [@media(max-height:639px)]:pt-3 [@media(max-height:639px)]:pb-2',
         selected ? 'bg-(--tint) text-ink' : 'hover:bg-surface-2',
         className,
       )}
@@ -224,7 +228,7 @@ function BotCard({
       <span className={cn('absolute top-1.5 left-2.5 text-xs font-extrabold', selected ? 'text-ink' : 'text-muted-foreground')}>
         {level}
       </span>
-      <RobotAvatar level={level} size="md" fill={selected ? '#ffffff' : undefined} className="size-12" />
+      <RobotAvatar level={level} size="md" fill={selected ? '#ffffff' : undefined} className="size-12 [@media(max-height:639px)]:size-10" />
       {/* Long names (Turkish "Güçlü kulüp oyuncusu") wrap to two even lines instead of being cut off; on the five-column grid
           the letter spacing goes so one long word ("Großmeister") still fits on a line. */}
       <span className="arcade-label line-clamp-2 w-full text-sm text-balance break-words lg:text-xs lg:tracking-normal">
@@ -244,7 +248,7 @@ function BotCard({
 
 function Option({ label, info, children }: { label: string; info: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-1.5 [@media(max-height:639px)]:gap-1">
       <span className="flex items-center gap-1.5">
         <span className="arcade-label text-xs text-muted-foreground">{label}</span>
         {info}

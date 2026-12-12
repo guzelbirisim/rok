@@ -107,8 +107,9 @@ export function LeaderboardPage() {
 
       <Panel className="flex min-w-0 flex-col gap-1 p-3 sm:p-5">
         <div className="flex items-center justify-between gap-3 px-1 pb-2">
-          <h2 className="arcade-label truncate text-sm text-accent">
-            {periodLabel} · {scopeLabel}
+          {/* Wraps instead of cutting off: "Esta semana · Todos" doesn't fit one line at 360px. */}
+          <h2 className="arcade-label min-w-0 text-sm text-balance text-accent">
+            {periodLabel}&nbsp;· {scopeLabel}
           </h2>
           <span className="shrink-0 text-xs font-bold text-muted-foreground">
             {period === 'today' ? <Trans>result</Trans> : <Trans>stars · streak</Trans>}
