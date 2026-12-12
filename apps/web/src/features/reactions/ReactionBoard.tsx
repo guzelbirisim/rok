@@ -269,7 +269,8 @@ function Tomato({ art, sender, below, still }: PartsProps & { below: boolean; st
     <div ref={root} className="relative size-full">
       {path && (
         <motion.div
-          className="absolute inset-x-[10%] top-[78%] h-[26%] rounded-[50%] bg-ink/45 blur-[1px]"
+          // Near-black and soft, so it still reads on Neon night's dark squares.
+          className="absolute inset-x-[10%] top-[78%] h-[26%] rounded-[50%] bg-black/75 blur-[2px]"
           initial={{ opacity: 0 }}
           animate={path.shadow}
           transition={{ duration, times: path.times, ease: 'linear' }}
