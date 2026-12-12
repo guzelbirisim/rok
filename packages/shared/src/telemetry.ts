@@ -164,8 +164,49 @@ export const TELEMETRY_SETTING_KEYS = [
   'reactions',
 ] as const;
 export const TELEMETRY_VITALS = ['LCP', 'INP', 'CLS', 'FCP', 'TTFB'] as const;
+/**
+ * Stimuli a player just saw or heard, for "what happened just before": every sound effect by name (the web's
+ * `SoundName` must stay a subset, which it checks), plus visual ones: confetti, a capture effect, a reaction landing.
+ */
+export const TELEMETRY_CUES = [
+  'move',
+  'capture',
+  'check',
+  'castle',
+  'clack',
+  'puff',
+  'blast',
+  'crash',
+  'orbital',
+  'promote',
+  'yourTurn',
+  'notify',
+  'gameStart',
+  'lowTime',
+  'tick',
+  'joined',
+  'left',
+  'win',
+  'lose',
+  'draw',
+  'star',
+  'streak',
+  'oops',
+  'click',
+  'reaction',
+  'confetti',
+  'captureFx',
+] as const;
+export type TelemetryCue = (typeof TELEMETRY_CUES)[number];
+/** The game on screen: none, one being played (or watched) live, or one that just ended. */
+export const TELEMETRY_PHASES = ['none', 'playing', 'ended'] as const;
+export type TelemetryPhase = (typeof TELEMETRY_PHASES)[number];
+/** What a repeatedly tapped element is. */
+export const TELEMETRY_TAP_TARGETS = ['button', 'link', 'control', 'square', 'text', 'image', 'other'] as const;
+export type TelemetryTapTarget = (typeof TELEMETRY_TAP_TARGETS)[number];
 
 const layout = z.enum(TELEMETRY_LAYOUTS);
+const phase = z.enum(TELEMETRY_PHASES);
 
 /** The room's experiment variants (`{ clockPosition: 'panel' }`): registry ids and variants only. */
 const experimentVariants = z.strictObject(
@@ -210,6 +251,18 @@ const stackFrame = z
 
 const vitalValue = z.union([ms, edges(CLS_EDGES)]);
 
+/**
+ * The game on screen when the app hides or closes: its phase, moves so far, time since it started, and whether the page
+ * stalled (a long task) or the socket dropped in the 10 s before.
+ */
+const gameContext = {
+  phase: phase.optional(),
+  plies: count.optional(),
+  gameTime: seconds.optional(),
+  lag: z.boolean().optional(),
+  wsDrop: z.boolean().optional(),
+};
+
 export const telemetryEventSchema = z.discriminatedUnion('name', [
   // App
   event('app_launch', {
@@ -224,7 +277,24 @@ export const telemetryEventSchema = z.discriminatedUnion('name', [
   }),
   event('screen_view', { route: routeId }),
   /** `duration`: how long the app was visible before it was hidden. */
-  event('app_hidden', { duration: seconds }),
+  event('app_hidden', { duration: seconds, ...gameContext }),
+  /** The page is unloading (Activity closed, tab closed): the screen, time on it, and the game state. */
+  event('app_close', { route: routeId, onScreen: seconds, ...gameContext }),
+  /**
+   * Leaving a screen: visible time on it, whether it was a bounce (under 2 s), taps, taps on nothing interactive,
+   * bursts of repeated taps, and how long the first tap on something interactive took.
+   */
+  event('screen_leave', {
+    route: routeId,
+    stay: seconds,
+    bounce: z.boolean(),
+    taps: count,
+    deadTaps: count,
+    rageTaps: count,
+    firstTap: ms.optional(),
+  }),
+  /** Three or more taps on the same element within a second: what kind of element, and whether it does anything. */
+  event('rage_tap', { route: routeId, target: z.enum(TELEMETRY_TAP_TARGETS), interactive: z.boolean() }),
   /** `duration`: how long the app was hidden. */
   event('app_visible', { duration: seconds }),
   event('layout_change', { from: layout }),
@@ -330,9 +400,20 @@ export const telemetryEventSchema = z.discriminatedUnion('name', [
     result: z.enum(['win', 'draw', 'loss', 'quit']),
   }),
   // UI
-  event('help_open', { kind: z.enum(['howTo', 'infoHint', 'term']), id: slug }),
-  /** Booleans and enum values only. */
-  event('setting', { key: z.enum(TELEMETRY_SETTING_KEYS), value: z.union([z.boolean(), slug]) }),
+  event('help_open', { kind: z.enum(['howTo', 'infoHint', 'term']), id: slug, route: routeId.optional(), onScreen: seconds.optional() }),
+  /**
+   * Booleans and enum values only, with what happened just before: the last sound or effect in the past minute and how
+   * long ago, the screen before this one, time on this screen, and the game phase there.
+   */
+  event('setting', {
+    key: z.enum(TELEMETRY_SETTING_KEYS),
+    value: z.union([z.boolean(), slug]),
+    cue: z.enum(TELEMETRY_CUES).optional(),
+    cueAgo: ms.optional(),
+    from: routeId.optional(),
+    onScreen: seconds.optional(),
+    phase: phase.optional(),
+  }),
   event('tip_dismiss', { id: slug }),
   // Achievements and cosmetics: registry ids only.
   event('achievement_unlock', { achievement: z.enum(ACHIEVEMENT_IDS) }),
@@ -371,6 +452,9 @@ export const TELEMETRY_TOPICS: Record<TelemetryEventName, TelemetryTopic> = {
   app_launch: 'performance',
   screen_view: 'screens',
   app_hidden: 'screens',
+  app_close: 'screens',
+  screen_leave: 'screens',
+  rage_tap: 'screens',
   app_visible: 'screens',
   layout_change: 'screens',
   fullscreen: 'screens',

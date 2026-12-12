@@ -339,8 +339,10 @@ function UsageTopics() {
   const lines: Record<Exclude<TelemetryTopic, 'surveys'>, ReactNode> = {
     screens: (
       <Trans>
-        which screens you open (like "a lesson page", never which game or person), how long the app was open or hidden, and when you switch
-        to full screen;
+        which screens you open (like "a lesson page", never which game or person), how long you stay and how many taps you make there
+        (counts only, plus the kind of thing when you tap one spot fast again and again), how long the app was open or hidden, how far a
+        game was when you hid or closed the app and whether it was slow or lost its connection just before, and when you switch to full
+        screen;
       </Trans>
     ),
     performance: (
@@ -365,7 +367,12 @@ function UsageTopics() {
     learning: <Trans>lessons, puzzles, drills and opening courses you play, with stars or a rough score;</Trans>,
     progress: <Trans>achievements you unlock and the cosmetics you pick, like a sticker pack;</Trans>,
     community: <Trans>where the invite to Rok's Discord server showed, and whether you tapped Join or closed it;</Trans>,
-    help: <Trans>which help buttons and words you open, tips you close, and settings you change.</Trans>,
+    help: (
+      <Trans>
+        which help buttons and words you open and on which screen, tips you close, and settings you change, with the screen you came from
+        and the last sound or effect just before.
+      </Trans>
+    ),
   };
   return (
     <ul>

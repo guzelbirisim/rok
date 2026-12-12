@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 import { playSound, type SoundName } from '@/lib/sound';
+import { noteCue } from '@/lib/telemetry/context';
 import { useTRPC } from '@/lib/trpc';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useSession } from '@/stores/session';
@@ -57,6 +58,7 @@ export function useBoardFx(): BoardFx {
       visible,
       blast(square, tier, options = {}) {
         if (!visible || !square) return;
+        noteCue('captureFx');
         // Measured now, before anything moves; the chunk is almost always loaded already.
         const rect = square.getBoundingClientRect();
         loadFx()

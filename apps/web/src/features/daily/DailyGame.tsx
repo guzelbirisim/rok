@@ -26,6 +26,7 @@ import { usePremove } from '@/boards/usePremove';
 import { levelStrength } from '@/lib/engine/levels';
 import { RobotAvatar } from '@/lib/engine/RobotAvatar';
 import { track } from '@/lib/telemetry';
+import { useGameContext } from '@/lib/telemetry/context';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { cn } from '@/lib/utils';
@@ -128,6 +129,7 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
   const steps = useMemo(() => replayMoves(attempt.initialFen, attempt.moves).steps, [attempt]);
   const thinking = pending !== null;
   const playing = attempt.status === 'playing';
+  useGameContext({ phase: playing ? 'playing' : 'ended', plies: attempt.moves.length, startedAt: attempt.startedAt });
   // The quest has no player card: your side of the board lights up, and the chime comes only when you looked away.
   const cue = useTurnCue(playing && !thinking ? 'move' : null, { live: playing, busy: false });
   const timeMs = questTime({ timeMs: attempt.timeMs, playing, turnStarted, now, movedAt: pending?.at ?? null });

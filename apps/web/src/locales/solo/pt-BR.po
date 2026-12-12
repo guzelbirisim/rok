@@ -3836,12 +3836,12 @@ msgid "Which bot?"
 msgstr "Qual bot?"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "which help buttons and words you open, tips you close, and settings you change."
-msgstr "quais botões de ajuda e palavras você abre, dicas que fecha e configurações que muda."
+msgid "which help buttons and words you open and on which screen, tips you close, and settings you change, with the screen you came from and the last sound or effect just before."
+msgstr "quais botões de ajuda e palavras você abre e em qual tela, dicas que fecha e configurações que muda, junto com a tela de onde você veio e o último som ou efeito logo antes."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "which screens you open (like \"a lesson page\", never which game or person), how long the app was open or hidden, and when you switch to full screen;"
-msgstr "quais telas você abre (como \"uma página de lição\", nunca qual partida ou pessoa), quanto tempo o app ficou aberto ou oculto e quando você muda para tela cheia;"
+msgid "which screens you open (like \"a lesson page\", never which game or person), how long you stay and how many taps you make there (counts only, plus the kind of thing when you tap one spot fast again and again), how long the app was open or hidden, how far a game was when you hid or closed the app and whether it was slow or lost its connection just before, and when you switch to full screen;"
+msgstr "quais telas você abre (como \"uma página de lição\", nunca qual partida ou pessoa), quanto tempo você fica e quantos toques faz nelas (só contagens, mais o tipo de elemento quando você toca o mesmo lugar rápido várias vezes), quanto tempo o app ficou aberto ou oculto, em que ponto estava uma partida quando você ocultou ou fechou o app e se ele estava lento ou perdeu a conexão logo antes, e quando você muda para tela cheia;"
 
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "While it's your opponent's turn, pick a piece and a square anyway. The move is played the instant your turn comes, if it's still allowed. Tap the piece again, tap elsewhere or press Escape to cancel it."

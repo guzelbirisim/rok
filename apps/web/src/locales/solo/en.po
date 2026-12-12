@@ -3836,12 +3836,12 @@ msgid "Which bot?"
 msgstr "Which bot?"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "which help buttons and words you open, tips you close, and settings you change."
-msgstr "which help buttons and words you open, tips you close, and settings you change."
+msgid "which help buttons and words you open and on which screen, tips you close, and settings you change, with the screen you came from and the last sound or effect just before."
+msgstr "which help buttons and words you open and on which screen, tips you close, and settings you change, with the screen you came from and the last sound or effect just before."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "which screens you open (like \"a lesson page\", never which game or person), how long the app was open or hidden, and when you switch to full screen;"
-msgstr "which screens you open (like \"a lesson page\", never which game or person), how long the app was open or hidden, and when you switch to full screen;"
+msgid "which screens you open (like \"a lesson page\", never which game or person), how long you stay and how many taps you make there (counts only, plus the kind of thing when you tap one spot fast again and again), how long the app was open or hidden, how far a game was when you hid or closed the app and whether it was slow or lost its connection just before, and when you switch to full screen;"
+msgstr "which screens you open (like \"a lesson page\", never which game or person), how long you stay and how many taps you make there (counts only, plus the kind of thing when you tap one spot fast again and again), how long the app was open or hidden, how far a game was when you hid or closed the app and whether it was slow or lost its connection just before, and when you switch to full screen;"
 
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "While it's your opponent's turn, pick a piece and a square anyway. The move is played the instant your turn comes, if it's still allowed. Tap the piece again, tap elsewhere or press Escape to cancel it."

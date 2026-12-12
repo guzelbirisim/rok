@@ -1,11 +1,23 @@
 // Part of the lazy telemetry runtime: everything that watches the page. App modules come in through
 // `WatcherDeps`, so this chunk imports nothing from the shell and can't reshuffle its chunks.
-import { bucket, CLS_EDGES, COUNT_EDGES, MS_EDGES, SECONDS_EDGES, type TelemetryLayout } from '@rok/shared';
+import {
+  bucket,
+  CLS_EDGES,
+  COUNT_EDGES,
+  MS_EDGES,
+  SECONDS_EDGES,
+  type TelemetryEventName,
+  type TelemetryEventProps,
+  type TelemetryLayout,
+} from '@rok/shared';
 import type { AnyRouter } from '@tanstack/react-router';
 import type { SocketEvent } from '@/lib/trpc';
 import type { LayoutMode } from '@/stores/layout';
 import type { Track } from './client';
+import { currentGame, gameSince, recentCue } from './context';
 import { describeError } from './errors';
+import { gameContext, Screens, settingContext } from './screens';
+import { describeTap } from './taps';
 
 export type ErrorKind = 'error' | 'rejection' | 'boundary';
 
@@ -39,8 +51,18 @@ function markTime(name: string): number | undefined {
 }
 
 const ms = (value: number | undefined) => (value === undefined ? undefined : bucket(value, MS_EDGES));
+/** A game screen that closed this long before the next screen opened still counts as "the screen before". */
+const LEFT_GAME_MARGIN_MS = 2000;
 
-/** Starts every watcher; returns the crash reporter. */
+/** Adds what happened just before to an event made elsewhere (settings changes, help opens). */
+export type Enrich = <N extends TelemetryEventName>(name: N, props: TelemetryEventProps[N]) => TelemetryEventProps[N];
+
+export interface Watchers {
+  reportError(error: unknown, kind: ErrorKind): void;
+  enrich: Enrich;
+}
+
+/** Starts every watcher; returns the crash reporter and the context enricher. */
 export function startWatchers({
   router,
   track,
@@ -49,23 +71,51 @@ export function startWatchers({
   layout: currentLayout,
   onLayoutChange,
   onSocketEvent,
-}: WatcherDeps): (error: unknown, kind: ErrorKind) => void {
-  // Screens: the route id on every path change.
-  track('screen_view', { route: currentRouteId(router) });
+}: WatcherDeps): Watchers {
+  // Screens: the route id on every path change, and on leaving one how it went (time, taps).
+  const screens = new Screens(currentRouteId(router), () => performance.now(), document.visibilityState === 'visible');
+  track('screen_view', { route: screens.route });
   router.subscribe('onResolved', (e) => {
-    if (e.pathChanged) track('screen_view', { route: currentRouteId(router) });
+    if (!e.pathChanged) return;
+    track('screen_leave', screens.open(currentRouteId(router)));
+    track('screen_view', { route: screens.route });
   });
 
-  // Visibility: how long the app was seen, then how long it was away.
+  // Taps: on nothing interactive, and bursts on one element. Only real taps, never synthetic clicks.
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (!e.isTrusted || !(e.target instanceof Element)) return;
+      const tap = describeTap(e.target);
+      if (screens.tap(tap)) track('rage_tap', { route: screens.route, target: tap.target, interactive: tap.interactive });
+    },
+    { capture: true, passive: true },
+  );
+
+  // Trouble just before the app hides or closes: the last long task and socket drop.
+  let longTaskAt: number | null = null;
+  let wsCloseAt: number | null = null;
+  const game = () => gameContext(currentGame(), { now: performance.now(), wallNow: Date.now(), longTaskAt, wsCloseAt });
+
+  // Visibility: how long the app was seen, then how long it was away, and the game it left. Every leave sends
+  // app_hidden, a close too (before or after its app_close), so app_hidden counts leaves and app_close the closes among them.
   let since = performance.now();
   document.addEventListener('visibilitychange', () => {
     const now = performance.now();
     const duration = bucket((now - since) / 1000, SECONDS_EDGES);
     since = now;
-    if (document.visibilityState === 'hidden') {
+    const visible = document.visibilityState === 'visible';
+    screens.setVisible(visible);
+    if (!visible) {
       sendLaunch();
-      track('app_hidden', { duration });
+      track('app_hidden', { duration, ...game() });
     } else track('app_visible', { duration });
+  });
+  // Unloading (not a back/forward cache stop): the screen it was on and the game it closed.
+  addEventListener('pagehide', (e) => {
+    if (e.persisted) return;
+    track('screen_leave', screens.leave());
+    track('app_close', { route: screens.route, onScreen: screens.onScreen(), ...game() });
   });
 
   // Discord's layout (focused, picture-in-picture, grid). The website always reports `web`.
@@ -87,6 +137,7 @@ export function startWatchers({
       attempt = 0;
       return;
     }
+    wsCloseAt = performance.now();
     const code = event.code !== undefined && event.code >= 1000 && event.code <= 4999 ? event.code : undefined;
     track('ws_state', { state: 'close', code, attempt: bucket(attempt, COUNT_EDGES) });
     attempt++;
@@ -96,7 +147,10 @@ export function startWatchers({
   let longTasks = 0;
   if (PerformanceObserver.supportedEntryTypes?.includes('longtask'))
     new PerformanceObserver((list) => {
-      longTasks += list.getEntries().length;
+      const entries = list.getEntries();
+      longTasks += entries.length;
+      const last = entries.at(-1);
+      if (last) longTaskAt = last.startTime + last.duration;
     }).observe({ type: 'longtask' });
   setInterval(() => {
     if (longTasks > 0) track('long_tasks', { count: bucket(longTasks, COUNT_EDGES) });
@@ -160,12 +214,20 @@ export function startWatchers({
   });
 
   const seen = new Map<string, number>();
-  return (error, kind) => {
-    const described = describeError(error);
-    const times = seen.get(described.stackHash) ?? 0;
-    if (times >= MAX_SAME_ERROR) return;
-    seen.set(described.stackHash, times + 1);
-    track('client_error', { kind, ...described, route: currentRouteId(router) });
+  return {
+    reportError(error, kind) {
+      const described = describeError(error);
+      const times = seen.get(described.stackHash) ?? 0;
+      if (times >= MAX_SAME_ERROR) return;
+      seen.set(described.stackHash, times + 1);
+      track('client_error', { kind, ...described, route: currentRouteId(router) });
+    },
+    enrich(name, props) {
+      if (name === 'setting')
+        return { ...props, ...settingContext(screens, recentCue(), gameSince(screens.openedAt - LEFT_GAME_MARGIN_MS)) };
+      if (name === 'help_open') return { ...props, route: screens.route, onScreen: screens.onScreen() };
+      return props;
+    },
   };
 }
 

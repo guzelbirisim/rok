@@ -1,3 +1,4 @@
+import type { TelemetryCue } from '@rok/shared';
 import type { Howl } from 'howler';
 // `?no-inline`: always separate files, so the entry chunk doesn't carry base64 audio.
 import blast from '@/assets/sounds/blast.wav?no-inline';
@@ -23,6 +24,7 @@ import streak from '@/assets/sounds/streak.wav?no-inline';
 import tick from '@/assets/sounds/tick.wav?no-inline';
 import win from '@/assets/sounds/win.wav?no-inline';
 import yourTurn from '@/assets/sounds/yourTurn.wav?no-inline';
+import { noteCue } from '@/lib/telemetry/context';
 import { type SoundCategory, useSettings } from '@/stores/settings';
 
 interface SoundSpec {
@@ -72,6 +74,9 @@ const SOUNDS = {
 } as const satisfies Record<string, SoundSpec>;
 
 export type SoundName = keyof typeof SOUNDS;
+// Telemetry names the last sound before a settings change: a new sound must be added to TELEMETRY_CUES (compile error otherwise).
+const everySoundIsACue: Exclude<SoundName, TelemetryCue> extends never ? true : false = true;
+void everySoundIsACue;
 
 /** What the settings' play button for each kind plays. */
 const SAMPLES: Record<SoundCategory, SoundName> = {
@@ -134,6 +139,7 @@ function start(name: SoundName, rate: number | undefined): void {
 export function playSound(name: SoundName, options: { rate?: number } = {}): void {
   const { volume, mutedSounds } = useSettings.getState();
   if (volume === 0 || mutedSounds.includes(SOUNDS[name].category)) return;
+  if (howls.has(name)) noteCue(name);
   start(name, options.rate);
 }
 

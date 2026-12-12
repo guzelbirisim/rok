@@ -1,14 +1,4 @@
 {
-  "__inputs": [
-    {
-      "name": "DS_PROMETHEUS",
-      "label": "Prometheus",
-      "description": "Prometheus scraping Rok's METRICS_PORT",
-      "type": "datasource",
-      "pluginId": "prometheus",
-      "pluginName": "Prometheus"
-    }
-  ],
   "__requires": [
     {
       "type": "grafana",
@@ -38,23 +28,25 @@
   },
   "refresh": "30s",
   "templating": {
-    "list": [
-      {
-        "name": "datasource",
-        "label": "Prometheus",
-        "type": "datasource",
-        "query": "prometheus",
-        "current": {
-          "text": "${DS_PROMETHEUS}",
-          "value": "${DS_PROMETHEUS}"
-        },
-        "hide": 0,
-        "refresh": 1
-      }
-    ]
+    "list": []
   },
   "annotations": {
-    "list": []
+    "list": [
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "enable": true,
+        "name": "Deploy",
+        "iconColor": "purple",
+        "step": "60s",
+        "useValueForTime": true,
+        "titleFormat": "Deploy ({{container}})",
+        "textFormat": "{{image_id}}",
+        "expr": "max by (namespace, container, image_id) (kube_pod_start_time{namespace=\"rok-preview\"} * on(namespace, pod) group_left(container, image_id) kube_pod_container_info{namespace=\"rok-preview\",container=\"rok\"}) * 1000"
+      }
+    ]
   },
   "panels": [
     {
@@ -77,7 +69,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 4,
@@ -90,12 +82,12 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum(rate(rok_http_request_duration_seconds_count[$__rate_interval]))",
           "legendFormat": "",
-          "range": true,
-          "instant": false
+          "range": false,
+          "instant": true
         }
       ],
       "fieldConfig": {
@@ -111,7 +103,7 @@
           "values": false
         },
         "colorMode": "value",
-        "graphMode": "area",
+        "graphMode": "none",
         "textMode": "auto"
       }
     },
@@ -122,7 +114,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 4,
@@ -135,12 +127,12 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum(rate(rok_http_request_duration_seconds_count{status=~\"5..\"}[$__rate_interval])) / clamp_min(sum(rate(rok_http_request_duration_seconds_count[$__rate_interval])), 1e-9)",
           "legendFormat": "",
-          "range": true,
-          "instant": false
+          "range": false,
+          "instant": true
         }
       ],
       "fieldConfig": {
@@ -156,7 +148,7 @@
           "values": false
         },
         "colorMode": "value",
-        "graphMode": "area",
+        "graphMode": "none",
         "textMode": "auto"
       }
     },
@@ -167,7 +159,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 4,
@@ -180,12 +172,12 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "histogram_quantile(0.95, sum by (le) (rate(rok_trpc_duration_seconds_bucket{type!=\"subscription\"}[$__rate_interval])))",
           "legendFormat": "",
-          "range": true,
-          "instant": false
+          "range": false,
+          "instant": true
         }
       ],
       "fieldConfig": {
@@ -201,7 +193,7 @@
           "values": false
         },
         "colorMode": "value",
-        "graphMode": "area",
+        "graphMode": "none",
         "textMode": "auto"
       }
     },
@@ -212,7 +204,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 4,
@@ -225,12 +217,12 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum(rate(rok_client_events_total{name=\"client_error\"}[$__rate_interval])) * 60",
           "legendFormat": "",
-          "range": true,
-          "instant": false
+          "range": false,
+          "instant": true
         }
       ],
       "fieldConfig": {
@@ -246,7 +238,7 @@
           "values": false
         },
         "colorMode": "value",
-        "graphMode": "area",
+        "graphMode": "none",
         "textMode": "auto"
       }
     },
@@ -270,7 +262,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -283,10 +275,21 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "histogram_quantile(0.95, sum by (le, route) (rate(rok_http_request_duration_seconds_bucket[$__rate_interval])))",
           "legendFormat": "{{route}}",
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "A_prev",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, route) (rate(rok_http_request_duration_seconds_bucket[$__rate_interval] offset 7d)))",
+          "legendFormat": "{{route}} (geçen hafta)",
           "range": true,
           "instant": false
         }
@@ -295,7 +298,23 @@
         "defaults": {
           "unit": "s"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*geçen hafta.*"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [10, 10]
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -316,7 +335,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -329,10 +348,21 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum by (route, status) (rate(rok_http_request_duration_seconds_count{status=~\"[45]..\"}[$__rate_interval]))",
           "legendFormat": "{{route}} {{status}}",
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "A_prev",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (route, status) (rate(rok_http_request_duration_seconds_count{status=~\"[45]..\"}[$__rate_interval] offset 7d))",
+          "legendFormat": "{{route}} {{status}} (geçen hafta)",
           "range": true,
           "instant": false
         }
@@ -341,7 +371,23 @@
         "defaults": {
           "unit": "reqps"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*geçen hafta.*"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [10, 10]
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -375,7 +421,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -388,7 +434,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "topk(15, histogram_quantile(0.95, sum by (le, procedure) (rate(rok_trpc_duration_seconds_bucket{type!=\"subscription\"}[$__rate_interval]))))",
           "legendFormat": "{{procedure}}",
@@ -421,7 +467,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -434,10 +480,21 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum by (procedure, code) (rate(rok_trpc_duration_seconds_count{code!=\"OK\"}[$__rate_interval]))",
           "legendFormat": "{{procedure}} {{code}}",
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "A_prev",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (procedure, code) (rate(rok_trpc_duration_seconds_count{code!=\"OK\"}[$__rate_interval] offset 7d))",
+          "legendFormat": "{{procedure}} {{code}} (geçen hafta)",
           "range": true,
           "instant": false
         }
@@ -446,7 +503,23 @@
         "defaults": {
           "unit": "reqps"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*geçen hafta.*"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [10, 10]
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -467,7 +540,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -480,7 +553,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum by (type) (rate(rok_trpc_duration_seconds_count[$__rate_interval]))",
           "legendFormat": "{{type}}",
@@ -513,7 +586,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -526,7 +599,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "histogram_quantile(0.95, sum by (le, op) (rate(rok_sqlite_query_seconds_bucket[$__rate_interval])))",
           "legendFormat": "{{op}}",
@@ -572,7 +645,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -585,10 +658,21 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum by (surface, platform) (increase(rok_client_events_total{name=\"client_error\"}[$__rate_interval]))",
           "legendFormat": "{{surface}} {{platform}}",
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "A_prev",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (surface, platform) (increase(rok_client_events_total{name=\"client_error\"}[$__rate_interval] offset 7d))",
+          "legendFormat": "{{surface}} {{platform}} (geçen hafta)",
           "range": true,
           "instant": false
         }
@@ -597,7 +681,23 @@
         "defaults": {
           "unit": "short"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*geçen hafta.*"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [10, 10]
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -618,7 +718,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -631,7 +731,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "histogram_quantile(0.75, sum by (le, metric) (rate(rok_client_web_vital_seconds_bucket[$__rate_interval])))",
           "legendFormat": "{{metric}}",
@@ -664,7 +764,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -677,7 +777,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "histogram_quantile(0.75, sum by (le, surface) (rate(rok_client_cls_bucket[$__rate_interval])))",
           "legendFormat": "{{surface}}",
@@ -710,7 +810,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -723,7 +823,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "histogram_quantile(0.75, sum by (le, phase) (rate(rok_client_launch_seconds_bucket[$__rate_interval])))",
           "legendFormat": "{{phase}}",
@@ -756,7 +856,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -769,7 +869,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "histogram_quantile(0.5, sum by (le) (rate(rok_client_rtt_seconds_bucket[$__rate_interval])))",
           "legendFormat": "p50",
@@ -780,7 +880,7 @@
           "refId": "B",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "histogram_quantile(0.95, sum by (le) (rate(rok_client_rtt_seconds_bucket[$__rate_interval])))",
           "legendFormat": "p95",
@@ -813,7 +913,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -826,7 +926,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum by (result) (rate(rok_telemetry_batches_total[$__rate_interval]))",
           "legendFormat": "batch {{result}}",
@@ -837,7 +937,7 @@
           "refId": "B",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum by (reason) (rate(rok_client_events_dropped_total[$__rate_interval]))",
           "legendFormat": "dropped {{reason}}",
@@ -883,7 +983,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -896,7 +996,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "nodejs_eventloop_lag_p99_seconds",
           "legendFormat": "p99",
@@ -907,7 +1007,7 @@
           "refId": "B",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "nodejs_eventloop_lag_mean_seconds",
           "legendFormat": "mean",
@@ -940,7 +1040,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -953,7 +1053,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "process_resident_memory_bytes",
           "legendFormat": "resident",
@@ -964,7 +1064,7 @@
           "refId": "B",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "nodejs_heap_size_used_bytes",
           "legendFormat": "heap used",
@@ -997,7 +1097,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -1010,7 +1110,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum by (kind) (rate(nodejs_gc_duration_seconds_sum[$__rate_interval]))",
           "legendFormat": "{{kind}}",
@@ -1043,7 +1143,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -1056,7 +1156,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "rate(process_cpu_seconds_total[$__rate_interval])",
           "legendFormat": "cpu",
@@ -1081,6 +1181,20 @@
           "sort": "desc"
         }
       }
+    }
+  ],
+  "links": [
+    {
+      "title": "Hisar: uygulamalar",
+      "type": "link",
+      "url": "/d/hisar-apps",
+      "icon": "dashboard",
+      "tooltip": "All Hisar apps on one screen",
+      "keepTime": true,
+      "includeVars": false,
+      "targetBlank": false,
+      "asDropdown": false,
+      "tags": []
     }
   ]
 }

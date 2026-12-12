@@ -3,6 +3,7 @@ import { bucket, COUNT_EDGES, SECONDS_EDGES } from '@rok/shared';
 import { useEffect, useRef, useState } from 'react';
 import { RobotAvatar } from '@/lib/engine/RobotAvatar';
 import { track } from '@/lib/telemetry';
+import { useGameContext } from '@/lib/telemetry/context';
 import { reasonSlug, timePreset } from '@/lib/telemetry/play';
 import { useIsCompact } from '@/stores/layout';
 import { ComputerGameView } from './ComputerGame';
@@ -16,6 +17,7 @@ export function ComputerPage() {
 
   useEffect(() => storeGame(game), [game]);
   useEndTelemetry(game);
+  useGameContext(game && { phase: game.end ? 'ended' : 'playing', plies: game.moves.length, startedAt: game.startedAt });
 
   const start = (settings: ComputerSettings) => {
     const next = newGame(settings, Date.now());

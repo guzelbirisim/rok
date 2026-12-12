@@ -3836,12 +3836,12 @@ msgid "Which bot?"
 msgstr "Welcher Bot?"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "which help buttons and words you open, tips you close, and settings you change."
-msgstr "welche Hilfe-Buttons und Begriffe du öffnest, welche Tipps du schließt und welche Einstellungen du änderst."
+msgid "which help buttons and words you open and on which screen, tips you close, and settings you change, with the screen you came from and the last sound or effect just before."
+msgstr "welche Hilfe-Buttons und Begriffe du öffnest und auf welchem Bildschirm, welche Tipps du schließt und welche Einstellungen du änderst, dazu der Bildschirm, von dem du kamst, und der letzte Sound oder Effekt kurz davor."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "which screens you open (like \"a lesson page\", never which game or person), how long the app was open or hidden, and when you switch to full screen;"
-msgstr "welche Bildschirme du öffnest (etwa „eine Lektionsseite“, nie welche Partie oder Person), wie lange die App offen oder ausgeblendet war und wann du in den Vollbildmodus wechselst;"
+msgid "which screens you open (like \"a lesson page\", never which game or person), how long you stay and how many taps you make there (counts only, plus the kind of thing when you tap one spot fast again and again), how long the app was open or hidden, how far a game was when you hid or closed the app and whether it was slow or lost its connection just before, and when you switch to full screen;"
+msgstr "welche Bildschirme du öffnest (etwa „eine Lektionsseite“, nie welche Partie oder Person), wie lange du dort bleibst und wie oft du dort tippst (nur Zahlen, dazu die Art des Elements, wenn du schnell immer wieder auf dieselbe Stelle tippst), wie lange die App offen oder ausgeblendet war, wie weit eine Partie war, als du die App ausgeblendet oder geschlossen hast, und ob sie kurz davor hing oder die Verbindung verlor, und wann du in den Vollbildmodus wechselst;"
 
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "While it's your opponent's turn, pick a piece and a square anyway. The move is played the instant your turn comes, if it's still allowed. Tap the piece again, tap elsewhere or press Escape to cancel it."
