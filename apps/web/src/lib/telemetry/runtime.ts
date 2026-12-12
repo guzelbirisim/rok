@@ -100,7 +100,7 @@ export function startRuntime(deps: RuntimeDeps): Runtime {
     if (!on) client.clear();
   });
 
-  const reportError = startWatchers({
+  const { reportError, enrich } = startWatchers({
     router: deps.router,
     track: client.track,
     enabled: deps.enabled,
@@ -109,5 +109,6 @@ export function startRuntime(deps: RuntimeDeps): Runtime {
     onLayoutChange: deps.onLayoutChange,
     onSocketEvent: deps.onSocketEvent,
   });
-  return { track: client.track, reportError };
+  // Events made in the app (settings changes, help opens) get what happened just before them.
+  return { track: (name, props, moment) => client.track(name, enrich(name, props), moment), reportError };
 }

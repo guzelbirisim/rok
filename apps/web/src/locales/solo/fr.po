@@ -3836,12 +3836,12 @@ msgid "Which bot?"
 msgstr "Quel bot ?"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "which help buttons and words you open, tips you close, and settings you change."
-msgstr "les boutons d'aide et les mots que tu ouvres, les astuces que tu fermes et les paramètres que tu modifies."
+msgid "which help buttons and words you open and on which screen, tips you close, and settings you change, with the screen you came from and the last sound or effect just before."
+msgstr "les boutons d'aide et les mots que tu ouvres et sur quel écran, les astuces que tu fermes et les paramètres que tu modifies, avec l'écran d'où tu viens et le dernier son ou effet juste avant."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "which screens you open (like \"a lesson page\", never which game or person), how long the app was open or hidden, and when you switch to full screen;"
-msgstr "les écrans que tu ouvres (comme « une page de leçon », jamais quelle partie ou quelle personne), combien de temps l'appli est restée ouverte ou masquée, et quand tu passes en plein écran ;"
+msgid "which screens you open (like \"a lesson page\", never which game or person), how long you stay and how many taps you make there (counts only, plus the kind of thing when you tap one spot fast again and again), how long the app was open or hidden, how far a game was when you hid or closed the app and whether it was slow or lost its connection just before, and when you switch to full screen;"
+msgstr "les écrans que tu ouvres (comme « une page de leçon », jamais quelle partie ou quelle personne), combien de temps tu y restes et combien de fois tu y touches l'écran (seulement des nombres, plus le type d'élément quand tu touches très vite le même endroit encore et encore), combien de temps l'appli est restée ouverte ou masquée, où en était une partie quand tu as masqué ou fermé l'appli et si elle ramait ou a perdu la connexion juste avant, et quand tu passes en plein écran ;"
 
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "While it's your opponent's turn, pick a piece and a square anyway. The move is played the instant your turn comes, if it's still allowed. Tap the piece again, tap elsewhere or press Escape to cancel it."

@@ -15,6 +15,7 @@ import { toast } from 'sonner';
 import { playSound } from '@/lib/sound';
 import { localStore } from '@/lib/storage';
 import { track } from '@/lib/telemetry';
+import { noteCue } from '@/lib/telemetry/context';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { useSettings } from '@/stores/settings';
 import { squaresBox } from './boardBox';
@@ -123,6 +124,7 @@ export function ReactionsProvider({ session, children }: { session: Pick<Session
   const onData = useCallback(
     (reaction: ReactionView) => {
       const motion = motionOf(reaction);
+      if (!reaction.mine) noteCue('reaction');
       // One pop per burst: a crowd of spectators shouldn't sound like popcorn.
       const now = Date.now();
       if (!reaction.mine && now - lastPop.current > POP_GAP_MS) {

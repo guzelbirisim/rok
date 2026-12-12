@@ -48,7 +48,10 @@ All event names and properties come from one allowlist schema in `packages/share
     - navigation start to first paint, LCP and TTFB;
     - Discord SDK ready, auth done and first room snapshot.
   - `screen_view`: the route id (e.g. `/learn/school/$unit/$lesson`), never the params.
-  - `app_hidden` and `app_visible`, with durations.
+  - `app_hidden` and `app_visible`, with durations; `app_hidden` also carries the game on screen (phase, ply bucket, game time) and whether a long task or socket close came in the 10 s before.
+  - `app_close` (page unload): the route, time on it and the same game context.
+  - `screen_leave`: visible time on the screen, bounce (under 2 s), tap, dead tap and rage tap counts, time to the first interactive tap.
+  - `rage_tap`: 3+ taps on one element within 1 s, as the route, the element kind (button, link, control, square, text, image, other) and whether it is interactive.
   - `layout_change`.
   - `fullscreen`.
 - **Health:**
@@ -80,8 +83,8 @@ All event names and properties come from one allowlist schema in `packages/share
   - `openings` (course id, drill result);
   - `endgame` (drill id, result).
 - **UI:**
-  - `help_open` (howTo, InfoHint or Term id);
-  - `setting` (key plus value, for booleans and enums only);
+  - `help_open` (howTo, InfoHint or Term id, plus the route and time on it);
+  - `setting` (key plus value, for booleans and enums only), with what came just before: the last sound or effect within 60 s (`TELEMETRY_CUES`) and how long ago, the previous route, time on this one, and the game phase;
   - `tip_dismiss`.
 - **Achievements:**
   - `achievement_unlock` (achievement id);

@@ -1,6 +1,7 @@
 import type { SessionStatus, SessionView } from '@rok/shared';
 import { useEffect, useRef } from 'react';
 import { track } from '@/lib/telemetry';
+import { useGameContext } from '@/lib/telemetry/context';
 import { chaosProps, gameEndProps, gameStartProps, pliesOf } from '@/lib/telemetry/play';
 import { outcomeFor, viewerTeams } from './outcome';
 
@@ -17,6 +18,10 @@ export function useSessionTelemetry(view: SessionView): void {
   latest.current = view;
   const before = useRef<SessionStatus | null>(null);
   const { id, status } = view;
+  const over = status === 'finished' || status === 'aborted';
+  useGameContext(
+    status === 'active' || over ? { phase: over ? 'ended' : 'playing', plies: pliesOf(view.game), startedAt: view.startedAt } : null,
+  );
 
   useEffect(() => {
     const v = latest.current;

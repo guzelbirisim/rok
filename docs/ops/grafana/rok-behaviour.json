@@ -1,0 +1,1355 @@
+{
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "13.2.0"
+    },
+    {
+      "type": "datasource",
+      "id": "loki",
+      "name": "Loki",
+      "version": "1.0.0"
+    },
+    {
+      "type": "datasource",
+      "id": "prometheus",
+      "name": "Prometheus",
+      "version": "1.0.0"
+    }
+  ],
+  "annotations": {
+    "list": [
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "enable": true,
+        "name": "Deploy",
+        "iconColor": "purple",
+        "step": "60s",
+        "useValueForTime": true,
+        "titleFormat": "Deploy ({{container}})",
+        "textFormat": "{{image_id}}",
+        "expr": "max by (namespace, container, image_id) (kube_pod_start_time{namespace=\"rok-preview\"} * on(namespace, pod) group_left(container, image_id) kube_pod_container_info{namespace=\"rok-preview\",container=\"rok\"}) * 1000"
+      }
+    ]
+  },
+  "description": "Player behaviour from context telemetry: discomfort, friction, abandonment and confusion. Each row answers one question; panel descriptions say how to read them.",
+  "editable": true,
+  "graphTooltip": 1,
+  "links": [
+    {
+      "title": "Hisar: uygulamalar",
+      "type": "link",
+      "url": "/d/hisar-apps",
+      "icon": "dashboard",
+      "tooltip": "All Hisar apps on one screen",
+      "keepTime": true,
+      "includeVars": false,
+      "targetBlank": false,
+      "asDropdown": false,
+      "tags": []
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "row",
+      "title": "Discomfort: do players turn sound or motion down right after a stimulus?",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "title": "Turn-downs by cue",
+      "description": "Volume set to 30 or lower, a sound category off, piece animation or reactions off, by the last sound/visual cue. One cue rising here means that effect is too much.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum by (cue) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"setting\" | json | name=\"setting\" | (key=\"volume\" and value=~\"v([0-9]|[12][0-9]|30)\") or (key=\"soundCategory\" and value=~\".*:off\") or (key=~\"pieceAnimation|reactions\" and value=\"false\") | label_format cue=`{{ or .cue \"none\" }}` [$__auto]))",
+          "legendFormat": "{{cue}}",
+          "queryType": "range"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"setting\" | json | name=\"setting\" | (key=\"volume\" and value=~\"v([0-9]|[12][0-9]|30)\") or (key=\"soundCategory\" and value=~\".*:off\") or (key=~\"pieceAnimation|reactions\" and value=\"false\") | label_format cue=`{{ or .cue \"none\" }}` [$__auto]))",
+          "legendFormat": "all",
+          "queryType": "range"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"setting\" | json | name=\"setting\" | (key=\"volume\" and value=~\"v([0-9]|[12][0-9]|30)\") or (key=\"soundCategory\" and value=~\".*:off\") or (key=~\"pieceAnimation|reactions\" and value=\"false\") | label_format cue=`{{ or .cue \"none\" }}` [$__auto] offset 7d))",
+          "legendFormat": "all (geçen hafta)",
+          "queryType": "range"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*geçen hafta.*"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [10, 10]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 1
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "title": "Within 5 s of a cue",
+      "description": "Share of turn-downs that came at most 5 s after a cue. A high share means players react to a specific effect, not a general preference.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"setting\" | json | name=\"setting\" | (key=\"volume\" and value=~\"v([0-9]|[12][0-9]|30)\") or (key=\"soundCategory\" and value=~\".*:off\") or (key=~\"pieceAnimation|reactions\" and value=\"false\") | cue!=\"\" | cueAgo <= 5000 [$__range])) / sum(count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"setting\" | json | name=\"setting\" | (key=\"volume\" and value=~\"v([0-9]|[12][0-9]|30)\") or (key=\"soundCategory\" and value=~\".*:off\") or (key=~\"pieceAnimation|reactions\" and value=\"false\") [$__range]))",
+          "legendFormat": "within 5 s",
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto",
+        "orientation": "auto"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 4,
+        "x": 12,
+        "y": 1
+      }
+    },
+    {
+      "id": 4,
+      "type": "bargauge",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "title": "Within 5 s, share by cue",
+      "description": "For each cue: turn-downs within 5 s of it divided by all turn-downs that followed it. Compare cues; the top one is the first effect to soften or test.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum by (cue) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"setting\" | json | name=\"setting\" | (key=\"volume\" and value=~\"v([0-9]|[12][0-9]|30)\") or (key=\"soundCategory\" and value=~\".*:off\") or (key=~\"pieceAnimation|reactions\" and value=\"false\") | cue!=\"\" | cueAgo <= 5000 [$__range])) / sum by (cue) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"setting\" | json | name=\"setting\" | (key=\"volume\" and value=~\"v([0-9]|[12][0-9]|30)\") or (key=\"soundCategory\" and value=~\".*:off\") or (key=~\"pieceAnimation|reactions\" and value=\"false\") | cue!=\"\" [$__range]))",
+          "legendFormat": "{{cue}}",
+          "queryType": "instant"
+        }
+      ],
+      "transformations": [],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "auto",
+        "sizing": "auto"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 1
+      }
+    },
+    {
+      "id": 5,
+      "type": "barchart",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "title": "Turn-downs by hour of day (TSİ), last 7 days",
+      "description": "Turn-down settings per hour in Turkey time. Compare with game starts by hour: a late-night bump out of line with play means sound is too loud at night.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum by (h) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"setting\" | json | name=\"setting\" | (key=\"volume\" and value=~\"v([0-9]|[12][0-9]|30)\") or (key=\"soundCategory\" and value=~\".*:off\") or (key=~\"pieceAnimation|reactions\" and value=\"false\") | label_format h=`{{ date \"15\" (unixToTime (printf \"%d\" (add (unixEpoch __timestamp__) 10800))) }}` [7d]))",
+          "legendFormat": "{{h}}",
+          "queryType": "instant"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "h",
+                "desc": false
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "h",
+        "orientation": "vertical",
+        "showValue": "auto",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 9
+      }
+    },
+    {
+      "id": 6,
+      "type": "table",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "title": "Turn-downs by setting, cue and phase",
+      "description": "Which setting went down, after which cue and in which game phase. Read the top rows first.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum by (key, value, cue, phase) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"setting\" | json | name=\"setting\" | (key=\"volume\" and value=~\"v([0-9]|[12][0-9]|30)\") or (key=\"soundCategory\" and value=~\".*:off\") or (key=~\"pieceAnimation|reactions\" and value=\"false\") | label_format cue=`{{ or .cue \"none\" }}` [$__range]))",
+          "legendFormat": "",
+          "queryType": "instant"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value #A": "turn-downs"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "turn-downs",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": ["sum"],
+          "fields": ""
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 9
+      }
+    },
+    {
+      "id": 7,
+      "type": "row",
+      "title": "Friction: where do taps go nowhere and screens get skipped?",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 17
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "title": "Rage taps by route and target",
+      "description": "One rage_tap is 3+ taps on one target within 1 s. A route/target pair that rises after a deploy is an unresponsive control.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum by (route, target) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"rage_tap\" | json | name=\"rage_tap\" [$__auto]))",
+          "legendFormat": "{{route}} {{target}}",
+          "queryType": "range"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"rage_tap\" | json | name=\"rage_tap\" [$__auto]))",
+          "legendFormat": "all",
+          "queryType": "range"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"rage_tap\" | json | name=\"rage_tap\" [$__auto] offset 7d))",
+          "legendFormat": "all (geçen hafta)",
+          "queryType": "range"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*geçen hafta.*"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [10, 10]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 18
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "title": "Bounce rate, all screens",
+      "description": "Share of screen visits left within 2 s. A jump against last week means a screen started opening by mistake or showing the wrong thing.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"screen_leave\" | json | name=\"screen_leave\" | bounce=\"true\" [$__auto])) / sum(count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"screen_leave\" | json | name=\"screen_leave\" [$__auto]))",
+          "legendFormat": "bounce rate",
+          "queryType": "range"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"screen_leave\" | json | name=\"screen_leave\" | bounce=\"true\" [$__auto] offset 7d)) / sum(count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"screen_leave\" | json | name=\"screen_leave\" [$__auto] offset 7d))",
+          "legendFormat": "bounce rate (geçen hafta)",
+          "queryType": "range"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*geçen hafta.*"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [10, 10]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 18
+      }
+    },
+    {
+      "id": 10,
+      "type": "table",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "title": "Dead and rage taps by route (top 15)",
+      "description": "Sums of deadTaps (taps on nothing interactive) and rageTaps from screen_leave. Buckets round down, so these are lower bounds; divide by visits before comparing routes.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "topk(15, sum by (route) (sum_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"screen_leave\" | json | name=\"screen_leave\" | unwrap deadTaps | __error__=\"\" [$__range])))",
+          "legendFormat": "",
+          "queryType": "instant"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "topk(15, sum by (route) (sum_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"screen_leave\" | json | name=\"screen_leave\" | unwrap rageTaps | __error__=\"\" [$__range])))",
+          "legendFormat": "",
+          "queryType": "instant"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "topk(15, sum by (route) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"screen_leave\" | json | name=\"screen_leave\" [$__range])))",
+          "legendFormat": "",
+          "queryType": "instant"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value #A": "dead taps",
+              "Value #B": "rage taps",
+              "Value #C": "visits"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "dead taps",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": ["sum"],
+          "fields": ""
+        }
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 26
+      }
+    },
+    {
+      "id": 11,
+      "type": "bargauge",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "title": "Bounce rate by route",
+      "description": "screen_leave with bounce=true divided by all screen_leave, per route. High values on routes with few visits are noise; check visits in the table.",
+      "transformations": [],
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "topk(15, sum by (route) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"screen_leave\" | json | name=\"screen_leave\" | bounce=\"true\" [$__range])) / sum by (route) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"screen_leave\" | json | name=\"screen_leave\" [$__range])))",
+          "legendFormat": "{{route}}",
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "auto",
+        "sizing": "auto"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 26
+      }
+    },
+    {
+      "id": 12,
+      "type": "row",
+      "title": "Abandonment: when do players leave a game in progress, and was it our fault?",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 35
+      }
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "title": "Hidden or closed during a game",
+      "description": "app_hidden = every time the app left the screen mid-game (closes included); app_close = how many of those were closes. Don't add them up. A rise against last week, without a rise in games, means more games are being left mid-way.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum by (name) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |~ \"app_hidden|app_close\" | json | name=~\"app_hidden|app_close\" | phase=\"playing\" [$__auto]))",
+          "legendFormat": "{{name}}",
+          "queryType": "range"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum by (name) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |~ \"app_hidden|app_close\" | json | name=~\"app_hidden|app_close\" | phase=\"playing\" [$__auto] offset 7d))",
+          "legendFormat": "{{name}} (geçen hafta)",
+          "queryType": "range"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*geçen hafta.*"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [10, 10]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 36
+      }
+    },
+    {
+      "id": 14,
+      "type": "stat",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "title": "Left after lag or a socket drop",
+      "description": "Share of mid-game leaves (app_hidden, closes included) with a long task (lag) or a WebSocket close in the 10 s before. Above a few percent, performance or the connection is driving people out.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"app_hidden\" | json | name=\"app_hidden\" | phase=\"playing\" | lag=\"true\" or wsDrop=\"true\" [$__range])) / sum(count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"app_hidden\" | json | name=\"app_hidden\" | phase=\"playing\" [$__range]))",
+          "legendFormat": "lag or socket drop",
+          "queryType": "instant"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"app_hidden\" | json | name=\"app_hidden\" | phase=\"playing\" | lag=\"true\" [$__range])) / sum(count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"app_hidden\" | json | name=\"app_hidden\" | phase=\"playing\" [$__range]))",
+          "legendFormat": "lag",
+          "queryType": "instant"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"app_hidden\" | json | name=\"app_hidden\" | phase=\"playing\" | wsDrop=\"true\" [$__range])) / sum(count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"app_hidden\" | json | name=\"app_hidden\" | phase=\"playing\" [$__range]))",
+          "legendFormat": "socket drop",
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto",
+        "orientation": "auto"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 36
+      }
+    },
+    {
+      "id": 15,
+      "type": "barchart",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "title": "Left mid-game by game time (s)",
+      "description": "Mid-game leaves (app_hidden, closes included) by seconds since the game started (bucket lower edge). A peak at the start means the opening is the problem; a late peak means games run too long.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum by (gameTime) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"app_hidden\" | json | name=\"app_hidden\" | phase=\"playing\" | gameTime!=\"\" [$__range]))",
+          "legendFormat": "left mid-game",
+          "queryType": "instant"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "gameTime",
+                "destinationType": "number"
+              }
+            ],
+            "fields": {}
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "gameTime",
+                "desc": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "gameTime",
+                "destinationType": "string"
+              }
+            ],
+            "fields": {}
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "gameTime",
+        "orientation": "vertical",
+        "showValue": "auto",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 44
+      }
+    },
+    {
+      "id": 16,
+      "type": "barchart",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "title": "Left mid-game by plies",
+      "description": "Mid-game leaves (app_hidden, closes included) by half-moves played (bucket lower edge). Read with game time: few plies but long time means a slow or stuck game.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum by (plies) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"app_hidden\" | json | name=\"app_hidden\" | phase=\"playing\" | plies!=\"\" [$__range]))",
+          "legendFormat": "left mid-game",
+          "queryType": "instant"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "plies",
+                "destinationType": "number"
+              }
+            ],
+            "fields": {}
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "plies",
+                "desc": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "plies",
+                "destinationType": "string"
+              }
+            ],
+            "fields": {}
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "plies",
+        "orientation": "vertical",
+        "showValue": "auto",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 44
+      }
+    },
+    {
+      "id": 17,
+      "type": "row",
+      "title": "Confusion: where do players ask for help or hesitate?",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 52
+      }
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "title": "Help opened by route",
+      "description": "help_open per screen. A route that climbs after a change is where the new UI is unclear.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum by (route) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"help_open\" | json | name=\"help_open\" [$__auto]))",
+          "legendFormat": "{{route}}",
+          "queryType": "range"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"help_open\" | json | name=\"help_open\" [$__auto]))",
+          "legendFormat": "all",
+          "queryType": "range"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"help_open\" | json | name=\"help_open\" [$__auto] offset 7d))",
+          "legendFormat": "all (geçen hafta)",
+          "queryType": "range"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*geçen hafta.*"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [10, 10]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 53
+      }
+    },
+    {
+      "id": 19,
+      "type": "table",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "title": "Help opened by route, kind and id",
+      "description": "Which help item was opened where. The top rows are the concepts to explain better in place.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "topk(20, sum by (route, kind, id) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"help_open\" | json | name=\"help_open\" [$__range])))",
+          "legendFormat": "",
+          "queryType": "instant"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value #A": "opens"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "opens",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": ["sum"],
+          "fields": ""
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 53
+      }
+    },
+    {
+      "id": 20,
+      "type": "bargauge",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "title": "Median time to first tap by route",
+      "description": "Median ms from opening a screen to the first tap on something interactive (bucket lower edges). Long times on simple screens mean players can't see what to do.",
+      "transformations": [],
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "topk(15, quantile_over_time(0.5, {cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"screen_leave\" | json | name=\"screen_leave\" | firstTap!=\"\" | unwrap firstTap | __error__=\"\" [$__range]) by (route))",
+          "legendFormat": "{{route}}",
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "auto",
+        "sizing": "auto"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 61
+      }
+    },
+    {
+      "id": 21,
+      "type": "bargauge",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "title": "Left without tapping anything, by route",
+      "description": "Share of screen visits with no interactive tap at all. High on an action screen means players looked and gave up.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "topk(15, sum by (route) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"screen_leave\" | json | name=\"screen_leave\" | firstTap=\"\" [$__range])) / sum by (route) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"screen_leave\" | json | name=\"screen_leave\" [$__range])))",
+          "legendFormat": "{{route}}",
+          "queryType": "instant"
+        }
+      ],
+      "transformations": [],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "auto",
+        "sizing": "auto"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 61
+      }
+    }
+  ],
+  "refresh": "5m",
+  "schemaVersion": 39,
+  "tags": ["rok", "telemetry"],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "title": "Rok: behaviour",
+  "uid": "rok-behaviour",
+  "version": 1
+}

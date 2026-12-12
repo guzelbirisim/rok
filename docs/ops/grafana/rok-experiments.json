@@ -1,14 +1,4 @@
 {
-  "__inputs": [
-    {
-      "name": "DS_LOKI",
-      "label": "Loki",
-      "description": "Loki holding Rok’s telemetry stream (TELEMETRY_STORE=stdout)",
-      "type": "datasource",
-      "pluginId": "loki",
-      "pluginName": "Loki"
-    }
-  ],
   "__requires": [
     {
       "type": "grafana",
@@ -40,26 +30,14 @@
   "templating": {
     "list": [
       {
-        "name": "datasource",
-        "label": "Loki",
-        "type": "datasource",
-        "query": "loki",
-        "current": {
-          "text": "${DS_LOKI}",
-          "value": "${DS_LOKI}"
-        },
-        "hide": 0,
-        "refresh": 1
-      },
-      {
         "name": "cluster",
         "label": "Cluster",
         "description": "The cluster label of Rok's log stream in Loki",
         "type": "textbox",
-        "query": "default",
+        "query": "dev",
         "current": {
-          "text": "default",
-          "value": "default"
+          "text": "dev",
+          "value": "dev"
         },
         "hide": 0
       },
@@ -68,10 +46,10 @@
         "label": "Namespace",
         "description": "The Kubernetes namespace Rok runs in",
         "type": "textbox",
-        "query": "rok",
+        "query": "rok-preview",
         "current": {
-          "text": "rok",
-          "value": "rok"
+          "text": "rok-preview",
+          "value": "rok-preview"
         },
         "hide": 0
       },
@@ -116,7 +94,22 @@
     ]
   },
   "annotations": {
-    "list": []
+    "list": [
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "enable": true,
+        "name": "Deploy",
+        "iconColor": "purple",
+        "step": "60s",
+        "useValueForTime": true,
+        "titleFormat": "Deploy ({{container}})",
+        "textFormat": "{{image_id}}",
+        "expr": "max by (namespace, container, image_id) (kube_pod_start_time{namespace=\"rok-preview\"} * on(namespace, pod) group_left(container, image_id) kube_pod_container_info{namespace=\"rok-preview\",container=\"rok\"}) * 1000"
+      }
+    ]
   },
   "panels": [
     {
@@ -136,7 +129,7 @@
       "id": 2,
       "datasource": {
         "type": "loki",
-        "uid": "${datasource}"
+        "uid": "loki"
       },
       "gridPos": {
         "h": 8,
@@ -152,7 +145,7 @@
           "refId": "A",
           "datasource": {
             "type": "loki",
-            "uid": "${datasource}"
+            "uid": "loki"
           },
           "editorMode": "code",
           "expr": "sum by (exp_${experiment}) (count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | exp_${experiment} != \"\" [$__auto]))",
@@ -185,7 +178,7 @@
       "id": 3,
       "datasource": {
         "type": "loki",
-        "uid": "${datasource}"
+        "uid": "loki"
       },
       "gridPos": {
         "h": 8,
@@ -201,7 +194,7 @@
           "refId": "A",
           "datasource": {
             "type": "loki",
-            "uid": "${datasource}"
+            "uid": "loki"
           },
           "editorMode": "code",
           "expr": "sum by (exp_${experiment}) (count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | exp_${experiment} != \"\" [$__range]))",
@@ -227,7 +220,7 @@
       "id": 4,
       "datasource": {
         "type": "loki",
-        "uid": "${datasource}"
+        "uid": "loki"
       },
       "gridPos": {
         "h": 8,
@@ -242,7 +235,7 @@
           "refId": "A",
           "datasource": {
             "type": "loki",
-            "uid": "${datasource}"
+            "uid": "loki"
           },
           "editorMode": "code",
           "expr": "sum by (exp_${experiment}) (count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"game_start\" | exp_${experiment} != \"\" [$__range]))",
@@ -271,7 +264,7 @@
       "id": 5,
       "datasource": {
         "type": "loki",
-        "uid": "${datasource}"
+        "uid": "loki"
       },
       "gridPos": {
         "h": 9,
@@ -287,7 +280,7 @@
           "refId": "A",
           "datasource": {
             "type": "loki",
-            "uid": "${datasource}"
+            "uid": "loki"
           },
           "editorMode": "code",
           "expr": "sum by (exp_${experiment}, outcome) (count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"game_end\" | exp_${experiment} != \"\" [$__range]))",
@@ -316,7 +309,7 @@
       "id": 6,
       "datasource": {
         "type": "loki",
-        "uid": "${datasource}"
+        "uid": "loki"
       },
       "gridPos": {
         "h": 9,
@@ -332,7 +325,7 @@
           "refId": "A",
           "datasource": {
             "type": "loki",
-            "uid": "${datasource}"
+            "uid": "loki"
           },
           "editorMode": "code",
           "expr": "avg by (exp_${experiment}) (avg_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"game_end\" | outcome!=\"aborted\" | exp_${experiment} != \"\" | unwrap duration [$__range]))",
@@ -360,7 +353,7 @@
       "id": 7,
       "datasource": {
         "type": "loki",
-        "uid": "${datasource}"
+        "uid": "loki"
       },
       "gridPos": {
         "h": 9,
@@ -376,7 +369,7 @@
           "refId": "A",
           "datasource": {
             "type": "loki",
-            "uid": "${datasource}"
+            "uid": "loki"
           },
           "editorMode": "code",
           "expr": "sum by (exp_${experiment}, value) (count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"setting\" | key=\"$experiment\" | exp_${experiment} != \"\" [$__range]))",
@@ -417,7 +410,7 @@
       "id": 8,
       "datasource": {
         "type": "loki",
-        "uid": "${datasource}"
+        "uid": "loki"
       },
       "gridPos": {
         "h": 8,
@@ -433,7 +426,7 @@
           "refId": "A",
           "datasource": {
             "type": "loki",
-            "uid": "${datasource}"
+            "uid": "loki"
           },
           "editorMode": "code",
           "expr": "sum by (exp_${experiment}, name) (count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=~\"rematch|give_time\" | exp_${experiment} != \"\" [$__auto]))",
@@ -461,7 +454,7 @@
       "id": 9,
       "datasource": {
         "type": "loki",
-        "uid": "${datasource}"
+        "uid": "loki"
       },
       "gridPos": {
         "h": 8,
@@ -477,7 +470,7 @@
           "refId": "A",
           "datasource": {
             "type": "loki",
-            "uid": "${datasource}"
+            "uid": "loki"
           },
           "editorMode": "code",
           "expr": "sum by (exp_${experiment}) (count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"client_error\" | exp_${experiment} != \"\" [$__auto]))",
@@ -518,7 +511,7 @@
       "id": 11,
       "datasource": {
         "type": "loki",
-        "uid": "${datasource}"
+        "uid": "loki"
       },
       "gridPos": {
         "h": 6,
@@ -533,7 +526,7 @@
           "refId": "A",
           "datasource": {
             "type": "loki",
-            "uid": "${datasource}"
+            "uid": "loki"
           },
           "editorMode": "code",
           "expr": "sum(count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"survey_answer\" | survey=\"$survey\" [$__range]))",
@@ -561,7 +554,7 @@
       "id": 12,
       "datasource": {
         "type": "loki",
-        "uid": "${datasource}"
+        "uid": "loki"
       },
       "gridPos": {
         "h": 6,
@@ -576,7 +569,7 @@
           "refId": "A",
           "datasource": {
             "type": "loki",
-            "uid": "${datasource}"
+            "uid": "loki"
           },
           "editorMode": "code",
           "expr": "sum(count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"survey_dismiss\" | survey=\"$survey\" [$__range]))",
@@ -604,7 +597,7 @@
       "id": 13,
       "datasource": {
         "type": "loki",
-        "uid": "${datasource}"
+        "uid": "loki"
       },
       "gridPos": {
         "h": 6,
@@ -620,7 +613,7 @@
           "refId": "A",
           "datasource": {
             "type": "loki",
-            "uid": "${datasource}"
+            "uid": "loki"
           },
           "editorMode": "code",
           "expr": "sum(count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"survey_answer\" | survey=\"$survey\" [$__range])) / sum(count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=~\"survey_answer|survey_dismiss\" | survey=\"$survey\" [$__range]))",
@@ -649,7 +642,7 @@
       "id": 14,
       "datasource": {
         "type": "loki",
-        "uid": "${datasource}"
+        "uid": "loki"
       },
       "gridPos": {
         "h": 6,
@@ -664,7 +657,7 @@
           "refId": "A",
           "datasource": {
             "type": "loki",
-            "uid": "${datasource}"
+            "uid": "loki"
           },
           "editorMode": "code",
           "expr": "sum by (choice) (count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"survey_answer\" | survey=\"$survey\" [$__range]))",
@@ -690,7 +683,7 @@
       "id": 15,
       "datasource": {
         "type": "loki",
-        "uid": "${datasource}"
+        "uid": "loki"
       },
       "gridPos": {
         "h": 9,
@@ -706,7 +699,7 @@
           "refId": "A",
           "datasource": {
             "type": "loki",
-            "uid": "${datasource}"
+            "uid": "loki"
           },
           "editorMode": "code",
           "expr": "sum by (exp_${experiment}, choice) (count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"survey_answer\" | survey=\"$survey\" | exp_${experiment} != \"\" [$__range]))",
@@ -735,7 +728,7 @@
       "id": 16,
       "datasource": {
         "type": "loki",
-        "uid": "${datasource}"
+        "uid": "loki"
       },
       "gridPos": {
         "h": 9,
@@ -750,7 +743,7 @@
           "refId": "A",
           "datasource": {
             "type": "loki",
-            "uid": "${datasource}"
+            "uid": "loki"
           },
           "editorMode": "code",
           "expr": "sum by (choice) (count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"survey_answer\" | survey=\"$survey\" [$__auto]))",
@@ -785,7 +778,7 @@
       "id": 17,
       "datasource": {
         "type": "loki",
-        "uid": "${datasource}"
+        "uid": "loki"
       },
       "gridPos": {
         "h": 8,
@@ -801,7 +794,7 @@
           "refId": "A",
           "datasource": {
             "type": "loki",
-            "uid": "${datasource}"
+            "uid": "loki"
           },
           "editorMode": "code",
           "expr": "sum by (surface, layout, choice) (count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"survey_answer\" | survey=\"$survey\" [$__range]))",
@@ -835,6 +828,20 @@
       "options": {
         "showHeader": true
       }
+    }
+  ],
+  "links": [
+    {
+      "title": "Hisar: uygulamalar",
+      "type": "link",
+      "url": "/d/hisar-apps",
+      "icon": "dashboard",
+      "tooltip": "All Hisar apps on one screen",
+      "keepTime": true,
+      "includeVars": false,
+      "targetBlank": false,
+      "asDropdown": false,
+      "tags": []
     }
   ]
 }

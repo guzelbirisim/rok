@@ -1,14 +1,4 @@
 {
-  "__inputs": [
-    {
-      "name": "DS_PROMETHEUS",
-      "label": "Prometheus",
-      "description": "Prometheus scraping Rok's METRICS_PORT",
-      "type": "datasource",
-      "pluginId": "prometheus",
-      "pluginName": "Prometheus"
-    }
-  ],
   "__requires": [
     {
       "type": "grafana",
@@ -38,23 +28,25 @@
   },
   "refresh": "",
   "templating": {
-    "list": [
-      {
-        "name": "datasource",
-        "label": "Prometheus",
-        "type": "datasource",
-        "query": "prometheus",
-        "current": {
-          "text": "${DS_PROMETHEUS}",
-          "value": "${DS_PROMETHEUS}"
-        },
-        "hide": 0,
-        "refresh": 1
-      }
-    ]
+    "list": []
   },
   "annotations": {
-    "list": []
+    "list": [
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "enable": true,
+        "name": "Deploy",
+        "iconColor": "purple",
+        "step": "60s",
+        "useValueForTime": true,
+        "titleFormat": "Deploy ({{container}})",
+        "textFormat": "{{image_id}}",
+        "expr": "max by (namespace, container, image_id) (kube_pod_start_time{namespace=\"rok-preview\"} * on(namespace, pod) group_left(container, image_id) kube_pod_container_info{namespace=\"rok-preview\",container=\"rok\"}) * 1000"
+      }
+    ]
   },
   "panels": [
     {
@@ -77,7 +69,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 4,
@@ -90,12 +82,12 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "max(rok_active_users{window=\"1d\"})",
           "legendFormat": "",
-          "range": true,
-          "instant": false
+          "range": false,
+          "instant": true
         }
       ],
       "fieldConfig": {
@@ -111,7 +103,7 @@
           "values": false
         },
         "colorMode": "value",
-        "graphMode": "area",
+        "graphMode": "none",
         "textMode": "auto"
       }
     },
@@ -122,7 +114,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 4,
@@ -135,12 +127,12 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "max(rok_active_users{window=\"7d\"})",
           "legendFormat": "",
-          "range": true,
-          "instant": false
+          "range": false,
+          "instant": true
         }
       ],
       "fieldConfig": {
@@ -156,7 +148,7 @@
           "values": false
         },
         "colorMode": "value",
-        "graphMode": "area",
+        "graphMode": "none",
         "textMode": "auto"
       }
     },
@@ -167,7 +159,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 4,
@@ -180,12 +172,12 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "max(rok_active_servers{window=\"1d\"})",
           "legendFormat": "",
-          "range": true,
-          "instant": false
+          "range": false,
+          "instant": true
         }
       ],
       "fieldConfig": {
@@ -201,7 +193,7 @@
           "values": false
         },
         "colorMode": "value",
-        "graphMode": "area",
+        "graphMode": "none",
         "textMode": "auto"
       }
     },
@@ -212,7 +204,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 4,
@@ -225,12 +217,12 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "max(rok_active_servers{window=\"7d\"})",
           "legendFormat": "",
-          "range": true,
-          "instant": false
+          "range": false,
+          "instant": true
         }
       ],
       "fieldConfig": {
@@ -246,7 +238,7 @@
           "values": false
         },
         "colorMode": "value",
-        "graphMode": "area",
+        "graphMode": "none",
         "textMode": "auto"
       }
     },
@@ -257,7 +249,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 4,
@@ -270,12 +262,12 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "max(rok_quest_players_1d)",
           "legendFormat": "",
-          "range": true,
-          "instant": false
+          "range": false,
+          "instant": true
         }
       ],
       "fieldConfig": {
@@ -291,7 +283,7 @@
           "values": false
         },
         "colorMode": "value",
-        "graphMode": "area",
+        "graphMode": "none",
         "textMode": "auto"
       }
     },
@@ -302,7 +294,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 4,
@@ -315,12 +307,12 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum(max by (kind) (rok_learn_completions_1d))",
           "legendFormat": "",
-          "range": true,
-          "instant": false
+          "range": false,
+          "instant": true
         }
       ],
       "fieldConfig": {
@@ -336,7 +328,7 @@
           "values": false
         },
         "colorMode": "value",
-        "graphMode": "area",
+        "graphMode": "none",
         "textMode": "auto"
       }
     },
@@ -347,7 +339,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -360,7 +352,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "max by (window) (rok_active_users)",
           "legendFormat": "users {{window}}",
@@ -371,10 +363,21 @@
           "refId": "B",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "max by (window) (rok_active_servers)",
           "legendFormat": "servers {{window}}",
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "A_prev",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (window) (rok_active_users offset 7d)",
+          "legendFormat": "users {{window}} (geçen hafta)",
           "range": true,
           "instant": false
         }
@@ -383,7 +386,23 @@
         "defaults": {
           "unit": "short"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*geçen hafta.*"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [10, 10]
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -404,7 +423,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -417,10 +436,21 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "max by (mode) (rok_games_started_1d)",
           "legendFormat": "{{mode}}",
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "A_prev",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (mode) (rok_games_started_1d offset 7d)",
+          "legendFormat": "{{mode}} (geçen hafta)",
           "range": true,
           "instant": false
         }
@@ -429,7 +459,23 @@
         "defaults": {
           "unit": "short"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*geçen hafta.*"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [10, 10]
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -450,7 +496,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -463,7 +509,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "max by (kind) (rok_learn_completions_1d)",
           "legendFormat": "{{kind}}",
@@ -509,7 +555,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -522,7 +568,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum(increase(rok_client_events_total{name=\"challenge\", step=\"sent\"}[$__range]))",
           "legendFormat": "sent",
@@ -533,7 +579,7 @@
           "refId": "B",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum(increase(rok_client_events_total{name=\"challenge\", step=\"accepted\"}[$__range]))",
           "legendFormat": "accepted",
@@ -544,7 +590,7 @@
           "refId": "C",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum(increase(rok_client_events_total{name=\"challenge\", step=\"declined\"}[$__range]))",
           "legendFormat": "declined",
@@ -555,7 +601,7 @@
           "refId": "D",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum(increase(rok_client_events_total{name=\"challenge\", step=\"expired\"}[$__range]))",
           "legendFormat": "expired",
@@ -586,7 +632,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -599,7 +645,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum(increase(rok_client_events_total{name=\"table\", step=\"opened\"}[$__range]))",
           "legendFormat": "opened",
@@ -610,7 +656,7 @@
           "refId": "B",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum(increase(rok_client_events_total{name=\"table\", step=\"started\"}[$__range]))",
           "legendFormat": "started",
@@ -621,7 +667,7 @@
           "refId": "C",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum(increase(rok_client_events_total{name=\"table\", step=\"left\"}[$__range]))",
           "legendFormat": "left",
@@ -652,7 +698,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -665,7 +711,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum(increase(rok_client_events_total{name=\"quest_start\"}[$__range]))",
           "legendFormat": "started",
@@ -676,7 +722,7 @@
           "refId": "B",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum(increase(rok_client_events_total{name=\"quest_end\"}[$__range]))",
           "legendFormat": "finished",
@@ -687,7 +733,7 @@
           "refId": "C",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum(increase(rok_client_events_total{name=\"quest_end\", step=\"won\"}[$__range]))",
           "legendFormat": "won",
@@ -698,7 +744,7 @@
           "refId": "D",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum(increase(rok_client_events_total{name=\"quest_recap_post\"}[$__range]))",
           "legendFormat": "recap posted",
@@ -709,7 +755,7 @@
           "refId": "E",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum(increase(rok_client_events_total{name=\"quest_play_now\"}[$__range]))",
           "legendFormat": "Play now!",
@@ -740,7 +786,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -753,7 +799,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum(increase(rok_client_events_total{name=\"lesson\", step=\"started\"}[$__range]))",
           "legendFormat": "started",
@@ -764,7 +810,7 @@
           "refId": "B",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum(increase(rok_client_events_total{name=\"lesson\", step=\"finished\"}[$__range]))",
           "legendFormat": "finished",
@@ -795,7 +841,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -808,7 +854,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum(increase(rok_client_events_total{name=\"app_launch\"}[$__range]))",
           "legendFormat": "launches",
@@ -819,7 +865,7 @@
           "refId": "B",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum(increase(rok_client_events_total{name=\"mode_pick\"}[$__range]))",
           "legendFormat": "mode picked",
@@ -830,7 +876,7 @@
           "refId": "C",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum(increase(rok_client_events_total{name=\"game_start\"}[$__range]))",
           "legendFormat": "game started",
@@ -841,7 +887,7 @@
           "refId": "D",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum(increase(rok_client_events_total{name=\"game_end\", step!=\"watching\"}[$__range]))",
           "legendFormat": "game finished (players)",
@@ -872,7 +918,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -885,7 +931,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum(increase(rok_client_events_total{name=\"game_end\", step=\"win\"}[$__range]))",
           "legendFormat": "win",
@@ -896,7 +942,7 @@
           "refId": "B",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum(increase(rok_client_events_total{name=\"game_end\", step=\"loss\"}[$__range]))",
           "legendFormat": "loss",
@@ -907,7 +953,7 @@
           "refId": "C",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum(increase(rok_client_events_total{name=\"game_end\", step=\"draw\"}[$__range]))",
           "legendFormat": "draw",
@@ -918,7 +964,7 @@
           "refId": "D",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum(increase(rok_client_events_total{name=\"game_end\", step=\"aborted\"}[$__range]))",
           "legendFormat": "aborted",
@@ -929,7 +975,7 @@
           "refId": "E",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum(increase(rok_client_events_total{name=\"game_end\", step=\"watching\"}[$__range]))",
           "legendFormat": "watching",
@@ -973,7 +1019,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -986,10 +1032,21 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum by (mode) (increase(rok_client_events_total{name=\"game_start\"}[$__rate_interval]))",
           "legendFormat": "{{mode}}",
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "A_prev",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (mode) (increase(rok_client_events_total{name=\"game_start\"}[$__rate_interval] offset 7d))",
+          "legendFormat": "{{mode}} (geçen hafta)",
           "range": true,
           "instant": false
         }
@@ -998,7 +1055,23 @@
         "defaults": {
           "unit": "short"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*geçen hafta.*"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [10, 10]
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -1019,7 +1092,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -1032,10 +1105,21 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum by (surface, platform) (increase(rok_client_events_total{name=\"app_launch\"}[$__rate_interval]))",
           "legendFormat": "{{surface}} {{platform}}",
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "A_prev",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (surface, platform) (increase(rok_client_events_total{name=\"app_launch\"}[$__rate_interval] offset 7d))",
+          "legendFormat": "{{surface}} {{platform}} (geçen hafta)",
           "range": true,
           "instant": false
         }
@@ -1044,7 +1128,23 @@
         "defaults": {
           "unit": "short"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*geçen hafta.*"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [10, 10]
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -1065,7 +1165,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -1078,10 +1178,21 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum by (layout) (increase(rok_client_events_total{name=\"screen_view\"}[$__rate_interval]))",
           "legendFormat": "{{layout}}",
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "A_prev",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (layout) (increase(rok_client_events_total{name=\"screen_view\"}[$__rate_interval] offset 7d))",
+          "legendFormat": "{{layout}} (geçen hafta)",
           "range": true,
           "instant": false
         }
@@ -1090,7 +1201,23 @@
         "defaults": {
           "unit": "short"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*geçen hafta.*"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [10, 10]
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -1111,7 +1238,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -1124,10 +1251,21 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum by (name) (increase(rok_client_events_total{name=~\"help_open|tip_dismiss|setting\"}[$__rate_interval]))",
           "legendFormat": "{{name}}",
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "A_prev",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (name) (increase(rok_client_events_total{name=~\"help_open|tip_dismiss|setting\"}[$__rate_interval] offset 7d))",
+          "legendFormat": "{{name}} (geçen hafta)",
           "range": true,
           "instant": false
         }
@@ -1136,7 +1274,23 @@
         "defaults": {
           "unit": "short"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*geçen hafta.*"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [10, 10]
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -1157,7 +1311,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -1170,7 +1324,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum by (name) (increase(rok_client_events_total{name=~\"lesson|puzzle|placement|exercise|openings|endgame\"}[$__rate_interval]))",
           "legendFormat": "{{name}}",
@@ -1203,7 +1357,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -1216,7 +1370,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "prometheus"
           },
           "expr": "sum by (name) (increase(rok_client_events_total{name=~\"watch_all|simul|chaos|rematch|give_time|keep_playing\"}[$__rate_interval]))",
           "legendFormat": "{{name}}",
@@ -1241,6 +1395,86 @@
           "sort": "desc"
         }
       }
+    },
+    {
+      "id": 25,
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 63
+      },
+      "type": "barchart",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "title": "Hour of day (TSİ): games started, last 7 days",
+      "description": "game_start events per hour in Turkey time over the last 7 days, from Loki. Tall bars are when to schedule events and releases away from.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum by (h) (count_over_time({cluster=\"dev\", namespace=\"rok-preview\", stream=\"telemetry\"} |= \"game_start\" | json | name=\"game_start\" | label_format h=`{{ date \"15\" (unixToTime (printf \"%d\" (add (unixEpoch __timestamp__) 10800))) }}` [7d]))",
+          "legendFormat": "{{h}}",
+          "queryType": "instant"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "h",
+                "desc": false
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "h",
+        "orientation": "vertical",
+        "showValue": "auto",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    }
+  ],
+  "links": [
+    {
+      "title": "Hisar: uygulamalar",
+      "type": "link",
+      "url": "/d/hisar-apps",
+      "icon": "dashboard",
+      "tooltip": "All Hisar apps on one screen",
+      "keepTime": true,
+      "includeVars": false,
+      "targetBlank": false,
+      "asDropdown": false,
+      "tags": []
     }
   ]
 }
