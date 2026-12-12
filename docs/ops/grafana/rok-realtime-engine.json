@@ -17,7 +17,7 @@
   "title": "Rok: realtime and engine",
   "description": "WebSockets, rooms, live sessions and the Stockfish pool.",
   "tags": ["rok"],
-  "timezone": "utc",
+  "timezone": "browser",
   "editable": true,
   "graphTooltip": 1,
   "schemaVersion": 39,
