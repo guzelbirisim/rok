@@ -17,7 +17,7 @@
   "title": "Rok: Discord",
   "description": "Discord API calls, rate limits, interactions and Daily quest messages.",
   "tags": ["rok"],
-  "timezone": "utc",
+  "timezone": "browser",
   "editable": true,
   "graphTooltip": 1,
   "schemaVersion": 39,

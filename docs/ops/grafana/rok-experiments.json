@@ -17,7 +17,7 @@
   "title": "Rok: experiments and surveys",
   "description": "A/B variants (per room) and fixed-choice survey answers from the anonymous telemetry stream. Labels and counts only.",
   "tags": ["rok"],
-  "timezone": "utc",
+  "timezone": "browser",
   "editable": true,
   "graphTooltip": 1,
   "schemaVersion": 39,
@@ -206,7 +206,7 @@
         "reduceOptions": {
           "calcs": ["lastNotNull"],
           "fields": "",
-          "values": false
+          "values": true
         },
         "pieType": "donut",
         "legend": {
@@ -253,7 +253,7 @@
         "reduceOptions": {
           "calcs": ["lastNotNull"],
           "fields": "",
-          "values": false
+          "values": true
         },
         "colorMode": "value",
         "graphMode": "none",
@@ -283,16 +283,22 @@
             "uid": "loki"
           },
           "editorMode": "code",
-          "expr": "sum by (exp_${experiment}, outcome) (count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"game_end\" | exp_${experiment} != \"\" [$__range]))",
-          "legendFormat": "{{exp_${experiment}}} {{outcome}}",
+          "expr": "sum by (bar) (count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"game_end\" | exp_${experiment} != \"\" | label_format bar=`{{ .exp_${experiment} }} · {{ .outcome }}` [$__range]))",
+          "legendFormat": "{{bar}}",
           "queryType": "instant"
         }
       ],
       "transformations": [
         {
-          "id": "reduce",
+          "id": "sortBy",
           "options": {
-            "reducers": ["lastNotNull"]
+            "fields": {},
+            "sort": [
+              {
+                "field": "bar",
+                "desc": false
+              }
+            ]
           }
         }
       ],
@@ -301,8 +307,10 @@
         "showValue": "auto",
         "legend": {
           "displayMode": "list",
-          "placement": "bottom"
-        }
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "xField": "bar"
       }
     },
     {
@@ -343,7 +351,7 @@
         "reduceOptions": {
           "calcs": ["lastNotNull"],
           "fields": "",
-          "values": false
+          "values": true
         },
         "orientation": "horizontal",
         "displayMode": "basic"
@@ -397,7 +405,8 @@
             "renameByName": {
               "exp_${experiment}": "variant",
               "value": "picked",
-              "Value": "changes"
+              "Value": "changes",
+              "Value #A": "changes"
             }
           }
         }
@@ -538,7 +547,20 @@
         "defaults": {
           "unit": "short"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Answers"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "reduceOptions": {
@@ -581,7 +603,20 @@
         "defaults": {
           "unit": "short"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Dismissed"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "reduceOptions": {
@@ -626,7 +661,20 @@
           "unit": "percentunit",
           "decimals": 0
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Answer rate"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "reduceOptions": {
@@ -669,7 +717,7 @@
         "reduceOptions": {
           "calcs": ["lastNotNull"],
           "fields": "",
-          "values": false
+          "values": true
         },
         "pieType": "donut",
         "legend": {
@@ -702,16 +750,22 @@
             "uid": "loki"
           },
           "editorMode": "code",
-          "expr": "sum by (exp_${experiment}, choice) (count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"survey_answer\" | survey=\"$survey\" | exp_${experiment} != \"\" [$__range]))",
-          "legendFormat": "{{exp_${experiment}}} {{choice}}",
+          "expr": "sum by (bar) (count_over_time({cluster=\"$cluster\", namespace=\"$namespace\", stream=\"telemetry\"} | json | name=\"survey_answer\" | survey=\"$survey\" | exp_${experiment} != \"\" | label_format bar=`{{ .exp_${experiment} }} · {{ .choice }}` [$__range]))",
+          "legendFormat": "{{bar}}",
           "queryType": "instant"
         }
       ],
       "transformations": [
         {
-          "id": "reduce",
+          "id": "sortBy",
           "options": {
-            "reducers": ["lastNotNull"]
+            "fields": {},
+            "sort": [
+              {
+                "field": "bar",
+                "desc": false
+              }
+            ]
           }
         }
       ],
@@ -720,8 +774,10 @@
         "showValue": "auto",
         "legend": {
           "displayMode": "list",
-          "placement": "bottom"
-        }
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "xField": "bar"
       }
     },
     {
@@ -820,7 +876,8 @@
               "Time": true
             },
             "renameByName": {
-              "Value": "answers"
+              "Value": "answers",
+              "Value #A": "answers"
             }
           }
         }

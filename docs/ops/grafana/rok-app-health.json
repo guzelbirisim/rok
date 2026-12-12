@@ -17,7 +17,7 @@
   "title": "Rok: app health",
   "description": "HTTP and tRPC latency and errors, client errors, Web Vitals, process health.",
   "tags": ["rok"],
-  "timezone": "utc",
+  "timezone": "browser",
   "editable": true,
   "graphTooltip": 1,
   "schemaVersion": 39,

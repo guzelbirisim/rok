@@ -17,7 +17,7 @@
   "title": "Rok: product usage",
   "description": "Anonymous usage: daily aggregates from the database and funnels from client event counters. Numbers only.",
   "tags": ["rok"],
-  "timezone": "utc",
+  "timezone": "browser",
   "editable": true,
   "graphTooltip": 1,
   "schemaVersion": 39,
@@ -1425,10 +1425,6 @@
         }
       ],
       "transformations": [
-        {
-          "id": "merge",
-          "options": {}
-        },
         {
           "id": "sortBy",
           "options": {
