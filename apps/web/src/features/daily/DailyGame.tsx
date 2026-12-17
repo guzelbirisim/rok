@@ -1,7 +1,7 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { msg, plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { type MoveInput, moveToUci, replayMoves } from '@rok/rules';
+import { type MoveInput, moveToUci, otherSide, replayMoves } from '@rok/rules';
 import {
   bucket,
   COUNT_EDGES,
@@ -17,10 +17,11 @@ import { useMutation } from '@tanstack/react-query';
 import { TRPCClientError } from '@trpc/client';
 import { Chess } from 'chess.js';
 import { Flag, LifeBuoy } from 'lucide-react';
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { type ComponentProps, type ReactNode, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { useGameScreen } from '@/app/shell/chrome';
 import { Board8 } from '@/boards/Board8';
+import { FlipBoardButton } from '@/boards/BoardFlip';
 import { GameFrame } from '@/boards/GameFrame';
 import { usePremove } from '@/boards/usePremove';
 import { levelStrength } from '@/lib/engine/levels';
@@ -81,6 +82,7 @@ interface Caught {
 
 interface Props {
   attempt: DailyAttemptView;
+  flip: ComponentProps<typeof FlipBoardButton>;
   /** Today's board, for the party hints. */
   board: DailyLeaderboard | undefined;
   streak: number;
@@ -96,7 +98,7 @@ function lastMoveOf(moves: readonly string[]): { from: string; to: string } | nu
 }
 
 /** Canvas 03, 28 and 25: playing the quest. Your move goes to the server, which answers with the bot's reply. */
-export function DailyGame({ attempt: initial, board, streak, onFinished, onSync }: Props) {
+export function DailyGame({ attempt: initial, flip, board, streak, onFinished, onSync }: Props) {
   const { t, i18n } = useLingui();
   const trpc = useTRPC();
   const me = useSession((s) => s.user);
@@ -209,6 +211,7 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
   }
 
   const shownFen = pending?.fen ?? attempt.fen;
+  const orientation = flip.flipped ? otherSide(attempt.color) : attempt.color;
   const premove = usePremove({
     id: `daily:${attempt.number}`,
     fen: shownFen,
@@ -221,21 +224,21 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
     <FinalPauseContext value={pausing}>
       <Board8
         fen={shownFen}
-        orientation={attempt.color}
+        orientation={orientation}
         movable={thinking || !playing ? null : attempt.color}
         onMove={onMove}
         lastMove={pending ? { from: pending.from, to: pending.to } : lastMoveOf(attempt.moves)}
         premove={premove}
         reserve={compact ? 12 : 0}
         className={compact ? 'max-h-full w-auto' : 'w-full'}
-        overlay={<BoardEndMarks fen={attempt.fen} orientation={attempt.color} outcome={outcome} />}
+        overlay={<BoardEndMarks fen={attempt.fen} orientation={orientation} outcome={outcome} />}
       />
     </FinalPauseContext>
   );
   const boardWithSticker = (
     <div className="relative h-full w-full">
       {board8}
-      <TurnCueEdge cue={cue} />
+      <TurnCueEdge cue={cue} flipped={flip.flipped} />
       {sticker > 0 && (
         <span
           key={sticker}
@@ -253,7 +256,7 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
   ) : (
     <ConfirmButton
       variant="quiet"
-      className="w-full"
+      className="w-full px-2"
       title={t`Give up today's quest?`}
       description={t`It counts as your one try for the day.`}
       illustration="raisedHand"
@@ -268,7 +271,14 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
   const catchPanel = caught && playing && !thinking && (
     <SafetyNetCatch kind={caught.kind} best={onTrack.stars} onDismiss={() => setCaught(null)} onPlayAnyway={() => onMove(caught.move)} />
   );
-  const controls = catchPanel || giveUp;
+  const controls = wide ? (
+    <div className="flex items-center gap-2">
+      <div className="min-w-0 flex-1">{catchPanel || giveUp}</div>
+      <FlipBoardButton {...flip} />
+    </div>
+  ) : (
+    catchPanel || giveUp
+  );
 
   if (compact) {
     const number = attempt.number;
@@ -283,7 +293,10 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
             </span>
             <StreakChip count={streak} className="h-7 border-2" />
           </div>
-          <MovesCount used={attempt.playerMoves} />
+          <div className="flex items-center justify-between gap-2">
+            <MovesCount used={attempt.playerMoves} />
+            <FlipBoardButton {...flip} className="size-7" />
+          </div>
           <MoveBudget used={attempt.playerMoves} className="h-3.5" />
           <Stars value={onTrack.stars} size="sm" />
           <span className={cn('truncate text-xs font-bold text-muted-foreground', cue && !caught && 'text-primary')}>
@@ -384,6 +397,23 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
     );
   }
 
+  const botBar = (
+    <div className="flex items-center gap-2">
+      <RobotAvatar level={attempt.level} size="sm" thinking={thinking} className="size-8" />
+      <Meter value={attempt.botHealth} tint="pink" label={t`Bot health`} size="sm" />
+      <span className="max-w-24 shrink-0 truncate text-xs font-bold text-muted-foreground">{botLine}</span>
+      <FlipBoardButton {...flip} className="size-8" />
+    </div>
+  );
+  const playerBar = (
+    <div className="flex flex-col gap-2">
+      <MoveBudget used={attempt.playerMoves} className="h-4" />
+      <div className="flex items-center justify-between gap-3">
+        <PartyChips rows={rows} counts={counts} />
+        <SafetyNetState used={attempt.safetyNetUsed} className="ml-auto shrink-0" />
+      </div>
+    </div>
+  );
   return (
     <GameFrame
       board={boardWithSticker}
@@ -400,22 +430,10 @@ export function DailyGame({ attempt: initial, board, streak, onFinished, onSync 
               <span className="font-display text-xl tabular-nums">{formatDuration(timeMs)}</span>
             </Stat>
           </div>
-          <div className="flex items-center gap-2">
-            <RobotAvatar level={attempt.level} size="sm" thinking={thinking} className="size-8" />
-            <Meter value={attempt.botHealth} tint="pink" label={t`Bot health`} size="sm" />
-            <span className="max-w-24 shrink-0 truncate text-xs font-bold text-muted-foreground">{botLine}</span>
-          </div>
+          {flip.flipped ? playerBar : botBar}
         </div>
       }
-      bottom={
-        <div className="flex flex-col gap-2">
-          <MoveBudget used={attempt.playerMoves} className="h-4" />
-          <div className="flex items-center justify-between gap-3">
-            <PartyChips rows={rows} counts={counts} />
-            <SafetyNetState used={attempt.safetyNetUsed} className="ml-auto shrink-0" />
-          </div>
-        </div>
-      }
+      bottom={flip.flipped ? botBar : playerBar}
       controls={controls}
     />
   );
@@ -466,10 +484,10 @@ function SafetyNetCatch({
         </span>
       </p>
       <div className="flex flex-wrap gap-2 gap-y-3">
-        <Button size="sm" onClick={onDismiss}>
+        <Button size="sm" className="h-auto min-h-9 max-w-full whitespace-normal" onClick={onDismiss}>
           <Trans>Pick another move</Trans>
         </Button>
-        <Button size="sm" variant="quiet" onClick={onPlayAnyway}>
+        <Button size="sm" variant="quiet" className="h-auto min-h-9 max-w-full whitespace-normal" onClick={onPlayAnyway}>
           <Trans>Play it anyway</Trans>
         </Button>
       </div>

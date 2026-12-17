@@ -14,6 +14,7 @@ import { EqualIcon, FlagIcon, XIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { type ComponentType, type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 import { Board8 } from '@/boards/Board8';
+import { useBoardFlipped } from '@/boards/BoardFlip';
 import { LeadChip } from '@/boards/CaptureRail';
 import { railsFor, useCaptureTrays } from '@/boards/captureTrays';
 import { usePieces } from '@/boards/pieces';
@@ -43,6 +44,11 @@ type Send = GameViewProps<'handbrain'>['send'];
 type Session = SessionViewOf<'handbrain'>;
 
 const other = (color: Color): Color => (color === 'white' ? 'black' : 'white');
+
+function useBottomColor(game: HandBrainView): Color {
+  const normal = game.you?.color ?? 'white';
+  return useBoardFlipped() ? other(normal) : normal;
+}
 
 function PieceArt({ piece, color, className }: { piece: HandBrainPiece; color: Color; className?: string }) {
   const pieces = usePieces();
@@ -517,19 +523,20 @@ function Controls({ game, send, paused, wide }: { game: HandBrainView; send: Sen
 export function HandBrainGame({ session, game, send, Seat, wide, clocks, frame }: GameViewProps<'handbrain'>) {
   const { shown, onMove, playing, live, premove } = useHandBrainPlay(session, game, send);
   const short = useMediaQuery('(max-height: 700px)');
-  // Short phones (360x640): your own team as a slim line, since the tray right under it already says your job.
   const byBoard = clocks === 'board';
-  const ownSize = !wide && playing && short ? 'sm' : byBoard ? 'bar' : 'md';
-  const bottom = game.you?.color ?? 'white';
+  const bottom = useBottomColor(game);
+  const top = other(bottom);
   const handMoving = !shown && game.legalMoves.length > 0;
   const solo = soloPlayer(session);
   const soloTeam: Color | null = solo?.team === 'white' || solo?.team === 'black' ? solo.team : null;
   const ucis = game.moves.map((m) => m.uci);
   if (shown) ucis.push(shown.uci);
   const captures = useCaptureTrays(game.initialFen, ucis);
-  const team = (color: Color, size: 'bar' | 'sm' | 'md' | 'lg') => (
-    <TeamCard session={session} game={game} color={color} alone={soloTeam === color} Seat={Seat} size={size} />
-  );
+  const team = (color: Color, size?: 'bar' | 'lg') => {
+    // Short phones (360x640): your own team as a slim line, since the tray already says your job.
+    const phoneSize = playing && short && game.you?.color === color ? 'sm' : byBoard ? 'bar' : 'md';
+    return <TeamCard session={session} game={game} color={color} alone={soloTeam === color} Seat={Seat} size={size ?? phoneSize} />;
+  };
   // While paused for a clock, the brain's picker rests too: the tray just says whose turn it is.
   const tray = <Tray game={game} playing={live} send={send} wide={wide} soloTeam={soloTeam} />;
 
@@ -558,19 +565,19 @@ export function HandBrainGame({ session, game, send, Seat, wide, clocks, frame }
       />
     ),
     rails: railsFor(captures.trays, bottom),
-    top: wide ? byBoard && team(other(bottom), 'bar') : team(other(bottom), byBoard ? 'bar' : 'md'),
+    top: wide ? byBoard && team(top, 'bar') : team(top),
     bottom: wide ? (
       byBoard && team(bottom, 'bar')
     ) : (
       <div className="flex flex-col gap-2">
-        {team(bottom, ownSize)}
+        {team(bottom)}
         {tray}
       </div>
     ),
     // The big cards: in this narrow column their clock takes its own row, so team names and jobs aren't cut off.
     left: !byBoard && (
       <>
-        {team(other(bottom), 'lg')}
+        {team(top, 'lg')}
         {team(bottom, 'lg')}
       </>
     ),
@@ -582,7 +589,7 @@ export function HandBrainGame({ session, game, send, Seat, wide, clocks, frame }
 /** PiP: the board, both teams' seats and the called piece. */
 export function HandBrainCompact({ session, game, send, Seat }: CompactViewProps<'handbrain'>) {
   const { t } = useLingui();
-  const bottom = game.you?.color ?? 'white';
+  const bottom = useBottomColor(game);
   const { shown, premove } = useHandBrainPlay(session, game, send);
   const soloTeam = soloPlayer(session)?.team ?? null;
   const { trays } = useCaptureTrays(

@@ -322,6 +322,14 @@ msgstr "Uzman"
 msgid "First steps"
 msgstr "İlk adımlar"
 
+#: apps/web/src/boards/BoardFlip.tsx
+msgid "Flip board"
+msgstr "Tahtayı çevir"
+
+#: apps/web/src/boards/BoardFlip.tsx
+msgid "Flip board (F)"
+msgstr "Tahtayı çevir (F)"
+
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Follow a game live without playing in it."
 msgstr "Bir oyunu oynamadan canlı izlemek."

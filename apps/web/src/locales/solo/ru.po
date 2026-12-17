@@ -9,6 +9,21 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/shared/src/changelog.ts
+msgid "Flip the board during a game with the flip button or F. Only your view changes."
+msgstr "Переворачивай доску во время партии кнопкой или клавишей F. Вид изменится только у тебя."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "Endgame lessons now show your color, whose turn it is and what to aim for."
+msgstr "В уроках по эндшпилю теперь видно, за кого ты играешь, чей ход и какова цель."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "Right-click a square to mark it. Choose the highlight style in Settings."
+msgstr "Нажми на поле правой кнопкой мыши, чтобы отметить его. Выбери стиль выделения в настройках."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
 msgid "Type /rok in any Discord chat to play. /quest opens the Daily quest, /status shows how you did and /share posts your result."
 msgstr "Напиши /rok в любом чате Discord, чтобы играть. /quest открывает Ежедневное задание, /status показывает твой результат, а /share публикует его."
 

@@ -2,9 +2,10 @@ import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { ArmyId, OutReason } from '@rok/rules/chaos';
-import type { ChaosFfaView } from '@rok/shared';
+import { type ChaosFfaView, FOUR_ARMIES, type FourArmy } from '@rok/shared';
 import { ArmchairIcon, FlagIcon, SkullIcon, TimerIcon } from 'lucide-react';
 import type { CSSProperties } from 'react';
+import { useBoardFlipped } from '@/boards/BoardFlip';
 import { ChaosBoard } from '@/boards/ChaosBoard';
 import { ARMY_COLORS } from '@/boards/fourPlayerGeometry';
 import { cn } from '@/lib/utils';
@@ -24,12 +25,11 @@ import { CenterEndBadge } from '../../session/FinalMarks';
 import { CompactResult } from '../../session/ResultPanel';
 import { useSeatContext } from '../../session/Seat';
 import { PlayerLabel } from '../fourplayer/ArmyBadge';
+import { crossView } from '../fourplayer/crossView';
 import { RESIGN_BUTTON } from '../shared/GameActions';
 import type { CompactViewProps, GameViewProps } from '../types';
 
-type FfaArmy = 'red' | 'blue' | 'yellow' | 'green';
-const FFA_ORDER: readonly FfaArmy[] = ['red', 'blue', 'yellow', 'green'];
-const isFfaArmy = (army: ArmyId): army is FfaArmy => FFA_ORDER.includes(army as FfaArmy);
+const isFfaArmy = (army: ArmyId): army is FourArmy => FOUR_ARMIES.includes(army as FourArmy);
 const colorOf = (army: ArmyId) => (isFfaArmy(army) ? ARMY_COLORS[army] : '#a3a3b5');
 
 const OUT_TEXT: Record<OutReason, MessageDescriptor> = {
@@ -41,14 +41,9 @@ const OUT_TEXT: Record<OutReason, MessageDescriptor> = {
   abandoned: msg`Left the game`,
 };
 
-/** You at the bottom; spectators from the first army's side. */
-const bottomOf = (game: ChaosFfaView): ArmyId => game.you ?? game.config.armies[0] ?? 'red';
-
-/** Seated armies clockwise from the bottom one. */
-function seatOrder(game: ChaosFfaView): ArmyId[] {
-  const armies = game.config.armies;
-  const start = Math.max(0, armies.indexOf(bottomOf(game)));
-  return [...armies.slice(start), ...armies.slice(0, start)];
+function useFfaView(game: ChaosFfaView) {
+  const home = (game.you ?? game.config.armies[0]) as FourArmy;
+  return crossView(home, useBoardFlipped(), (army) => game.config.armies.includes(army));
 }
 
 export function ChaosFfaGame(props: GameViewProps<'chaosffa'>) {
@@ -57,12 +52,13 @@ export function ChaosFfaGame(props: GameViewProps<'chaosffa'>) {
 
 function FfaDraft({ game, send, Seat, wide, frame }: GameViewProps<'chaosffa'>) {
   const { t } = useLingui();
-  const draft = useDraftScreen(game, send, bottomOf(game));
-  const order = seatOrder(game);
+  const { bottom, boardTurns, order } = useFfaView(game);
+  const draft = useDraftScreen(game, send, bottom);
   const chips = <MutatorChips mutators={game.config} rolled={game.rolled} />;
   if (wide) {
     return frame({
       board: draft.board,
+      boardTurns,
       top: draft.status,
       left: (
         <>
@@ -81,6 +77,7 @@ function FfaDraft({ game, send, Seat, wide, frame }: GameViewProps<'chaosffa'>) 
   }
   return frame({
     board: draft.board,
+    boardTurns,
     top: (
       <div className="flex flex-col gap-2">
         {chips}
@@ -175,7 +172,7 @@ function ArmyCorner({
 }
 
 /** The corner of the army nobody plays (3 players): a dashed, muted card so the gap reads as on purpose. */
-function EmptyCorner({ army }: { army: FfaArmy }) {
+function EmptyCorner({ army }: { army: FourArmy }) {
   const { t } = useLingui();
   return (
     <div className="@container grid size-full place-items-center rounded-xl border-3 border-dashed border-muted-foreground/45 bg-surface-3/40 text-center text-muted-foreground">
@@ -195,8 +192,7 @@ function EmptyCorner({ army }: { army: FfaArmy }) {
 
 function FfaPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewProps<'chaosffa'>) {
   const { t } = useLingui();
-  const bottom = bottomOf(game);
-  const order = seatOrder(game);
+  const { bottom, boardTurns, order } = useFfaView(game);
   const play = useChaosPlay(session.id, game, send);
   const outOf = (army: ArmyId) => game.board?.armies.find((a) => a.id === army)?.out ?? null;
   const myOut = game.you ? outOf(game.you) : null;
@@ -213,7 +209,7 @@ function FfaPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewPro
 
   // With 3 players the fourth army's arm stays on the board, so its corner says why nobody sits there.
   const corners = Object.fromEntries(
-    FFA_ORDER.map((army) => [
+    FOUR_ARMIES.map((army) => [
       army,
       game.config.armies.includes(army) ? (
         <ArmyCorner
@@ -306,6 +302,7 @@ function FfaPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewPro
   if (wide) {
     return frame({
       board,
+      boardTurns,
       left: (
         <>
           {chips}
@@ -328,6 +325,7 @@ function FfaPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewPro
   const lastSan = <span className="normal-case">{last?.san}</span>;
   return frame({
     board,
+    boardTurns,
     top: (
       <div className="flex flex-col gap-2">
         {chips}
@@ -365,7 +363,7 @@ function FfaPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewPro
 
 /** PiP: the cross board beside the players in turn order. */
 export function ChaosFfaCompact({ session, game, send, Seat }: CompactViewProps<'chaosffa'>) {
-  const order = seatOrder(game);
+  const { bottom, order } = useFfaView(game);
   // The bar in each army's color doubles as the legend for the tiny board.
   const seats = order.map((army) => <Seat key={army} seatId={army} size="sm" bar />);
   if (game.phase === 'draft') {
@@ -382,7 +380,7 @@ export function ChaosFfaCompact({ session, game, send, Seat }: CompactViewProps<
           id={session.id}
           game={game}
           send={send}
-          bottom={bottomOf(game)}
+          bottom={bottom}
           overlay={<CenterEndBadge result={session.result} />}
           className="rounded-xl p-0.5 [--board-reserve:12px]"
         />

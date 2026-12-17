@@ -6,6 +6,7 @@ import { Chess } from 'chess.js';
 import { ArrowRight, Lightbulb, RotateCcw } from 'lucide-react';
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { type Arrow, Board8 } from '@/boards/Board8';
+import { useBoardFlipped } from '@/boards/BoardFlip';
 import type { BoardMarks } from '@/boards/boardMarks';
 import { squareXY } from '@/boards/boardMarks';
 import { useMediaQuery } from '@/lib/useMediaQuery';
@@ -575,10 +576,11 @@ function CollectStep({ step, frame, onMistake, onDone, reserve }: StepProps<'col
 
 /** Gold stars on the squares still to collect, drawn over the board squares. */
 function TargetStars({ squares }: { squares: readonly string[] }) {
+  const flipped = useBoardFlipped();
   return (
     <div className="pointer-events-none absolute inset-0">
       {squares.map((sq) => {
-        const p = squareXY(sq, 'white');
+        const p = squareXY(sq, flipped ? 'black' : 'white');
         if (!p) return null;
         return (
           <svg

@@ -8,6 +8,7 @@ import {
   type MotifHit,
   type MoveInput,
   moveToUci,
+  otherSide,
   pickMove,
   replayMoves,
   START_FEN,
@@ -37,6 +38,7 @@ import { type Dispatch, type ReactNode, type SetStateAction, useEffect, useMemo,
 import { toast } from 'sonner';
 import { useGameScreen } from '@/app/shell/chrome';
 import { type Arrow, Board8 } from '@/boards/Board8';
+import { FlipBoardButton, useLocalFlip } from '@/boards/BoardFlip';
 import { railsFor, useCaptureTrays } from '@/boards/captureTrays';
 import { GameFrame } from '@/boards/GameFrame';
 import { MoveList } from '@/boards/MoveList';
@@ -147,8 +149,11 @@ function useComputerGame({ game, setGame }: Pick<Props, 'game' | 'setGame'>) {
   const [evaluation, setEvaluation] = useState<{ fen: string; cp: number } | null>(null);
   // When the current turn began, for move times and the clocks.
   const turnStarted = useRef(performance.now());
-  // Derived from the move times, so only new moves (or a takeback) change it.
-  const clocks = useMemo(() => clockTimes({ clock: game.clock, moveTimes: game.moveTimes }), [game.clock, game.moveTimes]);
+  // Keep the same time anchor when a flip or PiP remounts a running clock.
+  const clocks = useMemo(() => {
+    const times = clockTimes({ clock: game.clock, moveTimes: game.moveTimes });
+    return times && { ...times, since: Date.now() };
+  }, [game.clock, game.moveTimes]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the clock restarts whenever the position changes
   useEffect(() => {
@@ -368,7 +373,9 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
   const opening = useOpening(fens);
   const last = g.steps[g.steps.length - 1];
   const outcome = outcomeOf(game);
-  const botColor = game.color === 'white' ? 'black' : 'white';
+  const flip = useLocalFlip();
+  const botColor = otherSide(game.color);
+  const orientation = flip.flipped ? botColor : game.color;
   const toMove = sideToMove(game.moves);
   const captures = useCaptureTrays(START_FEN, game.moves);
   const myTray = captures.trays[game.color];
@@ -399,7 +406,7 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
   const board = (
     <Board8
       fen={g.fen}
-      orientation={game.color}
+      orientation={orientation}
       movable={game.end ? null : game.color}
       onMove={g.onMove}
       lastMove={last ?? null}
@@ -408,9 +415,13 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
       premove={premove}
       reserve={compact ? 12 : 0}
       className={compact ? 'max-h-full w-auto rounded-xl p-0.5' : 'w-full'}
-      overlay={<BoardEndMarks fen={g.fen} orientation={game.color} outcome={game.end} />}
+      overlay={<BoardEndMarks fen={g.fen} orientation={orientation} outcome={game.end} />}
     />
   );
+  const clockFor = (side: keyof ClockTimes) =>
+    g.clocks ? (
+      <Clock ms={g.clocks[side]} since={g.clocks.since} running={!game.end && toMove === side} yours={side === game.color} size="sm" />
+    ) : undefined;
 
   if (compact) {
     return (
@@ -418,7 +429,10 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
         <div className="flex h-full items-center gap-3 p-1">
           <div className="h-full shrink-0">{board}</div>
           <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
-            <RobotAvatar level={game.level} size="sm" thinking={g.thinking} />
+            <div className="flex w-full items-center justify-between gap-2">
+              <RobotAvatar level={game.level} size="sm" thinking={g.thinking} />
+              <FlipBoardButton {...flip} />
+            </div>
             <span className={cn('font-display text-lg leading-tight', cue && 'text-primary')}>
               {pausing ? null : outcome === 'win' ? (
                 <Trans>You won!</Trans>
@@ -432,7 +446,7 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
                 <Trans>Thinking...</Trans>
               )}
             </span>
-            {g.clocks && <Clock ms={g.clocks[game.color]} running={!game.end && toMove === game.color} size="sm" />}
+            {clockFor(game.color)}
             <span className="truncate text-sm text-muted-foreground">{t(levelName(game.level))}</span>
             {(myTray.lead > 0 || botTray.lead > 0) && (
               <span className="arcade-label text-xs">{myTray.lead > 0 ? t`You +${myTray.lead}` : t`Bot +${botTray.lead}`}</span>
@@ -443,8 +457,6 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
     );
   }
 
-  const clockFor = (side: keyof ClockTimes) =>
-    g.clocks ? <Clock ms={g.clocks[side]} running={!game.end && toMove === side} yours={side === game.color} size="sm" /> : undefined;
   const me = user ?? { name: t`You`, avatarUrl: '' };
   const myCard = <PlayerCard user={me} color={game.color} active={g.myTurn} cue={cue} clock={clockFor(game.color)} className="py-1.5" />;
   const controls = !game.end && (
@@ -495,7 +507,10 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
     // Wide: fills the column's spare height, but never shrinks below the opening and a couple of moves (a
     // shorter screen scrolls the column instead of drawing the opening over the panel above).
     <Panel className={cn('flex flex-col gap-1 p-1.5', wide && 'min-h-28 flex-1')}>
-      <OpeningLine opening={opening} />
+      <div className="flex items-center justify-between gap-1">
+        <OpeningLine opening={opening} />
+        {wide && <FlipBoardButton {...flip} className="ml-auto" />}
+      </div>
       <MoveList sans={g.steps.map((s) => s.san)} current={g.steps.length - 1} className={wide ? 'min-h-0' : 'max-h-56'} />
     </Panel>
   );
@@ -523,9 +538,11 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
       <EngineCredit />
     </>
   );
-  // Wide and untimed: no row under the board (it would shrink it). With panels on both sides your card
-  // sits under the bot's; otherwise your rail beside the board stands for you.
+  // Wide and untimed: keep your card in the side column if there is one, otherwise the rail stands for you.
   const myCardBeside = wide && !g.clocks;
+  const botBar = !both && botRow(true);
+  const myBar = !myCardBeside && myCard;
+  const top = flip.flipped ? myBar : botBar;
 
   return (
     <FinalPauseContext value={pausing}>
@@ -534,12 +551,21 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
           board={
             <div className="relative size-full">
               {board}
-              <TurnCueEdge cue={cue} />
+              <TurnCueEdge cue={cue} flipped={flip.flipped} />
             </div>
           }
-          rails={railsFor(captures.trays, game.color)}
-          top={both ? undefined : botRow(true)}
-          bottom={myCardBeside ? undefined : myCard}
+          rails={railsFor(captures.trays, orientation)}
+          top={
+            wide ? (
+              top
+            ) : (
+              <div className="flex items-center gap-2">
+                <div className="min-w-0 flex-1">{top}</div>
+                <FlipBoardButton {...flip} />
+              </div>
+            )
+          }
+          bottom={flip.flipped ? botBar : myBar}
           // Phones: everything stays on one screen. The hint reason sits over the buttons; the rest opens in a sheet.
           controls={
             wide ? undefined : (
@@ -584,10 +610,11 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
           left={
             both && (
               <>
+                {myCardBeside && flip.flipped && myCard}
                 {botRow(false)}
                 <SpeechBubble text={speechText} />
                 {!game.end && <WhosBetter cp={g.evalCp} />}
-                {myCardBeside && myCard}
+                {myCardBeside && !flip.flipped && myCard}
               </>
             )
           }
@@ -805,7 +832,7 @@ function ThinkingDots() {
 function OpeningLine({ opening }: { opening: Opening | null }) {
   if (!opening) return null;
   return (
-    <span className="flex items-center gap-2 px-2 pt-1 text-xs text-muted-foreground">
+    <span className="flex min-w-0 items-center gap-2 px-2 pt-1 text-xs text-muted-foreground">
       <BookOpen className="size-4 shrink-0 text-accent" />
       <span className="truncate">
         <span className="font-bold text-foreground">{opening.name}</span> {opening.eco}

@@ -5,8 +5,9 @@ import { FOUR_ARMIES, type FourArmy, type FourEvent, type FourPiece, type FourPl
 import { FlagIcon, TrophyIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { type CSSProperties, Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { useBoardFlipped } from '@/boards/BoardFlip';
 import { FourPlayerBoard, NO_MOVES } from '@/boards/FourPlayerBoard';
-import { ARMY_COLORS, parseUci, type Side, sidesFor } from '@/boards/fourPlayerGeometry';
+import { ARMY_COLORS, parseUci } from '@/boards/fourPlayerGeometry';
 import { playSound } from '@/lib/sound';
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
@@ -15,21 +16,18 @@ import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { InfoHint } from '@/ui/kit/InfoHint';
 import { Panel } from '@/ui/kit/Panel';
 import type { TurnCue } from '@/ui/kit/TurnCue';
-import type { BoardTurns } from '../../reactions/placement';
 import { CenterEndBadge } from '../../session/FinalMarks';
 import { CompactResult } from '../../session/ResultPanel';
 import { LOW_MS, useSeatClock, useSeatContext } from '../../session/Seat';
 import { ACTION_BUTTON, ActionRow, RESIGN_BUTTON } from '../shared/GameActions';
 import type { CompactViewProps, GameViewProps } from '../types';
 import { ArmyBadge } from './ArmyBadge';
+import { crossView } from './crossView';
 import { FourEndBanner } from './FourEndBanner';
 import { endMarksOf, FALL_OF } from './fourEnd';
 import { fourMoveSound, fourSoundState } from './moveSound';
 import { ARMY_NAMES } from './names';
 import { useFourPremove } from './useFourPremove';
-
-/** Clockwise from the bottom, the order turns come round from the viewer's seat. */
-const CLOCKWISE: readonly Side[] = ['bottom', 'left', 'top', 'right'];
 
 interface PendingMove {
   ply: number;
@@ -80,10 +78,11 @@ function useMoveSounds(game: FourPlayerView) {
  * through PiP and still plays there when our turn comes.
  */
 function useFourPlay(session: GameViewProps<'fourplayer'>['session'], game: FourPlayerView, send: GameViewProps<'fourplayer'>['send']) {
+  const view = crossView(game.you ?? 'red', useBoardFlipped(), (army) => game.players[army].reason !== 'empty');
   const { pieces, lastMove, onMove, pending } = useOptimisticMove(game, send);
   const playing = game.you !== null && session.status === 'active' && game.players[game.you].status === 'active';
   const premove = useFourPremove(session.id, game, onMove, playing && !pending);
-  return { pieces, lastMove, onMove, pending, playing, premove };
+  return { view, pieces, lastMove, onMove, pending, playing, premove };
 }
 
 function leaderOf(game: Pick<FourPlayerView, 'variant' | 'players'>): FourArmy | null {
@@ -327,14 +326,11 @@ function PremoveCaption() {
 /** The cross-shaped board with a corner badge per army, the players in turn order, the scores and resign or claim. */
 export function FourPlayerGame({ session, game, send, Seat, wide, clocks, frame }: GameViewProps<'fourplayer'>) {
   const { t } = useLingui();
-  const bottom = game.you ?? 'red';
-  const sides = sidesFor(bottom);
-  const { pieces, lastMove, onMove, pending, playing, premove } = useFourPlay(session, game, send);
+  const { view, pieces, lastMove, onMove, pending, playing, premove } = useFourPlay(session, game, send);
+  const { bottom, boardTurns, order } = view;
   useMoveSounds(game);
   const checked = FOUR_ARMIES.filter((a) => game.players[a].inCheck);
   const endMarks = useMemo(() => endMarksOf(game.pieces, game.outcome, game.lastMove), [game.pieces, game.outcome, game.lastMove]);
-  // A 1v1v1 leaves one seat empty: it has no player card, only its empty corner on the board.
-  const order = CLOCKWISE.map((side) => sides[side]).filter((army) => game.players[army].reason !== 'empty');
   const threePlayers = order.length === 3;
   const subtitle = (army: FourArmy) => {
     if (game.variant === 'ffa') return t`${plural(game.players[army].points, { one: '# point', other: '# points' })}`;
@@ -373,7 +369,7 @@ export function FourPlayerGame({ session, game, send, Seat, wide, clocks, frame 
   );
 
   return frame({
-    boardTurns: FOUR_ARMIES.indexOf(bottom) as BoardTurns,
+    boardTurns,
     board: (
       <div className="relative size-full">
         <FourPlayerBoard
@@ -442,11 +438,10 @@ export function FourPlayerGame({ session, game, send, Seat, wide, clocks, frame 
 
 /** PiP: the board beside the players in turn order, and why it ended once it's over. */
 export function FourPlayerCompact({ session, game, send, Seat }: CompactViewProps<'fourplayer'>) {
-  const bottom = game.you ?? 'red';
-  const { pieces, lastMove, premove } = useFourPlay(session, game, send);
+  const { view, pieces, lastMove, premove } = useFourPlay(session, game, send);
+  const { bottom, order } = view;
   useMoveSounds(game);
   const endMarks = useMemo(() => endMarksOf(game.pieces, game.outcome, game.lastMove), [game.pieces, game.outcome, game.lastMove]);
-  const armies = FOUR_ARMIES.filter((army) => game.players[army].reason !== 'empty');
   return (
     <div className="flex h-full items-center gap-2 p-1">
       <div className="relative w-[calc(100dvh-12px)] shrink-0">
@@ -464,7 +459,7 @@ export function FourPlayerCompact({ session, game, send, Seat }: CompactViewProp
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 self-stretch">
         {game.outcome && <FourEndBanner variant={game.variant} outcome={game.outcome} players={game.players} compact />}
-        {armies.map((army) => (
+        {order.map((army) => (
           <div key={army} className="flex min-w-0 items-center gap-1.5">
             <span
               className="grid h-6 min-w-7 place-items-center rounded-lg px-1 font-display text-sm font-bold text-zinc-900 tabular-nums"

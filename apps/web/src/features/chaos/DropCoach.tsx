@@ -36,9 +36,8 @@ function DropLoop({ owner }: { owner: ArmyId }) {
 }
 
 /**
- * One-time coach mark under your pocket the first time a Crazyhouse game hands you a piece. It floats
- * over your seat card (absolutely placed), leaving the board clear and the same size. `above` puts it over
- * the pocket instead, for a pocket at the bottom of a column (beside the board on wide screens).
+ * One-time coach mark for the first Crazyhouse capture. Float it over the seat or the move list,
+ * away from the board, whichever way the player is looking.
  */
 export function DropCoach({ owner, onDone, above = false }: { owner: ArmyId; onDone: () => void; above?: boolean }) {
   const { t } = useLingui();
@@ -47,8 +46,8 @@ export function DropCoach({ owner, onDone, above = false }: { owner: ArmyId; onD
       <div
         role="status"
         className={cn(
-          'absolute left-0 z-30 flex items-center gap-3 rounded-[16px] border-3 border-ink bg-star p-2.5 pr-9 text-ink shadow-[0_4px_0_var(--ink)] animate-in fade-in-0 zoom-in-95',
-          above ? 'bottom-full mb-3 w-full' : 'top-full mt-2 w-[min(20rem,calc(100vw-2rem))]',
+          'absolute left-0 z-30 flex w-full max-w-80 items-center gap-3 rounded-[16px] border-3 border-ink bg-star p-2.5 pr-9 text-ink shadow-[0_4px_0_var(--ink)] animate-in fade-in-0 zoom-in-95',
+          above ? 'bottom-full mb-3' : 'top-full mt-2',
         )}
       >
         <DropLoop owner={owner} />

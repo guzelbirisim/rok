@@ -155,6 +155,17 @@ describe('waitOrSkip', () => {
     }
   });
 
+  it('keeps the final position visible when flipping, without extending the pause', () => {
+    const target = new EventTarget();
+    const done = vi.fn();
+    waitOrSkip(target, FINAL_PAUSE_MS, done);
+    vi.advanceTimersByTime(500);
+    target.dispatchEvent(Object.assign(new Event('keydown'), { key: 'f' }));
+    expect(done).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(FINAL_PAUSE_MS - 500);
+    expect(done).toHaveBeenCalledTimes(1);
+  });
+
   it('does nothing once cancelled', () => {
     const target = new EventTarget();
     const done = vi.fn();

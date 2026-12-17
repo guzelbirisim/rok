@@ -8,6 +8,7 @@ import { motion } from 'motion/react';
 import { type ComponentType, type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Board8 } from '@/boards/Board8';
+import { useBoardFlipped } from '@/boards/BoardFlip';
 import { DragGhost, DropLayer, PieceArt, Pocket } from '@/boards/Pocket';
 import { playSound } from '@/lib/sound';
 import { useElementSize } from '@/lib/useElementSize';
@@ -56,6 +57,13 @@ function colorOn(game: BughouseView, id: BughouseBoardId): Side | null {
   return seat ? (seat.endsWith('white') ? 'white' : 'black') : null;
 }
 
+/** Teammates play opposite colors. Spectators start with Team 1 at the bottom of both boards. */
+function useBoardOrientation(game: BughouseView, id: BughouseBoardId): Side {
+  const homeColor = game.you?.color ?? 'white';
+  const normal = id === (game.you?.board ?? 'a') ? homeColor : other(homeColor);
+  return useBoardFlipped() ? other(normal) : normal;
+}
+
 /** Our play on both boards (a 2v1 solo player has both). Both views run it, so a premove queued in the full view stays through PiP and still plays there. */
 function useBoardPlays(session: Session, game: BughouseView, send: GameViewProps<'bughouse'>['send']): Record<BughouseBoardId, BoardPlay> {
   const playing = game.you !== null && session.status === 'active';
@@ -94,9 +102,15 @@ function PocketRow({
 }) {
   const usable = play && play.color === color;
   return (
-    <div className={cn('flex min-w-0 items-center gap-3', name ? 'h-11' : 'h-10')}>
-      {name && <span className="arcade-label w-14 shrink-0 truncate text-sm">{name}</span>}
-      <Pocket pocket={pocket} color={color} control={usable ? play.control : null} droppable={usable ? play.dropSquares : undefined} />
+    <div className={cn('flex min-w-0 items-center gap-2', name ? 'h-11' : 'h-10')}>
+      {name && <span className="arcade-label w-14 min-w-0 truncate text-sm">{name}</span>}
+      <Pocket
+        pocket={pocket}
+        color={color}
+        control={usable ? play.control : null}
+        droppable={usable ? play.dropSquares : undefined}
+        className={hint ? 'gap-1' : undefined}
+      />
       {hint}
     </div>
   );
@@ -327,7 +341,6 @@ export function BughouseGame({ session, game, send, Seat, wide, clocks, frame }:
   const plays = useBoardPlays(session, game, send);
   const homeId: BughouseBoardId = you?.board ?? 'a';
   const homeColor: Side = you?.color ?? 'white';
-  const orientationOf = (id: BughouseBoardId): Side => colorOn(game, id) ?? (id === homeId ? homeColor : other(homeColor));
 
   const [bigId, setBigId] = useState<BughouseBoardId>(homeId);
   const smallId = otherBoard(bigId);
@@ -340,10 +353,10 @@ export function BughouseGame({ session, game, send, Seat, wide, clocks, frame }:
 
   const big = game.boards[bigId];
   const bigPlay = plays[bigId];
-  const bigOrientation = orientationOf(bigId);
+  const bigOrientation = useBoardOrientation(game, bigId);
   const small = game.boards[smallId];
   const smallPlay = plays[smallId];
-  const smallOrientation = orientationOf(smallId);
+  const smallOrientation = other(bigOrientation);
   useDropSounds(big);
   // A 2v1's solo player also plays the board beside the big one (wide screens): they hear it too.
   useDropSounds(small, wide && smallPlay.color !== null);
@@ -374,7 +387,7 @@ export function BughouseGame({ session, game, send, Seat, wide, clocks, frame }:
     const team = teamLabel(seat?.team ?? 'team2');
     return color === 'white' ? t`White · ${team}` : t`Black · ${team}`;
   };
-  const smallLabel = soloMe ? t`Other board` : smallId === homeId ? t`Your board` : t`Partner`;
+  const smallLabel = !you || soloMe ? t`Other board` : smallId === homeId ? t`Your board` : t`Partner`;
 
   const twoVOneHint = solo && (
     <InfoHint title={msg`2v1`} label={msg`What's 2v1?`}>
@@ -435,23 +448,13 @@ export function BughouseGame({ session, game, send, Seat, wide, clocks, frame }:
   );
   const byBoard = clocks === 'board';
   // Wide screens name the pocket's owner beside it (the seat cards sit in another column); phones have the strip right there.
-  const topPocket = (
-    <PocketRow
-      name={wide && !byBoard ? nameOf(big, other(bigOrientation)) : undefined}
-      pocket={bigPockets[other(bigOrientation)]}
-      color={other(bigOrientation)}
-      play={bigPlay}
-    />
-  );
-  const bottomPocket = (
-    <PocketRow
-      name={wide && !byBoard ? nameOf(big, bigOrientation) : undefined}
-      pocket={bigPockets[bigOrientation]}
-      color={bigOrientation}
-      play={bigPlay}
-      hint={pocketHint}
-    />
-  );
+  const pocketRow = (color: Side) => {
+    const name = wide && !byBoard ? nameOf(big, color) : undefined;
+    const hint = bigPlay.color === color && pocketHint;
+    return <PocketRow name={name} pocket={bigPockets[color]} color={color} play={bigPlay} hint={hint} />;
+  };
+  const topPocket = pocketRow(other(bigOrientation));
+  const bottomPocket = pocketRow(bigOrientation);
 
   const soloName = solo?.user.name ?? '';
 
@@ -470,7 +473,7 @@ export function BughouseGame({ session, game, send, Seat, wide, clocks, frame }:
           board={small}
           play={smallPlay}
           orientation={smallOrientation}
-          label={soloMe ? t`Your other board` : smallId === homeId ? t`Your board` : t`Partner board`}
+          label={!you ? smallLabel : soloMe ? t`Your other board` : smallId === homeId ? t`Your board` : t`Partner board`}
           onSwap={swap}
           Seat={Seat}
           line={seatLine}
@@ -692,7 +695,7 @@ export function BughouseCompact({ session, game, send, Seat }: CompactViewProps<
   const id = due ?? home;
   const board = game.boards[id];
   const play = useBoardPlays(session, game, send)[id];
-  const bottom: Side = colorOn(game, id) ?? (id === home ? (game.you?.color ?? 'white') : other(game.you?.color ?? 'white'));
+  const bottom = useBoardOrientation(game, id);
   const top = other(bottom);
   const note = otherBoardNote(game.outcome, id, teamLabel);
   return (

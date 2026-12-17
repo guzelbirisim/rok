@@ -7,6 +7,7 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import { ArrowLeftIcon, HourglassIcon, LogOutIcon } from 'lucide-react';
 import { type ReactNode, Suspense, useCallback, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
+import { BoardFlipContext, FlipBoardButton, useLocalFlip } from '@/boards/BoardFlip';
 import { GameFrame } from '@/boards/GameFrame';
 import { MoveList } from '@/boards/MoveList';
 import { playSound } from '@/lib/sound';
@@ -116,7 +117,7 @@ export function SessionScreen({ id, rail }: { id: string; rail?: SessionRail }) 
     );
   return (
     <ReactionsProvider session={feed.view}>
-      <LoadedSession feed={feed} view={feed.view} compact={compact} rail={rail} />
+      <LoadedSession key={feed.view.id} feed={feed} view={feed.view} compact={compact} rail={rail} />
     </ReactionsProvider>
   );
 }
@@ -227,6 +228,7 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
   const wide = useMediaQuery(WIDE_QUERY);
   const clocks = useClockPosition();
   const bits = modeBits(view, i18n);
+  const flip = useLocalFlip(view.status !== 'waiting');
   const name = bits.label;
   const { accept } = feed;
   useClaimNavHome(bits.ui.home ?? 'play');
@@ -326,7 +328,7 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
               </div>
             ) : (
               <>
-                {bits.renderCompact(send)}
+                <BoardFlipContext value={flip.flipped}>{bits.renderCompact(send)}</BoardFlipContext>
                 <OfferBadge alerts={alerts} />
                 <ReactionCorner />
               </>
@@ -365,10 +367,10 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
       </SeatProvider>
     );
   }
-  // Your team sits at the bottom; spectators see it from the first seat's side.
+  // Before a local flip, your team sits at the bottom; spectators start on the first seat's side.
   const bottomTeams = playing ? viewerTeams(view) : new Set(view.seats.slice(0, 1).map((s) => s.team));
-  const topSeats = view.seats.filter((s) => !bottomTeams.has(s.team));
-  const bottomSeats = view.seats.filter((s) => bottomTeams.has(s.team));
+  const topSeats = view.seats.filter((s) => bottomTeams.has(s.team) === flip.flipped);
+  const bottomSeats = view.seats.filter((s) => bottomTeams.has(s.team) !== flip.flipped);
   const banner = bannerFor(view, bits.active, bits.minPlayers);
 
   // Rules live in the lobby and the waiting room; a running game keeps just the way out.
@@ -379,6 +381,7 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
       banner={banner}
       status={bits.status}
       stacked={wide}
+      flipButton={<FlipBoardButton {...flip} />}
       actions={
         <>
           <Tip label={t`Back to the lobby`}>
@@ -430,7 +433,7 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
     const board = (
       <div className="relative size-full">
         <ReactionBoard turns={slots.boardTurns}>{slots.board}</ReactionBoard>
-        <TurnCueEdge cue={cue} />
+        <TurnCueEdge cue={cue} flipped={flip.flipped} />
         <OfferLayer alerts={alerts} />
       </div>
     );
@@ -526,7 +529,7 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
         <div className="flex flex-col gap-2" style={tintStyle(bits.ui.tint)}>
           {!wide && rail?.('strip')}
           {!wide && title}
-          {bits.renderGame(send, wide, clocks, frame)}
+          <BoardFlipContext value={flip.flipped}>{bits.renderGame(send, wide, clocks, frame)}</BoardFlipContext>
           {result && view.tournamentId && playing && <TournamentFollower tournamentId={view.tournamentId} currentSessionId={view.id} />}
         </div>
       </FinalPauseContext>
@@ -554,6 +557,7 @@ function SessionTitle({
   banner,
   status,
   stacked,
+  flipButton,
   actions,
 }: {
   label: string;
@@ -561,32 +565,49 @@ function SessionTitle({
   banner: SessionBanner;
   status: string | null;
   stacked: boolean;
+  flipButton: ReactNode;
   actions: ReactNode;
 }) {
   return (
-    <header className={cn('flex min-w-0 gap-2', stacked ? 'flex-col' : 'h-12 items-center')}>
+    <header
+      className={cn(
+        'flex min-w-0 gap-2',
+        stacked ? 'flex-col' : 'items-center max-sm:grid max-sm:min-h-12 max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-y-0.5 sm:h-12',
+      )}
+    >
       <div className="flex min-w-0 flex-1 items-center gap-2">
         {/* The side column is narrow: there a long mode name ("Chaos Duel Surprise · 10+0") wraps, a step smaller, instead of cutting off.
-            On a phone the row keeps its height and the title takes up to two lines, so "Classic 10+0" keeps its clock. */}
+            On a phone the status goes below the title, leaving the action buttons a column of their own. */}
         <h1
           className={cn(
             'arcade-title min-w-0 break-words',
-            stacked ? 'text-lg leading-tight' : 'line-clamp-2 text-xl leading-[1.1] max-[380px]:text-lg',
+            stacked ? 'text-lg leading-tight' : 'line-clamp-2 text-xl leading-[1.1] max-sm:text-sm',
           )}
         >
           {label} <span className="text-accent">{describe}</span>
         </h1>
+        {stacked && <span className="ml-auto">{flipButton}</span>}
       </div>
-      <div className="flex min-w-0 items-center gap-2">
-        {status && (banner.kind === 'your-turn' || banner.kind === 'their-turn') ? (
-          <Chip role="status" tint="star" className={WRAPPING_CHIP}>
-            <span className="line-clamp-2">{status}</span>
-          </Chip>
-        ) : (
-          <StatusChip banner={banner} />
-        )}
-        <StatusHint banner={banner} />
-        <span className={cn('flex shrink-0 items-center gap-1.5', stacked && 'ml-auto')}>{actions}</span>
+      <div className="flex min-w-0 items-center gap-2 max-sm:contents">
+        <div className="flex min-w-0 items-center gap-2 max-sm:row-start-2">
+          {status && (banner.kind === 'your-turn' || banner.kind === 'their-turn') ? (
+            <Chip role="status" tint="star" className={WRAPPING_CHIP}>
+              <span className="line-clamp-2">{status}</span>
+            </Chip>
+          ) : (
+            <StatusChip banner={banner} />
+          )}
+          <StatusHint banner={banner} />
+        </div>
+        <span
+          className={cn(
+            'flex shrink-0 items-center gap-1.5 max-sm:col-start-2 max-sm:row-span-2 max-sm:row-start-1 max-sm:gap-0',
+            stacked && 'ml-auto',
+          )}
+        >
+          {!stacked && flipButton}
+          {actions}
+        </span>
       </div>
     </header>
   );

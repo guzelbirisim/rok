@@ -18,6 +18,14 @@ export interface ChangelogEntry {
 /** What's new, newest first. Add an entry for every release players should hear about. */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: '2026-12-17',
+    notes: [
+      /*i18n*/ 'Flip the board during a game with the flip button or F. Only your view changes.',
+      /*i18n*/ 'Endgame lessons now show your color, whose turn it is and what to aim for.',
+      /*i18n*/ 'Right-click a square to mark it. Choose the highlight style in Settings.',
+    ],
+  },
+  {
     id: '2026-12-08',
     notes: [
       /*i18n*/ 'Type /rok in any Discord chat to play. /quest opens the Daily quest, /status shows how you did and /share posts your result.',

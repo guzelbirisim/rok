@@ -425,6 +425,10 @@ msgstr "De brancas: <0>{first}</0>"
 msgid "Attack"
 msgstr "Ataque"
 
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Back to exercise"
+msgstr "Voltar ao exercício"
+
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "Back to learning"
 msgstr "Voltar ao aprendizado"
@@ -504,6 +508,14 @@ msgstr "Bot nível {bot} · jogando de brancas"
 #: apps/web/src/features/learn/home/links.ts
 msgid "Calculation"
 msgstr "Cálculo"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Capture the pawn or hold the draw for {hold} moves."
+msgstr "Capture o peão ou mantenha o empate por {hold} lances."
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Capture the pawn or stop it for {hold} moves."
+msgstr "Capture o peão ou segure o avanço dele por {hold} lances."
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Captures"
@@ -590,10 +602,6 @@ msgstr "Resolva o xeque primeiro."
 #: apps/web/src/features/learn/exercises/CountingScreen.tsx
 msgid "Defend"
 msgstr "Defesa"
-
-#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
-msgid "Defend as Black"
-msgstr "Defenda de pretas"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "Dismiss"
@@ -712,6 +720,10 @@ msgstr "Das suas últimas 20 partidas"
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Game over. Start a new one to keep practicing."
 msgstr "Fim de jogo. Comece outra para continuar praticando."
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Get your pawn to the last rank and keep the new piece safe."
+msgstr "Leve o peão até a última fileira e proteja a nova peça."
 
 #: apps/web/src/features/learn/puzzles/PlacementPage.tsx
 msgid "Go to Advanced training"
@@ -1147,6 +1159,10 @@ msgstr "Mais uma barra preenchida."
 msgid "One puzzle from each school unit after the first, plus a mate in 2."
 msgstr "Um problema de cada unidade da Escola depois da primeira, mais um mate em 2."
 
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Only your first try counts."
+msgstr "Só a primeira tentativa conta."
+
 #: apps/web/src/features/learn/coach/planView.ts
 msgid "Open"
 msgstr "Abrir"
@@ -1288,10 +1304,6 @@ msgstr "Jogue uma partida de treino"
 msgid "Play again"
 msgstr "Jogar de novo"
 
-#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
-msgid "Play as White"
-msgstr "Jogue de brancas"
-
 #: apps/web/src/features/learn/exercises/StructuresScreen.tsx
 msgid "Play both sides"
 msgstr "Jogue pelos dois lados"
@@ -1323,6 +1335,14 @@ msgstr "Posições que você acerta voltam depois. As que você erra voltam aman
 #: apps/web/src/features/learn/openings/OpeningsPage.tsx
 msgid "Practice"
 msgstr "Praticar"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Practice as Black"
+msgstr "Treinar de pretas"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Practice as White"
+msgstr "Treinar de brancas"
 
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "Practice only: the other side is graded."
@@ -1618,6 +1638,10 @@ msgstr "Comece aqui"
 msgid "Start over"
 msgstr "Recomeçar"
 
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Starting position"
+msgstr "Posição inicial"
+
 #: apps/web/src/features/learn/layout/StepBar.tsx
 msgid "Steps"
 msgstr "Passos"
@@ -1662,6 +1686,10 @@ msgstr "Jogadores fortes perguntam isso a cada lance."
 msgid "Stuck? The coach has an idea for your move."
 msgstr "Travou? O treinador tem uma ideia para seu lance."
 
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Tap a piece, then its destination."
+msgstr "Toque em uma peça e depois na casa de destino."
+
 #: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
 msgid "Tap every threat"
 msgstr "Toque em cada ameaça"
@@ -1694,6 +1722,10 @@ msgstr "Essa é a linha inteira. Agora esconda as dicas e *teste seus conhecimen
 msgid "The board now shows the real position."
 msgstr "O tabuleiro agora mostra a posição real."
 
+#: apps/web/src/features/learn/endgames/endgameRules.ts
+msgid "The bot captured your pawn."
+msgstr "O bot capturou seu peão."
+
 #: apps/web/src/features/learn/endgames/useEndgameGame.ts
 msgid "The bot could not answer."
 msgstr "O bot não conseguiu responder."
@@ -1705,6 +1737,10 @@ msgstr "O bot está pensando. A checagem roda na sua vez."
 #: apps/web/src/features/learn/endgames/parts.tsx
 msgid "The bot plays the best defense in every position. Only correct technique wins."
 msgstr "O bot joga a melhor defesa em toda posição. Só a técnica certa vence."
+
+#: apps/web/src/features/learn/endgames/endgameRules.ts
+msgid "The bot promoted its pawn."
+msgstr "O bot promoveu o peão."
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "The bot won"
@@ -1807,6 +1843,7 @@ msgid "They want to play {san}. Can you stop it?"
 msgstr "O rival quer jogar {san}. Você consegue impedir?"
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "Thinking…"
 msgstr "Pensando…"
 
@@ -2003,14 +2040,6 @@ msgstr "As brancas vencem"
 msgid "Why?"
 msgstr "Por quê?"
 
-#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
-msgid "With perfect play this side can't do better than a draw. See how long you last."
-msgstr "Com jogo perfeito, este lado não consegue mais que um empate. Veja quanto tempo você aguenta."
-
-#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
-msgid "With perfect play this side loses. See how long you last."
-msgstr "Com jogo perfeito, este lado perde. Veja quanto tempo você aguenta."
-
 #: apps/web/src/features/learn/lesson/LessonPlayer.tsx
 msgid "Words:"
 msgstr "Palavras:"
@@ -2099,9 +2128,21 @@ msgstr "Você precisa de {need} de {total} para passar. Tente um novo conjunto."
 msgid "You passed!"
 msgstr "Você passou!"
 
+#: apps/web/src/features/learn/endgames/endgameRules.ts
+msgid "You stopped the pawn for {hold} moves!"
+msgstr "Você segurou o peão por {hold} lances!"
+
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "You won!"
 msgstr "Você venceu!"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "You're Black · Your move"
+msgstr "Você joga de pretas · Sua vez"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "You're White · Your move"
+msgstr "Você joga de brancas · Sua vez"
 
 #: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
 msgid "You've done every puzzle near your level here"

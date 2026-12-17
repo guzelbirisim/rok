@@ -7,6 +7,7 @@ import { Chess } from 'chess.js';
 import { EqualIcon, FlagIcon, LayoutGridIcon, SkipForwardIcon, XIcon } from 'lucide-react';
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Board8 } from '@/boards/Board8';
+import { useBoardFlipped } from '@/boards/BoardFlip';
 import { type Rails, railsFor, useCaptureTrays } from '@/boards/captureTrays';
 import { GameFrame } from '@/boards/GameFrame';
 import { MiniBoard, type MiniPlayer } from '@/boards/MiniBoard';
@@ -45,8 +46,15 @@ type Color = SimulBoardView['hostColor'];
 type Side = 'host' | 'friend';
 
 const other = (color: Color): Color => (color === 'white' ? 'black' : 'white');
+const otherSide = (side: Side): Side => (side === 'host' ? 'friend' : 'host');
 const colorOf = (board: SimulBoardView, side: Side): Color => (side === 'host' ? board.hostColor : other(board.hostColor));
 const seatOf = (board: SimulBoardView, side: Side) => (side === 'host' ? 'host' : board.seat);
+
+/** Spectators start on the host's side, even when the host's color alternates between boards. */
+function useBottomSide(side: Side | null): Side {
+  const normal = side ?? 'host';
+  return useBoardFlipped() ? otherSide(normal) : normal;
+}
 
 /** Sends a move on `board` without showing it first (a premove played on a board that isn't shown big). */
 function sendMove(send: Send, board: SimulBoardView, move: MoveInput): boolean {
@@ -178,7 +186,7 @@ interface PendingMove {
 /** What `BoardPlay` hands its layout: the big board, either side's seat, and the pieces each side has taken on this board. */
 interface BoardParts {
   big: ReactNode;
-  seat: (of: Side, size?: SeatSize) => ReactNode;
+  seat: (position: 'top' | 'bottom', size?: SeatSize) => ReactNode;
   rails: Rails;
 }
 
@@ -214,6 +222,8 @@ function BoardPlay({
 }) {
   const { pending, run } = usePendingWrite<PendingMove>(`${board.seat}:${board.moves.length}`);
   const color = side && colorOf(board, side);
+  const bottom = useBottomSide(side);
+  const orientation = colorOf(board, bottom);
   function onMove(move: MoveInput): boolean {
     const uci = moveToUci(move);
     if (!board.legalMoves.includes(uci)) return false;
@@ -243,7 +253,7 @@ function BoardPlay({
         // A fresh board per seat: pieces never slide from one board's position to another's.
         key={board.seat}
         fen={pending?.fen ?? board.fen}
-        orientation={color ?? board.hostColor}
+        orientation={orientation}
         movable={!pending && board.legalMoves.length > 0 ? color : null}
         onMove={onMove}
         premove={premoveControl}
@@ -251,11 +261,11 @@ function BoardPlay({
         flights={flights}
         reserve={0}
         className="w-full"
-        overlay={<BoardEndMarks fen={board.fen} orientation={color ?? board.hostColor} outcome={board.outcome} />}
+        overlay={<BoardEndMarks fen={board.fen} orientation={orientation} outcome={board.outcome} />}
       />
     ),
-    seat: (of, size) => <BoardSeat board={board} side={of} size={size} />,
-    rails: railsFor(trays, color ?? board.hostColor),
+    seat: (position, size) => <BoardSeat board={board} side={position === 'bottom' ? bottom : otherSide(bottom)} size={size} />,
+    rails: railsFor(trays, orientation),
   });
 }
 
@@ -271,7 +281,7 @@ function stripWidth(count: number): string {
   return `max(${STRIP_MIN_PX}px, calc((100% - ${(slots - 1) * STRIP_GAP_PX}px) / ${slots}))`;
 }
 
-/** The other boards as minis; tap one to show it big. `side` is whose view they're drawn from. */
+/** The other boards as minis; tap one to show it big. `side` is the unflipped perspective. */
 function Rail({
   boards,
   current,
@@ -294,6 +304,8 @@ function Rail({
   const { t } = useLingui();
   const ctx = useSeatContext();
   const host = side === 'host' && ctx.session.yourSeats.includes('host');
+  const bottom = useBottomSide(side);
+  const top = otherSide(bottom);
   const row = useRef<HTMLDivElement | null>(null);
   const [measure, { width }] = useElementSize<HTMLDivElement>();
   const ref = useCallback(
@@ -327,7 +339,6 @@ function Rail({
       style={strip ? ({ '--mini': stripWidth(boards.length) } as CSSProperties) : undefined}
     >
       {boards.map((b) => {
-        const away = side === 'host' ? 'friend' : 'host';
         const theirOffer = host && b.drawOffer !== null && b.drawOffer !== b.hostColor;
         const number = b.number;
         const friend = nameOn(ctx, b, 'friend');
@@ -335,11 +346,11 @@ function Rail({
           <MiniBoard
             key={b.seat}
             fen={b.fen}
-            orientation={colorOf(b, side)}
+            orientation={colorOf(b, bottom)}
             lastMove={b.lastMove}
             check={b.check ? b.turn : null}
-            top={strip ? undefined : miniPlayer(ctx, b, away)}
-            bottom={strip ? undefined : miniPlayer(ctx, b, side)}
+            top={strip ? undefined : miniPlayer(ctx, b, top)}
+            bottom={strip ? undefined : miniPlayer(ctx, b, bottom)}
             badge={boardBadge(b.outcome) ?? (theirOffer ? t`Draw?` : b.seat !== current && premoved?.(b.seat) ? t`Premove` : null)}
             glow={host && ctx.session.status === 'active' && waitsForHost(b)}
             selected={b.seat === current}
@@ -597,8 +608,8 @@ function HostView({ session, game, send, wide, clocks, frame }: GameViewProps<'s
           ? frame({
               board: big,
               rails,
-              top: byBoard && seat('friend', 'bar'),
-              bottom: byBoard && seat('host', 'bar'),
+              top: byBoard && seat('top', 'bar'),
+              bottom: byBoard && seat('bottom', 'bar'),
               left: (
                 <>
                   <ScoreLine game={game} />
@@ -606,8 +617,8 @@ function HostView({ session, game, send, wide, clocks, frame }: GameViewProps<'s
                   {title}
                   {!byBoard && (
                     <>
-                      {seat('friend')}
-                      {seat('host')}
+                      {seat('top')}
+                      {seat('bottom')}
                     </>
                   )}
                 </>
@@ -630,12 +641,12 @@ function HostView({ session, game, send, wide, clocks, frame }: GameViewProps<'s
               top: (
                 <div className="flex flex-col gap-2">
                   <Rail boards={game.boards} current={current} side="host" onSelect={setCurrent} premoved={premoves.has} strip />
-                  {seat('friend', 'sm')}
+                  {seat('top', 'sm')}
                 </div>
               ),
               bottom: (
                 <div className="flex flex-col gap-2">
-                  {seat('host', 'sm')}
+                  {seat('bottom', 'sm')}
                   <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                     <ScoreLine game={game} small />
                     {playing && <AutoJumpSwitch on={autoJump} onChange={setAutoJump} short />}
@@ -695,15 +706,15 @@ function FriendView({ session, game, send, wide, clocks, frame }: GameViewProps<
           ? frame({
               board: big,
               rails,
-              top: byBoard && seat('host', 'bar'),
-              bottom: byBoard && seat('friend', 'bar'),
+              top: byBoard && seat('top', 'bar'),
+              bottom: byBoard && seat('bottom', 'bar'),
               left: (
                 <>
                   <ScoreLine game={game} />
                   {!byBoard && (
                     <>
-                      {seat('host')}
-                      {seat('friend')}
+                      {seat('top')}
+                      {seat('bottom')}
                     </>
                   )}
                   <Panel className="flex min-h-0 flex-1 flex-col gap-1 p-2.5">
@@ -727,10 +738,10 @@ function FriendView({ session, game, send, wide, clocks, frame }: GameViewProps<
           : frame({
               board: big,
               rails,
-              top: seat('host', byBoard ? 'bar' : 'md'),
+              top: seat('top', byBoard ? 'bar' : 'md'),
               bottom: (
                 <div className="flex flex-col gap-2.5">
-                  {seat('friend', byBoard ? 'bar' : 'md')}
+                  {seat('bottom', byBoard ? 'bar' : 'md')}
                   <MoveStrip {...moves} />
                 </div>
               ),
@@ -777,8 +788,8 @@ function SpectatorView({ session, game, send, wide, clocks, frame }: GameViewPro
               board: big,
               rails,
               controls: back,
-              top: clocks === 'board' && seat('friend', 'bar'),
-              bottom: clocks === 'board' && seat('host', 'bar'),
+              top: clocks === 'board' && seat('top', 'bar'),
+              bottom: clocks === 'board' && seat('bottom', 'bar'),
               left: (
                 <>
                   <ScoreLine game={game} />
@@ -787,8 +798,8 @@ function SpectatorView({ session, game, send, wide, clocks, frame }: GameViewPro
                   </span>
                   {clocks !== 'board' && (
                     <>
-                      {seat('friend')}
-                      {seat('host')}
+                      {seat('top')}
+                      {seat('bottom')}
                     </>
                   )}
                 </>
@@ -810,12 +821,12 @@ function SpectatorView({ session, game, send, wide, clocks, frame }: GameViewPro
               top: (
                 <div className="flex flex-col gap-2">
                   <Rail boards={game.boards} current={board.seat} side="host" onSelect={setFocus} strip />
-                  {seat('friend', 'sm')}
+                  {seat('top', 'sm')}
                 </div>
               ),
               bottom: (
                 <div className="flex flex-col gap-2">
-                  {seat('host', 'sm')}
+                  {seat('bottom', 'sm')}
                   <ScoreLine game={game} />
                 </div>
               ),
@@ -834,6 +845,7 @@ export function SimulGame(props: GameViewProps<'simul'>) {
 /** PiP: one board (yours, the one picked on the full screen, or the first waiting for the host) with its two players and the score. */
 export function SimulCompact({ session, game, send }: CompactViewProps<'simul'>) {
   const { t } = useLingui();
+  const bottom = useBottomSide(game.role);
   const scoreLine = useScoreLine(game.score);
   const picked = useSimulBoards((s) => s.picked[session.id]);
   const board = shownBoard(game, game.role === 'friend' ? null : picked);
@@ -851,7 +863,7 @@ export function SimulCompact({ session, game, send }: CompactViewProps<'simul'>)
   // Before the early return: hooks run on every render. A missing board replays nothing.
   const { trays } = useCaptureTrays(board?.initialFen ?? START_FEN, board?.moves.map((m) => m.uci) ?? [], { source: board?.seat });
   if (!board) return null;
-  const side: Side = game.role === 'friend' ? 'friend' : 'host';
+  const orientation = colorOf(board, bottom);
   const waiting = game.role === 'host' ? game.boards.filter(waitsForHost).length : 0;
   const premove =
     game.role === 'host' ? hostPremoves.control(board)(board.moves.length) : board.seat === game.yourBoard ? friendPremove : undefined;
@@ -861,19 +873,19 @@ export function SimulCompact({ session, game, send }: CompactViewProps<'simul'>)
         <Board8
           fen={board.fen}
           premove={premove}
-          orientation={colorOf(board, side)}
+          orientation={orientation}
           lastMove={board.lastMove}
           sounds={false}
           reserve={0}
           className="w-full rounded-xl p-0.5"
-          overlay={<BoardEndMarks fen={board.fen} orientation={colorOf(board, side)} outcome={board.outcome} />}
+          overlay={<BoardEndMarks fen={board.fen} orientation={orientation} outcome={board.outcome} />}
         />
       }
-      rails={railsFor(trays, colorOf(board, side))}
-      top={<BoardSeat board={board} side={side === 'host' ? 'friend' : 'host'} size="sm" />}
+      rails={railsFor(trays, orientation)}
+      top={<BoardSeat board={board} side={otherSide(bottom)} size="sm" />}
       bottom={
         <>
-          <BoardSeat board={board} side={side} size="sm" />
+          <BoardSeat board={board} side={bottom} size="sm" />
           <span className="flex flex-wrap items-center gap-1.5">
             <Chip>
               <BoardLabel number={board.number} />
