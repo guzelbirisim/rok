@@ -1,8 +1,9 @@
 import { START_FEN } from '@rok/rules';
 import type { GameRecord } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
+import { stepForKey } from '@/boards/moveKeys';
 import { inEnglish } from '@/lib/i18n/testing';
-import { buildReplay, endingTerm, gamePgn, pgnFileName, replayKeyAction, stepForKey, stepSpeed } from './replay';
+import { buildReplay, endingTerm, gamePgn, pgnFileName, replayKeyAction, stepSpeed } from './replay';
 
 const game: GameRecord = {
   id: 'g1',
@@ -77,7 +78,7 @@ describe('stepForKey', () => {
 });
 
 describe('replayKeyAction', () => {
-  const idle = { interactive: false, typing: false, modified: false, handled: false };
+  const idle = { interactive: false, typing: false, modified: false, handled: false, dialog: false };
 
   it('maps keys to replay actions', () => {
     expect(replayKeyAction(' ', 3, 6, idle)).toEqual({ kind: 'toggle' });
@@ -105,6 +106,11 @@ describe('replayKeyAction', () => {
     expect(replayKeyAction('f', 3, 6, { ...idle, typing: true })).toBeNull();
     expect(replayKeyAction('ArrowLeft', 3, 6, { ...idle, modified: true })).toBeNull();
     expect(replayKeyAction(' ', 3, 6, { ...idle, handled: true })).toBeNull();
+  });
+
+  it('leaves the replay alone while a dialog has focus', () => {
+    expect(replayKeyAction('ArrowLeft', 3, 6, { ...idle, dialog: true })).toBeNull();
+    expect(replayKeyAction(' ', 3, 6, { ...idle, dialog: true })).toBeNull();
   });
 });
 

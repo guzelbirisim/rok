@@ -42,6 +42,8 @@ import { FlipBoardButton, useLocalFlip } from '@/boards/BoardFlip';
 import { railsFor, useCaptureTrays } from '@/boards/captureTrays';
 import { GameFrame } from '@/boards/GameFrame';
 import { MoveList } from '@/boards/MoveList';
+import { useMoveKeys } from '@/boards/moveKeys';
+import { useMoveViewer } from '@/boards/moveViewer';
 import { usePremove } from '@/boards/usePremove';
 import { isDiscord } from '@/lib/discord';
 import { EngineCredit } from '@/lib/engine/EngineCredit';
@@ -69,6 +71,7 @@ import { PlayerCard } from '@/ui/kit/PlayerChip';
 import { TurnCueEdge } from '@/ui/kit/TurnCue';
 import { Tip } from '@/ui/tooltip';
 import { FirstWinInvite, useFirstWin } from '../community/CommunityInvite';
+import { BackToLive } from '../modes/shared/GameActions';
 import { motifText } from '../review/explainText';
 import { BoardEndMarks, ShowResultButton } from '../session/FinalMarks';
 import { FinalPauseContext, useFinalPause } from '../session/finalPause';
@@ -367,7 +370,12 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
   const g = useComputerGame({ game, setGame });
   // The bot answers in a moment, so the chime only comes when you looked away.
   const cue = useTurnCue(g.myTurn ? 'move' : null, { live: !game.end, busy: false });
-  const premove = usePremove({ id: `computer:${game.id}`, fen: g.fen, myColor: game.color, onMove: g.onMove, enabled: !game.end });
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const viewer = useMoveViewer(g.steps.length, { snapBack: true });
+  const { viewing } = viewer;
+  useMoveKeys(viewer.current, viewer.last, viewer.select);
+  const live = viewing === null;
+  const premove = usePremove({ id: `computer:${game.id}`, fen: g.fen, myColor: game.color, onMove: g.onMove, enabled: live && !game.end });
   const save = useSaveFinished(game, setGame, user);
   const fens = useMemo(() => [START_FEN, ...g.steps.map((s) => s.fen)], [g.steps]);
   const opening = useOpening(fens);
@@ -377,7 +385,7 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
   const botColor = otherSide(game.color);
   const orientation = flip.flipped ? botColor : game.color;
   const toMove = sideToMove(game.moves);
-  const captures = useCaptureTrays(START_FEN, game.moves);
+  const captures = useCaptureTrays(START_FEN, game.moves, { shownPly: viewing });
   const myTray = captures.trays[game.color];
   const botTray = captures.trays[botColor];
 
@@ -398,24 +406,23 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
     return botLine({ steps: g.steps, color: game.color, outcome, captured });
   }, [fens, last, g.steps, game.color, outcome]);
   const speechText = t(speech);
-  const hintText = g.activeHint && hintLine(i18n, g.activeHint);
-
-  const arrows: Arrow[] = g.activeHint
-    ? [{ startSquare: g.activeHint.uci.slice(0, 2), endSquare: g.activeHint.uci.slice(2, 4), color: HINT_COLOR }]
-    : [];
+  const hint = live ? g.activeHint : null;
+  const hintText = hint && hintLine(i18n, hint);
+  const arrows: Arrow[] = hint ? [{ startSquare: hint.uci.slice(0, 2), endSquare: hint.uci.slice(2, 4), color: HINT_COLOR }] : [];
+  const backToLive = !live && <BackToLive active={!game.end} onClick={viewer.backToLive} />;
   const board = (
     <Board8
-      fen={g.fen}
+      fen={live ? g.fen : fens[viewing + 1]!}
       orientation={orientation}
-      movable={game.end ? null : game.color}
-      onMove={g.onMove}
-      lastMove={last ?? null}
+      movable={live && !game.end ? game.color : null}
+      onMove={live ? g.onMove : undefined}
+      lastMove={(live ? last : g.steps[viewing]) ?? null}
       flights={captures.flights}
       arrows={arrows}
-      premove={premove}
+      premove={live ? premove : undefined}
       reserve={compact ? 12 : 0}
       className={compact ? 'max-h-full w-auto rounded-xl p-0.5' : 'w-full'}
-      overlay={<BoardEndMarks fen={g.fen} orientation={orientation} outcome={game.end} />}
+      overlay={live ? <BoardEndMarks fen={g.fen} orientation={orientation} outcome={game.end} /> : undefined}
     />
   );
   const clockFor = (side: keyof ClockTimes) =>
@@ -433,19 +440,21 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
               <RobotAvatar level={game.level} size="sm" thinking={g.thinking} />
               <FlipBoardButton {...flip} />
             </div>
-            <span className={cn('font-display text-lg leading-tight', cue && 'text-primary')}>
-              {pausing ? null : outcome === 'win' ? (
-                <Trans>You won!</Trans>
-              ) : outcome === 'loss' ? (
-                <Trans>Bot won</Trans>
-              ) : outcome === 'draw' ? (
-                <Trans context="game result">Draw</Trans>
-              ) : g.myTurn ? (
-                <Trans>Your move</Trans>
-              ) : (
-                <Trans>Thinking...</Trans>
-              )}
-            </span>
+            {backToLive || (
+              <span className={cn('font-display text-lg leading-tight', cue && 'text-primary')}>
+                {pausing ? null : outcome === 'win' ? (
+                  <Trans>You won!</Trans>
+                ) : outcome === 'loss' ? (
+                  <Trans>Bot won</Trans>
+                ) : outcome === 'draw' ? (
+                  <Trans context="game result">Draw</Trans>
+                ) : g.myTurn ? (
+                  <Trans>Your move</Trans>
+                ) : (
+                  <Trans>Thinking...</Trans>
+                )}
+              </span>
+            )}
             {clockFor(game.color)}
             <span className="truncate text-sm text-muted-foreground">{t(levelName(game.level))}</span>
             {(myTray.lead > 0 || botTray.lead > 0) && (
@@ -459,24 +468,29 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
 
   const me = user ?? { name: t`You`, avatarUrl: '' };
   const myCard = <PlayerCard user={me} color={game.color} active={g.myTurn} cue={cue} clock={clockFor(game.color)} className="py-1.5" />;
-  const controls = !game.end && (
-    <ControlButtons
-      game={game}
-      hintBusy={g.hintBusy}
-      canHint={g.myTurn && !g.hintBusy && g.engineStatus === 'ready'}
-      canTakeback={g.canTakeback}
-      canDraw={g.myTurn}
-      onHint={() => void g.showHint()}
-      onTakeback={g.takeback}
-      onDraw={g.offerDraw}
-      onResign={g.resign}
-      wide={wide}
-    />
-  );
+  const controls =
+    backToLive ||
+    (!game.end && (
+      <ControlButtons
+        game={game}
+        hintBusy={g.hintBusy}
+        canHint={g.myTurn && !g.hintBusy && g.engineStatus === 'ready'}
+        canTakeback={g.canTakeback}
+        canDraw={g.myTurn}
+        onHint={() => void g.showHint()}
+        onTakeback={g.takeback}
+        onDraw={g.offerDraw}
+        onResign={g.resign}
+        wide={wide}
+      />
+    ));
   // After the end: keep playing from before your last move, as a new game (this one stays saved as it ended).
   const continueGame =
-    game.end && !pausing && takebackMoves(game) ? () => setGame((cur) => (cur?.end ? (continueAfterEnd(cur) ?? cur) : cur)) : undefined;
+    live && game.end && !pausing && takebackMoves(game)
+      ? () => setGame((cur) => (cur?.end ? (continueAfterEnd(cur) ?? cur) : cur))
+      : undefined;
   const result =
+    live &&
     game.end &&
     (pausing ? (
       <ShowResultButton onClick={skip} />
@@ -500,7 +514,7 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
   const problem = !game.end && (g.engineProblem || g.engineStatus === 'loading') && (
     <EngineStatus loading={g.engineStatus === 'loading'} problem={g.engineProblem} onRetry={g.retryEngine} />
   );
-  const hintPanel = game.hints && !game.end && (
+  const hintPanel = live && game.hints && !game.end && (
     <HintPanel hint={hintText} busy={g.hintBusy} used={game.hintsUsed} takebacks={game.takebacksUsed} />
   );
   const moves = (
@@ -511,7 +525,15 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
         <OpeningLine opening={opening} />
         {wide && <FlipBoardButton {...flip} className="ml-auto" />}
       </div>
-      <MoveList sans={g.steps.map((s) => s.san)} current={g.steps.length - 1} className={wide ? 'min-h-0' : 'max-h-56'} />
+      <MoveList
+        sans={g.steps.map((s) => s.san)}
+        current={viewer.current}
+        onSelect={(index) => {
+          viewer.select(index);
+          setDrawerOpen(false);
+        }}
+        className={wide ? 'min-h-0' : 'max-h-56'}
+      />
     </Panel>
   );
   const changeLevel = !game.end && (
@@ -551,7 +573,7 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
           board={
             <div className="relative size-full">
               {board}
-              <TurnCueEdge cue={cue} flipped={flip.flipped} />
+              {live && <TurnCueEdge cue={cue} flipped={flip.flipped} />}
             </div>
           }
           rails={railsFor(captures.trays, orientation)}
@@ -572,7 +594,7 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
               <div className="flex w-full flex-col items-center gap-3">
                 {problem}
                 {result}
-                {g.activeHint && (
+                {hint && (
                   <p className="w-full rounded-[12px] bg-muted px-3 py-1.5 text-sm font-bold">
                     <Lightbulb className="mr-1 inline size-4 text-accent" />
                     {hintText}
@@ -585,7 +607,7 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
                       <Undo2 /> <Trans>Take back</Trans>
                     </Button>
                   )}
-                  <Drawer>
+                  <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
                     <DrawerTrigger asChild>
                       <Button size="sm" variant="secondary" aria-label={t`Moves and more`}>
                         <MoreHorizontal /> <Trans>More</Trans>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { keyContext } from '@/boards/moveKeys';
 import { type ReplaySpeed, replayKeyAction, stepSpeed } from './replay';
 
 /** One move per this long at 1x. */
@@ -14,13 +15,6 @@ export interface ReplayCursor {
   go(index: number): void;
   togglePlay(): void;
   setSpeed(speed: ReplaySpeed): void;
-}
-
-const INTERACTIVE =
-  'button, a[href], input, textarea, select, summary, [contenteditable="true"], [role="button"], [role="link"], [role="checkbox"], [role="switch"], [role="tab"], [role="menuitem"], [role="option"]';
-
-function isTyping(target: EventTarget | null): boolean {
-  return target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
 }
 
 /**
@@ -56,12 +50,7 @@ export function useReplayCursor(moveCount: number, onFlip?: () => void): ReplayC
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      const action = replayKeyAction(e.key, index, last, {
-        interactive: e.target instanceof Element && e.target.closest(INTERACTIVE) !== null,
-        typing: isTyping(e.target),
-        modified: e.altKey || e.ctrlKey || e.metaKey,
-        handled: e.defaultPrevented,
-      });
+      const action = replayKeyAction(e.key, index, last, keyContext(e));
       if (!action || (action.kind === 'flip' && !onFlip)) return;
       e.preventDefault();
       if (action.kind === 'toggle') togglePlay();

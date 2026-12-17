@@ -44,6 +44,8 @@ export interface FrameSlots {
   board: ReactNode;
   /** Buttons for the player: under the board on phones, at the bottom of the right column on wide screens. */
   controls?: ReactNode;
+  /** While previewing a past move, replace the actions or result with a way back to the latest position. */
+  backToLive?: () => void;
   /** The game's moves: a list in the right column on wide screens, a one-line strip under the board on phones. */
   moves?: FrameMoves;
   /** Modes with `ownsSeats`: rows right above and below the board (seats, pockets). Shown in both layouts, so pass what each needs. */

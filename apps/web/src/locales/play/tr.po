@@ -363,11 +363,11 @@ msgstr "Yok"
 msgid "Back in"
 msgstr "Oyuna dön"
 
-#: apps/web/src/features/modes/standard/StandardGame.tsx
+#: apps/web/src/features/modes/shared/GameActions.tsx
 msgid "Back to live"
 msgstr "Canlıya dön"
 
-#: apps/web/src/features/modes/standard/StandardGame.tsx
+#: apps/web/src/features/modes/shared/GameActions.tsx
 msgid "Back to the end"
 msgstr "Sona dön"
 
