@@ -1,6 +1,17 @@
 import { msg } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
+import { RadioIcon } from 'lucide-react';
 import { createContext, type ReactNode, use } from 'react';
 import { cn } from '@/lib/utils';
+import { Button } from '@/ui/button';
+
+export function BackToLive({ active, onClick }: { active: boolean; onClick: () => void }) {
+  return (
+    <Button variant="accent" className="h-auto min-h-10 min-w-0 whitespace-normal px-3 py-2 text-sm" onClick={onClick}>
+      <RadioIcon /> {active ? <Trans>Back to live</Trans> : <Trans>Back to the end</Trans>}
+    </Button>
+  );
+}
 
 /** A tall game button (Draw, Undo, Resign): icon over a short label, sharing the row's width equally; a long label wraps. */
 export const ACTION_BUTTON =

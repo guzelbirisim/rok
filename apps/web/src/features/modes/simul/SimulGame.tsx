@@ -5,13 +5,15 @@ import { type MoveInput, moveToUci, START_FEN } from '@rok/rules';
 import { formatPoints, type SimulBoardView, type SimulView, waitsForHost } from '@rok/shared';
 import { Chess } from 'chess.js';
 import { EqualIcon, FlagIcon, LayoutGridIcon, SkipForwardIcon, XIcon } from 'lucide-react';
-import { type CSSProperties, type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Board8 } from '@/boards/Board8';
 import { useBoardFlipped } from '@/boards/BoardFlip';
 import { type Rails, railsFor, useCaptureTrays } from '@/boards/captureTrays';
 import { GameFrame } from '@/boards/GameFrame';
 import { MiniBoard, type MiniPlayer } from '@/boards/MiniBoard';
 import { MoveList } from '@/boards/MoveList';
+import { useMoveKeys } from '@/boards/moveKeys';
+import { positionAt, useMoveViewer } from '@/boards/moveViewer';
 import { type PremoveControl, usePremove } from '@/boards/usePremove';
 import { localStore } from '@/lib/storage';
 import { useElementSize } from '@/lib/useElementSize';
@@ -203,6 +205,7 @@ function BoardPlay({
   premoves = false,
   hostPremove,
   playRef,
+  viewing = null,
   children,
 }: {
   sessionId: string;
@@ -218,6 +221,8 @@ function BoardPlay({
   hostPremove?: (shownPlies: number) => PremoveControl;
   /** Set to this board's move function, so a host premove played here shows at once like a normal move. */
   playRef?: { current: ((move: MoveInput) => boolean) | null };
+  /** An earlier move to show instead of the live position (-1 = the start), view only; null = live. */
+  viewing?: number | null;
   children: (parts: BoardParts) => ReactNode;
 }) {
   const { pending, run } = usePendingWrite<PendingMove>(`${board.seat}:${board.moves.length}`);
@@ -240,15 +245,29 @@ function BoardPlay({
     fen: pending?.fen ?? board.fen,
     myColor: color,
     onMove,
-    enabled: premoves && board.outcome === null,
+    enabled: premoves && viewing === null && board.outcome === null,
   });
   const premoveControl = hostPremove ? hostPremove(board.moves.length + (pending ? 1 : 0)) : premoves ? premove : undefined;
   const ucis = board.moves.map((m) => m.uci);
   if (pending) ucis.push(pending.uci);
   // Switching boards is a jump, not a move: the trays start over and nothing flies.
-  const { trays, flights } = useCaptureTrays(board.initialFen, ucis, { source: board.seat });
+  const { trays, flights } = useCaptureTrays(board.initialFen, ucis, { source: board.seat, shownPly: viewing });
+  const past = useMemo(
+    () => (viewing === null ? null : positionAt(board.initialFen, board.moves, viewing)),
+    [board.initialFen, board.moves, viewing],
+  );
   return children({
-    big: (
+    big: past ? (
+      <Board8
+        key={board.seat}
+        fen={past.fen}
+        orientation={orientation}
+        movable={null}
+        lastMove={past.lastMove}
+        reserve={0}
+        className="w-full"
+      />
+    ) : (
       <Board8
         // A fresh board per seat: pieces never slide from one board's position to another's.
         key={board.seat}
@@ -688,19 +707,22 @@ function YourBoardDone({ board }: { board: SimulBoardView }) {
 /** A friend's screen: their board as in a normal game, the other boards in a small rail on wide screens. */
 function FriendView({ session, game, send, wide, clocks, frame }: GameViewProps<'simul'>) {
   const board = game.boards.find((b) => b.seat === game.yourBoard);
+  const viewer = useMoveViewer(board?.moves.length ?? 0, { snapBack: true });
+  useMoveKeys(viewer.current, viewer.last, viewer.select, !!board);
   if (!board) return null;
   const others = game.boards.filter((b) => b.seat !== board.seat);
   const playing = session.status === 'active';
   const moves = {
     sans: board.moves.map((m) => m.san),
-    current: board.moves.length - 1,
-    onSelect: () => {},
+    current: viewer.current,
+    onSelect: viewer.select,
   };
   const controls = playing && (board.outcome ? <YourBoardDone board={board} /> : <BoardActions board={board} side="friend" send={send} />);
+  const backToLive = viewer.viewing === null ? undefined : viewer.backToLive;
   const byBoard = clocks === 'board';
 
   return (
-    <BoardPlay sessionId={session.id} board={board} side="friend" send={send} premoves={playing}>
+    <BoardPlay sessionId={session.id} board={board} side="friend" send={send} premoves={playing} viewing={viewer.viewing}>
       {({ big, seat, rails }) =>
         wide
           ? frame({
@@ -734,6 +756,7 @@ function FriendView({ session, game, send, wide, clocks, frame }: GameViewProps<
                 </>
               ),
               controls,
+              backToLive,
             })
           : frame({
               board: big,
@@ -746,6 +769,7 @@ function FriendView({ session, game, send, wide, clocks, frame }: GameViewProps<
                 </div>
               ),
               controls,
+              backToLive,
             })
       }
     </BoardPlay>

@@ -2,12 +2,14 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { type MoveInput, moveToUci, otherSide } from '@rok/rules';
 import type { StandardView } from '@rok/shared';
 import { Chess } from 'chess.js';
-import { EqualIcon, FlagIcon, RadioIcon, XIcon } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { EqualIcon, FlagIcon, XIcon } from 'lucide-react';
+import { useMemo } from 'react';
 import { Board8 } from '@/boards/Board8';
 import { useBoardFlipped } from '@/boards/BoardFlip';
 import { railsFor, useCaptureTrays } from '@/boards/captureTrays';
 import { GameFrame } from '@/boards/GameFrame';
+import { useMoveKeys } from '@/boards/moveKeys';
+import { positionAt, useMoveViewer } from '@/boards/moveViewer';
 import { usePremove } from '@/boards/usePremove';
 import { Button } from '@/ui/button';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
@@ -55,45 +57,48 @@ function useOptimisticMove(game: StandardView, send: GameViewProps<'standard'>['
  * Our moves and the queued premove. Both views run it, so a premove queued in the full view stays
  * through PiP and still plays there when our turn comes.
  */
-function useStandardPlay(session: GameViewProps<'standard'>['session'], game: StandardView, send: GameViewProps<'standard'>['send']) {
+function useStandardPlay(
+  session: GameViewProps<'standard'>['session'],
+  game: StandardView,
+  send: GameViewProps<'standard'>['send'],
+  live = true,
+) {
   const { shown, onMove } = useOptimisticMove(game, send);
-  const playing = game.you !== null && session.status === 'active';
+  const playing = live && game.you !== null && session.status === 'active';
   const premove = usePremove({ id: session.id, fen: shown?.fen ?? game.fen, myColor: game.you, onMove, enabled: playing });
   return { shown, onMove, playing, premove };
 }
 
-/** The position after ply `index` (-1 = the start), replayed from the game's UCI moves. */
-function positionAt(game: StandardView, index: number): { fen: string; lastMove: { from: string; to: string } | null } {
-  const chess = new Chess(game.initialFen);
-  for (const move of game.moves.slice(0, index + 1)) chess.move(move.uci);
-  const last = index >= 0 ? game.moves[index] : undefined;
-  return { fen: chess.fen(), lastMove: last ? { from: last.uci.slice(0, 2), to: last.uci.slice(2, 4) } : null };
-}
-
-/** Which earlier ply the viewer is looking at; null = the live position. Moving on never jumps them back. */
-function useMoveViewer(game: StandardView) {
-  const [picked, setPicked] = useState<number | null>(null);
-  const last = game.moves.length - 1;
-  const viewing = picked !== null && picked < last ? picked : null;
-  const position = useMemo(() => (viewing === null ? null : positionAt(game, viewing)), [game, viewing]);
+/**
+ * Which earlier ply the viewer is looking at (move list taps, arrow keys). Moving on never jumps them
+ * back: the Back to live button does.
+ */
+function useStandardViewer(game: StandardView) {
+  const viewer = useMoveViewer(game.moves.length);
+  const { viewing } = viewer;
+  const position = useMemo(
+    () => (viewing === null ? null : positionAt(game.initialFen, game.moves, viewing)),
+    [game.initialFen, game.moves, viewing],
+  );
+  useMoveKeys(viewer.current, viewer.last, viewer.select);
   return {
     position,
     moves: {
       sans: game.moves.map((m) => m.san),
-      current: viewing ?? last,
-      onSelect: (index: number) => setPicked(index >= last ? null : index),
+      current: viewer.current,
+      onSelect: viewer.select,
       blackFirst: game.initialFen.split(' ')[1] === 'b',
       firstMoveNumber: Number(game.initialFen.split(' ')[5] ?? 1),
     },
-    backToLive: () => setPicked(null),
+    backToLive: viewer.backToLive,
   };
 }
 
 /** Board, move list, draw offers, abort and resign for classic 1v1 chess, laid out by the screen's frame. */
 export function StandardGame({ session, game, send, frame }: GameViewProps<'standard'>) {
   const { t } = useLingui();
-  const { shown, onMove, playing, premove } = useStandardPlay(session, game, send);
-  const viewer = useMoveViewer(game);
+  const viewer = useStandardViewer(game);
+  const { shown, onMove, playing, premove } = useStandardPlay(session, game, send, viewer.position === null);
   const bottom = useBottom(game);
   // A clock ran out: nothing but the answer to it counts until the game goes on.
   const paused = session.flagPending !== null;
@@ -134,57 +139,50 @@ export function StandardGame({ session, game, send, frame }: GameViewProps<'stan
     ),
     moves: viewer.moves,
     rails: railsFor(captures.trays, bottom),
-    controls: viewer.position ? (
+    backToLive: viewer.position ? viewer.backToLive : undefined,
+    controls: playing && (
       <ActionRow>
-        <Button variant="accent" className={ACTION_BUTTON} onClick={viewer.backToLive}>
-          <RadioIcon /> {session.status === 'active' ? <Trans>Back to live</Trans> : <Trans>Back to the end</Trans>}
-        </Button>
-      </ActionRow>
-    ) : (
-      playing && (
-        <ActionRow>
-          {game.canAbort && (
-            <Tip label={t`Cancel the game before it gets going. Nobody wins or loses.`}>
-              <Button variant="secondary" className={ACTION_BUTTON} onClick={() => void send({ type: 'abort' })}>
-                <XIcon /> <Trans>Abort</Trans>
-              </Button>
-            </Tip>
-          )}
-          <Tip
-            label={
-              paused
-                ? t(PAUSED_LABEL)
-                : game.drawOffer === game.you
-                  ? t`Waiting for their answer`
-                  : t`Offer a draw: if they agree, nobody wins`
-            }
-          >
-            <Button
-              variant="secondary"
-              className={ACTION_BUTTON}
-              disabled={paused || game.drawOffer === game.you}
-              onClick={() => void send({ type: 'draw', action: 'offer' })}
-            >
-              <EqualIcon /> {game.drawOffer === game.you ? <Trans>Offered</Trans> : <Trans context="button">Draw</Trans>}
+        {game.canAbort && (
+          <Tip label={t`Cancel the game before it gets going. Nobody wins or loses.`}>
+            <Button variant="secondary" className={ACTION_BUTTON} onClick={() => void send({ type: 'abort' })}>
+              <XIcon /> <Trans>Abort</Trans>
             </Button>
           </Tip>
-          <UndoButton game={game} send={send} paused={paused} />
-          <Tip label={paused ? t(PAUSED_LABEL) : t`Give up this game. Your opponent wins.`}>
-            <ConfirmButton
-              variant="secondary"
-              className={RESIGN_BUTTON}
-              disabled={paused}
-              title={t`Resign?`}
-              description={t`Your opponent wins this one.`}
-              illustration="raisedHand"
-              confirmLabel={t`Resign`}
-              onConfirm={() => void send({ type: 'resign' })}
-            >
-              <FlagIcon /> <Trans>Resign</Trans>
-            </ConfirmButton>
-          </Tip>
-        </ActionRow>
-      )
+        )}
+        <Tip
+          label={
+            paused
+              ? t(PAUSED_LABEL)
+              : game.drawOffer === game.you
+                ? t`Waiting for their answer`
+                : t`Offer a draw: if they agree, nobody wins`
+          }
+        >
+          <Button
+            variant="secondary"
+            className={ACTION_BUTTON}
+            disabled={paused || game.drawOffer === game.you}
+            onClick={() => void send({ type: 'draw', action: 'offer' })}
+          >
+            <EqualIcon /> {game.drawOffer === game.you ? <Trans>Offered</Trans> : <Trans context="button">Draw</Trans>}
+          </Button>
+        </Tip>
+        <UndoButton game={game} send={send} paused={paused} />
+        <Tip label={paused ? t(PAUSED_LABEL) : t`Give up this game. Your opponent wins.`}>
+          <ConfirmButton
+            variant="secondary"
+            className={RESIGN_BUTTON}
+            disabled={paused}
+            title={t`Resign?`}
+            description={t`Your opponent wins this one.`}
+            illustration="raisedHand"
+            confirmLabel={t`Resign`}
+            onConfirm={() => void send({ type: 'resign' })}
+          >
+            <FlagIcon /> <Trans>Resign</Trans>
+          </ConfirmButton>
+        </Tip>
+      </ActionRow>
     ),
   });
 }

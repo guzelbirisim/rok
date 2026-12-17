@@ -1,10 +1,11 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { formatEval, otherSide } from '@rok/rules';
 import { ArrowLeft, FlaskConical, ListOrdered, Play, Target } from 'lucide-react';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { type Arrow, Board8 } from '@/boards/Board8';
 import { railsFor, useCaptureTrays } from '@/boards/captureTrays';
 import { GameFrame } from '@/boards/GameFrame';
+import { useMoveKeys } from '@/boards/moveKeys';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
@@ -41,20 +42,9 @@ interface Props {
   go: (search: ReviewSearch, replace?: boolean) => void;
 }
 
-/** Arrow keys, Home and End move through the game. */
+/** Arrow keys, Home and End move through the game, counted in plies (0 = the start position). */
 export function useStepKeys(ply: number, last: number, setPly: (p: number) => void): void {
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      const keys: Record<string, number> = { ArrowLeft: ply - 1, ArrowRight: ply + 1, Home: 0, End: last };
-      const next = keys[e.key];
-      if (next === undefined) return;
-      e.preventDefault();
-      setPly(Math.max(0, Math.min(last, next)));
-    }
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [ply, last, setPly]);
+  useMoveKeys(ply - 1, last - 1, (index) => setPly(index + 1));
 }
 
 /** Screen 21 (and 34 on phones): every move with its badge, arrows, explanation, the graph and the timeline. */

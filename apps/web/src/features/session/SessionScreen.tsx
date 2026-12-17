@@ -32,7 +32,7 @@ import { Skeleton } from '@/ui/skeleton';
 import { Tip } from '@/ui/tooltip';
 import { useFirstWin } from '../community/CommunityInvite';
 import { withModeUi } from '../modes/registry';
-import { ActionsColumn } from '../modes/shared/GameActions';
+import { ActionsColumn, BackToLive } from '../modes/shared/GameActions';
 import type { FrameSlots, ModeUi } from '../modes/types';
 import { ReactionBoard } from '../reactions/ReactionBoard';
 import { ReactionButton } from '../reactions/ReactionButton';
@@ -429,11 +429,17 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
   // cards beside the board (wide) or above and below it (phones), the buttons on the right.
   const frame = (slots: FrameSlots) => {
     const owns = bits.ui.ownsSeats;
-    const controls = pausing ? <ShowResultButton onClick={skip} /> : result || slots.controls;
+    const controls = slots.backToLive ? (
+      <BackToLive active={view.status === 'active'} onClick={slots.backToLive} />
+    ) : pausing ? (
+      <ShowResultButton onClick={skip} />
+    ) : (
+      result || slots.controls
+    );
     const board = (
       <div className="relative size-full">
         <ReactionBoard turns={slots.boardTurns}>{slots.board}</ReactionBoard>
-        <TurnCueEdge cue={cue} flipped={flip.flipped} />
+        {!slots.backToLive && <TurnCueEdge cue={cue} flipped={flip.flipped} />}
         <OfferLayer alerts={alerts} />
       </div>
     );

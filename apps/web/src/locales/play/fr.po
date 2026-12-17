@@ -369,11 +369,11 @@ msgstr "Absent"
 msgid "Back in"
 msgstr "Reprendre"
 
-#: apps/web/src/features/modes/standard/StandardGame.tsx
+#: apps/web/src/features/modes/shared/GameActions.tsx
 msgid "Back to live"
 msgstr "Retour au direct"
 
-#: apps/web/src/features/modes/standard/StandardGame.tsx
+#: apps/web/src/features/modes/shared/GameActions.tsx
 msgid "Back to the end"
 msgstr "Aller à la fin"
 
