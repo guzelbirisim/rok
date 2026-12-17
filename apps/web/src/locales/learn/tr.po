@@ -431,6 +431,10 @@ msgstr "Beyazla: <0>{first}</0>"
 msgid "Attack"
 msgstr "Saldıran"
 
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Back to exercise"
+msgstr "Alıştırmaya dön"
+
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "Back to learning"
 msgstr "Öğrenmeye dön"
@@ -510,6 +514,14 @@ msgstr "Bot seviyesi {bot} · beyazla oynuyorsun"
 #: apps/web/src/features/learn/home/links.ts
 msgid "Calculation"
 msgstr "Hesaplama"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Capture the pawn or hold the draw for {hold} moves."
+msgstr "Piyonu al ya da {hold} hamle boyunca beraberliği koru."
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Capture the pawn or stop it for {hold} moves."
+msgstr "Piyonu al ya da {hold} hamle boyunca son sıraya ulaşmasını engelle."
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Captures"
@@ -596,10 +608,6 @@ msgstr "Önce şahtan kurtul."
 #: apps/web/src/features/learn/exercises/CountingScreen.tsx
 msgid "Defend"
 msgstr "Koruyan"
-
-#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
-msgid "Defend as Black"
-msgstr "Siyahla savun"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "Dismiss"
@@ -718,6 +726,10 @@ msgstr "Son 20 oyunundan"
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Game over. Start a new one to keep practicing."
 msgstr "Oyun bitti. Çalışmaya devam etmek için yenisini başlat."
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Get your pawn to the last rank and keep the new piece safe."
+msgstr "Piyonunu son sıraya ulaştır ve yeni taşını koru."
 
 #: apps/web/src/features/learn/puzzles/PlacementPage.tsx
 msgid "Go to Advanced training"
@@ -1153,6 +1165,10 @@ msgstr "Bir çubuk daha doldu."
 msgid "One puzzle from each school unit after the first, plus a mate in 2."
 msgstr "İlki hariç her okul ünitesinden bir bulmaca, artı 2 hamlede mat."
 
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Only your first try counts."
+msgstr "Yalnızca ilk denemen sayılır."
+
 #: apps/web/src/features/learn/coach/planView.ts
 msgid "Open"
 msgstr "Aç"
@@ -1294,10 +1310,6 @@ msgstr "Antrenman oyunu oyna"
 msgid "Play again"
 msgstr "Tekrar oyna"
 
-#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
-msgid "Play as White"
-msgstr "Beyazla oyna"
-
 #: apps/web/src/features/learn/exercises/StructuresScreen.tsx
 msgid "Play both sides"
 msgstr "İki taraftan da oyna"
@@ -1329,6 +1341,14 @@ msgstr "Doğru bildiğin pozisyonlar daha sonra, kaçırdıkların yarın tekrar
 #: apps/web/src/features/learn/openings/OpeningsPage.tsx
 msgid "Practice"
 msgstr "Çalış"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Practice as Black"
+msgstr "Siyahla pratik yap"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Practice as White"
+msgstr "Beyazla pratik yap"
 
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "Practice only: the other side is graded."
@@ -1624,6 +1644,10 @@ msgstr "Buradan başla"
 msgid "Start over"
 msgstr "Baştan başla"
 
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Starting position"
+msgstr "Başlangıç konumu"
+
 #: apps/web/src/features/learn/layout/StepBar.tsx
 msgid "Steps"
 msgstr "Adımlar"
@@ -1668,6 +1692,10 @@ msgstr "Güçlü oyuncular bunu her hamlede sorar."
 msgid "Stuck? The coach has an idea for your move."
 msgstr "Takıldın mı? Koçun hamlen için bir fikri var."
 
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Tap a piece, then its destination."
+msgstr "Önce taşa, sonra gitmek istediğin kareye dokun."
+
 #: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
 msgid "Tap every threat"
 msgstr "Her tehdide dokun"
@@ -1700,6 +1728,10 @@ msgstr "Varyantın tamamı bu. Şimdi ipuçlarını gizle ve *kendini sına*."
 msgid "The board now shows the real position."
 msgstr "Tahta şimdi gerçek pozisyonu gösteriyor."
 
+#: apps/web/src/features/learn/endgames/endgameRules.ts
+msgid "The bot captured your pawn."
+msgstr "Bot piyonunu aldı."
+
 #: apps/web/src/features/learn/endgames/useEndgameGame.ts
 msgid "The bot could not answer."
 msgstr "Bot cevap veremedi."
@@ -1711,6 +1743,10 @@ msgstr "Bot düşünüyor. Kontrol senin sıranda yapılır."
 #: apps/web/src/features/learn/endgames/parts.tsx
 msgid "The bot plays the best defense in every position. Only correct technique wins."
 msgstr "Bot her pozisyonda en iyi savunmayı oynar. Sadece doğru teknik kazandırır."
+
+#: apps/web/src/features/learn/endgames/endgameRules.ts
+msgid "The bot promoted its pawn."
+msgstr "Bot piyonunu terfi ettirdi."
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "The bot won"
@@ -1813,6 +1849,7 @@ msgid "They want to play {san}. Can you stop it?"
 msgstr "Rakip {san} oynamak istiyor. Engelleyebilir misin?"
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "Thinking…"
 msgstr "Düşünüyor…"
 
@@ -2009,14 +2046,6 @@ msgstr "Beyaz kazanır"
 msgid "Why?"
 msgstr "Neden?"
 
-#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
-msgid "With perfect play this side can't do better than a draw. See how long you last."
-msgstr "Kusursuz oyunla bu taraf beraberlikten iyisini yapamaz. Ne kadar dayanacağını gör."
-
-#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
-msgid "With perfect play this side loses. See how long you last."
-msgstr "Kusursuz oyunla bu taraf kaybeder. Ne kadar dayanacağını gör."
-
 #: apps/web/src/features/learn/lesson/LessonPlayer.tsx
 msgid "Words:"
 msgstr "Kelimeler:"
@@ -2105,9 +2134,21 @@ msgstr "Geçmek için {total} sorudan {need} doğru gerekiyor. Yeni bir setle de
 msgid "You passed!"
 msgstr "Geçtin!"
 
+#: apps/web/src/features/learn/endgames/endgameRules.ts
+msgid "You stopped the pawn for {hold} moves!"
+msgstr "Piyonu {hold} hamle boyunca durdurdun!"
+
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "You won!"
 msgstr "Kazandın!"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "You're Black · Your move"
+msgstr "Siyahsın · Sıra sende"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "You're White · Your move"
+msgstr "Beyazsın · Sıra sende"
 
 #: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
 msgid "You've done every puzzle near your level here"

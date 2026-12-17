@@ -425,6 +425,10 @@ msgstr "За белых: <0>{first}</0>"
 msgid "Attack"
 msgstr "Атака"
 
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Back to exercise"
+msgstr "Вернуться к упражнению"
+
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "Back to learning"
 msgstr "Назад к обучению"
@@ -504,6 +508,14 @@ msgstr "Бот уровня {bot} · ты играешь за белых"
 #: apps/web/src/features/learn/home/links.ts
 msgid "Calculation"
 msgstr "Расчёт"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Capture the pawn or hold the draw for {hold} moves."
+msgstr "Забери пешку или удерживай ничью в течение {hold} ходов."
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Capture the pawn or stop it for {hold} moves."
+msgstr "Забери пешку или сдерживай её в течение {hold} ходов."
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Captures"
@@ -590,10 +602,6 @@ msgstr "Сначала защитись от шаха."
 #: apps/web/src/features/learn/exercises/CountingScreen.tsx
 msgid "Defend"
 msgstr "Защита"
-
-#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
-msgid "Defend as Black"
-msgstr "Защищайся за чёрных"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "Dismiss"
@@ -712,6 +720,10 @@ msgstr "Из твоих последних 20 партий"
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Game over. Start a new one to keep practicing."
 msgstr "Партия окончена. Начни новую, чтобы тренироваться дальше."
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Get your pawn to the last rank and keep the new piece safe."
+msgstr "Доведи пешку до последней горизонтали и защити новую фигуру."
 
 #: apps/web/src/features/learn/puzzles/PlacementPage.tsx
 msgid "Go to Advanced training"
@@ -1147,6 +1159,10 @@ msgstr "Ещё одна шкала заполнена."
 msgid "One puzzle from each school unit after the first, plus a mate in 2."
 msgstr "По задаче из каждого раздела школы, кроме первого, и мат в 2 хода."
 
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Only your first try counts."
+msgstr "Засчитывается только первая попытка."
+
 #: apps/web/src/features/learn/coach/planView.ts
 msgid "Open"
 msgstr "Открыть"
@@ -1288,10 +1304,6 @@ msgstr "Сыграть тренировочную партию"
 msgid "Play again"
 msgstr "Сыграть ещё"
 
-#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
-msgid "Play as White"
-msgstr "Играть белыми"
-
 #: apps/web/src/features/learn/exercises/StructuresScreen.tsx
 msgid "Play both sides"
 msgstr "Играть за обе стороны"
@@ -1323,6 +1335,14 @@ msgstr "Верно решённые позиции вернутся позже, 
 #: apps/web/src/features/learn/openings/OpeningsPage.tsx
 msgid "Practice"
 msgstr "Тренировка"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Practice as Black"
+msgstr "Тренировка за чёрных"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Practice as White"
+msgstr "Тренировка за белых"
 
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "Practice only: the other side is graded."
@@ -1618,6 +1638,10 @@ msgstr "Начни отсюда"
 msgid "Start over"
 msgstr "Начать заново"
 
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Starting position"
+msgstr "Начальная позиция"
+
 #: apps/web/src/features/learn/layout/StepBar.tsx
 msgid "Steps"
 msgstr "Шаги"
@@ -1662,6 +1686,10 @@ msgstr "Сильные игроки задают этот вопрос на ка
 msgid "Stuck? The coach has an idea for your move."
 msgstr "Застрял? У тренера есть идея для твоего хода."
 
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Tap a piece, then its destination."
+msgstr "Нажми на фигуру, затем на поле назначения."
+
 #: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
 msgid "Tap every threat"
 msgstr "Нажми на каждую угрозу"
@@ -1694,6 +1722,10 @@ msgstr "Это весь вариант. Теперь скрой подсказк
 msgid "The board now shows the real position."
 msgstr "Теперь на доске настоящая позиция."
 
+#: apps/web/src/features/learn/endgames/endgameRules.ts
+msgid "The bot captured your pawn."
+msgstr "Бот забрал твою пешку."
+
 #: apps/web/src/features/learn/endgames/useEndgameGame.ts
 msgid "The bot could not answer."
 msgstr "Бот не смог ответить."
@@ -1705,6 +1737,10 @@ msgstr "Бот думает. Проверка пройдёт в твой ход.
 #: apps/web/src/features/learn/endgames/parts.tsx
 msgid "The bot plays the best defense in every position. Only correct technique wins."
 msgstr "Бот находит лучшую защиту в любой позиции. Выиграть можно только правильной техникой."
+
+#: apps/web/src/features/learn/endgames/endgameRules.ts
+msgid "The bot promoted its pawn."
+msgstr "Бот превратил пешку в фигуру."
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "The bot won"
@@ -1807,6 +1843,7 @@ msgid "They want to play {san}. Can you stop it?"
 msgstr "Соперник хочет сыграть {san}. Сможешь помешать?"
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "Thinking…"
 msgstr "Думает…"
 
@@ -2003,14 +2040,6 @@ msgstr "Белые выигрывают"
 msgid "Why?"
 msgstr "Почему?"
 
-#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
-msgid "With perfect play this side can't do better than a draw. See how long you last."
-msgstr "При идеальной игре эта сторона может рассчитывать максимум на ничью. Посмотри, сколько продержишься."
-
-#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
-msgid "With perfect play this side loses. See how long you last."
-msgstr "При идеальной игре эта сторона проигрывает. Посмотри, сколько продержишься."
-
 #: apps/web/src/features/learn/lesson/LessonPlayer.tsx
 msgid "Words:"
 msgstr "Слова:"
@@ -2099,9 +2128,21 @@ msgstr "Чтобы пройти, нужно {need} из {total}. Попробу�
 msgid "You passed!"
 msgstr "Ты прошёл!"
 
+#: apps/web/src/features/learn/endgames/endgameRules.ts
+msgid "You stopped the pawn for {hold} moves!"
+msgstr "Пешка не прошла за {hold} ходов!"
+
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "You won!"
 msgstr "Ты выиграл!"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "You're Black · Your move"
+msgstr "Ты играешь чёрными · Твой ход"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "You're White · Your move"
+msgstr "Ты играешь белыми · Твой ход"
 
 #: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
 msgid "You've done every puzzle near your level here"

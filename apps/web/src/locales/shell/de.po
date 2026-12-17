@@ -316,6 +316,14 @@ msgstr "Experte"
 msgid "First steps"
 msgstr "Erste Schritte"
 
+#: apps/web/src/boards/BoardFlip.tsx
+msgid "Flip board"
+msgstr "Brett drehen"
+
+#: apps/web/src/boards/BoardFlip.tsx
+msgid "Flip board (F)"
+msgstr "Brett drehen (F)"
+
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Follow a game live without playing in it."
 msgstr "Eine Partie live verfolgen, ohne mitzuspielen."

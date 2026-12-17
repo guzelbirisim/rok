@@ -425,6 +425,10 @@ msgstr "As White: <0>{first}</0>"
 msgid "Attack"
 msgstr "Attack"
 
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Back to exercise"
+msgstr "Back to exercise"
+
 #: apps/web/src/features/learn/openings/CourseTrainer.tsx
 msgid "Back to learning"
 msgstr "Back to learning"
@@ -504,6 +508,14 @@ msgstr "Bot level {bot} · playing as White"
 #: apps/web/src/features/learn/home/links.ts
 msgid "Calculation"
 msgstr "Calculation"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Capture the pawn or hold the draw for {hold} moves."
+msgstr "Capture the pawn or hold the draw for {hold} moves."
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Capture the pawn or stop it for {hold} moves."
+msgstr "Capture the pawn or stop it for {hold} moves."
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Captures"
@@ -590,10 +602,6 @@ msgstr "Deal with the check first."
 #: apps/web/src/features/learn/exercises/CountingScreen.tsx
 msgid "Defend"
 msgstr "Defend"
-
-#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
-msgid "Defend as Black"
-msgstr "Defend as Black"
 
 #: apps/web/src/features/learn/openings/RepertoirePage.tsx
 msgid "Dismiss"
@@ -712,6 +720,10 @@ msgstr "From your last 20 games"
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "Game over. Start a new one to keep practicing."
 msgstr "Game over. Start a new one to keep practicing."
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Get your pawn to the last rank and keep the new piece safe."
+msgstr "Get your pawn to the last rank and keep the new piece safe."
 
 #: apps/web/src/features/learn/puzzles/PlacementPage.tsx
 msgid "Go to Advanced training"
@@ -1147,6 +1159,10 @@ msgstr "One more bar filled."
 msgid "One puzzle from each school unit after the first, plus a mate in 2."
 msgstr "One puzzle from each school unit after the first, plus a mate in 2."
 
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Only your first try counts."
+msgstr "Only your first try counts."
+
 #: apps/web/src/features/learn/coach/planView.ts
 msgid "Open"
 msgstr "Open"
@@ -1288,10 +1304,6 @@ msgstr "Play a training game"
 msgid "Play again"
 msgstr "Play again"
 
-#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
-msgid "Play as White"
-msgstr "Play as White"
-
 #: apps/web/src/features/learn/exercises/StructuresScreen.tsx
 msgid "Play both sides"
 msgstr "Play both sides"
@@ -1323,6 +1335,14 @@ msgstr "Positions you get right come back later. Ones you miss come back tomorro
 #: apps/web/src/features/learn/openings/OpeningsPage.tsx
 msgid "Practice"
 msgstr "Practice"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Practice as Black"
+msgstr "Practice as Black"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Practice as White"
+msgstr "Practice as White"
 
 #: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "Practice only: the other side is graded."
@@ -1618,6 +1638,10 @@ msgstr "Start here"
 msgid "Start over"
 msgstr "Start over"
 
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Starting position"
+msgstr "Starting position"
+
 #: apps/web/src/features/learn/layout/StepBar.tsx
 msgid "Steps"
 msgstr "Steps"
@@ -1662,6 +1686,10 @@ msgstr "Strong players ask this every single move."
 msgid "Stuck? The coach has an idea for your move."
 msgstr "Stuck? The coach has an idea for your move."
 
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "Tap a piece, then its destination."
+msgstr "Tap a piece, then its destination."
+
 #: apps/web/src/features/learn/exercises/ThreatsScreen.tsx
 msgid "Tap every threat"
 msgstr "Tap every threat"
@@ -1694,6 +1722,10 @@ msgstr "That’s the whole line. Now hide the hints and *quiz yourself* on it."
 msgid "The board now shows the real position."
 msgstr "The board now shows the real position."
 
+#: apps/web/src/features/learn/endgames/endgameRules.ts
+msgid "The bot captured your pawn."
+msgstr "The bot captured your pawn."
+
 #: apps/web/src/features/learn/endgames/useEndgameGame.ts
 msgid "The bot could not answer."
 msgstr "The bot could not answer."
@@ -1705,6 +1737,10 @@ msgstr "The bot is thinking. The check runs on your turn."
 #: apps/web/src/features/learn/endgames/parts.tsx
 msgid "The bot plays the best defense in every position. Only correct technique wins."
 msgstr "The bot plays the best defense in every position. Only correct technique wins."
+
+#: apps/web/src/features/learn/endgames/endgameRules.ts
+msgid "The bot promoted its pawn."
+msgstr "The bot promoted its pawn."
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "The bot won"
@@ -1807,6 +1843,7 @@ msgid "They want to play {san}. Can you stop it?"
 msgstr "They want to play {san}. Can you stop it?"
 
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
 msgid "Thinking…"
 msgstr "Thinking…"
 
@@ -2003,14 +2040,6 @@ msgstr "White wins"
 msgid "Why?"
 msgstr "Why?"
 
-#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
-msgid "With perfect play this side can't do better than a draw. See how long you last."
-msgstr "With perfect play this side can't do better than a draw. See how long you last."
-
-#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
-msgid "With perfect play this side loses. See how long you last."
-msgstr "With perfect play this side loses. See how long you last."
-
 #: apps/web/src/features/learn/lesson/LessonPlayer.tsx
 msgid "Words:"
 msgstr "Words:"
@@ -2099,9 +2128,21 @@ msgstr "You need {need} of {total} to pass. Try a fresh set."
 msgid "You passed!"
 msgstr "You passed!"
 
+#: apps/web/src/features/learn/endgames/endgameRules.ts
+msgid "You stopped the pawn for {hold} moves!"
+msgstr "You stopped the pawn for {hold} moves!"
+
 #: apps/web/src/features/learn/coach/TrainingPage.tsx
 msgid "You won!"
 msgstr "You won!"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "You're Black · Your move"
+msgstr "You're Black · Your move"
+
+#: apps/web/src/features/learn/endgames/TheoryScreen.tsx
+msgid "You're White · Your move"
+msgstr "You're White · Your move"
 
 #: apps/web/src/features/learn/puzzles/PuzzlesPage.tsx
 msgid "You've done every puzzle near your level here"

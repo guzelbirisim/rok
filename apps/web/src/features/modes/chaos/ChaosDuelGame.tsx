@@ -2,6 +2,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import type { ArmyId, PieceKind } from '@rok/rules/chaos';
 import type { ChaosDuelView } from '@rok/shared';
 import { EqualIcon, FlagIcon, XIcon } from 'lucide-react';
+import { useBoardFlipped } from '@/boards/BoardFlip';
 import { ChaosBoard } from '@/boards/ChaosBoard';
 import { GameFrame } from '@/boards/GameFrame';
 import { MoveList } from '@/boards/MoveList';
@@ -29,13 +30,13 @@ import { CompactResult } from '../../session/ResultPanel';
 import { ACTION_BUTTON, ActionRow, PAUSED_LABEL, RESIGN_BUTTON } from '../shared/GameActions';
 import type { CompactViewProps, GameViewProps } from '../types';
 
-const other = (army: ArmyId): ArmyId => (army === 'white' ? 'black' : 'white');
+const WHITE_BELOW = { bottom: 'white', top: 'black', boardTurns: 0 } as const;
+const BLACK_BELOW = { bottom: 'black', top: 'white', boardTurns: 2 } as const;
 
-/** White at the bottom for spectators, your own army for players. */
-const sidesOf = (game: ChaosDuelView) => {
-  const bottom: ArmyId = game.you ?? 'white';
-  return { bottom, top: other(bottom) };
-};
+function useDuelSides(game: ChaosDuelView) {
+  const flipped = useBoardFlipped();
+  return (game.you === 'black') !== flipped ? BLACK_BELOW : WHITE_BELOW;
+}
 
 /** Duel: the draft first (when it's on), then the board. */
 export function ChaosDuelGame(props: GameViewProps<'chaos'>) {
@@ -44,7 +45,7 @@ export function ChaosDuelGame(props: GameViewProps<'chaos'>) {
 
 function DuelDraft({ session, game, send, Seat, wide, frame }: GameViewProps<'chaos'>) {
   const { t } = useLingui();
-  const { bottom, top } = sidesOf(game);
+  const { bottom, top, boardTurns } = useDuelSides(game);
   const draft = useDraftScreen(game, send, bottom);
   const abort = game.canAbort && game.you && session.status === 'active' && (
     <Button variant="secondary" size="sm" onClick={() => void send({ type: 'abort' })}>
@@ -55,6 +56,7 @@ function DuelDraft({ session, game, send, Seat, wide, frame }: GameViewProps<'ch
   if (wide) {
     return frame({
       board: draft.board,
+      boardTurns,
       top: draft.status,
       left: (
         <>
@@ -73,6 +75,7 @@ function DuelDraft({ session, game, send, Seat, wide, frame }: GameViewProps<'ch
   }
   return frame({
     board: draft.board,
+    boardTurns,
     top: (
       <div className="flex flex-col gap-2">
         <div className="flex items-start justify-between gap-2">
@@ -89,7 +92,7 @@ function DuelDraft({ session, game, send, Seat, wide, frame }: GameViewProps<'ch
 
 function DuelPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewProps<'chaos'>) {
   const { t } = useLingui();
-  const { bottom, top } = sidesOf(game);
+  const { bottom, top, boardTurns } = useDuelSides(game);
   const play = useChaosPlay(session.id, game, send);
   const board = game.board;
   const playing = game.you !== null && session.status === 'active';
@@ -104,7 +107,7 @@ function DuelPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewPr
     return t`${side} · ${checks} of 3 checks`;
   };
 
-  const flights = usePocketFlights(game);
+  const flights = usePocketFlights(game, bottom);
   const coach = useFirstTime('chaos:drops');
   const mine = game.you;
   const myPocket = mine ? armyOf(mine)?.pocket : null;
@@ -144,7 +147,7 @@ function DuelPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewPr
     );
     return yours ? (
       <div className="relative">
-        {coaching && <DropCoach owner={army} onDone={coach.done} above={besideBoard} />}
+        {coaching && <DropCoach owner={army} onDone={coach.done} above={besideBoard ? army === bottom : army === top} />}
         {row}
       </div>
     ) : (
@@ -245,7 +248,7 @@ function DuelPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewPr
     // height from the board: stacked above and below it they shrank it to well under what the screen allows.
     return frame({
       board: boardView,
-      boardTurns: bottom === 'black' ? 2 : 0,
+      boardTurns,
       top: byBoard && <Seat seatId={top} size="bar" subtitle={subtitle(top)} />,
       bottom: byBoard && <Seat seatId={bottom} size="bar" subtitle={subtitle(bottom)} />,
       left: byBoard ? (
@@ -273,22 +276,27 @@ function DuelPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewPr
     });
   }
   const seatSize = tight ? 'sm' : clocks === 'board' ? 'bar' : 'md';
+  // Keep your pocket next to the board and share the rules row with the smaller pocket.
+  const mineAbove = crazyhouse && mine === top;
+  const rulesRow = (
+    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+      {chips}
+      {pocketRow(mineAbove ? bottom : top)}
+    </div>
+  );
   return frame({
     board: boardView,
-    boardTurns: bottom === 'black' ? 2 : 0,
+    boardTurns,
     top: (
       <div className="flex flex-col gap-2">
-        {/* The other side's pocket shares the rules row, so the board keeps its size on phones. */}
-        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-          {chips}
-          {pocketRow(top)}
-        </div>
+        {!mineAbove && rulesRow}
         <Seat seatId={top} size={seatSize} subtitle={subtitle(top)} />
+        {mineAbove && pocketRow(top)}
       </div>
     ),
     bottom: (
       <div className="flex flex-col gap-2">
-        {pocketRow(bottom)}
+        {mineAbove ? rulesRow : pocketRow(bottom)}
         <Seat seatId={bottom} size={seatSize} subtitle={subtitle(bottom)} />
         {!tight && <MoveStrip sans={sans} current={sans.length - 1} />}
       </div>
@@ -299,19 +307,15 @@ function DuelPlay({ session, game, send, Seat, wide, clocks, frame }: GameViewPr
 
 /** PiP: the board beside the two seats; the draft shows its countdown instead. */
 export function ChaosDuelCompact({ session, game, send, Seat }: CompactViewProps<'chaos'>) {
-  const { bottom, top } = sidesOf(game);
-  return game.phase === 'draft' ? (
-    <DraftCompact deadlineAt={game.draft?.deadlineAt ?? null} label={mutatorsLabel(game.config)}>
-      <Seat seatId={top} size="sm" />
-      <Seat seatId={bottom} size="sm" />
-    </DraftCompact>
-  ) : (
-    <DuelCompactBoard session={session} game={game} send={send} Seat={Seat} />
-  );
-}
-
-function DuelCompactBoard({ session, game, send, Seat }: CompactViewProps<'chaos'>) {
-  const { bottom, top } = sidesOf(game);
+  const { bottom, top } = useDuelSides(game);
+  if (game.phase === 'draft') {
+    return (
+      <DraftCompact deadlineAt={game.draft?.deadlineAt ?? null} label={mutatorsLabel(game.config)}>
+        <Seat seatId={top} size="sm" />
+        <Seat seatId={bottom} size="sm" />
+      </DraftCompact>
+    );
+  }
   return (
     <GameFrame
       board={

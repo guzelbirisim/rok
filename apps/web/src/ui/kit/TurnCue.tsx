@@ -54,17 +54,18 @@ export function TurnCueText({ kind }: { kind: TurnKind }) {
 }
 
 /**
- * The board's edge on the viewer's side (the bottom) turns lime on their turn. Put it in a `relative` box
+ * The board's edge on the viewer's side turns lime on their turn. Put it in a `relative` box
  * the size of the board.
  */
-export function TurnCueEdge({ cue, className }: { cue: TurnCue | null; className?: string }) {
+export function TurnCueEdge({ cue, flipped, className }: { cue: TurnCue | null; flipped?: boolean; className?: string }) {
   if (!cue) return null;
   return (
     <span
       key={cue.key}
       aria-hidden
       className={cn(
-        'pointer-events-none absolute inset-x-[3%] bottom-0 z-10 h-2 animate-in rounded-b-[14px] bg-primary duration-300 fade-in-0',
+        'pointer-events-none absolute inset-x-[3%] z-10 h-2 animate-in rounded-b-[14px] bg-primary duration-300 fade-in-0',
+        flipped ? 'top-0 rotate-180' : 'bottom-0',
         'shadow-[0_8px_26px_-2px_color-mix(in_oklab,var(--primary)_75%,transparent)]',
         className,
       )}

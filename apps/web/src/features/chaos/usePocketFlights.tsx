@@ -1,4 +1,4 @@
-import { decodeBoard, geometryOf, shapeOf } from '@rok/rules/chaos';
+import { type ArmyId, decodeBoard, geometryOf, shapeOf } from '@rok/rules/chaos';
 import type { ChaosDuelView } from '@rok/shared';
 import { type CSSProperties, type ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -21,7 +21,7 @@ interface Running {
  * that arrives live flies: loading a game, reduced motion and piece animation off never do.
  * `flying` holds pieces still in the air (their pocket slots wait for them); render `layer` anywhere.
  */
-export function usePocketFlights(game: ChaosDuelView): { flying: readonly PocketFlight[]; layer: ReactNode } {
+export function usePocketFlights(game: ChaosDuelView, bottom: ArmyId): { flying: readonly PocketFlight[]; layer: ReactNode } {
   const motion = usePieceMotion();
   const board = game.board;
   const crazyhouse = game.config.variant === 'crazyhouse';
@@ -34,12 +34,14 @@ export function usePocketFlights(game: ChaosDuelView): { flying: readonly Pocket
     [board, crazyhouse, geometry],
   );
   const [running, setRunning] = useState<Running[]>([]);
-  const previous = useRef({ ply: game.ply, snapshot });
+  const previous = useRef({ ply: game.ply, snapshot, bottom });
 
   // Layout effect: rects are read before the new position paints, so nothing flickers.
   useLayoutEffect(() => {
     const before = previous.current;
-    previous.current = { ply: game.ply, snapshot };
+    previous.current = { ply: game.ply, snapshot, bottom };
+    // The old flight paths now point at the wrong pocket. Land those pieces immediately.
+    if (before.bottom !== bottom) setRunning((r) => (r.length ? [] : r));
     if (!motion || !snapshot || !before.snapshot || game.ply !== before.ply + 1) return;
     const started: Running[] = [];
     for (const flight of pocketFlights(before.snapshot, snapshot, board?.lastMove?.to ?? null, game.ply)) {
@@ -51,7 +53,7 @@ export function usePocketFlights(game: ChaosDuelView): { flying: readonly Pocket
       if (start && end) started.push({ flight, start, end });
     }
     if (started.length > 0) setRunning((r) => [...r, ...started]);
-  }, [snapshot, game.ply, motion, board]);
+  }, [snapshot, game.ply, motion, board, bottom]);
 
   const flying = useMemo(() => (running.length === 0 ? NO_FLIGHTS : running.map((r) => r.flight)), [running]);
   const layer =

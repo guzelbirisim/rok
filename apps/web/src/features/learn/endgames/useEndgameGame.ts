@@ -37,6 +37,7 @@ export function useEndgameGame({
   player,
   goal,
   autoHint = false,
+  practice = false,
   onEnd,
 }: {
   start: string;
@@ -44,6 +45,8 @@ export function useEndgameGame({
   goal: EndgameGoal;
   /** Fetch the hint every turn (the mate drills show it in the coach bubble). */
   autoHint?: boolean;
+  /** Practice from the other side can begin in an already lost position. */
+  practice?: boolean;
   onEnd?: (end: EndgameEnd, moves: number, hints: number) => void;
 }): EndgameGame {
   const trpc = useTRPC();
@@ -71,8 +74,9 @@ export function useEndgameGame({
 
   const fetchHint = useCallback(
     async (position: string) => {
+      const moves = counts.current.moves;
       const answer = await mutateAsync({ fen: position, mode: 'hint' });
-      if (live.current) setHint(answer.move);
+      if (live.current && moves === counts.current.moves) setHint(answer.move);
     },
     [mutateAsync],
   );
@@ -86,7 +90,7 @@ export function useEndgameGame({
         const [answer] = await Promise.all([mutateAsync({ fen: position, mode: 'move' }), new Promise((r) => setTimeout(r, BOT_DELAY_MS))]);
         if (!live.current) return;
         setDefense(answer.defense);
-        const verdict = judgeVerdict(goal, answer.result, promoted);
+        const verdict = judgeVerdict(goal, answer.result, promoted, practice);
         if (verdict && (verdict.won || !answer.move)) return finish(verdict);
         if (!answer.move) return finish({ won: goal === 'hold', text: msg`No moves left.` });
         const board = new Chess(position);
@@ -95,7 +99,7 @@ export function useEndgameGame({
         setLastMove({ from: move.from, to: move.to });
         // A lost result still shows the bot's punishing move before the run ends.
         if (verdict) return finish(verdict);
-        const after = judgeBotMove(goal, board, counts.current.moves);
+        const after = judgeBotMove(goal, board, counts.current.moves, move, practice);
         if (after) return finish(after);
         setStatus('play');
         if (autoHint) void fetchHint(board.fen()).catch(() => undefined);
@@ -106,7 +110,7 @@ export function useEndgameGame({
         setStatus('play');
       }
     },
-    [goal, autoHint, finish, mutateAsync, fetchHint],
+    [goal, practice, autoHint, finish, mutateAsync, fetchHint],
   );
 
   // Start: the bot first if it is its move, else the first hint.

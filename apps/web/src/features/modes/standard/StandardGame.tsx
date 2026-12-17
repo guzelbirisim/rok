@@ -1,10 +1,11 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { type MoveInput, moveToUci } from '@rok/rules';
+import { type MoveInput, moveToUci, otherSide } from '@rok/rules';
 import type { StandardView } from '@rok/shared';
 import { Chess } from 'chess.js';
 import { EqualIcon, FlagIcon, RadioIcon, XIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Board8 } from '@/boards/Board8';
+import { useBoardFlipped } from '@/boards/BoardFlip';
 import { railsFor, useCaptureTrays } from '@/boards/captureTrays';
 import { GameFrame } from '@/boards/GameFrame';
 import { usePremove } from '@/boards/usePremove';
@@ -18,6 +19,11 @@ import { ACTION_BUTTON, ActionRow, PAUSED_LABEL, RESIGN_BUTTON } from '../shared
 import { usePendingWrite } from '../shared/pendingWrite';
 import type { CompactViewProps, GameViewProps } from '../types';
 import { UndoButton } from './UndoControls';
+
+function useBottom(game: StandardView) {
+  const side = game.you ?? 'white';
+  return useBoardFlipped() ? otherSide(side) : side;
+}
 
 /** A move shown before the server confirms it. */
 interface PendingMove {
@@ -88,6 +94,7 @@ export function StandardGame({ session, game, send, frame }: GameViewProps<'stan
   const { t } = useLingui();
   const { shown, onMove, playing, premove } = useStandardPlay(session, game, send);
   const viewer = useMoveViewer(game);
+  const bottom = useBottom(game);
   // A clock ran out: nothing but the answer to it counts until the game goes on.
   const paused = session.flagPending !== null;
   const ucis = game.moves.map((m) => m.uci);
@@ -95,11 +102,11 @@ export function StandardGame({ session, game, send, frame }: GameViewProps<'stan
   const captures = useCaptureTrays(game.initialFen, ucis, { shownPly: viewer.position ? viewer.moves.current : null });
 
   return frame({
-    boardTurns: game.you === 'black' ? 2 : 0,
+    boardTurns: bottom === 'black' ? 2 : 0,
     board: viewer.position ? (
       <Board8
         fen={viewer.position.fen}
-        orientation={game.you ?? 'white'}
+        orientation={bottom}
         movable={null}
         lastMove={viewer.position.lastMove}
         reserve={0}
@@ -109,7 +116,7 @@ export function StandardGame({ session, game, send, frame }: GameViewProps<'stan
     ) : (
       <Board8
         fen={shown?.fen ?? game.fen}
-        orientation={game.you ?? 'white'}
+        orientation={bottom}
         movable={!shown && game.legalMoves.length > 0 ? game.you : null}
         onMove={onMove}
         premove={premove}
@@ -120,13 +127,13 @@ export function StandardGame({ session, game, send, frame }: GameViewProps<'stan
         overlay={
           <>
             <FlagOverlay />
-            <BoardEndMarks fen={game.fen} orientation={game.you ?? 'white'} outcome={game.outcome} />
+            <BoardEndMarks fen={game.fen} orientation={bottom} outcome={game.outcome} />
           </>
         }
       />
     ),
     moves: viewer.moves,
-    rails: railsFor(captures.trays, game.you ?? 'white'),
+    rails: railsFor(captures.trays, bottom),
     controls: viewer.position ? (
       <ActionRow>
         <Button variant="accent" className={ACTION_BUTTON} onClick={viewer.backToLive}>
@@ -184,8 +191,8 @@ export function StandardGame({ session, game, send, frame }: GameViewProps<'stan
 
 /** PiP: the board at full height beside the two seats. */
 export function StandardCompact({ session, game, send, Seat }: CompactViewProps<'standard'>) {
-  const top = game.you === 'black' ? 'white' : 'black';
-  const bottom = top === 'white' ? 'black' : 'white';
+  const bottom = useBottom(game);
+  const top = otherSide(bottom);
   const { shown, premove } = useStandardPlay(session, game, send);
   const { trays } = useCaptureTrays(
     game.initialFen,
@@ -196,7 +203,7 @@ export function StandardCompact({ session, game, send, Seat }: CompactViewProps<
       board={
         <Board8
           fen={shown?.fen ?? game.fen}
-          orientation={game.you ?? 'white'}
+          orientation={bottom}
           premove={premove}
           lastMove={shown ? { from: shown.from, to: shown.to } : game.lastMove}
           reserve={0}
@@ -204,7 +211,7 @@ export function StandardCompact({ session, game, send, Seat }: CompactViewProps<
           overlay={
             <>
               <FlagOverlay compact />
-              <BoardEndMarks fen={game.fen} orientation={game.you ?? 'white'} outcome={game.outcome} />
+              <BoardEndMarks fen={game.fen} orientation={bottom} outcome={game.outcome} />
             </>
           }
         />

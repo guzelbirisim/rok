@@ -1,10 +1,12 @@
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
+import { otherSide } from '@rok/rules';
 import type { DailyAttemptView, DailyMoveResult, DailyToday } from '@rok/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Check, RotateCcw, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { type ComponentProps, type ReactNode, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Board8 } from '@/boards/Board8';
+import { FlipBoardButton, useLocalFlip } from '@/boards/BoardFlip';
 import { levelName } from '@/lib/engine/levels';
 import { track } from '@/lib/telemetry';
 import { errorMessage, useTRPC } from '@/lib/trpc';
@@ -16,7 +18,9 @@ import { Panel } from '@/ui/kit/Panel';
 import { Stars } from '@/ui/kit/Stars';
 import { StreakChip } from '@/ui/kit/StreakChip';
 import { Skeleton } from '@/ui/skeleton';
+import { BoardEndMarks } from '../session/FinalMarks';
 import { DailyGame } from './DailyGame';
+import { attemptOutcome } from './daily';
 import { materialEdgeText } from './material';
 import { NextIn } from './NextIn';
 import { QuestBefore } from './QuestBefore';
@@ -99,45 +103,32 @@ export function DailyPage() {
     void refreshBoards();
   };
 
-  // Finished just now: keep showing that result (it may be yesterday's) until the user moves on.
-  if (finished) {
-    const isToday = finished.attempt.number === day.number;
-    // The server works out move quality a moment after the end; take it from the refetched attempt.
-    const latest = isToday && day.myAttempt?.number === finished.attempt.number ? day.myAttempt : finished.attempt;
-    if (compact) return <CompactSummary today={day} attempt={latest} nextAt={next} />;
-    return (
-      <div className="flex flex-col gap-3">
-        {!isToday && <NextUpBanner number={day.number} onGo={() => setFinished(null)} />}
-        <QuestResult attempt={latest} streak={finished.streak} board={board} nextAt={next} fresh />
-      </div>
-    );
-  }
-
+  // Keep the same view from the first move through the final position, including yesterday's resumed quest.
   const active = day.myAttempt?.status === 'playing' ? day.myAttempt : resumeOld ? day.unfinished : null;
-  if (active) {
+  const attempt = finished?.attempt ?? active ?? day.myAttempt;
+  const banner = day.unfinished && <UnfinishedBanner attempt={day.unfinished} onResume={() => setResumeOld(true)} />;
+  if (attempt) {
+    const isToday = attempt.number === day.number;
+    // Wait for the refetch to catch up before using its move quality and final position.
+    const latest = isToday && day.myAttempt && day.myAttempt.status !== 'playing' ? day.myAttempt : attempt;
     return (
-      <DailyGame
-        key={active.number}
-        attempt={active}
-        board={active.number === day.number ? board : undefined}
-        streak={day.streak}
+      <AttemptScreen
+        key={attempt.number}
+        today={day}
+        attempt={latest}
+        board={isToday || finished ? board : undefined}
+        streak={finished?.streak ?? day.streak}
+        nextAt={next}
+        fresh={!!finished}
         onFinished={onFinished}
         onSync={() => void refresh()}
-      />
+      >
+        {finished ? !isToday && <NextUpBanner number={day.number} onGo={() => setFinished(null)} /> : banner}
+      </AttemptScreen>
     );
   }
 
-  if (compact) return <CompactSummary today={day} attempt={day.myAttempt} nextAt={next} />;
-
-  const banner = day.unfinished && <UnfinishedBanner attempt={day.unfinished} onResume={() => setResumeOld(true)} />;
-  if (day.myAttempt) {
-    return (
-      <div className="flex flex-col gap-3">
-        {banner}
-        <QuestResult attempt={day.myAttempt} streak={day.streak} board={board} nextAt={next} fresh={false} />
-      </div>
-    );
-  }
+  if (compact) return <CompactSummary today={day} attempt={null} nextAt={next} />;
   if (day.questsPlayed === 0 && !welcomed) {
     return (
       <QuestWelcome
@@ -154,6 +145,27 @@ export function DailyPage() {
       ) : (
         <QuestBefore today={day} board={board} nextAt={next} starting={start.isPending} onStart={onStart} />
       )}
+    </div>
+  );
+}
+
+type AttemptScreenProps = Omit<ComponentProps<typeof DailyGame>, 'flip'> & {
+  today: DailyToday;
+  nextAt: number;
+  fresh: boolean;
+  children: ReactNode;
+};
+
+function AttemptScreen({ today, nextAt, fresh, children, ...game }: AttemptScreenProps) {
+  const compact = useIsCompact();
+  const flip = useLocalFlip();
+  const { attempt, board, streak } = game;
+  if (attempt.status === 'playing') return <DailyGame {...game} flip={flip} />;
+  if (compact) return <CompactSummary today={today} attempt={attempt} nextAt={nextAt} flip={flip} />;
+  return (
+    <div className="flex flex-col gap-3">
+      {children}
+      <QuestResult attempt={attempt} streak={streak} board={board} nextAt={nextAt} fresh={fresh} />
     </div>
   );
 }
@@ -201,17 +213,36 @@ function NextUpBanner({ number, onGo }: { number: number; onGo: () => void }) {
 }
 
 /** Picture-in-picture when no game is running: the position, today's number, how it went, and the countdown. */
-function CompactSummary({ today, attempt, nextAt }: { today: DailyToday; attempt: DailyAttemptView | null; nextAt: number }) {
+function CompactSummary({
+  today,
+  attempt,
+  nextAt,
+  flip,
+}: {
+  today: DailyToday;
+  attempt: DailyAttemptView | null;
+  nextAt: number;
+  flip?: ComponentProps<typeof FlipBoardButton>;
+}) {
   const { t, i18n } = useLingui();
   const status = attempt?.status ?? null;
   const number = attempt?.number ?? today.number;
   const moves = attempt?.playerMoves ?? 0;
   const name = t(levelName(today.level));
   const edge = materialEdgeText(i18n, today.fen, today.color);
+  const color = attempt?.color ?? today.color;
+  const orientation = flip?.flipped ? otherSide(color) : color;
   return (
     <div className="flex h-full items-center gap-3 p-2">
       <div className="h-full shrink-0">
-        <Board8 fen={attempt?.fen ?? today.fen} orientation={today.color} sounds={false} reserve={12} className="max-h-full w-auto" />
+        <Board8
+          fen={attempt?.fen ?? today.fen}
+          orientation={orientation}
+          sounds={false}
+          reserve={12}
+          className="max-h-full w-auto"
+          overlay={attempt && <BoardEndMarks fen={attempt.fen} orientation={orientation} outcome={attemptOutcome(attempt)} />}
+        />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex items-center justify-between gap-2">
@@ -238,7 +269,10 @@ function CompactSummary({ today, attempt, nextAt }: { today: DailyToday; attempt
             </Trans>
           </span>
         )}
-        <NextIn at={nextAt} className="text-xs" />
+        <div className="flex items-center justify-between gap-2">
+          <NextIn at={nextAt} className="text-xs" />
+          {flip && <FlipBoardButton {...flip} className="size-7" />}
+        </div>
       </div>
     </div>
   );

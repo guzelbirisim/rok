@@ -1,7 +1,7 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { DRILL_MOVE_LIMIT, type EndgameGoal, type EndgameResult, HOLD_MOVES } from '@rok/shared';
-import type { Chess } from 'chess.js';
+import type { Chess, Move } from 'chess.js';
 
 /** How a run ended, with the coach's line about it. */
 export interface EndgameEnd {
@@ -27,8 +27,9 @@ export function judgePlayerMove(goal: EndgameGoal, board: Chess): EndgameEnd | n
  * The server's verdict on the position after the player's move (`result` is for the bot, who moves next).
  * Throwing away the theoretical result ends the run; a safe promotion completes a "promote" goal.
  */
-export function judgeVerdict(goal: EndgameGoal, result: EndgameResult | null, promoted: boolean): EndgameEnd | null {
-  if (result === null) return null;
+export function judgeVerdict(goal: EndgameGoal, result: EndgameResult | null, promoted: boolean, practice: boolean): EndgameEnd | null {
+  // The opposite side is not expected to win. Let it play out rather than failing before its first move.
+  if (result === null || (practice && !promoted)) return null;
   if (goal === 'hold')
     return result === 'win' ? { won: false, text: msg`That lets White win. Watch the bot finish it, then try again.` } : null;
   if (result !== 'loss')
@@ -38,21 +39,18 @@ export function judgeVerdict(goal: EndgameGoal, result: EndgameResult | null, pr
 }
 
 /** After the bot's move: its mate or stalemate, the move limit, and the hold goal's finish line. */
-export function judgeBotMove(goal: EndgameGoal, board: Chess, playerMoves: number): EndgameEnd | null {
+export function judgeBotMove(goal: EndgameGoal, board: Chess, playerMoves: number, move: Move, practice: boolean): EndgameEnd | null {
   if (board.isCheckmate()) return { won: false, text: msg`Checkmate. The bot found it.` };
   if (board.isStalemate() || board.isInsufficientMaterial())
     return goal === 'hold' ? { won: true, text: msg`A draw. You held it!` } : { won: false, text: msg`That ended in a draw.` };
-  if (
-    goal === 'hold' &&
-    !board
-      .board()
-      .flat()
-      .some((p) => p?.type === 'p')
-  )
+  if (goal === 'hold' && move.promotion) return { won: false, text: msg`The bot promoted its pawn.` };
+  if (goal === 'promote' && move.captured === 'p') return { won: false, text: msg`The bot captured your pawn.` };
+  if (goal === 'hold' && !board.findPiece({ type: 'p', color: 'w' }).length)
     return { won: true, text: msg`The pawn is gone. You held the draw!` };
   const hold = HOLD_MOVES;
   const limit = DRILL_MOVE_LIMIT;
-  if (goal === 'hold' && playerMoves >= HOLD_MOVES) return { won: true, text: msg`${hold} moves and still a draw. You held it!` };
+  if (goal === 'hold' && playerMoves >= HOLD_MOVES)
+    return { won: true, text: practice ? msg`You stopped the pawn for ${hold} moves!` : msg`${hold} moves and still a draw. You held it!` };
   if (goal !== 'hold' && playerMoves >= DRILL_MOVE_LIMIT)
     return { won: false, text: msg`${limit} moves without a capture or a pawn move: a draw by the 50-move rule.` };
   return null;

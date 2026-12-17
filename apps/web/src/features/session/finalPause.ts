@@ -16,10 +16,15 @@ export function waitOrSkip(target: EventTarget, ms: number, onDone: () => void):
     onDone();
   };
   const timer = setTimeout(finish, ms);
-  // Capture phase: a tap anywhere skips, even on something that stops the event on its way up.
+  // Inspecting the other side of the final position shouldn't dismiss it.
+  function skip(event: Event) {
+    if ('key' in event && (event.key === 'f' || event.key === 'F')) return;
+    if (typeof Element !== 'undefined' && event.target instanceof Element && event.target.closest('[data-board-flip]')) return;
+    finish();
+  }
   const options = { capture: true, signal: listeners.signal };
-  target.addEventListener('pointerdown', finish, options);
-  target.addEventListener('keydown', finish, options);
+  target.addEventListener('pointerdown', skip, options);
+  target.addEventListener('keydown', skip, options);
   return stop;
 }
 
