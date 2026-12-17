@@ -55,6 +55,10 @@ ENV NODE_ENV=production \
     DATA_DIR=/data
 # Everything under /app stays root-owned and read-only for the app user; only /data is writable.
 COPY --from=deps /app/node_modules node_modules
+# npm can install production dependencies inside a workspace instead of hoisting them to the root.
+# The deps stage has only manifests and installed packages, even when a workspace has no node_modules.
+COPY --from=deps /app/apps/server apps/server
+COPY --from=deps /app/packages packages
 COPY package.json tsconfig.base.json ./
 COPY packages packages
 COPY apps/server apps/server
