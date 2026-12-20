@@ -21,11 +21,11 @@
     "tunnel": "cloudflared tunnel --no-autoupdate --url http://localhost:5173"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.10",
-    "@lingui/cli": "6.12.0",
-    "@lingui/format-po": "6.12.0",
-    "@lingui/message-utils": "6.12.0",
-    "@lingui/vite-plugin": "6.12.0",
+    "@biomejs/biome": "^2.6.11",
+    "@lingui/cli": "6.13.0",
+    "@lingui/format-po": "6.13.0",
+    "@lingui/message-utils": "6.13.0",
+    "@lingui/vite-plugin": "6.13.0",
     "concurrently": "^10.1.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
