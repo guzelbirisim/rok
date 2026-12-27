@@ -18,7 +18,7 @@ export interface AnalyzedPosition extends PositionEval {
 }
 
 interface CachedAnalysis {
-  v: 3;
+  v: 4;
   depth: number;
   evals: AnalyzedPosition[];
 }
@@ -42,7 +42,7 @@ export interface GameAnalysis {
 function readCache(id: string, total: number): AnalyzedPosition[] | null {
   try {
     const c = JSON.parse(localStore.get(CACHE_PREFIX + id) ?? 'null') as CachedAnalysis | null;
-    return c?.v === 3 && c.depth === ANALYSIS_DEPTH && c.evals.length === total ? c.evals : null;
+    return c?.v === 4 && c.depth === ANALYSIS_DEPTH && c.evals.length === total ? c.evals : null;
   } catch {
     return null;
   }
@@ -50,7 +50,7 @@ function readCache(id: string, total: number): AnalyzedPosition[] | null {
 
 /** Blocked or full storage just means the review re-analyzes next time. */
 function writeCache(id: string, evals: AnalyzedPosition[]): void {
-  const value: CachedAnalysis = { v: 3, depth: ANALYSIS_DEPTH, evals };
+  const value: CachedAnalysis = { v: 4, depth: ANALYSIS_DEPTH, evals };
   localStore.set(CACHE_PREFIX + id, JSON.stringify(value));
 }
 
@@ -99,14 +99,17 @@ export function useGameAnalysis(game: AnalyzedGame): GameAnalysis {
             const res = await engine.search({
               fen: game.initialFen,
               moves: game.moves.slice(0, i),
+              // The second line tells an only move from one of many good ones.
+              multipv: 2,
               depth: ANALYSIS_DEPTH,
               movetime: MAX_MS_PER_POSITION,
               signal: ctrl.signal,
             });
-            const top = res.lines[0];
+            const [top, second] = res.lines;
             ev = {
               eval: top ? toWhiteEval(top.score, p.turn) : { type: 'cp', value: 0 },
               best: res.bestmove,
+              second: second ? toWhiteEval(second.score, p.turn) : null,
               pv: top?.pv.slice(0, PV_LENGTH) ?? [],
             };
           }

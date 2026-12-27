@@ -9,15 +9,15 @@ import type { ReviewModel } from './useReview';
 
 /** Full moves per band before the timeline is measured. */
 const BAND = 20;
-/** Narrowest tile, and the gap between tiles (gap-[3px]): a longer game wraps into another band instead. */
-const MIN_TILE = 12;
+/** Narrowest tile ("??" fits in it), and the gap between tiles (gap-[3px]): a longer game wraps into another band instead. */
+const MIN_TILE = 16;
 const TILE_GAP = 3;
 /** The side mark that starts each row (18px) and the gap after it (gap-x-1.5). */
 const ROW_MARK = 18 + 6;
 
 /**
  * The move timeline: one row of tiles per player, a column per full move, colored by quality with
- * the same marks as MoveTiles. Rows start with the player's side mark, named once above, so the tiles
+ * its annotation glyph. Rows start with the player's side mark, named once above, so the tiles
  * get the width. Tapping a tile jumps to the position after that move.
  */
 export function Timeline({
@@ -134,7 +134,7 @@ function Row({
                 aria-label={style ? `${sans[i]}: ${t(style.label)}` : t`${san}: not checked yet`}
                 aria-current={current ? 'step' : undefined}
                 className={cn(
-                  'grid h-5 w-full place-items-center overflow-hidden rounded-[5px] border-2 border-ink text-[10px] leading-none font-black text-ink outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'grid h-5 w-full place-items-center overflow-hidden rounded-[5px] border-2 border-ink text-[10px] leading-none font-black tracking-tighter text-ink outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   !style && 'bg-surface-2',
                   current && 'ring-2 ring-white ring-offset-1 ring-offset-ink',
                 )}

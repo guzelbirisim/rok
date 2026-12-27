@@ -34,17 +34,30 @@ export function starsOnTrack(playerMoves: number, helped = false): StarsOnTrack 
 }
 
 /** How good one move was: the move classifier's labels (`Classification` in @rok/rules). */
-export type MoveQuality = 'brilliant' | 'great' | 'best' | 'excellent' | 'good' | 'book' | 'inaccuracy' | 'mistake' | 'blunder';
+export type MoveQuality =
+  | 'brilliant'
+  | 'great'
+  | 'tricky'
+  | 'best'
+  | 'excellent'
+  | 'good'
+  | 'book'
+  | 'inaccuracy'
+  | 'mistake'
+  | 'miss'
+  | 'blunder';
 
 export const MOVE_QUALITIES: readonly MoveQuality[] = [
   'brilliant',
   'great',
+  'tricky',
   'best',
   'excellent',
   'good',
   'book',
   'inaccuracy',
   'mistake',
+  'miss',
   'blunder',
 ];
 

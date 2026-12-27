@@ -294,8 +294,9 @@ export function recapSvg(data: RecapData, i18n: I18n): string {
   return p.join('');
 }
 
-/** Same grouping as the app's move tiles: every non-error move is good. */
+/** Same grouping as the app's move tiles: every non-error move is good, a miss counts as a mistake. */
 function tileKind(q: MoveQuality): keyof typeof TILE {
+  if (q === 'miss') return 'mistake';
   return q === 'inaccuracy' || q === 'mistake' || q === 'blunder' ? q : 'good';
 }
 

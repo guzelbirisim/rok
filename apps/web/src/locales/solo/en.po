@@ -305,18 +305,6 @@ msgstr "{moves, plural, one {Lost in # move} other {Lost in # moves}}"
 msgid "{moves} left for {stars}"
 msgstr "{moves} left for {stars}"
 
-#: apps/web/src/features/review/ReportView.tsx
-msgid "{n, plural, one {# blunder} other {# blunders}}"
-msgstr "{n, plural, one {# blunder} other {# blunders}}"
-
-#: apps/web/src/features/review/ReportView.tsx
-msgid "{n, plural, one {# inaccuracy} other {# inaccuracies}}"
-msgstr "{n, plural, one {# inaccuracy} other {# inaccuracies}}"
-
-#: apps/web/src/features/review/ReportView.tsx
-msgid "{n, plural, one {# mistake} other {# mistakes}}"
-msgstr "{n, plural, one {# mistake} other {# mistakes}}"
-
 #: apps/web/src/features/daily/material.ts
 msgid "{n, plural, one {a bishop} other {# bishops}}"
 msgstr "{n, plural, one {a bishop} other {# bishops}}"
@@ -436,8 +424,16 @@ msgid "{san} is a great find"
 msgstr "{san} is a great find"
 
 #: apps/web/src/features/review/labels.tsx
+msgid "{san} is a miss"
+msgstr "{san} is a miss"
+
+#: apps/web/src/features/review/labels.tsx
 msgid "{san} is a mistake"
 msgstr "{san} is a mistake"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "{san} is a tricky move"
+msgstr "{san} is a tricky move"
 
 #: apps/web/src/features/review/labels.tsx
 msgid "{san} is an inaccuracy"
@@ -729,6 +725,10 @@ msgid "50 moves without a capture"
 msgstr "50 moves without a capture"
 
 #: apps/web/src/features/review/labels.tsx
+msgid "A big chance got away."
+msgstr "A big chance got away."
+
+#: apps/web/src/features/review/labels.tsx
 msgid "A big slip that can lose the game, like leaving a piece to be taken."
 msgstr "A big slip that can lose the game, like leaving a piece to be taken."
 
@@ -850,10 +850,6 @@ msgstr "Accuracy {rounded}"
 #: apps/web/src/features/review/parts.tsx
 msgid "Accuracy not ready yet"
 msgstr "Accuracy not ready yet"
-
-#: apps/web/src/features/review/ReportView.tsx
-msgid "Accuracy of {myName} in each third of the game, from A (very close to the computer) down to F."
-msgstr "Accuracy of {myName} in each third of the game, from A (very close to the computer) down to F."
 
 #: apps/web/src/features/profile/AchievementWatcher.tsx
 msgid "Achievement unlocked!"
@@ -1508,7 +1504,7 @@ msgstr "End"
 msgid "Ended by {term}"
 msgstr "Ended by {term}"
 
-#: apps/web/src/features/review/ReportView.tsx
+#: apps/web/src/features/review/MoveTable.tsx
 msgctxt "game phase"
 msgid "Ending"
 msgstr "Ending"
@@ -1676,6 +1672,10 @@ msgstr "Game not found"
 msgid "Game over"
 msgstr "Game over"
 
+#: apps/web/src/features/review/MoveTable.tsx
+msgid "Game rating"
+msgstr "Game rating"
+
 #: apps/web/src/features/review/ReportView.tsx
 msgid "Game report"
 msgstr "Game report"
@@ -1761,7 +1761,7 @@ msgstr "Good game! Want another?"
 msgid "Good student"
 msgstr "Good student"
 
-#: apps/web/src/features/review/ReportView.tsx
+#: apps/web/src/features/review/MoveTable.tsx
 msgid "Grades"
 msgstr "Grades"
 
@@ -1833,6 +1833,10 @@ msgstr "Host a simul"
 #: apps/web/src/features/review/RetryView.tsx
 msgid "How a try is checked"
 msgstr "How a try is checked"
+
+#: apps/web/src/features/review/MoveTable.tsx
+msgid "How accurate the moves were in each part of the game, from A (very close to the computer) down to F. The middle starts when the pieces are out, the ending when few are left."
+msgstr "How accurate the moves were in each part of the game, from A (very close to the computer) down to F. The middle starts when the pieces are out, the ending when few are left."
 
 #: apps/web/src/features/review/ReportView.tsx
 msgid "How close the moves were to the computer's best, from 0 to 100. Around 90 is excellent, 70 is a solid game. It uses Lichess's formula, averaged per player, at depth {depth}."
@@ -2093,10 +2097,15 @@ msgctxt "square highlight"
 msgid "Medium"
 msgstr "Medium"
 
-#: apps/web/src/features/review/ReportView.tsx
+#: apps/web/src/features/review/MoveTable.tsx
 msgctxt "game phase"
 msgid "Middle"
 msgstr "Middle"
+
+#: apps/web/src/features/review/labels.tsx
+msgctxt "move badge"
+msgid "Miss"
+msgstr "Miss"
 
 #: apps/web/src/features/daily/QuestParts.tsx
 #: apps/web/src/features/profile/questGrid.ts
@@ -2147,6 +2156,10 @@ msgstr "Move {shown} of {total}"
 #: apps/web/src/features/review/parts.tsx
 msgid "Move badges"
 msgstr "Move badges"
+
+#: apps/web/src/features/review/MoveTable.tsx
+msgid "Move types"
+msgstr "Move types"
 
 #: apps/web/src/features/daily/DailyGame.tsx
 msgid "Moves"
@@ -2212,8 +2225,8 @@ msgid "Next"
 msgstr "Next"
 
 #: apps/web/src/features/review/StepView.tsx
-msgid "Next mistake"
-msgstr "Next mistake"
+msgid "Next key move"
+msgstr "Next key move"
 
 #: apps/web/src/features/review/parts.tsx
 msgid "Next move"
@@ -2353,6 +2366,14 @@ msgstr "Not played yet"
 msgid "Not signed in"
 msgstr "Not signed in"
 
+#: apps/web/src/features/review/labels.tsx
+msgid "Not the best move, but it makes a threat the other player can answer in only one good way."
+msgstr "Not the best move, but it makes a threat the other player can answer in only one good way."
+
+#: apps/web/src/features/review/labels.tsx
+msgid "Not the best, but only one reply answers it well."
+msgstr "Not the best, but only one reply answers it well."
+
 #: apps/web/src/features/daily/DailyPage.tsx
 #: apps/web/src/features/profile/questGrid.ts
 msgid "Not this time"
@@ -2403,8 +2424,8 @@ msgid "One quest, the whole server"
 msgstr "One quest, the whole server"
 
 #: apps/web/src/features/daily/QuestResult.tsx
-msgid "One square per move you made: green is good, yellow with a dot is an inaccuracy, orange with a ? is a mistake, red with an ✕ is a blunder. Grey squares are still being checked."
-msgstr "One square per move you made: green is good, yellow with a dot is an inaccuracy, orange with a ? is a mistake, red with an ✕ is a blunder. Grey squares are still being checked."
+msgid "One square per move you made: green is good, yellow with a dot is an inaccuracy, orange with a ? is a mistake, red with ?? is a blunder. Grey squares are still being checked."
+msgstr "One square per move you made: green is good, yellow with a dot is an inaccuracy, orange with a ? is a mistake, red with ?? is a blunder. Grey squares are still being checked."
 
 #: apps/web/src/features/profile/EstimatedRating.tsx
 msgid "Only you"
@@ -2434,7 +2455,7 @@ msgstr "Open your profile"
 msgid "Open your profile to bring in your chess.com games."
 msgstr "Open your profile to bring in your chess.com games."
 
-#: apps/web/src/features/review/ReportView.tsx
+#: apps/web/src/features/review/MoveTable.tsx
 msgctxt "game phase"
 msgid "Opening"
 msgstr "Opening"
@@ -3086,10 +3107,6 @@ msgstr "Sound volume"
 msgid "Source code"
 msgstr "Source code"
 
-#: apps/web/src/features/review/labels.tsx
-msgid "Spotted the punishment."
-msgstr "Spotted the punishment."
-
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Square highlights"
 msgstr "Square highlights"
@@ -3229,10 +3246,6 @@ msgstr "the app version, and whether it runs in Discord or on the website;"
 msgid "The bar next to the board"
 msgstr "The bar next to the board"
 
-#: apps/web/src/features/review/labels.tsx
-msgid "The best answer right after the other player slipped up."
-msgstr "The best answer right after the other player slipped up."
-
 #: apps/web/src/features/review/explainText.ts
 msgid "The best move was checkmate on the back rank."
 msgstr "The best move was checkmate on the back rank."
@@ -3326,7 +3339,7 @@ msgstr "The game is over in this position."
 msgid "The game stopped before anyone won"
 msgstr "The game stopped before anyone won"
 
-#: apps/web/src/features/review/StepView.tsx
+#: apps/web/src/features/review/EvalGraph.tsx
 msgid "The graph"
 msgstr "The graph"
 
@@ -3363,6 +3376,18 @@ msgstr "The move was {bestSan}."
 #: apps/web/src/features/computer/ComputerSetup.tsx
 msgid "The number under each bot is a rough rating, like the ones chess sites use. Most beginners are around 400 to 800. Start low and move up when you win."
 msgstr "The number under each bot is a rough rating, like the ones chess sites use. Most beginners are around 400 to 800. Start low and move up when you win."
+
+#: apps/web/src/features/review/labels.tsx
+msgid "The only good move here."
+msgstr "The only good move here."
+
+#: apps/web/src/features/review/labels.tsx
+msgid "The only good move in a moment that decided the game. Any other move would have been a blunder."
+msgstr "The only good move in a moment that decided the game. Any other move would have been a blunder."
+
+#: apps/web/src/features/review/labels.tsx
+msgid "The other player slipped up, or checkmate was there, and this move let the chance go."
+msgstr "The other player slipped up, or checkmate was there, and this move let the chance go."
 
 #: apps/web/src/features/review/explainText.ts
 msgctxt "object of a move"
@@ -3620,6 +3645,11 @@ msgstr "Topple the bot"
 msgid "Toy"
 msgstr "Toy"
 
+#: apps/web/src/features/review/labels.tsx
+msgctxt "move badge"
+msgid "Tricky"
+msgstr "Tricky"
+
 #: apps/web/src/features/review/RetryView.tsx
 msgid "Tries"
 msgstr "Tries"
@@ -3820,6 +3850,10 @@ msgstr "What do the badges mean?"
 msgid "what happened and when;"
 msgstr "what happened and when;"
 
+#: apps/web/src/features/review/MoveTable.tsx
+msgid "What rating this game was worth: its accuracy compared with 40,000 rated games on Lichess. One game says little, so expect it to jump up and down."
+msgstr "What rating this game was worth: its accuracy compared with 40,000 rated games on Lichess. One game says little, so expect it to jump up and down."
+
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "What Rok posts in Discord"
 msgstr "What Rok posts in Discord"
@@ -3905,7 +3939,7 @@ msgstr "White to move"
 msgid "White to move."
 msgstr "White to move."
 
-#: apps/web/src/features/review/StepView.tsx
+#: apps/web/src/features/review/EvalGraph.tsx
 msgid "White's chances over the whole game: higher is better for White, lower is better for Black. Dots mark the big moments. Tap anywhere on it to jump there."
 msgstr "White's chances over the whole game: higher is better for White, lower is better for Black. Dots mark the big moments. Tap anywhere on it to jump there."
 
@@ -3913,7 +3947,7 @@ msgstr "White's chances over the whole game: higher is better for White, lower i
 msgid "Who"
 msgstr "Who"
 
-#: apps/web/src/features/review/StepView.tsx
+#: apps/web/src/features/review/EvalGraph.tsx
 msgid "Who was winning"
 msgstr "Who was winning"
 
@@ -4084,10 +4118,6 @@ msgstr "You won!"
 #: apps/web/src/features/legal/TermsPage.tsx
 msgid "Your account"
 msgstr "Your account"
-
-#: apps/web/src/features/review/ReportView.tsx
-msgid "Your accuracy in each third of the game, from A (very close to the computer) down to F."
-msgstr "Your accuracy in each third of the game, from A (very close to the computer) down to F."
 
 #: apps/web/src/features/computer/ComputerSetup.tsx
 msgid "Your color"

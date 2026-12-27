@@ -31,7 +31,7 @@
  * `chanceBand(win)` names a winning chance (0-100) for copy: winning, better, even, worse, losing.
  */
 import { Chess, type Color, type Move, type PieceSymbol, type Square } from 'chess.js';
-import { type Eval, winPercentFor } from '../analysis';
+import { type Eval, winPercentFor } from '../analysis/eval';
 import { otherSide, type Side, sideOf, uciToMove } from '../standard';
 
 export type PieceName = 'pawn' | 'knight' | 'bishop' | 'rook' | 'queen' | 'king';

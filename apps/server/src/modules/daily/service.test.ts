@@ -571,8 +571,8 @@ describe('move quality', () => {
     expect(won.quality).toBeNull();
 
     await t.services.daily.quality.idle();
-    expect((await alice.api.daily.today()).myAttempt?.quality).toEqual(['blunder', 'great']);
-    expect((await alice.api.daily.leaderboard({ scope: 'global' })).me?.result?.quality).toEqual(['blunder', 'great']);
+    expect((await alice.api.daily.today()).myAttempt?.quality).toEqual(['blunder', 'best']);
+    expect((await alice.api.daily.leaderboard({ scope: 'global' })).me?.result?.quality).toEqual(['blunder', 'best']);
     // The final, mated position is scored without the engine.
     expect(engine.requests.filter((r) => r.depth === 12).map((r) => r.moves?.length)).toEqual([0, 1, 2]);
   });
@@ -588,7 +588,7 @@ describe('move quality', () => {
 
     useDaily(BACK_RANK);
     await t.services.daily.quality.idle();
-    expect((await alice.api.daily.today()).myAttempt?.quality).toEqual(['blunder', 'great']);
+    expect((await alice.api.daily.today()).myAttempt?.quality).toEqual(['blunder', 'best']);
   });
 
   it('waits and retries when the engine is busy', async () => {

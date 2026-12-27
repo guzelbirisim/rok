@@ -311,18 +311,6 @@ msgstr "{moves, plural, one {# hamlede kaybetti} other {# hamlede kaybetti}}"
 msgid "{moves} left for {stars}"
 msgstr "{stars} için {moves} kaldı"
 
-#: apps/web/src/features/review/ReportView.tsx
-msgid "{n, plural, one {# blunder} other {# blunders}}"
-msgstr "{n, plural, one {# büyük hata} other {# büyük hata}}"
-
-#: apps/web/src/features/review/ReportView.tsx
-msgid "{n, plural, one {# inaccuracy} other {# inaccuracies}}"
-msgstr "{n, plural, one {# küçük hata} other {# küçük hata}}"
-
-#: apps/web/src/features/review/ReportView.tsx
-msgid "{n, plural, one {# mistake} other {# mistakes}}"
-msgstr "{n, plural, one {# hata} other {# hata}}"
-
 #: apps/web/src/features/daily/material.ts
 msgid "{n, plural, one {a bishop} other {# bishops}}"
 msgstr "{n, plural, one {bir fil} other {# fil}}"
@@ -442,8 +430,16 @@ msgid "{san} is a great find"
 msgstr "{san} harika bir buluş"
 
 #: apps/web/src/features/review/labels.tsx
+msgid "{san} is a miss"
+msgstr "{san} kaçan bir fırsat"
+
+#: apps/web/src/features/review/labels.tsx
 msgid "{san} is a mistake"
 msgstr "{san} bir hata"
+
+#: apps/web/src/features/review/labels.tsx
+msgid "{san} is a tricky move"
+msgstr "{san} çetrefilli bir hamle"
 
 #: apps/web/src/features/review/labels.tsx
 msgid "{san} is an inaccuracy"
@@ -735,6 +731,10 @@ msgid "50 moves without a capture"
 msgstr "Taş alınmadan 50 hamle"
 
 #: apps/web/src/features/review/labels.tsx
+msgid "A big chance got away."
+msgstr "Büyük bir fırsat kaçtı."
+
+#: apps/web/src/features/review/labels.tsx
 msgid "A big slip that can lose the game, like leaving a piece to be taken."
 msgstr "Oyunu kaybettirebilecek büyük bir hata, mesela bir taşı alınmaya bırakmak gibi."
 
@@ -856,10 +856,6 @@ msgstr "Doğruluk {rounded}"
 #: apps/web/src/features/review/parts.tsx
 msgid "Accuracy not ready yet"
 msgstr "Doğruluk henüz hazır değil"
-
-#: apps/web/src/features/review/ReportView.tsx
-msgid "Accuracy of {myName} in each third of the game, from A (very close to the computer) down to F."
-msgstr "{myName} oyuncusunun oyunun her üçte birindeki doğruluğu, A'dan (bilgisayara çok yakın) F'ye kadar."
 
 #: apps/web/src/features/profile/AchievementWatcher.tsx
 msgid "Achievement unlocked!"
@@ -1514,7 +1510,7 @@ msgstr "Son"
 msgid "Ended by {term}"
 msgstr "Nasıl bitti: {term}"
 
-#: apps/web/src/features/review/ReportView.tsx
+#: apps/web/src/features/review/MoveTable.tsx
 msgctxt "game phase"
 msgid "Ending"
 msgstr "Oyun sonu"
@@ -1682,6 +1678,10 @@ msgstr "Oyun bulunamadı"
 msgid "Game over"
 msgstr "Oyun bitti"
 
+#: apps/web/src/features/review/MoveTable.tsx
+msgid "Game rating"
+msgstr "Oyun puanı"
+
 #: apps/web/src/features/review/ReportView.tsx
 msgid "Game report"
 msgstr "Oyun raporu"
@@ -1767,7 +1767,7 @@ msgstr "İyi oyundu! Bir tane daha?"
 msgid "Good student"
 msgstr "Çalışkan öğrenci"
 
-#: apps/web/src/features/review/ReportView.tsx
+#: apps/web/src/features/review/MoveTable.tsx
 msgid "Grades"
 msgstr "Notlar"
 
@@ -1839,6 +1839,10 @@ msgstr "Bir simultane kur"
 #: apps/web/src/features/review/RetryView.tsx
 msgid "How a try is checked"
 msgstr "Bir deneme nasıl kontrol edilir"
+
+#: apps/web/src/features/review/MoveTable.tsx
+msgid "How accurate the moves were in each part of the game, from A (very close to the computer) down to F. The middle starts when the pieces are out, the ending when few are left."
+msgstr "Oyunun her bölümünde hamlelerin ne kadar isabetli olduğu, A'dan (bilgisayara çok yakın) F'ye kadar. Orta oyun taşlar çıkınca, oyun sonu az taş kalınca başlar."
 
 #: apps/web/src/features/review/ReportView.tsx
 msgid "How close the moves were to the computer's best, from 0 to 100. Around 90 is excellent, 70 is a solid game. It uses Lichess's formula, averaged per player, at depth {depth}."
@@ -2099,10 +2103,15 @@ msgctxt "square highlight"
 msgid "Medium"
 msgstr "Orta"
 
-#: apps/web/src/features/review/ReportView.tsx
+#: apps/web/src/features/review/MoveTable.tsx
 msgctxt "game phase"
 msgid "Middle"
 msgstr "Orta oyun"
+
+#: apps/web/src/features/review/labels.tsx
+msgctxt "move badge"
+msgid "Miss"
+msgstr "Kaçan fırsat"
 
 #: apps/web/src/features/daily/QuestParts.tsx
 #: apps/web/src/features/profile/questGrid.ts
@@ -2153,6 +2162,10 @@ msgstr "Hamle {shown} / {total}"
 #: apps/web/src/features/review/parts.tsx
 msgid "Move badges"
 msgstr "Hamle rozetleri"
+
+#: apps/web/src/features/review/MoveTable.tsx
+msgid "Move types"
+msgstr "Hamle türleri"
 
 #: apps/web/src/features/daily/DailyGame.tsx
 msgid "Moves"
@@ -2218,8 +2231,8 @@ msgid "Next"
 msgstr "İleri"
 
 #: apps/web/src/features/review/StepView.tsx
-msgid "Next mistake"
-msgstr "Sonraki hata"
+msgid "Next key move"
+msgstr "Sonraki önemli hamle"
 
 #: apps/web/src/features/review/parts.tsx
 msgid "Next move"
@@ -2359,6 +2372,14 @@ msgstr "Henüz oynanmadı"
 msgid "Not signed in"
 msgstr "Giriş yapılmadı"
 
+#: apps/web/src/features/review/labels.tsx
+msgid "Not the best move, but it makes a threat the other player can answer in only one good way."
+msgstr "En iyi hamle değil ama rakibin tek bir iyi cevabı olan bir tehdit yaratıyor."
+
+#: apps/web/src/features/review/labels.tsx
+msgid "Not the best, but only one reply answers it well."
+msgstr "En iyisi değil ama tek bir iyi cevabı var."
+
 #: apps/web/src/features/daily/DailyPage.tsx
 #: apps/web/src/features/profile/questGrid.ts
 msgid "Not this time"
@@ -2409,8 +2430,8 @@ msgid "One quest, the whole server"
 msgstr "Tek görev, tüm sunucu"
 
 #: apps/web/src/features/daily/QuestResult.tsx
-msgid "One square per move you made: green is good, yellow with a dot is an inaccuracy, orange with a ? is a mistake, red with an ✕ is a blunder. Grey squares are still being checked."
-msgstr "Yaptığın her hamle için bir kare: yeşil iyi, noktalı sarı küçük hata, ? işaretli turuncu hata, ✕ işaretli kırmızı büyük hata. Gri kareler hâlâ kontrol ediliyor."
+msgid "One square per move you made: green is good, yellow with a dot is an inaccuracy, orange with a ? is a mistake, red with ?? is a blunder. Grey squares are still being checked."
+msgstr "Yaptığın her hamle için bir kare: yeşil iyi, noktalı sarı küçük hata, ? işaretli turuncu hata, ?? işaretli kırmızı büyük hata. Gri kareler hâlâ kontrol ediliyor."
 
 #: apps/web/src/features/profile/EstimatedRating.tsx
 msgid "Only you"
@@ -2440,7 +2461,7 @@ msgstr "Profilini aç"
 msgid "Open your profile to bring in your chess.com games."
 msgstr "chess.com oyunlarını içe aktarmak için profilini aç."
 
-#: apps/web/src/features/review/ReportView.tsx
+#: apps/web/src/features/review/MoveTable.tsx
 msgctxt "game phase"
 msgid "Opening"
 msgstr "Açılış"
@@ -3092,10 +3113,6 @@ msgstr "Ses seviyesi"
 msgid "Source code"
 msgstr "Kaynak kodu"
 
-#: apps/web/src/features/review/labels.tsx
-msgid "Spotted the punishment."
-msgstr "Cezayı gördün."
-
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Square highlights"
 msgstr "Kare vurguları"
@@ -3235,10 +3252,6 @@ msgstr "uygulama sürümü ve Discord'da mı yoksa web sitesinde mi çalıştı�
 msgid "The bar next to the board"
 msgstr "Tahtanın yanındaki çubuk"
 
-#: apps/web/src/features/review/labels.tsx
-msgid "The best answer right after the other player slipped up."
-msgstr "Rakip hata yaptıktan hemen sonraki en iyi cevap."
-
 #: apps/web/src/features/review/explainText.ts
 msgid "The best move was checkmate on the back rank."
 msgstr "En iyi hamle son sırada şah mattı."
@@ -3332,7 +3345,7 @@ msgstr "Bu pozisyonda oyun bitmiş."
 msgid "The game stopped before anyone won"
 msgstr "Oyun kimse kazanmadan durdu"
 
-#: apps/web/src/features/review/StepView.tsx
+#: apps/web/src/features/review/EvalGraph.tsx
 msgid "The graph"
 msgstr "Grafik"
 
@@ -3369,6 +3382,18 @@ msgstr "Hamle {bestSan} idi."
 #: apps/web/src/features/computer/ComputerSetup.tsx
 msgid "The number under each bot is a rough rating, like the ones chess sites use. Most beginners are around 400 to 800. Start low and move up when you win."
 msgstr "Her botun altındaki sayı, satranç sitelerinin kullandığı gibi kaba bir puan. Yeni başlayanların çoğu 400 ile 800 arasında. Düşükten başla, kazandıkça yüksel."
+
+#: apps/web/src/features/review/labels.tsx
+msgid "The only good move here."
+msgstr "Buradaki tek iyi hamle."
+
+#: apps/web/src/features/review/labels.tsx
+msgid "The only good move in a moment that decided the game. Any other move would have been a blunder."
+msgstr "Oyunun kaderini belirleyen bir anda tek iyi hamle. Başka her hamle büyük hata olurdu."
+
+#: apps/web/src/features/review/labels.tsx
+msgid "The other player slipped up, or checkmate was there, and this move let the chance go."
+msgstr "Rakip hata yapmıştı ya da şah mat vardı, bu hamle fırsatı kaçırdı."
 
 #: apps/web/src/features/review/explainText.ts
 msgctxt "object of a move"
@@ -3626,6 +3651,11 @@ msgstr "Botu devir"
 msgid "Toy"
 msgstr "Oyuncak"
 
+#: apps/web/src/features/review/labels.tsx
+msgctxt "move badge"
+msgid "Tricky"
+msgstr "Çetrefilli"
+
 #: apps/web/src/features/review/RetryView.tsx
 msgid "Tries"
 msgstr "Denemeler"
@@ -3826,6 +3856,10 @@ msgstr "Rozetler ne anlama geliyor?"
 msgid "what happened and when;"
 msgstr "ne olduğu ve ne zaman olduğu;"
 
+#: apps/web/src/features/review/MoveTable.tsx
+msgid "What rating this game was worth: its accuracy compared with 40,000 rated games on Lichess. One game says little, so expect it to jump up and down."
+msgstr "Bu oyunun kaç puanlık olduğu: isabeti, Lichess'teki 40.000 puanlı oyunla karşılaştırılır. Tek oyun az şey söyler, bu yüzden inip çıkması normal."
+
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "What Rok posts in Discord"
 msgstr "Rok'un Discord'da paylaştıkları"
@@ -3911,7 +3945,7 @@ msgstr "Sıra beyazda"
 msgid "White to move."
 msgstr "Sıra beyazda."
 
-#: apps/web/src/features/review/StepView.tsx
+#: apps/web/src/features/review/EvalGraph.tsx
 msgid "White's chances over the whole game: higher is better for White, lower is better for Black. Dots mark the big moments. Tap anywhere on it to jump there."
 msgstr "Tüm oyun boyunca Beyaz'ın şansı: yukarısı Beyaz için, aşağısı Siyah için daha iyi. Noktalar büyük anları gösterir. Oraya gitmek için herhangi bir yerine dokun."
 
@@ -3919,7 +3953,7 @@ msgstr "Tüm oyun boyunca Beyaz'ın şansı: yukarısı Beyaz için, aşağısı
 msgid "Who"
 msgstr "Kim"
 
-#: apps/web/src/features/review/StepView.tsx
+#: apps/web/src/features/review/EvalGraph.tsx
 msgid "Who was winning"
 msgstr "Kim kazanıyordu"
 
@@ -4090,10 +4124,6 @@ msgstr "Kazandın!"
 #: apps/web/src/features/legal/TermsPage.tsx
 msgid "Your account"
 msgstr "Hesabın"
-
-#: apps/web/src/features/review/ReportView.tsx
-msgid "Your accuracy in each third of the game, from A (very close to the computer) down to F."
-msgstr "Oyunun her üçte birindeki doğruluğun, A'dan (bilgisayara çok yakın) F'ye kadar."
 
 #: apps/web/src/features/computer/ComputerSetup.tsx
 msgid "Your color"

@@ -1,7 +1,8 @@
-import { useLingui } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { type MoveReview, type PositionEval, winPercent } from '@rok/rules';
 import type { MouseEvent } from 'react';
 import { cn } from '@/lib/utils';
+import { InfoHint } from '@/ui/kit';
 import { CLASSIFICATION } from './labels';
 import { isKeyMoment } from './model';
 
@@ -15,7 +16,7 @@ interface Props {
 }
 
 /** White's winning chances over the game as a lime line, with dots on the key moments; tap to jump there. */
-export function EvalGraph({ evals, reviews, ply, onSelect, className }: Props) {
+function EvalGraph({ evals, reviews, ply, onSelect, className }: Props) {
   const { t } = useLingui();
   const last = reviews.length;
   if (last === 0) return null;
@@ -65,6 +66,25 @@ export function EvalGraph({ evals, reviews, ply, onSelect, className }: Props) {
           />
         );
       })}
+    </div>
+  );
+}
+
+/** The graph under its title and explanation. */
+export function WinningGraph(props: Props) {
+  const { t } = useLingui();
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="arcade-label flex items-center gap-1.5 text-xs text-muted-foreground">
+        <Trans>Who was winning</Trans>
+        <InfoHint title={t`The graph`}>
+          <Trans>
+            White's chances over the whole game: higher is better for White, lower is better for Black. Dots mark the big moments. Tap
+            anywhere on it to jump there.
+          </Trans>
+        </InfoHint>
+      </span>
+      <EvalGraph {...props} />
     </div>
   );
 }

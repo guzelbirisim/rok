@@ -4,7 +4,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import type { Classification, Side } from '@rok/rules';
 import type { GameRecord } from '@rok/shared';
 import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, CircleHelp, Repeat2, RotateCcw } from 'lucide-react';
-import { useState } from 'react';
+import { type SVGProps, useState } from 'react';
 import { squareXY } from '@/boards/boardMarks';
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
@@ -14,8 +14,38 @@ import { Tip } from '@/ui/tooltip';
 import { CLASSIFICATION, SUMMARY_ORDER } from './labels';
 import type { GameAnalysis } from './useGameAnalysis';
 
-/** Round badge for a move quality: its color, an ink outline and its icon. */
-export function ClassBadge({ classification, size = 'md' }: { classification: Classification; size?: 'xs' | 'sm' | 'md' }) {
+/** A move type's icon. Annotation marks ("!!") are drawn as one, so they scale with the badge. */
+function BadgeIcon({ classification, ...props }: { classification: Classification } & SVGProps<SVGSVGElement>) {
+  const { Icon, mark } = CLASSIFICATION[classification];
+  if (Icon) return <Icon {...props} />;
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden {...props}>
+      <text
+        x={12}
+        y={13}
+        textAnchor="middle"
+        dominantBaseline="central"
+        fontSize={mark.length > 1 ? 19 : 24}
+        fontWeight={900}
+        letterSpacing={-1}
+        fill="currentColor"
+      >
+        {mark}
+      </text>
+    </svg>
+  );
+}
+
+/** Round badge for a move quality: its color, an ink outline and its icon. `decorative` when its name stands next to it. */
+export function ClassBadge({
+  classification,
+  size = 'md',
+  decorative,
+}: {
+  classification: Classification;
+  size?: 'xs' | 'sm' | 'md';
+  decorative?: boolean;
+}) {
   const { t } = useLingui();
   const style = CLASSIFICATION[classification];
   const box = {
@@ -25,12 +55,11 @@ export function ClassBadge({ classification, size = 'md' }: { classification: Cl
   }[size];
   return (
     <span
-      role="img"
-      aria-label={t(style.label)}
+      {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': t(style.label) })}
       className={cn('grid shrink-0 place-items-center rounded-full border-ink text-ink', box)}
       style={{ backgroundColor: style.color }}
     >
-      <style.Icon strokeWidth={2.75} />
+      <BadgeIcon classification={classification} strokeWidth={2.75} />
     </span>
   );
 }
@@ -226,7 +255,7 @@ export function SquareBadge({
       className="pointer-events-none absolute z-10 grid aspect-square w-[5.5%] min-w-4 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-ink text-ink"
       style={{ left: `${(at.x + 0.75) * 12.5}%`, top: `${(at.y + 0.25) * 12.5}%`, backgroundColor: style.color }}
     >
-      <style.Icon className="size-[70%]" strokeWidth={3} />
+      <BadgeIcon classification={classification} className="size-[70%]" strokeWidth={3} />
     </span>
   );
 }
