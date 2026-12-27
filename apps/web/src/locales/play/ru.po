@@ -12,8 +12,12 @@ msgid "\"When I say\" waits for you to press Start. Otherwise it starts by itsel
 msgstr "Режим «По моей команде» ждёт, пока ты нажмёшь «Начать». Иначе игра начнётся сама после отсчёта."
 
 #: apps/web/src/features/modes/shared/timeControl.ts
-msgid "{base}+{increment}"
-msgstr "{base}+{increment}"
+msgid "{clock}"
+msgstr "{clock}"
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "{clock} · Rated"
+msgstr "{clock} · Рейтинговая"
 
 #: apps/web/src/features/modes/simul/index.ts
 msgid "{clock}, host x2"
@@ -211,6 +215,10 @@ msgstr "Каждый день новая позиция"
 #: apps/web/src/features/tournaments/howTo.ts
 msgid "A race against the clock: play as many games as you can before the Arena ends."
 msgstr "Гонка со временем: сыграй как можно больше партий, пока Арена не закончится."
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+msgid "A rated game moves both players' ratings: up for a win, down for a loss, more when the other player is stronger. Bullet, Blitz and Rapid each have their own rating. There are no takebacks, and a game without a clock is always casual."
+msgstr "Рейтинговая партия меняет рейтинг обоих игроков: победа повышает, поражение понижает, а победа над более сильным даёт больше. У пули, блица и рапида свой рейтинг. Ходы вернуть нельзя, а партия без часов всегда без рейтинга."
 
 #: apps/web/src/features/play/NewGamePanel.tsx
 msgid "A table is a game waiting for players. You sit down first, friends pick the free seats, everyone taps Ready, and then you (the host) press Start."
@@ -411,7 +419,7 @@ msgstr "Перед ходом проверь, что атакует послед
 msgid "Black"
 msgstr "Чёрные"
 
-#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+#: apps/web/src/features/modes/shared/timeControl.ts
 msgid "Blitz"
 msgstr "Блиц"
 
@@ -443,7 +451,7 @@ msgstr "Бум!"
 msgid "Brilliant move"
 msgstr "Блестящий ход"
 
-#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+#: apps/web/src/features/modes/shared/timeControl.ts
 msgid "Bullet"
 msgstr "Пуля"
 
@@ -502,6 +510,11 @@ msgstr "Отменить запрос"
 #: apps/web/src/features/modes/standard/index.ts
 msgid "Castle early: the king steps two squares toward a rook and the rook hops over, so your king hides behind pawns."
 msgstr "Рокируйся пораньше: король шагает на два поля к ладье, а ладья перепрыгивает через него, и король прячется за пешками."
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+msgctxt "not rated"
+msgid "Casual"
+msgstr "Без рейтинга"
 
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Challenge"
@@ -566,7 +579,7 @@ msgstr "Мат приносит победу"
 msgid "Chess stickers"
 msgstr "Шахматные стикеры"
 
-#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+#: apps/web/src/features/modes/shared/timeControl.ts
 msgid "Chill"
 msgstr "Спокойно"
 
@@ -686,6 +699,10 @@ msgstr "Эмодзи"
 #: apps/web/src/features/modes/simul/SimulSetup.tsx
 msgid "Every board has its own two clocks. \"5+3\" gives each friend 5 minutes plus 3 seconds per move. The host gets twice the time on each board, and their clock there only runs while it's their move on that board."
 msgstr "У каждой доски свои двое часов. «5+3» даёт каждому другу 5 минут плюс 3 секунды за ход. У организатора на каждой доске вдвое больше времени, и его часы там идут, только когда его ход на этой доске."
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Every game here is rated."
+msgstr "Здесь все партии рейтинговые."
 
 #: apps/web/src/features/watch/WatchPage.tsx
 msgid "Every game in this room, live. Tap a board to watch it big; the others stay on the side. You can see every move but you can't play in them."
@@ -1639,9 +1656,25 @@ msgstr "Быстрые победы держат тебя в ударе, так 
 msgid "Random"
 msgstr "Случайно"
 
-#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+#: apps/web/src/features/modes/shared/timeControl.ts
 msgid "Rapid"
 msgstr "Рапид"
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+msgid "Rated"
+msgstr "Рейтинговая"
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Rated games change your rating and have no takebacks. Pick Casual to play just for fun."
+msgstr "Рейтинговые партии меняют твой рейтинг, и ходы в них не вернуть. Выбери «Без рейтинга», чтобы играть просто так."
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+msgid "Rated or casual?"
+msgstr "С рейтингом или без?"
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+msgid "Rating"
+msgstr "Рейтинг"
 
 #: apps/web/src/features/reactions/ReactionButton.tsx
 msgid "Reactions"

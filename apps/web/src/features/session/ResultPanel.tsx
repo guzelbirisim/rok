@@ -1,7 +1,7 @@
 import type { I18n, MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import type { ModeId, SessionView } from '@rok/shared';
+import type { Color, ModeId, SessionView } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
 import { DoorOpenIcon, FilmIcon, RotateCcwIcon, SearchIcon, TrophyIcon } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
@@ -25,6 +25,7 @@ import { type PieceColor, SideMark } from '@/ui/kit/PlayerChip';
 import { FirstWinInvite } from '../community/CommunityInvite';
 import { SurveySlot } from '../experiments/SurveySlot';
 import { modeInfo, withModeUi } from '../modes/registry';
+import { RatingChangeLine } from '../rating/RatingChangeLine';
 import { FinalPauseContext } from './finalPause';
 import { type ModeReasons, outcomeFor, reasonText, type ViewerOutcome } from './outcome';
 import { useSeatContext } from './Seat';
@@ -58,6 +59,12 @@ function winnerColor(session: SessionView, seatColor: (seatId: string) => PieceC
   if (result?.kind !== 'win') return undefined;
   const colors = new Set(session.seats.filter((s) => result.winners.includes(s.team)).map((s) => seatColor(s.id)));
   return colors.size === 1 ? [...colors][0] : undefined;
+}
+
+/** The color the viewer played in a one on one game, or null for someone watching. */
+function viewerColor(session: SessionView): Color | null {
+  const seat = session.yourSeats[0];
+  return seat === 'white' || seat === 'black' ? seat : null;
 }
 
 type ActionSize = 'sm' | 'md';
@@ -189,6 +196,7 @@ export function ResultPanel({ session, justEnded, onLeave, firstWin }: ResultPan
     if (justEnded && outcome === 'loss') playSound('lose');
   }, [justEnded, outcome]);
   if (!outcome || !session.result) return null;
+  const ratedGame = session.mode === 'standard' && session.config.rated ? session.gameIds[0] : undefined;
   const winColor = (outcome === 'win' || outcome === 'watched') && seatColor && winnerColor(session, seatColor);
 
   return (
@@ -226,6 +234,7 @@ export function ResultPanel({ session, justEnded, onLeave, firstWin }: ResultPan
             </span>
           </span>
         </span>
+        {ratedGame && <RatingChangeLine gameId={ratedGame} side={viewerColor(session)} />}
         <ResultActions session={session} onLeave={onLeave} size="sm" />
         {justEnded && <FirstWinInvite occasion={session.id} first={firstWin} />}
         {justEnded && outcome !== 'aborted' && outcome !== 'watched' && <SurveySlot after="game" occasion={session.id} />}

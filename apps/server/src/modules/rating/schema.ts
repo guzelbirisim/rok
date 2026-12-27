@@ -1,0 +1,38 @@
+import type { RatingPool } from '@rok/shared';
+import { index, integer, primaryKey, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+
+/** A player's public rating at one speed. The row is made by their first rated game there. */
+export const playerRatings = sqliteTable(
+  'player_ratings',
+  {
+    userId: text('user_id').notNull(),
+    pool: text('pool').$type<RatingPool>().notNull(),
+    rating: real('rating').notNull(),
+    /** Glicko's rating deviation as of `updatedAt`; it grows again while the player is away. */
+    sd: real('sd').notNull(),
+    wins: integer('wins').notNull(),
+    draws: integer('draws').notNull(),
+    losses: integer('losses').notNull(),
+    /** Highest rating since it settled. */
+    peak: real('peak'),
+    /** When their last rated game at this speed ended. */
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.pool] }), index('player_ratings_board').on(t.pool, t.rating)],
+);
+
+/** What each rated game did to each player: the graph, the "+12" after a game, and proof it was counted. */
+export const ratingChanges = sqliteTable(
+  'rating_changes',
+  {
+    gameId: text('game_id').notNull(),
+    userId: text('user_id').notNull(),
+    pool: text('pool').$type<RatingPool>().notNull(),
+    ratingBefore: real('rating_before').notNull(),
+    sdBefore: real('sd_before').notNull(),
+    ratingAfter: real('rating_after').notNull(),
+    sdAfter: real('sd_after').notNull(),
+    at: integer('at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.gameId, t.userId] }), index('rating_changes_user').on(t.userId, t.pool, t.at)],
+);

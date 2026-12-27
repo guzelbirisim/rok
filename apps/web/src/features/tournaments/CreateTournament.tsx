@@ -174,6 +174,9 @@ function CreateForm({ room, memberCount, onDone }: { room: RoomRef; memberCount:
             if (tc) setTimeControl(tc);
           }}
         />
+        <p className="text-xs font-bold text-muted-foreground">
+          <Trans>Every game here is rated.</Trans>
+        </p>
 
         {format === 'arena' ? (
           <>

@@ -1,4 +1,3 @@
-import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { TimeControl } from '@rok/shared';
@@ -6,14 +5,7 @@ import { cn } from '@/lib/utils';
 import { InfoHint } from '@/ui/kit/InfoHint';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
 import { SETUP_CHOICE, SetupRow } from './SetupRow';
-import { describeTimeControl, presetOf, TIME_PRESETS, type TimeCategory } from './timeControl';
-
-const CATEGORY_LABEL: Record<TimeCategory, MessageDescriptor> = {
-  bullet: msg`Bullet`,
-  blitz: msg`Blitz`,
-  rapid: msg`Rapid`,
-  untimed: msg`Chill`,
-};
+import { CATEGORY_LABEL, describeTimeControl, presetOf, TIME_PRESETS } from './timeControl';
 
 export interface TimeControlPickerProps {
   value: TimeControl | null;

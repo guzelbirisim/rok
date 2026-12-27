@@ -28,22 +28,26 @@ export const TIME_PRESETS: readonly TimePreset[] = [
   { id: 'untimed', category: 'untimed', timeControl: null },
 ];
 
-/** '3+2', '½+0' for 30 seconds, or 'No clock'. */
-export function describeTimeControl(tc: TimeControl | null): MessageDescriptor {
-  if (!tc) return msg`No clock`;
+/** A speed's name; 'untimed' is Chill. */
+export const CATEGORY_LABEL: Record<TimeCategory, MessageDescriptor> = {
+  bullet: msg`Bullet`,
+  blitz: msg`Blitz`,
+  rapid: msg`Rapid`,
+  untimed: msg`Chill`,
+};
+
+/** '3+2', or '½+0' for 30 seconds. */
+export function clockText(tc: TimeControl): string {
   const minutes = tc.initialMs / 60_000;
   const base = minutes === 0.5 ? '½' : minutes === 0.25 ? '¼' : String(Number.isInteger(minutes) ? minutes : minutes.toFixed(1));
-  const increment = Math.round(tc.incrementMs / 1000);
-  return msg`${base}+${increment}`;
+  return `${base}+${Math.round(tc.incrementMs / 1000)}`;
 }
 
-/** Speed category of any time control, by estimated game length (base + 40 increments), like lichess. */
-export function categoryOf(tc: TimeControl | null): TimeCategory {
-  if (!tc) return 'untimed';
-  const estimate = tc.initialMs + 40 * tc.incrementMs;
-  if (estimate < 3 * 60_000) return 'bullet';
-  if (estimate < 8 * 60_000) return 'blitz';
-  return 'rapid';
+/** '3+2', or 'No clock'. */
+export function describeTimeControl(tc: TimeControl | null): MessageDescriptor {
+  if (!tc) return msg`No clock`;
+  const clock = clockText(tc);
+  return msg`${clock}`;
 }
 
 /** The preset matching `tc`, if any. */

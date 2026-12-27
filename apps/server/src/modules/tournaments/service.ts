@@ -777,7 +777,7 @@ export class TournamentService {
   private startSession(t: TournamentRow, white: PublicUser, black: PublicUser): string {
     return this.sessions.startMatch({
       mode: 'standard',
-      config: { timeControl: t.timeControl, color: 'white' },
+      config: { timeControl: t.timeControl, color: 'white', rated: true },
       players: [white, black],
       roomId: this.gameRoomId(t, white, black),
       guildId: t.guildId,

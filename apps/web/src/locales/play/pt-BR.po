@@ -12,8 +12,12 @@ msgid "\"When I say\" waits for you to press Start. Otherwise it starts by itsel
 msgstr "\"Quando eu mandar\" espera você apertar Começar. Senão, começa sozinho após a contagem regressiva."
 
 #: apps/web/src/features/modes/shared/timeControl.ts
-msgid "{base}+{increment}"
-msgstr "{base}+{increment}"
+msgid "{clock}"
+msgstr "{clock}"
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "{clock} · Rated"
+msgstr "{clock} · Com rating"
 
 #: apps/web/src/features/modes/simul/index.ts
 msgid "{clock}, host x2"
@@ -211,6 +215,10 @@ msgstr "Uma nova posição todo dia"
 #: apps/web/src/features/tournaments/howTo.ts
 msgid "A race against the clock: play as many games as you can before the Arena ends."
 msgstr "Uma corrida contra o relógio: jogue o máximo de partidas que puder antes de a Arena acabar."
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+msgid "A rated game moves both players' ratings: up for a win, down for a loss, more when the other player is stronger. Bullet, Blitz and Rapid each have their own rating. There are no takebacks, and a game without a clock is always casual."
+msgstr "Uma partida com rating mexe no rating dos dois: sobe com vitória, desce com derrota, e vencer alguém mais forte vale mais. Bullet, Blitz e Rápida têm cada uma o seu rating. Não dá para voltar lances, e partida sem relógio é sempre amistosa."
 
 #: apps/web/src/features/play/NewGamePanel.tsx
 msgid "A table is a game waiting for players. You sit down first, friends pick the free seats, everyone taps Ready, and then you (the host) press Start."
@@ -411,7 +419,7 @@ msgstr "Antes de jogar, veja o que o último lance do adversário ataca."
 msgid "Black"
 msgstr "Pretas"
 
-#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+#: apps/web/src/features/modes/shared/timeControl.ts
 msgid "Blitz"
 msgstr "Blitz"
 
@@ -443,7 +451,7 @@ msgstr "Bum!"
 msgid "Brilliant move"
 msgstr "Lance brilhante"
 
-#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+#: apps/web/src/features/modes/shared/timeControl.ts
 msgid "Bullet"
 msgstr "Bullet"
 
@@ -502,6 +510,11 @@ msgstr "Cancelar seu pedido"
 #: apps/web/src/features/modes/standard/index.ts
 msgid "Castle early: the king steps two squares toward a rook and the rook hops over, so your king hides behind pawns."
 msgstr "Faça roque cedo: o rei anda duas casas em direção a uma torre e a torre pula por cima, assim seu rei fica protegido atrás dos peões."
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+msgctxt "not rated"
+msgid "Casual"
+msgstr "Amistosa"
 
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Challenge"
@@ -566,7 +579,7 @@ msgstr "Xeque-mate vence"
 msgid "Chess stickers"
 msgstr "Figurinhas de xadrez"
 
-#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+#: apps/web/src/features/modes/shared/timeControl.ts
 msgid "Chill"
 msgstr "Tranquilo"
 
@@ -686,6 +699,10 @@ msgstr "Emojis"
 #: apps/web/src/features/modes/simul/SimulSetup.tsx
 msgid "Every board has its own two clocks. \"5+3\" gives each friend 5 minutes plus 3 seconds per move. The host gets twice the time on each board, and their clock there only runs while it's their move on that board."
 msgstr "Cada tabuleiro tem seus dois relógios. \"5+3\" dá a cada amigo 5 minutos mais 3 segundos por lance. O anfitrião tem o dobro do tempo em cada tabuleiro, e o relógio dele ali só corre quando é a vez dele naquele tabuleiro."
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Every game here is rated."
+msgstr "Aqui toda partida vale rating."
 
 #: apps/web/src/features/watch/WatchPage.tsx
 msgid "Every game in this room, live. Tap a board to watch it big; the others stay on the side. You can see every move but you can't play in them."
@@ -1639,9 +1656,25 @@ msgstr "Vitórias rápidas mantêm você pegando fogo, então não enrole numa p
 msgid "Random"
 msgstr "Aleatório"
 
-#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+#: apps/web/src/features/modes/shared/timeControl.ts
 msgid "Rapid"
 msgstr "Rápida"
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+msgid "Rated"
+msgstr "Com rating"
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Rated games change your rating and have no takebacks. Pick Casual to play just for fun."
+msgstr "Partidas com rating mudam o seu rating e não deixam voltar lances. Escolha Amistosa para jogar só por diversão."
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+msgid "Rated or casual?"
+msgstr "Com rating ou amistosa?"
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+msgid "Rating"
+msgstr "Rating"
 
 #: apps/web/src/features/reactions/ReactionButton.tsx
 msgid "Reactions"

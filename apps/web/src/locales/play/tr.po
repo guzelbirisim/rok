@@ -6,8 +6,12 @@ msgid "\"When I say\" waits for you to press Start. Otherwise it starts by itsel
 msgstr "\"Ben deyince\" seçilirse Başlat'a basmanı bekler. Yoksa geri sayım bitince kendiliğinden başlar."
 
 #: apps/web/src/features/modes/shared/timeControl.ts
-msgid "{base}+{increment}"
-msgstr "{base}+{increment}"
+msgid "{clock}"
+msgstr "{clock}"
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "{clock} · Rated"
+msgstr "{clock} · Puanlı"
 
 #: apps/web/src/features/modes/simul/index.ts
 msgid "{clock}, host x2"
@@ -205,6 +209,10 @@ msgstr "Her gün yeni bir pozisyon"
 #: apps/web/src/features/tournaments/howTo.ts
 msgid "A race against the clock: play as many games as you can before the Arena ends."
 msgstr "Zamana karşı yarış: Arena bitmeden oynayabildiğin kadar oyun oyna."
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+msgid "A rated game moves both players' ratings: up for a win, down for a loss, more when the other player is stronger. Bullet, Blitz and Rapid each have their own rating. There are no takebacks, and a game without a clock is always casual."
+msgstr "Puanlı oyun iki oyuncunun da puanını değiştirir: kazanınca artar, kaybedince düşer, rakip güçlüyse galibiyet daha çok kazandırır. Bullet, Blitz ve Rapid için ayrı puanın olur. Geri alma yoktur ve saatsiz oyun her zaman dostluk oyunudur."
 
 #: apps/web/src/features/play/NewGamePanel.tsx
 msgid "A table is a game waiting for players. You sit down first, friends pick the free seats, everyone taps Ready, and then you (the host) press Start."
@@ -405,7 +413,7 @@ msgstr "Hamle yapmadan önce rakibinin son hamlesinin neye saldırdığına bak.
 msgid "Black"
 msgstr "Siyah"
 
-#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+#: apps/web/src/features/modes/shared/timeControl.ts
 msgid "Blitz"
 msgstr "Blitz"
 
@@ -437,7 +445,7 @@ msgstr "Bum!"
 msgid "Brilliant move"
 msgstr "Harika hamle"
 
-#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+#: apps/web/src/features/modes/shared/timeControl.ts
 msgid "Bullet"
 msgstr "Bullet"
 
@@ -496,6 +504,11 @@ msgstr "İsteğini geri al"
 #: apps/web/src/features/modes/standard/index.ts
 msgid "Castle early: the king steps two squares toward a rook and the rook hops over, so your king hides behind pawns."
 msgstr "Erken rok yap: şah bir kaleye doğru iki kare gider, kale de üstünden atlar. Böylece şahın piyonların arkasına saklanır."
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+msgctxt "not rated"
+msgid "Casual"
+msgstr "Dostluk"
 
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Challenge"
@@ -560,7 +573,7 @@ msgstr "Şah mat kazandırır"
 msgid "Chess stickers"
 msgstr "Satranç çıkartmaları"
 
-#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+#: apps/web/src/features/modes/shared/timeControl.ts
 msgid "Chill"
 msgstr "Rahat"
 
@@ -680,6 +693,10 @@ msgstr "Emojiler"
 #: apps/web/src/features/modes/simul/SimulSetup.tsx
 msgid "Every board has its own two clocks. \"5+3\" gives each friend 5 minutes plus 3 seconds per move. The host gets twice the time on each board, and their clock there only runs while it's their move on that board."
 msgstr "Her tahtanın kendi iki saati var. \"5+3\" her arkadaşa 5 dakika ve hamle başına 3 saniye verir. Kurucu her tahtada iki kat süre alır ve o tahtadaki saati sadece orada sıra ondayken işler."
+
+#: apps/web/src/features/tournaments/CreateTournament.tsx
+msgid "Every game here is rated."
+msgstr "Buradaki her oyun puanlıdır."
 
 #: apps/web/src/features/watch/WatchPage.tsx
 msgid "Every game in this room, live. Tap a board to watch it big; the others stay on the side. You can see every move but you can't play in them."
@@ -1633,9 +1650,25 @@ msgstr "Hızlı galibiyetler alevini korur, kazanılmış oyunu uzatma."
 msgid "Random"
 msgstr "Rastgele"
 
-#: apps/web/src/features/modes/shared/TimeControlPicker.tsx
+#: apps/web/src/features/modes/shared/timeControl.ts
 msgid "Rapid"
 msgstr "Rapid"
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+msgid "Rated"
+msgstr "Puanlı"
+
+#: apps/web/src/features/modes/standard/index.ts
+msgid "Rated games change your rating and have no takebacks. Pick Casual to play just for fun."
+msgstr "Puanlı oyunlar puanını değiştirir ve geri alma yoktur. Sadece eğlenmek için Dostluk seç."
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+msgid "Rated or casual?"
+msgstr "Puanlı mı, dostluk mu?"
+
+#: apps/web/src/features/modes/standard/StandardSetup.tsx
+msgid "Rating"
+msgstr "Puan"
 
 #: apps/web/src/features/reactions/ReactionButton.tsx
 msgid "Reactions"

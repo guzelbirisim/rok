@@ -1,14 +1,17 @@
 import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { otherSide } from '@rok/rules';
+import { otherSide, type Side } from '@rok/rules';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, PlayCircle, Target } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { EngineCredit } from '@/lib/engine/EngineCredit';
+import { useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
 import { Button } from '@/ui/button';
 import { Illustration, InfoHint, Panel, Term } from '@/ui/kit';
+import { ratingText } from '../rating/ratingText';
 import { resultLine } from '../replay/gameText';
 import { WinningGraph } from './EvalGraph';
 import { CLASSIFICATION } from './labels';
@@ -34,6 +37,13 @@ export function ReportView({ model, go }: { model: ReviewModel; go: (search: Rev
   const worst = turningPoint(reviews, mySide);
   const turning = worst ? model.explain(worst.index) : null;
   const turningMove = worst ? moveNumber(worst.index, model.firstMover, model.firstMoveNumber) : 0;
+  const trpc = useTRPC();
+  const ratings = useQuery(trpc.rating.game.queryOptions({ id: game.id })).data;
+  const ratingOf = (side: Side) => {
+    const player = game[side];
+    if (ratings) return ratingText(ratings[side].before);
+    return player.kind === 'external' ? player.rating : undefined;
+  };
   const myName = isPlayer ? t`You` : names[mySide];
   const opponent = names[other];
   const moments = topMoments(reviews, 4);
@@ -84,11 +94,19 @@ export function ReportView({ model, go }: { model: ReviewModel; go: (search: Rev
           <span className="text-sm font-bold text-muted-foreground">{resultLine(i18n, game)}</span>
         </div>
         <div className="flex items-center gap-3 sm:gap-6">
-          <PlayerRing name={myName} ring={<AccuracyRing value={summary[mySide].accuracy} color="var(--primary)" />} />
+          <PlayerRing
+            name={myName}
+            rating={ratingOf(mySide)}
+            ring={<AccuracyRing value={summary[mySide].accuracy} color="var(--primary)" />}
+          />
           <span className="font-display text-xl text-muted-foreground">
             <Trans>VS</Trans>
           </span>
-          <PlayerRing name={opponent} ring={<AccuracyRing value={summary[other].accuracy} color="var(--pink)" />} />
+          <PlayerRing
+            name={opponent}
+            rating={ratingOf(other)}
+            ring={<AccuracyRing value={summary[other].accuracy} color="var(--pink)" />}
+          />
         </div>
         <span className="arcade-label -mt-2 flex items-center gap-1 text-[11px] text-muted-foreground">
           <Term id="accuracy">
@@ -192,11 +210,14 @@ export function ReportView({ model, go }: { model: ReviewModel; go: (search: Rev
   );
 }
 
-function PlayerRing({ name, ring }: { name: string; ring: ReactNode }) {
+function PlayerRing({ name, rating, ring }: { name: string; rating?: string | number; ring: ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-2">
       {ring}
-      <span className="arcade-label max-w-32 truncate text-sm">{name}</span>
+      <span className="flex max-w-36 items-baseline gap-1.5">
+        <span className="arcade-label truncate text-sm">{name}</span>
+        {rating && <span className="shrink-0 text-xs font-bold text-muted-foreground tabular-nums">{rating}</span>}
+      </span>
     </div>
   );
 }

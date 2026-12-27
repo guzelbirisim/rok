@@ -21,6 +21,7 @@ import { Stars } from '@/ui/kit/Stars';
 import { StatPill } from '@/ui/kit/StatPill';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { Skeleton } from '@/ui/skeleton';
+import { PlayerRatings } from '../rating/PlayerRatings';
 import { Achievements } from './Achievements';
 import { ChesscomGames } from './ChesscomGames';
 import { ChesscomLinkButton } from './ChesscomLink';
@@ -56,6 +57,7 @@ export function ProfilePage({ userId }: { userId: string }) {
     <div className="flex flex-col gap-6 pt-1">
       <Header summary={s} isMe={isMe} history={history.data ?? null} />
       {isMe && <CommunityInvite place="you" form="row" />}
+      <PlayerRatings userId={userId} isMe={isMe} />
       {isMe && <EstimatedRating />}
       {isMe && (
         <Quests

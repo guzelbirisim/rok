@@ -92,6 +92,13 @@
       "when": 1796624860137,
       "tag": "0012_release_announcements",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1798367225803,
+      "tag": "0013_player_ratings",
+      "breakpoints": true
     }
   ]
 }

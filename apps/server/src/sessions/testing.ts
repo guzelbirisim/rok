@@ -5,6 +5,7 @@ import type { ChessEngine } from '../engine/engine';
 import { modes as defaultModes } from '../modes';
 import { ChaosQueueService } from '../modules/chaos/service';
 import { LobbyService } from '../modules/lobby/service';
+import { LadderService } from '../modules/rating/ladder';
 import { ReactionService } from '../modules/reactions/service';
 import { RoomBoardsService } from '../modules/rooms/service';
 import { TournamentService } from '../modules/tournaments/service';
@@ -103,6 +104,13 @@ export async function createLiveTestContext(options: LiveTestOptions = {}) {
       sessions,
       lobby: new LobbyService({ rooms, events, sessions, time }),
       tournaments: new TournamentService({ db: base.services.db, events, rooms, sessions, time, random: options.random ?? (() => 0) }),
+      ladder: new LadderService({
+        db: base.services.db,
+        events,
+        games: base.services.games,
+        users: base.services.users,
+        boards: base.services.daily.boards,
+      }),
       roomBoards: new RoomBoardsService({ events, rooms, sessions, time }),
       chaosQueue: new ChaosQueueService({ rooms, events, sessions, time }),
       reactions: new ReactionService({

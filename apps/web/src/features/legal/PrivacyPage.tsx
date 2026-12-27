@@ -53,6 +53,12 @@ export function PrivacyPage() {
           </li>
           <li>
             <Trans>
+              <strong>Ratings.</strong> Your Bullet, Blitz and Rapid ratings from rated games, and how each game changed them. They show on
+              your profile, on the leaderboard and next to your name in rated games.
+            </Trans>
+          </li>
+          <li>
+            <Trans>
               <strong>Reactions.</strong> Emojis and stickers you send in a game go live to the people in it and aren't saved.
             </Trans>
           </li>

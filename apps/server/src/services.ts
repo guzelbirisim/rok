@@ -23,6 +23,7 @@ import { LobbyService } from './modules/lobby/service';
 import { OpeningsService } from './modules/openings/service';
 import { ProfileService } from './modules/profile/service';
 import { PuzzlesService } from './modules/puzzles/service';
+import { LadderService } from './modules/rating/ladder';
 import { RatingService } from './modules/rating/service';
 import { ReactionService } from './modules/reactions/service';
 import { RoomBoardsService } from './modules/rooms/service';
@@ -64,6 +65,8 @@ export interface Services {
   profile: ProfileService;
   /** The estimated rating on your own You page. */
   rating: RatingService;
+  /** Public ratings from rated games, per speed. */
+  ladder: LadderService;
   engine: ChessEngine;
   daily: DailyService;
   sessions: SessionService;
@@ -195,6 +198,7 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     share: new ShareService({ publicUrl: env.PUBLIC_URL, games, discord }),
     profile: new ProfileService({ db, users, chesscom }),
     rating: new RatingService({ db, learn }),
+    ladder: new LadderService({ db, events, games, users, boards: daily.boards }),
     engine,
     daily,
     sessions,

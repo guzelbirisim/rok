@@ -14,6 +14,7 @@ export * from '../modules/interactions/schema';
 export * from '../modules/learn/schema';
 export * from '../modules/openings/schema';
 export * from '../modules/puzzles/schema';
+export * from '../modules/rating/schema';
 export * from '../modules/school/schema';
 export * from '../modules/tournaments/schema';
 export * from '../modules/users/schema';

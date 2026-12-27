@@ -167,7 +167,8 @@ export function StandardGame({ session, game, send, frame }: GameViewProps<'stan
             <EqualIcon /> {game.drawOffer === game.you ? <Trans>Offered</Trans> : <Trans context="button">Draw</Trans>}
           </Button>
         </Tip>
-        <UndoButton game={game} send={send} paused={paused} />
+        {/* Rated games have no takebacks. */}
+        {!(session.config.rated && session.config.timeControl) && <UndoButton game={game} send={send} paused={paused} />}
         <Tip label={paused ? t(PAUSED_LABEL) : t`Give up this game. Your opponent wins.`}>
           <ConfirmButton
             variant="secondary"

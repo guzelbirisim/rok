@@ -117,12 +117,12 @@ export class DailyBoards {
   }
 
   private inGuild(guildId: string | null): SQL | undefined {
-    if (guildId === null) return undefined;
-    const members = this.db
-      .select({ userId: dailyGuildMembers.userId })
-      .from(dailyGuildMembers)
-      .where(eq(dailyGuildMembers.guildId, guildId));
-    return inArray(a.userId, members);
+    return guildId === null ? undefined : inArray(a.userId, this.membersOf(guildId));
+  }
+
+  /** The people who opened Rok in a community, as a subquery for `inArray`. */
+  membersOf(guildId: string) {
+    return this.db.select({ userId: dailyGuildMembers.userId }).from(dailyGuildMembers).where(eq(dailyGuildMembers.guildId, guildId));
   }
 
   private attempt(userId: string, day: number): AttemptRow | undefined {
