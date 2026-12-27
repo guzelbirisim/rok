@@ -679,8 +679,8 @@ msgid "<0>Rapid</0>: 10 minutes or more"
 msgstr "<0>Рапид</0>: 10 минут или больше"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "<0>Ratings.</0> Your Bullet, Blitz and Rapid ratings from rated games, and how each game changed them. They show on your profile, on the leaderboard and next to your name in rated games."
-msgstr "<0>Рейтинги.</0> Твои рейтинги в пуле, блице и рапиде за рейтинговые партии и то, как их меняла каждая партия. Они видны в профиле, в таблице лидеров и рядом с именем в рейтинговых партиях."
+msgid "<0>Ratings.</0> Your Bullet, Blitz and Rapid ratings from rated games, overall and in each Discord server you play in, and how each game changed them. They show on your profile, on the leaderboard and next to your name in rated games."
+msgstr "<0>Рейтинги.</0> Твои рейтинги в пуле, блице и рапиде за рейтинговые партии, общие и на каждом сервере Discord, где ты играешь, и то, как их меняла каждая партия. Они видны в профиле, в таблице лидеров и рядом с именем в рейтинговых партиях."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "<0>Reactions.</0> Emojis and stickers you send in a game go live to the people in it and aren't saved."
@@ -1502,6 +1502,11 @@ msgstr "Рисуем..."
 msgid "draws"
 msgstr "ничьи"
 
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/rating/PlayerRatings.tsx
+msgid "Each Discord server also has its own ratings, from the games played there."
+msgstr "У каждого сервера Discord есть и свои рейтинги, за партии, сыгранные на нём."
+
 #: apps/web/src/features/profile/ProfilePage.tsx
 msgid "Each square is a day: the number is your stars, ✕ is a quest you didn't clear, empty is missed."
 msgstr "Каждая клетка: один день. Число: твои звёзды, ✕: задание не пройдено, пусто: пропуск."
@@ -1565,6 +1570,8 @@ msgid "Every star since the first quest."
 msgstr "Все звёзды с первого задания."
 
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/profile/ProfilePage.tsx
+#: apps/web/src/features/rating/RatingChangeLine.tsx
 msgid "Everyone"
 msgstr "Все"
 
@@ -3561,6 +3568,8 @@ msgid "this month"
 msgstr "в этом месяце"
 
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/profile/ProfilePage.tsx
+#: apps/web/src/features/rating/RatingChangeLine.tsx
 msgid "This server"
 msgstr "Этот сервер"
 
@@ -3998,6 +4007,7 @@ msgid "White's chances over the whole game: higher is better for White, lower is
 msgstr "Шансы белых на протяжении партии: выше лучше для белых, ниже лучше для чёрных. Точки отмечают важные моменты. Нажми в любое место, чтобы перейти туда."
 
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/profile/ProfilePage.tsx
 msgid "Who"
 msgstr "Кто"
 

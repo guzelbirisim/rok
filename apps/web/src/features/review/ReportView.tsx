@@ -41,7 +41,7 @@ export function ReportView({ model, go }: { model: ReviewModel; go: (search: Rev
   const ratings = useQuery(trpc.rating.game.queryOptions({ id: game.id })).data;
   const ratingOf = (side: Side) => {
     const player = game[side];
-    if (ratings) return ratingText(ratings[side].before);
+    if (ratings) return ratingText((ratings.server ?? ratings.overall)[side].before);
     return player.kind === 'external' ? player.rating : undefined;
   };
   const myName = isPlayer ? t`You` : names[mySide];

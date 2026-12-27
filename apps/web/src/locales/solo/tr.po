@@ -685,8 +685,8 @@ msgid "<0>Rapid</0>: 10 minutes or more"
 msgstr "<0>Rapid</0>: 10 dakika veya daha fazla"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "<0>Ratings.</0> Your Bullet, Blitz and Rapid ratings from rated games, and how each game changed them. They show on your profile, on the leaderboard and next to your name in rated games."
-msgstr "<0>Puanlar.</0> Puanlı oyunlardan gelen Bullet, Blitz ve Rapid puanların ve her oyunun onları nasıl değiştirdiği. Profilinde, sıralamada ve puanlı oyunlarda adının yanında görünürler."
+msgid "<0>Ratings.</0> Your Bullet, Blitz and Rapid ratings from rated games, overall and in each Discord server you play in, and how each game changed them. They show on your profile, on the leaderboard and next to your name in rated games."
+msgstr "<0>Puanlar.</0> Puanlı oyunlardan gelen genel ve oynadığın her Discord sunucusundaki Bullet, Blitz ve Rapid puanların ve her oyunun onları nasıl değiştirdiği. Profilinde, sıralamada ve puanlı oyunlarda adının yanında görünürler."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "<0>Reactions.</0> Emojis and stickers you send in a game go live to the people in it and aren't saved."
@@ -1508,6 +1508,11 @@ msgstr "Çiziliyor..."
 msgid "draws"
 msgstr "beraberlik"
 
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/rating/PlayerRatings.tsx
+msgid "Each Discord server also has its own ratings, from the games played there."
+msgstr "Her Discord sunucusunun da orada oynanan oyunlardan gelen kendi puanları vardır."
+
 #: apps/web/src/features/profile/ProfilePage.tsx
 msgid "Each square is a day: the number is your stars, ✕ is a quest you didn't clear, empty is missed."
 msgstr "Her kare bir gün: sayı yıldızların, ✕ geçemediğin bir görev, boş olan kaçırdığın gün."
@@ -1571,6 +1576,8 @@ msgid "Every star since the first quest."
 msgstr "İlk görevden bu yana her yıldız."
 
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/profile/ProfilePage.tsx
+#: apps/web/src/features/rating/RatingChangeLine.tsx
 msgid "Everyone"
 msgstr "Herkes"
 
@@ -3567,6 +3574,8 @@ msgid "this month"
 msgstr "bu ay"
 
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/profile/ProfilePage.tsx
+#: apps/web/src/features/rating/RatingChangeLine.tsx
 msgid "This server"
 msgstr "Bu sunucu"
 
@@ -4004,6 +4013,7 @@ msgid "White's chances over the whole game: higher is better for White, lower is
 msgstr "Tüm oyun boyunca Beyaz'ın şansı: yukarısı Beyaz için, aşağısı Siyah için daha iyi. Noktalar büyük anları gösterir. Oraya gitmek için herhangi bir yerine dokun."
 
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/profile/ProfilePage.tsx
 msgid "Who"
 msgstr "Kim"
 

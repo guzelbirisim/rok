@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "01ec3877-0a4b-41ce-8691-6a2a2af8f9a0",
+  "id": "6861539c-a9c1-456a-80b5-153c99fc847d",
   "prevId": "08c8fd5c-420b-4fa5-a93b-0ff56f97d335",
   "tables": {
     "achievement_stats": {
@@ -1983,6 +1983,13 @@
           "notNull": true,
           "autoincrement": false
         },
+        "server_id": {
+          "name": "server_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
         "pool": {
           "name": "pool",
           "type": "text",
@@ -2044,6 +2051,7 @@
         "player_ratings_board": {
           "name": "player_ratings_board",
           "columns": [
+            "server_id",
             "pool",
             "rating"
           ],
@@ -2052,12 +2060,13 @@
       },
       "foreignKeys": {},
       "compositePrimaryKeys": {
-        "player_ratings_user_id_pool_pk": {
+        "player_ratings_user_id_server_id_pool_pk": {
           "columns": [
             "user_id",
+            "server_id",
             "pool"
           ],
-          "name": "player_ratings_user_id_pool_pk"
+          "name": "player_ratings_user_id_server_id_pool_pk"
         }
       },
       "uniqueConstraints": {},
@@ -2075,6 +2084,13 @@
         },
         "user_id": {
           "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "server_id": {
+          "name": "server_id",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
@@ -2128,6 +2144,7 @@
           "name": "rating_changes_user",
           "columns": [
             "user_id",
+            "server_id",
             "pool",
             "at"
           ],
@@ -2136,12 +2153,13 @@
       },
       "foreignKeys": {},
       "compositePrimaryKeys": {
-        "rating_changes_game_id_user_id_pk": {
+        "rating_changes_game_id_user_id_server_id_pk": {
           "columns": [
             "game_id",
-            "user_id"
+            "user_id",
+            "server_id"
           ],
-          "name": "rating_changes_game_id_user_id_pk"
+          "name": "rating_changes_game_id_user_id_server_id_pk"
         }
       },
       "uniqueConstraints": {},

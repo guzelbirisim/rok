@@ -9,10 +9,10 @@ import { Illustration, InfoHint, Panel } from '@/ui/kit';
 import { CATEGORY_LABEL } from '../modes/shared/timeControl';
 import { ratingText } from './ratingText';
 
-/** A player's Bullet, Blitz and Rapid ratings with their graphs. Someone else without rated games shows nothing. */
-export function PlayerRatings({ userId, isMe }: { userId: string; isMe: boolean }) {
+/** A player's Bullet, Blitz and Rapid ratings, overall or in this Discord server, with their graphs. Someone else without rated games shows nothing. */
+export function PlayerRatings({ userId, isMe, scope }: { userId: string; isMe: boolean; scope: 'guild' | 'global' }) {
   const trpc = useTRPC();
-  const { data } = useQuery(trpc.rating.player.queryOptions({ userId }));
+  const { data } = useQuery(trpc.rating.player.queryOptions({ userId, scope }));
   if (!data || (data.length === 0 && !isMe)) return null;
   return (
     <section className="flex flex-col gap-3">
@@ -27,6 +27,9 @@ export function PlayerRatings({ userId, isMe }: { userId: string; isMe: boolean 
           </p>
           <p className="mt-2">
             <Trans>A "?" means the rating is still settling: it jumps a lot in the first few games, or after a long break.</Trans>
+          </p>
+          <p className="mt-2">
+            <Trans>Each Discord server also has its own ratings, from the games played there.</Trans>
           </p>
         </InfoHint>
       </h2>

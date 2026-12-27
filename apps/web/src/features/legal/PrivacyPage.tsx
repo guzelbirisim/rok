@@ -53,8 +53,8 @@ export function PrivacyPage() {
           </li>
           <li>
             <Trans>
-              <strong>Ratings.</strong> Your Bullet, Blitz and Rapid ratings from rated games, and how each game changed them. They show on
-              your profile, on the leaderboard and next to your name in rated games.
+              <strong>Ratings.</strong> Your Bullet, Blitz and Rapid ratings from rated games, overall and in each Discord server you play
+              in, and how each game changed them. They show on your profile, on the leaderboard and next to your name in rated games.
             </Trans>
           </li>
           <li>

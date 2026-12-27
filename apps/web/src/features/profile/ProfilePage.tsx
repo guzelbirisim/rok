@@ -21,6 +21,7 @@ import { Stars } from '@/ui/kit/Stars';
 import { StatPill } from '@/ui/kit/StatPill';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { Skeleton } from '@/ui/skeleton';
+import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
 import { PlayerRatings } from '../rating/PlayerRatings';
 import { Achievements } from './Achievements';
 import { ChesscomGames } from './ChesscomGames';
@@ -39,6 +40,7 @@ export function ProfilePage({ userId }: { userId: string }) {
   const { t } = useLingui();
   const trpc = useTRPC();
   const isMe = useSession((s) => s.user?.id === userId);
+  const [scope, setScope] = useState<'guild' | 'global'>('guild');
   const summary = useQuery(trpc.profile.summary.queryOptions({ userId }));
   const history = useQuery({ ...trpc.daily.history.queryOptions({ days: WEEKS * 7 }), enabled: isMe });
 
@@ -53,11 +55,31 @@ export function ProfilePage({ userId }: { userId: string }) {
     return <LoadError error={summary.error} notFoundTitle={t`Player not found`} onRetry={() => void summary.refetch()} />;
 
   const s = summary.data;
+  // Inside a Discord server its own numbers come first; anywhere else there is only one kind.
+  const shownScope = s.vsPeopleHere ? scope : 'global';
   return (
     <div className="flex flex-col gap-6 pt-1">
       <Header summary={s} isMe={isMe} history={history.data ?? null} />
       {isMe && <CommunityInvite place="you" form="row" />}
-      <PlayerRatings userId={userId} isMe={isMe} />
+      {s.vsPeopleHere && (
+        <ToggleGroup
+          type="single"
+          value={shownScope}
+          onValueChange={(v) => {
+            if (v === 'guild' || v === 'global') setScope(v);
+          }}
+          className="grid w-full max-w-sm grid-cols-2"
+          aria-label={t`Who`}
+        >
+          <ToggleGroupItem value="guild" className="min-h-10 px-3">
+            <Trans>This server</Trans>
+          </ToggleGroupItem>
+          <ToggleGroupItem value="global" className="min-h-10 px-3">
+            <Trans>Everyone</Trans>
+          </ToggleGroupItem>
+        </ToggleGroup>
+      )}
+      <PlayerRatings userId={userId} isMe={isMe} scope={shownScope} />
       {isMe && <EstimatedRating />}
       {isMe && (
         <Quests
@@ -67,7 +89,7 @@ export function ProfilePage({ userId }: { userId: string }) {
           onRetry={() => void history.refetch()}
         />
       )}
-      <Records summary={s} />
+      <Records summary={s} scope={shownScope} />
       {isMe && <Achievements />}
       <section className="flex flex-col gap-3">
         <h2 className="arcade-label text-sm text-accent">Chess.com</h2>
@@ -323,9 +345,10 @@ function QuestDayAction({ day }: { day: DailyHistoryDay }) {
   );
 }
 
-function Records({ summary }: { summary: ProfileSummary }) {
+function Records({ summary, scope }: { summary: ProfileSummary; scope: 'guild' | 'global' }) {
   const { t } = useLingui();
-  const { vsPeople, vsComputer, activity } = summary;
+  const { vsPeople, vsPeopleHere, vsComputer, activity } = summary;
+  const here = scope === 'guild' ? vsPeopleHere : null;
   return (
     <section className="flex flex-col gap-3">
       <h2 className="flex items-center gap-2">
@@ -345,7 +368,7 @@ function Records({ summary }: { summary: ProfileSummary }) {
         </InfoHint>
       </h2>
       <div className="grid gap-3 sm:grid-cols-2">
-        <RecordCard title={t`vs friends`} illustration="people" record={vsPeople} />
+        <RecordCard title={here ? `${t`vs friends`} · ${t`This server`}` : t`vs friends`} illustration="people" record={here ?? vsPeople} />
         <RecordCard title={t`vs bots`} illustration="robot" record={vsComputer} />
       </div>
       <div className="flex flex-wrap gap-2">

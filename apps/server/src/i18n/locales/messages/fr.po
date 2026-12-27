@@ -227,6 +227,11 @@ msgid "You're not in this Activity"
 msgstr "Tu n'es pas dans cette activité"
 
 #. js-lingui-explicit-id
+#: apps/server/src/platform/rooms.ts
+msgid "Open Rok in a Discord server to see its board"
+msgstr "Ouvre Rok dans un serveur Discord pour voir son tableau"
+
+#. js-lingui-explicit-id
 #: apps/server/src/modules/tournaments/service.ts
 msgid "Tournament not found"
 msgstr "Tournoi introuvable"
@@ -648,11 +653,6 @@ msgstr "Impossible de charger ce PGN : {reason}"
 #: apps/server/src/modules/games/service.ts
 msgid "Move times must match the number of moves"
 msgstr "Les temps doivent correspondre au nombre de coups"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/daily/boards.ts
-msgid "Open Rok in a Discord server to see its board"
-msgstr "Ouvre Rok dans un serveur Discord pour voir son tableau"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/card-images.ts

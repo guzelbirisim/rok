@@ -679,8 +679,8 @@ msgid "<0>Rapid</0>: 10 minutes or more"
 msgstr "<0>Rapid</0>: 10 Minuten oder mehr"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "<0>Ratings.</0> Your Bullet, Blitz and Rapid ratings from rated games, and how each game changed them. They show on your profile, on the leaderboard and next to your name in rated games."
-msgstr "<0>Wertungen.</0> Deine Wertungen in Bullet, Blitz und Schnellschach aus gewerteten Partien, und wie jede Partie sie geändert hat. Sie stehen in deinem Profil, in der Bestenliste und in gewerteten Partien neben deinem Namen."
+msgid "<0>Ratings.</0> Your Bullet, Blitz and Rapid ratings from rated games, overall and in each Discord server you play in, and how each game changed them. They show on your profile, on the leaderboard and next to your name in rated games."
+msgstr "<0>Wertungen.</0> Deine Wertungen in Bullet, Blitz und Schnellschach aus gewerteten Partien, insgesamt und auf jedem Discord-Server, auf dem du spielst, und wie jede Partie sie geändert hat. Sie stehen in deinem Profil, in der Bestenliste und in gewerteten Partien neben deinem Namen."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "<0>Reactions.</0> Emojis and stickers you send in a game go live to the people in it and aren't saved."
@@ -1502,6 +1502,11 @@ msgstr "Wird erstellt..."
 msgid "draws"
 msgstr "Remis"
 
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/rating/PlayerRatings.tsx
+msgid "Each Discord server also has its own ratings, from the games played there."
+msgstr "Jeder Discord-Server hat außerdem eigene Wertungen aus den Partien, die dort gespielt wurden."
+
 #: apps/web/src/features/profile/ProfilePage.tsx
 msgid "Each square is a day: the number is your stars, ✕ is a quest you didn't clear, empty is missed."
 msgstr "Jedes Feld ist ein Tag: Die Zahl sind deine Sterne, ✕ ist eine nicht geschaffte Aufgabe, leer heißt verpasst."
@@ -1565,6 +1570,8 @@ msgid "Every star since the first quest."
 msgstr "Jeder Stern seit der ersten Aufgabe."
 
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/profile/ProfilePage.tsx
+#: apps/web/src/features/rating/RatingChangeLine.tsx
 msgid "Everyone"
 msgstr "Alle"
 
@@ -3561,6 +3568,8 @@ msgid "this month"
 msgstr "diesen Monat"
 
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/profile/ProfilePage.tsx
+#: apps/web/src/features/rating/RatingChangeLine.tsx
 msgid "This server"
 msgstr "Dieser Server"
 
@@ -3998,6 +4007,7 @@ msgid "White's chances over the whole game: higher is better for White, lower is
 msgstr "Die Chancen von Weiß über die ganze Partie: höher ist besser für Weiß, tiefer besser für Schwarz. Punkte markieren die wichtigen Momente. Tippe irgendwo darauf, um dorthin zu springen."
 
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/profile/ProfilePage.tsx
 msgid "Who"
 msgstr "Wer"
 

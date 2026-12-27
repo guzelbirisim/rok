@@ -198,7 +198,7 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     share: new ShareService({ publicUrl: env.PUBLIC_URL, games, discord }),
     profile: new ProfileService({ db, users, chesscom }),
     rating: new RatingService({ db, learn }),
-    ladder: new LadderService({ db, events, games, users, boards: daily.boards }),
+    ladder: new LadderService({ db, events, games, users, rooms }),
     engine,
     daily,
     sessions,

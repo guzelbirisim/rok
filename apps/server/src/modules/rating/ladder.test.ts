@@ -1,4 +1,4 @@
-import type { StandardConfig } from '@rok/shared';
+import type { RoomRef, StandardConfig } from '@rok/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createLiveTestContext, type LiveTestContext, type Player, ROOM } from '../../sessions/testing';
 
@@ -19,8 +19,8 @@ afterEach(() => t.close());
 const RAPID: StandardConfig = { timeControl: { initialMs: 600_000, incrementMs: 0 }, color: 'white', rated: true };
 
 /** Alice (white) challenges Bob; they play `moves`, then `quitter` resigns. Returns the session id. */
-async function game(config: StandardConfig, quitter: Player | null, moves = ['e2e4', 'e7e5']): Promise<string> {
-  const challenge = await alice.api.lobby.challenge({ room: ROOM, to: bob.id, setup: { mode: 'standard', config } });
+async function game(config: StandardConfig, quitter: Player | null, moves = ['e2e4', 'e7e5'], room: RoomRef = ROOM): Promise<string> {
+  const challenge = await alice.api.lobby.challenge({ room, to: bob.id, setup: { mode: 'standard', config } });
   const { sessionId: id } = await bob.api.lobby.accept({ id: challenge.id });
   const send = (who: Player, command: Parameters<Player['api']['sessions']['command']>[0]['command']) =>
     who.api.sessions.command({ id, rev: t.services.sessions.view(id, null).rev, command });
@@ -37,19 +37,25 @@ describe('player ratings', () => {
     const change = await alice.api.rating.game({ id });
     expect(change).toMatchObject({
       pool: 'rapid',
-      white: { before: { rating: 800, provisional: true } },
-      black: { before: { rating: 800, provisional: true } },
+      overall: { white: { before: { rating: 800, provisional: true } }, black: { before: { rating: 800, provisional: true } } },
+      server: null,
     });
-    const gain = change!.white.after.rating - 800;
+    const gain = change!.overall.white.after.rating - 800;
     expect(gain).toBeGreaterThan(100);
-    expect(change!.black.after.rating).toBe(800 - gain);
+    expect(change!.overall.black.after.rating).toBe(800 - gain);
 
     const [rapid, ...others] = await t.base.anon.rating.player({ userId: alice.id });
     expect(others).toEqual([]);
     expect(rapid).toMatchObject({ pool: 'rapid', rating: 800 + gain, games: 1, wins: 1, losses: 0, peak: null, history: [800 + gain] });
-    expect(await bob.api.rating.current({ userIds: ['1', '2'], pool: 'rapid' })).toMatchObject({ 1: { rating: 800 + gain } });
-    // Another speed starts afresh.
-    expect(await bob.api.rating.current({ userIds: ['1'], pool: 'blitz' })).toEqual({ 1: { rating: 800, provisional: true } });
+    // Another speed starts afresh, and a casual game shows no ratings.
+    const blitz = await game({ ...RAPID, timeControl: { initialMs: 180_000, incrementMs: 0 } }, null);
+    expect(await bob.api.rating.seats({ sessionId: blitz })).toEqual({
+      1: { rating: 800, provisional: true },
+      2: { rating: 800, provisional: true },
+    });
+    await bob.api.sessions.command({ id: blitz, rev: t.services.sessions.view(blitz, null).rev, command: { type: 'resign' } });
+    const casual = await game({ ...RAPID, rated: false }, null);
+    expect(await bob.api.rating.seats({ sessionId: casual })).toEqual({});
   });
 
   it('counts a game only once, also when its end is reported again', async () => {
@@ -106,6 +112,35 @@ describe('player ratings', () => {
     expect(mine).toMatchObject({ provisional: false, wins: 8, losses: 2 });
     expect(mine!.peak).toBeGreaterThanOrEqual(mine!.rating);
     expect(mine!.history).toHaveLength(10);
+  });
+
+  it('gives every Discord server its own ratings beside the overall ones', async () => {
+    const server = (n: number): RoomRef => ({ kind: 'discord', instanceId: `inst-${n}` });
+    for (const n of [1, 2]) t.base.discord.addInstance(`inst-${n}`, ['1', '2'], { guildId: `g${n}` });
+    const inFirst = [await alice.join(server(1)), await bob.join(server(1))];
+    const first = await game(RAPID, bob, undefined, server(1));
+    const change = (await alice.api.rating.game({ id: gameIdOf(first) }))!;
+    // The first game anywhere moves both the same way.
+    expect(change.server).toEqual(change.overall);
+    const [here] = await alice.api.rating.player({ userId: '1', scope: 'guild' });
+    expect(here).toMatchObject({ games: 1, wins: 1 });
+    for (const { leave } of inFirst) await leave();
+
+    for (const p of [alice, bob]) await p.join(server(2));
+    t.time.advance(1000);
+    const second = await game(RAPID, alice, undefined, server(2));
+    // The second server starts at 800, whatever happened elsewhere.
+    expect((await alice.api.rating.game({ id: gameIdOf(second) }))!.server!.white.before).toEqual({ rating: 800, provisional: true });
+    expect((await bob.api.rating.seats({ sessionId: second }))['1']!.rating).toBeLessThan(800);
+    expect(await alice.api.rating.player({ userId: '1', scope: 'guild' })).toMatchObject([{ games: 1, losses: 1 }]);
+    expect(await alice.api.rating.player({ userId: '1' })).toMatchObject([{ games: 2, wins: 1, losses: 1 }]);
+    const board = async (scope: 'guild' | 'global') =>
+      (await alice.api.rating.board({ scope, pool: 'rapid' })).entries.map((e) => [e.user.name, e.games]);
+    expect(await board('guild')).toEqual([
+      ['bob', 1],
+      ['alice', 1],
+    ]);
+    expect((await board('global')).map(([, games]) => games)).toEqual([2, 2]);
   });
 
   it('keeps ratings over a restart', async () => {

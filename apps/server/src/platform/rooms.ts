@@ -238,6 +238,19 @@ export class RoomService {
     return [...this.live.values()].filter((l) => l.members.has(userId)).map((l) => l.room);
   }
 
+  /** The Discord server of the user's current verified room, if any. */
+  guildOf(userId: string): string | null {
+    return this.roomsOfUser(userId).find((r) => r.guildId)?.guildId ?? null;
+  }
+
+  /** The Discord server a 'guild' board is for (PRECONDITION_FAILED outside one), or null for 'global'. */
+  scopeGuild(userId: string, scope: 'guild' | 'global'): string | null {
+    if (scope === 'global') return null;
+    const guildId = this.guildOf(userId);
+    if (!guildId) throw new UserError('PRECONDITION_FAILED', /*i18n*/ 'Open Rok in a Discord server to see its board');
+    return guildId;
+  }
+
   /** True while the user has a room connection open, or closed one less than the grace period ago. */
   isOnline(userId: string): boolean {
     return this.connections.has(userId) || this.offlineTimers.has(userId);

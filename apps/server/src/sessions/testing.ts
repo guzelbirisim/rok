@@ -109,7 +109,7 @@ export async function createLiveTestContext(options: LiveTestOptions = {}) {
         events,
         games: base.services.games,
         users: base.services.users,
-        boards: base.services.daily.boards,
+        rooms,
       }),
       roomBoards: new RoomBoardsService({ events, rooms, sessions, time }),
       chaosQueue: new ChaosQueueService({ rooms, events, sessions, time }),

@@ -49,8 +49,15 @@ export interface RatingChange {
   after: RatingValue;
 }
 
-/** rating.game: null for games that weren't rated. */
-export type GameRatingsView = { pool: RatingPool } & Record<Color, RatingChange>;
+/**
+ * rating.game: null for games that weren't rated. `server` is what it did to the ratings of the Discord server it
+ * was played in; null for a game outside servers.
+ */
+export interface GameRatingsView {
+  pool: RatingPool;
+  overall: Record<Color, RatingChange>;
+  server: Record<Color, RatingChange> | null;
+}
 
 export interface RatingBoardEntry extends RatingValue {
   /** Null while the rating is still settling. */

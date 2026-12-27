@@ -221,6 +221,11 @@ msgid "You're not in this Activity"
 msgstr "Bu Etkinlik'te değilsin"
 
 #. js-lingui-explicit-id
+#: apps/server/src/platform/rooms.ts
+msgid "Open Rok in a Discord server to see its board"
+msgstr "Tablosunu görmek için Rok'u bir Discord sunucusunda aç"
+
+#. js-lingui-explicit-id
 #: apps/server/src/modules/tournaments/service.ts
 msgid "Tournament not found"
 msgstr "Turnuva bulunamadı"
@@ -642,11 +647,6 @@ msgstr "Bu PGN yüklenemedi: {reason}"
 #: apps/server/src/modules/games/service.ts
 msgid "Move times must match the number of moves"
 msgstr "Hamle süreleri hamle sayısıyla aynı olmalı"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/daily/boards.ts
-msgid "Open Rok in a Discord server to see its board"
-msgstr "Tablosunu görmek için Rok'u bir Discord sunucusunda aç"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/card-images.ts

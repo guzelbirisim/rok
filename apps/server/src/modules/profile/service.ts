@@ -45,28 +45,32 @@ export class ProfileService {
     this.now = deps.now ?? (() => Date.now());
   }
 
-  summary(userId: string): ProfileSummary | null {
+  /** `viewerGuild`: the Discord server the viewer is in, for the record there. */
+  summary(userId: string, viewerGuild: string | null): ProfileSummary | null {
     const user = this.users.get(userId);
     if (!user) return null;
-    return { user, chesscom: this.chesscom.getLink(userId), ...this.records(userId), activity: this.activity(userId) };
+    return { user, chesscom: this.chesscom.getLink(userId), ...this.records(userId, viewerGuild), activity: this.activity(userId) };
   }
 
   /** Games with a result the user played themselves, split into vs people and vs the computer. */
-  private records(userId: string): Pick<ProfileSummary, 'vsPeople' | 'vsComputer'> {
+  private records(userId: string, viewerGuild: string | null): Pick<ProfileSummary, 'vsPeople' | 'vsPeopleHere' | 'vsComputer'> {
     const rows = this.db
-      .select({ white: games.white, black: games.black, result: games.result })
+      .select({ white: games.white, black: games.black, result: games.result, guildId: games.guildId })
       .from(gameParticipants)
       .innerJoin(games, eq(games.id, gameParticipants.gameId))
       .where(and(eq(gameParticipants.userId, userId), isNotNull(games.result)))
       .all();
-    const out = { vsPeople: emptyRecord(), vsComputer: emptyRecord() };
+    const out = { vsPeople: emptyRecord(), vsPeopleHere: viewerGuild ? emptyRecord() : null, vsComputer: emptyRecord() };
     for (const game of rows) {
       const white = sideOf(userId, game.white);
       // Saved or imported games where the user only owns the record don't count.
       if (!white && !sideOf(userId, game.black)) continue;
       const opponent = white ? game.black : game.white;
       if (opponent.kind === 'ai') tally(out.vsComputer, game, userId);
-      else if (opponent.kind === 'user' || opponent.kind === 'team') tally(out.vsPeople, game, userId);
+      else if (opponent.kind === 'user' || opponent.kind === 'team') {
+        tally(out.vsPeople, game, userId);
+        if (out.vsPeopleHere && game.guildId === viewerGuild) tally(out.vsPeopleHere, game, userId);
+      }
     }
     return out;
   }

@@ -75,10 +75,17 @@ export function LeaderboardPage() {
           <Trans>Leaderboard</Trans>
           <InfoHint title={t`Leaderboard`}>
             {board === 'ratings' ? (
-              <Trans>
-                Ratings from rated Classic games. A "?" means the rating is still settling, so it has no place yet. A few more games fix
-                that.
-              </Trans>
+              <>
+                <p>
+                  <Trans>
+                    Ratings from rated Classic games. A "?" means the rating is still settling, so it has no place yet. A few more games fix
+                    that.
+                  </Trans>
+                </p>
+                <p className="mt-2">
+                  <Trans>Each Discord server also has its own ratings, from the games played there.</Trans>
+                </p>
+              </>
             ) : (
               <Trans>
                 Stars from the Daily quest: 3 for a win in 25 moves or fewer, 2 in 40, 1 in 60. The streak is days in a row you cleared it.
