@@ -88,7 +88,8 @@ export function LeaderboardPage() {
               </>
             ) : (
               <Trans>
-                Stars from the Daily quest: 3 for a win in 25 moves or fewer, 2 in 40, 1 in 60. The streak is days in a row you cleared it.
+                Stars from the Daily quest: 1 for a win, 2 with 85 accuracy, 3 with 95. The streak is days in a row you played it, win or
+                lose.
               </Trans>
             )}
           </InfoHint>
@@ -227,7 +228,7 @@ function ServerStreak({ streak }: { streak: DailyServerStreak }) {
       <span className="arcade-label flex items-center gap-1.5 text-sm text-accent">
         <Trans>Server streak</Trans>
         <InfoHint title={t`Server streak`}>
-          <Trans>Days in a row on which at least one person in this server cleared the Daily quest.</Trans>
+          <Trans>Days in a row on which at least one person in this server played the Daily quest, win or lose.</Trans>
         </InfoHint>
       </span>
       <span className="flex items-center gap-2">
@@ -398,7 +399,7 @@ function TodayRows({
           <span className="hidden text-sm font-bold text-muted-foreground min-[420px]:inline">
             {e.status === 'won' ? t`${plural(e.result.playerMoves, { one: '# move', other: '# moves' })}` : t(ENDING_TEXT[e.result.ending])}
           </span>
-          <Stars value={e.result.stars} size="sm" />
+          <Stars value={e.result.stars ?? 0} size="sm" />
         </>
       ) : (
         <span className={cn('text-sm font-bold', e.status === 'won' ? 'text-primary' : 'text-muted-foreground')}>

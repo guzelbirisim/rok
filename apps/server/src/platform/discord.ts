@@ -41,9 +41,10 @@ export const ANNOUNCEMENT_CHANNEL = 5;
 const channelSchema = z.object({ id: z.string(), type: z.number().int() });
 export type DiscordChannel = z.infer<typeof channelSchema>;
 
-/** A bot message in a server channel: text and embeds (https://discord.com/developers/docs/resources/message#embed-object). */
+/** A message the bot posts: text, buttons and embeds (https://discord.com/developers/docs/resources/message#embed-object). */
 export interface BotMessage {
   content?: string;
+  components?: readonly object[];
   embeds?: readonly { title?: string; url?: string; description?: string; color?: number }[];
 }
 
@@ -178,6 +179,16 @@ export class DiscordApi {
     return sentOf(await this.request<unknown>(`/channels/${encodeURIComponent(channelId)}/messages`, { method: 'POST', body }));
   }
 
+  /**
+   * Writes to one person as the bot. Null when Discord knows no such person or chat (404); throws 403 when
+   * they don't take messages from Rok or share nothing with it.
+   */
+  async sendDirectMessage(userId: string, message: BotMessage): Promise<SentMessage | null> {
+    const body = JSON.stringify({ recipient_id: userId });
+    const chat = sentOf(await this.request<unknown>('/users/@me/channels', { method: 'POST', body }));
+    return chat && this.createMessage(chat.id, message);
+  }
+
   /** Publishes a message of an announcement channel to every server that follows the channel. */
   async crosspost(channelId: string, messageId: string): Promise<void> {
     const path = `/channels/${encodeURIComponent(channelId)}/messages/${encodeURIComponent(messageId)}/crosspost`;
@@ -232,37 +243,33 @@ export class DiscordApi {
 export interface AppMessage {
   content: string;
   components?: readonly object[];
-  /** A new picture, replacing any the message had. */
+  /** On edits it replaces the picture the message had; without one that picture goes. */
   image?: { png: Buffer; filename: string };
-  /** Without a new `image`: the id of the picture already on the message, kept as it is. */
-  keepAttachmentId?: string;
 }
 
-/** A message Discord took: its id, and the id of its picture if it has one (to keep it on later edits). */
+/** A message Discord took. */
 export interface SentMessage {
   id: string;
-  attachmentId: string | null;
 }
 
-const sentMessage = z.object({ id: z.string(), attachments: z.array(z.object({ id: z.string() })).optional() });
+const sentMessage = z.object({ id: z.string() });
 const attachmentSchema = z.object({ attachment: z.object({ url: z.url() }) });
 
 function sentOf(body: unknown): SentMessage | null {
-  const sent = sentMessage.safeParse(body).data;
-  return sent ? { id: sent.id, attachmentId: sent.attachments?.[0]?.id ?? null } : null;
+  return sentMessage.safeParse(body).data ?? null;
 }
 
 /**
  * The multipart body Discord takes for a message with a file. On edits only the listed attachments are
- * kept: a new picture replaces the old one, `keepAttachmentId` keeps it, and neither removes it.
+ * kept: a new picture replaces the old one, and none removes it.
  */
 export function appMessageForm(message: AppMessage): FormData {
-  const { image, keepAttachmentId } = message;
+  const { image } = message;
   const payload = {
     content: message.content,
     allowed_mentions: { parse: [] },
     components: message.components ?? [],
-    attachments: image ? [{ id: 0, filename: image.filename }] : keepAttachmentId ? [{ id: keepAttachmentId }] : [],
+    attachments: image ? [{ id: 0, filename: image.filename }] : [],
   };
   const form = new FormData();
   form.set('payload_json', JSON.stringify(payload));

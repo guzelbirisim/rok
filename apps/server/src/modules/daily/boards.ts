@@ -1,17 +1,16 @@
-import {
-  type DailyEntryResult,
-  type DailyHistory,
-  type DailyHistoryDay,
-  type DailyLeaderboard,
-  type DailyLeaderboardEntry,
-  type DailyServerStreak,
-  type DailyStarBoard,
-  type DailyStarEntry,
-  type DailyStatus,
-  type PublicUser,
-  QUEST_STAR_MOVES,
-  type QuestStars,
-  questStars,
+import type {
+  DailyEntryResult,
+  DailyFreeze,
+  DailyHistory,
+  DailyHistoryDay,
+  DailyLeaderboard,
+  DailyLeaderboardEntry,
+  DailyServerStreak,
+  DailyStarBoard,
+  DailyStarEntry,
+  DailyStatus,
+  PublicUser,
+  QuestStars,
 } from '@rok/shared';
 import { and, asc, count, desc, eq, gt, gte, inArray, lt, lte, ne, or, type SQL, sql } from 'drizzle-orm';
 import type { Db } from '../../db/client';
@@ -21,15 +20,14 @@ import { decodeQuality } from './quality';
 import { RECAP_ROWS, type RecapData } from './recap';
 import { dayNumberAt, dayStartMs, utcDate, weekdayOf } from './schedule';
 import { dailyAttempts, dailyGuildMembers } from './schema';
-import { bestStreakOf, serverRunOf, streakOf } from './scoring';
+import { type StreakInfo, serverRunOf, streakInfo } from './scoring';
 
 type AttemptRow = typeof dailyAttempts.$inferSelect;
 const a = dailyAttempts;
 /** 1 for a won attempt, 0 otherwise: the leaderboard's first sort key. */
 const WON = sql<number>`(${a.status} = 'won')`;
-const [THREE, TWO, ONE] = QUEST_STAR_MOVES;
-/** questStars in SQL, for sums over many attempts (the safety net caps a win at 2). */
-const STARS = sql<number>`(case when ${a.status} != 'won' then 0 when ${a.playerMoves} <= ${THREE} and not ${a.safetyNetUsed} then 3 when ${a.playerMoves} <= ${TWO} then 2 when ${a.playerMoves} <= ${ONE} then 1 else 0 end)`;
+/** Stars, 0 while a win's moves are still being checked. */
+const STARS = sql<number>`coalesce(${a.stars}, 0)`;
 
 const dateOf = (day: number) => utcDate(dayStartMs(day));
 
@@ -75,14 +73,14 @@ export class DailyBoards {
 
   /**
    * Remembers the Discord communities the user is playing from (verified rooms only): servers for the
-   * per-server boards, and DM or group DM channels for their "who's playing" cards.
+   * per-server boards, and DM or group DM channels for their daily reports.
    */
   noteGuilds(userId: string, now: number): void {
     const communities = new Set(this.rooms.roomsOfUser(userId).flatMap((r) => r.guildId ?? r.channelId ?? []));
     for (const community of communities) this.noteMember(community, userId, now);
   }
 
-  /** `userId` opened Rok in `communityId`: their quests show on its cards and summaries. */
+  /** `userId` opened Rok in `communityId`: their quests count in its daily reports. */
   noteMember(communityId: string, userId: string, now: number): void {
     const key = `${communityId}:${userId}`;
     // Boards poll every few seconds; once an hour is plenty to keep the row.
@@ -121,7 +119,7 @@ export class DailyBoards {
 
   /**
    * Whether `userId` may see the results of `day`: once they finished it, or once it is a past day
-   * they can no longer play (never started, so they can't anymore).
+   * they can only practice (never started, so it can't count anymore).
    */
   revealedTo(userId: string, day: number): boolean {
     const mine = this.attempt(userId, day);
@@ -214,7 +212,7 @@ export class DailyBoards {
             ending: row.ending,
             playerMoves: row.playerMoves,
             timeMs: row.timeMs,
-            stars: questStars(row.status, row.playerMoves, row.safetyNetUsed),
+            stars: row.stars,
             quality: decodeQuality(row.quality),
             gameId: row.gameId,
           }
@@ -238,7 +236,7 @@ export class DailyBoards {
   /** 1 + how many finished attempts in scope rank ahead of `row` (same order as the board). */
   private rankOf(row: AttemptRow, finished: SQL | undefined): number {
     const won = row.status === 'won' ? 1 : 0;
-    const stars = questStars(row.status, row.playerMoves, row.safetyNetUsed);
+    const stars = row.stars ?? 0;
     const endedAt = row.endedAt ?? 0;
     const tied = and(eq(WON, won), eq(STARS, stars));
     const ahead = or(
@@ -253,16 +251,33 @@ export class DailyBoards {
     return (result?.n ?? 0) + 1;
   }
 
-  /** Days in a row, back from today, on which a member of the server won. Today not won yet doesn't break it. */
+  /** Days in a row, back from today, on which a member of the server finished the quest. Today not played yet doesn't break it. */
   serverStreak(guildId: string): DailyServerStreak {
     const today = dayNumberAt(this.now());
+    const run = serverRunOf(this.playedDays(guildId, today), today);
+    return { days: run.days, since: run.days > 0 ? dateOf(run.first) : null, playedToday: run.playedToday };
+  }
+
+  /**
+   * The server streak as the report of `day` tells it: still going after that day, or the last run and
+   * the day it was last kept. Someone still playing `day` keeps it open. Null when nobody ever played.
+   */
+  streakAfter(guildId: string, day: number): { going: boolean; days: number; lastDay: number } | null {
+    const played = this.playedDays(guildId, day);
+    if (played.size === 0) return null;
+    const lastDay = Math.max(...played);
+    const going = lastDay === day || (lastDay === day - 1 && this.dayPlayers(day, guildId).length > 0);
+    return { going, days: serverRunOf(played, lastDay).days, lastDay };
+  }
+
+  /** Days up to `until` on which a member finished their first run. */
+  private playedDays(guildId: string, until: number): Set<number> {
     const rows = this.db
       .selectDistinct({ day: a.day })
       .from(a)
-      .where(and(eq(a.status, 'won'), lte(a.day, today), this.inGuild(guildId)))
+      .where(and(ne(a.status, 'playing'), lte(a.day, until), this.inGuild(guildId)))
       .all();
-    const run = serverRunOf(new Set(rows.map((r) => r.day)), today);
-    return { days: run.days, since: run.days > 0 ? dateOf(run.first) : null, wonToday: run.wonToday };
+    return new Set(rows.map((r) => r.day));
   }
 
   /**
@@ -321,7 +336,7 @@ export class DailyBoards {
     if (userIds.length === 0) return new Map();
     const rows = this.db.select({ userId: a.userId, day: a.day, status: a.status }).from(a).where(inArray(a.userId, userIds)).all();
     const byUser = Map.groupBy(rows, (r) => r.userId);
-    return new Map(userIds.map((id) => [id, streakOf(byUser.get(id) ?? [], today)]));
+    return new Map(userIds.map((id) => [id, streakInfo(byUser.get(id) ?? [], today).days]));
   }
 
   /** Your quests, newest first, `days` back from today (missed days included), plus lifetime stats. */
@@ -330,6 +345,7 @@ export class DailyBoards {
     const rows = this.db.select().from(a).where(eq(a.userId, viewer.id)).all();
     const byDay = new Map(rows.map((r) => [r.day, r]));
     const finished = rows.filter((r) => r.status !== 'playing');
+    const streak = streakInfo(rows, today);
     const list: DailyHistoryDay[] = [];
     for (let day = today; day >= Math.max(1, today - days + 1); day--) {
       const r = byDay.get(day);
@@ -337,8 +353,8 @@ export class DailyBoards {
       list.push({
         number: day,
         date: dateOf(day),
-        state: r ? r.status : day === today ? 'today' : 'missed',
-        stars: done ? questStars(r.status, r.playerMoves, r.safetyNetUsed) : null,
+        state: r ? r.status : day === today ? 'today' : streak.frozen.has(day) ? 'frozen' : 'missed',
+        stars: done ? r.stars : null,
         ending: r?.ending ?? null,
         playerMoves: done ? r.playerMoves : null,
         gameId: r?.gameId ?? null,
@@ -347,9 +363,10 @@ export class DailyBoards {
     return {
       stats: {
         quests: finished.length,
-        stars: finished.reduce((sum, r) => sum + questStars(r.status, r.playerMoves, r.safetyNetUsed), 0),
-        streak: streakOf(rows, today),
-        bestStreak: bestStreakOf(rows),
+        stars: finished.reduce((sum, r) => sum + (r.stars ?? 0), 0),
+        streak: streak.days,
+        bestStreak: streak.best,
+        freeze: freezeView(streak),
       },
       days: list,
     };
@@ -402,7 +419,7 @@ export class DailyBoards {
   /** Everyone in the server who played `day`: finished best first, then those still playing. */
   dayPlayers(day: number, guildId: string): DailyDayPlayer[] {
     const rows = this.db
-      .select({ userId: a.userId, status: a.status, playerMoves: a.playerMoves, safetyNetUsed: a.safetyNetUsed })
+      .select({ userId: a.userId, status: a.status, stars: a.stars })
       .from(a)
       .where(and(eq(a.day, day), this.inGuild(guildId)))
       .orderBy(
@@ -418,10 +435,12 @@ export class DailyBoards {
     const users = this.users.getMany(rows.map((r) => r.userId));
     return rows.flatMap((r) => {
       const user = users.get(r.userId);
-      return user ? [{ user, status: r.status, stars: questStars(r.status, r.playerMoves, r.safetyNetUsed) }] : [];
+      return user ? [{ user, status: r.status, stars: r.stars ?? 0 }] : [];
     });
   }
 }
+
+export const freezeView = (s: StreakInfo): DailyFreeze => ({ ready: s.freeze, daysToGo: s.freezeIn });
 
 export interface DailyDayPlayer {
   user: PublicUser;

@@ -1,7 +1,7 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
-import { DAILY_MAX_MOVES, type DailyLeaderboard, QUEST_STAR_MOVES } from '@rok/shared';
+import { DAILY_MAX_MOVES, type DailyLeaderboard, QUEST_STAR_ACCURACY } from '@rok/shared';
 import { useQuery } from '@tanstack/react-query';
 import { TRPCClientError } from '@trpc/client';
 import type { ReactNode } from 'react';
@@ -11,13 +11,12 @@ import { RobotAvatar } from '@/lib/engine/RobotAvatar';
 import { useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/stores/session';
-import { InfoHint } from '@/ui/kit';
+import { InfoHint, Term } from '@/ui/kit';
 import { Chip } from '@/ui/kit/Chip';
-import { Meter } from '@/ui/kit/Meter';
 import { Panel } from '@/ui/kit/Panel';
 import { Stars } from '@/ui/kit/Stars';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
-import { budgetTicks, type PartyCounts, type PartyRow, type PartyState } from './quest';
+import type { PartyCounts, PartyRow, PartyState } from './quest';
 
 /** How often the party and podium refresh while the screen is open. */
 const BOARD_REFRESH_MS = 20_000;
@@ -56,24 +55,24 @@ const STATE_CHIP: Record<PartyState, { label: MessageDescriptor; tint?: 'primary
   playing: { label: msg`In play` },
 };
 
-/** Rows Today's party lists; the rest is a count. */
-const PARTY_SHOWN = 6;
-
 /** "Today's party": who cleared it, who missed it and who is still playing. Results stay hidden until you finish. */
 export function PartyPanel({
   rows,
   counts,
   revealed,
+  max = 6,
   className,
 }: {
   rows: PartyRow[];
   counts: PartyCounts;
   revealed: boolean;
+  /** Rows it lists; the rest is a count. */
+  max?: number;
   className?: string;
 }) {
   const { t } = useLingui();
   const total = counts.cleared + counts.missed + counts.playing;
-  const rest = total - Math.min(PARTY_SHOWN, rows.length);
+  const rest = total - Math.min(max, rows.length);
   return (
     <Panel className={cn('flex flex-col gap-3 p-4', className)}>
       <PanelLabel>
@@ -88,7 +87,7 @@ export function PartyPanel({
         </p>
       ) : (
         <ul className="flex flex-col gap-2.5">
-          {rows.slice(0, PARTY_SHOWN).map(({ user, state }) => (
+          {rows.slice(0, max).map(({ user, state }) => (
             <li key={user.id} className="flex min-w-0 items-center gap-3">
               <UserAvatar user={user} size="sm" />
               <span className="min-w-0 flex-1 truncate font-bold">{user.name}</span>
@@ -97,7 +96,7 @@ export function PartyPanel({
           ))}
         </ul>
       )}
-      {total > PARTY_SHOWN && rows.length > 0 && (
+      {total > max && rows.length > 0 && (
         <p className="text-xs font-bold text-muted-foreground">
           <Trans>and {rest} more</Trans>
         </p>
@@ -132,18 +131,16 @@ export function PartyChips({ rows, counts, className }: { rows: PartyRow[]; coun
   );
 }
 
-/** The bot: face, name, a line under it and its health bar. */
+/** The bot: face, name and a line under it. */
 export function BotCard({
   level,
   line,
-  health,
   caption,
   thinking = false,
   className,
 }: {
   level: number;
   line: string;
-  health: number;
   caption?: string;
   thinking?: boolean;
   className?: string;
@@ -161,15 +158,6 @@ export function BotCard({
           <span className="truncate text-xs font-bold text-muted-foreground">{line}</span>
         </div>
       </div>
-      <div className="flex items-center gap-2">
-        <Meter value={health} tint="pink" label={t`Bot health`} />
-        <InfoHint title={t`Bot health`}>
-          <Trans>
-            How likely the bot is to win, by its own count. Good moves drain it. When it hits the bottom two turns in a row, the bot gives
-            up.
-          </Trans>
-        </InfoHint>
-      </div>
       {caption && <span className="text-xs font-bold text-muted-foreground">{caption}</span>}
     </Panel>
   );
@@ -178,7 +166,7 @@ export function BotCard({
 /** The three star goals. */
 export function GoalsPanel({ className }: { className?: string }) {
   const { t } = useLingui();
-  const [three, two, one] = QUEST_STAR_MOVES;
+  const [three, two] = QUEST_STAR_ACCURACY;
   const maxMoves = DAILY_MAX_MOVES;
   return (
     <Panel className={cn('flex flex-col gap-2.5 p-4', className)}>
@@ -186,53 +174,32 @@ export function GoalsPanel({ className }: { className?: string }) {
         <Trans>Goals</Trans>
         <InfoHint title={t`Stars`}>
           <Trans>
-            Win with fewer moves for more stars. Only your own moves count. Not winning by move {maxMoves} means no stars today. Once per
-            quest, a safety net stops a move that would throw the win away; using it means 2 stars at most.
+            Checkmate the bot for a star, and play good moves for more. Your <Term id="accuracy">accuracy</Term> shows after the game, like
+            in a game review. Not winning in {maxMoves} moves means no stars.
           </Trans>
         </InfoHint>
       </PanelLabel>
-      {[
-        [3, three],
-        [2, two],
-        [1, one],
-      ].map(([stars, moves]) => (
-        <div key={stars} className="flex items-center gap-3 text-sm font-bold">
-          <Stars value={stars!} size="sm" />
-          <Trans>Win in {moves} or fewer</Trans>
-        </div>
-      ))}
+      <div className="flex items-center gap-3 text-sm font-bold">
+        <Stars value={3} size="sm" />
+        <Trans>Win with {three} accuracy</Trans>
+      </div>
+      <div className="flex items-center gap-3 text-sm font-bold">
+        <Stars value={2} size="sm" />
+        <Trans>Win with {two} accuracy</Trans>
+      </div>
+      <div className="flex items-center gap-3 text-sm font-bold">
+        <Stars value={1} size="sm" />
+        <Trans>Checkmate the bot</Trans>
+      </div>
     </Panel>
   );
 }
 
-/**
- * The move budget: one thin tick per move, lit as you use them, with a star-colored line where a
- * star is lost (after moves 25 and 40).
- */
-export function MoveBudget({ used, className }: { used: number; className?: string }) {
-  const { t } = useLingui();
-  const ticks = budgetTicks(used, DAILY_MAX_MOVES, QUEST_STAR_MOVES.slice(0, 2));
+/** Marks a run that doesn't count. */
+export function PracticeChip({ className }: { className?: string }) {
   return (
-    // biome-ignore lint/a11y/useSemanticElements: a native <meter> can't draw the tick bar
-    <span
-      role="meter"
-      aria-label={t`Moves used`}
-      aria-valuemin={0}
-      aria-valuemax={DAILY_MAX_MOVES}
-      aria-valuenow={used}
-      className={cn('flex h-5 w-full items-stretch gap-px rounded-[8px] bg-ink p-[3px]', className)}
-    >
-      {ticks.map((t, i) => (
-        <span
-          // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length row
-          key={i}
-          className={cn(
-            'flex-1 rounded-[1px]',
-            t.used ? (used > QUEST_STAR_MOVES[1] ? 'bg-warning' : 'bg-primary') : 'bg-surface-3',
-            t.starLine && 'shadow-[-2px_0_0_var(--star)]',
-          )}
-        />
-      ))}
-    </span>
+    <Chip tint="accent" className={className}>
+      <Trans context="quest run that doesn't count">Practice</Trans>
+    </Chip>
   );
 }

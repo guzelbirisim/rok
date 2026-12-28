@@ -153,7 +153,6 @@ msgstr "{0, plural, one {# oyun} other {# oyun}}"
 #. placeholder {0}: attempt.playerMoves
 #. placeholder {0}: day.playerMoves
 #. placeholder {0}: e.result.playerMoves
-#: apps/web/src/features/daily/quest.ts
 #: apps/web/src/features/daily/QuestResult.tsx
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
 #: apps/web/src/features/profile/questGrid.ts
@@ -167,8 +166,6 @@ msgstr "{0, plural, one {# görev} other {# görev}}"
 
 #. placeholder {0}: e.stars
 #. placeholder {0}: history.stats.stars
-#. placeholder {0}: track.stars
-#: apps/web/src/features/daily/quest.ts
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
 #: apps/web/src/features/profile/ProfilePage.tsx
 msgid "{0, plural, one {# star} other {# stars}}"
@@ -223,10 +220,6 @@ msgstr "{band, select, winning {Bu, üstünlüğün bir kısmını veriyor ama h
 msgid "{band, select, winning {You were winning.} better {You were a bit better.} worse {You were a bit worse.} other {You were losing.}}"
 msgstr "{band, select, winning {Kazanıyordun.} better {Biraz öndeydin.} worse {Biraz gerideydin.} other {Kaybediyordun.}}"
 
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "{best, plural, one {Your safety net caught it, so # star is the best now.} other {Your safety net caught it, so # stars is the best now.}}"
-msgstr "{best, plural, one {Güvenlik ağın onu yakaladı, artık en fazla # yıldız alabilirsin.} other {Güvenlik ağın onu yakaladı, artık en fazla # yıldız alabilirsin.}}"
-
 #: apps/web/src/features/review/explainText.ts
 msgid "{best} was checkmate on the back rank."
 msgstr "{best} son sırada şah mattı."
@@ -255,14 +248,18 @@ msgstr "{counted, plural, one {# oyuna göre.} other {# oyuna göre.}}"
 msgid "{days} days ago"
 msgstr "{days} gün önce"
 
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "{daysToGo, plural, one {Freeze in # more day} other {Freeze in # more days}}"
+msgstr "{daysToGo, plural, one {Dondurma # gün sonra} other {Dondurma # gün sonra}}"
+
 #: apps/web/src/features/profile/Achievements.tsx
 #: apps/web/src/features/profile/EstimatedRating.tsx
 msgid "{done} of {total}"
 msgstr "{done}/{total}"
 
 #: apps/web/src/features/daily/QuestResult.tsx
-msgid "{ending}. Come back tomorrow!"
-msgstr "{ending}. Yarın yine gel!"
+msgid "{ending}. Try again for practice, or come back tomorrow!"
+msgstr "{ending}. Alıştırma için tekrar dene ya da yarın yine gel!"
 
 #: apps/web/src/features/review/RetryView.tsx
 msgid "{fixed} of {total} fixed"
@@ -292,8 +289,8 @@ msgstr "{m} dk {s} sn"
 msgid "{minutes} min"
 msgstr "{minutes} dk"
 
+#: apps/web/src/features/daily/AttemptScreen.tsx
 #: apps/web/src/features/daily/daily.ts
-#: apps/web/src/features/daily/DailyPage.tsx
 msgid "{moves, plural, one {Cleared in # move} other {Cleared in # moves}}"
 msgstr "{moves, plural, one {# hamlede geçildi} other {# hamlede geçildi}}"
 
@@ -308,10 +305,6 @@ msgstr "{moves, plural, one {# hamleden sonra pes etti} other {# hamleden sonra 
 #: apps/web/src/features/daily/daily.ts
 msgid "{moves, plural, one {Lost in # move} other {Lost in # moves}}"
 msgstr "{moves, plural, one {# hamlede kaybetti} other {# hamlede kaybetti}}"
-
-#: apps/web/src/features/daily/quest.ts
-msgid "{moves} left for {stars}"
-msgstr "{stars} için {moves} kaldı"
 
 #: apps/web/src/features/daily/material.ts
 msgid "{n, plural, one {a bishop} other {# bishops}}"
@@ -337,6 +330,7 @@ msgstr "{n, plural, one {bir kale} other {# kale}}"
 msgid "{name} are yours"
 msgstr "{name} artık senin"
 
+#: apps/web/src/features/daily/PastQuest.tsx
 #: apps/web/src/features/daily/QuestBefore.tsx
 #: apps/web/src/features/daily/QuestParts.tsx
 #: apps/web/src/features/games/gameView.ts
@@ -649,8 +643,8 @@ msgid "<0>Copy link</0>: anyone with the link can watch this game."
 msgstr "<0>Bağlantıyı kopyala</0>: bağlantıya sahip herkes bu oyunu izleyebilir."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "<0>Daily quest.</0> Your attempts, moves, stars and streaks."
-msgstr "<0>Günlük görev.</0> Denemelerin, hamlelerin, yıldızların ve serilerin."
+msgid "<0>Daily quest.</0> Your attempts and practice runs, moves, stars and streaks. If you turn on streak reminders, that choice, your language and the day of the last one."
+msgstr "<0>Günlük görev.</0> Denemelerin ve alıştırma oyunların, hamlelerin, yıldızların ve serilerin. Seri hatırlatmalarını açarsan bu tercih, dilin ve son hatırlatmanın günü."
 
 #: apps/web/src/features/profile/ChesscomPlayerCard.tsx
 msgid "<0>Daily</0>: a day or more for every move"
@@ -760,6 +754,10 @@ msgstr "Her gün bir satranç görevi"
 msgid "A daring sacrifice that works!"
 msgstr "İşe yarayan cesur bir fedakârlık!"
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "A Discord message 6 hours before your Daily quest streak ends. Rok sends one now to check it works."
+msgstr "Günlük görev serin bitmeden 6 saat önce bir Discord mesajı. Rok çalıştığını görmek için şimdi bir tane gönderir."
+
 #: apps/web/src/features/replay/replay.ts
 msgctxt "ended by"
 msgid "a draw"
@@ -858,6 +856,7 @@ msgstr "Aşağı yukarı eşit, sen biraz öndesin"
 msgid "About Rok"
 msgstr "Rok hakkında"
 
+#: apps/web/src/features/daily/QuestResult.tsx
 #: apps/web/src/features/review/parts.tsx
 #: apps/web/src/features/review/ReportView.tsx
 msgid "Accuracy"
@@ -1113,10 +1112,13 @@ msgstr "Bot oyunu"
 msgid "Bot gave up"
 msgstr "Bot pes etti"
 
-#: apps/web/src/features/daily/DailyGame.tsx
-#: apps/web/src/features/daily/QuestParts.tsx
+#: apps/web/src/features/daily/QuestResult.tsx
 msgid "Bot health"
 msgstr "Bot sağlığı"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Bot health went from {start} to {end}"
+msgstr "Bot sağlığı {start} değerinden {end} değerine geldi"
 
 #: apps/web/src/features/daily/DailyGame.tsx
 msgid "Bot is thinking..."
@@ -1151,10 +1153,6 @@ msgstr "Bullet"
 msgctxt "sound setting"
 msgid "Buttons"
 msgstr "Düğmeler"
-
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "Careful!"
-msgstr "Dikkat!"
 
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Challenges, offers, game start and low time"
@@ -1217,6 +1215,10 @@ msgstr "Oyununa bakılıyor"
 msgid "Checking your move..."
 msgstr "Hamlene bakılıyor..."
 
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Checking your moves for stars..."
+msgstr "Yıldızlar için hamlelerin inceleniyor..."
+
 #: apps/web/src/features/profile/ChesscomLink.tsx
 msgid "Checking…"
 msgstr "Kontrol ediliyor…"
@@ -1230,6 +1232,15 @@ msgstr "şah mat"
 msgctxt "quest ending"
 msgid "Checkmate"
 msgstr "Şah mat"
+
+#: apps/web/src/features/daily/QuestParts.tsx
+#: apps/web/src/features/daily/QuestWelcome.tsx
+msgid "Checkmate the bot"
+msgstr "Botu mat et"
+
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "Checkmate the bot for a star, and play good moves for more. Your <0>accuracy</0> shows after the game, like in a game review. Not winning in {maxMoves} moves means no stars."
+msgstr "Bir yıldız için botu mat et, daha fazlası için iyi hamleler yap. <0>Doğruluğun</0> oyundan sonra, oyun analizindeki gibi görünür. {maxMoves} hamlede kazanamazsan yıldız yok."
 
 #: apps/web/src/features/computer/ComputerGame.tsx
 #: apps/web/src/features/daily/daily.ts
@@ -1282,10 +1293,6 @@ msgstr "Geçti"
 msgid "Clear a Daily quest to get on the board."
 msgstr "Tabloya girmek için bir Günlük görevi geç."
 
-#: apps/web/src/features/daily/QuestWelcome.tsx
-msgid "Clear the quest every day. Your friends see your result once they play."
-msgstr "Görevi her gün geç. Arkadaşların, onlar da oynayınca sonucunu görür."
-
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
 msgid "Cleared"
 msgstr "Geçti"
@@ -1318,9 +1325,9 @@ msgstr "Bilgisayar"
 msgid "Computer (level {level})"
 msgstr "Bilgisayar (seviye {level})"
 
-#: apps/web/src/features/profile/ProfilePage.tsx
-msgid "Continue"
-msgstr "Devam et"
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Continue practice"
+msgstr "Alıştırmaya devam et"
 
 #: apps/web/src/features/daily/ShareButton.tsx
 #: apps/web/src/features/profile/ChesscomLink.tsx
@@ -1374,6 +1381,7 @@ msgid "Couldn't load the board"
 msgstr "Tablo yüklenemedi"
 
 #: apps/web/src/features/daily/DailyPage.tsx
+#: apps/web/src/features/daily/PastQuest.tsx
 msgid "Couldn't load the quest"
 msgstr "Görev yüklenemedi"
 
@@ -1427,24 +1435,24 @@ msgid "Daily quest #{number}"
 msgstr "Günlük görev #{number}"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "Daily quest starts and results (stars and a rough move count), and when you share a quest recap or open the quest from a Play now! button;"
-msgstr "Günlük görev başlangıçları ve sonuçları (yıldızlar ve yaklaşık hamle sayısı), ayrıca bir görev özetini paylaşman ya da görevi bir Şimdi oyna! düğmesinden açman;"
+msgid "Daily quest starts and results (won or lost, and a rough move count), and when you share a quest recap or open the quest from a Play now! button;"
+msgstr "Günlük görev başlangıçları ve sonuçları (kazandın mı kaybettin mi ve yaklaşık hamle sayısı), ayrıca bir görev özetini paylaşman ya da görevi bir Şimdi oyna! düğmesinden açman;"
 
 #: apps/web/src/features/profile/ProfilePage.tsx
 msgid "Day streak"
 msgstr "Gün serisi"
 
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
-msgid "Days in a row on which at least one person in this server cleared the Daily quest."
-msgstr "Bu sunucuda en az bir kişinin Günlük görevi geçtiği art arda günler."
+msgid "Days in a row on which at least one person in this server played the Daily quest, win or lose."
+msgstr "Bu sunucuda en az bir kişinin, kazansın ya da kaybetsin, Günlük görevi üst üste oynadığı gün sayısı."
 
 #: apps/web/src/features/daily/QuestFirstInServer.tsx
-msgid "Days in a row on which someone in this server cleared the quest."
-msgstr "Bu sunucuda birinin görevi geçtiği art arda günler."
+msgid "Days in a row on which someone in this server played the quest, win or lose."
+msgstr "Bu sunucuda birinin, kazansın ya da kaybetsin, görevi üst üste oynadığı gün sayısı."
 
 #: apps/web/src/features/profile/ProfilePage.tsx
-msgid "Days in a row you cleared the Daily quest. A day you miss or lose starts it again."
-msgstr "Günlük görevi art arda geçtiğin günler. Kaçırdığın ya da kaybettiğin bir gün seriyi sıfırlar."
+msgid "Days in a row you played the Daily quest, win or lose. Every 7 days you play earn a streak freeze, which covers one missed day. You can hold one at a time."
+msgstr "Kazan ya da kaybet, Günlük görevi üst üste oynadığın günler. Oynadığın her 7 gün bir seri dondurma kazandırır; o da kaçırdığın bir günü kurtarır. Aynı anda bir tane tutabilirsin."
 
 #: apps/web/src/features/review/ExploreView.tsx
 msgid "depth {depth}"
@@ -1514,8 +1522,8 @@ msgid "Each Discord server also has its own ratings, from the games played there
 msgstr "Her Discord sunucusunun da orada oynanan oyunlardan gelen kendi puanları vardır."
 
 #: apps/web/src/features/profile/ProfilePage.tsx
-msgid "Each square is a day: the number is your stars, ✕ is a quest you didn't clear, empty is missed."
-msgstr "Her kare bir gün: sayı yıldızların, ✕ geçemediğin bir görev, boş olan kaçırdığın gün."
+msgid "Each square is a day: the number is your stars, ✕ is a quest you didn't clear, a snowflake is a day your freeze covered, empty is missed."
+msgstr "Her kare bir gündür: sayı yıldızların, ✕ tamamlayamadığın görev, kar tanesi dondurmanın kurtardığı gün, boş olan kaçırdığın gündür."
 
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Emojis players and watchers throw during a game"
@@ -1643,12 +1651,13 @@ msgid "Finish every School unit"
 msgstr "Okuldaki tüm üniteleri bitir"
 
 #: apps/web/src/features/daily/DailyPage.tsx
+#: apps/web/src/features/daily/PastQuestsDialog.tsx
 msgid "Finish it"
 msgstr "Bitir"
 
-#: apps/web/src/features/daily/DailyPage.tsx
-msgid "Finish it first. It still counts for its day!"
-msgstr "Önce onu bitir. Hâlâ kendi gününe sayılıyor!"
+#: apps/web/src/features/daily/PastQuestsDialog.tsx
+msgid "Finish quest {number}"
+msgstr "{number}. görevi bitir"
 
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
 msgid "Finish today's quest to see everyone's moves and stars."
@@ -1757,6 +1766,10 @@ msgid "Give up"
 msgstr "Pes et"
 
 #: apps/web/src/features/daily/DailyGame.tsx
+msgid "Give up this practice run?"
+msgstr "Bu alıştırmayı bırakmak istiyor musun?"
+
+#: apps/web/src/features/daily/DailyGame.tsx
 msgid "Give up today's quest?"
 msgstr "Bugünkü görevden vazgeçiyor musun?"
 
@@ -1809,10 +1822,6 @@ msgstr "Mezun"
 msgctxt "move badge"
 msgid "Great"
 msgstr "Harika"
-
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "Great move!"
-msgstr "Harika hamle!"
 
 #: apps/web/src/features/games/gameView.ts
 msgid "Hand and brain"
@@ -1886,9 +1895,9 @@ msgstr "Bugün herkesin nasıl oynadığı, resim olarak."
 msgid "how fast it loads and responds, connection drops, and errors (the kind of error, its message with numbers, ids and links removed, and the code location);"
 msgstr "ne kadar hızlı yüklendiği ve yanıt verdiği, bağlantı kopmaları ve hatalar (hatanın türü, sayılar, kimlikler ve bağlantılar çıkarılmış mesajı ve koddaki yeri);"
 
-#: apps/web/src/features/daily/QuestParts.tsx
-msgid "How likely the bot is to win, by its own count. Good moves drain it. When it hits the bottom two turns in a row, the bot gives up."
-msgstr "Botun kendi hesabına göre kazanma ihtimali. İyi hamleler onu eritir. Art arda iki tur dibe vurursa bot pes eder."
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "How likely the bot was to win, move by move. Good moves drain it, and a jump up shows where you slipped."
+msgstr "Hamle hamle, botun kazanma ihtimali. İyi hamleler onu düşürür, yukarı sıçrama nerede hata yaptığını gösterir."
 
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "How strongly a square glows when you right-click it. Hold Shift, Ctrl or Alt for other colors."
@@ -1945,8 +1954,8 @@ msgid "Invite link copied!"
 msgstr "Davet bağlantısı kopyalandı!"
 
 #: apps/web/src/features/daily/DailyGame.tsx
-msgid "It counts as your one try for the day."
-msgstr "Günün tek denemesi olarak sayılır."
+msgid "It doesn't count for anything."
+msgstr "Hiçbir şeye sayılmaz."
 
 #: apps/web/src/features/daily/daily.ts
 msgid "It ended in a draw"
@@ -1959,6 +1968,10 @@ msgstr "Bağlantıda bir yazım hatası olabilir."
 #: apps/web/src/features/review/parts.tsx
 msgid "It shows who is winning, called the <0>eval</0>. +2.5 means White is ahead by about two and a half pawns, -1.0 means Black is ahead by one pawn, and M3 means a checkmate in 3 moves."
 msgstr "Kimin kazandığını gösterir, buna <0>değerlendirme</0> denir. +2.5, Beyaz'ın yaklaşık iki buçuk piyon önde olduğu, -1.0 Siyah'ın bir piyon önde olduğu, M3 de 3 hamlede şah mat demek."
+
+#: apps/web/src/features/daily/DailyPage.tsx
+msgid "It still counts for its day, whenever you finish it."
+msgstr "Ne zaman bitirirsen bitir, kendi günü için sayılır."
 
 #: apps/web/src/features/review/explainText.ts
 msgid "It was about even."
@@ -2148,6 +2161,10 @@ msgstr "Kaçan fırsat"
 msgid "Missed"
 msgstr "Kaçırdı"
 
+#: apps/web/src/features/profile/questGrid.ts
+msgid "Missed, saved by a streak freeze"
+msgstr "Kaçırıldı, seri dondurma kurtardı"
+
 #: apps/web/src/features/review/labels.tsx
 msgctxt "move badge"
 msgid "Mistake"
@@ -2218,7 +2235,7 @@ msgstr "Kalan hamleler"
 msgid "Moves of {label}"
 msgstr "{label} hamleleri"
 
-#: apps/web/src/features/daily/QuestParts.tsx
+#: apps/web/src/features/daily/DailyGame.tsx
 msgid "Moves used"
 msgstr "Kullanılan hamleler"
 
@@ -2350,10 +2367,6 @@ msgstr "Henüz puan yok"
 msgid "No result"
 msgstr "Sonuç yok"
 
-#: apps/web/src/features/daily/quest.ts
-msgid "No stars left. Win anyway!"
-msgstr "Yıldız kalmadı. Yine de kazan!"
-
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
 msgid "No stars yet"
 msgstr "Henüz yıldız yok"
@@ -2371,12 +2384,12 @@ msgid "Nobody has cleared it yet."
 msgstr "Henüz kimse geçemedi."
 
 #: apps/web/src/features/leaderboard/board.ts
-msgid "Nobody here has a streak going yet. Clear today's quest to start one!"
-msgstr "Burada henüz kimsenin serisi yok. Bir seri başlatmak için bugünkü görevi geç!"
+msgid "Nobody here has a streak going yet. Play today's quest to start one!"
+msgstr "Burada henüz kimsenin serisi yok. Bir seri başlatmak için bugünün görevini oyna!"
 
 #: apps/web/src/features/daily/QuestFirstInServer.tsx
-msgid "Nobody here has played a Rok quest yet. Clear today's to start the server streak and take the top spot."
-msgstr "Burada henüz kimse Rok görevi oynamadı. Sunucu serisini başlatmak ve zirveye oturmak için bugünkünü geç."
+msgid "Nobody here has played a Rok quest yet. Play today's to start the server streak and take the top spot."
+msgstr "Burada henüz kimse bir Rok görevi oynamadı. Sunucu serisini başlatmak ve zirveye çıkmak için bugünkünü oyna."
 
 #: apps/web/src/features/computer/ComputerSetup.tsx
 msgid "None"
@@ -2414,7 +2427,7 @@ msgstr "En iyi hamle değil ama rakibin tek bir iyi cevabı olan bir tehdit yara
 msgid "Not the best, but only one reply answers it well."
 msgstr "En iyisi değil ama tek bir iyi cevabı var."
 
-#: apps/web/src/features/daily/DailyPage.tsx
+#: apps/web/src/features/daily/AttemptScreen.tsx
 #: apps/web/src/features/profile/questGrid.ts
 msgid "Not this time"
 msgstr "Bu sefer olmadı"
@@ -2446,10 +2459,6 @@ msgstr "Seri galibiyet"
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "On big screens, the other games in your room show up small next to your board. Tap one to watch it big. Your game keeps going."
 msgstr "Büyük ekranlarda odandaki diğer oyunlar tahtanın yanında küçük görünür. Büyük izlemek için birine dokun. Senin oyunun sürer."
-
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "Once per quest, if a move would throw the win away, the game stops it so you can pick another. Using it means 2 stars at most."
-msgstr "Her görevde bir kez, bir hamle zaferi kaçıracaksa oyun onu durdurur ve başka bir hamle seçersin. Kullanırsan en fazla 2 yıldız alırsın."
 
 #: apps/web/src/features/profile/achievementCatalog.ts
 msgid "One against many"
@@ -2531,6 +2540,7 @@ msgstr "Hamleler bitti ({max})"
 msgid "Out of time, but nobody had enough pieces left to mate."
 msgstr "Süre bitti ama kimsede mat edecek kadar taş kalmamıştı."
 
+#: apps/web/src/features/daily/PastQuestsDialog.tsx
 #: apps/web/src/features/profile/ProfilePage.tsx
 msgid "Past quests"
 msgstr "Geçmiş görevler"
@@ -2565,10 +2575,6 @@ msgstr "Tam ekranda bir bot seç"
 msgid "Pick a month to see the games played then."
 msgstr "O ay oynanan oyunları görmek için bir ay seç."
 
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "Pick another move"
-msgstr "Başka hamle seç"
-
 #: apps/web/src/features/replay/ShareActions.tsx
 msgid "Picture"
 msgstr "Resim"
@@ -2594,6 +2600,11 @@ msgstr "Oyna"
 msgctxt "replay"
 msgid "Play"
 msgstr "Oynat"
+
+#: apps/web/src/features/daily/PastQuestsDialog.tsx
+msgctxt "start a past quest"
+msgid "Play"
+msgstr "Oyna"
 
 #: apps/web/src/features/review/ExploreView.tsx
 msgid "Play {firstMove}"
@@ -2623,6 +2634,10 @@ msgstr "Listeye girmek için bu hızda puanlı bir Klasik oyun oyna."
 msgid "Play a rated Classic game to get your first rating."
 msgstr "İlk puanını almak için puanlı bir Klasik oyun oyna."
 
+#: apps/web/src/features/daily/PastQuestsDialog.tsx
+msgid "Play any of them as practice. It doesn't count for stars or streaks."
+msgstr "Herhangi birini alıştırma olarak oyna. Yıldızlara ve serilere sayılmaz."
+
 #: apps/web/src/features/computer/ComputerSetup.tsx
 msgid "Play as"
 msgstr "Taraf"
@@ -2640,13 +2655,17 @@ msgstr "Adil oyna, nazik ol"
 msgid "Play it"
 msgstr "Oyna"
 
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "Play it anyway"
-msgstr "Yine de oyna"
-
 #: apps/web/src/features/profile/EstimatedRating.tsx
 msgid "Play level {level}"
 msgstr "Seviye {level} ile oyna"
+
+#: apps/web/src/features/daily/PastQuestsDialog.tsx
+msgid "Play quest {number}"
+msgstr "{number}. görevi oyna"
+
+#: apps/web/src/features/daily/PastQuest.tsx
+msgid "Play quest #{number}"
+msgstr "Görev #{number} oyna"
 
 #: apps/web/src/features/replay/ReplayKit.tsx
 msgid "Play speed (+ and -)"
@@ -2662,9 +2681,17 @@ msgstr "Oynatma hızı {speed}x, {next}x için dokun"
 msgid "Play the computer"
 msgstr "Bilgisayara karşı oyna"
 
+#: apps/web/src/features/profile/achievementCatalog.ts
+msgid "Play the Daily quest 3 days in a row"
+msgstr "Günlük görevi 3 gün üst üste oyna"
+
 #: apps/web/src/features/replay/ReplayKit.tsx
 msgid "Play the game (Space)"
 msgstr "Oyunu oynat (Boşluk)"
+
+#: apps/web/src/features/daily/QuestWelcome.tsx
+msgid "Play the quest every day, win or lose. Your friends see your result once they play."
+msgstr "Kazan ya da kaybet, görevi her gün oyna. Arkadaşların sonucunu kendileri oynayınca görür."
 
 #: apps/web/src/features/games/GamesPage.tsx
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
@@ -2692,6 +2719,10 @@ msgstr "Eğlencesine oynar. Bedava taşların çoğunu alır, tuzakları kaçır
 msgid "Plays solid moves and punishes loose pieces."
 msgstr "Sağlam hamleler yapar, korumasız taşları cezalandırır."
 
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Podium"
+msgstr "Kürsü"
+
 #: apps/web/src/features/review/StepView.tsx
 msgid "Position in the game"
 msgstr "Oyundaki konum"
@@ -2704,9 +2735,15 @@ msgstr "Bu turdaki pozisyonlar"
 msgid "Post a picture of the board to a Discord chat"
 msgstr "Tahtanın resmini bir Discord sohbetine gönder"
 
-#: apps/web/src/features/profile/ProfilePage.tsx
+#: apps/web/src/features/daily/QuestParts.tsx
+msgctxt "quest run that doesn't count"
 msgid "Practice"
-msgstr "Çalış"
+msgstr "Alıştırma"
+
+#: apps/web/src/features/daily/DailyGame.tsx
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Practice doesn't count for stars, streaks or the board."
+msgstr "Alıştırma yıldızlara, serilere ve tabloya sayılmaz."
 
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Premoves"
@@ -2763,8 +2800,9 @@ msgstr "Görev {number}: {0, plural, one {# yıldız} other {# yıldız}}"
 msgid "Quest {number}: {text}"
 msgstr "Görev {number}: {text}"
 
+#: apps/web/src/features/daily/AttemptScreen.tsx
 #: apps/web/src/features/daily/DailyGame.tsx
-#: apps/web/src/features/daily/DailyPage.tsx
+#: apps/web/src/features/daily/PastQuest.tsx
 msgid "Quest #{number}"
 msgstr "Görev #{number}"
 
@@ -2791,6 +2829,10 @@ msgstr "Görev #{number} özeti"
 #: apps/web/src/features/profile/achievementCatalog.ts
 msgid "Quest hero"
 msgstr "Görev kahramanı"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Quest practice"
+msgstr "Görev alıştırması"
 
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
 msgid "Quest stars"
@@ -2944,22 +2986,6 @@ msgctxt "ended by"
 msgid "running out of time"
 msgstr "süre bitimi"
 
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "Safety net"
-msgstr "Güvenlik ağı"
-
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "Safety net ready"
-msgstr "Güvenlik ağı hazır"
-
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "Safety net used"
-msgstr "Güvenlik ağı kullanıldı"
-
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "Safety net! Try another move."
-msgstr "Güvenlik ağı! Başka bir hamle dene."
-
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "Same position three times"
 msgstr "Aynı pozisyon üç kez"
@@ -3065,6 +3091,10 @@ msgstr "Göster"
 msgid "Show more"
 msgstr "Daha fazla göster"
 
+#: apps/web/src/features/daily/PastQuestsDialog.tsx
+msgid "Show older"
+msgstr "Daha eskileri göster"
+
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Show other games while I play"
 msgstr "Oynarken diğer oyunları göster"
@@ -3092,6 +3122,10 @@ msgstr "Giriş yap"
 #: apps/web/src/features/daily/QuestBefore.tsx
 msgid "Sign in to play"
 msgstr "Oynamak için giriş yap"
+
+#: apps/web/src/features/daily/PastQuest.tsx
+msgid "Sign in to play past quests."
+msgstr "Geçmiş görevleri oynamak için giriş yap."
 
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "Sign in to save it"
@@ -3143,16 +3177,16 @@ msgid "Some things are saved only on your device, in your browser's local storag
 msgstr "Bazı şeyler sadece cihazında, tarayıcının yerel depolamasında saklanır:"
 
 #: apps/web/src/features/leaderboard/board.ts
-msgid "Someone here cleared the quest on {since}."
-msgstr "Burada biri görevi {since} tarihinde geçti."
+msgid "Someone here has played the quest every day since {since}."
+msgstr "Burada biri {since} tarihinden beri görevi her gün oynuyor."
 
 #: apps/web/src/features/leaderboard/board.ts
-msgid "Someone here cleared today's quest. Clear tomorrow's to keep it going!"
-msgstr "Burada biri bugünkü görevi geçti. Seriyi sürdürmek için yarınkini geç!"
+msgid "Someone here played the quest on {since}."
+msgstr "Burada biri {since} tarihinde görevi oynadı."
 
 #: apps/web/src/features/leaderboard/board.ts
-msgid "Someone here has cleared the quest every day since {since}."
-msgstr "Burada biri {since} tarihinden beri görevi her gün geçiyor."
+msgid "Someone here played today's quest. Play tomorrow's to keep it going!"
+msgstr "Burada biri bugünün görevini oynadı. Sürdürmek için yarınkini oynayın!"
 
 #: apps/web/src/features/room/RoomError.tsx
 msgid "Something went wrong. Try again in a moment."
@@ -3187,7 +3221,6 @@ msgstr "pat"
 msgid "Stalemate"
 msgstr "Pat"
 
-#: apps/web/src/features/daily/DailyGame.tsx
 #: apps/web/src/features/daily/QuestParts.tsx
 msgid "Stars"
 msgstr "Yıldızlar"
@@ -3197,12 +3230,8 @@ msgid "stars · streak"
 msgstr "yıldız · seri"
 
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
-msgid "Stars from the Daily quest: 3 for a win in 25 moves or fewer, 2 in 40, 1 in 60. The streak is days in a row you cleared it."
-msgstr "Günlük görev yıldızları: 25 hamle veya daha azında kazanırsan 3, 40'ta 2, 60'ta 1. Seri, görevi art arda geçtiğin gün sayısı."
-
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "Stars on track"
-msgstr "Gidişata göre yıldızlar"
+msgid "Stars from the Daily quest: 1 for a win, 2 with 85 accuracy, 3 with 95. The streak is days in a row you played it, win or lose."
+msgstr "Günlük görev yıldızları: kazanınca 1, 85 doğrulukla 2, 95 doğrulukla 3. Seri, kazan ya da kaybet, görevi üst üste oynadığın günlerdir."
 
 #: apps/web/src/features/computer/ComputerSetup.tsx
 msgid "Stars show your best win against each bot: win in fewer moves for more stars."
@@ -3259,6 +3288,14 @@ msgstr "Doğrudan açılış teorisinden."
 msgid "Streak {streakText}"
 msgstr "Seri {streakText}"
 
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Streak freeze ready"
+msgstr "Seri dondurma hazır"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Streak reminder"
+msgstr "Seri hatırlatması"
+
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgctxt "square highlight"
 msgid "Strong"
@@ -3288,18 +3325,6 @@ msgstr "Şartlar"
 #: apps/web/src/features/legal/TermsPage.tsx
 msgid "Terms of Service"
 msgstr "Hizmet Şartları"
-
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "That move ends in a draw, and a draw counts as a loss."
-msgstr "Bu hamle beraberlikle biter, beraberlik de kayıp sayılır."
-
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "That move lets the bot checkmate you."
-msgstr "Bu hamleyle bot sana şah mat yapabilir."
-
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "That move throws away your lead."
-msgstr "Bu hamleyle üstünlüğünü kaybedersin."
 
 #: apps/web/src/features/profile/ProfilePage.tsx
 msgid "The % is the score: a win counts 1, a draw counts half."
@@ -3561,6 +3586,10 @@ msgstr "Bu, üstünlüğün bir kısmını veriyor."
 msgid "This is a translation to help you read it. If it differs from the English version, the English version applies."
 msgstr "Bu, okumana yardım etmek için bir çeviri. İngilizce sürümle farklıysa İngilizce sürüm geçerlidir."
 
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "This is the run that counts. You can still practice it after."
+msgstr "Sayılan deneme bu. Sonrasında yine alıştırma yapabilirsin."
+
 #: apps/web/src/features/review/explainText.ts
 msgid "This lets the other side force checkmate in {mateIn}, starting with {reply}."
 msgstr "Bu, rakibin {reply} ile başlayarak {mateIn} hamlede şah mata zorlamasına izin veriyor."
@@ -3670,6 +3699,14 @@ msgstr "Bugünün ekibi"
 msgid "Today's podium"
 msgstr "Bugünün kürsüsü"
 
+#: apps/web/src/features/daily/PastQuest.tsx
+msgid "Today's quest"
+msgstr "Bugünün görevi"
+
+#: apps/web/src/features/daily/PastQuestsDialog.tsx
+msgid "Today's quest is the first one. Come back tomorrow!"
+msgstr "Bugünün görevi ilk görev. Yarın yine gel!"
+
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
 msgid "Today's quest. Everyone's moves stay hidden until you finish it."
 msgstr "Bugünün görevi. Herkesin hamleleri sen bitirene kadar gizli kalır."
@@ -3702,7 +3739,7 @@ msgstr "Kaleni aldım. Sıra sende."
 msgid "Top lines"
 msgstr "En iyi devamlar"
 
-#: apps/web/src/features/daily/DailyPage.tsx
+#: apps/web/src/features/daily/AttemptScreen.tsx
 msgid "Topple the {name} bot. {edge}."
 msgstr "{name} botunu devir. {edge}."
 
@@ -3729,6 +3766,7 @@ msgstr "{san} dene."
 
 #: apps/web/src/features/computer/ComputerGame.tsx
 #: apps/web/src/features/daily/DailyPage.tsx
+#: apps/web/src/features/daily/QuestResult.tsx
 #: apps/web/src/features/games/GamesPage.tsx
 #: apps/web/src/features/games/LoadError.tsx
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
@@ -3953,12 +3991,12 @@ msgid "What's new"
 msgstr "Yenilikler"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "When someone opens Rok in a Discord chat, Rok may reply there with the Daily quest card, which it updates for about 15 minutes, and once a day with yesterday's summary. These show players' display names and may mention players. When you use <0>/share</0>, Rok posts your Daily quest result in that chat with your display name and the chat's recap picture, and counts you among that chat's players on its Daily quest posts. <1>/status</1> only shows you what Rok already has. When you share a recap or a game, you pick the chats in Discord's own share window; Rok uploads the picture to Discord for you and doesn't keep your Discord sign-in."
-msgstr "Biri Rok'u bir Discord sohbetinde açtığında Rok oraya, yaklaşık 15 dakika boyunca güncellediği Günlük görev kartıyla ve günde bir kez de dünün özetiyle yanıt verebilir. Bunlar oyuncuların görünen adlarını gösterir ve oyuncuları etiketleyebilir. <0>/share</0> kullandığında Rok, Günlük görev sonucunu görünen adınla ve sohbetin özet resmiyle o sohbete gönderir ve seni o sohbetin Günlük görev gönderilerinde oyuncularından biri olarak sayar. <1>/status</1> sana yalnızca Rok'ta zaten olanı gösterir. Bir özeti ya da oyunu paylaştığında sohbetleri Discord'un kendi paylaşım penceresinde sen seçersin; Rok resmi senin için Discord'a yükler ve Discord girişini saklamaz."
-
-#: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "When the notes are stored, they are kept for up to 90 days. Totals worked out from them (like how many games were played per mode) are just numbers and may be kept longer."
 msgstr "Notlar saklandığında 90 güne kadar tutulur. Onlardan çıkarılan toplamlar (mod başına kaç oyun oynandığı gibi) sadece sayıdır ve daha uzun tutulabilir."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "When you start the Daily quest in a Discord chat, Rok may say there that you played, without your result. Once a day, when someone opens Rok there, it may post yesterday's results. These show players' display names and may mention players. When you use <0>/share</0>, Rok posts your Daily quest result in that chat with your display name and the chat's recap picture, and counts you among that chat's players on its Daily quest posts. <1>/status</1> only shows you what Rok already has. When you share a recap or a game, you pick the chats in Discord's own share window; Rok uploads the picture to Discord for you and doesn't keep your Discord sign-in. If you turn on streak reminders in Settings, Rok sends you a direct message before your streak ends, until you turn them off."
+msgstr "Bir Discord sohbetinde Günlük göreve başladığında Rok orada oynadığını, sonucunu söylemeden yazabilir. Günde bir kez, biri orada Rok'u açtığında dünün sonuçlarını da paylaşabilir. Bunlar oyuncuların görünen adlarını gösterir ve oyuncuları etiketleyebilir. <0>/share</0> kullandığında Rok, Günlük görev sonucunu görünen adınla ve sohbetin özet resmiyle o sohbete gönderir ve seni o sohbetin Günlük görev gönderilerinde oyuncularından biri olarak sayar. <1>/status</1> sana yalnızca Rok'ta zaten olanı gösterir. Bir özeti ya da oyunu paylaştığında sohbetleri Discord'un kendi paylaşım penceresinde sen seçersin; Rok resmi senin için Discord'a yükler ve Discord girişini saklamaz. Ayarlar'dan seri hatırlatmalarını açarsan Rok, kapatana kadar serin bitmeden önce sana özel mesaj gönderir."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Where and how long"
@@ -4070,25 +4108,17 @@ msgstr "Bir Arena ya da Round robin kazan"
 msgid "Win any game, even against the bot"
 msgstr "Herhangi bir oyunu kazan, bota karşı bile olur"
 
-#: apps/web/src/features/daily/QuestParts.tsx
-msgid "Win in {moves} or fewer"
-msgstr "{moves} hamle veya daha azında kazan"
-
-#: apps/web/src/features/daily/QuestWelcome.tsx
-msgid "Win in 60 moves"
-msgstr "60 hamlede kazan"
-
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
 msgid "Win rated Classic games to climb."
 msgstr "Yükselmek için puanlı Klasik oyunlar kazan."
 
-#: apps/web/src/features/profile/achievementCatalog.ts
-msgid "Win the Daily quest 3 days in a row"
-msgstr "Günlük görevi 3 gün üst üste kazan"
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "Win with {three} accuracy"
+msgstr "{three} doğrulukla kazan"
 
 #: apps/web/src/features/daily/QuestParts.tsx
-msgid "Win with fewer moves for more stars. Only your own moves count. Not winning by move {maxMoves} means no stars today. Once per quest, a safety net stops a move that would throw the win away; using it means 2 stars at most."
-msgstr "Daha az hamleyle kazan, daha çok yıldız al. Sadece kendi hamlelerin sayılır. {maxMoves}. hamleye kadar kazanamazsan bugün yıldız yok. Her görevde bir kez, güvenlik ağı zaferi kaçıracak bir hamleyi durdurur; kullanırsan en fazla 2 yıldız alırsın."
+msgid "Win with {two} accuracy"
+msgstr "{two} doğrulukla kazan"
 
 #: apps/web/src/features/profile/ProfilePage.tsx
 msgid "wins"
@@ -4154,8 +4184,8 @@ msgid "You go first. Good luck!"
 msgstr "İlk sen oynarsın. Bol şans!"
 
 #: apps/web/src/features/daily/DailyGame.tsx
-msgid "You have {maxMoves} moves to win. Only your moves count. The yellow lines show where a star is lost."
-msgstr "Kazanmak için {maxMoves} hamlen var. Sadece senin hamlelerin sayılır. Sarı çizgiler bir yıldızın nerede gittiğini gösterir."
+msgid "You have {maxMoves} moves to checkmate the bot. Only your moves count."
+msgstr "Botu mat etmek için {maxMoves} hamlen var. Yalnızca senin hamlelerin sayılır."
 
 #: apps/web/src/features/games/OutcomeBadge.tsx
 msgid "You lost this game"
@@ -4178,8 +4208,8 @@ msgid "You sign in with your Discord account, so Discord's Terms of Service and 
 msgstr "Discord hesabınla giriş yaparsın, bu yüzden Discord'un Hizmet Şartları ve Topluluk Kuralları burada da geçerlidir. Hesabını güvende tut; onda olanlar senin sorumluluğunda."
 
 #: apps/web/src/features/daily/QuestWelcome.tsx
-msgid "You start ahead of the bot. Win in 25 or fewer for three stars."
-msgstr "Bota karşı önde başlarsın. Üç yıldız için 25 hamle veya daha azında kazan."
+msgid "You start ahead, and the bot never gives up. Play accurately for three stars."
+msgstr "Önde başlarsın ve bot asla pes etmez. Üç yıldız için hatasız oynamaya çalış."
 
 #: apps/web/src/features/games/OutcomeBadge.tsx
 msgid "You won this game"
@@ -4262,8 +4292,8 @@ msgid "Your real level is likely inside the range. More games make it narrower."
 msgstr "Gerçek seviyen büyük ihtimalle bu aralıkta. Oynadıkça aralık daralır."
 
 #: apps/web/src/features/daily/QuestResult.tsx
-msgid "Your safety net caught one move, so 2 stars was the top today."
-msgstr "Güvenlik ağın bir hamleyi yakaladı, bugün en fazla 2 yıldız vardı."
+msgid "Your result"
+msgstr "Sonucun"
 
 #: apps/web/src/features/daily/DailyGame.tsx
 msgid "Your time"

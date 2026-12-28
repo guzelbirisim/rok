@@ -370,7 +370,8 @@ export const telemetryEventSchema = z.discriminatedUnion('name', [
   event('quest_start', {}),
   event('quest_end', {
     result: z.enum(['won', 'failed']),
-    stars: z.number().int().min(0).max(3),
+    /** Sent by pages from before stars came after the quest. */
+    stars: z.number().int().min(0).max(3).optional(),
     moves: count,
   }),
   event('quest_recap_post', {}),

@@ -23,7 +23,7 @@ export const ACHIEVEMENTS: Record<AchievementId, AchievementInfo> = {
   'school-unit': { title: msg`Good student`, how: msg`Finish a School unit`, illustration: 'books' },
   'school-done': { title: msg`Graduate`, how: msg`Finish every School unit`, illustration: 'brain' },
   'quest-win': { title: msg`Quest hero`, how: msg`Win a Daily quest`, illustration: 'calendar' },
-  'quest-streak-3': { title: msg`Three in a row`, how: msg`Win the Daily quest 3 days in a row`, illustration: 'fourLeafClover' },
+  'quest-streak-3': { title: msg`Three in a row`, how: msg`Play the Daily quest 3 days in a row`, illustration: 'fourLeafClover' },
   'tournament-win': { title: msg`Champion`, how: msg`Win an Arena or Round robin`, illustration: 'crown' },
 };
 

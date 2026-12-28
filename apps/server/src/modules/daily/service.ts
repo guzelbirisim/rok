@@ -1,14 +1,12 @@
 import { aiLevel, moveToUci, type Outcome, otherSide, positionOutcome, replayMoves, uciToMove } from '@rok/rules';
 import {
   DAILY_MAX_MOVES,
-  DAILY_RESIGN_EVAL,
-  DAILY_RESIGN_TURNS,
   type DailyAttemptView,
   type DailyEnding,
   type DailyMoveResult,
+  type DailyQuestView,
   type DailyRecapMomentInput,
-  type DailyRules,
-  type DailySafetyCatch,
+  type DailyRunInput,
   type DailyStatus,
   type DailyToday,
   DEFAULT_LOCALE,
@@ -16,8 +14,6 @@ import {
   type Locale,
   type PlayerInfo,
   type PublicUser,
-  type QuestStars,
-  questStars,
   type Termination,
 } from '@rok/shared';
 import type { Chess } from 'chess.js';
@@ -32,23 +28,22 @@ import { systemTime, type TimeSource } from '../../sessions/time';
 import type { GamesService } from '../games/service';
 import type { CommunityPlays } from '../interactions/plays';
 import type { UsersService } from '../users/service';
-import { DailyBoards } from './boards';
+import { DailyBoards, freezeView } from './boards';
 import { DailyCards } from './cards';
 import { DailyQualityTagger, decodeQuality } from './quality';
 import { recapKey, recapPng, signRecap, verifyRecap } from './recap';
+import { DailyReminders } from './reminders';
 import { type DailyChallenge, type DailyPosition, DailySchedule, dayNumberAt, dayStartMs, loadDailySeed, utcDate } from './schedule';
-import { dailyAttempts } from './schema';
-import { bestStreakOf, botHealthOf, isLostFor, safetyCatch, scoreCp, streakOf } from './scoring';
+import { dailyAttempts, dailyPractice, type RunRow, runTable } from './schema';
+import { type StreakInfo, streakInfo } from './scoring';
 
 declare module '../../platform/events' {
   interface AppEvents {
-    /** A Daily quest attempt ended (won or failed). */
+    /** A Daily quest attempt that counts ended (won or failed); practice runs don't. */
     'daily.ended': { userId: string; day: number; status: DailyStatus };
   }
 }
 
-/** Depth of the computer's honest look at its own position for the resignation rule, whatever its level. */
-const RESIGN_CHECK_DEPTH = 10;
 /** One recap share per user per this long. */
 export const RECAP_COOLDOWN_MS = 10_000;
 /** A recap picture is drawn at most once per this long (the route's browser cache is as long). */
@@ -56,26 +51,11 @@ export const RECAP_RENDER_MS = 60_000;
 /** Recap pictures kept at once: a day has one per community and language that asks. */
 const RECAP_RENDERS_KEPT = 64;
 
-export const DAILY_RULES: DailyRules = {
-  maxMoves: DAILY_MAX_MOVES,
-  resignEval: DAILY_RESIGN_EVAL,
-  resignTurns: DAILY_RESIGN_TURNS,
-  lines: [
-    "You're ahead. Win it from here!",
-    'Checkmate the computer, or get so far ahead that it gives up.',
-    `You have ${DAILY_MAX_MOVES} moves. A draw counts as a loss.`,
-    'One try a day. Win in 25 moves or fewer for three stars.',
-    'One safety net: if a move throws the win away, you get to pick another, for 2 stars at most.',
-  ],
-};
-
-type AttemptRow = typeof dailyAttempts.$inferSelect;
-
 /** A player's Daily quest today, as Discord's /status and /share tell it. */
 export interface DailyQuestStatus {
   number: number;
   /** Their attempt today; null when they haven't started it (or never signed in to Rok). */
-  attempt: { status: DailyStatus; stars: QuestStars; playerMoves: number } | null;
+  attempt: { status: DailyStatus; stars: number; playerMoves: number } | null;
   streak: number;
   /** Today's players in the chat it was asked from (a server, else a DM or group DM), and how many cleared it. */
   community: { played: number; cleared: number };
@@ -89,14 +69,18 @@ export interface DailyServiceDeps {
   engine: ChessEngine;
   /** Uploads recap pictures for Discord's share dialog and sends the Daily quest's launch follow-ups. */
   discord: DiscordApi;
-  /** What communities play, and when it changes: the launch cards tell it (`DailyCards`). */
   events: EventBus;
+  /** What communities play, for the daily report (`DailyCards`). */
   plays: CommunityPlays;
+  /** Whether Discord sends button presses back to Rok (DISCORD_PUBLIC_KEY is set); reminders carry a link otherwise. */
+  buttons?: boolean;
+  /** Where the website is, for that link. */
+  siteUrl?: string;
   /** Server secret; recap image URLs are signed with a key derived from it. */
   secret: string;
   /** Clock (ms); injectable for tests. Defaults to `time.now`. */
   now?: () => number;
-  /** Timers for the channel cards (default: real time). */
+  /** Timers for the channel posts (default: real time). */
   time?: TimeSource;
   /** Positions to draw from (default: the bundled seed, loaded on first use). */
   positions?: readonly DailyPosition[];
@@ -112,25 +96,15 @@ interface Ended {
   termination: Termination;
 }
 
-/** The computer's side of a turn: its reply (if it moved), its view of the position and, if the game ended, how. */
+/** The computer's side of a turn: its reply (if it moved) and, if the game ended, how. */
 interface TurnOutcome {
   reply: { uci: string; ms: number } | null;
-  losingTurns: number;
-  /** The computer's resign-check score in centipawns (its side); null when it didn't look. */
-  botCp: number | null;
   ended: Ended | null;
 }
 
-/** The safety net stopped the player's move: nothing was played. */
-interface Caught {
-  caught: DailySafetyCatch;
-}
-
-/** Everything that changes on an attempt in one request. */
-interface AttemptChange {
+/** Everything that changes on a run in one request. */
+interface RunChange {
   added: { uci: string; ms: number }[];
-  losingTurns: number;
-  botCp: number | null;
   ended: Ended | null;
   playerMoves: number;
   timeMs: number;
@@ -140,15 +114,18 @@ const drawEnding = (o: Outcome): Ended => ({ status: 'failed', ending: 'draw', t
 
 /**
  * The daily quest: each UTC day everyone gets the same winning position and plays it out against
- * the server's engine. One attempt per user per day; it counts for the day it started. Finished
- * attempts get their move quality worked out in the background (`quality`); the boards, streaks
- * and history live in `boards`.
+ * the server's engine until mate, a draw or the move limit. The first run counts, for the day it
+ * started; after it the quest can be played again as practice, which counts for nothing. Finished runs
+ * get their move quality and stars worked out in the background (`quality`); the boards, streaks and
+ * history live in `boards`.
  */
 export class DailyService {
   readonly boards: DailyBoards;
   readonly quality: DailyQualityTagger;
-  /** The "who's playing" cards and next-day summaries, sent as follow-ups of Discord launches. */
+  /** The play messages and daily reports, sent as follow-ups of Discord launches. */
   readonly cards: DailyCards;
+  /** The opt-in Discord messages before a streak ends. */
+  readonly reminders: DailyReminders;
   private readonly db: Db;
   private readonly games: GamesService;
   private readonly rooms: RoomService;
@@ -180,6 +157,7 @@ export class DailyService {
     this.quality = new DailyQualityTagger({
       db: deps.db,
       engine: deps.engine,
+      games: deps.games,
       retryMs: deps.qualityRetryMs,
       onTagged: () => this.boards.changed(),
     });
@@ -188,13 +166,24 @@ export class DailyService {
       boards: this.boards,
       rooms: deps.rooms,
       discord: deps.discord,
-      events: deps.events,
       plays: deps.plays,
-      games: deps.games,
       time: { ...time, now: this.now },
+    });
+    this.reminders = new DailyReminders({
+      db: deps.db,
+      discord: deps.discord,
+      time: { ...time, now: this.now },
+      streakOf: (userId) => this.streakInfo(userId),
+      questUrl: deps.buttons ? null : `${deps.siteUrl ?? ''}/daily`,
     });
     // Restart recovery: attempts that finished before the check ran get it now.
     this.quality.resume();
+  }
+
+  /** Stops the timers behind Discord posts and reminders. */
+  stop(): void {
+    this.cards.stop();
+    this.reminders.stop();
   }
 
   private get schedule(): DailySchedule {
@@ -207,44 +196,47 @@ export class DailyService {
   }
 
   /**
-   * The computer level everyone faces on `day`: the one its first attempt got, so a retune of the
-   * weekly ramp mid-day never splits a day; the schedule's before anyone started.
+   * The position and computer level everyone faces on `day`: the ones its first attempt got, so a new
+   * puzzle list or a retune of the weekly ramp never changes a quest someone played; the schedule's
+   * before anyone started.
    */
-  private dayLevel(day: number): number {
+  private questOf(day: number): Pick<RunRow, 'positionId' | 'initialFen' | 'color' | 'level'> {
+    const { positionId, initialFen, color, level } = dailyAttempts;
     const first = this.db
-      .select({ level: dailyAttempts.level })
+      .select({ positionId, initialFen, color, level })
       .from(dailyAttempts)
       .where(eq(dailyAttempts.day, day))
       .orderBy(asc(dailyAttempts.startedAt))
       .limit(1)
       .get();
-    return first?.level ?? this.challengeOf(day).level;
+    if (first) return first;
+    const { position, level: planned } = this.challengeOf(day);
+    return { positionId: position.id, initialFen: position.fen, color: position.color, level: planned };
   }
 
   today(user: PublicUser | null): DailyToday {
     const now = this.now();
     const day = dayNumberAt(now);
-    const challenge = this.challengeOf(day);
-    const level = aiLevel(this.dayLevel(day));
+    const quest = this.questOf(day);
     const mine = user ? this.attemptsOf(user.id) : [];
     if (user) this.boards.noteGuilds(user.id, now);
     const todays = mine.find((a) => a.day === day);
+    const practice = user ? this.latest(user.id, { number: day, practice: true }) : undefined;
     const unfinished = mine.find((a) => a.day < day && a.status === 'playing');
-    const streak = user ? streakOf(mine, day) : 0;
+    const streak = streakInfo(mine, day);
     return {
       number: day,
-      date: challenge.date,
-      fen: challenge.position.fen,
-      color: challenge.position.color,
-      level: level.level,
-      rules: DAILY_RULES,
-      myAttempt: todays ? this.view(todays) : null,
-      unfinished: unfinished ? this.view(unfinished) : null,
-      streak,
+      date: utcDate(dayStartMs(day)),
+      fen: quest.initialFen,
+      color: quest.color,
+      level: aiLevel(quest.level).level,
+      myAttempt: todays ? this.view(todays, false) : null,
+      unfinished: unfinished ? this.view(unfinished, false) : null,
+      practice: practice?.status === 'playing' ? this.view(practice, true) : null,
+      streak: streak.days,
+      freeze: freezeView(streak),
       nextInMs: dayStartMs(day + 1) - now,
       questsPlayed: mine.length,
-      // The seed's eval is from the player's side.
-      botHealth: botHealthOf(-challenge.position.eval),
     };
   }
 
@@ -253,87 +245,98 @@ export class DailyService {
       const now = this.now();
       const day = dayNumberAt(now);
       this.boards.noteGuilds(user.id, now);
-      const playing = this.playingAttempt(user.id);
-      if (playing && playing.day === day) return this.view(playing);
-      if (playing) throw new UserError('CONFLICT', /*i18n*/ 'Finish quest #{number} first', { number: playing.day });
-      if (this.attempt(user.id, day)) throw new UserError('CONFLICT', /*i18n*/ 'You already played today. Come back tomorrow!');
-      const challenge = this.challengeOf(day);
-      const row: AttemptRow = {
-        userId: user.id,
-        day,
-        positionId: challenge.position.id,
-        initialFen: challenge.position.fen,
-        color: challenge.position.color,
-        level: this.dayLevel(day),
-        moves: '',
-        moveTimes: [],
-        status: 'playing',
-        ending: null,
-        termination: null,
-        playerMoves: 0,
-        timeMs: 0,
-        turnStartedAt: now,
-        losingTurns: 0,
-        gameId: null,
-        startedAt: now,
-        endedAt: null,
-        quality: null,
-        botCp: null,
-        safetyNetUsed: false,
-      };
+      const todays = this.latest(user.id, { number: day, practice: false });
+      if (todays?.status === 'playing') return this.view(todays, false);
+      if (todays) throw new UserError('CONFLICT', /*i18n*/ 'You already played today. Come back tomorrow!');
+      const row = this.freshRun(user.id, day, now);
       this.db.insert(dailyAttempts).values(row).run();
       this.boards.changed();
-      this.cards.touch(user.id, day);
-      return this.view(row);
+      this.cards.announce(user.id, day);
+      return this.view(row, false);
     });
   }
 
-  /** Plays a move in attempt #`number` (the one the client is showing), `ply` moves into it. */
-  move(user: PublicUser, number: number, uci: string, ply: number): Promise<DailyMoveResult> {
+  /**
+   * Starts a practice run of quest #`number` against the computer everyone faced that day: today's once
+   * the run that counts is over, a past day's any time. A past run still in progress counts, so it goes first.
+   */
+  practice(user: PublicUser, number: number): Promise<DailyAttemptView> {
+    return this.serialized(user.id, () => {
+      const now = this.now();
+      this.requireOut(number);
+      const first = this.latest(user.id, { number, practice: false });
+      if (first ? first.status === 'playing' : number === dayNumberAt(now))
+        throw new UserError('CONFLICT', /*i18n*/ 'Finish quest #{number} first', { number });
+      const last = this.latest(user.id, { number, practice: true });
+      if (last?.status === 'playing') return this.view(last, true);
+      // `startedAt` is part of the key.
+      const row = this.freshRun(user.id, number, Math.max(now, (last?.startedAt ?? 0) + 1));
+      this.db.insert(dailyPractice).values(row).run();
+      return this.view(row, true);
+    });
+  }
+
+  /** One day's quest and the caller's runs of it. */
+  quest(user: PublicUser, number: number): DailyQuestView {
+    this.requireOut(number);
+    const quest = this.questOf(number);
+    const first = this.latest(user.id, { number, practice: false });
+    const practice = this.latest(user.id, { number, practice: true });
+    return {
+      number,
+      date: utcDate(dayStartMs(number)),
+      fen: quest.initialFen,
+      color: quest.color,
+      level: quest.level,
+      first: first ? this.view(first, false) : null,
+      practice: practice ? this.view(practice, true) : null,
+    };
+  }
+
+  private requireOut(number: number): void {
+    if (number > dayNumberAt(this.now())) throw new UserError('NOT_FOUND', /*i18n*/ "Quest #{number} isn't out yet", { number });
+  }
+
+  /** A run of `day`'s quest from its start position. */
+  private freshRun(userId: string, day: number, startedAt: number): RunRow {
+    return newRun({ userId, day, ...this.questOf(day) }, startedAt);
+  }
+
+  /** The caller's run as it stands. */
+  run(user: PublicUser, run: DailyRunInput): DailyAttemptView {
+    const row = this.latest(user.id, run);
+    if (!row) throw new UserError('PRECONDITION_FAILED', /*i18n*/ 'Start quest #{number} first', { number: run.number });
+    return this.view(row, run.practice);
+  }
+
+  /** Plays a move in `run` (the one the client is showing), `ply` moves into it. */
+  move(user: PublicUser, run: DailyRunInput, uci: string, ply: number): Promise<DailyMoveResult> {
     return this.serialized(user.id, async () => {
-      const attempt = this.requirePlaying(user.id, number);
-      const moves = splitMoves(attempt.moves);
+      const row = this.requirePlaying(user.id, run);
+      const moves = splitMoves(row.moves);
       if (ply !== moves.length) throw new UserError('CONFLICT', /*i18n*/ 'The board changed. Refresh and try again.');
-      const { chess } = replayMoves(attempt.initialFen, moves);
+      const { chess } = replayMoves(row.initialFen, moves);
       let played: string;
       try {
         played = moveToUci(chess.move(uciToMove(uci)));
       } catch {
         throw new UserError('BAD_REQUEST', /*i18n*/ "That move isn't allowed");
       }
-      const thinkMs = Math.max(0, this.now() - attempt.turnStartedAt);
-      const playerMoves = attempt.playerMoves + 1;
-      const turn = await this.computerTurn(attempt, chess, [...moves, played], playerMoves);
-      if ('caught' in turn) {
-        // Nothing is played: the board stays, the clock keeps running, and the net is spent.
-        const row = { ...attempt, safetyNetUsed: true };
-        this.db
-          .update(dailyAttempts)
-          .set({ safetyNetUsed: true })
-          .where(and(eq(dailyAttempts.userId, row.userId), eq(dailyAttempts.day, row.day)))
-          .run();
-        this.boards.changed();
-        return { ...this.view(row), reply: null, caught: turn.caught, streak: this.streak(user.id) };
-      }
-      const added = [{ uci: played, ms: thinkMs }, ...(turn.reply ? [turn.reply] : [])];
-      const row = this.save(user, attempt, { ...turn, added, playerMoves, timeMs: attempt.timeMs + thinkMs });
-      const streak = this.streak(user.id);
-      return { ...this.view(row), reply: turn.reply?.uci ?? null, caught: null, streak };
+      const thinkMs = Math.max(0, this.now() - row.turnStartedAt);
+      const playerMoves = row.playerMoves + 1;
+      const { reply, ended } = await this.computerTurn(row, chess, [...moves, played], playerMoves);
+      const added = [{ uci: played, ms: thinkMs }, ...(reply ? [reply] : [])];
+      const saved = this.save(user, run.practice, row, { added, ended, playerMoves, timeMs: row.timeMs + thinkMs });
+      return { ...this.view(saved, run.practice), reply: reply?.uci ?? null, streak: this.streakInfo(user.id).days };
     });
   }
 
-  resign(user: PublicUser, number: number): Promise<DailyAttemptView> {
+  resign(user: PublicUser, run: DailyRunInput): Promise<DailyAttemptView> {
     return this.serialized(user.id, () => {
-      const attempt = this.requirePlaying(user.id, number);
-      const change: AttemptChange = {
-        added: [],
-        losingTurns: attempt.losingTurns,
-        botCp: null,
-        ended: { status: 'failed', ending: 'resigned', termination: 'resign' },
-        playerMoves: attempt.playerMoves,
-        timeMs: attempt.timeMs,
-      };
-      return this.view(this.save(user, attempt, change));
+      const row = this.requirePlaying(user.id, run);
+      const ended: Ended = { status: 'failed', ending: 'resigned', termination: 'resign' };
+      const saved = this.save(user, run.practice, row, { added: [], ended, playerMoves: row.playerMoves, timeMs: row.timeMs });
+      return this.view(saved, run.practice);
     });
   }
 
@@ -403,48 +406,25 @@ export class DailyService {
   }
 
   /**
-   * The computer's turn after the player's move, unless that move ended the game. `chess` is the
-   * position after the player's move and advances with the reply. While the attempt's safety net is
-   * unused, a move that draws or throws the win away (`safetyCatch`) is caught instead, before the reply.
+   * The computer's turn after the player's move, unless that move ended the game: it plays on until
+   * mate, however lost it is. `chess` is the position after the player's move and advances with the reply.
    */
-  private async computerTurn(attempt: AttemptRow, chess: Chess, moves: string[], playerMoves: number): Promise<TurnOutcome | Caught> {
+  private async computerTurn(row: RunRow, chess: Chess, moves: string[], playerMoves: number): Promise<TurnOutcome> {
     const outcome = positionOutcome(chess);
-    const { losingTurns: before } = attempt;
     if (outcome?.termination === 'checkmate')
-      return { reply: null, losingTurns: before, botCp: null, ended: { status: 'won', ending: 'checkmate', termination: 'checkmate' } };
-    if (outcome && !attempt.safetyNetUsed) return { caught: 'draw' };
-    if (outcome) return { reply: null, losingTurns: before, botCp: null, ended: drawEnding(outcome) };
+      return { reply: null, ended: { status: 'won', ending: 'checkmate', termination: 'checkmate' } };
+    if (outcome) return { reply: null, ended: drawEnding(outcome) };
+    if (playerMoves >= DAILY_MAX_MOVES)
+      return { reply: null, ended: { status: 'failed', ending: 'move-limit', termination: 'move-limit' } };
 
     const started = this.now();
-    const judged = await this.think(() =>
-      this.engine.search(
-        { fen: attempt.initialFen, moves, depth: RESIGN_CHECK_DEPTH, multipv: 1, skill: 20 },
-        { owner: `daily:${attempt.userId}` },
-      ),
-    );
-    const score = judged.lines[0]?.score;
-    const botCp = score ? scoreCp(score) : null;
-    if (score && !attempt.safetyNetUsed) {
-      // Before the computer's first look, the seed's eval (player's side) stands in.
-      const caught = safetyCatch(attempt.botCp ?? -this.challengeOf(attempt.day).position.eval, score);
-      if (caught) return { caught };
-    }
-    const losingTurns = isLostFor(score) ? before + 1 : 0;
-    if (losingTurns >= DAILY_RESIGN_TURNS)
-      return { reply: null, losingTurns, botCp, ended: { status: 'won', ending: 'computer-resigned', termination: 'resign' } };
-    if (playerMoves >= DAILY_MAX_MOVES)
-      return { reply: null, losingTurns, botCp, ended: { status: 'failed', ending: 'move-limit', termination: 'move-limit' } };
-
-    const uci = await this.think(() =>
-      this.engine.chooseMove(attempt.initialFen, attempt.level, { moves, owner: `daily:${attempt.userId}` }),
-    );
+    const uci = await this.think(() => this.engine.chooseMove(row.initialFen, row.level, { moves, owner: `daily:${row.userId}` }));
     if (!uci) throw new UserError('INTERNAL_SERVER_ERROR', /*i18n*/ "The computer couldn't find a move. Try again.");
     chess.move(uciToMove(uci));
     const reply = { uci, ms: this.now() - started };
     const after = positionOutcome(chess);
-    if (after?.termination === 'checkmate')
-      return { reply, losingTurns, botCp, ended: { status: 'failed', ending: 'checkmated', termination: 'checkmate' } };
-    return { reply, losingTurns, botCp, ended: after ? drawEnding(after) : null };
+    if (after?.termination === 'checkmate') return { reply, ended: { status: 'failed', ending: 'checkmated', termination: 'checkmate' } };
+    return { reply, ended: after ? drawEnding(after) : null };
   }
 
   /** Runs an engine call; a failure leaves the attempt untouched so the player can resend the move. */
@@ -458,41 +438,38 @@ export class DailyService {
     }
   }
 
-  /** Writes the change; a finished attempt is also stored as a game and queued for its move quality. */
-  private save(user: PublicUser, attempt: AttemptRow, change: AttemptChange): AttemptRow {
+  /** Writes the change; a finished run is also stored as a game and queued for its move quality. */
+  private save(user: PublicUser, practice: boolean, before: RunRow, change: RunChange): RunRow {
     const now = this.now();
-    const row: AttemptRow = {
-      ...attempt,
-      moves: [...splitMoves(attempt.moves), ...change.added.map((m) => m.uci)].join(' '),
-      moveTimes: [...attempt.moveTimes, ...change.added.map((m) => m.ms)],
+    const { ended } = change;
+    const row: RunRow = {
+      ...before,
+      moves: [...splitMoves(before.moves), ...change.added.map((m) => m.uci)].join(' '),
+      moveTimes: [...before.moveTimes, ...change.added.map((m) => m.ms)],
       playerMoves: change.playerMoves,
       timeMs: change.timeMs,
       turnStartedAt: now,
-      losingTurns: change.losingTurns,
-      botCp: change.botCp ?? attempt.botCp,
+      // A win's stars come with its move quality.
+      ...(ended && { ...ended, endedAt: now, stars: ended.status === 'won' ? null : 0 }),
     };
-    const { ended } = change;
-    if (ended) Object.assign(row, { status: ended.status, ending: ended.ending, termination: ended.termination, endedAt: now });
-    const update = () => {
-      if (ended) row.gameId = this.recordGame(user, row, ended).id;
-      const { userId, day, ...changes } = row;
+    const table = runTable(practice);
+    this.db.transaction(() => {
+      if (ended) row.gameId = this.recordGame(user, practice, row, ended).id;
       this.db
-        .update(dailyAttempts)
-        .set(changes)
-        .where(and(eq(dailyAttempts.userId, userId), eq(dailyAttempts.day, day)))
+        .update(table)
+        .set(row)
+        .where(and(eq(table.userId, row.userId), eq(table.day, row.day), eq(table.startedAt, row.startedAt)))
         .run();
-    };
-    this.db.transaction(update);
-    this.boards.changed();
+    });
+    if (!practice) this.boards.changed();
     if (ended) {
-      this.quality.add({ userId: row.userId, day: row.day });
-      this.events.emit('daily.ended', { userId: row.userId, day: row.day, status: ended.status });
+      this.quality.add({ userId: row.userId, day: row.day, startedAt: row.startedAt, practice });
+      if (!practice) this.events.emit('daily.ended', { userId: row.userId, day: row.day, status: ended.status });
     }
-    this.cards.touch(row.userId, row.day);
     return row;
   }
 
-  private recordGame(user: PublicUser, row: AttemptRow, ended: Ended): { id: string } {
+  private recordGame(user: PublicUser, practice: boolean, row: RunRow, ended: Ended): { id: string } {
     const me: PlayerInfo = { kind: 'user', user };
     const computer: PlayerInfo = { kind: 'ai', level: row.level };
     const winner = ended.status === 'won' ? row.color : otherSide(row.color);
@@ -516,73 +493,65 @@ export class DailyService {
       createdAt: row.startedAt,
       endedAt: row.endedAt ?? this.now(),
       ownerId: user.id,
-      meta: { quest: { stars: questStars(row.status, row.playerMoves, row.safetyNetUsed), safetyNetUsed: row.safetyNetUsed } },
+      meta: { quest: { stars: row.stars, ...(practice && { practice }) } },
     });
   }
 
-  /** The attempt the client is acting on; it must still be in progress (an old tab gets CONFLICT). */
-  private requirePlaying(userId: string, number: number): AttemptRow {
-    const attempt = this.attempt(userId, number);
-    if (!attempt) throw new UserError('PRECONDITION_FAILED', /*i18n*/ 'Start quest #{number} first', { number });
-    if (attempt.status !== 'playing') throw new UserError('CONFLICT', /*i18n*/ 'Quest #{number} is already over', { number });
-    return attempt;
+  /** The run the client is acting on; it must still be in progress (an old tab gets CONFLICT). */
+  private requirePlaying(userId: string, run: DailyRunInput): RunRow {
+    const { number } = run;
+    const row = this.latest(userId, run);
+    if (!row) throw new UserError('PRECONDITION_FAILED', /*i18n*/ 'Start quest #{number} first', { number });
+    if (row.status !== 'playing') throw new UserError('CONFLICT', /*i18n*/ 'Quest #{number} is already over', { number });
+    return row;
   }
 
-  private attempt(userId: string, day: number): AttemptRow | undefined {
+  /** The run that counts, or the newest practice run. */
+  private latest(userId: string, { number, practice }: DailyRunInput): RunRow | undefined {
+    const table = runTable(practice);
     return this.db
       .select()
-      .from(dailyAttempts)
-      .where(and(eq(dailyAttempts.userId, userId), eq(dailyAttempts.day, day)))
+      .from(table)
+      .where(and(eq(table.userId, userId), eq(table.day, number)))
+      .orderBy(desc(table.startedAt))
       .get();
   }
 
-  private playingAttempt(userId: string): AttemptRow | undefined {
-    return this.db
-      .select()
-      .from(dailyAttempts)
-      .where(and(eq(dailyAttempts.userId, userId), eq(dailyAttempts.status, 'playing')))
-      .orderBy(desc(dailyAttempts.day))
-      .get();
-  }
-
-  private attemptsOf(userId: string): AttemptRow[] {
+  private attemptsOf(userId: string): RunRow[] {
     return this.db.select().from(dailyAttempts).where(eq(dailyAttempts.userId, userId)).orderBy(desc(dailyAttempts.day)).all();
   }
 
-  private streak(userId: string): number {
-    const days = this.db
-      .select({ day: dailyAttempts.day, status: dailyAttempts.status })
-      .from(dailyAttempts)
-      .where(eq(dailyAttempts.userId, userId))
-      .all();
-    return streakOf(days, dayNumberAt(this.now()));
+  private streakInfo(userId: string): StreakInfo {
+    return streakInfo(this.statusesOf(userId), dayNumberAt(this.now()));
   }
 
-  /** Quests finished and won, and the longest run of wins on days in a row (achievements). */
-  questRecord(userId: string): { finished: number; wins: number; bestStreak: number } {
-    const days = this.db
+  private statusesOf(userId: string) {
+    return this.db
       .select({ day: dailyAttempts.day, status: dailyAttempts.status })
       .from(dailyAttempts)
       .where(eq(dailyAttempts.userId, userId))
       .all();
+  }
+
+  /** Quests finished and won, and the longest run of days played in a row (achievements). */
+  questRecord(userId: string): { finished: number; wins: number; bestStreak: number } {
+    const days = this.statusesOf(userId);
     return {
       finished: days.filter((d) => d.status !== 'playing').length,
       wins: days.filter((d) => d.status === 'won').length,
-      bestStreak: bestStreakOf(days),
+      bestStreak: streakInfo(days, dayNumberAt(this.now())).best,
     };
   }
 
   /** Reads only: today's attempt and streak of `userId`, and how `communityId` (if any) is doing today. */
   questStatus(userId: string, communityId: string | null): DailyQuestStatus {
     const day = dayNumberAt(this.now());
-    const row = this.attempt(userId, day);
+    const row = this.latest(userId, { number: day, practice: false });
     const players = communityId ? this.boards.dayPlayers(day, communityId) : [];
     return {
       number: day,
-      attempt: row
-        ? { status: row.status, stars: questStars(row.status, row.playerMoves, row.safetyNetUsed), playerMoves: row.playerMoves }
-        : null,
-      streak: this.streak(userId),
+      attempt: row ? { status: row.status, stars: row.stars ?? 0, playerMoves: row.playerMoves } : null,
+      streak: this.streakInfo(userId).days,
       community: { played: players.length, cleared: players.filter((p) => p.status === 'won').length },
     };
   }
@@ -597,11 +566,12 @@ export class DailyService {
     return recapPng(this.boards.recapData(dayNumberAt(now), communityId, scope), locale);
   }
 
-  private view(row: AttemptRow): DailyAttemptView {
+  private view(row: RunRow, practice: boolean): DailyAttemptView {
     const moves = splitMoves(row.moves);
     return {
       number: row.day,
       date: utcDate(dayStartMs(row.day)),
+      practice,
       status: row.status,
       ending: row.ending,
       termination: row.termination,
@@ -612,15 +582,13 @@ export class DailyService {
       moves,
       playerMoves: row.playerMoves,
       timeMs: row.timeMs,
-      computerLosingTurns: row.losingTurns,
       startedAt: row.startedAt,
       endedAt: row.endedAt,
       gameId: row.gameId,
-      stars: questStars(row.status, row.playerMoves, row.safetyNetUsed),
+      stars: row.stars,
+      accuracy: row.accuracy,
       quality: decodeQuality(row.quality),
-      // A won game leaves the bot with nothing; before its first look, the seed's eval (player's side) stands in.
-      botHealth: row.status === 'won' ? 0 : botHealthOf(row.botCp ?? -this.challengeOf(row.day).position.eval),
-      safetyNetUsed: row.safetyNetUsed,
+      botHealth: row.botHealth === null ? null : row.botHealth.split(' ').map(Number),
     };
   }
 
@@ -638,4 +606,34 @@ export class DailyService {
 
 function splitMoves(moves: string): string[] {
   return moves ? moves.split(' ') : [];
+}
+
+/** A fresh run of a day's challenge, from its start position. */
+function newRun(
+  { userId, day, positionId, initialFen, color, level }: Pick<RunRow, 'userId' | 'day' | 'positionId' | 'initialFen' | 'color' | 'level'>,
+  startedAt: number,
+): RunRow {
+  return {
+    userId,
+    day,
+    positionId,
+    initialFen,
+    color,
+    level,
+    moves: '',
+    moveTimes: [],
+    status: 'playing',
+    ending: null,
+    termination: null,
+    playerMoves: 0,
+    timeMs: 0,
+    turnStartedAt: startedAt,
+    gameId: null,
+    startedAt,
+    endedAt: null,
+    quality: null,
+    accuracy: null,
+    stars: null,
+    botHealth: null,
+  };
 }

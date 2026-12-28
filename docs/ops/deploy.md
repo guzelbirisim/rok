@@ -74,3 +74,7 @@ With `ANNOUNCE_RELEASES=1`, the server posts each release's What's new notes (th
 | Logs | `Announced release <id> in #announcements.`; failures log a warning and go to GlitchTip with `job=release-announcement`. |
 
 A release worth announcing adds an entry at the top of the changelog (id = release day, `YYYY-MM-DD`, `.2` for a second release that day) before it ships; the next start of the new image posts it. To post an entry again, delete its row from `release_announcements` and restart.
+
+## Streak reminders
+
+Players can turn on a Discord message before their Daily quest streak ends (Settings, off by default). The server sends them as the bot (`DISCORD_BOT_TOKEN`), once a day at 18:00 UTC, or on start if it was down then; each goes out at most once a day (`daily_reminders.reminded_day`). Discord delivers them only to people who share a server with the bot or added Rok to their account, and who allow direct messages: turning the setting on sends a first message to check, and a refused reminder turns it off again. Other failures log a warning and go to GlitchTip with `job=daily-reminders`.

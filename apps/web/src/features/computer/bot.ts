@@ -1,7 +1,7 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { msg, plural } from '@lingui/core/macro';
 import type { ReplayStep, Side } from '@rok/rules';
-import { fullMoves, type GameSummary, questStars } from '@rok/shared';
+import { fullMoves, type GameSummary, moveStars } from '@rok/shared';
 import type { PlayerOutcome } from './game';
 
 /** One sentence per level for the bot picker: how it plays. */
@@ -21,13 +21,13 @@ export interface BotRecord {
   wins: number;
   /** Fewest of your own moves in a win, or null if never beaten. */
   bestMoves: number | null;
-  /** Stars for that best win, by the Daily quest rule (fewer moves, more stars). */
+  /** Stars for that best win: fewer moves, more stars. */
   stars: number;
 }
 
 /**
  * Your record against each computer level from your saved games (newest first is fine).
- * Your moves in a game are the full moves played, the same count the quest uses.
+ * Your moves in a game are the full moves played.
  */
 export function botRecords(games: readonly Pick<GameSummary, 'white' | 'black' | 'result' | 'moveCount'>[]): Map<number, BotRecord> {
   const out = new Map<number, BotRecord>();
@@ -42,7 +42,7 @@ export function botRecords(games: readonly Pick<GameSummary, 'white' | 'black' |
       const moves = fullMoves(g.moveCount);
       rec.wins += 1;
       if (rec.bestMoves === null || moves < rec.bestMoves) rec.bestMoves = moves;
-      rec.stars = Math.max(rec.stars, questStars('won', moves));
+      rec.stars = Math.max(rec.stars, moveStars(moves));
     }
     out.set(bot.level, rec);
   }

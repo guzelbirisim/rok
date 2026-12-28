@@ -163,6 +163,7 @@ function GameRow({ game, myId, now }: { game: GameSummary; myId: string; now: nu
   const { t, i18n } = useLingui();
   const outcome = outcomeFor(game, myId);
   const title = rowTitle(i18n, game, myId);
+  const stars = game.origin === 'daily' && outcome !== 'none' ? questRowStars(game, outcome) : null;
   return (
     <div className="arcade-panel grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-3.5 py-3 [grid-template-areas:'chip_date''title_title''result_actions'] md:grid-cols-[10rem_minmax(0,1fr)_minmax(9rem,13rem)_5.5rem_auto] md:gap-x-4 md:px-4 md:[grid-template-areas:'chip_title_result_date_actions']">
       <Chip tint={rowTint(game)} className="max-w-full truncate [grid-area:chip]">
@@ -178,7 +179,7 @@ function GameRow({ game, myId, now }: { game: GameSummary; myId: string; now: nu
       </Link>
       <span className="flex min-w-0 items-center gap-2.5 [grid-area:result]">
         <span className={cn('font-extrabold leading-tight', RESULT_COLORS[outcome])}>{rowResult(i18n, game, myId)}</span>
-        {game.origin === 'daily' && outcome !== 'none' && <Stars value={questRowStars(game, outcome)} size="sm" />}
+        {stars !== null && <Stars value={stars} size="sm" />}
       </span>
       <span className="text-right text-xs font-bold text-muted-foreground [grid-area:date] md:text-left">
         {formatGameDate(i18n, game.endedAt, now)}

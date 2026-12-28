@@ -194,7 +194,6 @@ describe('AchievementsService', () => {
           playerMoves: 10,
           timeMs: 1000,
           turnStartedAt: 0,
-          losingTurns: 0,
           startedAt: 0,
           endedAt: 1,
         })

@@ -59,7 +59,7 @@ export const GLOSSARY = {
   },
   quest: {
     title: msg`Daily quest`,
-    text: msg`One new winning position each day, the same for everyone. Win it in as few moves as you can.`,
+    text: msg`One new winning position each day, the same for everyone. Checkmate the bot, with moves as good as you can find.`,
   },
   pocket: { title: msg`Pocket`, text: msg`Pieces your teammate captured, waiting for you to drop them onto your board.` },
   drop: { title: msg`Drop`, text: msg`Instead of moving, place a piece from your pocket on any empty square.` },

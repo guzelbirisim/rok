@@ -1,36 +1,29 @@
 // Daily quest scoring shared by the server, the web and the share text. No zod here, so the
 // web shell may import these values without pulling zod into the first load.
 
-/** The most moves a win may take for 3, 2 and 1 stars. Past the last one the quest is lost. */
-export const QUEST_STAR_MOVES = [25, 40, 60] as const;
-
 export type QuestStars = 0 | 1 | 2 | 3;
 
 /**
- * Stars for an attempt: 3 for a win in 25 moves or fewer, 2 in 40, 1 in 60; 0 for anything else.
- * `helped` (the safety net was used) caps a win at 2 stars.
+ * The accuracy (0-100, as in the game review) a quest win needs for 3 and 2 stars; any win gets 1.
+ * They look high because a quest starts far ahead, where even loose moves cost little: of 226 wins
+ * simulated with computer levels 1-6 as the player, about 4 in 10 reach 95 and 1 in 7 stay below 85.
  */
-export function questStars(status: 'won' | 'failed' | 'playing', playerMoves: number, helped = false): QuestStars {
-  if (status !== 'won') return 0;
-  const [three, two, one] = QUEST_STAR_MOVES;
-  if (playerMoves <= three && !helped) return 3;
-  if (playerMoves <= two) return 2;
-  if (playerMoves <= one) return 1;
-  return 0;
+export const QUEST_STAR_ACCURACY = [95, 85] as const;
+
+/** Stars for a quest win from its accuracy. */
+export function accuracyStars(accuracy: number): QuestStars {
+  const [three, two] = QUEST_STAR_ACCURACY;
+  return accuracy >= three ? 3 : accuracy >= two ? 2 : 1;
 }
 
-export interface StarsOnTrack {
-  /** Stars a win on your next move would earn. */
-  stars: QuestStars;
-  /** Moves you can still play (this one included) and keep those stars; 0 when no stars are left. */
-  movesLeft: number;
-}
-
-/** What is still possible after `playerMoves` moves: "11 moves left for 3 stars". */
-export function starsOnTrack(playerMoves: number, helped = false): StarsOnTrack {
-  const stars = questStars('won', playerMoves + 1, helped);
-  if (stars === 0) return { stars, movesLeft: 0 };
-  return { stars, movesLeft: QUEST_STAR_MOVES[3 - stars]! - playerMoves };
+/**
+ * Stars for a win by its move count: 3 in 25 moves or fewer, 2 in 40, 1 in 60. For records against the
+ * computer, and quest games stored before their stars were.
+ */
+export function moveStars(moves: number): QuestStars {
+  if (moves <= 25) return 3;
+  if (moves <= 40) return 2;
+  return moves <= 60 ? 1 : 0;
 }
 
 /** How good one move was: the move classifier's labels (`Classification` in @rok/rules). */

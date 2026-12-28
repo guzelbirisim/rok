@@ -7,7 +7,7 @@ export interface MeterProps {
   max?: number;
   /** Fill color: a tint or a token name. Default lime. */
   tint?: Tint | 'primary' | 'pink' | 'star' | 'warning' | 'danger';
-  /** Accessible name, e.g. "Bot health" or "Moves left". */
+  /** Accessible name, e.g. "Moves used". */
   label: string;
   size?: 'sm' | 'md';
   className?: string;
@@ -23,7 +23,7 @@ const NAMED = {
 
 const SIZES = { sm: 'h-3 rounded-[6px] p-0.5', md: 'h-[18px] rounded-[9px] p-[3px]' };
 
-/** The rounded Arcade bar: bot health, move budget and progress. An ink track with a chunky fill. */
+/** The rounded Arcade bar: move budget and progress. An ink track with a chunky fill. */
 export function Meter({ value, max = 100, tint = 'primary', label, size = 'md', className }: MeterProps) {
   const pct = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
   const color = tint in NAMED ? NAMED[tint as keyof typeof NAMED] : TINTS[tint as Tint];

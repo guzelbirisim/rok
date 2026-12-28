@@ -54,6 +54,7 @@ describe('questDayText', () => {
     expect(questDayText(en, day(1, '2026-12-01'))).toBe('19 moves');
     expect(questDayText(en, day(1, '2026-12-01', { state: 'failed', ending: 'move-limit', stars: 0 }))).toBe('Out of moves');
     expect(questDayText(en, day(1, '2026-12-01', { state: 'missed' }))).toBe('Missed');
+    expect(questDayText(en, day(1, '2026-12-01', { state: 'frozen' }))).toBe('Missed, saved by a streak freeze');
   });
 
   it('labels squares for screen readers', () => {

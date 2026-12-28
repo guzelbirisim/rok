@@ -51,6 +51,8 @@ export function questDayText(i18n: I18n, day: DailyHistoryDay): string {
       return i18n._(msg`Playing now`);
     case 'missed':
       return i18n._(msg`Missed`);
+    case 'frozen':
+      return i18n._(msg`Missed, saved by a streak freeze`);
     case 'today':
       return i18n._(msg`Not played yet`);
   }

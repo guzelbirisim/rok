@@ -1,81 +1,71 @@
-import { type EngineScore, winPercent } from '@rok/rules';
-import { DAILY_RESIGN_EVAL, type DailySafetyCatch, type DailyStatus } from '@rok/shared';
+import type { DailyStatus } from '@rok/shared';
 
-/** Whether the computer, judging its own position, counts it as lost (resignation rule). */
-export function isLostFor(score: EngineScore | undefined): boolean {
-  if (!score) return false;
-  return 'mate' in score ? score.mate <= 0 : score.cp <= DAILY_RESIGN_EVAL * 100;
-}
+/** Days played that earn a streak freeze. */
+export const FREEZE_EARNED_AFTER = 7;
 
-/** Centipawns standing in for a forced mate, so scores fit one integer column. */
-export const MATE_CP = 10_000;
-
-/** An engine score as centipawns from the side to move; mates become +-MATE_CP ("mate 0" means mated). */
-export function scoreCp(score: EngineScore): number {
-  if ('cp' in score) return score.cp;
-  return score.mate > 0 ? MATE_CP : -MATE_CP;
-}
-
-/** The bot's winning chances 0-100 from a score in centipawns from its own side. */
-export function botHealthOf(botCp: number): number {
-  return Math.round(winPercent({ type: 'cp', value: botCp }));
-}
-
-/** Win% the computer has to gain from one player move before the safety net steps in: a game thrown away, not every blunder. */
-const SAFETY_NET_JUMP = 30;
-
-/**
- * Whether the safety net stops the player's move: the computer's honest look after it (`after`, its
- * side) finds a forced mate it didn't have, or its winning chances jumped by
- * `SAFETY_NET_JUMP` since its last look (`beforeBotCp`). That last look came before its
- * own reply, which can only have made its position worse, so the jump never overstates the player's
- * mistake: no false alarms, at the price of missing some blunders after a weak reply.
- */
-export function safetyCatch(beforeBotCp: number, after: EngineScore): Exclude<DailySafetyCatch, 'draw'> | null {
-  if ('mate' in after && after.mate > 0) return beforeBotCp >= MATE_CP ? null : 'mate';
-  return botHealthOf(scoreCp(after)) - botHealthOf(beforeBotCp) >= SAFETY_NET_JUMP ? 'blunder' : null;
+export interface StreakInfo {
+  /** Days played in a row, up to today. A frozen day keeps the run but doesn't add to it. */
+  days: number;
+  /** Whether today counts already. */
+  playedToday: boolean;
+  /** The longest run ever. */
+  best: number;
+  /** Whether a freeze is ready for the next missed day. One at most. */
+  freeze: boolean;
+  /** Days to play until the next freeze; 0 while one is ready. */
+  freezeIn: number;
+  /** Missed days a freeze covered. */
+  frozen: ReadonlySet<number>;
 }
 
 /**
- * Days won in a row, counting back from today. Days still in progress at the head of the run
- * (and today before it is played) don't break it; a finished fail or a skipped day does.
+ * A player's streak: days in a row they played, meaning they finished that day's first run, win or lose.
+ * Worked out from their attempts alone, so finishing an old run late mends the streak it broke.
+ *
+ * Every FREEZE_EARNED_AFTER days played earn a freeze (none while one is ready), and the next missed day
+ * uses it up. Today before it is played, and runs still in progress at the head, don't count as missed.
  */
-export function streakOf(attempts: readonly { day: number; status: DailyStatus }[], today: number): number {
-  const byDay = new Map(attempts.map((a) => [a.day, a.status]));
-  let day = today;
-  while (day >= 1 && (byDay.get(day) === 'playing' || (day === today && !byDay.has(day)))) day--;
-  let streak = 0;
-  while (byDay.get(day) === 'won') {
-    streak++;
-    day--;
-  }
-  return streak;
-}
-
-/** The longest run of won days in a row, ever. */
-export function bestStreakOf(attempts: readonly { day: number; status: DailyStatus }[]): number {
-  const won = attempts.filter((a) => a.status === 'won').map((a) => a.day);
-  won.sort((a, b) => a - b);
+export function streakInfo(attempts: readonly { day: number; status: DailyStatus }[], today: number): StreakInfo {
+  const status = new Map(attempts.map((a) => [a.day, a.status]));
+  const isPlayed = (day: number) => status.has(day) && status.get(day) !== 'playing';
+  const frozen = new Set<number>();
+  let days = 0;
   let best = 0;
-  let run = 0;
-  for (const [i, day] of won.entries()) {
-    run = i > 0 && won[i - 1] === day - 1 ? run + 1 : 1;
-    best = Math.max(best, run);
+  let freeze = false;
+  let progress = 0;
+  const played = [...status.keys()].filter(isPlayed);
+  if (played.length > 0) {
+    const first = Math.min(...played);
+    let last = today;
+    while (last > first && !isPlayed(last) && (last === today || status.has(last))) last--;
+    for (let day = first; day <= last; day++) {
+      if (isPlayed(day)) {
+        days++;
+        best = Math.max(best, days);
+        if (!freeze && ++progress === FREEZE_EARNED_AFTER) {
+          freeze = true;
+          progress = 0;
+        }
+      } else if (freeze && days > 0) {
+        freeze = false;
+        frozen.add(day);
+      } else days = 0;
+    }
   }
-  return best;
+  return { days, playedToday: isPlayed(today), best, freeze, freezeIn: freeze ? 0 : FREEZE_EARNED_AFTER - progress, frozen };
 }
 
 /**
- * A server's run: days in a row, back from today, on which someone won. Today not won yet doesn't
+ * A server's run: days in a row, back from `today`, on which someone played. Today not played yet doesn't
  * break it. Returns the run length and its first day (0 when there is no run).
  */
-export function serverRunOf(wonDays: ReadonlySet<number>, today: number): { days: number; first: number; wonToday: boolean } {
-  const wonToday = wonDays.has(today);
-  let day = wonToday ? today : today - 1;
+export function serverRunOf(playedDays: ReadonlySet<number>, today: number): { days: number; first: number; playedToday: boolean } {
+  const playedToday = playedDays.has(today);
+  let day = playedToday ? today : today - 1;
   let days = 0;
-  while (wonDays.has(day)) {
+  while (playedDays.has(day)) {
     days++;
     day--;
   }
-  return { days, first: days > 0 ? day + 1 : 0, wonToday };
+  return { days, first: days > 0 ? day + 1 : 0, playedToday };
 }

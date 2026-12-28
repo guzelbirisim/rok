@@ -137,7 +137,6 @@ function launchOf(interaction: Interaction): Launch | null {
   return {
     token: interaction.token,
     userId: user.id,
-    name: user.global_name ?? user.username ?? 'Someone',
     guildId: interaction.guild_id ?? null,
     channelId,
     channelLocale: channelLocale(interaction),
@@ -147,9 +146,8 @@ function launchOf(interaction: Interaction): Launch | null {
 /**
  * Discord interactions (Developer Portal > Interactions Endpoint URL): Rok's commands (`commands.ts`,
  * synced to Discord by scripts/discord-commands.ts) and Play now! buttons on Rok's messages. The entry
- * point /rok, /quest and Play now! open the Activity, and each launch then gets its follow-ups: the card
- * telling what the community plays, and yesterday's summary (`DailyCards`). /status and /share answer
- * with the Daily quest.
+ * point /rok, /quest and Play now! open the Activity; each launch lets Rok post the daily report and say
+ * who plays the Daily quest (`DailyCards`). /status and /share answer with the Daily quest.
  * Only mounted when DISCORD_PUBLIC_KEY is set, since requests can't be verified without it.
  */
 export function registerInteractionRoutes(app: FastifyInstance, { env, launches, daily, communities, discord }: Services): void {

@@ -54,8 +54,8 @@ Kit components take a `tint` from `TINTS` (`@/ui/kit/tints`): any mode name (`pl
 | Chip          | `<Chip tint="primary">Quest #209</Chip>` small uppercase label pill; `tint` is any `Tint` or `primary\|accent\|star\|pink\|warning\|danger` (ink text); no tint = ink chip with muted text |
 | Stars         | `<Stars value={2} size="sm\|md\|lg\|xl" animate />` 0 to 3 stars labelled "2 of 3 stars" (`starsLabel(n)`); `animate` pops earned stars in, 120ms apart |
 | StreakChip    | `<StreakChip count={7} bump={justGrew} />` flame plus "x7", grey at 0; `bump` plays streak-bump |
-| MoveTiles     | `<MoveTiles moves={qualities} legend size="sm\|md" />` one tile per move (`MoveQuality \| null`, null = not checked yet): lime good, yellow `·` inaccuracy, orange `?` mistake, red `✕` blunder, so color is never the only signal. Screen readers hear "Move 3: Mistake". Pure mapping: `tileLook(q)`, `TILE_LEGEND` |
-| Meter         | `<Meter value={hp} max={100} tint="pink" label="Bot health" size="sm\|md" />` rounded ink track with a chunky fill: bot health, move budget, progress |
+| MoveTiles     | `<MoveTiles moves={qualities} legend size="xs\|sm\|md" />` one tile per move (`MoveQuality \| null`, null = not checked yet): lime good, yellow `·` inaccuracy, orange `?` mistake, red `✕` blunder, so color is never the only signal. Screen readers hear "Move 3: Mistake". Pure mapping: `tileLook(q)`, `TILE_LEGEND` |
+| Meter         | `<Meter value={hp} max={100} tint="pink" label="Bot health" size="sm\|md" />` rounded ink track with a chunky fill: move budget, progress |
 | ModeTile      | Solid tint, ink outline and text: `<ModeTile href="/play?mode=bughouse" title="Bughouse" subtitle="Pass the pieces" illustration="people" tint="bughouse" tag="Team" size="hero\|md\|sm" />` |
 | HrefLink      | Router link from a plain string path: `<HrefLink href={\`/g/${id}\`}>…</HrefLink>`. Prefer typed `<Link to>` for registered routes                         |
 | UserAvatar    | `<UserAvatar user={u} size="xs\|sm\|md\|lg\|xl" connection="online\|away\|offline" />`                                                                     |

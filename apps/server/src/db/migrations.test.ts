@@ -1,6 +1,8 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { generateSQLiteDrizzleJson, generateSQLiteMigration } from 'drizzle-kit/api';
+import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import { expect, test } from 'vitest';
 import { migrateDatabase, openDatabase } from './client';
 import * as schema from './schema';
@@ -28,4 +30,36 @@ test('the migrations apply cleanly to an empty database', () => {
   const tables = database.sqlite.prepare("select name from sqlite_master where type = 'table'").pluck().all();
   expect(tables).toContain('game_sessions');
   database.sqlite.close();
+});
+
+test('quests finished before accuracy counted keep their stars', () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'rok-migrations-'));
+  const database = openDatabase(':memory:');
+  try {
+    // The release before: every migration up to 0014.
+    fs.cpSync(MIGRATIONS, folder, { recursive: true });
+    const journalFile = path.join(folder, 'meta/_journal.json');
+    const journal: { entries: { idx: number }[] } = JSON.parse(fs.readFileSync(journalFile, 'utf8'));
+    fs.writeFileSync(journalFile, JSON.stringify({ ...journal, entries: journal.entries.filter((e) => e.idx <= 14) }));
+    migrate(database.db, { migrationsFolder: folder });
+    const insert = database.sqlite.prepare(
+      `insert into daily_attempts (user_id, day, position_id, initial_fen, color, level, moves, move_times, status, player_moves,
+        time_ms, turn_started_at, losing_turns, started_at, safety_net_used) values (?, 1, 'p', 'f', 'white', 1, '', '[]', ?, ?, 0, 0, 0, 0, ?)`,
+    );
+    const rows: [status: string, moves: number, helped: number, stars: number | null][] = [
+      ['won', 25, 0, 3],
+      ['won', 25, 1, 2],
+      ['won', 40, 0, 2],
+      ['won', 60, 1, 1],
+      ['failed', 10, 0, 0],
+      ['playing', 10, 1, null],
+    ];
+    for (const [i, [status, moves, helped]] of rows.entries()) insert.run(`u${i}`, status, moves, helped);
+    migrateDatabase(database.db);
+    const stars = database.sqlite.prepare('select stars from daily_attempts order by user_id').pluck().all();
+    expect(stars).toEqual(rows.map((r) => r[3]));
+  } finally {
+    database.sqlite.close();
+    fs.rmSync(folder, { recursive: true, force: true });
+  }
 });

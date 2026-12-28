@@ -16,13 +16,13 @@ describe('meBelow', () => {
 
 describe('serverStreakText', () => {
   it('names the first day of the run', () => {
-    expect(serverStreakText(en, { days: 12, since: '2026-11-22', wonToday: true })).toBe(
-      'Someone here has cleared the quest every day since 22 November.',
+    expect(serverStreakText(en, { days: 12, since: '2026-11-22', playedToday: true })).toBe(
+      'Someone here has played the quest every day since 22 November.',
     );
   });
 
   it('encourages a server without a streak', () => {
-    expect(serverStreakText(en, { days: 0, since: null, wonToday: false })).toContain('start one');
-    expect(serverStreakText(en, { days: 1, since: '2026-12-04', wonToday: true })).toContain('keep it going');
+    expect(serverStreakText(en, { days: 0, since: null, playedToday: false })).toContain('start one');
+    expect(serverStreakText(en, { days: 1, since: '2026-12-04', playedToday: true })).toContain('keep it going');
   });
 });
