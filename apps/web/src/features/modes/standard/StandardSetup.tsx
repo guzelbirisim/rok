@@ -1,10 +1,11 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import type { StandardConfig } from '@rok/shared';
 import { ShuffleIcon } from 'lucide-react';
 import { defaultPieces } from 'react-chessboard';
 import { cn } from '@/lib/utils';
+import { InfoHint } from '@/ui/kit/InfoHint';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
 import { SETUP_CHOICE, SetupRow } from '../shared/SetupRow';
 import { TimeControlPicker } from '../shared/TimeControlPicker';
@@ -24,7 +25,7 @@ function ColorArt({ color }: { color: StandardConfig['color'] }) {
   return <span className="size-6 [&_svg]:size-full">{color === 'white' ? defaultPieces.wK?.() : defaultPieces.bK?.()}</span>;
 }
 
-/** Clock presets and which side you play. */
+/** Clock presets, which side you play and whether it counts for your rating. */
 export function StandardSetup({ value, onChange }: SetupFormProps<'standard'>) {
   const { t } = useLingui();
   return (
@@ -47,6 +48,34 @@ export function StandardSetup({ value, onChange }: SetupFormProps<'standard'>) {
               {t(c.label)}
             </ToggleGroupItem>
           ))}
+        </ToggleGroup>
+      </SetupRow>
+      <SetupRow
+        label={t`Rating`}
+        hint={
+          <InfoHint title={msg`Rated or casual?`} label={msg`Rated or casual?`}>
+            <Trans>
+              A rated game moves both players' ratings: up for a win, down for a loss, more when the other player is stronger. Bullet, Blitz
+              and Rapid each have their own rating. There are no takebacks, and a game without a clock is always casual.
+            </Trans>
+          </InfoHint>
+        }
+      >
+        <ToggleGroup
+          type="single"
+          aria-label={t`Rating`}
+          value={value.rated && value.timeControl ? 'rated' : 'casual'}
+          onValueChange={(pick) => {
+            if (pick) onChange({ ...value, rated: pick === 'rated' });
+          }}
+          className="grid grid-cols-2 gap-x-2 gap-y-3 sm:flex"
+        >
+          <ToggleGroupItem value="rated" disabled={!value.timeControl} className={SETUP_CHOICE}>
+            <Trans>Rated</Trans>
+          </ToggleGroupItem>
+          <ToggleGroupItem value="casual" className={SETUP_CHOICE}>
+            <Trans context="not rated">Casual</Trans>
+          </ToggleGroupItem>
         </ToggleGroup>
       </SetupRow>
     </div>

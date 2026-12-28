@@ -1,84 +1,52 @@
-import type { MessageDescriptor } from '@lingui/core';
-import { msg, plural } from '@lingui/core/macro';
+import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { otherSide } from '@rok/rules';
+import { otherSide, type Side } from '@rok/rules';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, PlayCircle, Target } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { EngineCredit } from '@/lib/engine/EngineCredit';
+import { useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
 import { Button } from '@/ui/button';
-import { Illustration, InfoHint, MoveTiles, Panel, Term } from '@/ui/kit';
+import { Illustration, InfoHint, Panel, Term } from '@/ui/kit';
+import { ratingText } from '../rating/ratingText';
 import { resultLine } from '../replay/gameText';
+import { WinningGraph } from './EvalGraph';
 import { CLASSIFICATION } from './labels';
-import { errorCounts, isKeyMoment, moveNumber, PHASES, phaseGrades, retryTargets, sideOfMove, turningPoint } from './model';
+import { MoveTable } from './MoveTable';
+import { moveNumber, retryTargets, topMoments, turningPoint } from './model';
 import { AccuracyRing, AnalysisMeter, BadgeLegend, ClassBadge, OriginChip, PINK_BUTTON, WithSan, WRAPPING } from './parts';
 import type { ReviewSearch } from './search';
 import { ANALYSIS_DEPTH } from './useGameAnalysis';
 import type { ReviewModel } from './useReview';
 
-const ERROR_CHIPS = [
-  { kind: 'blunder', mark: '✕', bg: 'bg-destructive' },
-  { kind: 'mistake', mark: '?', bg: 'bg-warning' },
-  { kind: 'inaccuracy', mark: '·', bg: 'bg-star' },
-] as const;
+/** What the picture-in-picture view counts: the slips, worst first. */
+const COMPACT_COUNTS = ['blunder', 'miss', 'mistake', 'inaccuracy'] as const;
 
-/** "2 blunders", "1 mistake". */
-function errorCount(kind: (typeof ERROR_CHIPS)[number]['kind'], n: number): MessageDescriptor {
-  switch (kind) {
-    case 'blunder':
-      return msg`${plural(n, { one: '# blunder', other: '# blunders' })}`;
-    case 'mistake':
-      return msg`${plural(n, { one: '# mistake', other: '# mistakes' })}`;
-    case 'inaccuracy':
-      return msg`${plural(n, { one: '# inaccuracy', other: '# inaccuracies' })}`;
-  }
-}
-
-const PHASE_LABELS = {
-  opening: msg({ message: 'Opening', context: 'game phase' }),
-  middle: msg({ message: 'Middle', context: 'game phase' }),
-  ending: msg({ message: 'Ending', context: 'game phase' }),
-} as const;
-const GRADE_BG = { A: 'bg-primary', B: 'bg-[#7ee08a]', C: 'bg-star', D: 'bg-warning', F: 'bg-destructive' } as const;
-
-/** Screen 20: accuracy per side, phase grades, the tiles, the turning point and the way in to step through and retry. */
+/** Screen 20: accuracy, move types, game rating and phase grades per side, the graph, the turning point and the way in to step through and retry. */
 export function ReportView({ model, go }: { model: ReviewModel; go: (search: ReviewSearch) => void }) {
   const { t, i18n } = useLingui();
   const compact = useIsCompact();
   const { game, summary, reviews, mySide, names, analysis, isPlayer } = model;
   const other = otherSide(mySide);
   const done = analysis.status === 'done';
-  const counts = errorCounts(reviews, mySide);
   // Retrying is practice for your own slips; people watching someone else's game just step through it.
   const retries = done && isPlayer ? retryTargets(reviews, mySide) : [];
   const worst = turningPoint(reviews, mySide);
   const turning = worst ? model.explain(worst.index) : null;
   const turningMove = worst ? moveNumber(worst.index, model.firstMover, model.firstMoveNumber) : 0;
+  const trpc = useTRPC();
+  const ratings = useQuery(trpc.rating.game.queryOptions({ id: game.id })).data;
+  const ratingOf = (side: Side) => {
+    const player = game[side];
+    if (ratings) return ratingText((ratings.server ?? ratings.overall)[side].before);
+    return player.kind === 'external' ? player.rating : undefined;
+  };
   const myName = isPlayer ? t`You` : names[mySide];
   const opponent = names[other];
-  const mine = reviews.flatMap((r, i) => (sideOfMove(i, model.firstMover) === mySide ? [r?.classification ?? null] : []));
-  const moments = reviews.filter((r): r is NonNullable<typeof r> => r !== null && isKeyMoment(r.classification)).slice(0, 4);
-
-  const errorChips = (
-    <ul className="flex flex-wrap gap-2">
-      {ERROR_CHIPS.map((c) => (
-        <li
-          key={c.kind}
-          className="flex items-center gap-2 rounded-[12px] border-[3px] border-ink bg-card px-2.5 py-1.5 shadow-[0_4px_0_var(--ink)]"
-        >
-          <span
-            className={cn('grid size-5 place-items-center rounded-[5px] border-2 border-ink text-[11px] font-black text-ink', c.bg)}
-            aria-hidden
-          >
-            {c.mark}
-          </span>
-          <span className="text-sm font-black">{t(errorCount(c.kind, counts[c.kind]))}</span>
-        </li>
-      ))}
-    </ul>
-  );
+  const moments = topMoments(reviews, 4);
 
   if (compact) {
     return (
@@ -90,16 +58,9 @@ export function ReportView({ model, go }: { model: ReviewModel; go: (search: Rev
             <Trans>vs {opponent}</Trans>
           </span>
           <span className="flex items-center gap-2 text-sm font-black">
-            {ERROR_CHIPS.map((c) => (
-              <span key={c.kind} className="flex items-center gap-1">
-                <span
-                  className={cn('grid size-4 place-items-center rounded-[4px] border-2 border-ink text-[10px] text-ink', c.bg)}
-                  aria-hidden
-                >
-                  {c.mark}
-                </span>
-                {counts[c.kind]}
-                <span className="sr-only">{t(errorCount(c.kind, counts[c.kind]))}</span>
+            {COMPACT_COUNTS.map((c) => (
+              <span key={c} className="flex items-center gap-1">
+                <ClassBadge classification={c} size="xs" /> {summary[mySide].counts[c]}
               </span>
             ))}
           </span>
@@ -111,7 +72,6 @@ export function ReportView({ model, go }: { model: ReviewModel; go: (search: Rev
     );
   }
 
-  const grades = phaseGrades(reviews, mySide);
   const depth = ANALYSIS_DEPTH;
   const title = (
     <div className="flex items-center gap-3">
@@ -126,7 +86,7 @@ export function ReportView({ model, go }: { model: ReviewModel; go: (search: Rev
     </div>
   );
   return (
-    <div className="grid gap-6 pt-2 pb-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-center lg:gap-10 lg:pt-6">
+    <div className="grid gap-6 pt-2 pb-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start lg:gap-10 lg:pt-6">
       <section className="flex min-w-0 flex-col items-center gap-4">
         <div className="w-full lg:hidden">{title}</div>
         <div className="flex flex-wrap items-center justify-center gap-2 text-center">
@@ -134,11 +94,19 @@ export function ReportView({ model, go }: { model: ReviewModel; go: (search: Rev
           <span className="text-sm font-bold text-muted-foreground">{resultLine(i18n, game)}</span>
         </div>
         <div className="flex items-center gap-3 sm:gap-6">
-          <PlayerRing name={myName} ring={<AccuracyRing value={summary[mySide].accuracy} color="var(--primary)" />} />
+          <PlayerRing
+            name={myName}
+            rating={ratingOf(mySide)}
+            ring={<AccuracyRing value={summary[mySide].accuracy} color="var(--primary)" />}
+          />
           <span className="font-display text-xl text-muted-foreground">
             <Trans>VS</Trans>
           </span>
-          <PlayerRing name={opponent} ring={<AccuracyRing value={summary[other].accuracy} color="var(--pink)" />} />
+          <PlayerRing
+            name={opponent}
+            rating={ratingOf(other)}
+            ring={<AccuracyRing value={summary[other].accuracy} color="var(--pink)" />}
+          />
         </div>
         <span className="arcade-label -mt-2 flex items-center gap-1 text-[11px] text-muted-foreground">
           <Term id="accuracy">
@@ -151,30 +119,9 @@ export function ReportView({ model, go }: { model: ReviewModel; go: (search: Rev
             </Trans>
           </InfoHint>
         </span>
-        <div className="flex items-end gap-4">
-          {PHASES.map((p) => (
-            <div key={p} className="flex flex-col items-center gap-1">
-              <span
-                className={cn(
-                  'grid size-12 place-items-center rounded-[12px] border-[3px] border-ink font-display text-2xl text-ink shadow-[0_4px_0_var(--ink)]',
-                  grades[p] ? GRADE_BG[grades[p]] : 'bg-surface-2 text-muted-foreground',
-                )}
-              >
-                {grades[p] ?? '-'}
-              </span>
-              <span className="arcade-label text-[11px] text-muted-foreground">{t(PHASE_LABELS[p])}</span>
-            </div>
-          ))}
-          <InfoHint title={t`Grades`}>
-            {isPlayer ? (
-              <Trans>Your accuracy in each third of the game, from A (very close to the computer) down to F.</Trans>
-            ) : (
-              <Trans>Accuracy of {myName} in each third of the game, from A (very close to the computer) down to F.</Trans>
-            )}
-          </InfoHint>
-        </div>
-        {errorChips}
-        <MoveTiles moves={mine} size="sm" legend className="w-full max-w-md items-center [&_ol]:justify-center [&_ul]:justify-center" />
+        <Panel className="w-full max-w-md px-3 py-2">
+          <MoveTable model={model} names={{ ...names, [mySide]: myName }} />
+        </Panel>
         <AnalysisMeter analysis={analysis} className="w-full max-w-md" />
       </section>
 
@@ -221,6 +168,7 @@ export function ReportView({ model, go }: { model: ReviewModel; go: (search: Rev
             </div>
           )}
         </div>
+        <WinningGraph evals={analysis.evals} reviews={reviews} ply={0} onSelect={(ply) => go({ view: 'step', ply })} />
         {moments.length > 0 && (
           <div className="flex flex-col gap-1.5">
             <span className="arcade-label flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -262,11 +210,14 @@ export function ReportView({ model, go }: { model: ReviewModel; go: (search: Rev
   );
 }
 
-function PlayerRing({ name, ring }: { name: string; ring: ReactNode }) {
+function PlayerRing({ name, rating, ring }: { name: string; rating?: string | number; ring: ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-2">
       {ring}
-      <span className="arcade-label max-w-32 truncate text-sm">{name}</span>
+      <span className="flex max-w-36 items-baseline gap-1.5">
+        <span className="arcade-label truncate text-sm">{name}</span>
+        {rating && <span className="shrink-0 text-xs font-bold text-muted-foreground tabular-nums">{rating}</span>}
+      </span>
     </div>
   );
 }

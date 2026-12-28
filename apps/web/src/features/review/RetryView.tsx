@@ -1,5 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { type Eval, explainMove, type MoveInput, moveToUci, otherSide, toWhiteEval, uciToMove, winPercentFor } from '@rok/rules';
+import { type Eval, explainMove, isError, type MoveInput, moveToUci, otherSide, toWhiteEval, uciToMove, winPercentFor } from '@rok/rules';
 import { Chess } from 'chess.js';
 import { ArrowLeft, Check, Eye, Lightbulb, RotateCcw, SkipForward, X } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
@@ -14,7 +14,7 @@ import { Button } from '@/ui/button';
 import { EmptyState, InfoHint, Panel, Stars } from '@/ui/kit';
 import { playedHere, retryPrompt, tryFeedback } from './explainText';
 import { BEST_ARROW } from './labels';
-import { gradeTry, isError, moveNumber, outcomeText, type RetryOutcome, retryStars, retryTargets, sideOfMove, TRIES } from './model';
+import { gradeTry, moveNumber, outcomeText, type RetryOutcome, retryStars, retryTargets, sideOfMove, TRIES } from './model';
 import { AnalysisMeter, WRAPPING } from './parts';
 import { WIDE } from './StepView';
 import type { ReviewSearch } from './search';
@@ -26,7 +26,7 @@ const CHECK_MS = 1500;
 
 interface Props {
   model: ReviewModel;
-  /** Retry only this move (from step through); otherwise the viewer's mistakes and blunders. */
+  /** Retry only this move (from step through); otherwise the viewer's mistakes, misses and blunders. */
   only?: number;
   go: (search: ReviewSearch) => void;
 }

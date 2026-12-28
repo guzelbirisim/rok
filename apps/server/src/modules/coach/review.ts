@@ -1,19 +1,19 @@
 import {
   detectMotifs,
+  isError,
+  isMistake,
   type Motif,
-  type MoveReview,
   type PositionEval,
   replayMoves,
   reviewMoves,
   type Side,
   summarize,
-  THRESHOLDS,
 } from '@rok/rules';
 import type { GameResult, OpeningCourseId, Termination, TimeControl } from '@rok/shared';
 import { Chess, type PieceSymbol } from 'chess.js';
 
 /** Bump when the review logic changes; older reviews are redone on the next visit. */
-export const REVIEW_VERSION = 1;
+export const REVIEW_VERSION = 2;
 
 /** The tactics weak spots track. */
 export const TACTICS = ['fork', 'pin', 'back-rank'] as const;
@@ -110,9 +110,6 @@ export function endgameKind(fen: string): EndgameKind | null {
   return types.has('r') ? 'rook' : types.has('q') ? 'queen' : 'minor';
 }
 
-const isError = (r: MoveReview | null) => r !== null && r.drop >= THRESHOLDS.inaccuracy;
-const isMistake = (r: MoveReview | null) => r !== null && (r.classification === 'mistake' || r.classification === 'blunder');
-
 /**
  * One player's review of one game (spec, Weak spots and plan): tactic chances found, missed and allowed,
  * endgame and opening accuracy, and clock use. Pure: the engine's evals come in.
@@ -150,19 +147,19 @@ export function reviewGame(input: ReviewInput): GameReview {
         missed.push({ index: i, motif: t, drop: review.drop });
       }
     }
-    if (isMistake(review)) for (const t of tacticsOf(fens[i + 1]!, evals[i + 1]?.best ?? null)) motifs[t].allowed++;
+    if (isMistake(review.classification)) for (const t of tacticsOf(fens[i + 1]!, evals[i + 1]?.best ?? null)) motifs[t].allowed++;
 
     const kind = endgameKind(fen);
     if (kind) {
       endgame.accuracySum += review.accuracy;
       endgame.moves++;
-      if (isError(review)) endgame.loss[kind] = (endgame.loss[kind] ?? 0) + review.drop;
+      if (isError(review.classification)) endgame.loss[kind] = (endgame.loss[kind] ?? 0) + review.drop;
     }
     if (opening.length < OPENING_MOVES) opening.push(review.accuracy);
 
     if (timed) {
       const ms = input.moveTimes![i]!;
-      if (isMistake(review) && ms < FAST_MS && clockLeft > TIME_LEFT_MS) fastErrors++;
+      if (isMistake(review.classification) && ms < FAST_MS && clockLeft > TIME_LEFT_MS) fastErrors++;
       clockLeft += tc.incrementMs - ms;
     }
   });

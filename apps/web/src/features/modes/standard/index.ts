@@ -1,7 +1,7 @@
 import { msg } from '@lingui/core/macro';
 import { othersName } from '../../session/offers';
 import { drawOffer } from '../shared/offers';
-import { describeTimeControl } from '../shared/timeControl';
+import { clockText, describeTimeControl } from '../shared/timeControl';
 import type { ModeInfo, ModeOffer } from '../types';
 
 export const standardInfo: ModeInfo<'standard'> = {
@@ -12,8 +12,12 @@ export const standardInfo: ModeInfo<'standard'> = {
   tint: 'play',
   seatsLabel: msg`1 v 1`,
   start: 'challenge',
-  defaultConfig: { timeControl: { initialMs: 10 * 60_000, incrementMs: 0 }, color: 'random' },
-  describeConfig: (config) => describeTimeControl(config.timeControl),
+  defaultConfig: { timeControl: { initialMs: 10 * 60_000, incrementMs: 0 }, color: 'random', rated: true },
+  describeConfig: ({ rated, timeControl }) => {
+    if (!rated || !timeControl) return describeTimeControl(timeControl);
+    const clock = clockText(timeControl);
+    return msg`${clock} · Rated`;
+  },
   howTo: {
     intro: msg`Two players, 16 pieces each. Trap the other king so it has no way out, and you win.`,
     steps: [
@@ -57,6 +61,7 @@ export const standardInfo: ModeInfo<'standard'> = {
       msg`Fight for the middle of the board with your pawns and knights.`,
       msg`Before you move, check what your opponent's last move attacks.`,
       msg`Pieces are worth about: pawn 1, knight 3, bishop 3, rook 5, queen 9.`,
+      msg`Rated games change your rating and have no takebacks. Pick Casual to play just for fun.`,
       msg`Misclicked? Tap Undo to ask your friend for a takeback. They can say yes or no.`,
     ],
   },

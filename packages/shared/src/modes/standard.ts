@@ -16,8 +16,18 @@ export const standardConfigSchema = z.object({
     .nullable(),
   /** The challenger's (or first player's) color. */
   color: z.enum(['white', 'black', 'random']),
+  /**
+   * Counts for both players' ratings: needs a clock, and has no takebacks. Missing (games from before ratings)
+   * is casual.
+   */
+  rated: z.boolean().optional(),
 });
 export type StandardConfig = z.infer<typeof standardConfigSchema>;
+
+/** The clock a rated game is played with; null for a casual one. */
+export function ratedClock({ rated, timeControl }: Pick<StandardConfig, 'rated' | 'timeControl'>): StandardConfig['timeControl'] {
+  return rated ? timeControl : null;
+}
 
 export const standardCommandSchema = z.discriminatedUnion('type', [
   /** `ply` is the number of moves played when the move was made; a stale ply is rejected. */
@@ -63,7 +73,7 @@ export interface StandardView {
   /** Who is asking to take back moves, and the request's id for answering it. */
   undoOffer: Color | null;
   undoOfferId: number | null;
-  /** The viewer may ask for a takeback now (they've moved, nothing pending, not turned down since the last move, not a tournament). */
+  /** The viewer may ask for a takeback now (they've moved, nothing pending, not turned down since the last move, not a rated or tournament game). */
   canUndo: boolean;
   /** Abort is allowed until both sides have moved. */
   canAbort: boolean;

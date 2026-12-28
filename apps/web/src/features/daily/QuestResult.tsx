@@ -110,7 +110,7 @@ export function QuestResult({ attempt, streak, board, nextAt, fresh }: Props) {
             <MoveTiles moves={tiles} size="sm" className="max-w-[36rem]" />
             <InfoHint title={t`Your moves`}>
               <Trans>
-                One square per move you made: green is good, yellow with a dot is an inaccuracy, orange with a ? is a mistake, red with an ✕
+                One square per move you made: green is good, yellow with a dot is an inaccuracy, orange with a ? is a mistake, red with ??
                 is a blunder. Grey squares are still being checked.
               </Trans>
             </InfoHint>

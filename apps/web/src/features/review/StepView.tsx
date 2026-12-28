@@ -1,6 +1,6 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { formatEval, otherSide } from '@rok/rules';
-import { ArrowLeft, FlaskConical, ListOrdered, Play, Target } from 'lucide-react';
+import { formatEval, isError, isMistake, otherSide } from '@rok/rules';
+import { ArrowLeft, FlaskConical, ListOrdered, Play, SkipForward, Target } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { type Arrow, Board8 } from '@/boards/Board8';
 import { railsFor, useCaptureTrays } from '@/boards/captureTrays';
@@ -11,11 +11,11 @@ import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
 import { Button } from '@/ui/button';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/ui/drawer';
-import { Illustration, InfoHint, Meter, Panel, Term, type Tint } from '@/ui/kit';
+import { Illustration, Meter, Panel, Term, type Tint } from '@/ui/kit';
 import { EvalBar } from './EvalBar';
-import { EvalGraph } from './EvalGraph';
+import { WinningGraph } from './EvalGraph';
 import { BEST_ARROW, CLASSIFICATION, ERROR_GLOW, PLAYED_ARROW } from './labels';
-import { isError, lineMoves, moveNumber, nextErrorPly } from './model';
+import { lineMoves, moveNumber, nextKeyPly } from './model';
 import { ArrowLegend, ClassBadge, EvalHint, OriginChip, PINK_BUTTON, SquareBadge, StepButtons, WithSan, WRAPPING } from './parts';
 import type { ReviewSearch } from './search';
 import { Timeline } from './Timeline';
@@ -91,9 +91,9 @@ export function StepView({ model, ply, go }: Props) {
       className="w-full"
     />
   );
-  const nextError = nextErrorPly(reviews, mySide, ply);
+  const nextKey = nextKeyPly(reviews, model.isPlayer ? mySide : null, ply, model.opening?.ply);
   const exploreFrom = error ? index : ply;
-  const canRetry = error !== null && model.isPlayer && error.color === mySide && error.classification !== 'inaccuracy';
+  const canRetry = error !== null && model.isPlayer && error.color === mySide && isMistake(error.classification);
 
   if (compact) {
     return (
@@ -125,10 +125,10 @@ export function StepView({ model, ply, go }: Props) {
           size="sm"
           variant="secondary"
           className="ml-auto"
-          disabled={nextError === null}
-          onClick={() => nextError !== null && setPly(nextError)}
+          disabled={nextKey === null}
+          onClick={() => nextKey !== null && setPly(nextKey)}
         >
-          <Target /> <Trans>Next mistake</Trans>
+          <SkipForward /> <Trans>Next key move</Trans>
         </Button>
       )}
     </div>
@@ -145,10 +145,10 @@ export function StepView({ model, ply, go }: Props) {
         <Button
           variant="secondary"
           className={WRAPPING_BUTTON}
-          disabled={nextError === null}
-          onClick={() => nextError !== null && setPly(nextError)}
+          disabled={nextKey === null}
+          onClick={() => nextKey !== null && setPly(nextKey)}
         >
-          <Target /> <Trans>Next mistake</Trans>
+          <SkipForward /> <Trans>Next key move</Trans>
         </Button>
       )}
       <Button variant="secondary" className={WRAPPING_BUTTON} onClick={() => go({ view: 'explore', ply: exploreFrom })}>
@@ -157,18 +157,7 @@ export function StepView({ model, ply, go }: Props) {
     </div>
   );
   const graph = (
-    <div className="flex flex-col gap-1">
-      <span className="arcade-label flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Trans>Who was winning</Trans>
-        <InfoHint title={t`The graph`}>
-          <Trans>
-            White's chances over the whole game: higher is better for White, lower is better for Black. Dots mark the big moments. Tap
-            anywhere on it to jump there.
-          </Trans>
-        </InfoHint>
-      </span>
-      <EvalGraph evals={analysis.evals} reviews={reviews} ply={ply} onSelect={setPly} className="[@media(max-height:640px)]:h-14" />
-    </div>
+    <WinningGraph evals={analysis.evals} reviews={reviews} ply={ply} onSelect={setPly} className="[@media(max-height:640px)]:h-14" />
   );
   const timeline = <Timeline model={model} ply={ply} onSelect={setPly} />;
 
@@ -337,6 +326,12 @@ function ExplainCard({
                   <>
                     {' · '}
                     <Term id={explained.copy.term} />
+                  </>
+                )}
+                {review.classification === 'book' && model.opening && (
+                  <>
+                    {' · '}
+                    <span lang="en">{model.opening.name}</span>
                   </>
                 )}
               </span>

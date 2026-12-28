@@ -130,6 +130,8 @@ export interface ProfileSummary {
   chesscom: ChesscomLink | null;
   /** Decided or drawn games on Rok against other people. */
   vsPeople: WinLossRecord;
+  /** The same, only games played in the Discord server the viewer is in now; null outside one. */
+  vsPeopleHere: WinLossRecord | null;
   /** Decided or drawn games on Rok against the computer. */
   vsComputer: WinLossRecord;
   activity: ProfileActivity;

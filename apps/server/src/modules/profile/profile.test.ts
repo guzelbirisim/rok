@@ -69,10 +69,27 @@ describe('profile summary', () => {
       user: alice.user,
       chesscom: null,
       vsPeople: { games: 4, wins: 2, losses: 1, draws: 1 },
+      vsPeopleHere: null,
       vsComputer: { games: 2, wins: 1, losses: 1, draws: 0 },
       activity: { total: 8, last7Days: 6, last30Days: 7, lastPlayedAt: NOW },
     });
     expect((await t.anon.profile.summary({ userId: '2' })).vsPeople).toEqual({ games: 4, wins: 1, losses: 2, draws: 1 });
+  });
+
+  it('counts games against people in the Discord server the viewer is in', async () => {
+    record({ guildId: 'g1' });
+    record({ guildId: 'g1', result: '0-1' });
+    record({ guildId: 'g2' });
+    record({});
+    t.discord.addInstance('inst-1', ['2'], { guildId: 'g1' });
+    const room = await t.services.rooms.resolve(bob.user, { kind: 'discord', instanceId: 'inst-1' });
+    t.services.rooms.enter(room, bob.user);
+    expect(await bob.api.profile.summary({ userId: '1' })).toMatchObject({
+      vsPeople: { games: 4, wins: 3, losses: 1 },
+      vsPeopleHere: { games: 2, wins: 1, losses: 1, draws: 0 },
+    });
+    // Alice is not in a server right now.
+    expect((await alice.api.profile.summary({ userId: '1' })).vsPeopleHere).toBeNull();
   });
 
   it('starts empty for new users and 404s for unknown ones', async () => {

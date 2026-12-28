@@ -33,7 +33,7 @@ function Tile({ kind, mark, size }: { kind: TileKind; mark: string; size: 'sm' |
 }
 
 /**
- * One tile per move colored by quality, with marks (· inaccuracy, ? mistake, ✕ blunder) so color is
+ * One tile per move colored by quality, with marks (· inaccuracy, ? mistake, ?? blunder) so color is
  * never the only signal. Screen readers get the list of moves in words.
  */
 export function MoveTiles({ moves, size = 'md', legend = false, className }: MoveTilesProps) {

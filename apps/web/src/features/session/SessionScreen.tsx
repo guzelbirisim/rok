@@ -34,6 +34,7 @@ import { useFirstWin } from '../community/CommunityInvite';
 import { withModeUi } from '../modes/registry';
 import { ActionsColumn, BackToLive } from '../modes/shared/GameActions';
 import type { FrameSlots, ModeUi } from '../modes/types';
+import { useSeatRatings } from '../rating/useSeatRatings';
 import { ReactionBoard } from '../reactions/ReactionBoard';
 import { ReactionButton } from '../reactions/ReactionButton';
 import { ReactionCorner } from '../reactions/ReactionCorner';
@@ -295,6 +296,7 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
 
   const boardClocks = clocks === 'board';
   const playing = view.yourSeats.length > 0;
+  const ratings = useSeatRatings(view);
   const seatContext: SeatContextValue = {
     session: view,
     receivedAt: feed.receivedAt,
@@ -304,6 +306,7 @@ function LoadedSession({ feed, view, compact, rail }: { feed: SessionFeed; view:
     teamTint: bits.teamTint,
     // Wide screens with the clocks by the board have a button column for it.
     giveTimeInSeat: !(wide && boardClocks),
+    ratings,
     cue,
   };
 

@@ -34,6 +34,7 @@ const WEB_AREAS: Record<string, string[]> = {
     'features/games',
     'features/replay',
     'features/profile',
+    'features/rating',
     'features/leaderboard',
     'features/settings',
     'features/legal',

@@ -66,6 +66,8 @@ export function PlayerChip({ user, color, connection, className }: PlayerChipPro
 
 export interface PlayerCardProps {
   user: PlayerLike;
+  /** "1240", after the name in rated games. */
+  rating?: string;
   color?: PieceColor;
   connection?: Connection;
   /** Usually a `<Clock />`. */
@@ -80,7 +82,7 @@ export interface PlayerCardProps {
 }
 
 /** Player row for game screens: avatar, name, color, connection and a clock slot on the right. Slimmer in picture-in-picture. */
-export function PlayerCard({ user, color, connection, clock, subtitle, active, cue, className }: PlayerCardProps) {
+export function PlayerCard({ user, rating, color, connection, clock, subtitle, active, cue, className }: PlayerCardProps) {
   const compact = useIsCompact();
   return (
     <div
@@ -103,6 +105,7 @@ export function PlayerCard({ user, color, connection, clock, subtitle, active, c
           <span className={cn('truncate font-display leading-tight', compact ? 'text-sm' : 'text-lg')}>
             {cue && compact ? <TurnCueText kind={cue.kind} /> : user.name}
           </span>
+          {rating && !compact && <span className="shrink-0 text-sm font-bold text-muted-foreground tabular-nums">{rating}</span>}
         </span>
         {(cue || subtitle) && !compact && (
           <span className="truncate text-sm text-muted-foreground">{cue ? <TurnCueText kind={cue.kind} /> : subtitle}</span>

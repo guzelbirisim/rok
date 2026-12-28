@@ -151,6 +151,7 @@ export class DailyService {
   readonly cards: DailyCards;
   private readonly db: Db;
   private readonly games: GamesService;
+  private readonly rooms: RoomService;
   private readonly engine: ChessEngine;
   private readonly discord: DiscordApi;
   private readonly events: EventBus;
@@ -167,6 +168,7 @@ export class DailyService {
   constructor(deps: DailyServiceDeps) {
     this.db = deps.db;
     this.games = deps.games;
+    this.rooms = deps.rooms;
     this.engine = deps.engine;
     this.discord = deps.discord;
     this.events = deps.events;
@@ -340,7 +342,7 @@ export class DailyService {
    * Only for viewers who may see that day's results, so a link never reveals more than its signer saw.
    */
   recapUrl(viewer: PublicUser, number: number, scope: 'guild' | 'global', locale: Locale = DEFAULT_LOCALE): { url: string } {
-    const guildId = this.boards.scopeGuild(viewer, scope);
+    const guildId = this.rooms.scopeGuild(viewer.id, scope);
     this.requireRevealed(viewer, number);
     const g = guildId ?? 'global';
     // The language isn't signed: it only changes the words, never what the picture reveals.
@@ -378,7 +380,7 @@ export class DailyService {
     { number, scope, accessToken }: DailyRecapMomentInput,
     locale: Locale = DEFAULT_LOCALE,
   ): Promise<{ mediaUrl: string }> {
-    const guildId = this.boards.scopeGuild(viewer, scope);
+    const guildId = this.rooms.scopeGuild(viewer.id, scope);
     this.requireRevealed(viewer, number);
     this.takeRecapSlot(viewer.id);
     const png = await recapPng(this.boards.recapData(number, guildId), locale);

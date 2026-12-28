@@ -2,6 +2,7 @@ import { moveToUci, otherSide, START_FEN } from '@rok/rules';
 import {
   type Color,
   type PlayerInfo,
+  ratedClock,
   type StandardCommand,
   type StandardConfig,
   type StandardView,
@@ -86,7 +87,7 @@ export const standardMode: Mode<StandardConfig, StandardState, StandardCommand, 
     return [first, otherSide(first)];
   },
 
-  init: (_config, _occupied, ctx) => ({
+  init: (config, _occupied, ctx) => ({
     initialFen: START_FEN,
     moves: [],
     sans: [],
@@ -97,7 +98,7 @@ export const standardMode: Mode<StandardConfig, StandardState, StandardCommand, 
     undoOffer: null,
     undoOffers: 0,
     undoDeclined: null,
-    takebacks: !ctx.tournament,
+    takebacks: !ctx.tournament && !ratedClock(config),
     takebacksTaken: { white: 0, black: 0 },
     outcome: null,
   }),

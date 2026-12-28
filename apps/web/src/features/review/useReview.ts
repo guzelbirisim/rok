@@ -2,8 +2,11 @@ import { useLingui } from '@lingui/react/macro';
 import {
   type Explanation,
   explainMove,
+  gamePhases,
   type MoveReview,
+  type Phase,
   type ReplayStep,
+  type ReviewContext,
   replayMoves,
   reviewMoves,
   type Side,
@@ -26,6 +29,8 @@ export interface ReviewModel {
   steps: ReplayStep[];
   /** Position before each move, then the final position (`fens[ply]`). */
   fens: string[];
+  /** The phase of each position in `fens`. */
+  phases: Phase[];
   firstMover: Side;
   firstMoveNumber: number;
   /** Number of moves; the last position index. */
@@ -56,20 +61,21 @@ export function useReview(game: GameRecord): ReviewModel {
   const userId = useSession((s) => s.user?.id);
   const steps = useMemo(() => replayMoves(game.initialFen, game.moves).steps, [game]);
   const fens = useMemo(() => [game.initialFen, ...steps.map((s) => s.fen)], [game, steps]);
+  const phases = useMemo(() => gamePhases(fens), [fens]);
   const [, turnField, , , , fullmoveField] = game.initialFen.split(' ');
   const firstMover: Side = turnField === 'b' ? 'black' : 'white';
   const firstMoveNumber = Number(fullmoveField) || 1;
 
   const opening = useOpening(fens);
   const analysis = useGameAnalysis(game);
+  const context = useMemo<ReviewContext>(
+    // Moves up to the deepest named opening position count as theory.
+    () => ({ fens, inBook: (i) => opening !== null && i < opening.ply, known: new WeakMap() }),
+    [fens, opening],
+  );
   const reviews = useMemo(
-    () =>
-      reviewMoves(game.moves, firstMover, analysis.evals, {
-        fens,
-        // Moves up to the deepest named opening position count as theory.
-        inBook: (i) => opening !== null && i < opening.ply,
-      }),
-    [game.moves, firstMover, analysis.evals, fens, opening],
+    () => reviewMoves(game.moves, firstMover, analysis.evals, context),
+    [game.moves, firstMover, analysis.evals, context],
   );
   const summary = useMemo(() => ({ white: summarize(reviews, 'white'), black: summarize(reviews, 'black') }), [reviews]);
 
@@ -110,6 +116,7 @@ export function useReview(game: GameRecord): ReviewModel {
     game,
     steps,
     fens,
+    phases,
     firstMover,
     firstMoveNumber,
     last: steps.length,

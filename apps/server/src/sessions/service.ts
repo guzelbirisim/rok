@@ -554,6 +554,11 @@ export class SessionService {
 
   // ---------- watching ----------
 
+  /** The Discord server a session is played in, or null. */
+  guildOf(id: string): string | null {
+    return (this.live.get(id)?.data ?? this.load(id))?.guildId ?? null;
+  }
+
   /** Throws NOT_FOUND unless the session exists. */
   assertExists(id: string): void {
     if (!this.live.has(id) && !this.load(id)) throw notFound();

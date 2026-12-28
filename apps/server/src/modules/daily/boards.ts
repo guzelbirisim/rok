@@ -15,7 +15,6 @@ import {
 } from '@rok/shared';
 import { and, asc, count, desc, eq, gt, gte, inArray, lt, lte, ne, or, type SQL, sql } from 'drizzle-orm';
 import type { Db } from '../../db/client';
-import { UserError } from '../../i18n';
 import type { RoomService } from '../../platform/rooms';
 import type { UsersService } from '../users/service';
 import { decodeQuality } from './quality';
@@ -103,19 +102,6 @@ export class DailyBoards {
     this.boards.clear();
   }
 
-  /** The server of the user's current verified Discord room, if any. */
-  guildOf(userId: string): string | null {
-    return this.rooms.roomsOfUser(userId).find((r) => r.guildId)?.guildId ?? null;
-  }
-
-  /** The guild a 'guild' board is for (PRECONDITION_FAILED outside a Discord server), or null for 'global'. */
-  scopeGuild(viewer: PublicUser, scope: 'guild' | 'global'): string | null {
-    if (scope === 'global') return null;
-    const guildId = this.guildOf(viewer.id);
-    if (!guildId) throw new UserError('PRECONDITION_FAILED', /*i18n*/ 'Open Rok in a Discord server to see its board');
-    return guildId;
-  }
-
   private inGuild(guildId: string | null): SQL | undefined {
     if (guildId === null) return undefined;
     const members = this.db
@@ -152,7 +138,7 @@ export class DailyBoards {
     const today = dayNumberAt(now);
     const day = number ?? today;
     this.noteGuilds(viewer.id, now);
-    const guildId = this.scopeGuild(viewer, scope);
+    const guildId = this.rooms.scopeGuild(viewer.id, scope);
     const revealed = this.revealedTo(viewer.id, day);
     const shared = this.sharedBoard(day, guildId, revealed, now);
     const myTop = shared.entries.find((e) => e.user.id === viewer.id);
@@ -287,7 +273,7 @@ export class DailyBoards {
     const now = this.now();
     const today = dayNumberAt(now);
     this.noteGuilds(viewer.id, now);
-    const guildId = this.scopeGuild(viewer, scope);
+    const guildId = this.rooms.scopeGuild(viewer.id, scope);
     const monday = today - weekdayOf(today) - 7 * weeksAgo;
     const [first, last] = period === 'week' ? [monday, monday + 6] : [1, today];
     const lastCounted = this.revealedTo(viewer.id, today) ? last : Math.min(last, today - 1);

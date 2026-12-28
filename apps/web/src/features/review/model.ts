@@ -1,6 +1,16 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { msg, plural } from '@lingui/core/macro';
-import { type Classification, type MoveReview, otherSide, type Side, THRESHOLDS, uciToMove } from '@rok/rules';
+import {
+  type Classification,
+  isError,
+  isMistake,
+  type MoveReview,
+  otherSide,
+  type Phase,
+  type Side,
+  THRESHOLDS,
+  uciToMove,
+} from '@rok/rules';
 import { Chess } from 'chess.js';
 
 /** Side that plays move `index` of a game whose first move belongs to `firstMover`. */
@@ -27,13 +37,9 @@ export function timelineBand(columns: number, fits: number): number {
   return Math.ceil(columns / Math.ceil(columns / Math.max(1, fits)));
 }
 
-export function isError(c: Classification): boolean {
-  return c === 'inaccuracy' || c === 'mistake' || c === 'blunder';
-}
-
-/** Highlights worth jumping to: errors plus brilliant and great moves. */
+/** Moves that shaped the game: the best finds, and the mistakes, misses and blunders. */
 export function isKeyMoment(c: Classification): boolean {
-  return isError(c) || c === 'brilliant' || c === 'great';
+  return isMistake(c) || c === 'brilliant' || c === 'great' || c === 'tricky';
 }
 
 export interface LineMove {
@@ -72,37 +78,18 @@ export function gradeFor(accuracy: number): Grade {
   return 'F';
 }
 
-export type Phase = 'opening' | 'middle' | 'ending';
-export const PHASES: readonly Phase[] = ['opening', 'middle', 'ending'];
-
-/**
- * A grade per third of the game (by move count) from `side`'s average accuracy in it;
- * null for a third with no analyzed move of theirs.
- */
-export function phaseGrades(reviews: readonly (MoveReview | null)[], side: Side): Record<Phase, Grade | null> {
-  const total = reviews.length;
-  const sums: Record<Phase, { sum: number; n: number }> = {
-    opening: { sum: 0, n: 0 },
-    middle: { sum: 0, n: 0 },
-    ending: { sum: 0, n: 0 },
+/** A grade per phase from `side`'s average accuracy in it; null for a phase with no analyzed move of theirs. */
+export function phaseGrades(
+  reviews: readonly (MoveReview | null)[],
+  /** The phase of the position before each move (`gamePhases`). */
+  phases: readonly Phase[],
+  side: Side,
+): Record<Phase, Grade | null> {
+  const grade = (phase: Phase) => {
+    const mine = reviews.filter((r) => r !== null && r.color === side && phases[r.index] === phase);
+    return mine.length ? gradeFor(mine.reduce((sum, r) => sum + r!.accuracy, 0) / mine.length) : null;
   };
-  for (const r of reviews) {
-    if (!r || r.color !== side) continue;
-    const phase = PHASES[Math.min(2, Math.floor((r.index * 3) / total))]!;
-    sums[phase].sum += r.accuracy;
-    sums[phase].n++;
-  }
-  const grade = (p: Phase) => (sums[p].n ? gradeFor(sums[p].sum / sums[p].n) : null);
   return { opening: grade('opening'), middle: grade('middle'), ending: grade('ending') };
-}
-
-/** How many inaccuracies, mistakes and blunders `side` made. */
-export function errorCounts(reviews: readonly (MoveReview | null)[], side: Side): Record<'blunder' | 'mistake' | 'inaccuracy', number> {
-  const counts = { blunder: 0, mistake: 0, inaccuracy: 0 };
-  for (const r of reviews) {
-    if (r && r.color === side && isError(r.classification)) counts[r.classification as keyof typeof counts]++;
-  }
-  return counts;
 }
 
 /** `side`'s costliest error (the turning point of the report), or null for a clean game. */
@@ -114,19 +101,35 @@ export function turningPoint(reviews: readonly (MoveReview | null)[], side: Side
   return worst;
 }
 
-/** Position index after the next error by `side` past `ply`, or null when there is none. */
-export function nextErrorPly(reviews: readonly (MoveReview | null)[], side: Side, ply: number): number | null {
-  const next = reviews.find((r) => r !== null && r.color === side && isError(r.classification) && r.index + 1 > ply);
+/**
+ * Position index after the next key move past `ply`, or null when there is none. `side` keeps to one player's
+ * moves (null: both). The last book move (position `bookEnd`, 0 without one) counts whoever played it.
+ */
+export function nextKeyPly(reviews: readonly (MoveReview | null)[], side: Side | null, ply: number, bookEnd = 0): number | null {
+  const next = reviews.find(
+    (r) =>
+      r !== null &&
+      r.index + 1 > ply &&
+      (r.index + 1 === bookEnd || ((side === null || r.color === side) && isKeyMoment(r.classification))),
+  );
   return next ? next.index + 1 : null;
+}
+
+/** The report's shortlist: brilliant and great finds first, then the costliest slips, shown in game order. */
+export function topMoments(reviews: readonly (MoveReview | null)[], max: number): MoveReview[] {
+  const weight = (r: MoveReview) => (r.classification === 'brilliant' ? 200 : r.classification === 'great' ? 100 : r.drop);
+  return reviews
+    .filter((r): r is MoveReview => r !== null && isKeyMoment(r.classification))
+    .sort((a, b) => weight(b) - weight(a))
+    .slice(0, max)
+    .sort((a, b) => a.index - b.index);
 }
 
 export const MAX_RETRIES = 5;
 
-/** The moves worth retrying: `side`'s mistakes and blunders, the costliest few, in game order. */
+/** The moves worth retrying: `side`'s mistakes, misses and blunders, the costliest few, in game order. */
 export function retryTargets(reviews: readonly (MoveReview | null)[], side: Side, max = MAX_RETRIES): MoveReview[] {
-  const errors = reviews.filter(
-    (r): r is MoveReview => r !== null && r.color === side && (r.classification === 'mistake' || r.classification === 'blunder'),
-  );
+  const errors = reviews.filter((r): r is MoveReview => r !== null && r.color === side && isMistake(r.classification));
   return [...errors]
     .sort((a, b) => b.drop - a.drop)
     .slice(0, max)

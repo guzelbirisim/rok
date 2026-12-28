@@ -1,4 +1,5 @@
 import { PUZZLE_PROVISIONAL } from '../learn/elo';
+import { GLICKO_Q, glickoWeight } from './glicko';
 
 /** A rating and how sure it is (one standard deviation, Glicko's RD). */
 export interface Rated {
@@ -44,13 +45,6 @@ export const RATING_WINDOW = 40;
 export const RATING_TREND_GAMES = 10;
 const LOWEST = 100;
 
-const Q = Math.LN10 / 400;
-
-/** Glicko's discount for an opponent whose own rating is uncertain. */
-function g(sd: number): number {
-  return 1 / Math.sqrt(1 + (3 * Q * Q * sd * sd) / (Math.PI * Math.PI));
-}
-
 /** The starting point: the puzzle level once it has settled, otherwise RATING_PRIOR. */
 export function ratingPrior(puzzleLevel: number, puzzlesPlayed: number): Rated {
   return puzzlesPlayed >= PUZZLE_PROVISIONAL ? { rating: puzzleLevel, sd: 300 } : RATING_PRIOR;
@@ -68,10 +62,10 @@ export function estimateRating(games: readonly RatedGame[], prior: Rated): Rated
     let bend = -precision;
     for (const game of games) {
       if (game.weight <= 0) continue;
-      const k = g(game.opponent.sd);
+      const k = glickoWeight(game.opponent.sd);
       const expected = 1 / (1 + 10 ** ((-k * (r - game.opponent.rating)) / 400));
-      slope += game.weight * Q * k * (game.score - expected);
-      bend -= game.weight * Q * Q * k * k * expected * (1 - expected);
+      slope += game.weight * GLICKO_Q * k * (game.score - expected);
+      bend -= game.weight * GLICKO_Q * GLICKO_Q * k * k * expected * (1 - expected);
     }
     return { slope, bend };
   };

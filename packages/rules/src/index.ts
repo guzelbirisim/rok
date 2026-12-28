@@ -7,4 +7,6 @@ export * from './explain';
 export * as fourPlayer from './fourplayer';
 export * from './learn';
 export * from './rating/estimate';
+export * from './rating/gameRating';
+export * from './rating/glicko';
 export * from './standard';

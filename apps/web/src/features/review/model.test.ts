@@ -2,18 +2,18 @@ import type { Classification, MoveReview } from '@rok/rules';
 import { describe, expect, it } from 'vitest';
 import { inEnglish } from '@/lib/i18n/testing';
 import {
-  errorCounts,
   gradeFor,
   gradeTry,
   lineMoves,
   moveLabel,
-  nextErrorPly,
+  nextKeyPly,
   outcomeText,
   phaseGrades,
   type RetryOutcome,
   retryStars,
   retryTargets,
   timelineBand,
+  topMoments,
   turningPoint,
 } from './model';
 
@@ -45,7 +45,7 @@ describe('lineMoves', () => {
 });
 
 describe('phaseGrades', () => {
-  it('grades each third of the game from that side’s accuracy', () => {
+  it('grades each phase of the game from that side’s accuracy', () => {
     const reviews = [
       review(0, 'best', 0, 95),
       review(1, 'best'),
@@ -54,11 +54,16 @@ describe('phaseGrades', () => {
       review(4, 'blunder', 40, 30),
       review(5, 'best'),
     ];
-    expect(phaseGrades(reviews, 'white')).toEqual({ opening: 'A', middle: 'B', ending: 'F' });
+    const phases = ['opening', 'opening', 'middle', 'middle', 'ending', 'ending'] as const;
+    expect(phaseGrades(reviews, phases, 'white')).toEqual({ opening: 'A', middle: 'B', ending: 'F' });
   });
 
-  it('leaves a third without analyzed moves ungraded', () => {
-    expect(phaseGrades([review(0, 'best'), null, null], 'white')).toEqual({ opening: 'A', middle: null, ending: null });
+  it('leaves a phase without analyzed moves ungraded', () => {
+    expect(phaseGrades([review(0, 'best'), null, null], ['opening', 'middle', 'ending'], 'white')).toEqual({
+      opening: 'A',
+      middle: null,
+      ending: null,
+    });
   });
 
   it('uses the same bands everywhere', () => {
@@ -78,22 +83,26 @@ describe('errors', () => {
     null,
   ];
 
-  it('counts one side’s slips', () => {
-    expect(errorCounts(reviews, 'white')).toEqual({ blunder: 1, mistake: 1, inaccuracy: 1 });
-  });
-
   it('finds the costliest one', () => {
     expect(turningPoint(reviews, 'white')?.index).toBe(4);
     expect(turningPoint([review(0, 'best')], 'white')).toBeNull();
   });
 
-  it('jumps to the next one', () => {
-    expect(nextErrorPly(reviews, 'white', 0)).toBe(3);
-    expect(nextErrorPly(reviews, 'white', 3)).toBe(5);
-    expect(nextErrorPly(reviews, 'white', 7)).toBeNull();
+  it('jumps to the next key move, past inaccuracies', () => {
+    expect(nextKeyPly(reviews, 'white', 0)).toBe(5);
+    expect(nextKeyPly(reviews, 'white', 5)).toBe(7);
+    expect(nextKeyPly(reviews, 'white', 7)).toBeNull();
+    // Watching: both sides. The last book move comes first, whoever played it.
+    expect(nextKeyPly(reviews, null, 0)).toBe(2);
+    expect(nextKeyPly(reviews, 'white', 0, 4)).toBe(4);
   });
 
-  it('retries mistakes and blunders only, the costliest few, in game order', () => {
+  it('shortlists the finds, then the costliest slips, in game order', () => {
+    const all = [...reviews.slice(0, 7), review(7, 'great'), review(8, 'miss', 24), review(9, 'brilliant')];
+    expect(topMoments(all, 4).map((r) => r.index)).toEqual([4, 5, 7, 9]);
+  });
+
+  it('retries mistakes, misses and blunders only, the costliest few, in game order', () => {
     expect(retryTargets(reviews, 'white').map((r) => r.index)).toEqual([4, 6]);
     const many = Array.from({ length: 14 }, (_, i) => review(i * 2, 'mistake', 20 + i));
     expect(retryTargets(many, 'white', 3).map((r) => r.index)).toEqual([22, 24, 26]);
@@ -111,7 +120,7 @@ describe('gradeTry', () => {
   it('asks the engine about anything else, then passes small losses', () => {
     expect(gradeTry('g1f1', known)).toBe('check');
     expect(gradeTry('g1f1', known, 4)).toBe('pass');
-    expect(gradeTry('g1f1', known, 10)).toBe('fail');
+    expect(gradeTry('g1f1', known, 5)).toBe('fail');
   });
 });
 

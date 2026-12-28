@@ -19,6 +19,7 @@ export interface ClockReading {
  */
 export function ClockBar({
   name,
+  rating,
   color,
   clock,
   lowMs,
@@ -32,6 +33,8 @@ export function ClockBar({
   className,
 }: {
   name: string;
+  /** "1240", after the name in rated games. */
+  rating?: string;
   color?: PieceColor;
   clock: ClockReading | null;
   lowMs: number;
@@ -63,7 +66,10 @@ export function ClockBar({
       {cue && <TurnCueRing cue={cue} />}
       {color && <SideMark color={color} />}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="arcade-label truncate text-sm leading-tight">{name}</span>
+        <span className="flex min-w-0 items-baseline gap-1.5 leading-tight">
+          <span className="arcade-label truncate text-sm leading-tight">{name}</span>
+          {rating && <span className="shrink-0 text-xs font-bold text-muted-foreground tabular-nums">{rating}</span>}
+        </span>
         {(cue || subtitle) && (
           <span className="truncate text-[11px] leading-tight font-bold text-muted-foreground">
             {cue ? <TurnCueText kind={cue.kind} /> : subtitle}

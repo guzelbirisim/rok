@@ -23,6 +23,8 @@ export interface SeatContextValue {
   teamTint: (team: string) => Tint;
   /** "+30 s" sits by the opponent's clock; false when the wide screen's button column has it instead. */
   giveTimeInSeat: boolean;
+  /** Ratings to show by the names, by user id. */
+  ratings: Record<string, string>;
   /** The viewer's turn cue; the viewer's own active seat shows it. */
   cue: TurnCue | null;
 }
@@ -102,6 +104,7 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, noClock, class
       />
     ) : null;
   const name = title ?? (isYou ? t`You` : (seat.user?.name ?? seat.label));
+  const rating = seat.user ? ctx.ratings[seat.user.id] : undefined;
   const color = ctx.seatColor?.(seatId);
   const line =
     subtitle ?? seatLine({ color, active: isActive, you: isYou, connected: !seat.user || seat.connected, label: seat.label }, i18n);
@@ -110,6 +113,7 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, noClock, class
     return (
       <ClockBar
         name={seat.user ? name : t`Open seat`}
+        rating={rating}
         color={color}
         clock={clockReading ?? null}
         lowMs={LOW_MS}
@@ -198,6 +202,7 @@ export function Seat({ seatId, size = 'md', title, subtitle, bar, noClock, class
     <div style={style} className={cn('relative min-w-0', size === 'lg' && '@container', className)}>
       <PlayerCard
         user={{ name, avatarUrl: seat.user.avatarUrl }}
+        rating={rating}
         color={color}
         connection={connection}
         active={isActive}
