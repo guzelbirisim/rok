@@ -416,6 +416,22 @@ export class DailyBoards {
     };
   }
 
+  /** A player's own card for a day they finished: their row alone, with nothing about how others did. */
+  playerCard(userId: string, number: number): RecapData {
+    const row = this.attempt(userId, number);
+    const user = this.users.getMany([userId]).get(userId);
+    const mine = row &&
+      user && {
+        rank: null,
+        name: user.name,
+        status: row.status,
+        stars: row.stars ?? 0,
+        playerMoves: row.playerMoves,
+        quality: decodeQuality(row.quality),
+      };
+    return { number, scope: 'player', rows: mine ? [mine] : [], serverStreak: null, more: 0 };
+  }
+
   /** Everyone in the server who played `day`: finished best first, then those still playing. */
   dayPlayers(day: number, guildId: string): DailyDayPlayer[] {
     const rows = this.db

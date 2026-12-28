@@ -640,6 +640,11 @@ msgstr "{name} completa em {moves}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts
+msgid "{name} didn't clear it"
+msgstr "{name} não completou"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/recap.ts
 msgid "Nobody cleared it yet"
 msgstr "Ninguém completou ainda"
 
@@ -662,6 +667,11 @@ msgstr "Este chat"
 #: apps/server/src/modules/daily/recap.ts
 msgid "Everyone"
 msgstr "Todos"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/recap.ts
+msgid "Rok · Quest #{number}"
+msgstr "Rok · Missão #{number}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts

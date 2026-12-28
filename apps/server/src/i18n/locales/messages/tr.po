@@ -634,6 +634,11 @@ msgstr "{name} {moves} hamlede geçiyor"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts
+msgid "{name} didn't clear it"
+msgstr "{name} tamamlayamadı"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/recap.ts
 msgid "Nobody cleared it yet"
 msgstr "Henüz kimse geçemedi"
 
@@ -656,6 +661,11 @@ msgstr "Bu sohbet"
 #: apps/server/src/modules/daily/recap.ts
 msgid "Everyone"
 msgstr "Herkes"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/recap.ts
+msgid "Rok · Quest #{number}"
+msgstr "Rok · Görev #{number}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts

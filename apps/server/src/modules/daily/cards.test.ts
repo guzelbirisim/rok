@@ -14,7 +14,7 @@ import { CommunityPlays } from '../interactions/plays';
 import type { CommunityPlay } from '../interactions/schema';
 import { podiumSvg } from './card-images';
 import { CARD_EDIT_GAP_MS, CARD_TOKEN_MS, summaryContent, TOKEN_SWEEP_MS } from './cards';
-import { FONT_FILES, measureIn, recapSvg, textIn } from './recap';
+import { FONT_FILES, measureIn, PLAYER_CARD_HEIGHT, recapSvg, textIn } from './recap';
 import { EVAL_BUCKETS } from './schedule';
 import { dailyCards, dailySummaries } from './schema';
 import { DailyService } from './service';
@@ -770,6 +770,24 @@ describe('recap image', () => {
     expect(svg).not.toContain('H2H3');
     // Bungee draws "i" as "I": Turkish text is uppercased by Turkish rules first.
     expect(recapSvg(data, tr)).toContain('>OYNUYOR<');
+  });
+
+  it("draws a player's /share card with their own result and nobody else's", async () => {
+    const alice = t.signIn('111', 'alice');
+    const bob = t.signIn('222', 'bob');
+    await inChannel('g1', 'c1', alice, bob);
+    await win(alice);
+    await giveUp(bob);
+
+    const lost = t.services.daily.boards.playerCard('222', 7);
+    expect(lost).toMatchObject({ scope: 'player', rows: [{ name: 'bob', status: 'failed', rank: null }], serverStreak: null, more: 0 });
+    const svg = recapSvg(lost, en);
+    expect(svg).toContain(">BOB DIDN'T CLEAR IT<");
+    expect(svg).not.toContain('ALICE');
+    expect(svg).not.toContain('SERVER');
+    expect(recapSvg(t.services.daily.boards.playerCard('111', 7), en)).toContain('>ALICE CLEARS IT IN 1<');
+    // PNG height, in the header: one row, not the chat's board.
+    expect((await t.services.daily.shareCard('222', 'g1', 'en')).readUInt32BE(20)).toBe(PLAYER_CARD_HEIGHT);
   });
 
   it('uppercases card picture text by the channel language, keeping the Turkish dotted İ', () => {
