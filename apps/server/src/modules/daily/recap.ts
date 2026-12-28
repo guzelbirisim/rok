@@ -8,17 +8,19 @@ import { i18nFor } from '../../i18n';
 
 export const RECAP_WIDTH = 800;
 export const RECAP_HEIGHT = 418;
+/** A player's own card has one row. */
+export const PLAYER_CARD_HEIGHT = 218;
 /** Rows that fit under the title. */
 export const RECAP_ROWS = 5;
 
 /** What the channel recap shows; only built for viewers who may see that day's results. */
 export interface RecapData {
   number: number;
-  /** Whose results: a server's, a DM's chat, or everyone's. */
-  scope: 'server' | 'chat' | 'everyone';
+  /** Whose results: a server's, a DM's chat, everyone's, or one player's own (their /share). */
+  scope: 'server' | 'chat' | 'everyone' | 'player';
   /** Finished players best first, then people still playing (earliest start first). */
   rows: {
-    /** Place on the board; null while still playing. */
+    /** Place on the board; null while still playing, and on a player's own card. */
     rank: number | null;
     name: string;
     status: DailyStatus;
@@ -196,14 +198,15 @@ export function textIn(locale: string): DrawText {
     `<text x="${x}" y="${y}" font-family="Bungee" font-size="${size}" fill="${fill}" ${extra}>${esc(body.toLocaleUpperCase(locale))}</text>`;
 }
 
-/** The headline: who cleared it fastest, or that nobody has yet. */
+/** The headline: who cleared it fastest, or that nobody has yet (or that this player didn't). */
 export function recapTitle(i18n: I18n, data: RecapData): string {
   const best = data.rows[0];
   if (best?.status === 'won') return i18n._('{name} clears it in {moves}', { name: best.name, moves: best.playerMoves });
+  if (best && data.scope === 'player') return i18n._("{name} didn't clear it", { name: best.name });
   return data.rows.length > 0 ? i18n._('Nobody cleared it yet') : i18n._('Nobody played yet');
 }
 
-function scopeLabel(i18n: I18n, scope: RecapData['scope']): string {
+function scopeLabel(i18n: I18n, scope: Exclude<RecapData['scope'], 'player'>): string {
   if (scope === 'server') return i18n._('This server');
   return scope === 'chat' ? i18n._('This chat') : i18n._('Everyone');
 }
@@ -211,16 +214,20 @@ function scopeLabel(i18n: I18n, scope: RecapData['scope']): string {
 export function recapSvg(data: RecapData, i18n: I18n): string {
   const text = textIn(i18n.locale);
   const { fit, width } = measureIn(i18n.locale);
+  const height = data.scope === 'player' ? PLAYER_CARD_HEIGHT : RECAP_HEIGHT;
   const p: string[] = [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${RECAP_WIDTH}" height="${RECAP_HEIGHT}" viewBox="0 0 ${RECAP_WIDTH} ${RECAP_HEIGHT}">`,
-    `<rect width="${RECAP_WIDTH}" height="${RECAP_HEIGHT}" fill="${C.bg}"/>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${RECAP_WIDTH}" height="${height}" viewBox="0 0 ${RECAP_WIDTH} ${height}">`,
+    `<rect width="${RECAP_WIDTH}" height="${height}" fill="${C.bg}"/>`,
   ];
   for (let x = 48; x < RECAP_WIDTH; x += 48)
-    p.push(`<rect x="${x}" y="0" width="1" height="${RECAP_HEIGHT}" fill="#ffffff" fill-opacity="0.04"/>`);
-  for (let y = 48; y < RECAP_HEIGHT; y += 48)
+    p.push(`<rect x="${x}" y="0" width="1" height="${height}" fill="#ffffff" fill-opacity="0.04"/>`);
+  for (let y = 48; y < height; y += 48)
     p.push(`<rect x="0" y="${y}" width="${RECAP_WIDTH}" height="1" fill="#ffffff" fill-opacity="0.04"/>`);
 
-  const heading = i18n._('Rok · Quest #{number} · {scope}', { number: data.number, scope: scopeLabel(i18n, data.scope) });
+  const heading =
+    data.scope === 'player'
+      ? i18n._('Rok · Quest #{number}', { number: data.number })
+      : i18n._('Rok · Quest #{number} · {scope}', { number: data.number, scope: scopeLabel(i18n, data.scope) });
   // The streak box starts at 666.
   const room = data.serverStreak ? 620 : 744;
   p.push(text(28, 44, 12, C.cyan, fit(heading, 12, room, 0.5), 'letter-spacing="0.5"'));
@@ -255,7 +262,8 @@ export function recapSvg(data: RecapData, i18n: I18n): string {
     if (i % 2 === 0) p.push(`<rect x="26" y="${y}" width="748" height="${rowH - 4}" rx="10" fill="${C.panel}"/>`);
     const mid = y + (rowH - 4) / 2;
     const won = row.status === 'won';
-    p.push(text(40, mid + 6, 15, i === 0 && won ? C.lime : C.muted, row.rank === null ? '-' : String(row.rank)));
+    if (data.scope !== 'player')
+      p.push(text(40, mid + 6, 15, i === 0 && won ? C.lime : C.muted, row.rank === null ? '-' : String(row.rank)));
     p.push(
       `<rect x="72" y="${mid - 12}" width="24" height="24" rx="7" fill="${AVATAR[i % AVATAR.length]}" stroke="${C.ink}" stroke-width="2"/>`,
       text(84, mid + 5, 12, C.ink, row.name[0] ?? '?', 'text-anchor="middle"'),
@@ -290,9 +298,9 @@ export function recapSvg(data: RecapData, i18n: I18n): string {
     p.push(text(28, 384, 10, C.muted, fit(more, 10, 476)));
   }
   p.push(
-    `<rect x="516" y="366" width="258" height="34" rx="10" fill="${C.ink}"/>`,
-    `<rect x="516" y="364" width="258" height="30" rx="10" fill="${C.lime}" stroke="${C.ink}" stroke-width="2"/>`,
-    text(645, 384, 10, C.ink, fit(i18n._("Play today's quest in Rok"), 10, 238), 'text-anchor="middle"'),
+    `<rect x="516" y="${height - 52}" width="258" height="34" rx="10" fill="${C.ink}"/>`,
+    `<rect x="516" y="${height - 54}" width="258" height="30" rx="10" fill="${C.lime}" stroke="${C.ink}" stroke-width="2"/>`,
+    text(645, height - 34, 10, C.ink, fit(i18n._("Play today's quest in Rok"), 10, 238), 'text-anchor="middle"'),
     '</svg>',
   );
   return p.join('');

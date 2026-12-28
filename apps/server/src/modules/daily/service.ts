@@ -557,13 +557,14 @@ export class DailyService {
   }
 
   /**
-   * Today's recap picture of a Discord chat, for `userId`'s /share there once they finished. Sharing
-   * makes them one of the chat's players (as a launch there does), so the picture and its cards count them.
+   * The picture for `userId`'s /share once they finished today's quest: their own result only, so it
+   * spoils nobody else's before the daily report. Sharing in a chat makes them one of its players (as
+   * a launch there does), so its reports count them.
    */
-  shareRecap(userId: string, communityId: string, scope: 'server' | 'chat', locale: Locale): Promise<Buffer> {
+  shareCard(userId: string, communityId: string, locale: Locale): Promise<Buffer> {
     const now = this.now();
     this.boards.noteMember(communityId, userId, now);
-    return recapPng(this.boards.recapData(dayNumberAt(now), communityId, scope), locale);
+    return recapPng(this.boards.playerCard(userId, dayNumberAt(now)), locale);
   }
 
   private view(row: RunRow, practice: boolean): DailyAttemptView {

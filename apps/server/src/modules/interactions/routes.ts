@@ -157,13 +157,13 @@ export function registerInteractionRoutes(app: FastifyInstance, { env, launches,
   const afterReply = new WeakMap<FastifyRequest, () => void>();
   const seen = new SeenInteractions();
 
-  /** Adds the chat's recap picture to a /share reply once it is posted; drawing it may not fit Discord's 3 seconds. */
-  const addShareRecap = async (token: string, userId: string, community: Community, locale: Locale, message: AppMessage) => {
+  /** Adds the picture of their own result to a /share reply once it is posted; drawing it may not fit Discord's 3 seconds. */
+  const addShareCard = async (token: string, userId: string, community: Community, locale: Locale, message: AppMessage) => {
     try {
-      const png = await daily.shareRecap(userId, community.id, community.scope, locale);
+      const png = await daily.shareCard(userId, community.id, locale);
       await discord.editFollowUp(token, '@original', { ...message, image: { png, filename: 'recap.png' } });
     } catch (err) {
-      console.warn('Share recap skipped:', err instanceof Error ? err.message : err);
+      console.warn('Share picture skipped:', err instanceof Error ? err.message : err);
       captureError(err, { job: 'discord-share' });
     }
   };
@@ -246,7 +246,7 @@ export function registerInteractionRoutes(app: FastifyInstance, { env, launches,
         components: [playNowRow(locale, DAILY_PATH)],
       };
       const token = interaction.token;
-      if (token && community) afterReply.set(req, () => void addShareRecap(token, userId, community, locale, message));
+      if (token && community) afterReply.set(req, () => void addShareCard(token, userId, community, locale, message));
       // Display names are anyone's text: nothing in them may ping.
       return { type: RESPONSE.MESSAGE, data: { ...message, allowed_mentions: { parse: [] } } };
     });

@@ -188,7 +188,7 @@ describe('slash commands', () => {
     expect(tr.data.components[0].components[0].label).toBe('Şimdi oyna!');
   });
 
-  it('/share posts a finished quest in the channel and adds the recap picture after', async () => {
+  it('/share posts a finished quest in the channel and adds the picture after', async () => {
     const number = await attempt('42', { status: 'won', playerMoves: 18, stars: 3, endedAt: Date.now() });
     const edit = vi.spyOn(t.discord, 'editFollowUp').mockResolvedValue({ id: 'm1' });
     const res = (await send(command('share'))).json();

@@ -640,6 +640,11 @@ msgstr "{name} проходит за {moves}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts
+msgid "{name} didn't clear it"
+msgstr "{name}: не пройдено"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/recap.ts
 msgid "Nobody cleared it yet"
 msgstr "Пока никто не прошёл"
 
@@ -662,6 +667,11 @@ msgstr "Этот чат"
 #: apps/server/src/modules/daily/recap.ts
 msgid "Everyone"
 msgstr "Все"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/recap.ts
+msgid "Rok · Quest #{number}"
+msgstr "Rok · Задание #{number}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts

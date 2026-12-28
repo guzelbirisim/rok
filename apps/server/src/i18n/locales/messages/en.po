@@ -640,6 +640,11 @@ msgstr "{name} clears it in {moves}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts
+msgid "{name} didn't clear it"
+msgstr "{name} didn't clear it"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/recap.ts
 msgid "Nobody cleared it yet"
 msgstr "Nobody cleared it yet"
 
@@ -662,6 +667,11 @@ msgstr "This chat"
 #: apps/server/src/modules/daily/recap.ts
 msgid "Everyone"
 msgstr "Everyone"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/recap.ts
+msgid "Rok · Quest #{number}"
+msgstr "Rok · Quest #{number}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts

@@ -640,6 +640,11 @@ msgstr "{name} la supera en {moves}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts
+msgid "{name} didn't clear it"
+msgstr "{name} no la superó"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/recap.ts
 msgid "Nobody cleared it yet"
 msgstr "Nadie la ha superado aún"
 
@@ -662,6 +667,11 @@ msgstr "Este chat"
 #: apps/server/src/modules/daily/recap.ts
 msgid "Everyone"
 msgstr "Todos"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/recap.ts
+msgid "Rok · Quest #{number}"
+msgstr "Rok · Misión #{number}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/recap.ts

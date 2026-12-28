@@ -252,10 +252,10 @@ export function PrivacyPage() {
           <Trans>
             When you start the Daily quest in a Discord chat, Rok may say there that you played, without your result. Once a day, when
             someone opens Rok there, it may post yesterday's results. These show players' display names and may mention players. When you
-            use <code>/share</code>, Rok posts your Daily quest result in that chat with your display name and the chat's recap picture, and
-            counts you among that chat's players on its Daily quest posts. <code>/status</code> only shows you what Rok already has. When
-            you share a recap or a game, you pick the chats in Discord's own share window; Rok uploads the picture to Discord for you and
-            doesn't keep your Discord sign-in. If you turn on streak reminders in Settings, Rok sends you a direct message before your
+            use <code>/share</code>, Rok posts your Daily quest result in that chat with your display name and a picture of your own result,
+            and counts you among that chat's players on its Daily quest posts. <code>/status</code> only shows you what Rok already has.
+            When you share a recap or a game, you pick the chats in Discord's own share window; Rok uploads the picture to Discord for you
+            and doesn't keep your Discord sign-in. If you turn on streak reminders in Settings, Rok sends you a direct message before your
             streak ends, until you turn them off.
           </Trans>
         </p>
