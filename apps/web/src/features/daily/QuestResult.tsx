@@ -3,7 +3,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import type { DailyAttemptView, DailyLeaderboard } from '@rok/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, Flame, Image, RotateCcw, Send, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Flame, Image, RotateCcw, Send, Sparkles, Undo2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { burstConfetti } from '@/lib/confetti';
@@ -16,7 +16,7 @@ import { cn } from '@/lib/utils';
 import { useSession } from '@/stores/session';
 import { Button } from '@/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/ui/dialog';
-import { InfoHint } from '@/ui/kit';
+import { InfoHint, Term } from '@/ui/kit';
 import { MoveTiles } from '@/ui/kit/MoveTiles';
 import { Panel } from '@/ui/kit/Panel';
 import { Stars } from '@/ui/kit/Stars';
@@ -24,9 +24,13 @@ import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { CommunityInvite } from '../community/CommunityInvite';
 import { endingText, formatDuration, shareLine } from './daily';
 import { NextIn } from './NextIn';
-import { PanelLabel } from './QuestParts';
+import { PastQuestsButton } from './PastQuestsDialog';
+import { PanelLabel, PracticeChip } from './QuestParts';
 import { podium, podiumFooter } from './quest';
 import { ShareButton } from './ShareButton';
+
+/** Two of the big buttons fit side by side on a phone. */
+const PHONE_BUTTON = 'max-sm:min-h-12 max-sm:px-4 max-sm:text-base';
 
 interface Props {
   attempt: DailyAttemptView;
@@ -37,44 +41,65 @@ interface Props {
   nextAt: number;
   /** Finished just now: play the stars, the jingle and the streak bump. */
   fresh: boolean;
+  /** A practice run of this quest is waiting to be finished. */
+  practiceRunning: boolean;
+  startingPractice: boolean;
+  /** Play the quest again (or go on with the practice run). */
+  onPractice: () => void;
+  /** An older day's quest, not today's. */
+  past?: boolean;
+  /** From a practice run's result back to the one that counts; null when there is none. */
+  onBack: (() => void) | null;
 }
 
 /** Canvas 04 and 29, and the out-of-moves version: how your quest went, and the podium. */
-export function QuestResult({ attempt, streak, board, nextAt, fresh }: Props) {
+export function QuestResult({
+  attempt,
+  streak,
+  board,
+  nextAt,
+  fresh,
+  past = false,
+  practiceRunning,
+  startingPractice,
+  onPractice,
+  onBack,
+}: Props) {
   const { t, i18n } = useLingui();
   const won = attempt.status === 'won';
-  const share = shareLine(i18n, attempt, streak);
-  const before = won ? streak - 1 : null;
+  const { accuracy, practice, stars } = attempt;
+  const share = practice ? null : shareLine(i18n, attempt, streak);
   const me = useSession((s) => s.user);
   const [bump, setBump] = useState(false);
   const moves = t`${plural(attempt.playerMoves, { one: '# move', other: '# moves' })}`;
   const number = attempt.number;
   const ending = attempt.ending ? t(endingText(attempt.ending)) : null;
-  const streakText = before !== null && fresh ? `x${before} → x${streak}` : `x${streak}`;
+  const streakText = fresh && !past && streak > 0 ? `x${streak - 1} → x${streak}` : `x${streak}`;
   const tiles = attempt.quality ?? Array.from({ length: attempt.playerMoves }, () => null);
 
-  // Stars chime one after another with the pop, then the jingle, then the streak bumps.
+  // The jingle, then the streak bumps. The stars come a few seconds later, once the server has checked the moves.
   useEffect(() => {
     if (!fresh) return;
-    if (!won) {
-      playSound('lose');
-      return;
-    }
-    burstConfetti();
-    const timers = [
-      ...Array.from({ length: attempt.stars }, (_, i) => window.setTimeout(() => playSound('star', { rate: 1 + i * 0.12 }), i * 160)),
-      window.setTimeout(() => playSound('win'), 700),
-      window.setTimeout(() => {
-        setBump(true);
-        playSound('streak');
-      }, 1800),
-    ];
+    if (won) burstConfetti();
+    playSound(won ? 'win' : 'lose');
+    // Playing keeps the streak, win or lose.
+    if (practice || past) return;
+    const timer = window.setTimeout(() => {
+      setBump(true);
+      playSound('streak');
+    }, 1100);
+    return () => clearTimeout(timer);
+  }, [fresh, won, practice, past]);
+  useEffect(() => {
+    if (!fresh || !stars) return;
+    const timers = Array.from({ length: stars }, (_, i) => window.setTimeout(() => playSound('star', { rate: 1 + i * 0.12 }), i * 160));
     return () => timers.forEach(clearTimeout);
-  }, [fresh, won, attempt.stars]);
+  }, [fresh, stars]);
 
   return (
     <div className="grid gap-6 py-2 md:min-h-[calc(100dvh-var(--shell-top,84px)-4rem)] md:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] md:items-center">
       <div className="flex flex-col items-center gap-4 text-center md:items-start md:text-left">
+        {practice && <PracticeChip />}
         <span className="arcade-label text-sm text-muted-foreground">
           {won ? <Trans>Quest #{number} cleared</Trans> : <Trans>Quest #{number} over</Trans>}
         </span>
@@ -90,24 +115,40 @@ export function QuestResult({ attempt, streak, board, nextAt, fresh }: Props) {
           {won ? <Trans>Victory!</Trans> : attempt.ending === 'move-limit' ? <Trans>Out of moves</Trans> : <Trans>Not today</Trans>}
         </h1>
         <div className="flex flex-wrap items-center justify-center gap-4">
-          <Stars value={attempt.stars} size="xl" animate={fresh} className="max-sm:[&_svg]:size-12" />
+          <Stars value={stars ?? 0} size="xl" animate={fresh} className="max-sm:[&_svg]:size-12" />
           <span className="font-display text-xl tabular-nums">
             {moves} · {formatDuration(attempt.timeMs)}
           </span>
         </div>
-        {won && attempt.safetyNetUsed && (
+        {accuracy !== null ? (
+          <p className="font-bold">
+            <Term id="accuracy">
+              <Trans>Accuracy</Trans>
+            </Term>{' '}
+            <span className="font-display tabular-nums">{accuracy}</span>
+          </p>
+        ) : (
+          won &&
+          stars === null && (
+            <p role="status" className="text-sm font-semibold text-muted-foreground">
+              <Trans>Checking your moves for stars...</Trans>
+            </p>
+          )
+        )}
+        {practice && (
           <p className="text-sm font-semibold text-muted-foreground">
-            <Trans>Your safety net caught one move, so 2 stars was the top today.</Trans>
+            <Trans>Practice doesn't count for stars, streaks or the board.</Trans>
           </p>
         )}
         {!won && ending && (
           <p className="font-semibold text-muted-foreground">
-            <Trans>{ending}. Come back tomorrow!</Trans>
+            {practice || past ? ending : <Trans>{ending}. Try again for practice, or come back tomorrow!</Trans>}
           </p>
         )}
+        {/* On phones the buttons come before the squares, the rest after: a long quest has a hundred of them. */}
         {tiles.length > 0 && (
-          <div className="flex items-start gap-2">
-            <MoveTiles moves={tiles} size="sm" className="max-w-[36rem]" />
+          <div className="flex items-start gap-2 max-md:order-1">
+            <MoveTiles moves={tiles} size={tiles.length > 40 ? 'xs' : 'sm'} className="max-w-[36rem]" />
             <InfoHint title={t`Your moves`}>
               <Trans>
                 One square per move you made: green is good, yellow with a dot is an inaccuracy, orange with a ? is a mistake, red with ??
@@ -116,7 +157,7 @@ export function QuestResult({ attempt, streak, board, nextAt, fresh }: Props) {
             </InfoHint>
           </div>
         )}
-        {won ? (
+        {!practice && !past && (
           <Panel className="flex items-center gap-3 px-4 py-2.5">
             <Flame aria-hidden className={cn('size-6 fill-warning text-star', bump && 'animate-streak-bump')} />
             <span key={bump ? 'after' : 'before'} className={cn('arcade-label text-lg text-foreground', bump && 'animate-title-slam')}>
@@ -124,34 +165,83 @@ export function QuestResult({ attempt, streak, board, nextAt, fresh }: Props) {
             </span>
             <BestStreak />
           </Panel>
-        ) : (
-          <NextIn at={nextAt} />
         )}
         <div className="flex w-full flex-wrap justify-center gap-3 md:justify-start">
-          {share && <ShareButton text={share} />}
-          {attempt.gameId && (
-            <Button variant="secondary" size="lg" asChild>
-              <Link to="/games/$id" params={{ id: attempt.gameId }}>
-                <RotateCcw /> <Trans>Replay</Trans>
-              </Link>
+          {share && <ShareButton text={share} className={PHONE_BUTTON} />}
+          <Button
+            variant={practice ? 'primary' : 'secondary'}
+            size="lg"
+            className={PHONE_BUTTON}
+            disabled={startingPractice}
+            onClick={onPractice}
+          >
+            <Undo2 /> {practiceRunning ? <Trans>Continue practice</Trans> : <Trans>Try again</Trans>}
+          </Button>
+          {practice && onBack && (
+            <Button variant="secondary" size="lg" className={PHONE_BUTTON} onClick={onBack}>
+              <ArrowLeft /> <Trans>Your result</Trans>
             </Button>
           )}
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-2 md:justify-start">
+        <div className="flex flex-wrap items-center justify-center gap-2 max-md:order-1 md:justify-start">
           {attempt.gameId && (
-            <Button variant="quiet" size="sm" asChild>
-              <Link to="/games/$id/review" params={{ id: attempt.gameId }}>
-                <Sparkles /> <Trans>Review</Trans>
-              </Link>
-            </Button>
+            <>
+              <Button variant="quiet" size="sm" asChild>
+                <Link to="/games/$id" params={{ id: attempt.gameId }}>
+                  <RotateCcw /> <Trans>Replay</Trans>
+                </Link>
+              </Button>
+              <Button variant="quiet" size="sm" asChild>
+                <Link to="/games/$id/review" params={{ id: attempt.gameId }}>
+                  <Sparkles /> <Trans>Review</Trans>
+                </Link>
+              </Button>
+            </>
           )}
-          <RecapButton number={attempt.number} />
-          {won && <NextIn at={nextAt} className="ml-2" />}
+          {!practice && <RecapButton number={attempt.number} />}
+          {!past && <PastQuestsButton />}
+          {!past && <NextIn at={nextAt} className="ml-2" />}
         </div>
-        <CommunityInvite place="quest" form="card" className="max-w-md" />
+        {attempt.botHealth && attempt.botHealth.length > 1 && <BotHealthChart health={attempt.botHealth} />}
+        <CommunityInvite place="quest" form="card" className="max-w-md max-md:order-1" />
       </div>
-      <Podium board={board} meId={me?.id ?? null} />
+      <Podium board={board} meId={me?.id ?? null} past={past} />
     </div>
+  );
+}
+
+/** The bot's winning chances over the run, hidden until it's over: every jump up was a slip. */
+function BotHealthChart({ health }: { health: readonly number[] }) {
+  const { t } = useLingui();
+  const start = health[0]!;
+  const end = health.at(-1)!;
+  const points = health.map((h, i) => `${(i / (health.length - 1)) * 100},${100 - h}`).join(' ');
+  return (
+    <Panel className="flex w-full max-w-md flex-col gap-2 p-3 max-md:order-1">
+      <PanelLabel>
+        <Trans>Bot health</Trans>
+        <InfoHint title={t`Bot health`}>
+          <Trans>How likely the bot was to win, move by move. Good moves drain it, and a jump up shows where you slipped.</Trans>
+        </InfoHint>
+      </PanelLabel>
+      <svg
+        role="img"
+        aria-label={t`Bot health went from ${start} to ${end}`}
+        viewBox="0 -3 100 106"
+        preserveAspectRatio="none"
+        className="h-16 w-full rounded-[8px] bg-ink"
+      >
+        <polygon points={`0,100 ${points} 100,100`} fill="var(--pink)" fillOpacity="0.25" />
+        <polyline
+          points={points}
+          fill="none"
+          stroke="var(--pink)"
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+    </Panel>
   );
 }
 
@@ -173,12 +263,12 @@ const PLACE = {
 } as const;
 
 /** The day's top three, on blocks (a list on phones), plus who missed and who is still playing. */
-function Podium({ board, meId }: { board: DailyLeaderboard | undefined; meId: string | null }) {
+function Podium({ board, meId, past }: { board: DailyLeaderboard | undefined; meId: string | null; past: boolean }) {
   const { t, i18n } = useLingui();
   if (!board) return null;
   const top = podium(board.entries);
   const footer = podiumFooter(i18n, board, meId);
-  const label = board.scope === 'guild' ? t`This server's podium` : t`Today's podium`;
+  const label = board.scope === 'guild' ? t`This server's podium` : past ? t`Podium` : t`Today's podium`;
   return (
     <section className="flex flex-col gap-4">
       <PanelLabel className="self-center text-base">{label}</PanelLabel>

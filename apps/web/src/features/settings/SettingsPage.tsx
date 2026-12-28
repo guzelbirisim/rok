@@ -2,6 +2,7 @@ import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { READY_LOCALES } from '@rok/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Languages, LogIn, LogOut, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 import { toast } from 'sonner';
@@ -12,6 +13,7 @@ import { isDiscord } from '@/lib/discord';
 import { isLanguageSetting, LOCALE_NAMES } from '@/lib/i18n/locale';
 import { previewSound } from '@/lib/sound';
 import { track } from '@/lib/telemetry';
+import { errorMessage, useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/stores/session';
 import { CLOCK_POSITIONS, type ClockPosition, SOUND_CATEGORIES, type SoundCategory, useSettings } from '@/stores/settings';
@@ -53,6 +55,7 @@ export function SettingsPage() {
             <AnimationSetting />
             <HighlightSetting />
             <TipsSetting />
+            {signedIn && <StreakReminderSetting />}
             <UsageDataSetting />
           </Panel>
           {signedIn && <ChesscomAccount />}
@@ -222,6 +225,31 @@ function SoundSetting() {
         );
       })}
     </>
+  );
+}
+
+/** Kept on the server: Rok writes to you on Discord, so it isn't a setting of this device. */
+function StreakReminderSetting() {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const reminder = useQuery(trpc.daily.reminder.queryOptions());
+  const set = useMutation(trpc.daily.setReminder.mutationOptions());
+  return (
+    <SwitchRow
+      title={<Trans>Streak reminder</Trans>}
+      hint={<Trans>A Discord message 6 hours before your Daily quest streak ends. Rok sends one now to check it works.</Trans>}
+      checked={set.isPending ? set.variables.on : (reminder.data?.on ?? false)}
+      disabled={!reminder.isSuccess || set.isPending}
+      onCheckedChange={(on) =>
+        set.mutate(
+          { on },
+          {
+            onSuccess: (now) => queryClient.setQueryData(trpc.daily.reminder.queryKey(), now),
+            onError: (err) => toast.error(errorMessage(err)),
+          },
+        )
+      }
+    />
   );
 }
 

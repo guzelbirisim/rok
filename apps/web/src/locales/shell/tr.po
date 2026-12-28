@@ -556,8 +556,8 @@ msgid "OK"
 msgstr "İdare eder"
 
 #: apps/web/src/ui/kit/glossary.ts
-msgid "One new winning position each day, the same for everyone. Win it in as few moves as you can."
-msgstr "Her gün herkes için aynı, yeni bir kazanan pozisyon. Olabildiğince az hamlede kazan."
+msgid "One new winning position each day, the same for everyone. Checkmate the bot, with moves as good as you can find."
+msgstr "Her gün herkese aynı, yeni bir kazanan konum. Bulabildiğin en iyi hamlelerle botu mat et."
 
 #: apps/web/src/ui/kit/glossary.ts
 msgid "One piece attacks two enemy pieces at once. Your opponent can save only one of them."

@@ -216,7 +216,7 @@ const interactions = new Counter({
 const INTERACTION_TYPES: Record<number, string> = { 1: 'ping', 2: 'command', 3: 'component', 4: 'autocomplete', 5: 'modal' };
 const dailyCards = new Counter({
   name: 'rok_daily_card_writes_total',
-  help: 'Daily quest messages: card posts and edits, next-day summaries, by result',
+  help: 'Daily quest messages: play message posts and edits, daily reports (summary), by result',
   labelNames: ['action', 'result'],
   registers,
 });

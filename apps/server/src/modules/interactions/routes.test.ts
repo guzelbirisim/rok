@@ -171,7 +171,7 @@ describe('slash commands', () => {
   });
 
   it('/status shows your result, streak and the server, in your language', async () => {
-    const number = await attempt('42', { status: 'won', playerMoves: 18, endedAt: Date.now() });
+    const number = await attempt('42', { status: 'won', playerMoves: 18, stars: 3, endedAt: Date.now() });
     // Someone who opened Rok in the server before: they count among its players.
     t.services.daily.boards.noteMember('g1', '42', Date.now());
     const res = (await send(command('status'))).json();
@@ -189,8 +189,8 @@ describe('slash commands', () => {
   });
 
   it('/share posts a finished quest in the channel and adds the recap picture after', async () => {
-    const number = await attempt('42', { status: 'won', playerMoves: 18, endedAt: Date.now() });
-    const edit = vi.spyOn(t.discord, 'editFollowUp').mockResolvedValue({ id: 'm1', attachmentId: 'a1' });
+    const number = await attempt('42', { status: 'won', playerMoves: 18, stars: 3, endedAt: Date.now() });
+    const edit = vi.spyOn(t.discord, 'editFollowUp').mockResolvedValue({ id: 'm1' });
     const res = (await send(command('share'))).json();
     expect(res).toEqual({
       type: 4,

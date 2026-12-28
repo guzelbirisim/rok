@@ -79,7 +79,7 @@ export interface Services {
   handoffs: LoginHandoffs;
   /** Where Play now! presses in Discord should open the Activity (handed out at sign-in). */
   launches: LaunchIntents;
-  /** What each Discord community plays, for the launch card and the next-day summary. */
+  /** What each Discord community plays, for the daily report. */
   plays: CommunityPlays;
   /** Discord servers, group DMs and DMs Rok is used in, with server names and counts (owner's view). */
   communities: CommunitiesService;
@@ -132,7 +132,7 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
   const tournaments = new TournamentService({ db, events, rooms, sessions, time: systemTime, random: Math.random });
   const roomBoards = new RoomBoardsService({ events, rooms, sessions, time: systemTime });
   const chaosQueue = new ChaosQueueService({ rooms, events, sessions, time: systemTime });
-  const plays = new CommunityPlays({ db, events, rooms, sessions, users, time: systemTime });
+  const plays = new CommunityPlays({ db, events, rooms, users, time: systemTime });
   const communities = new CommunitiesService({ db, discord, time: systemTime });
   const announcements = new ReleaseAnnouncer({
     db,
@@ -178,6 +178,8 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     discord,
     events,
     plays,
+    buttons: env.DISCORD_PUBLIC_KEY !== undefined,
+    siteUrl: env.PUBLIC_URL,
     secret: env.SESSION_SECRET,
   });
   const achievements = new AchievementsService({ db, events, modes, time: systemTime, learn, daily, games, tournaments });
@@ -240,7 +242,7 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
       roomBoards.stop();
       chaosQueue.stop();
       sessions.stop();
-      daily.cards.stop();
+      daily.stop();
       plays.stop();
       communities.stop();
       achievements.stop();

@@ -5,7 +5,8 @@ import { type MoveQuality, TILE_LEGEND, type TileKind, tileLook } from './move-t
 export interface MoveTilesProps {
   /** One entry per move, in order; `null` while it hasn't been analyzed. */
   moves: readonly (MoveQuality | null)[];
-  size?: 'sm' | 'md';
+  /** `xs` fits the hundred moves of a long quest in a few rows. */
+  size?: 'xs' | 'sm' | 'md';
   /** Show what the colors and marks mean under the tiles. */
   legend?: boolean;
   className?: string;
@@ -19,9 +20,13 @@ const KIND_BG: Record<TileKind, string> = {
   pending: 'bg-surface-2',
 };
 
-const SIZES = { sm: 'size-5 rounded-[5px] border-2 text-[11px]', md: 'size-7 rounded-[7px] border-3 text-sm' };
+const SIZES = {
+  xs: 'size-3 rounded-[3px] border text-[9px]',
+  sm: 'size-5 rounded-[5px] border-2 text-[11px]',
+  md: 'size-7 rounded-[7px] border-3 text-sm',
+};
 
-function Tile({ kind, mark, size }: { kind: TileKind; mark: string; size: 'sm' | 'md' }) {
+function Tile({ kind, mark, size }: { kind: TileKind; mark: string; size: keyof typeof SIZES }) {
   return (
     <span
       aria-hidden
@@ -40,7 +45,7 @@ export function MoveTiles({ moves, size = 'md', legend = false, className }: Mov
   const { t, i18n } = useLingui();
   return (
     <div className={cn('flex flex-col gap-2', className)}>
-      <ol aria-label={t`Your moves`} className="flex flex-wrap gap-1">
+      <ol aria-label={t`Your moves`} className={cn('flex flex-wrap', size === 'xs' ? 'gap-0.5' : 'gap-1')}>
         {moves.map((q, i) => {
           const look = tileLook(q);
           const move = i + 1;

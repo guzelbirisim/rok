@@ -11,8 +11,9 @@ const team: PlayerInfo = { kind: 'team', name: 'Team', members: [{ id: 'c', name
 const game = (white: PlayerInfo, black: PlayerInfo, result: GameSummary['result']) => ({ white, black, result });
 
 describe('questRowStars', () => {
-  it('shows the stars the server stored, so a win the safety net helped gets 2, not the 3 its moves would', () => {
-    expect(questRowStars({ moveCount: 21, meta: { quest: { stars: 2, safetyNetUsed: true } } }, 'win')).toBe(2);
+  it('shows the stars the server stored, not the ones its moves would get, and none until it has them', () => {
+    expect(questRowStars({ moveCount: 21, meta: { quest: { stars: 2 } } }, 'win')).toBe(2);
+    expect(questRowStars({ moveCount: 21, meta: { quest: { stars: null } } }, 'win')).toBeNull();
   });
 
   it('counts moves for Daily games stored before stars were kept', () => {
@@ -123,6 +124,7 @@ describe('history rows', () => {
 
   it('labels the chip by where the game came from', () => {
     expect(rowChip(en, row({ origin: 'daily' }))).toBe('Quest');
+    expect(rowChip(en, row({ origin: 'daily', meta: { quest: { stars: 1, practice: true } } }))).toBe('Quest practice');
     expect(rowChip(en, row({ origin: 'computer', black: { kind: 'ai', level: 5 } }))).toBe('Bot · Club player');
     expect(rowChip(en, row({ mode: 'bughouse' }))).toBe('Bughouse');
     expect(rowChip(en, row({ mode: 'simul', timeControl: null }))).toBe('Simul');

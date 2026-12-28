@@ -60,7 +60,7 @@ export function attemptOutcome(
 
 /**
  * The text Share posts or copies: "Rok daily quest #4 ⭐⭐⭐ Cleared in 23 moves · 4:12 🔥3" or
- * "Rok daily quest #4 ❌ Lost in 31 moves"; null while the quest is on.
+ * "Rok daily quest #4 ❌ Lost in 31 moves"; null while the quest is on. No stars until a win has them.
  */
 export function shareLine(
   i18n: I18n,
@@ -86,5 +86,6 @@ export function shareLine(
   }
   const cleared = i18n._(msg`${plural(moves, { one: 'Cleared in # move', other: 'Cleared in # moves' })}`);
   const fire = streak > 0 ? ` 🔥${streak}` : '';
-  return `${head} ${starsText(attempt.stars)} ${cleared} · ${formatDuration(attempt.timeMs)}${fire}`;
+  const stars = attempt.stars === null ? '' : ` ${starsText(attempt.stars)}`;
+  return `${head}${stars} ${cleared} · ${formatDuration(attempt.timeMs)}${fire}`;
 }

@@ -427,7 +427,6 @@ msgid "Share your Daily quest result in this chat"
 msgstr "Günlük görev sonucunu bu sohbette paylaş"
 
 #. js-lingui-explicit-id
-#: apps/server/src/modules/daily/cards.ts
 #: apps/server/src/modules/interactions/commands.ts
 msgid "{days} day streak 🔥"
 msgstr "{days} günlük seri 🔥"
@@ -484,116 +483,6 @@ msgstr "Önce #{number} numaralı Günlük görevi oyna, sonra sonucunu paylaş.
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/feed.ts
-msgid "Classic"
-msgstr "Klasik"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/feed.ts
-msgid "Bughouse"
-msgstr "Bughouse"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/feed.ts
-msgid "Chaos Duel"
-msgstr "Kaos Düellosu"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/feed.ts
-msgid "Chaos Free-for-all"
-msgstr "Kaos Herkes Tek"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/feed.ts
-msgid "4 Player Chess"
-msgstr "4 Kişilik Satranç"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/feed.ts
-msgid "Hand and brain"
-msgstr "El ve beyin"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/feed.ts
-msgid "Simul"
-msgstr "Simultane"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/feed.ts
-msgid "by checkmate"
-msgstr "şah matla"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/feed.ts
-msgid "on time"
-msgstr "süre bitince"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/feed.ts
-msgid "by resignation"
-msgstr "terk ederek"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/feed.ts
-msgid "by abandonment"
-msgstr "oyunu bıraktığı için"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/feed.ts
-msgid "by agreement"
-msgstr "anlaşmayla"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/feed.ts
-msgid "by stalemate"
-msgstr "pat ile"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/feed.ts
-msgid "by insufficient material"
-msgstr "yetersiz taşla"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/feed.ts
-msgid "by repetition"
-msgstr "tekrarla"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/feed.ts
-msgid "by the 50-move rule"
-msgstr "50 hamle kuralıyla"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/feed.ts
-msgid "{players} drew"
-msgstr "{players} berabere kaldı"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/feed.ts
-msgid "{winners} beat {losers}"
-msgstr "{winners}, {losers} karşısında kazandı"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/feed.ts
-msgid "{winners} won"
-msgstr "{winners} kazandı"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/feed.ts
-msgid "{losers} lost"
-msgstr "{losers} kaybetti"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/feed.ts
-msgid "The arena {name} started"
-msgstr "Arena {name} başladı"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/feed.ts
-msgid "The round robin {name} started"
-msgstr "Round robin {name} başladı"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/feed.ts
 msgid "{winner} won the arena {name}"
 msgstr "{winner} arenayı kazandı: {name}"
 
@@ -611,11 +500,6 @@ msgstr "Arena {name} bitti"
 #: apps/server/src/modules/interactions/feed.ts
 msgid "The round robin {name} is over"
 msgstr "Round robin {name} bitti"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/feed.ts
-msgid "{count, plural, one {{players} is playing} other {{players} are playing}}"
-msgstr "{count, plural, one {{players} oynuyor} other {{players} oynuyor}}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/launches.ts
@@ -650,31 +534,6 @@ msgstr "Hamle süreleri hamle sayısıyla aynı olmalı"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/card-images.ts
-msgid "Latest game · {game}"
-msgstr "Son oyun · {game}"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/daily/card-images.ts
-msgid "won"
-msgstr "kazandı"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/daily/card-images.ts
-msgid "Draw"
-msgstr "Berabere"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/daily/card-images.ts
-msgid "{moves, plural, one {# move} other {# moves}}"
-msgstr "{moves, plural, one {# hamle} other {# hamle}}"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/daily/card-images.ts
-msgid "Last move"
-msgstr "Son hamle"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/daily/card-images.ts
 msgid "Rok · Yesterday · {date}"
 msgstr "Rok · Dün · {date}"
 
@@ -705,18 +564,8 @@ msgstr "Round robin şampiyonu"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
-msgid "{name} is playing the Daily quest"
-msgstr "{name} Günlük görevi oynuyor"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/daily/cards.ts
 msgid "{name} played the Daily quest"
 msgstr "{name} Günlük görevi oynadı"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/daily/cards.ts
-msgid "{others, plural, one {{name} and # other are playing the Daily quest} other {{name} and # others are playing the Daily quest}}"
-msgstr "{others, plural, one {{name} ve # kişi daha Günlük görevi oynuyor} other {{name} ve # kişi daha Günlük görevi oynuyor}}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
@@ -725,28 +574,8 @@ msgstr "{others, plural, one {{name} ve # kişi daha Günlük görevi oynadı} o
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
-msgid "Today's Daily quest is waiting!"
-msgstr "Bugünün Günlük görevi seni bekliyor!"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/daily/cards.ts
-msgid "{name} opened Rok."
-msgstr "{name} Rok'u açtı."
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/daily/cards.ts
-msgid "No games yet today. Come play!"
-msgstr "Bugün henüz oyun yok. Gel oyna!"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/daily/cards.ts
-msgid "{left, plural, one {and # more game going on} other {and # more games going on}}"
-msgstr "{left, plural, one {# oyun daha sürüyor} other {# oyun daha sürüyor}}"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/daily/cards.ts
-msgid "and {left} more today"
-msgstr "bugün {left} tane daha"
+msgid "Daily report"
+msgstr "Günlük rapor"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
@@ -777,6 +606,16 @@ msgstr "En uzun seri: {name}, üst üste {wins} galibiyet"
 #: apps/server/src/modules/daily/cards.ts
 msgid "{left, plural, one {and # more tournament} other {and # more tournaments}}"
 msgstr "{left, plural, one {# turnuva daha} other {# turnuva daha}}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+msgid "{days, plural, one {The server streak ended after # day} other {The server streak ended after # days}}"
+msgstr "{days, plural, one {Sunucu serisi # gün sonra bitti} other {Sunucu serisi # gün sonra bitti}}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/cards.ts
+msgid "{days, plural, one {Server streak: # day} other {Server streak: # days}}"
+msgstr "{days, plural, one {Sunucu serisi: # gün} other {Sunucu serisi: # gün}}"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/cards.ts
@@ -854,14 +693,44 @@ msgid "Play today's quest in Rok"
 msgstr "Bugünkü görevi Rok'ta oyna"
 
 #. js-lingui-explicit-id
+#: apps/server/src/modules/daily/reminders.ts
+msgid "Streak reminders are on. I'll message you here when your Daily quest streak is about to end."
+msgstr "Seri hatırlatmaları açık. Günlük görev serin bitmek üzereyken sana buradan yazacağım."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/reminders.ts
+msgid "Discord won't let Rok message you. Allow direct messages, and add Rok to your account or join a server that has it."
+msgstr "Discord, Rok'un sana yazmasına izin vermiyor. Özel mesajlara izin ver ve Rok'u hesabına ekle ya da Rok'un olduğu bir sunucuya katıl."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/reminders.ts
+msgid "🔥 Your {days} day streak ends in {hours, plural, one {# hour} other {# hours}}. Play today's Daily quest to keep it, win or lose!"
+msgstr "🔥 {days} günlük serin {hours, plural, one {# saat} other {# saat}} sonra bitiyor. Korumak için bugünün Günlük görevini oyna, kazansan da kaybetsen de olur!"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/reminders.ts
+msgid "You can turn these reminders off in Settings."
+msgstr "Bu hatırlatmaları Ayarlar'dan kapatabilirsin."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/service.ts
+msgid "You already played today. Come back tomorrow!"
+msgstr "Bugün zaten oynadın. Yarın yine gel!"
+
+#. js-lingui-explicit-id
 #: apps/server/src/modules/daily/service.ts
 msgid "Finish quest #{number} first"
 msgstr "Önce #{number} numaralı görevi bitir"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/service.ts
-msgid "You already played today. Come back tomorrow!"
-msgstr "Bugün zaten oynadın. Yarın yine gel!"
+msgid "Quest #{number} isn't out yet"
+msgstr "Görev #{number} henüz çıkmadı"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/service.ts
+msgid "Start quest #{number} first"
+msgstr "Önce #{number} numaralı göreve başla"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/service.ts
@@ -901,11 +770,6 @@ msgstr "Bilgisayar şu an meşgul. Birazdan tekrar dene."
 #: apps/server/src/modules/daily/service.ts
 msgid "The computer got stuck. Try that move again."
 msgstr "Bilgisayar takıldı. O hamleyi tekrar dene."
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/daily/service.ts
-msgid "Start quest #{number} first"
-msgstr "Önce #{number} numaralı göreve başla"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/service.ts

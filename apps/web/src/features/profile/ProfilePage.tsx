@@ -1,9 +1,9 @@
 import { plural } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
+import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import type { DailyHistory, DailyHistoryDay, ProfileSummary, WinLossRecord } from '@rok/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { Flame, Handshake, History, Link2, Search, Settings, Trophy, X } from 'lucide-react';
+import { Flame, Handshake, History, Link2, Search, Settings, Snowflake, Trophy, X } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import type { IllustrationName } from '@/assets/illustrations';
 import { CommunityInvite } from '@/features/community/CommunityInvite';
@@ -22,6 +22,7 @@ import { StatPill } from '@/ui/kit/StatPill';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { Skeleton } from '@/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
+import { PlayPastQuest } from '../daily/PastQuestsDialog';
 import { PlayerRatings } from '../rating/PlayerRatings';
 import { Achievements } from './Achievements';
 import { ChesscomGames } from './ChesscomGames';
@@ -198,6 +199,7 @@ function Quests({
       </Panel>
     );
   const weeks = questWeeks(history.days, WEEKS);
+  const { ready, daysToGo } = history.stats.freeze;
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,23rem)]">
       <div className="flex min-w-0 flex-col gap-3">
@@ -217,14 +219,28 @@ function Quests({
             <span className="arcade-label flex items-center gap-1 text-xs text-muted-foreground">
               <Trans>Day streak</Trans>
               <InfoHint title={t`Day streak`}>
-                <Trans>Days in a row you cleared the Daily quest. A day you miss or lose starts it again.</Trans>
+                <Trans>
+                  Days in a row you played the Daily quest, win or lose. Every 7 days you play earn a streak freeze, which covers one missed
+                  day. You can hold one at a time.
+                </Trans>
               </InfoHint>
+            </span>
+            <span className="mt-2 flex items-center gap-1 text-xs font-bold text-muted-foreground">
+              <Snowflake aria-hidden className={cn('size-4', ready && 'text-accent')} />
+              {ready ? (
+                <Trans>Streak freeze ready</Trans>
+              ) : (
+                <Plural value={daysToGo} one="Freeze in # more day" other="Freeze in # more days" />
+              )}
             </span>
           </div>
           <QuestCalendar weeks={weeks} />
         </Panel>
         <p className="text-xs font-bold text-muted-foreground">
-          <Trans>Each square is a day: the number is your stars, ✕ is a quest you didn't clear, empty is missed.</Trans>
+          <Trans>
+            Each square is a day: the number is your stars, ✕ is a quest you didn't clear, a snowflake is a day your freeze covered, empty
+            is missed.
+          </Trans>
         </p>
       </div>
       <PastQuests days={history.days} />
@@ -265,6 +281,12 @@ function CalendarCell({ cell }: { cell: GridCell }) {
   if (!day) return <span className={cn(box, 'bg-white/4')} />;
   if (day.state === 'today' || day.state === 'playing')
     return <span className={cn(box, 'border-2 border-dashed border-primary')}>{day.state === 'playing' ? '…' : ''}</span>;
+  if (day.state === 'frozen')
+    return (
+      <span className={cn(box, 'arcade-edge bg-muted text-accent')}>
+        <Snowflake className="size-4" strokeWidth={3} aria-hidden />
+      </span>
+    );
   if (day.state === 'missed') return <span className={cn(box, 'arcade-edge bg-muted')} />;
   const stars = day.stars ?? 0;
   return (
@@ -316,24 +338,8 @@ function PastQuests({ days }: { days: DailyHistoryDay[] }) {
 
 function QuestDayAction({ day }: { day: DailyHistoryDay }) {
   const { t } = useLingui();
-  if (day.state === 'playing')
-    return (
-      <Button asChild size="sm">
-        <Link to="/daily">
-          <Trans>Continue</Trans>
-        </Link>
-      </Button>
-    );
-  // A missed quest has no game; a lost one can be practiced in its review.
-  if (day.state === 'failed' && day.gameId)
-    return (
-      <Button asChild size="sm" variant="secondary">
-        <Link to="/games/$id/review" params={{ id: day.gameId }}>
-          <Trans>Practice</Trans>
-        </Link>
-      </Button>
-    );
-  if (day.state === 'missed') return null;
+  // A cleared one shows its stars; the rest can be finished or practiced.
+  if (day.state !== 'won') return <PlayPastQuest day={day} />;
   const stars = <Stars value={day.stars ?? 0} size="sm" />;
   const number = day.number;
   return day.gameId ? (

@@ -19,15 +19,15 @@ const STEPS: { n: number; tint: Tint; icon: ReactNode; title: MessageDescriptor;
     n: 2,
     tint: 'sky',
     icon: <Target />,
-    title: msg`Win in 60 moves`,
-    text: msg`You start ahead of the bot. Win in 25 or fewer for three stars.`,
+    title: msg`Checkmate the bot`,
+    text: msg`You start ahead, and the bot never gives up. Play accurately for three stars.`,
   },
   {
     n: 3,
     tint: 'orange',
     icon: <Flame />,
     title: msg`Keep the streak alive`,
-    text: msg`Clear the quest every day. Your friends see your result once they play.`,
+    text: msg`Play the quest every day, win or lose. Your friends see your result once they play.`,
   },
 ];
 

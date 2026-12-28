@@ -147,7 +147,6 @@ msgstr "{0, plural, one {# partie} other {# parties}}"
 #. placeholder {0}: attempt.playerMoves
 #. placeholder {0}: day.playerMoves
 #. placeholder {0}: e.result.playerMoves
-#: apps/web/src/features/daily/quest.ts
 #: apps/web/src/features/daily/QuestResult.tsx
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
 #: apps/web/src/features/profile/questGrid.ts
@@ -161,8 +160,6 @@ msgstr "{0, plural, one {# quête} other {# quêtes}}"
 
 #. placeholder {0}: e.stars
 #. placeholder {0}: history.stats.stars
-#. placeholder {0}: track.stars
-#: apps/web/src/features/daily/quest.ts
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
 #: apps/web/src/features/profile/ProfilePage.tsx
 msgid "{0, plural, one {# star} other {# stars}}"
@@ -217,10 +214,6 @@ msgstr "{band, select, winning {Ça rend une partie de l'avantage, mais tu gagne
 msgid "{band, select, winning {You were winning.} better {You were a bit better.} worse {You were a bit worse.} other {You were losing.}}"
 msgstr "{band, select, winning {Tu gagnais.} better {Tu étais un peu mieux.} worse {Tu étais un peu moins bien.} other {Tu perdais.}}"
 
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "{best, plural, one {Your safety net caught it, so # star is the best now.} other {Your safety net caught it, so # stars is the best now.}}"
-msgstr "{best, plural, one {Ton filet de sécurité t'a rattrapé, donc # étoile au mieux maintenant.} other {Ton filet de sécurité t'a rattrapé, donc # étoiles au mieux maintenant.}}"
-
 #: apps/web/src/features/review/explainText.ts
 msgid "{best} was checkmate on the back rank."
 msgstr "{best} était un mat du couloir."
@@ -249,14 +242,18 @@ msgstr "{counted, plural, one {Sur # partie.} other {Sur # parties.}}"
 msgid "{days} days ago"
 msgstr "Il y a {days} jours"
 
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "{daysToGo, plural, one {Freeze in # more day} other {Freeze in # more days}}"
+msgstr "{daysToGo, plural, one {Protection dans # jour de jeu} other {Protection dans # jours de jeu}}"
+
 #: apps/web/src/features/profile/Achievements.tsx
 #: apps/web/src/features/profile/EstimatedRating.tsx
 msgid "{done} of {total}"
 msgstr "{done} sur {total}"
 
 #: apps/web/src/features/daily/QuestResult.tsx
-msgid "{ending}. Come back tomorrow!"
-msgstr "{ending}. Reviens demain !"
+msgid "{ending}. Try again for practice, or come back tomorrow!"
+msgstr "{ending}. Réessaie pour t'entraîner, ou reviens demain !"
 
 #: apps/web/src/features/review/RetryView.tsx
 msgid "{fixed} of {total} fixed"
@@ -286,8 +283,8 @@ msgstr "{m} min {s} s"
 msgid "{minutes} min"
 msgstr "{minutes} min"
 
+#: apps/web/src/features/daily/AttemptScreen.tsx
 #: apps/web/src/features/daily/daily.ts
-#: apps/web/src/features/daily/DailyPage.tsx
 msgid "{moves, plural, one {Cleared in # move} other {Cleared in # moves}}"
 msgstr "{moves, plural, one {Réussi en # coup} other {Réussi en # coups}}"
 
@@ -302,10 +299,6 @@ msgstr "{moves, plural, one {Abandon après # coup} other {Abandon après # coup
 #: apps/web/src/features/daily/daily.ts
 msgid "{moves, plural, one {Lost in # move} other {Lost in # moves}}"
 msgstr "{moves, plural, one {Perdu en # coup} other {Perdu en # coups}}"
-
-#: apps/web/src/features/daily/quest.ts
-msgid "{moves} left for {stars}"
-msgstr "{moves} restants pour {stars}"
 
 #: apps/web/src/features/daily/material.ts
 msgid "{n, plural, one {a bishop} other {# bishops}}"
@@ -331,6 +324,7 @@ msgstr "{n, plural, one {une tour} other {# Tours}}"
 msgid "{name} are yours"
 msgstr "{name} : c'est à toi"
 
+#: apps/web/src/features/daily/PastQuest.tsx
 #: apps/web/src/features/daily/QuestBefore.tsx
 #: apps/web/src/features/daily/QuestParts.tsx
 #: apps/web/src/features/games/gameView.ts
@@ -643,8 +637,8 @@ msgid "<0>Copy link</0>: anyone with the link can watch this game."
 msgstr "<0>Copier le lien</0> : toute personne ayant le lien peut regarder cette partie."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "<0>Daily quest.</0> Your attempts, moves, stars and streaks."
-msgstr "<0>Quête du jour.</0> Tes tentatives, coups, étoiles et séries."
+msgid "<0>Daily quest.</0> Your attempts and practice runs, moves, stars and streaks. If you turn on streak reminders, that choice, your language and the day of the last one."
+msgstr "<0>Quête du jour.</0> Tes tentatives et parties d'entraînement, coups, étoiles et séries. Si tu actives les rappels de série, ce choix, ta langue et le jour du dernier rappel."
 
 #: apps/web/src/features/profile/ChesscomPlayerCard.tsx
 msgid "<0>Daily</0>: a day or more for every move"
@@ -754,6 +748,10 @@ msgstr "Une quête d'échecs par jour"
 msgid "A daring sacrifice that works!"
 msgstr "Un sacrifice audacieux qui marche !"
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "A Discord message 6 hours before your Daily quest streak ends. Rok sends one now to check it works."
+msgstr "Un message Discord 6 heures avant la fin de ta série de la quête du jour. Rok en envoie un maintenant pour vérifier."
+
 #: apps/web/src/features/replay/replay.ts
 msgctxt "ended by"
 msgid "a draw"
@@ -852,6 +850,7 @@ msgstr "À peu près égal, léger avantage pour toi"
 msgid "About Rok"
 msgstr "À propos de Rok"
 
+#: apps/web/src/features/daily/QuestResult.tsx
 #: apps/web/src/features/review/parts.tsx
 #: apps/web/src/features/review/ReportView.tsx
 msgid "Accuracy"
@@ -1107,10 +1106,13 @@ msgstr "Partie contre un bot"
 msgid "Bot gave up"
 msgstr "Le bot a abandonné"
 
-#: apps/web/src/features/daily/DailyGame.tsx
-#: apps/web/src/features/daily/QuestParts.tsx
+#: apps/web/src/features/daily/QuestResult.tsx
 msgid "Bot health"
 msgstr "Santé du bot"
+
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Bot health went from {start} to {end}"
+msgstr "La santé du bot est passée de {start} à {end}"
 
 #: apps/web/src/features/daily/DailyGame.tsx
 msgid "Bot is thinking..."
@@ -1145,10 +1147,6 @@ msgstr "Bullet"
 msgctxt "sound setting"
 msgid "Buttons"
 msgstr "Boutons"
-
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "Careful!"
-msgstr "Attention !"
 
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Challenges, offers, game start and low time"
@@ -1211,6 +1209,10 @@ msgstr "Analyse de ta partie"
 msgid "Checking your move..."
 msgstr "Vérification de ton coup..."
 
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Checking your moves for stars..."
+msgstr "Vérification de tes coups pour les étoiles..."
+
 #: apps/web/src/features/profile/ChesscomLink.tsx
 msgid "Checking…"
 msgstr "Vérification…"
@@ -1224,6 +1226,15 @@ msgstr "échec et mat"
 msgctxt "quest ending"
 msgid "Checkmate"
 msgstr "Échec et mat"
+
+#: apps/web/src/features/daily/QuestParts.tsx
+#: apps/web/src/features/daily/QuestWelcome.tsx
+msgid "Checkmate the bot"
+msgstr "Mets le bot échec et mat"
+
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "Checkmate the bot for a star, and play good moves for more. Your <0>accuracy</0> shows after the game, like in a game review. Not winning in {maxMoves} moves means no stars."
+msgstr "Mets le bot échec et mat pour une étoile, et joue de bons coups pour en avoir plus. Ta <0>précision</0> s'affiche après la partie, comme dans une analyse. Sans victoire en {maxMoves} coups, pas d'étoiles."
 
 #: apps/web/src/features/computer/ComputerGame.tsx
 #: apps/web/src/features/daily/daily.ts
@@ -1276,10 +1287,6 @@ msgstr "Réussie"
 msgid "Clear a Daily quest to get on the board."
 msgstr "Réussis une Quête du jour pour entrer au classement."
 
-#: apps/web/src/features/daily/QuestWelcome.tsx
-msgid "Clear the quest every day. Your friends see your result once they play."
-msgstr "Réussis la quête chaque jour. Tes amis voient ton résultat après avoir joué."
-
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
 msgid "Cleared"
 msgstr "Réussie"
@@ -1312,9 +1319,9 @@ msgstr "Ordinateur"
 msgid "Computer (level {level})"
 msgstr "Ordinateur (niveau {level})"
 
-#: apps/web/src/features/profile/ProfilePage.tsx
-msgid "Continue"
-msgstr "Continuer"
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Continue practice"
+msgstr "Continuer l'entraînement"
 
 #: apps/web/src/features/daily/ShareButton.tsx
 #: apps/web/src/features/profile/ChesscomLink.tsx
@@ -1368,6 +1375,7 @@ msgid "Couldn't load the board"
 msgstr "Impossible de charger le classement"
 
 #: apps/web/src/features/daily/DailyPage.tsx
+#: apps/web/src/features/daily/PastQuest.tsx
 msgid "Couldn't load the quest"
 msgstr "Impossible de charger la quête"
 
@@ -1421,24 +1429,24 @@ msgid "Daily quest #{number}"
 msgstr "Quête du jour n° {number}"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "Daily quest starts and results (stars and a rough move count), and when you share a quest recap or open the quest from a Play now! button;"
-msgstr "les débuts et résultats de la quête du jour (étoiles et nombre approximatif de coups), et quand tu partages un résumé de quête ou ouvres la quête depuis un bouton « Jouer ! » ;"
+msgid "Daily quest starts and results (won or lost, and a rough move count), and when you share a quest recap or open the quest from a Play now! button;"
+msgstr "les débuts et résultats de la quête du jour (gagnée ou perdue, et un nombre approximatif de coups), et quand tu partages un résumé de quête ou ouvres la quête depuis un bouton « Jouer ! » ;"
 
 #: apps/web/src/features/profile/ProfilePage.tsx
 msgid "Day streak"
 msgstr "Série de jours"
 
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
-msgid "Days in a row on which at least one person in this server cleared the Daily quest."
-msgstr "Jours d'affilée où au moins une personne de ce serveur a réussi la Quête du jour."
+msgid "Days in a row on which at least one person in this server played the Daily quest, win or lose."
+msgstr "Jours d'affilée où au moins une personne de ce serveur a joué la quête du jour, victoire ou défaite."
 
 #: apps/web/src/features/daily/QuestFirstInServer.tsx
-msgid "Days in a row on which someone in this server cleared the quest."
-msgstr "Jours d'affilée où quelqu'un de ce serveur a réussi la quête."
+msgid "Days in a row on which someone in this server played the quest, win or lose."
+msgstr "Jours d'affilée où quelqu'un de ce serveur a joué la quête, victoire ou défaite."
 
 #: apps/web/src/features/profile/ProfilePage.tsx
-msgid "Days in a row you cleared the Daily quest. A day you miss or lose starts it again."
-msgstr "Jours d'affilée où tu as réussi la Quête du jour. Un jour manqué ou perdu la remet à zéro."
+msgid "Days in a row you played the Daily quest, win or lose. Every 7 days you play earn a streak freeze, which covers one missed day. You can hold one at a time."
+msgstr "Jours d'affilée où tu as joué la quête du jour, victoire ou défaite. Tous les 7 jours joués, tu gagnes une protection de série, qui couvre un jour manqué. Tu ne peux en avoir qu'une à la fois."
 
 #: apps/web/src/features/review/ExploreView.tsx
 msgid "depth {depth}"
@@ -1508,8 +1516,8 @@ msgid "Each Discord server also has its own ratings, from the games played there
 msgstr "Chaque serveur Discord a aussi ses propres classements, issus des parties qui y sont jouées."
 
 #: apps/web/src/features/profile/ProfilePage.tsx
-msgid "Each square is a day: the number is your stars, ✕ is a quest you didn't clear, empty is missed."
-msgstr "Chaque case est un jour : le nombre, ce sont tes étoiles, ✕ une quête ratée, vide un jour manqué."
+msgid "Each square is a day: the number is your stars, ✕ is a quest you didn't clear, a snowflake is a day your freeze covered, empty is missed."
+msgstr "Chaque case est un jour : le nombre correspond à tes étoiles, ✕ à une quête non réussie, un flocon à un jour couvert par ta protection, une case vide à un jour manqué."
 
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Emojis players and watchers throw during a game"
@@ -1637,12 +1645,13 @@ msgid "Finish every School unit"
 msgstr "Termine toutes les unités de l'École"
 
 #: apps/web/src/features/daily/DailyPage.tsx
+#: apps/web/src/features/daily/PastQuestsDialog.tsx
 msgid "Finish it"
 msgstr "La terminer"
 
-#: apps/web/src/features/daily/DailyPage.tsx
-msgid "Finish it first. It still counts for its day!"
-msgstr "Termine-la d'abord. Elle compte encore pour son jour !"
+#: apps/web/src/features/daily/PastQuestsDialog.tsx
+msgid "Finish quest {number}"
+msgstr "Finir la quête {number}"
 
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
 msgid "Finish today's quest to see everyone's moves and stars."
@@ -1751,6 +1760,10 @@ msgid "Give up"
 msgstr "Abandonner"
 
 #: apps/web/src/features/daily/DailyGame.tsx
+msgid "Give up this practice run?"
+msgstr "Abandonner cet entraînement ?"
+
+#: apps/web/src/features/daily/DailyGame.tsx
 msgid "Give up today's quest?"
 msgstr "Abandonner la quête du jour ?"
 
@@ -1803,10 +1816,6 @@ msgstr "Diplômé"
 msgctxt "move badge"
 msgid "Great"
 msgstr "Super"
-
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "Great move!"
-msgstr "Super coup !"
 
 #: apps/web/src/features/games/gameView.ts
 msgid "Hand and brain"
@@ -1880,9 +1889,9 @@ msgstr "Les résultats de tout le monde aujourd'hui, en image."
 msgid "how fast it loads and responds, connection drops, and errors (the kind of error, its message with numbers, ids and links removed, and the code location);"
 msgstr "la vitesse de chargement et de réponse, les coupures de connexion et les erreurs (le type d'erreur, son message sans les nombres, identifiants et liens, et l'endroit dans le code) ;"
 
-#: apps/web/src/features/daily/QuestParts.tsx
-msgid "How likely the bot is to win, by its own count. Good moves drain it. When it hits the bottom two turns in a row, the bot gives up."
-msgstr "Les chances de gagner du bot, selon ses propres calculs. Les bons coups les font baisser. S'il touche le fond deux tours de suite, le bot abandonne."
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "How likely the bot was to win, move by move. Good moves drain it, and a jump up shows where you slipped."
+msgstr "Les chances de victoire du bot, coup après coup. Les bons coups les font baisser, et un bond vers le haut montre où tu t'es trompé."
 
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "How strongly a square glows when you right-click it. Hold Shift, Ctrl or Alt for other colors."
@@ -1939,8 +1948,8 @@ msgid "Invite link copied!"
 msgstr "Lien d'invitation copié !"
 
 #: apps/web/src/features/daily/DailyGame.tsx
-msgid "It counts as your one try for the day."
-msgstr "Ça compte comme ton seul essai du jour."
+msgid "It doesn't count for anything."
+msgstr "Il ne compte pour rien."
 
 #: apps/web/src/features/daily/daily.ts
 msgid "It ended in a draw"
@@ -1953,6 +1962,10 @@ msgstr "Il y a peut-être une faute de frappe dans le lien."
 #: apps/web/src/features/review/parts.tsx
 msgid "It shows who is winning, called the <0>eval</0>. +2.5 means White is ahead by about two and a half pawns, -1.0 means Black is ahead by one pawn, and M3 means a checkmate in 3 moves."
 msgstr "Elle montre qui gagne, c'est l'<0>éval</0>. +2.5 veut dire que les Blancs ont environ deux pions et demi d'avance, -1.0 que les Noirs ont un pion d'avance, et M3 un mat en 3 coups."
+
+#: apps/web/src/features/daily/DailyPage.tsx
+msgid "It still counts for its day, whenever you finish it."
+msgstr "Elle compte toujours pour son jour, quel que soit le moment où tu la finis."
 
 #: apps/web/src/features/review/explainText.ts
 msgid "It was about even."
@@ -2142,6 +2155,10 @@ msgstr "Manqué"
 msgid "Missed"
 msgstr "Raté"
 
+#: apps/web/src/features/profile/questGrid.ts
+msgid "Missed, saved by a streak freeze"
+msgstr "Manquée, sauvée par une protection de série"
+
 #: apps/web/src/features/review/labels.tsx
 msgctxt "move badge"
 msgid "Mistake"
@@ -2212,7 +2229,7 @@ msgstr "Coups restants"
 msgid "Moves of {label}"
 msgstr "Coups de {label}"
 
-#: apps/web/src/features/daily/QuestParts.tsx
+#: apps/web/src/features/daily/DailyGame.tsx
 msgid "Moves used"
 msgstr "Coups joués"
 
@@ -2344,10 +2361,6 @@ msgstr "Pas encore de classement"
 msgid "No result"
 msgstr "Pas de résultat"
 
-#: apps/web/src/features/daily/quest.ts
-msgid "No stars left. Win anyway!"
-msgstr "Plus d'étoiles. Gagne quand même !"
-
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
 msgid "No stars yet"
 msgstr "Pas encore d'étoiles"
@@ -2365,12 +2378,12 @@ msgid "Nobody has cleared it yet."
 msgstr "Personne ne l'a encore réussie."
 
 #: apps/web/src/features/leaderboard/board.ts
-msgid "Nobody here has a streak going yet. Clear today's quest to start one!"
-msgstr "Personne ici n'a encore de série. Réussis la quête du jour pour en lancer une !"
+msgid "Nobody here has a streak going yet. Play today's quest to start one!"
+msgstr "Personne ici n'a de série en cours. Joue la quête du jour pour en lancer une !"
 
 #: apps/web/src/features/daily/QuestFirstInServer.tsx
-msgid "Nobody here has played a Rok quest yet. Clear today's to start the server streak and take the top spot."
-msgstr "Personne ici n'a encore joué de quête Rok. Réussis celle du jour pour lancer la série du serveur et prendre la première place."
+msgid "Nobody here has played a Rok quest yet. Play today's to start the server streak and take the top spot."
+msgstr "Personne ici n'a encore joué de quête Rok. Joue celle du jour pour lancer la série du serveur et prendre la première place."
 
 #: apps/web/src/features/computer/ComputerSetup.tsx
 msgid "None"
@@ -2408,7 +2421,7 @@ msgstr "Pas le meilleur coup, mais il crée une menace à laquelle l'adversaire 
 msgid "Not the best, but only one reply answers it well."
 msgstr "Pas le meilleur, mais une seule réponse le contre bien."
 
-#: apps/web/src/features/daily/DailyPage.tsx
+#: apps/web/src/features/daily/AttemptScreen.tsx
 #: apps/web/src/features/profile/questGrid.ts
 msgid "Not this time"
 msgstr "Pas cette fois"
@@ -2440,10 +2453,6 @@ msgstr "Sur une lancée"
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "On big screens, the other games in your room show up small next to your board. Tap one to watch it big. Your game keeps going."
 msgstr "Sur grand écran, les autres parties de ton salon s'affichent en petit à côté de ton échiquier. Touches-en une pour la regarder en grand. Ta partie continue."
-
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "Once per quest, if a move would throw the win away, the game stops it so you can pick another. Using it means 2 stars at most."
-msgstr "Une fois par quête, si un coup gâche la victoire, le jeu l'arrête pour que tu en choisisses un autre. L'utiliser limite à 2 étoiles."
 
 #: apps/web/src/features/profile/achievementCatalog.ts
 msgid "One against many"
@@ -2525,6 +2534,7 @@ msgstr "Plus de coups ({max})"
 msgid "Out of time, but nobody had enough pieces left to mate."
 msgstr "Temps écoulé, mais personne n'avait assez de pièces pour mater."
 
+#: apps/web/src/features/daily/PastQuestsDialog.tsx
 #: apps/web/src/features/profile/ProfilePage.tsx
 msgid "Past quests"
 msgstr "Quêtes passées"
@@ -2559,10 +2569,6 @@ msgstr "Choisis un bot en plein écran"
 msgid "Pick a month to see the games played then."
 msgstr "Choisis un mois pour voir les parties jouées à ce moment-là."
 
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "Pick another move"
-msgstr "Choisir un autre coup"
-
 #: apps/web/src/features/replay/ShareActions.tsx
 msgid "Picture"
 msgstr "Image"
@@ -2588,6 +2594,11 @@ msgstr "Jouer"
 msgctxt "replay"
 msgid "Play"
 msgstr "Lecture"
+
+#: apps/web/src/features/daily/PastQuestsDialog.tsx
+msgctxt "start a past quest"
+msgid "Play"
+msgstr "Jouer"
 
 #: apps/web/src/features/review/ExploreView.tsx
 msgid "Play {firstMove}"
@@ -2617,6 +2628,10 @@ msgstr "Joue une partie Classique classée à cette cadence pour apparaître ici
 msgid "Play a rated Classic game to get your first rating."
 msgstr "Joue une partie Classique classée pour obtenir ton premier classement."
 
+#: apps/web/src/features/daily/PastQuestsDialog.tsx
+msgid "Play any of them as practice. It doesn't count for stars or streaks."
+msgstr "Joue n'importe laquelle pour t'entraîner. Ça ne compte pas pour les étoiles ni les séries."
+
 #: apps/web/src/features/computer/ComputerSetup.tsx
 msgid "Play as"
 msgstr "Jouer avec"
@@ -2634,13 +2649,17 @@ msgstr "Joue fair-play et sois sympa"
 msgid "Play it"
 msgstr "Jouer"
 
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "Play it anyway"
-msgstr "Le jouer quand même"
-
 #: apps/web/src/features/profile/EstimatedRating.tsx
 msgid "Play level {level}"
 msgstr "Jouer le niveau {level}"
+
+#: apps/web/src/features/daily/PastQuestsDialog.tsx
+msgid "Play quest {number}"
+msgstr "Jouer la quête {number}"
+
+#: apps/web/src/features/daily/PastQuest.tsx
+msgid "Play quest #{number}"
+msgstr "Jouer la quête #{number}"
 
 #: apps/web/src/features/replay/ReplayKit.tsx
 msgid "Play speed (+ and -)"
@@ -2656,9 +2675,17 @@ msgstr "Vitesse {speed}x, touche pour {next}x"
 msgid "Play the computer"
 msgstr "Jouer contre l'ordinateur"
 
+#: apps/web/src/features/profile/achievementCatalog.ts
+msgid "Play the Daily quest 3 days in a row"
+msgstr "Joue la quête du jour 3 jours d'affilée"
+
 #: apps/web/src/features/replay/ReplayKit.tsx
 msgid "Play the game (Space)"
 msgstr "Rejouer la partie (Espace)"
+
+#: apps/web/src/features/daily/QuestWelcome.tsx
+msgid "Play the quest every day, win or lose. Your friends see your result once they play."
+msgstr "Joue la quête chaque jour, victoire ou défaite. Tes amis voient ton résultat une fois qu'ils ont joué."
 
 #: apps/web/src/features/games/GamesPage.tsx
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
@@ -2686,6 +2713,10 @@ msgstr "Joue pour s'amuser. Prend la plupart des pièces offertes, rate les piè
 msgid "Plays solid moves and punishes loose pieces."
 msgstr "Joue des coups solides et punit les pièces mal protégées."
 
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Podium"
+msgstr "Podium"
+
 #: apps/web/src/features/review/StepView.tsx
 msgid "Position in the game"
 msgstr "Position dans la partie"
@@ -2698,9 +2729,15 @@ msgstr "Positions de ce tour"
 msgid "Post a picture of the board to a Discord chat"
 msgstr "Publie une image de l'échiquier dans une discussion Discord"
 
-#: apps/web/src/features/profile/ProfilePage.tsx
+#: apps/web/src/features/daily/QuestParts.tsx
+msgctxt "quest run that doesn't count"
 msgid "Practice"
-msgstr "S'entraîner"
+msgstr "Entraînement"
+
+#: apps/web/src/features/daily/DailyGame.tsx
+#: apps/web/src/features/daily/QuestResult.tsx
+msgid "Practice doesn't count for stars, streaks or the board."
+msgstr "L'entraînement ne compte pas pour les étoiles, les séries ni le classement."
 
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Premoves"
@@ -2757,8 +2794,9 @@ msgstr "Quête {number} : {0, plural, one {# étoile} other {# étoiles}}"
 msgid "Quest {number}: {text}"
 msgstr "Quête {number} : {text}"
 
+#: apps/web/src/features/daily/AttemptScreen.tsx
 #: apps/web/src/features/daily/DailyGame.tsx
-#: apps/web/src/features/daily/DailyPage.tsx
+#: apps/web/src/features/daily/PastQuest.tsx
 msgid "Quest #{number}"
 msgstr "Quête n° {number}"
 
@@ -2785,6 +2823,10 @@ msgstr "Résumé de la quête n° {number}"
 #: apps/web/src/features/profile/achievementCatalog.ts
 msgid "Quest hero"
 msgstr "Héros des quêtes"
+
+#: apps/web/src/features/games/gameView.ts
+msgid "Quest practice"
+msgstr "Entraînement de quête"
 
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
 msgid "Quest stars"
@@ -2938,22 +2980,6 @@ msgctxt "ended by"
 msgid "running out of time"
 msgstr "temps écoulé"
 
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "Safety net"
-msgstr "Filet de sécurité"
-
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "Safety net ready"
-msgstr "Filet de sécurité prêt"
-
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "Safety net used"
-msgstr "Filet de sécurité utilisé"
-
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "Safety net! Try another move."
-msgstr "Filet de sécurité ! Essaie un autre coup."
-
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "Same position three times"
 msgstr "Même position trois fois"
@@ -3059,6 +3085,10 @@ msgstr "Montre-moi"
 msgid "Show more"
 msgstr "Voir plus"
 
+#: apps/web/src/features/daily/PastQuestsDialog.tsx
+msgid "Show older"
+msgstr "Afficher les plus anciennes"
+
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Show other games while I play"
 msgstr "Afficher les autres parties pendant que je joue"
@@ -3086,6 +3116,10 @@ msgstr "Se connecter"
 #: apps/web/src/features/daily/QuestBefore.tsx
 msgid "Sign in to play"
 msgstr "Connecte-toi pour jouer"
+
+#: apps/web/src/features/daily/PastQuest.tsx
+msgid "Sign in to play past quests."
+msgstr "Connecte-toi pour jouer les quêtes passées."
 
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "Sign in to save it"
@@ -3137,16 +3171,16 @@ msgid "Some things are saved only on your device, in your browser's local storag
 msgstr "Certaines choses sont enregistrées uniquement sur ton appareil, dans le stockage local de ton navigateur :"
 
 #: apps/web/src/features/leaderboard/board.ts
-msgid "Someone here cleared the quest on {since}."
-msgstr "Quelqu'un ici a réussi la quête le {since}."
+msgid "Someone here has played the quest every day since {since}."
+msgstr "Quelqu'un ici a joué la quête chaque jour depuis le {since}."
 
 #: apps/web/src/features/leaderboard/board.ts
-msgid "Someone here cleared today's quest. Clear tomorrow's to keep it going!"
-msgstr "Quelqu'un ici a réussi la quête du jour. Réussis celle de demain pour continuer la série !"
+msgid "Someone here played the quest on {since}."
+msgstr "Quelqu'un ici a joué la quête le {since}."
 
 #: apps/web/src/features/leaderboard/board.ts
-msgid "Someone here has cleared the quest every day since {since}."
-msgstr "Quelqu'un ici réussit la quête tous les jours depuis le {since}."
+msgid "Someone here played today's quest. Play tomorrow's to keep it going!"
+msgstr "Quelqu'un ici a joué la quête du jour. Jouez celle de demain pour continuer !"
 
 #: apps/web/src/features/room/RoomError.tsx
 msgid "Something went wrong. Try again in a moment."
@@ -3181,7 +3215,6 @@ msgstr "pat"
 msgid "Stalemate"
 msgstr "Pat"
 
-#: apps/web/src/features/daily/DailyGame.tsx
 #: apps/web/src/features/daily/QuestParts.tsx
 msgid "Stars"
 msgstr "Étoiles"
@@ -3191,12 +3224,8 @@ msgid "stars · streak"
 msgstr "étoiles · série"
 
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
-msgid "Stars from the Daily quest: 3 for a win in 25 moves or fewer, 2 in 40, 1 in 60. The streak is days in a row you cleared it."
-msgstr "Étoiles de la Quête du jour : 3 pour une victoire en 25 coups ou moins, 2 en 40, 1 en 60. La série, c'est le nombre de jours d'affilée où tu l'as réussie."
-
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "Stars on track"
-msgstr "Étoiles en vue"
+msgid "Stars from the Daily quest: 1 for a win, 2 with 85 accuracy, 3 with 95. The streak is days in a row you played it, win or lose."
+msgstr "Étoiles de la quête du jour : 1 pour une victoire, 2 avec 85 de précision, 3 avec 95. La série compte les jours d'affilée où tu l'as jouée, victoire ou défaite."
 
 #: apps/web/src/features/computer/ComputerSetup.tsx
 msgid "Stars show your best win against each bot: win in fewer moves for more stars."
@@ -3253,6 +3282,14 @@ msgstr "Tout droit sorti de la théorie."
 msgid "Streak {streakText}"
 msgstr "Série {streakText}"
 
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Streak freeze ready"
+msgstr "Protection de série prête"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Streak reminder"
+msgstr "Rappel de série"
+
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgctxt "square highlight"
 msgid "Strong"
@@ -3282,18 +3319,6 @@ msgstr "Conditions"
 #: apps/web/src/features/legal/TermsPage.tsx
 msgid "Terms of Service"
 msgstr "Conditions d'utilisation"
-
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "That move ends in a draw, and a draw counts as a loss."
-msgstr "Ce coup mène à la nulle, et une nulle compte comme une défaite."
-
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "That move lets the bot checkmate you."
-msgstr "Ce coup permet au bot de te mater."
-
-#: apps/web/src/features/daily/DailyGame.tsx
-msgid "That move throws away your lead."
-msgstr "Ce coup gâche ton avantage."
 
 #: apps/web/src/features/profile/ProfilePage.tsx
 msgid "The % is the score: a win counts 1, a draw counts half."
@@ -3555,6 +3580,10 @@ msgstr "Ce coup cède une partie de l'avantage."
 msgid "This is a translation to help you read it. If it differs from the English version, the English version applies."
 msgstr "Ceci est une traduction pour t'aider à le lire. En cas de différence avec la version anglaise, c'est la version anglaise qui s'applique."
 
+#: apps/web/src/features/daily/DailyGame.tsx
+msgid "This is the run that counts. You can still practice it after."
+msgstr "C'est la tentative qui compte. Tu pourras encore t'entraîner après."
+
 #: apps/web/src/features/review/explainText.ts
 msgid "This lets the other side force checkmate in {mateIn}, starting with {reply}."
 msgstr "Ce coup permet à l'adversaire de forcer le mat en {mateIn}, en commençant par {reply}."
@@ -3664,6 +3693,14 @@ msgstr "L'équipe du jour"
 msgid "Today's podium"
 msgstr "Le podium du jour"
 
+#: apps/web/src/features/daily/PastQuest.tsx
+msgid "Today's quest"
+msgstr "Quête du jour"
+
+#: apps/web/src/features/daily/PastQuestsDialog.tsx
+msgid "Today's quest is the first one. Come back tomorrow!"
+msgstr "La quête du jour est la première. Reviens demain !"
+
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
 msgid "Today's quest. Everyone's moves stay hidden until you finish it."
 msgstr "La quête du jour. Les coups de tout le monde restent cachés tant que tu ne l'as pas finie."
@@ -3696,7 +3733,7 @@ msgstr "J'ai pris ta tour. À toi de jouer."
 msgid "Top lines"
 msgstr "Meilleures variantes"
 
-#: apps/web/src/features/daily/DailyPage.tsx
+#: apps/web/src/features/daily/AttemptScreen.tsx
 msgid "Topple the {name} bot. {edge}."
 msgstr "Renverse le bot {name}. {edge}."
 
@@ -3723,6 +3760,7 @@ msgstr "Essaie {san}."
 
 #: apps/web/src/features/computer/ComputerGame.tsx
 #: apps/web/src/features/daily/DailyPage.tsx
+#: apps/web/src/features/daily/QuestResult.tsx
 #: apps/web/src/features/games/GamesPage.tsx
 #: apps/web/src/features/games/LoadError.tsx
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
@@ -3947,12 +3985,12 @@ msgid "What's new"
 msgstr "Nouveautés"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "When someone opens Rok in a Discord chat, Rok may reply there with the Daily quest card, which it updates for about 15 minutes, and once a day with yesterday's summary. These show players' display names and may mention players. When you use <0>/share</0>, Rok posts your Daily quest result in that chat with your display name and the chat's recap picture, and counts you among that chat's players on its Daily quest posts. <1>/status</1> only shows you what Rok already has. When you share a recap or a game, you pick the chats in Discord's own share window; Rok uploads the picture to Discord for you and doesn't keep your Discord sign-in."
-msgstr "Quand quelqu'un ouvre Rok dans une discussion Discord, Rok peut y répondre avec la carte de la quête du jour, qu'il met à jour pendant environ 15 minutes, et une fois par jour avec le résumé de la veille. Ces messages affichent les noms d'affichage des joueurs et peuvent mentionner des joueurs. Quand tu utilises <0>/share</0>, Rok publie ton résultat de la quête du jour dans cette discussion avec ton nom d'affichage et l'image du résumé de la discussion, et te compte parmi les joueurs de cette discussion dans ses messages de la quête du jour. <1>/status</1> te montre seulement ce que Rok a déjà. Quand tu partages un résumé ou une partie, tu choisis les discussions dans la fenêtre de partage de Discord ; Rok envoie l'image à Discord pour toi et ne garde pas ta connexion Discord."
-
-#: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "When the notes are stored, they are kept for up to 90 days. Totals worked out from them (like how many games were played per mode) are just numbers and may be kept longer."
 msgstr "Quand les notes sont stockées, elles sont gardées jusqu'à 90 jours. Les totaux qu'on en tire (comme le nombre de parties par mode) ne sont que des chiffres et peuvent être gardés plus longtemps."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "When you start the Daily quest in a Discord chat, Rok may say there that you played, without your result. Once a day, when someone opens Rok there, it may post yesterday's results. These show players' display names and may mention players. When you use <0>/share</0>, Rok posts your Daily quest result in that chat with your display name and the chat's recap picture, and counts you among that chat's players on its Daily quest posts. <1>/status</1> only shows you what Rok already has. When you share a recap or a game, you pick the chats in Discord's own share window; Rok uploads the picture to Discord for you and doesn't keep your Discord sign-in. If you turn on streak reminders in Settings, Rok sends you a direct message before your streak ends, until you turn them off."
+msgstr "Quand tu commences la quête du jour dans une discussion Discord, Rok peut y dire que tu as joué, sans ton résultat. Une fois par jour, quand quelqu'un y ouvre Rok, il peut publier les résultats de la veille. Ces messages affichent les noms d'affichage des joueurs et peuvent mentionner des joueurs. Quand tu utilises <0>/share</0>, Rok publie ton résultat de la quête du jour dans cette discussion avec ton nom d'affichage et l'image du résumé de la discussion, et te compte parmi les joueurs de cette discussion dans ses messages de la quête du jour. <1>/status</1> te montre seulement ce que Rok a déjà. Quand tu partages un résumé ou une partie, tu choisis les discussions dans la fenêtre de partage de Discord ; Rok envoie l'image à Discord pour toi et ne garde pas ta connexion Discord. Si tu actives les rappels de série dans les Paramètres, Rok t'envoie un message privé avant la fin de ta série, jusqu'à ce que tu les désactives."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Where and how long"
@@ -4064,25 +4102,17 @@ msgstr "Gagne une Arène ou un tournoi toutes rondes"
 msgid "Win any game, even against the bot"
 msgstr "Gagne une partie, même contre le bot"
 
-#: apps/web/src/features/daily/QuestParts.tsx
-msgid "Win in {moves} or fewer"
-msgstr "Gagne en {moves} coups ou moins"
-
-#: apps/web/src/features/daily/QuestWelcome.tsx
-msgid "Win in 60 moves"
-msgstr "Gagne en 60 coups"
-
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
 msgid "Win rated Classic games to climb."
 msgstr "Gagne des parties Classique classées pour monter."
 
-#: apps/web/src/features/profile/achievementCatalog.ts
-msgid "Win the Daily quest 3 days in a row"
-msgstr "Gagne la Quête du jour 3 jours d'affilée"
+#: apps/web/src/features/daily/QuestParts.tsx
+msgid "Win with {three} accuracy"
+msgstr "Gagne avec {three} de précision"
 
 #: apps/web/src/features/daily/QuestParts.tsx
-msgid "Win with fewer moves for more stars. Only your own moves count. Not winning by move {maxMoves} means no stars today. Once per quest, a safety net stops a move that would throw the win away; using it means 2 stars at most."
-msgstr "Moins tu joues de coups pour gagner, plus tu as d'étoiles. Seuls tes coups comptent. Pas de victoire au coup {maxMoves}, pas d'étoiles aujourd'hui. Une fois par quête, un filet de sécurité bloque un coup qui ferait perdre la victoire ; s'il sert, tu as 2 étoiles maximum."
+msgid "Win with {two} accuracy"
+msgstr "Gagne avec {two} de précision"
 
 #: apps/web/src/features/profile/ProfilePage.tsx
 msgid "wins"
@@ -4148,8 +4178,8 @@ msgid "You go first. Good luck!"
 msgstr "Tu commences. Bonne chance !"
 
 #: apps/web/src/features/daily/DailyGame.tsx
-msgid "You have {maxMoves} moves to win. Only your moves count. The yellow lines show where a star is lost."
-msgstr "Tu as {maxMoves} coups pour gagner. Seuls tes coups comptent. Les lignes jaunes montrent où tu perds une étoile."
+msgid "You have {maxMoves} moves to checkmate the bot. Only your moves count."
+msgstr "Tu as {maxMoves} coups pour mettre le bot échec et mat. Seuls tes coups comptent."
 
 #: apps/web/src/features/games/OutcomeBadge.tsx
 msgid "You lost this game"
@@ -4172,8 +4202,8 @@ msgid "You sign in with your Discord account, so Discord's Terms of Service and 
 msgstr "Tu te connectes avec ton compte Discord, donc les Conditions d'utilisation et les Lignes directrices de la communauté de Discord s'appliquent aussi ici. Protège ton compte : ce qui s'y passe est de ta responsabilité."
 
 #: apps/web/src/features/daily/QuestWelcome.tsx
-msgid "You start ahead of the bot. Win in 25 or fewer for three stars."
-msgstr "Tu commences avec l'avantage sur le bot. Gagne en 25 coups ou moins pour trois étoiles."
+msgid "You start ahead, and the bot never gives up. Play accurately for three stars."
+msgstr "Tu pars avec l'avantage, et le bot n'abandonne jamais. Joue avec précision pour trois étoiles."
 
 #: apps/web/src/features/games/OutcomeBadge.tsx
 msgid "You won this game"
@@ -4256,8 +4286,8 @@ msgid "Your real level is likely inside the range. More games make it narrower."
 msgstr "Ton vrai niveau se situe sans doute dans cette fourchette. Plus de parties la resserrent."
 
 #: apps/web/src/features/daily/QuestResult.tsx
-msgid "Your safety net caught one move, so 2 stars was the top today."
-msgstr "Ton filet de sécurité a bloqué un coup, donc 2 étoiles maximum aujourd'hui."
+msgid "Your result"
+msgstr "Ton résultat"
 
 #: apps/web/src/features/daily/DailyGame.tsx
 msgid "Your time"

@@ -246,8 +246,8 @@ export function recapSvg(data: RecapData, i18n: I18n): string {
     );
   }
 
-  // A row: rank, avatar, name up to the stars at 250, stars, two lines of 30 move tiles from 318
-  // (DAILY_MAX_MOVES is 60) ending by 687, then "playing" or "missed" right-aligned at 762.
+  // A row: rank, avatar, name up to the stars at 250, stars, two lines of move tiles from 318
+  // (30 a line, smaller ones past 60 moves: DAILY_MAX_MOVES is 100) ending by 690, then "playing" or "missed" right-aligned at 762.
   const top = 108;
   const rowH = 44;
   data.rows.slice(0, RECAP_ROWS).forEach((row, i) => {
@@ -267,13 +267,17 @@ export function recapSvg(data: RecapData, i18n: I18n): string {
       );
     }
     const tiles = row.quality ?? Array.from({ length: row.playerMoves }, () => null);
-    const perLine = 30;
+    const perLine = tiles.length > 60 ? 50 : 30;
+    const pitch = 372 / perLine;
+    const side = perLine === 30 ? 9 : 5.5;
     const lines = Math.ceil(tiles.length / perLine);
     tiles.slice(0, perLine * 2).forEach((q, t) => {
       const line = Math.floor(t / perLine);
-      const tx = 318 + (t % perLine) * 12.4;
+      const tx = 318 + (t % perLine) * pitch;
       const ty = mid - (lines > 1 ? 11 : 4) + line * 12;
-      p.push(`<rect x="${tx}" y="${ty}" width="9" height="9" rx="2" fill="${q === null ? C.dim : TILE[tileKind(q)]}"/>`);
+      p.push(
+        `<rect x="${tx}" y="${ty}" width="${side}" height="${side}" rx="${side / 4.5}" fill="${q === null ? C.dim : TILE[tileKind(q)]}"/>`,
+      );
     });
     if (row.status === 'playing') p.push(text(762, mid + 5, 9, C.cyan, fit(i18n._('playing'), 9, 66), 'text-anchor="end"'));
     else if (!won) p.push(text(762, mid + 5, 9, C.muted, fit(i18n._('missed'), 9, 66), 'text-anchor="end"'));

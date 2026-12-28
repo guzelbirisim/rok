@@ -64,7 +64,8 @@ export function PrivacyPage() {
           </li>
           <li>
             <Trans>
-              <strong>Daily quest.</strong> Your attempts, moves, stars and streaks.
+              <strong>Daily quest.</strong> Your attempts and practice runs, moves, stars and streaks. If you turn on streak reminders, that
+              choice, your language and the day of the last one.
             </Trans>
           </li>
           <li>
@@ -249,12 +250,13 @@ export function PrivacyPage() {
       <LegalSection title={t`What Rok posts in Discord`}>
         <p>
           <Trans>
-            When someone opens Rok in a Discord chat, Rok may reply there with the Daily quest card, which it updates for about 15 minutes,
-            and once a day with yesterday's summary. These show players' display names and may mention players. When you use{' '}
-            <code>/share</code>, Rok posts your Daily quest result in that chat with your display name and the chat's recap picture, and
+            When you start the Daily quest in a Discord chat, Rok may say there that you played, without your result. Once a day, when
+            someone opens Rok there, it may post yesterday's results. These show players' display names and may mention players. When you
+            use <code>/share</code>, Rok posts your Daily quest result in that chat with your display name and the chat's recap picture, and
             counts you among that chat's players on its Daily quest posts. <code>/status</code> only shows you what Rok already has. When
             you share a recap or a game, you pick the chats in Discord's own share window; Rok uploads the picture to Discord for you and
-            doesn't keep your Discord sign-in.
+            doesn't keep your Discord sign-in. If you turn on streak reminders in Settings, Rok sends you a direct message before your
+            streak ends, until you turn them off.
           </Trans>
         </p>
       </LegalSection>
@@ -366,8 +368,8 @@ function UsageTopics() {
     reactions: <Trans>reactions you send in a game: which emoji or sticker, and whether you dropped it on a square;</Trans>,
     quest: (
       <Trans>
-        Daily quest starts and results (stars and a rough move count), and when you share a quest recap or open the quest from a Play now!
-        button;
+        Daily quest starts and results (won or lost, and a rough move count), and when you share a quest recap or open the quest from a Play
+        now! button;
       </Trans>
     ),
     learning: <Trans>lessons, puzzles, drills and opening courses you play, with stars or a rough score;</Trans>,

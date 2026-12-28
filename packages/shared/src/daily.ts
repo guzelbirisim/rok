@@ -3,32 +3,25 @@ import type { Color, Termination } from './games';
 import type { MoveQuality, QuestStars } from './quest';
 import type { PublicUser } from './users';
 
-/** A player may make at most this many moves; not winning by then is a fail. */
-export const DAILY_MAX_MOVES = 60;
-/** The computer resigns once its eval is at or below this (pawns, its view), or it sees a forced mate against it... */
-export const DAILY_RESIGN_EVAL = -10;
-/** ...on this many of its turns in a row. */
-export const DAILY_RESIGN_TURNS = 2;
+/** A player may make at most this many moves; not winning by then is a fail. Leaves room to play every win to mate. */
+export const DAILY_MAX_MOVES = 100;
 
 export type DailyStatus = 'playing' | 'won' | 'failed';
 
 /**
- * How an attempt ended. Wins: 'checkmate' (you mated it) or 'computer-resigned'.
+ * How an attempt ended. Wins: 'checkmate', or 'computer-resigned' in quests
+ * from when the computer still gave up.
  * Fails: 'checkmated', 'draw', 'resigned' (you gave up) or 'move-limit'.
  */
 export type DailyEnding = 'checkmate' | 'computer-resigned' | 'checkmated' | 'draw' | 'resigned' | 'move-limit';
-
-/**
- * What the safety net caught: a move that lets the computer force mate ('mate'), throws away a big
- * part of your lead ('blunder'), or ends the game in a draw, which counts as a loss ('draw').
- */
-export type DailySafetyCatch = 'mate' | 'blunder' | 'draw';
 
 export interface DailyAttemptView {
   /** Daily number (#1 = launch day). An attempt counts for the day it was started on. */
   number: number;
   /** UTC date of that day, YYYY-MM-DD. */
   date: string;
+  /** A run after the one that counted: no stars on boards, streaks or Discord posts. */
+  practice: boolean;
   status: DailyStatus;
   ending: DailyEnding | null;
   /** Game termination behind the ending (e.g. 'stalemate' or 'threefold' for a draw). */
@@ -45,35 +38,24 @@ export interface DailyAttemptView {
   playerMoves: number;
   /** Your thinking time so far, measured by the server (ms). */
   timeMs: number;
-  /** Computer turns in a row it has judged lost; it resigns at DAILY_RESIGN_TURNS. */
-  computerLosingTurns: number;
   startedAt: number;
   endedAt: number | null;
   /** Stored game (replay and review) once finished. */
   gameId: string | null;
-  /** questStars of the attempt: 0 while playing or for a miss. */
-  stars: QuestStars;
+  /** 0 for a miss; for a win null until the server has checked the moves (as `quality`). Null while playing. */
+  stars: QuestStars | null;
+  /** Your average move accuracy, 0-100; null like `quality`, and for quests from before it was kept. */
+  accuracy: number | null;
   /**
    * One label per player move, worked out by the server's engine after the attempt ends; null
    * while playing and until that background check is done (usually seconds).
    */
   quality: MoveQuality[] | null;
-  /** The bot's winning chances 0-100 from its last honest look at the position (the "bot health" bar). */
-  botHealth: number;
   /**
-   * The once-per-quest safety net was used: it stopped a losing move so you could pick another.
-   * A win then gets at most 2 stars.
+   * The bot's winning chances, 0-100: at the start, then after each of your moves. Null like `accuracy`:
+   * nothing says how you're doing while you play.
    */
-  safetyNetUsed: boolean;
-}
-
-export interface DailyRules {
-  maxMoves: number;
-  /** Pawns, from the computer's side. */
-  resignEval: number;
-  resignTurns: number;
-  /** Short lines to show as the rules. */
-  lines: string[];
+  botHealth: number[] | null;
 }
 
 export interface DailyToday {
@@ -83,29 +65,45 @@ export interface DailyToday {
   fen: string;
   color: Color;
   level: number;
-  rules: DailyRules;
   /** Your attempt at today's challenge; null when signed out or not started. */
   myAttempt: DailyAttemptView | null;
-  /** An attempt from an earlier day that is still in progress. Finish (or resign) it before starting today's. */
+  /** The newest attempt from an earlier day that is still in progress. It counts for its own day and doesn't hold up today's. */
   unfinished: DailyAttemptView | null;
-  /** Days won in a row. A day still in progress doesn't break it. 0 when signed out. */
+  /** Your practice run of today's quest that is still in progress. */
+  practice: DailyAttemptView | null;
+  /** Days played in a row, win or lose. A day still in progress doesn't break it. 0 when signed out. */
   streak: number;
+  freeze: DailyFreeze;
   /** Milliseconds until the next challenge (UTC midnight). */
   nextInMs: number;
   /** Quests you have started, ever (0 when signed out): 0 shows the first-time welcome. */
   questsPlayed: number;
-  /** The bot's winning chances 0-100 in the start position. */
-  botHealth: number;
+}
+
+/** The streak freeze: it covers one missed day, and playing earns the next one. */
+export interface DailyFreeze {
+  ready: boolean;
+  /** Days to play until the next one; 0 while one is ready. */
+  daysToGo: number;
+}
+
+/** One day's quest, today's or an older one, with your runs of it. */
+export interface DailyQuestView {
+  number: number;
+  date: string;
+  /** Start position; you are to move. */
+  fen: string;
+  color: Color;
+  level: number;
+  /** Your run that counts; null when you never started it on its day. */
+  first: DailyAttemptView | null;
+  /** Your newest practice run. */
+  practice: DailyAttemptView | null;
 }
 
 export interface DailyMoveResult extends DailyAttemptView {
-  /** The computer's answer (UCI), or null if the game ended before it moved (or the safety net caught the move). */
+  /** The computer's answer (UCI), or null if the game ended before it moved. */
   reply: string | null;
-  /**
-   * Set when the safety net stopped your move: it was not played, the board is as before, and the net
-   * is now used. Sending the same move again plays it.
-   */
-  caught: DailySafetyCatch | null;
   /** Your streak after this move (changes when the attempt ends). */
   streak: number;
 }
@@ -115,7 +113,8 @@ export interface DailyEntryResult {
   ending: DailyEnding;
   playerMoves: number;
   timeMs: number;
-  stars: QuestStars;
+  /** Null until the server has checked a win's moves. */
+  stars: QuestStars | null;
   /** One label per player move; null until the server has checked them. */
   quality: MoveQuality[] | null;
   gameId: string | null;
@@ -130,13 +129,13 @@ export interface DailyLeaderboardEntry {
   result: DailyEntryResult | null;
 }
 
-/** Days in a row on which at least one member of a Discord server cleared the quest. */
+/** Days in a row on which at least one member of a Discord server played the quest, win or lose. */
 export interface DailyServerStreak {
   days: number;
   /** First day of the run, YYYY-MM-DD; null when `days` is 0. */
   since: string | null;
-  /** Someone in the server already cleared today's quest. */
-  wonToday: boolean;
+  /** Someone in the server already finished today's quest. */
+  playedToday: boolean;
 }
 
 export interface DailyLeaderboard {
@@ -191,14 +190,14 @@ export interface DailyStarBoard {
   serverStreak: DailyServerStreak | null;
 }
 
-export type DailyDayState = 'won' | 'failed' | 'playing' | 'missed' | 'today';
+export type DailyDayState = 'won' | 'failed' | 'playing' | 'missed' | 'frozen' | 'today';
 
 export interface DailyHistoryDay {
   number: number;
   date: string;
-  /** 'today' = today's quest, not started yet; 'missed' = a past day you never started. */
+  /** 'today' = today's quest, not started yet; 'missed' = a past day you never started, 'frozen' = one a streak freeze covered. */
   state: DailyDayState;
-  /** null unless finished. */
+  /** null unless finished, and until the server has checked a win's moves. */
   stars: QuestStars | null;
   ending: DailyEnding | null;
   playerMoves: number | null;
@@ -213,6 +212,7 @@ export interface DailyHistory {
     stars: number;
     streak: number;
     bestStreak: number;
+    freeze: DailyFreeze;
   };
   /** Newest first, one per daily number from today back. */
   days: DailyHistoryDay[];
@@ -221,16 +221,21 @@ export interface DailyHistory {
 /** Which attempt a command is for: the daily number of the attempt on screen, so an old tab can't touch a newer attempt. */
 const attemptNumber = z.number().int().min(1);
 
-export const dailyMoveInputSchema = z.object({
-  number: attemptNumber,
+/** One of your runs: the first one of that day, which counts, or your latest practice run. */
+export const dailyRunInputSchema = z.object({ number: attemptNumber, practice: z.boolean().default(false) });
+export type DailyRunInput = z.infer<typeof dailyRunInputSchema>;
+
+export const dailyMoveInputSchema = dailyRunInputSchema.extend({
   uci: z.string().regex(/^[a-h][1-8][a-h][1-8][qrbn]?$/, 'Moves look like e2e4 or e7e8q'),
   /** Moves already played (`moves.length` of the attempt you see), so stale moves are rejected. */
   ply: z.number().int().min(0).max(1000),
 });
 export type DailyMoveInput = z.infer<typeof dailyMoveInputSchema>;
 
-export const dailyResignInputSchema = z.object({ number: attemptNumber });
-export type DailyResignInput = z.infer<typeof dailyResignInputSchema>;
+/** Which day's quest to look at or practice. */
+export const dailyQuestInputSchema = z.object({ number: attemptNumber });
+
+export const dailyReminderInputSchema = z.object({ on: z.boolean() });
 
 const scopeSchema = z.enum(['guild', 'global']);
 
@@ -251,7 +256,7 @@ export type DailyStarBoardInput = z.infer<typeof dailyStarBoardInputSchema>;
 
 export const dailyHistoryInputSchema = z.object({
   /** How many days back from today (default 42). */
-  days: z.number().int().min(1).max(120).optional(),
+  days: z.number().int().min(1).max(2000).optional(),
 });
 export type DailyHistoryInput = z.infer<typeof dailyHistoryInputSchema>;
 

@@ -13,7 +13,7 @@ Playful chess for a group of friends. Rok runs as a **Discord Activity**, so you
 - **Play a friend**: challenges, open tables, rematches, spectators, undo requests and premoves.
 - **Party modes**: 4 Player Chess (free-for-all for 3 or 4 players, or 2v2 Teams), Bughouse, Hand and brain.
 - **Tournaments**: Arena (play as many games as you can, with streak bonuses) and Round robin (everyone plays everyone).
-- **Daily quest**: everyone gets the same winning position and has to beat Stockfish from it in as few moves as possible. One try a day, with a leaderboard and a share card.
+- **Daily quest**: everyone gets the same winning position and has to checkmate Stockfish from it, with stars for accurate play. The first run counts, then you can practice it (and any past quest) as often as you like, with a leaderboard and a share card.
 - **Ratings**: rated Classic games give everyone a Bullet, Blitz and Rapid rating, with a graph on your profile and a leaderboard.
 - **Play the computer**: 8 levels, then a game review with accuracy, move types from brilliant to blunder, a game rating and an eval graph.
 - **Your games**: replays, sharing, profiles and chess.com import.

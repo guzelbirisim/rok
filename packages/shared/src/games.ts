@@ -144,8 +144,8 @@ export interface GameMeta {
   winners?: string[];
   /** The session's result reason ('checkmate', 'timeout', ...) when `termination` can't say it. */
   reason?: string;
-  /** Daily quest games: the stars the attempt earned (`questStars`, capped at 2 when the safety net was used). */
-  quest?: { stars: QuestStars; safetyNetUsed: boolean };
+  /** Daily quest games: the stars the run earned (null until a win's moves are checked), and whether it was only practice. */
+  quest?: { stars: QuestStars | null; practice?: boolean };
   /**
    * Help each side used (the estimated rating counts such games less). Absent on games stored before it
    * was recorded and on saves from older clients; a side missing from it used none that was recorded.

@@ -68,14 +68,14 @@ describe('shareLine', () => {
     expect(shareLine(en, { ...base, playerMoves: 41, status: 'won', ending: 'computer-resigned', stars: 1 }, 0)).toBe(
       'Rok daily quest #4 ⭐☆☆ Cleared in 41 moves · 4:12',
     );
-    // A win the safety net helped shows the stars it earned, not the ones its move count would.
-    expect(shareLine(en, { ...base, playerMoves: 12, status: 'won', ending: 'checkmate', stars: 2 }, 0)).toBe(
-      'Rok daily quest #4 ⭐⭐☆ Cleared in 12 moves · 4:12',
+    // Shared before the server has checked the moves.
+    expect(shareLine(en, { ...base, playerMoves: 12, status: 'won', ending: 'checkmate', stars: null }, 0)).toBe(
+      'Rok daily quest #4 Cleared in 12 moves · 4:12',
     );
     expect(shareLine(en, { ...base, playerMoves: 1, status: 'failed', ending: 'checkmated' }, 3)).toBe(
       'Rok daily quest #4 ❌ Lost in 1 move',
     );
-    expect(shareLine(en, { ...base, status: 'failed', ending: 'move-limit' }, 0)).toBe('Rok daily quest #4 ❌ Out of moves (60)');
+    expect(shareLine(en, { ...base, status: 'failed', ending: 'move-limit' }, 0)).toBe('Rok daily quest #4 ❌ Out of moves (100)');
     expect(shareLine(en, { ...base, status: 'playing', ending: null }, 0)).toBeNull();
   });
 });

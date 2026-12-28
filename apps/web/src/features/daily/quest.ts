@@ -71,14 +71,6 @@ export function isFirstInServer(board: DailyLeaderboard | undefined): boolean {
   return board?.scope === 'guild' && board.finishedCount === 0 && board.playingCount === 0 && (board.serverStreak?.days ?? 0) === 0;
 }
 
-/** "11 moves left for 3 stars". */
-export function starsOnTrackText(i18n: I18n, track: { stars: number; movesLeft: number }): string {
-  if (track.stars === 0) return i18n._(msg`No stars left. Win anyway!`);
-  const moves = i18n._(msg`${plural(track.movesLeft, { one: '# move', other: '# moves' })}`);
-  const stars = i18n._(msg`${plural(track.stars, { one: '# star', other: '# stars' })}`);
-  return i18n._(msg`${moves} left for ${stars}`);
-}
-
 /** The top three for the podium, drawn 2nd, 1st, 3rd from left to right. Wins only. */
 export function podium(entries: readonly DailyLeaderboardEntry[]): { entry: DailyLeaderboardEntry; place: 1 | 2 | 3 }[] {
   const [first, second, third] = entries.filter((e) => e.status === 'won' && e.rank !== null);
@@ -105,12 +97,4 @@ export function podiumFooter(i18n: I18n, board: DailyLeaderboard, meId: string |
     parts.push(i18n._(msg`${plural(counts.playing, { one: `${names} is still playing`, other: `${names} are still playing` })}`));
   }
   return parts.join(' · ');
-}
-
-/** The bot lost at least this much health on one move: worth a "Great move!" sticker. */
-export const GREAT_MOVE_DROP = 10;
-
-/** The move budget bar's ticks: used or not, and whether a star is lost before this move (move 26 and 41 with [25, 40]). */
-export function budgetTicks(used: number, max: number, starMoves: readonly number[]): { used: boolean; starLine: boolean }[] {
-  return Array.from({ length: max }, (_, i) => ({ used: i < used, starLine: starMoves.includes(i) }));
 }

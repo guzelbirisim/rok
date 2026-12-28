@@ -19,7 +19,7 @@ export function QuestFirstInServer({ number, starting, onStart }: { number: numb
           <Trans>Be the first in this server</Trans>
         </h1>
         <p className="max-w-lg font-semibold text-muted-foreground">
-          <Trans>Nobody here has played a Rok quest yet. Clear today's to start the server streak and take the top spot.</Trans>
+          <Trans>Nobody here has played a Rok quest yet. Play today's to start the server streak and take the top spot.</Trans>
         </p>
         <StartButton number={number} starting={starting} onStart={onStart} label={t`Start quest #${number}`} />
       </div>
@@ -38,7 +38,7 @@ export function QuestFirstInServer({ number, starting, onStart }: { number: numb
           <Flame className="size-5 shrink-0 fill-surface-3 text-muted-foreground" aria-hidden />
           <Trans>Server streak: 0 days. Yours could be day 1.</Trans>
           <InfoHint title={t`Server streak`}>
-            <Trans>Days in a row on which someone in this server cleared the quest.</Trans>
+            <Trans>Days in a row on which someone in this server played the quest, win or lose.</Trans>
           </InfoHint>
         </p>
       </Panel>

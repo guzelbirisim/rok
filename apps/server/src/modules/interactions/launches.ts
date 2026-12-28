@@ -37,8 +37,6 @@ export function playNowRow(locale: Locale, path?: string): object {
 export interface Launch {
   token: string;
   userId: string;
-  /** Display name in Discord. */
-  name: string;
   /** Null in DMs and group DMs. */
   guildId: string | null;
   channelId: string;

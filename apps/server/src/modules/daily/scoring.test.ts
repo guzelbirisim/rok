@@ -1,82 +1,60 @@
 import { describe, expect, it } from 'vitest';
 import { materialEdge } from './material';
-import { bestStreakOf, botHealthOf, isLostFor, safetyCatch, scoreCp, serverRunOf, streakOf } from './scoring';
+import { serverRunOf, streakInfo } from './scoring';
 
-describe('isLostFor', () => {
-  it('counts -10 or worse and any mate against the computer', () => {
-    expect(isLostFor({ cp: -1000 })).toBe(true);
-    expect(isLostFor({ cp: -999 })).toBe(false);
-    expect(isLostFor({ mate: -7 })).toBe(true);
-    expect(isLostFor({ mate: 0 })).toBe(true);
-    expect(isLostFor({ mate: 3 })).toBe(false);
-    expect(isLostFor(undefined)).toBe(false);
-  });
-});
+describe('streakInfo', () => {
+  type Run = { day: number; status: 'won' | 'failed' | 'playing' };
+  const won = (day: number): Run => ({ day, status: 'won' });
+  const lost = (day: number): Run => ({ day, status: 'failed' });
+  const playing = (day: number): Run => ({ day, status: 'playing' });
+  const days = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => won(from + i));
 
-describe('streakOf', () => {
-  const won = (day: number) => ({ day, status: 'won' as const });
-
-  it('counts consecutive wins up to today', () => {
-    expect(streakOf([won(3), won(4), won(5)], 5)).toBe(3);
-    expect(streakOf([won(1), won(3), won(4)], 4)).toBe(2);
+  it('counts days played, win or lose', () => {
+    expect(streakInfo([won(3), lost(4), won(5)], 5)).toMatchObject({ days: 3, best: 3, playedToday: true });
+    expect(streakInfo([won(1), won(3), lost(4)], 4)).toMatchObject({ days: 2, best: 2 });
+    expect(streakInfo([], 1)).toMatchObject({ days: 0, best: 0, freeze: false, freezeIn: 7, playedToday: false });
   });
 
-  it("doesn't break before today is played or while a day is in progress", () => {
-    expect(streakOf([won(3), won(4)], 5)).toBe(2);
-    expect(streakOf([won(3), won(4), { day: 5, status: 'playing' }], 5)).toBe(2);
-    expect(streakOf([won(3), { day: 4, status: 'playing' }, { day: 5, status: 'playing' }], 5)).toBe(1);
+  it("doesn't break before today is played or while the last runs are in progress", () => {
+    expect(streakInfo([won(3), won(4)], 5)).toMatchObject({ days: 2, playedToday: false });
+    expect(streakInfo([won(3), won(4), playing(5)], 5).days).toBe(2);
+    expect(streakInfo([won(3), playing(4), playing(5)], 5).days).toBe(1);
   });
 
-  it('breaks on a fail or a skipped day', () => {
-    expect(streakOf([won(3), won(4), { day: 5, status: 'failed' }], 5)).toBe(0);
-    expect(streakOf([won(3)], 5)).toBe(0);
-    expect(streakOf([], 1)).toBe(0);
+  it('breaks on a missed day, and on an old run left unfinished until it is finished', () => {
+    expect(streakInfo([won(3)], 5)).toMatchObject({ days: 0, best: 1 });
+    expect(streakInfo([won(3), playing(4), won(5)], 5)).toMatchObject({ days: 1, best: 1 });
+    expect(streakInfo([won(3), lost(4), won(5)], 5).days).toBe(3);
   });
-});
 
-describe('bestStreakOf', () => {
-  it('finds the longest run of won days', () => {
-    const won = (day: number) => ({ day, status: 'won' as const });
-    expect(bestStreakOf([])).toBe(0);
-    expect(bestStreakOf([won(5), won(1), won(2), won(3), { day: 4, status: 'failed' }, won(6)])).toBe(3);
-    expect(bestStreakOf([won(1), won(3), won(5)])).toBe(1);
+  it('earns a freeze after 7 days played, in a row or not', () => {
+    expect(streakInfo(days(1, 6), 6)).toMatchObject({ freeze: false, freezeIn: 1 });
+    expect(streakInfo(days(1, 7), 7)).toMatchObject({ freeze: true, freezeIn: 0 });
+    expect(streakInfo([...days(1, 3), ...days(5, 8)], 8)).toMatchObject({ days: 4, freeze: true });
+  });
+
+  it('spends the freeze on one missed day, which keeps the streak without adding to it', () => {
+    const missed = streakInfo(days(1, 7), 9);
+    expect(missed).toMatchObject({ days: 7, freeze: false, freezeIn: 7 });
+    expect([...missed.frozen]).toEqual([8]);
+    expect(streakInfo([...days(1, 7), won(9)], 9)).toMatchObject({ days: 8, best: 8, freezeIn: 6 });
+    // Two in a row are one too many.
+    expect(streakInfo(days(1, 7), 10)).toMatchObject({ days: 0, best: 7 });
+    expect(streakInfo([...days(1, 7), won(10)], 10).days).toBe(1);
+  });
+
+  it('holds one freeze at most, and starts earning the next once it is used', () => {
+    expect(streakInfo([...days(1, 20), won(22)], 22)).toMatchObject({ days: 21, freeze: false, freezeIn: 6 });
+    expect(streakInfo([...days(1, 20), ...days(22, 28)], 28)).toMatchObject({ days: 27, freeze: true });
   });
 });
 
 describe('serverRunOf', () => {
-  it('counts days someone won, back from today, without breaking on today', () => {
-    expect(serverRunOf(new Set([3, 4, 5]), 5)).toEqual({ days: 3, first: 3, wonToday: true });
-    expect(serverRunOf(new Set([3, 4]), 5)).toEqual({ days: 2, first: 3, wonToday: false });
-    expect(serverRunOf(new Set([1, 2]), 5)).toEqual({ days: 0, first: 0, wonToday: false });
-    expect(serverRunOf(new Set(), 1)).toEqual({ days: 0, first: 0, wonToday: false });
-  });
-});
-
-describe('bot health', () => {
-  it('maps scores to the bot winning chances', () => {
-    expect(scoreCp({ cp: -120 })).toBe(-120);
-    expect(scoreCp({ mate: 3 })).toBe(10_000);
-    expect(scoreCp({ mate: 0 })).toBe(-10_000);
-    expect(botHealthOf(0)).toBe(50);
-    expect(botHealthOf(-10_000)).toBe(2);
-    expect(botHealthOf(-500)).toBeLessThan(20);
-  });
-});
-
-describe('safetyCatch', () => {
-  it('catches a new forced mate for the computer or a blunder-sized jump in its chances', () => {
-    expect(safetyCatch(-600, { mate: 4 })).toBe('mate');
-    expect(safetyCatch(-600, { cp: 100 })).toBe('blunder');
-    expect(safetyCatch(-300, { cp: 300 })).toBe('blunder');
-  });
-
-  it('lets smaller slips, still-winning trades and lost causes through', () => {
-    // Down a piece but still far ahead (bot -1200 to -800).
-    expect(safetyCatch(-1200, { cp: -800 })).toBeNull();
-    expect(safetyCatch(-600, { cp: -350 })).toBeNull();
-    expect(safetyCatch(-600, { cp: -700 })).toBeNull();
-    // The computer already had its mate.
-    expect(safetyCatch(10_000, { mate: 2 })).toBeNull();
+  it('counts days someone played, back from today, without breaking on today', () => {
+    expect(serverRunOf(new Set([3, 4, 5]), 5)).toEqual({ days: 3, first: 3, playedToday: true });
+    expect(serverRunOf(new Set([3, 4]), 5)).toEqual({ days: 2, first: 3, playedToday: false });
+    expect(serverRunOf(new Set([1, 2]), 5)).toEqual({ days: 0, first: 0, playedToday: false });
+    expect(serverRunOf(new Set(), 1)).toEqual({ days: 0, first: 0, playedToday: false });
   });
 });
 

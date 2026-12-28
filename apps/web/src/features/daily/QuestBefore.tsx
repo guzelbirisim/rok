@@ -12,6 +12,7 @@ import { Panel } from '@/ui/kit/Panel';
 import { Stars } from '@/ui/kit/Stars';
 import { materialEdgeText } from './material';
 import { NextIn } from './NextIn';
+import { PastQuestsButton } from './PastQuestsDialog';
 import { BotCard, GoalsPanel, PartyChips, PartyPanel } from './QuestParts';
 import { NO_PARTY, partyCounts, partyRows } from './quest';
 
@@ -33,7 +34,7 @@ export function QuestBefore({ today, board, nextAt, starting, onStart }: Props) 
   const rows = board ? partyRows(board, me?.id ?? null) : [];
   const counts = board ? partyCounts(board, me?.id ?? null) : NO_PARTY;
   // Everything stacked around the board: the top bar, the title, the start button and gaps.
-  const reserve = wide ? (short ? 56 + 215 : 84 + 215) : 430;
+  const reserve = wide ? (short ? 56 + 215 : 84 + 215) : 450;
   const number = today.number;
   const name = t(levelName(today.level));
   const edge = materialEdgeText(i18n, today.fen, today.color);
@@ -66,7 +67,10 @@ export function QuestBefore({ today, board, nextAt, starting, onStart }: Props) 
           </div>
           <Stars value={3} size="sm" />
         </Panel>
-        <PartyChips rows={rows} counts={counts} />
+        <div className="flex min-h-9 items-center justify-between gap-2">
+          <PartyChips rows={rows} counts={counts} />
+          {me && <PastQuestsButton className="ml-auto" />}
+        </div>
         {start}
       </div>
     );
@@ -81,9 +85,10 @@ export function QuestBefore({ today, board, nextAt, starting, onStart }: Props) 
         {start}
       </div>
       <div className="flex flex-col gap-4">
-        <BotCard level={today.level} line={t(levelStrength(today.level))} health={today.botHealth} caption={t`Your head start: ${edge}`} />
+        <BotCard level={today.level} line={t(levelStrength(today.level))} caption={t`Your head start: ${edge}`} />
         <GoalsPanel />
         <NextIn at={nextAt} className="text-center" />
+        {me && <PastQuestsButton className="self-center" />}
         <EngineCredit />
       </div>
     </div>

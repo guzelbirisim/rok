@@ -1,5 +1,5 @@
 import { type ParsedPgn, parsePgn, positionOutcome, replayMoves } from '@rok/rules';
-import type { GameOrigin, GameRecord, GameSummary, PlayerInfo, PublicUser, SaveGameInput } from '@rok/shared';
+import type { GameOrigin, GameRecord, GameSummary, PlayerInfo, PublicUser, QuestStars, SaveGameInput } from '@rok/shared';
 import { and, desc, eq, getTableColumns, lt, or, sql } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import { UserError } from '../../i18n';
@@ -104,6 +104,18 @@ export class GamesService {
   get(id: string): GameRecord | null {
     const row = this.db.select().from(games).where(eq(games.id, id)).get();
     return row ? toRecord(row) : null;
+  }
+
+  /** Stores a Daily quest win's stars once its moves are checked. */
+  setQuestStars(id: string, stars: QuestStars): void {
+    const meta = this.db.select({ meta: games.meta }).from(games).where(eq(games.id, id)).get()?.meta;
+    if (meta?.quest) {
+      this.db
+        .update(games)
+        .set({ meta: { ...meta, quest: { ...meta.quest, stars } } })
+        .where(eq(games.id, id))
+        .run();
+    }
   }
 
   /**
