@@ -3,12 +3,16 @@ import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import type { FourArmy, FourPiece, FourPieceType } from '@rok/shared';
 import { motion } from 'motion/react';
-import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, type ReactNode, type PointerEvent as ReactPointerEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { defaultPieces } from 'react-chessboard';
 import { ARMY_NAMES } from '@/features/modes/fourplayer/names';
+import { playSound } from '@/lib/sound';
 import { useElementSize } from '@/lib/useElementSize';
 import { cn } from '@/lib/utils';
+import { type PremoveQueueControl, useShownAhead } from '@/stores/premoves';
 import { useSettings } from '@/stores/settings';
+import { ArrowLayer } from './ArrowLayer';
+import { captureHint, DROPPED_TINT, moveHint, PREMOVE_TINT } from './boardDrawing';
 import { type FourChange, fourChange } from './boardFx';
 import {
   ARMY_COLORS,
@@ -25,7 +29,9 @@ import {
 import { PromotionDialog, type PromotionPiece } from './PromotionDialog';
 import { MIN_CHESSNUT_SQUARE } from './pieces';
 import { BOARD_INK, BOARD_THEMES, squareLook } from './themes';
+import { useBoardDrawing } from './useBoardDrawing';
 import { useChangeFx } from './useChangeFx';
+import { DraggedPiece, HoverFrame, usePieceDrag } from './usePieceDrag';
 
 /** A move queued while other armies are on turn. */
 export interface FourPremove {
@@ -33,14 +39,12 @@ export interface FourPremove {
   to: string;
 }
 
-/** Everything the board needs to queue, show and cancel one premove (`useFourPremove`). */
-export interface FourPremoveControl {
+/** Everything the board needs to queue, show and cancel premoves (`useFourPremove`). */
+export interface FourPremoveControl extends PremoveQueueControl<FourPremove> {
   /** Where each of the player's pieces could be premoved; empty while it's their turn or premoves are off. */
   targets: readonly FourPremove[];
-  current: FourPremove | null;
-  /** A premove that was just dropped because it wasn't legal any more; shown as a short red flash. */
-  dropped: FourPremove | null;
-  set(premove: FourPremove | null): void;
+  /** The board as if the queued premoves had been played. */
+  pieces: readonly FourPiece[];
 }
 
 export interface FourPlayerBoardProps {
@@ -51,8 +55,8 @@ export interface FourPlayerBoardProps {
   legalMoves?: readonly string[];
   onMove?: (uci: string) => void;
   /**
-   * Premoves: while others are on turn the player can queue one move (purple squares and arrow). Tap the piece
-   * again, tap elsewhere, right-click or press Escape to cancel.
+   * Premoves: while others are on turn the player can queue moves, each shown as if played on red squares.
+   * Right-click or Escape cancels them all; so does tapping elsewhere by touch.
    */
   premove?: FourPremoveControl;
   lastMove?: { from: string; to: string } | null;
@@ -78,10 +82,7 @@ const NO_ARMIES: readonly FourArmy[] = [];
 const CHECK: CSSProperties = {
   background: 'radial-gradient(circle, rgb(255 70 90 / 0.95) 0%, rgb(255 70 90 / 0.55) 40%, transparent 72%)',
 };
-// The same marks as the 8x8 board: premoves in purple, a dropped one in red, the end glows of BoardEndMarks.
-const PREMOVE_TINT = 'rgb(155 108 255 / 0.55)';
-const PREMOVE_ARROW = 'rgb(155 108 255 / 0.85)';
-const DROPPED_TINT = 'rgb(255 95 109 / 0.55)';
+// The end glows of BoardEndMarks.
 const END_GLOW: Record<FourEndMark['tone'], CSSProperties> = {
   loss: {
     background: 'radial-gradient(circle, rgb(255 59 107 / 0.85) 0%, rgb(255 59 107 / 0.45) 45%, transparent 75%)',
@@ -135,6 +136,7 @@ export function FourPieceArt({ army, type, live = true, px }: { army: FourArmy; 
 }
 
 const PROMOTION_ORDER: readonly PromotionPiece[] = ['q', 'r', 'b', 'n'];
+const NO_PREMOVES: readonly FourPremove[] = [];
 
 interface PendingPromotion {
   from: string;
@@ -145,7 +147,7 @@ interface PendingPromotion {
 
 /**
  * The 160-square 4 Player Chess board: a 14x14 grid with cut corners, turned so `bottom` sits at the
- * bottom. Tap a piece, then a dot. Grey pieces belong to armies that are out.
+ * bottom. Drag a piece, or tap it and then a dot. Grey pieces belong to armies that are out.
  */
 export function FourPlayerBoard({
   pieces,
@@ -174,14 +176,6 @@ export function FourPlayerBoard({
   const [selected, setSelected] = useState<string | null>(null);
   const [promotion, setPromotion] = useState<PendingPromotion | null>(null);
 
-  // A new position clears any half-made move.
-  const [shownMoves, setShownMoves] = useState(legalMoves);
-  if (shownMoves !== legalMoves) {
-    setShownMoves(legalMoves);
-    setSelected(null);
-    setPromotion(null);
-  }
-
   // A new position that is exactly `lastMove` played (live, or one step forward in a replay) gets its capture blast,
   // capture sound and promotion arc.
   const [shownPieces, setShownPieces] = useState<{ pieces: readonly FourPiece[]; change: FourChange | null; nonce: number }>({
@@ -205,7 +199,10 @@ export function FourPlayerBoard({
   // Premoving: others are on turn and the player may queue a move by how the pieces move.
   const premoveTargets = premove?.targets;
   const premoving = !!onMove && !!premove && premove.targets.length > 0;
-  const bySquare = useMemo(() => new Map(pieces.map((p) => [p.square, p])), [pieces]);
+  const queue = premove?.queue ?? NO_PREMOVES;
+  const dropped = premove?.dropped ?? null;
+  const drawn = premove?.pieces ?? pieces;
+  const bySquare = useMemo(() => new Map(drawn.map((p) => [p.square, p])), [drawn]);
   const moves = useMemo(
     () =>
       premoving && premoveTargets
@@ -213,6 +210,15 @@ export function FourPlayerBoard({
         : legalMoves.flatMap((uci) => parseUci(uci) ?? []),
     [premoving, premoveTargets, legalMoves],
   );
+
+  // A new position clears any half-made move, except a piece that can still be picked up: the others moving
+  // shouldn't put down a piece you're about to premove.
+  const [shownMoves, setShownMoves] = useState(legalMoves);
+  if (shownMoves !== legalMoves) {
+    setShownMoves(legalMoves);
+    if (selected && !moves.some((m) => m.from === selected)) setSelected(null);
+    setPromotion(null);
+  }
   const targets = useMemo(() => new Set(selected ? moves.filter((m) => m.from === selected).map((m) => m.to) : []), [moves, selected]);
   const kingsInCheck = useMemo(
     () => new Set(pieces.filter((p) => p.type === 'k' && p.live && checked.includes(p.army)).map((p) => p.square)),
@@ -220,65 +226,102 @@ export function FourPlayerBoard({
   );
   const glows = useMemo(() => new Map(endMarks?.map((m) => [m.square, m.tone])), [endMarks]);
   const cells = useMemo(() => SQUARE_NAMES.map((square) => ({ square, cell: displayCell(square, bottom)! })), [bottom]);
+  const squareAt = useMemo(() => new Map(cells.map(({ square, cell }) => [`${cell.col},${cell.row}`, square])), [cells]);
   const sides = sidesFor(bottom);
   const lastFrom = lastMove ? displayCell(lastMove.from, bottom) : null;
   const lastTo = lastMove ? displayCell(lastMove.to, bottom) : null;
-  const queued = premove?.current ?? null;
-  const dropped = premove?.dropped ?? null;
+  const shownAhead = useShownAhead(
+    lastMove ? `${lastMove.from}-${lastMove.to}` : null,
+    queue.map((m) => `${m.from}-${m.to}`),
+  );
+  const position = useMemo(() => pieces.map((p) => `${p.square}${p.army}${p.type}`).join(), [pieces]);
+  const held = usePieceDrag({
+    board: () => rootRef.current,
+    onDrop: (from, to, again) => {
+      if (to !== from) {
+        // Dropped where it can't go, the piece goes back and stays picked up.
+        if (to && moves.some((m) => m.from === from && m.to === to)) play(from, to);
+        return;
+      }
+      if (!again) return;
+      setSelected(null);
+      // Without a right button, tapping a premoved piece twice cancels too.
+      if (drawing.byTouch() && queue.some((m) => m.to === from)) premove?.clear();
+    },
+    onCancel: () => setSelected(null),
+  });
+  const drawing = useBoardDrawing({
+    columns: 14,
+    rows: 14,
+    squareAt: (col, row) => squareAt.get(`${col},${row}`) ?? null,
+    position,
+    onRightPress: () => {
+      setSelected(null);
+      if (queue.length === 0) return false;
+      premove?.clear();
+      return true;
+    },
+  });
 
   useEffect(() => {
-    if (!queued || !premove) return;
+    if (!premove?.queue.length) return;
     const cancel = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') premove.set(null);
+      if (e.key === 'Escape') premove.clear();
     };
     window.addEventListener('keydown', cancel);
     return () => window.removeEventListener('keydown', cancel);
-  }, [queued, premove]);
+  }, [premove]);
 
+  function play(from: string, to: string) {
+    setSelected(null);
+    if (premoving) {
+      // A promotion becomes a queen.
+      if (premove?.add({ from, to })) playSound('clack');
+      return;
+    }
+    const options = moves.filter((m) => m.from === from && m.to === to);
+    const army = bySquare.get(from)?.army;
+    if (options.length > 1 && army) {
+      const choices = PROMOTION_ORDER.filter((p) => options.some((m) => m.promotion === p));
+      setPromotion({ from, to, army, choices });
+      return;
+    }
+    onMove?.(`${from}${to}${options[0]?.promotion ?? ''}`);
+  }
+
+  const canPickUp = (square: string) => moves.some((m) => m.from === square);
+
+  /** Keyboard: picks up, plays or puts down. */
   function tap(square: string) {
     if (promotion || !onMove) return;
-    if (queued && square === queued.from) {
-      premove?.set(null);
-      setSelected(null);
-      return;
-    }
-    if (selected && targets.has(square)) {
-      setSelected(null);
-      if (premoving) {
-        // The piece stays where it is until the premove is played; a promotion becomes a queen.
-        premove?.set({ from: selected, to: square });
-        return;
-      }
-      const options = moves.filter((m) => m.from === selected && m.to === square);
-      const army = bySquare.get(selected)?.army;
-      if (options.length > 1 && army) {
-        const choices = PROMOTION_ORDER.filter((p) => options.some((m) => m.promotion === p));
-        setPromotion({ from: selected, to: square, army, choices });
-        return;
-      }
-      onMove(`${selected}${square}${options[0]?.promotion ?? ''}`);
-      return;
-    }
-    const pick = square !== selected && moves.some((m) => m.from === square);
-    setSelected(pick ? square : null);
-    // Tapping somewhere that isn't one of your pieces cancels a queued premove.
-    if (!pick && premoving) premove?.set(null);
+    if (selected && targets.has(square)) play(selected, square);
+    else setSelected(square !== selected && canPickUp(square) ? square : null);
   }
+
+  /** Pressing a square acts at once: it plays the picked up piece there, or picks up the piece on it. */
+  function onPointerDown(event: ReactPointerEvent, square: string) {
+    if (event.button !== 0 || promotion || !onMove || held.active()) return;
+    event.preventDefault();
+    if (selected && targets.has(square)) play(selected, square);
+    else if (canPickUp(square)) {
+      setSelected(square);
+      held.start(event, square, selected === square);
+    } else {
+      setSelected(null);
+      if (drawing.byTouch()) premove?.clear();
+    }
+  }
+
+  const heldPiece = held.drag && bySquare.get(held.drag.from);
 
   function squareTint(square: string): string | null {
-    if (square === selected) return premoving ? PREMOVE_TINT : theme.selected;
-    if (queued && (square === queued.from || square === queued.to)) return PREMOVE_TINT;
+    const highlight = drawing.highlights[square];
+    if (highlight) return highlight;
+    if (square === selected) return theme.highlight;
     if (dropped && (square === dropped.from || square === dropped.to)) return DROPPED_TINT;
-    if (square === lastMove?.from || square === lastMove?.to) return theme.lastMove;
+    if (queue.some((m) => square === m.from || square === m.to)) return PREMOVE_TINT;
+    if (square === lastMove?.from || square === lastMove?.to) return theme.highlight;
     return null;
-  }
-
-  /** Right-click cancels a queued premove (or a half-made one), like on the 8x8 board. */
-  function cancelPremove(e: MouseEvent) {
-    if (!queued && !(premoving && selected)) return;
-    e.preventDefault();
-    premove?.set(null);
-    setSelected(null);
   }
 
   return (
@@ -297,7 +340,7 @@ export function FourPlayerBoard({
       ref={rootRef}
       className={cn('board-fit relative mx-auto aspect-square touch-none select-none rounded-[22px] p-2 outline-none', className)}
     >
-      <div ref={gridRef} className="grid size-full grid-cols-14 grid-rows-14">
+      <div ref={gridRef} className="relative grid size-full grid-cols-14 grid-rows-14" {...drawing.handlers}>
         {cells.map(({ square, cell }) => {
           const piece = bySquare.get(square);
           const tint = squareTint(square);
@@ -306,13 +349,20 @@ export function FourPlayerBoard({
             gridRow: cell.row + 1,
             gridColumn: cell.col + 1,
             ...squareLook(theme, isDark(square)),
-            // Selection, premove and last move are overlays on the square color, over the tile's bottom shade.
+            // Highlights, selection, premoves and last move are overlays on the square color, over the tile's bottom shade.
             boxShadow: [tint ? `inset 0 0 0 999px ${tint}` : null, `inset 0 -2px 0 ${isDark(square) ? theme.darkShade : theme.lightShade}`]
               .filter(Boolean)
               .join(', '),
           };
           const target = targets.has(square);
-          const slide = animate && piece && square === lastMove?.to && lastFrom && lastTo;
+          const slide =
+            animate &&
+            !shownAhead &&
+            piece &&
+            square === lastMove?.to &&
+            lastFrom &&
+            lastTo &&
+            held.dropped !== `${lastMove.from}-${lastMove.to}`;
           return (
             <button
               key={square}
@@ -325,18 +375,23 @@ export function FourPlayerBoard({
                 'relative outline-none focus-visible:z-20 focus-visible:ring-4 focus-visible:ring-ring',
                 !onMove && 'cursor-default',
               )}
-              onClick={() => tap(square)}
-              onContextMenu={cancelPremove}
+              onPointerDown={(e) => onPointerDown(e, square)}
+              // Presses are handled above; a click without one comes from the keyboard.
+              onClick={(e) => e.detail === 0 && tap(square)}
             >
               {kingsInCheck.has(square) && !glow && <span className="absolute inset-0 animate-pulse" style={CHECK} />}
               {glow && <span className="absolute inset-0 rounded-[4px]" style={END_GLOW[glow]} />}
               {piece && (
                 <motion.div
                   key={slide ? `${lastMove?.from}-${square}` : square}
-                  className={cn('relative size-full', !piece.live && 'opacity-70', fx.arriving.has(square) && 'opacity-0')}
+                  className={cn(
+                    'relative size-full',
+                    !piece.live && 'opacity-70',
+                    (fx.arriving.has(square) || held.drag?.from === square) && 'opacity-0',
+                  )}
                   initial={slide ? { x: `${(lastFrom.col - lastTo.col) * 100}%`, y: `${(lastFrom.row - lastTo.row) * 100}%` } : false}
                   animate={{ x: 0, y: 0 }}
-                  transition={{ duration: 0.2, ease: 'easeOut' }}
+                  transition={{ duration: 0.18, ease: 'easeInOut' }}
                   style={{ zIndex: slide ? 2 : 1 }}
                 >
                   <FourPieceArt army={piece.army} type={piece.type} live={piece.live} px={squarePx} />
@@ -344,19 +399,29 @@ export function FourPlayerBoard({
               )}
               {target && (
                 <span
-                  className={cn(
-                    'pointer-events-none absolute inset-0 z-10 m-auto rounded-full',
-                    piece ? 'size-full ring-[3px] ring-inset' : 'size-[30%]',
-                  )}
-                  style={piece ? ({ '--tw-ring-color': theme.moveDot } as CSSProperties) : { backgroundColor: theme.moveDot }}
+                  className="pointer-events-none absolute inset-0 z-10"
+                  style={piece ? captureHint(theme.moveDot) : moveHint(theme.moveDot)}
                 />
               )}
+              {held.drag?.over === square && <HoverFrame px={squarePx} />}
             </button>
           );
         })}
+        <ArrowLayer
+          arrows={drawing.arrows}
+          columns={14}
+          rows={14}
+          cellOf={(square) => {
+            const cell = displayCell(square, bottom);
+            return cell && { x: cell.col, y: cell.row };
+          }}
+        />
       </div>
-
-      {queued && <PremoveArrow premove={queued} bottom={bottom} />}
+      {held.drag && heldPiece && (
+        <DraggedPiece drag={held.drag} px={squarePx}>
+          <FourPieceArt army={heldPiece.army} type={heldPiece.type} live={heldPiece.live} px={squarePx} />
+        </DraggedPiece>
+      )}
       {fx.layer}
 
       {corners &&
@@ -382,35 +447,5 @@ export function FourPlayerBoard({
         onCancel={() => setPromotion(null)}
       />
     </div>
-  );
-}
-
-/** The queued premove as a purple arrow over the squares; it never takes pointer events. */
-function PremoveArrow({ premove, bottom }: { premove: FourPremove; bottom: FourArmy }) {
-  const from = displayCell(premove.from, bottom);
-  const to = displayCell(premove.to, bottom);
-  if (!from || !to) return null;
-  const [x1, y1, x2, y2] = [from.col + 0.5, from.row + 0.5, to.col + 0.5, to.row + 0.5];
-  const length = Math.hypot(x2 - x1, y2 - y1);
-  // Stop short of the target's center so the head sits on the square, not past it.
-  const end = Math.max(0, (length - 0.3) / length);
-  return (
-    <svg aria-hidden viewBox="0 0 14 14" className="pointer-events-none absolute inset-2 z-20 size-[calc(100%-16px)]">
-      <defs>
-        <marker id="four-premove-head" viewBox="0 0 4 4" refX="2" refY="2" markerWidth="2.4" markerHeight="2.4" orient="auto">
-          <path d="M0,0 L4,2 L0,4 z" fill={PREMOVE_ARROW} />
-        </marker>
-      </defs>
-      <line
-        x1={x1}
-        y1={y1}
-        x2={x1 + (x2 - x1) * end}
-        y2={y1 + (y2 - y1) * end}
-        stroke={PREMOVE_ARROW}
-        strokeWidth={0.22}
-        strokeLinecap="round"
-        markerEnd="url(#four-premove-head)"
-      />
-    </svg>
   );
 }

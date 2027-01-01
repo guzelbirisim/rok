@@ -3,6 +3,8 @@ export interface PointerPoint {
   pointerId: number;
   clientX: number;
   clientY: number;
+  /** The mouse buttons held down, as in `MouseEvent.buttons`. */
+  buttons?: number;
 }
 
 export interface PointerFollower {

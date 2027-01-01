@@ -19,11 +19,9 @@ export interface BoardTheme {
   /** Inset bottom shadow that gives each square its tile look. */
   lightShade: string;
   darkShade: string;
-  /** Last-move overlay, drawn over both square colors. */
-  lastMove: string;
-  /** Selected piece's square, also an overlay. */
-  selected: string;
-  /** Legal-move dots and capture rings. */
+  /** Over the picked up piece's square and the last move's: the color of chess.com's board closest to this one. */
+  highlight: string;
+  /** Legal-move dots and capture rings: chess.com's faint black, or a bright color where the squares are too dark for it. */
   moveDot: string;
   /** The bezel around the squares. */
   frame: string;
@@ -78,6 +76,7 @@ const STARS = [
 ].join(', ');
 
 const INK_SHADE = 'rgb(22 12 49 / 0.07)';
+const MOVE_DOT = 'rgb(0 0 0 / 0.14)';
 
 export const BOARD_THEMES: Record<BoardThemeId, BoardTheme> = {
   grape: {
@@ -88,9 +87,8 @@ export const BOARD_THEMES: Record<BoardThemeId, BoardTheme> = {
     dark: '#9c87f0',
     lightShade: INK_SHADE,
     darkShade: 'rgb(22 12 49 / 0.18)',
-    lastMove: 'rgb(184 255 60 / 0.62)',
-    selected: 'rgb(60 224 255 / 0.7)',
-    moveDot: 'rgb(22 12 49 / 0.32)',
+    highlight: 'rgb(125 172 201 / 0.5)',
+    moveDot: MOVE_DOT,
     frame: '#2f1d6b',
     frameEdge: '#1a0f42',
     coords: '#b9add9',
@@ -103,8 +101,7 @@ export const BOARD_THEMES: Record<BoardThemeId, BoardTheme> = {
     dark: '#1d1247',
     lightShade: 'rgb(0 0 0 / 0.25)',
     darkShade: 'rgb(0 0 0 / 0.35)',
-    lastMove: 'rgb(184 255 60 / 0.32)',
-    selected: 'rgb(60 224 255 / 0.4)',
+    highlight: 'rgb(91 145 179 / 0.5)',
     moveDot: 'rgb(184 255 60 / 0.7)',
     frame: '#130a2e',
     frameEdge: '#0b0520',
@@ -119,9 +116,8 @@ export const BOARD_THEMES: Record<BoardThemeId, BoardTheme> = {
     dark: '#45c4a5',
     lightShade: INK_SHADE,
     darkShade: 'rgb(22 12 49 / 0.2)',
-    lastMove: 'rgb(255 225 77 / 0.75)',
-    selected: 'rgb(255 122 26 / 0.55)',
-    moveDot: 'rgb(22 12 49 / 0.32)',
+    highlight: 'rgb(255 255 51 / 0.5)',
+    moveDot: MOVE_DOT,
     frame: '#ff7a1a',
     frameEdge: '#b34e05',
     coords: '#3d1c00',
@@ -135,9 +131,8 @@ export const BOARD_THEMES: Record<BoardThemeId, BoardTheme> = {
     texture: { light: grain(0.1), dark: grain(0.18) },
     lightShade: INK_SHADE,
     darkShade: 'rgb(22 12 49 / 0.18)',
-    lastMove: 'rgb(184 255 60 / 0.55)',
-    selected: 'rgb(60 224 255 / 0.6)',
-    moveDot: 'rgb(22 12 49 / 0.32)',
+    highlight: 'rgb(209 165 45 / 0.5)',
+    moveDot: MOVE_DOT,
     frame: '#5a3418',
     frameEdge: '#2e1808',
     coords: '#ecd2a6',
@@ -150,9 +145,8 @@ export const BOARD_THEMES: Record<BoardThemeId, BoardTheme> = {
     dark: '#5aa2d8',
     lightShade: INK_SHADE,
     darkShade: 'rgb(22 12 49 / 0.18)',
-    lastMove: 'rgb(255 225 77 / 0.7)',
-    selected: 'rgb(184 255 60 / 0.6)',
-    moveDot: 'rgb(22 12 49 / 0.32)',
+    highlight: 'rgb(94 215 241 / 0.5)',
+    moveDot: MOVE_DOT,
     frame: '#123d6b',
     frameEdge: '#0a2440',
     coords: '#a9d2f2',
@@ -165,9 +159,8 @@ export const BOARD_THEMES: Record<BoardThemeId, BoardTheme> = {
     dark: '#f0876a',
     lightShade: INK_SHADE,
     darkShade: 'rgb(22 12 49 / 0.2)',
-    lastMove: 'rgb(255 225 77 / 0.7)',
-    selected: 'rgb(60 224 255 / 0.6)',
-    moveDot: 'rgb(22 12 49 / 0.32)',
+    highlight: 'rgb(248 248 147 / 0.5)',
+    moveDot: MOVE_DOT,
     frame: '#7a1f4a',
     frameEdge: '#4a0f2c',
     coords: '#ffc9b0',
@@ -181,9 +174,8 @@ export const BOARD_THEMES: Record<BoardThemeId, BoardTheme> = {
     texture: { light: noise(0.8, 0.12, [0, 0, 0]), dark: noise(0.8, 0.22, [0, 0, 0]) },
     lightShade: INK_SHADE,
     darkShade: 'rgb(0 0 0 / 0.2)',
-    lastMove: 'rgb(255 225 77 / 0.6)',
-    selected: 'rgb(60 224 255 / 0.55)',
-    moveDot: 'rgb(22 12 49 / 0.35)',
+    highlight: 'rgb(164 194 91 / 0.5)',
+    moveDot: MOVE_DOT,
     frame: '#1f4f33',
     frameEdge: '#0f2a1b',
     coords: '#efe7cf',
@@ -197,9 +189,8 @@ export const BOARD_THEMES: Record<BoardThemeId, BoardTheme> = {
     texture: { light: veins([0.55, 0.5, 0.45]), dark: veins([0.1, 0.25, 0.2]) },
     lightShade: INK_SHADE,
     darkShade: 'rgb(22 12 49 / 0.18)',
-    lastMove: 'rgb(255 225 77 / 0.65)',
-    selected: 'rgb(60 224 255 / 0.55)',
-    moveDot: 'rgb(22 12 49 / 0.32)',
+    highlight: 'rgb(240 219 134 / 0.5)',
+    moveDot: MOVE_DOT,
     frame: '#e8e2d6',
     frameEdge: '#9d9484',
     coords: '#5f6f69',
@@ -216,9 +207,8 @@ export const BOARD_THEMES: Record<BoardThemeId, BoardTheme> = {
     },
     lightShade: INK_SHADE,
     darkShade: 'rgb(22 12 49 / 0.15)',
-    lastMove: 'rgb(255 225 77 / 0.65)',
-    selected: 'rgb(184 255 60 / 0.55)',
-    moveDot: 'rgb(22 12 49 / 0.32)',
+    highlight: 'rgb(101 218 247 / 0.5)',
+    moveDot: MOVE_DOT,
     frame: '#bfe3fa',
     frameEdge: '#6aa4cc',
     coords: '#2a5f86',
@@ -232,8 +222,7 @@ export const BOARD_THEMES: Record<BoardThemeId, BoardTheme> = {
     texture: { light: noise(0.9, 0.06, [0, 0, 0]), dark: STARS },
     lightShade: INK_SHADE,
     darkShade: 'rgb(0 0 0 / 0.3)',
-    lastMove: 'rgb(184 255 60 / 0.45)',
-    selected: 'rgb(60 224 255 / 0.5)',
+    highlight: 'rgb(91 145 179 / 0.5)',
     moveDot: 'rgb(255 225 77 / 0.7)',
     frame: '#0e1033',
     frameEdge: '#06071c',

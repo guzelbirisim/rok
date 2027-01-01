@@ -376,7 +376,7 @@ function SceneView({ scene, still, px }: { scene: Scene; still: boolean; px: num
     width: `${100 / cols}%`,
     height: `${100 / rows}%`,
   });
-  const tint: Record<Tone, string> = { aim: theme.selected, move: theme.lastMove, blast: BLAST_TINT, drop: DROP_GLOW };
+  const tint: Record<Tone, string> = { aim: theme.highlight, move: theme.highlight, blast: BLAST_TINT, drop: DROP_GLOW };
   const glide = frame.glide ?? 0.4;
   const board = scene.board === 'duel' || scene.board === 'pocket';
 

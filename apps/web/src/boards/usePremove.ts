@@ -1,63 +1,57 @@
 import type { MoveInput, Side } from '@rok/rules';
-import { useEffect, useRef, useState } from 'react';
-import { useQueuedPremove } from '@/stores/premoves';
+import { type PremoveDecision, type PremoveQueueControl, usePremoveQueue } from '@/stores/premoves';
 import { useSettings } from '@/stores/settings';
-import { decidePremove, type Premove } from './premove';
+import { decidePremove, type Premove, plyOf } from './premove';
 
 export type { Premove } from './premove';
 
-/** Everything Board8 needs to queue, show and cancel one premove. Pass it as `<Board8 premove={...} />`. */
-export interface PremoveControl {
+/** Everything Board8 needs to queue, show and cancel premoves. Pass it as `<Board8 premove={...} />`. */
+export interface PremoveControl extends PremoveQueueControl<Premove> {
   /** The side premoves are made for; null when they're off (spectating, game over, setting off). */
   color: Side | null;
-  /** The queued premove, if any. */
-  current: Premove | null;
-  /** A premove that was just dropped because it became illegal; shown as a short red flash. */
-  dropped: Premove | null;
-  set(premove: Premove | null): void;
 }
 
-export interface UsePremoveOptions {
-  /** Which game (and board) the premove is for. Every view of that game passes the same id, so a premove outlives PiP. */
+interface BoardPremoveOptions {
+  /** Which game (and board) the premoves are for. Every view of that game passes the same id, so they outlive PiP. */
   id: string;
   /** The position on the board (what the player sees). */
   fen: string;
   /** The player's side; null for spectators. */
   myColor: Side | null;
-  /** Plays the premove when its turn comes, exactly like a normal move (return false to reject it). */
-  onMove: (move: MoveInput) => boolean | undefined;
   /** False when the game is over or the player can't move at all. Default true. */
   enabled?: boolean;
 }
 
-const DROP_FLASH_MS = 450;
-
-/**
- * One lichess-style premove: queued while it's the opponent's turn, played the moment the turn
- * comes back if it's still legal, otherwise dropped with a short flash.
- */
-export function usePremove({ id, fen, myColor, onMove, enabled = true }: UsePremoveOptions): PremoveControl {
+/** Premoves on an 8x8 board with a mode's own rule for when one plays (`decide`) and how (`play`). */
+export function useBoardPremoves<M>({
+  id,
+  fen,
+  myColor,
+  enabled = true,
+  decide,
+  play,
+}: BoardPremoveOptions & {
+  decide: (premove: Premove) => PremoveDecision<M>;
+  play: (move: M) => boolean | undefined;
+}): PremoveControl {
   const premovesOn = useSettings((s) => s.premoves);
   const color = premovesOn && enabled ? myColor : null;
-  const [current, setCurrent] = useQueuedPremove<Premove>(id, color !== null);
-  const [dropped, setDropped] = useState<Premove | null>(null);
-  const onMoveRef = useRef(onMove);
-  onMoveRef.current = onMove;
+  return { color, ...usePremoveQueue<Premove, M>(id, { on: color !== null, ply: plyOf(fen), decide, play }) };
+}
 
-  useEffect(() => {
-    if (!current || !color) return;
-    const decision = decidePremove(fen, color, current);
-    if (decision.kind === 'wait') return;
-    setCurrent(null);
-    const played = decision.kind === 'play' && onMoveRef.current(decision.move) !== false;
-    if (!played) setDropped(current);
-  }, [fen, color, current, setCurrent]);
+export interface UsePremoveOptions extends BoardPremoveOptions {
+  /** Plays a premove when its turn comes, exactly like a normal move (return false to reject it). */
+  onMove: (move: MoveInput) => boolean | undefined;
+}
 
-  useEffect(() => {
-    if (!dropped) return;
-    const timer = window.setTimeout(() => setDropped(null), DROP_FLASH_MS);
-    return () => window.clearTimeout(timer);
-  }, [dropped]);
-
-  return { color, current, dropped, set: setCurrent };
+/**
+ * chess.com-style premoves: up to five queued while it's the opponent's turn, one played the moment each turn
+ * comes back. When one is no longer legal it goes with a short flash, and the ones behind it go too.
+ */
+export function usePremove({ onMove, ...board }: UsePremoveOptions): PremoveControl {
+  return useBoardPremoves({
+    ...board,
+    decide: (premove) => (board.myColor ? decidePremove(board.fen, board.myColor, premove) : { kind: 'wait' }),
+    play: onMove,
+  });
 }

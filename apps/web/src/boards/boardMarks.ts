@@ -21,6 +21,11 @@ export function squareXY(square: string, orientation: Side): { x: number; y: num
   return orientation === 'white' ? { x: f, y: 7 - r } : { x: 7 - f, y: r };
 }
 
+/** The square at a grid cell seen from `orientation`'s side; the inverse of `squareXY`. */
+export function squareAtXY(x: number, y: number, orientation: Side): string {
+  return orientation === 'white' ? `${FILES[x]}${8 - y}` : `${FILES[7 - x]}${y + 1}`;
+}
+
 /** Outline of a set of squares: the unit edges between a square in the set and one outside it (or the board edge). */
 export function boxEdges(squares: readonly string[], orientation: Side): { x1: number; y1: number; x2: number; y2: number }[] {
   const cells = new Set<string>();
@@ -50,56 +55,4 @@ export function allSquares(orientation: Side): { square: string; x: number; y: n
       if (p) out.push({ square, ...p });
     }
   return out;
-}
-
-/**
- * Colors for squares a player highlights with a right click: red by default, like most chess sites, and another
- * color with a key held. Bright enough to stand out on light and dark board themes.
- */
-export const HIGHLIGHT_COLORS = {
-  default: '#ff5f6d',
-  shift: '#3ddc84',
-  ctrl: '#ff9a1a',
-  alt: '#3cc8ff',
-  meta: '#ffd84d',
-} as const;
-
-export interface Modifiers {
-  shiftKey: boolean;
-  ctrlKey: boolean;
-  altKey: boolean;
-  metaKey: boolean;
-}
-
-/** The highlight color for the keys held, checked in the same order react-chessboard picks an arrow color. */
-export function highlightColor(keys: Modifiers): string {
-  if (keys.altKey) return HIGHLIGHT_COLORS.alt;
-  if (keys.shiftKey) return HIGHLIGHT_COLORS.shift;
-  if (keys.ctrlKey) return HIGHLIGHT_COLORS.ctrl;
-  if (keys.metaKey) return HIGHLIGHT_COLORS.meta;
-  return HIGHLIGHT_COLORS.default;
-}
-
-/** Right-clicking a highlighted square in the same color clears it; another color recolors it. */
-export function toggleHighlight(highlights: Readonly<Record<string, string>>, square: string, color: string): Record<string, string> {
-  const next = { ...highlights };
-  if (next[square] === color) delete next[square];
-  else next[square] = color;
-  return next;
-}
-
-/** How strongly a right-click highlight glows; picked in Settings. */
-export const HIGHLIGHT_STYLES = ['soft', 'medium', 'strong'] as const;
-export type HighlightStyle = (typeof HIGHLIGHT_STYLES)[number];
-export const DEFAULT_HIGHLIGHT_STYLE: HighlightStyle = 'medium';
-
-/**
- * A right-click highlight as inset shadows only: a soft glow falling inward from the square's edges. Shadows paint
- * over the square's tints (last move, selection, check, move dots) without replacing them, and under the piece, so
- * none of them gets hidden and the center stays clear.
- */
-export function highlightShadow(color: string, style: HighlightStyle): string {
-  if (style === 'soft') return `inset 0 0 8px 1px ${color}`;
-  if (style === 'strong') return `inset 0 0 16px 5px ${color}, inset 0 0 0 1px ${color}99`;
-  return `inset 0 0 12px 3px ${color}`;
 }

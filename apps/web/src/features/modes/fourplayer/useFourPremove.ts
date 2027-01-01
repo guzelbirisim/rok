@@ -1,54 +1,57 @@
 import { fourPlayer } from '@rok/rules';
-import type { FourPlayerView } from '@rok/shared';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import type { FourPiece, FourPlayerView } from '@rok/shared';
+import { useMemo } from 'react';
 import type { FourPremove, FourPremoveControl } from '@/boards/FourPlayerBoard';
-import { useQueuedPremove } from '@/stores/premoves';
+import { usePremoveQueue } from '@/stores/premoves';
 import { useSettings } from '@/stores/settings';
 
-const DROP_FLASH_MS = 450;
 const NONE: readonly FourPremove[] = [];
 
-/** The viewer's live pieces as a rules board, for premove targets. */
-function boardOf(game: FourPlayerView): fourPlayer.Board {
-  const board: fourPlayer.Board = Array.from({ length: fourPlayer.SIZE * fourPlayer.SIZE }, () => null);
-  for (const piece of game.pieces) {
-    const square = fourPlayer.parseSquare(piece.square);
-    if (square !== null && piece.army === game.you && piece.live) board[square] = { army: piece.army, type: piece.type };
-  }
-  return board;
-}
-
 /**
- * One premove for 4 Player Chess, like Classic's: while the other armies are on turn the player queues a move;
- * it's played the moment their turn comes if it's still legal, otherwise dropped with a short red flash.
- * Off when the Premoves setting is off, for spectators and once the player is out. `id` is the session's.
+ * Premoves for 4 Player Chess, like Classic's: while the other armies are on turn the player queues moves, and each
+ * turn plays the next one the moment it comes; one that isn't legal any more flashes red and takes the rest with it.
+ * Off when the Premoves setting is off, for spectators and once the player is out. `id` is the session's, `pieces`
+ * the board as shown, and `pending` true while the player's own move is on its way.
  */
-export function useFourPremove(id: string, game: FourPlayerView, onMove: (uci: string) => void, enabled: boolean): FourPremoveControl {
+export function useFourPremove(
+  id: string,
+  game: FourPlayerView,
+  { pieces, pending, enabled, onMove }: { pieces: readonly FourPiece[]; pending: boolean; enabled: boolean; onMove: (uci: string) => void },
+): FourPremoveControl {
   const premovesOn = useSettings((s) => s.premoves);
   const you = game.you;
   const on = premovesOn && enabled && you !== null && game.turn !== null && game.players[you].status === 'active';
-  const waiting = on && game.turn !== you;
-  const [current, setCurrent] = useQueuedPremove<FourPremove>(id, on);
-  const [dropped, setDropped] = useState<FourPremove | null>(null);
-  const onMoveRef = useRef(onMove);
-  onMoveRef.current = onMove;
+  const waiting = on && (pending || game.turn !== you);
 
-  const targets = useMemo(() => (waiting && you ? fourPlayer.premoveTargets(boardOf(game), you) : NONE), [waiting, you, game]);
+  const { queue, ...control } = usePremoveQueue<FourPremove, string>(id, {
+    on,
+    ply: game.ply + (pending ? 1 : 0),
+    decide: ({ from, to }) => {
+      // The turn can come before the legal moves do.
+      if (pending || game.turn !== you || game.legalMoves.length === 0) return { kind: 'wait' };
+      const uci = fourPlayer.premoveToPlay(game.legalMoves, from, to);
+      return uci ? { kind: 'play', move: uci } : { kind: 'drop' };
+    },
+    play: (uci) => {
+      onMove(uci);
+      return true;
+    },
+  });
 
-  // The turn came round: legal moves are in, so play the premove or drop it.
-  useEffect(() => {
-    if (!current || !on || game.turn !== game.you || game.legalMoves.length === 0) return;
-    setCurrent(null);
-    const uci = fourPlayer.premoveToPlay(game.legalMoves, current.from, current.to);
-    if (uci) onMoveRef.current(uci);
-    else setDropped(current);
-  }, [current, on, game.turn, game.you, game.legalMoves, setCurrent]);
+  const board = useMemo(() => {
+    if (!on || !you) return null;
+    const cells: (FourPiece | null)[] = Array.from({ length: fourPlayer.SIZE * fourPlayer.SIZE }, () => null);
+    for (const piece of pieces) {
+      const square = fourPlayer.parseSquare(piece.square);
+      if (square !== null) cells[square] = piece;
+    }
+    return fourPlayer.premovedBoard(cells, you, queue, game.variant);
+  }, [on, you, pieces, queue, game.variant]);
+  const shown = useMemo(
+    () => (board && queue.length > 0 ? board.flatMap((p, i) => (p ? [{ ...p, square: fourPlayer.squareName(i) }] : [])) : pieces),
+    [board, queue, pieces],
+  );
+  const targets = useMemo(() => (waiting && you && board ? fourPlayer.premoveTargets(board, you) : NONE), [waiting, you, board]);
 
-  useEffect(() => {
-    if (!dropped) return;
-    const timer = window.setTimeout(() => setDropped(null), DROP_FLASH_MS);
-    return () => window.clearTimeout(timer);
-  }, [dropped]);
-
-  return useMemo(() => ({ targets, current, dropped, set: setCurrent }), [targets, current, dropped, setCurrent]);
+  return { ...control, queue, targets, pieces: shown };
 }

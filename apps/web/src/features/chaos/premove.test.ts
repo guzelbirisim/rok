@@ -11,7 +11,7 @@ import {
   viewFor,
 } from '@rok/rules/chaos';
 import { describe, expect, it } from 'vitest';
-import { matchPremove, premoveCandidates } from './premove';
+import { matchPremove, pocketAfter, premoveCandidates, premovedCells } from './premove';
 
 const duel = (variant: 'standard' | 'crazyhouse' = 'standard') =>
   createConfig({ variant, guests: false, fog: false, draft: false }, { format: 'duel', seed: 1 });
@@ -36,6 +36,27 @@ describe('premoveCandidates', () => {
     expect(white).not.toContain('b7b8n');
     const black = candidatesFor(game, 'black').map((m) => m.id);
     expect(black).toContain('N@d4');
+  });
+});
+
+describe('stacked premoves', () => {
+  it('picks the next premove from where the last one landed', () => {
+    const game = newGame(duel());
+    const view = viewFor(game, 'black');
+    const cells = decodeBoard(geometryOf(shapeOf(game.config)), view.board);
+    const knight = candidatesFor(game, 'black').find((m) => m.id === 'g8f6')!;
+    const next = premoveCandidates(game.config, view, premovedCells(cells, [knight], 'black'), 'black').map((m) => m.id);
+    expect(next).toContain('f6e4');
+    expect(next).not.toContain('g8h6');
+    // White's knight never moves for black.
+    const theirs = candidatesFor(game, 'white').find((m) => m.id === 'g1f3')!;
+    expect(premovedCells(cells, [theirs], 'black')).toBe(cells);
+  });
+
+  it('takes queued drops out of the pocket', () => {
+    const game = fromFen('4k3/8/8/8/8/8/8/4K3[nnp] b - - 0 1', { variant: 'crazyhouse' });
+    const drop = candidatesFor(game, 'black').find((m) => m.id === 'N@d4')!;
+    expect(pocketAfter({ n: 2, p: 1 }, [drop])).toEqual({ n: 1, p: 1 });
   });
 });
 

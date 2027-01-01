@@ -3,11 +3,14 @@ import { msg, plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import type { Side } from '@rok/rules';
 import type { DropRole, Pocket as PocketCounts } from '@rok/shared';
-import { type CSSProperties, type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from 'react';
+import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
+import { useSettings } from '@/stores/settings';
+import { moveHint } from './boardDrawing';
 import { followPointer } from './followPointer';
 import { usePieces } from './pieces';
+import { BOARD_THEMES } from './themes';
 
 export const POCKET_ROLES: readonly DropRole[] = ['p', 'n', 'b', 'r', 'q'];
 
@@ -192,16 +195,16 @@ export function Pocket({ pocket, color, control, droppable, size = 'md', classNa
   );
 }
 
-// Same dot as Board8's move targets, so drops read like moves.
-const DOT: CSSProperties = { background: 'radial-gradient(circle, rgb(20 26 46 / 0.32) 24%, transparent 26%)' };
-
 /**
  * Sits over a Board8 (place it in the same relative box) while a pocket piece is picked: shows
  * where it may land and takes the tap or the drag release.
  */
 export function DropLayer({ control, squares, orientation }: { control: DropControl; squares: string[]; orientation: Side }) {
   const { t } = useLingui();
+  const theme = useSettings((s) => s.boardTheme);
   if (!control.selected) return null;
+  // Same dot as Board8's move targets, so drops read like moves.
+  const dot = moveHint(BOARD_THEMES[theme].moveDot);
   const files = orientation === 'white' ? 'abcdefgh' : 'hgfedcba';
   const ranks = orientation === 'white' ? '87654321' : '12345678';
   return (
@@ -219,7 +222,7 @@ export function DropLayer({ control, squares, orientation }: { control: DropCont
               aria-label={legal ? t`Drop on ${square}` : undefined}
               aria-hidden={legal ? undefined : true}
               onClick={() => (legal ? control.dropOn(square) : control.cancel())}
-              style={legal ? DOT : undefined}
+              style={legal ? dot : undefined}
               className={cn('outline-none', legal && 'hover:bg-white/25 focus-visible:bg-white/30')}
             />
           );

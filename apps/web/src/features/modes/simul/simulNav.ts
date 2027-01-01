@@ -1,8 +1,9 @@
 import { i18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
-import { moveToUci } from '@rok/rules';
+import { type MoveInput, moveToUci } from '@rok/rules';
 import type { SimulBoardView, SimulView } from '@rok/shared';
-import { decidePremove, type Premove, type PremoveDecision } from '@/boards/premove';
+import { decidePremove, type Premove } from '@/boards/premove';
+import type { PremoveDecision } from '@/stores/premoves';
 
 type BoardBits = Pick<SimulBoardView, 'seat' | 'outcome' | 'turn' | 'hostColor'>;
 
@@ -47,23 +48,15 @@ export function boardOutcomeFor(
   return hostWon === host ? 'win' : 'loss';
 }
 
-/** A host premove on one board, with how many moves that board showed when it was queued. */
-export interface HostPremove extends Premove {
-  /** Plies on the board as the host saw it, their own unconfirmed move included. */
-  after: number;
-}
-
 /**
- * What to do with the host's premove on `board`: wait for the friend's reply to the position it was
- * queued in, then play it if it's legal there, or drop it (also when the board is over).
+ * What to do with the host's next premove on `board`: wait for the friend's reply, then play it if it's legal
+ * there, or drop it (also when the board is over).
  */
 export function hostPremoveStep(
-  board: Pick<SimulBoardView, 'fen' | 'hostColor' | 'moves' | 'outcome' | 'legalMoves'>,
-  premove: HostPremove,
-): PremoveDecision {
+  board: Pick<SimulBoardView, 'fen' | 'hostColor' | 'outcome' | 'legalMoves'>,
+  premove: Premove,
+): PremoveDecision<MoveInput> {
   if (board.outcome) return { kind: 'drop' };
-  // The host's own move may still be on its way; the server's position would look like their turn.
-  if (board.moves.length <= premove.after) return { kind: 'wait' };
   const decision = decidePremove(board.fen, board.hostColor, premove);
   if (decision.kind === 'play' && !board.legalMoves.includes(moveToUci(decision.move))) return { kind: 'drop' };
   return decision;

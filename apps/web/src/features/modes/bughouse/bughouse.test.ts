@@ -1,6 +1,6 @@
 import type { BughouseReplay, Pocket } from '@rok/shared';
 import { describe, expect, it } from 'vitest';
-import { decideDropPremove, dropPremoveSquares } from './dropPremove';
+import { decideBughousePremove, dropPremoveSquares } from './dropPremove';
 import { bughouseFrames, parsePockets } from './replayFrames';
 import { soloPlayer, tableSolo } from './solo';
 import { boardEndOutcome, otherBoardNote } from './teamEnding';
@@ -33,7 +33,7 @@ describe('team endings', () => {
   });
 });
 
-describe('drop premoves', () => {
+describe('bughouse premoves', () => {
   it('offers empty squares for pieces in the pocket, pawns never on the first or last row', () => {
     const squares = dropPremoveSquares('4k3/8/8/8/8/8/8/4K3 w - - 0 1', pocket({ p: 1, n: 1 }));
     expect(squares.n).toHaveLength(62);
@@ -43,14 +43,19 @@ describe('drop premoves', () => {
     expect(squares.q).toEqual([]);
   });
 
-  it('waits for the turn, then plays the drop if it is legal and drops it if not', () => {
-    const queued = { role: 'n' as const, square: 'f3' };
+  it('waits for the turn, then plays the move or drop if it is legal and drops it if not', () => {
+    const knight = { from: 'f3', to: 'f3', drop: 'n' as const };
     const legal = { moves: ['e2e4'], drops: { ...none, n: ['f3'] } };
-    expect(decideDropPremove('black', 'white', legal, queued)).toBe('wait');
-    expect(decideDropPremove('white', 'white', legal, queued)).toBe('play');
-    expect(decideDropPremove('white', 'white', { moves: ['e2e4'], drops: { ...none, n: ['g3'] } }, queued)).toBe('drop');
+    expect(decideBughousePremove('black', 'white', legal, knight)).toEqual({ kind: 'wait' });
+    expect(decideBughousePremove('white', 'white', legal, knight)).toEqual({ kind: 'play', move: knight });
+    expect(decideBughousePremove('white', 'white', { moves: ['e2e4'], drops: { ...none, n: ['g3'] } }, knight)).toEqual({ kind: 'drop' });
+    expect(decideBughousePremove('white', 'white', legal, { from: 'e2', to: 'e4' })).toEqual({
+      kind: 'play',
+      move: { from: 'e2', to: 'e4' },
+    });
+    expect(decideBughousePremove('white', 'white', legal, { from: 'd2', to: 'd4' })).toEqual({ kind: 'drop' });
     // Stuck with nothing to play yet: keep waiting for a piece from the partner.
-    expect(decideDropPremove('white', 'white', { moves: [], drops: none }, queued)).toBe('wait');
+    expect(decideBughousePremove('white', 'white', { moves: [], drops: none }, knight)).toEqual({ kind: 'wait' });
   });
 });
 

@@ -972,6 +972,10 @@ msgstr "N'importe quel pseudo chess.com"
 msgid "Anything you put into Rok, like your name, a tournament name or a game you share, must be yours to post. We can remove anything that breaks these rules."
 msgstr "Tout ce que tu mets dans Rok, comme ton nom, un nom de tournoi ou une partie partagée, doit être à toi de publier. On peut retirer tout ce qui enfreint ces règles."
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Arrows and highlights"
+msgstr "Flèches et cases surlignées"
+
 #: apps/web/src/features/legal/TermsPage.tsx
 msgid "As far as the law allows, we're not liable for any loss or damage from using Rok, or from not being able to use it."
 msgstr "Dans les limites de la loi, on n'est pas responsables des pertes ou dommages liés à l'utilisation de Rok, ou à l'impossibilité de l'utiliser."
@@ -1893,10 +1897,6 @@ msgstr "la vitesse de chargement et de réponse, les coupures de connexion et le
 msgid "How likely the bot was to win, move by move. Good moves drain it, and a jump up shows where you slipped."
 msgstr "Les chances de victoire du bot, coup après coup. Les bons coups les font baisser, et un bond vers le haut montre où tu t'es trompé."
 
-#: apps/web/src/features/settings/SettingsPage.tsx
-msgid "How strongly a square glows when you right-click it. Hold Shift, Ctrl or Alt for other colors."
-msgstr "L'intensité du halo d'une case quand tu fais un clic droit dessus. Maintiens Maj, Ctrl ou Alt pour d'autres couleurs."
-
 #: apps/web/src/features/computer/bot.ts
 msgid "I'll go first."
 msgstr "Je commence."
@@ -2134,11 +2134,6 @@ msgstr "Personnalise"
 #: apps/web/src/features/review/explainText.ts
 msgid "material"
 msgstr "du matériel"
-
-#: apps/web/src/features/settings/SettingsPage.tsx
-msgctxt "square highlight"
-msgid "Medium"
-msgstr "Moyen"
 
 #: apps/web/src/features/review/MoveTable.tsx
 msgctxt "game phase"
@@ -3161,11 +3156,6 @@ msgstr "Des pendules fines juste au-dessus et en dessous de l'échiquier, ou de 
 msgid "Small boards of the room's other games beside yours"
 msgstr "Les autres parties du salon en petit à côté de la tienne"
 
-#: apps/web/src/features/settings/SettingsPage.tsx
-msgctxt "square highlight"
-msgid "Soft"
-msgstr "Doux"
-
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Some things are saved only on your device, in your browser's local storage:"
 msgstr "Certaines choses sont enregistrées uniquement sur ton appareil, dans le stockage local de ton navigateur :"
@@ -3201,10 +3191,6 @@ msgstr "Code source"
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
 msgid "Speed"
 msgstr "Cadence"
-
-#: apps/web/src/features/settings/SettingsPage.tsx
-msgid "Square highlights"
-msgstr "Surlignage des cases"
 
 #: apps/web/src/features/replay/replay.ts
 msgctxt "ended by"
@@ -3289,11 +3275,6 @@ msgstr "Protection de série prête"
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Streak reminder"
 msgstr "Rappel de série"
-
-#: apps/web/src/features/settings/SettingsPage.tsx
-msgctxt "square highlight"
-msgid "Strong"
-msgstr "Fort"
 
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "Stuck? Tap Hint for an arrow."
@@ -4017,8 +3998,8 @@ msgid "which screens you open (like \"a lesson page\", never which game or perso
 msgstr "les écrans que tu ouvres (comme « une page de leçon », jamais quelle partie ou quelle personne), combien de temps tu y restes et combien de fois tu y touches l'écran (seulement des nombres, plus le type d'élément quand tu touches très vite le même endroit encore et encore), combien de temps l'appli est restée ouverte ou masquée, où en était une partie quand tu as masqué ou fermé l'appli et si elle ramait ou a perdu la connexion juste avant, et quand tu passes en plein écran ;"
 
 #: apps/web/src/features/settings/SettingsPage.tsx
-msgid "While it's your opponent's turn, pick a piece and a square anyway. The move is played the instant your turn comes, if it's still allowed. Tap the piece again, tap elsewhere or press Escape to cancel it."
-msgstr "Pendant le tour de ton adversaire, choisis quand même une pièce et une case. Le coup est joué dès que c'est ton tour, s'il est toujours permis. Touche à nouveau la pièce, touche ailleurs ou appuie sur Échap pour l'annuler."
+msgid "While it's your opponent's turn, pick a piece and a square anyway. You can queue up to 5 moves, and one is played the instant each turn comes. If one isn't allowed any more, it's cancelled with the ones after it. Right-click to cancel them all, or tap elsewhere on a touchscreen."
+msgstr "Pendant le tour de ton adversaire, choisis quand même une pièce et une case. Tu peux préparer jusqu'à 5 coups, et un coup est joué dès que chaque tour arrive. Si un coup n'est plus permis, il est annulé avec les suivants. Fais un clic droit pour tous les annuler, ou touche ailleurs sur un écran tactile."
 
 #: apps/web/src/features/computer/ComputerSetup.tsx
 msgid "White"
@@ -4125,6 +4106,10 @@ msgstr "Victoires, défaites, étoiles et séries"
 #: apps/web/src/features/games/gameView.ts
 msgid "with {mates} vs {opponent}"
 msgstr "avec {mates} contre {opponent}"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "With a mouse, right-click a square to highlight it, or hold the right button and drag to draw an arrow. Hold Shift, Ctrl or Alt for other colors. A left click clears them."
+msgstr "Avec une souris, fais un clic droit sur une case pour la surligner, ou maintiens le bouton droit et glisse pour dessiner une flèche. Maintiens Maj, Ctrl ou Alt pour d'autres couleurs. Un clic gauche efface tout."
 
 #: apps/web/src/features/games/gameView.ts
 #: apps/web/src/features/profile/questGrid.ts

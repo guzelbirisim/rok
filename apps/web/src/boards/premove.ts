@@ -1,5 +1,7 @@
 import type { MoveInput, Side } from '@rok/rules';
+import type { DropRole } from '@rok/shared';
 import { Chess, type Square } from 'chess.js';
+import type { PremoveDecision } from '@/stores/premoves';
 
 /** A move queued while it's the opponent's turn. */
 export interface Premove {
@@ -7,6 +9,8 @@ export interface Premove {
   to: string;
   /** Pawns reaching the last row; defaults to a queen when played. */
   promotion?: string;
+  /** Bughouse: this pocket piece dropped on `to` (and `from` is the same square). */
+  drop?: DropRole;
 }
 
 export interface PremoveTarget {
@@ -43,13 +47,47 @@ const BISHOP_LINES = [
   [-1, -1],
 ] as const;
 
+/** Plies played up to `fen`, counted from move 1. */
+export function plyOf(fen: string): number {
+  const [, turn, , , , move] = fen.split(' ');
+  return (Number(move) || 1) * 2 + (turn === 'b' ? 1 : 0);
+}
+
 /**
- * Where each of `side`'s pieces could be premoved, lichess-style: by how the piece moves, ignoring
+ * The position as if `side`'s queued premoves had all been played, for showing them on the board and picking the
+ * next one. Pawns become queens and castling brings the rook along. One whose piece is gone is skipped.
+ */
+export function premovedFen(fen: string, side: Side, queue: readonly Premove[]): string {
+  if (queue.length === 0) return fen;
+  const color = side === 'white' ? 'w' : 'b';
+  // Without validation: a premove can land on a king that will have moved by then.
+  const chess = new Chess(fen, { skipValidation: true });
+  for (const { from, to, promotion, drop } of queue) {
+    if (drop) {
+      chess.put({ type: drop, color }, to as Square);
+      continue;
+    }
+    const piece = chess.get(from as Square);
+    if (piece?.color !== color) continue;
+    chess.remove(from as Square);
+    const promotes = piece.type === 'p' && (to[1] === '1' || to[1] === '8');
+    chess.put({ type: promotes ? ((promotion ?? 'q') as 'q') : piece.type, color }, to as Square);
+    if (piece.type === 'k' && from[0] === 'e' && (to[0] === 'g' || to[0] === 'c')) {
+      const rank = from[1];
+      const rook = chess.remove(`${to[0] === 'g' ? 'h' : 'a'}${rank}` as Square);
+      if (rook) chess.put(rook, `${to[0] === 'g' ? 'f' : 'd'}${rank}` as Square);
+    }
+  }
+  return chess.fen();
+}
+
+/**
+ * Where each of `side`'s pieces could be premoved: by how the piece moves, ignoring
  * whose turn it is and whatever stands in the way (the opponent's next move may clear the path, take
  * the piece on the target square, or recapture). The real legality check happens when it's played.
  */
 export function premoveTargets(fen: string, side: Side): PremoveTarget[] {
-  const chess = new Chess(fen);
+  const chess = new Chess(fen, { skipValidation: true });
   const color = side === 'white' ? 'w' : 'b';
   const castling = fen.split(' ')[2] ?? '-';
   const targets: PremoveTarget[] = [];
@@ -103,13 +141,17 @@ export function premoveTargets(fen: string, side: Side): PremoveTarget[] {
   return targets;
 }
 
-export type PremoveDecision = { kind: 'wait' } | { kind: 'play'; move: MoveInput } | { kind: 'drop' };
+/** The move `premove` is among the server's `legalMoves` (UCI), or null when it isn't one. A promotion defaults to a queen. */
+export function premoveAmong(legalMoves: readonly string[], { from, to, promotion = 'q' }: Premove): MoveInput | null {
+  if (legalMoves.includes(`${from}${to}`)) return { from, to };
+  return legalMoves.includes(`${from}${to}${promotion}`) ? { from, to, promotion } : null;
+}
 
 /**
  * What to do with a queued premove in `fen`: keep waiting while it's still the opponent's turn,
  * play it once it's `side`'s turn and the move is legal, or drop it when it no longer is.
  */
-export function decidePremove(fen: string, side: Side, premove: Premove): PremoveDecision {
+export function decidePremove(fen: string, side: Side, premove: Premove): PremoveDecision<MoveInput> {
   const chess = new Chess(fen);
   if (chess.turn() !== (side === 'white' ? 'w' : 'b')) return { kind: 'wait' };
   const legal = chess.moves({ square: premove.from as Square, verbose: true }).filter((m) => m.to === premove.to);

@@ -737,16 +737,16 @@ msgid "Points go to whoever makes the capture or the checkmate. Most points at t
 msgstr "Punkte bekommt, wer schlägt oder mattsetzt. Wer am Ende die meisten Punkte hat, gewinnt."
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
-msgid "Premove set: it plays on your turn. Tap elsewhere to cancel."
-msgstr "Vorauszug gesetzt: Er wird gespielt, wenn du dran bist. Tippe woanders hin zum Abbrechen."
-
-#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Premoves"
 msgstr "Vorauszüge"
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Premoves help in a big game: while the others play, tap a piece and a square to queue your next move."
 msgstr "Vorauszüge helfen in großen Partien: Während die anderen ziehen, tippe eine Figur und ein Feld an, um deinen nächsten Zug vorzumerken."
+
+#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
+msgid "Premoves set: one plays each time it's your turn."
+msgstr "Vorauszüge gesetzt: Jedes Mal, wenn du dran bist, wird einer gespielt."
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Promoted queen"
@@ -854,10 +854,6 @@ msgstr "Tauscht in der Revanche die Rollen, um beides auszuprobieren."
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Take pieces for points: pawn 1, knight 3, bishop 5, rook 5, queen 9 (a promoted queen is 1). Checkmate a player for 20. Checking two kings with one move is worth 5."
 msgstr "Schlage Figuren für Punkte: Bauer 1, Springer 3, Läufer 5, Turm 5, Dame 9 (umgewandelte Dame 1). Einen Spieler mattsetzen bringt 20. Zwei Könige mit einem Zug Schach geben bringt 5."
-
-#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
-msgid "Tap the piece again, tap anywhere else or right-click to cancel. You can turn premoves off in Settings."
-msgstr "Zum Abbrechen tippe die Figur erneut an, tippe woanders hin oder klicke rechts. Vorauszüge kannst du in den Einstellungen ausschalten."
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "Team chat"
@@ -989,8 +985,8 @@ msgid "While the others play, tap one of your pieces and then a square to queue 
 msgstr "Während die anderen spielen, tippe eine deiner Figuren und dann ein Feld an, um deinen nächsten Zug vorzumerken. Er wird ausgeführt, sobald du dran bist, falls er dann noch erlaubt ist."
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
-msgid "While your opponent thinks, you can premove: queue one move or drop. It plays the moment it's your turn, if it's still allowed. Tap anywhere else to cancel it."
-msgstr "Während dein Gegner überlegt, kannst du einen Vorauszug machen: Merke einen Zug oder ein Einsetzen vor. Er wird ausgeführt, sobald du dran bist, falls er noch erlaubt ist. Tippe woanders hin, um ihn abzubrechen."
+msgid "While your opponent thinks, you can premove: queue up to 5 moves and drops. One plays each time it's your turn, if it's still allowed. Right-click to cancel them, or tap elsewhere on a touchscreen."
+msgstr "Während dein Gegner überlegt, kannst du Vorauszüge machen: Merke bis zu 5 Züge und Einsetzungen vor. Jedes Mal, wenn du dran bist, wird einer ausgeführt, falls er noch erlaubt ist. Klicke rechts, um sie abzubrechen, oder tippe auf einem Touchscreen woanders hin."
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "White · {team}"
@@ -1049,6 +1045,10 @@ msgstr "Du"
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "You and your partner sit at different boards with opposite colors. If you are White on board 1, your partner is Black on board 2."
 msgstr "Du und dein Partner sitzt an verschiedenen Brettern mit entgegengesetzten Farben. Bist du Weiß auf Brett 1, ist dein Partner Schwarz auf Brett 2."
+
+#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
+msgid "You can queue up to 5 moves, one for each turn. Right-click to cancel them, or tap elsewhere on a touchscreen. You can turn premoves off in Settings."
+msgstr "Du kannst bis zu 5 Züge vormerken, einen für jedes Mal, wenn du dran bist. Klicke rechts, um sie abzubrechen, oder tippe auf einem Touchscreen woanders hin. Vorauszüge kannst du in den Einstellungen ausschalten."
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "You choose which one and where. Only moves with that kind of piece work, and they light up when you tap."

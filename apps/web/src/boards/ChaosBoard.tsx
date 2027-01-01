@@ -15,7 +15,6 @@ import { XIcon } from 'lucide-react';
 import { motion } from 'motion/react';
 import {
   type CSSProperties,
-  type MouseEvent as ReactMouseEvent,
   type ReactNode,
   type PointerEvent as ReactPointerEvent,
   useCallback,
@@ -24,19 +23,22 @@ import {
   useRef,
   useState,
 } from 'react';
-import { createPortal } from 'react-dom';
 import { bezelLabels, type Cell, displayCell, isDarkSquare } from '@/features/chaos/boardGeometry';
 import { CANCEL, fogSquare, goToSquare, PICK_A_PIECE, PICK_A_PIECE_TITLE, pieceOnSquare, stopOnSquare } from '@/features/chaos/boardText';
 import { ARMY_NAMES, PIECE_NAMES } from '@/features/chaos/labels';
 import { canPickUp, type Selection, type TapResult, type Target, tap, targetsFor } from '@/features/chaos/moveInput';
 import { useElementSize } from '@/lib/useElementSize';
 import { cn } from '@/lib/utils';
+import { type PremoveQueueControl, useShownAhead } from '@/stores/premoves';
 import { useSettings } from '@/stores/settings';
+import { ArrowLayer } from './ArrowLayer';
+import { captureHint, DROPPED_TINT, moveHint, PREMOVE_TINT } from './boardDrawing';
 import { type ChaosChange, chaosChange } from './boardFx';
 import { ChaosPieceArt } from './ChaosBoardPieces';
-import { followPointer } from './followPointer';
 import { BOARD_INK, BOARD_THEMES, squareLook } from './themes';
+import { useBoardDrawing } from './useBoardDrawing';
 import { useChangeFx } from './useChangeFx';
+import { DraggedPiece, HoverFrame, usePieceDrag } from './usePieceDrag';
 
 /** A pocket piece picked for a drop (Crazyhouse): where it may land and what happens there. */
 export interface DropTargets {
@@ -53,14 +55,10 @@ export interface Arrange {
   onSwap: (from: number, to: number) => void;
 }
 
-/** A premove queued while another army moves (`useChaosPlay().premove`). */
-export interface ChaosPremove {
-  /** True while it's another army's turn: moves picked now are queued, not played. */
-  active: boolean;
-  queued: ViewMove | null;
-  /** A premove that just became illegal, flashed red. */
-  dropped: ViewMove | null;
-  cancel: () => void;
+/** Premoves queued while another army moves (`useChaosPlay().premove`); `onMove` adds them. */
+export interface ChaosPremove extends Pick<PremoveQueueControl<ViewMove>, 'queue' | 'dropped' | 'clear'> {
+  /** The board as if the queued premoves had been played. */
+  cells: readonly BoardCell[];
 }
 
 export interface ChaosBoardProps {
@@ -79,7 +77,7 @@ export interface ChaosBoardProps {
   hill?: readonly number[];
   drop?: DropTargets | null;
   arrange?: Arrange;
-  /** Premoves: tinted squares for the queued one; tap the piece again, tap elsewhere, right-click or Escape cancels it. */
+  /** Premoves, each shown as if played on red squares; right-click, Escape or a touch elsewhere cancels them all. */
   premove?: ChaosPremove;
   /** Squares covered as secret (another army's draft). */
   secret?: readonly number[];
@@ -94,6 +92,7 @@ export interface ChaosBoardProps {
 
 const NO_MOVES: readonly ViewMove[] = [];
 const NONE: readonly number[] = [];
+const NO_PREMOVES: readonly ViewMove[] = [];
 const CHECK: CSSProperties = {
   background: 'radial-gradient(circle, rgb(255 70 90 / 0.95) 0%, rgb(255 70 90 / 0.55) 40%, transparent 72%)',
 };
@@ -107,16 +106,9 @@ const SECRET: CSSProperties = {
   backgroundImage: 'repeating-linear-gradient(135deg, rgb(255 255 255 / 0.06) 0 6px, transparent 6px 12px)',
 };
 const HILL_RING = 'inset 0 0 0 3px rgb(255 225 77 / 0.9)';
-/** Board8's premove colors. */
-const PREMOVE_TINT = 'rgb(155 108 255 / 0.55)';
-/** The queued premove's squares also get a ring, so they read on dark squares and under fog. */
-const PREMOVE_RING = 'inset 0 0 0 3px rgb(155 108 255)';
-const DROPPED_TINT = 'rgb(255 95 109 / 0.55)';
 /** Every square a pocket piece can drop on glows, so drops read at a glance. */
 const DROP_GLOW = 'rgb(190 255 60 / 0.38)';
 const CHAIN_TINT = 'rgb(255 79 216 / 0.45)';
-/** Pointer travel (px) before a press on a piece turns into a drag. */
-const DRAG_SLOP = 6;
 
 /** Which cut-away corner an army's badge sits in: the one past its back rank's right end. */
 function cornerOf(geometry: Geometry, army: ArmyId, forward: readonly [number, number]): Cell {
@@ -140,12 +132,6 @@ function bezelVars(width: number): CSSProperties {
 }
 
 const ownerOf = (cell: BoardCell | undefined): PieceOwner | null => (cell && cell !== 'fog' ? cell.army : null);
-
-interface Drag {
-  from: number;
-  x: number;
-  y: number;
-}
 
 /**
  * The Chaos board: 8x8 for duels, the cross for free-for-all. Renders the engine's per-viewer board
@@ -196,26 +182,25 @@ export function ChaosBoard({
   const eightByEight = geometry.shape === '8x8';
   const [selection, setSelection] = useState<Selection | null>(null);
   const [promotion, setPromotion] = useState<ViewMove[] | null>(null);
-  const [drag, setDrag] = useState<Drag | null>(null);
-  const stopGesture = useRef<(() => void) | null>(null);
-  useEffect(() => () => stopGesture.current?.(), []);
 
-  const queued = premove?.queued ?? null;
-  const cancelPremove = premove?.cancel;
+  const queue = premove?.queue ?? NO_PREMOVES;
+  // Effects and sounds follow the real board (`cells`); this is what's drawn and picked up from.
+  const drawn = premove?.cells ?? cells;
   useEffect(() => {
-    if (!queued || !cancelPremove) return;
+    if (!premove?.queue.length) return;
     const cancel = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') cancelPremove();
+      if (e.key === 'Escape') premove.clear();
     };
     window.addEventListener('keydown', cancel);
     return () => window.removeEventListener('keydown', cancel);
-  }, [queued, cancelPremove]);
+  }, [premove]);
 
-  // A new position clears any half-made move.
+  // A new position clears any half-made move, except a piece that can still be picked up: another army moving
+  // shouldn't put down a piece you're about to premove.
   const [shown, setShown] = useState({ moves, cells });
   if (shown.moves !== moves || shown.cells !== cells) {
     setShown({ moves, cells });
-    setSelection(null);
+    if (selection && (selection.path.length > 0 || !canPickUp(moves, selection.from))) setSelection(null);
     setPromotion(null);
   }
 
@@ -248,6 +233,43 @@ export function ChaosBoard({
     () => geometry.squares.map((square) => ({ square, cell: displayCell(geometry, square, forward) })),
     [geometry, forward],
   );
+  const squareAtCell = useMemo(() => new Map(layout.map(({ square, cell }) => [`${cell.col},${cell.row}`, String(square)])), [layout]);
+
+  const position = useMemo(
+    () => cells.map((cell) => (cell === null || cell === 'fog' ? (cell ?? '') : `${cell.army}${cell.kind}`)).join(),
+    [cells],
+  );
+  const held = usePieceDrag({
+    board: () => gridEl.current,
+    onDrop: (fromSquare, toSquare, again) => {
+      const from = Number(fromSquare);
+      if (toSquare === fromSquare) {
+        if (!again) return;
+        setSelection(null);
+        // Without a right button, tapping a premoved piece twice cancels too.
+        if (drawing.byTouch() && queue.some((m) => m.to === from)) premove?.clear();
+        return;
+      }
+      const to = Number(toSquare);
+      const picked = { from, path: [] };
+      // Dropped where it can't go, the piece goes back and stays picked up.
+      if (toSquare !== null && (arranging ? arrangeSet.has(to) : targetsFor(moves, picked).some((t) => t.square === to)))
+        tapSquare(to, picked);
+    },
+    onCancel: () => setSelection(null),
+  });
+  const drawing = useBoardDrawing({
+    columns: geometry.width,
+    rows: geometry.height,
+    squareAt: (col, row) => squareAtCell.get(`${col},${row}`) ?? null,
+    position,
+    onRightPress: () => {
+      setSelection(null);
+      if (queue.length === 0) return false;
+      premove?.clear();
+      return true;
+    },
+  });
 
   const targets: Target[] = useMemo(() => {
     if (drop) return drop.squares.map((square) => ({ square, capture: false }));
@@ -304,62 +326,23 @@ export function ChaosBoard({
       return;
     }
     if (!onMove) return;
-    // Tapping the queued piece again, or anywhere that isn't a move, cancels a premove.
-    if (queued && !from && square === queued.from) {
-      premove?.cancel();
-      setSelection(null);
-      return;
-    }
     const result = tap(moves, from, square);
-    if (queued && result.kind === 'clear') premove?.cancel();
+    // Without a right button, tapping anywhere that isn't a move cancels the premoves.
+    if (result.kind === 'clear' && drawing.byTouch()) premove?.clear();
     apply(result);
   }
 
-  function squareUnder(x: number, y: number): number | null {
-    for (const el of document.elementsFromPoint(x, y)) {
-      if (el instanceof HTMLElement && el.dataset.square !== undefined && gridEl.current?.contains(el)) {
-        return Number(el.dataset.square);
-      }
-    }
-    return null;
-  }
-
+  /** Pressing a square acts at once: it plays the picked up piece there, or picks up the piece on it. */
   function onPointerDown(event: ReactPointerEvent, square: number) {
-    if (event.button !== 0 || stopGesture.current) return;
-    // Taps on targets (and chain steps) finish on release; only own pieces can be dragged.
-    const draggable = pickable(square) && !(selection?.path.length && targetMap.has(square));
+    if (event.button !== 0 || promotion || held.active()) return;
     event.preventDefault();
-    const start = { x: event.clientX, y: event.clientY };
-    let moved = false;
-    const done = () => {
-      stopGesture.current = null;
-      setDrag(null);
-    };
-    const stop = followPointer(window, event.pointerId, {
-      move(e) {
-        if (!draggable) return;
-        if (!moved && Math.hypot(e.clientX - start.x, e.clientY - start.y) < DRAG_SLOP) return;
-        if (!moved) setSelection({ from: square, path: [] });
-        moved = true;
-        setDrag({ from: square, x: e.clientX, y: e.clientY });
-      },
-      end(e) {
-        done();
-        if (!moved) {
-          tapSquare(square);
-          return;
-        }
-        const to = squareUnder(e.clientX, e.clientY);
-        // Dropped back where it started: keep it picked up for a tap.
-        if (to === null || to === square) return;
-        tapSquare(to, { from: square, path: [] });
-      },
-      cancel: done,
-    });
-    stopGesture.current = () => {
-      stop();
-      done();
-    };
+    if (!pickable(square) || targetMap.has(square)) {
+      tapSquare(square);
+      return;
+    }
+    const again = selection?.from === square && selection.path.length === 0;
+    setSelection({ from: square, path: [] });
+    held.start(event, String(square), again);
   }
 
   const { files, ranks } = eightByEight ? bezelLabels(forward) : { files: [], ranks: [] };
@@ -367,16 +350,15 @@ export function ChaosBoard({
   const lastTo = lastMove?.to ?? null;
   const slideFrom = animate && lastFrom !== null && lastTo !== null ? displayCell(geometry, lastFrom, forward) : null;
   const slideTo = slideFrom && lastTo !== null ? displayCell(geometry, lastTo, forward) : null;
+  const shownAhead = useShownAhead(
+    lastTo === null ? null : `${lastFrom}-${lastTo}`,
+    queue.map((m) => `${m.from}-${m.to}`),
+  );
+  const heldCell = held.drag && drawn[Number(held.drag.from)];
   const chain = new Set(selection?.path ?? NONE);
-  const premoveSquares = (move: ViewMove | null | undefined) => (move ? [move.from, move.to] : NONE);
-  const queuedSet = new Set(premoveSquares(queued));
-  const droppedSet = new Set(premoveSquares(premove?.dropped));
-  function onRightClick(e: ReactMouseEvent) {
-    if (!premove?.active && !queued) return;
-    e.preventDefault();
-    premove?.cancel();
-    setSelection(null);
-  }
+  const dropped = premove?.dropped;
+  const queuedSet = new Set(queue.flatMap((m) => [m.from, m.to]));
+  const droppedSet = new Set(dropped ? [dropped.from, dropped.to] : NONE);
 
   const squares = (
     <div
@@ -384,9 +366,10 @@ export function ChaosBoard({
       data-chaos-board
       className="relative grid size-full"
       style={{ gridTemplateColumns: `repeat(${geometry.width}, 1fr)`, gridTemplateRows: `repeat(${geometry.height}, 1fr)` }}
+      {...drawing.handlers}
     >
       {layout.map(({ square, cell }) => {
-        const content = cells[square] ?? null;
+        const content = drawn[square] ?? null;
         const fog = content === 'fog';
         const piece = fog ? null : content;
         const dark = isDarkSquare(geometry.width, square);
@@ -394,25 +377,24 @@ export function ChaosBoard({
         const target = targetMap.get(square);
         const isLast = square === lastFrom || square === lastTo;
         const hidden = secretSet.has(square);
-        const overlayTint = picked
-          ? premove?.active
-            ? PREMOVE_TINT
-            : theme.selected
-          : queuedSet.has(square)
-            ? PREMOVE_TINT
+        const overlayTint =
+          drawing.highlights[square] ??
+          (picked
+            ? theme.highlight
             : droppedSet.has(square)
               ? DROPPED_TINT
-              : chain.has(square)
-                ? CHAIN_TINT
-                : isLast
-                  ? theme.lastMove
-                  : null;
+              : queuedSet.has(square)
+                ? PREMOVE_TINT
+                : chain.has(square)
+                  ? CHAIN_TINT
+                  : isLast
+                    ? theme.highlight
+                    : null);
         const style: CSSProperties = {
           gridRow: cell.row + 1,
           gridColumn: cell.col + 1,
           ...squareLook(theme, dark),
           boxShadow: [
-            queuedSet.has(square) && PREMOVE_RING,
             overlayTint && `inset 0 0 0 999px ${overlayTint}`,
             hillSet.has(square) && HILL_RING,
             `inset 0 -2px 0 ${dark ? theme.darkShade : theme.lightShade}`,
@@ -421,7 +403,7 @@ export function ChaosBoard({
             .join(', '),
           ...(fog ? FOG : hidden ? SECRET : null),
         };
-        const slide = slideFrom && slideTo && piece && square === lastTo;
+        const slide = !shownAhead && slideFrom && slideTo && piece && square === lastTo && held.dropped !== `${lastFrom}-${lastTo}`;
         const name = squareName(geometry, square);
         return (
           <button
@@ -445,7 +427,6 @@ export function ChaosBoard({
             )}
             onPointerDown={(e) => onPointerDown(e, square)}
             onClick={(e) => e.detail === 0 && tapSquare(square)}
-            onContextMenu={onRightClick}
           >
             {checkSet.has(square) && <span className="absolute inset-0 animate-pulse" style={CHECK} />}
             {piece && !hidden && (
@@ -453,12 +434,11 @@ export function ChaosBoard({
                 key={slide ? `${lastFrom}-${square}` : square}
                 className={cn(
                   'pointer-events-none relative size-full',
-                  drag?.from === square && 'opacity-30',
-                  fx.arriving.has(String(square)) && 'opacity-0',
+                  (fx.arriving.has(String(square)) || held.drag?.from === String(square)) && 'opacity-0',
                 )}
                 initial={slide ? { x: `${(slideFrom.col - slideTo.col) * 100}%`, y: `${(slideFrom.row - slideTo.row) * 100}%` } : false}
                 animate={{ x: 0, y: 0 }}
-                transition={{ duration: 0.2, ease: 'easeOut' }}
+                transition={{ duration: 0.18, ease: 'easeInOut' }}
                 style={{ zIndex: slide ? 2 : 1 }}
               >
                 <ChaosPieceArt kind={piece.kind} owner={piece.army} px={squarePx} />
@@ -470,26 +450,36 @@ export function ChaosBoard({
             {target && (
               <span
                 className={cn(
-                  'pointer-events-none absolute inset-0 z-10 m-auto rounded-full',
-                  target.stop
-                    ? 'size-[70%] border-[3px] border-dashed'
-                    : piece || target.capture
-                      ? 'size-full ring-[3px] ring-inset'
-                      : 'size-[30%]',
+                  'pointer-events-none absolute inset-0 z-10',
+                  target.stop && 'm-auto size-[70%] rounded-full border-[3px] border-dashed',
                 )}
                 style={
                   target.stop
                     ? { borderColor: theme.moveDot }
                     : piece || target.capture
-                      ? ({ '--tw-ring-color': theme.moveDot } as CSSProperties)
-                      : { backgroundColor: theme.moveDot }
+                      ? captureHint(theme.moveDot)
+                      : moveHint(theme.moveDot)
                 }
               />
             )}
+            {held.drag?.over === String(square) && <HoverFrame px={squarePx} />}
           </button>
         );
       })}
-      {drag && <DragGhost drag={drag} cell={cells[drag.from]} px={squarePx} />}
+      <ArrowLayer
+        arrows={drawing.arrows}
+        columns={geometry.width}
+        rows={geometry.height}
+        cellOf={(square) => {
+          const cell = displayCell(geometry, Number(square), forward);
+          return { x: cell.col, y: cell.row };
+        }}
+      />
+      {held.drag && heldCell && heldCell !== 'fog' && (
+        <DraggedPiece drag={held.drag} px={squarePx}>
+          <ChaosPieceArt kind={heldCell.kind} owner={heldCell.army} px={squarePx} />
+        </DraggedPiece>
+      )}
       {fx.layer}
       {overlay}
     </div>
@@ -498,7 +488,7 @@ export function ChaosBoard({
   const picker = promotion && (
     <PromotionPicker
       choices={promotion}
-      owner={ownerOf(cells[promotion[0]!.from]) ?? bottom}
+      owner={ownerOf(drawn[promotion[0]!.from]) ?? bottom}
       onPick={(move) => {
         setPromotion(null);
         onMove?.(move);
@@ -601,21 +591,6 @@ export function ChaosBoard({
 }
 
 const COORDS: CSSProperties = { fontWeight: 800, fontSize: 'var(--bz-coords)', lineHeight: 1 };
-
-/** The dragged piece, following the pointer in screen coordinates. */
-function DragGhost({ drag, cell, px }: { drag: Drag; cell: BoardCell | undefined; px: number }) {
-  if (!cell || cell === 'fog') return null;
-  // On the body: a transformed ancestor would turn `fixed` into "relative to that ancestor".
-  return createPortal(
-    <div
-      className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 drop-shadow-lg"
-      style={{ left: drag.x, top: drag.y, width: px * 1.15, height: px * 1.15 }}
-    >
-      <ChaosPieceArt kind={cell.kind} owner={cell.army} px={px} />
-    </div>,
-    document.body,
-  );
-}
 
 /** "Pick a piece!" for promotions, with whatever the variant allows (Antichess adds the king). */
 function PromotionPicker({

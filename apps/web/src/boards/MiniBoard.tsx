@@ -104,7 +104,7 @@ const BoardSvg = memo(function BoardSvg({
     <svg viewBox="0 0 8 8" className="block aspect-square w-full rounded-[4px]" role="img" aria-label={t`Board`}>
       <rect width="8" height="8" fill={theme.light} />
       <path d={DARK_SQUARES_PATH} fill={theme.dark} />
-      {moved.map((c) => c && <rect key={`${c.row}${c.col}`} x={c.col} y={c.row} width="1" height="1" fill={theme.lastMove} />)}
+      {moved.map((c) => c && <rect key={`${c.row}${c.col}`} x={c.col} y={c.row} width="1" height="1" fill={theme.highlight} />)}
       {king && <circle cx={king.col + 0.5} cy={king.row + 0.5} r="0.55" fill="rgb(255 70 90 / 0.8)" />}
       {pieces.map((p) => (
         <image key={`${p.row}${p.col}`} href={URLS[`../assets/pieces/chessnut/${p.key}.svg`]} x={p.col} y={p.row} width="1" height="1" />

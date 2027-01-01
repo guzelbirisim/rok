@@ -6,18 +6,36 @@ import {
   type ChaosView,
   moveId,
   type Piece,
+  type Pocket,
   type Position,
   pseudoMoves,
   rulesOf,
   type ViewMove,
 } from '@rok/rules/chaos';
-import { PROMOTION_ORDER } from './moveInput';
+import { applyLocally, PROMOTION_ORDER } from './moveInput';
 
 /**
- * Chaos premoves: while another army moves, a player can queue one move. Like Classic's (`boards/premove`),
+ * Chaos premoves: while another army moves, a player can queue moves. Like Classic's (`boards/premove`),
  * a piece may be premoved wherever it could ever go, whatever stands in the way now: the next moves may
  * clear the path or bring a piece to take. The real check happens when it's played.
  */
+
+/** The board as if `army`'s queued premoves had all been played. One whose piece is gone is skipped. */
+export function premovedCells(cells: readonly BoardCell[], queue: readonly ViewMove[], army: ArmyId): readonly BoardCell[] {
+  let next = cells;
+  for (const move of queue) {
+    const piece = next[move.from];
+    if (move.drop || (piece && piece !== 'fog' && piece.army === army)) next = applyLocally(next, move, army);
+  }
+  return next;
+}
+
+/** What's left in a pocket once the queued drops are out of it. */
+export function pocketAfter(pocket: Pocket, queue: readonly ViewMove[]): Pocket {
+  const left = { ...pocket };
+  for (const { drop } of queue) if (drop) left[drop] = Math.max(0, (left[drop] ?? 0) - 1);
+  return left;
+}
 
 /**
  * Every move `army` could queue on `cells`: its moves on the board as it is (captures, drops, castling
