@@ -3,17 +3,7 @@ import { msg } from '@lingui/core/macro';
 
 /** Move classification names, matching the review's `Classification`. `null` means not analyzed yet. */
 export type MoveQuality =
-  | 'brilliant'
-  | 'great'
-  | 'tricky'
-  | 'best'
-  | 'excellent'
-  | 'good'
-  | 'book'
-  | 'inaccuracy'
-  | 'mistake'
-  | 'miss'
-  | 'blunder';
+  'brilliant' | 'great' | 'tricky' | 'best' | 'excellent' | 'good' | 'book' | 'inaccuracy' | 'mistake' | 'miss' | 'blunder';
 
 export type TileKind = 'good' | 'inaccuracy' | 'mistake' | 'blunder' | 'pending';
 

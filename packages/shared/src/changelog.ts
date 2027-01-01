@@ -18,12 +18,20 @@ export interface ChangelogEntry {
 /** What's new, newest first. Add an entry for every release players should hear about. */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
-    id: '2027-01-01',
+    id: '2027-01-02',
     notes: [
       /*i18n*/ 'Find an opponent: one tap for a rated game against someone your level, from any server or the website.',
       /*i18n*/ 'See which friends are online in other servers and challenge them from the new Friends page.',
       /*i18n*/ 'The Open Arena runs every day for everyone. Servers can get its results with /arena-results.',
       /*i18n*/ 'Ratings have tiers from Wood to Master, and your profile shows the history game by game.',
+    ],
+  },
+  {
+    id: '2027-01-01',
+    notes: [
+      /*i18n*/ "Queue up to 5 premoves while your opponent thinks. One plays each time it's your turn.",
+      /*i18n*/ 'Right-click a square to highlight it, or drag with the right button to draw an arrow. It now works on every board.',
+      /*i18n*/ 'Pieces react as soon as you press them. In 4 Player Chess you can drag them too.',
     ],
   },
   {

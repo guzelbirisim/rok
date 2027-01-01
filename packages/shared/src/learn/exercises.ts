@@ -86,8 +86,7 @@ export const guessHit = (r: GuessResult) => r.points >= 2;
 // ------------------------------------------------------------------------------------------ Visualize
 
 export type VisualizeQuestion =
-  | { kind: 'tap'; text: string; answer: Sq }
-  | { kind: 'choose'; text: string; options: { text: string; correct: boolean }[] };
+  { kind: 'tap'; text: string; answer: Sq } | { kind: 'choose'; text: string; options: { text: string; correct: boolean }[] };
 
 /** Moves from the starting position (level n plays 2n half-moves) and two questions about the result. */
 export interface VisualizeItem {

@@ -438,16 +438,7 @@ export type TelemetryEventName = TelemetryEvent['name'];
 
 /** What a note is about, as the privacy page lists it; surveys have their own section there. */
 export type TelemetryTopic =
-  | 'screens'
-  | 'performance'
-  | 'games'
-  | 'reactions'
-  | 'quest'
-  | 'learning'
-  | 'progress'
-  | 'community'
-  | 'help'
-  | 'surveys';
+  'screens' | 'performance' | 'games' | 'reactions' | 'quest' | 'learning' | 'progress' | 'community' | 'help' | 'surveys';
 
 /**
  * The topic of every event. The privacy page (`features/legal/PrivacyPage.tsx`) has one line per topic, so a new

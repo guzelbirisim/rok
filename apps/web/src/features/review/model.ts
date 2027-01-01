@@ -153,9 +153,7 @@ export function gradeTry(uci: string, known: { best: string | null; played: stri
 export const TRIES = 3;
 
 export type RetryOutcome =
-  | { index: number; kind: 'fixed'; tries: number; uci: string }
-  | { index: number; kind: 'shown' }
-  | { index: number; kind: 'skipped' };
+  { index: number; kind: 'fixed'; tries: number; uci: string } | { index: number; kind: 'shown' } | { index: number; kind: 'skipped' };
 
 /** Stars for a retry round: 3 when every position was fixed, 2 for half or more, 1 for at least one. */
 export function retryStars(outcomes: readonly RetryOutcome[]): number {

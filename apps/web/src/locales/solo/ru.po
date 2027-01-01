@@ -35,6 +35,21 @@ msgstr "У рейтинга есть ранги от Дерева до Маст�
 
 #. js-lingui-explicit-id
 #: packages/shared/src/changelog.ts
+msgid "Queue up to 5 premoves while your opponent thinks. One plays each time it's your turn."
+msgstr "Поставь в очередь до 5 предходов, пока соперник думает. В каждый твой ход срабатывает один."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "Right-click a square to highlight it, or drag with the right button to draw an arrow. It now works on every board."
+msgstr "Щёлкни по клетке правой кнопкой, чтобы подсветить её, или потяни с зажатой правой кнопкой, чтобы нарисовать стрелку. Теперь это работает на всех досках."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "Pieces react as soon as you press them. In 4 Player Chess you can drag them too."
+msgstr "Фигуры реагируют, как только ты на них нажимаешь. В «Шахматах на четверых» их теперь можно и перетаскивать."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
 msgid "Flip the board during a game with the flip button or F. Only your view changes."
 msgstr "Переворачивай доску во время партии кнопкой или клавишей F. Вид изменится только у тебя."
 

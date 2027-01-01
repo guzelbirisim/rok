@@ -1,6 +1,17 @@
 import { type MoveInput, moveToUci, type Side, sideOf } from '@rok/rules';
 import { Chess, type Move, type Square } from 'chess.js';
-import { type CSSProperties, type PointerEvent, type ReactNode, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { type Arrow, Chessboard, type PieceDropHandlerArgs, type SquareHandlerArgs } from 'react-chessboard';
 import { playSound } from '@/lib/sound';
 import { useElementSize } from '@/lib/useElementSize';
@@ -139,6 +150,8 @@ export function Board8({
   const pressed = useRef(false);
   /** The pressed square, when its piece was already picked up: letting go there puts it down. */
   const pressedAgain = useRef<string | null>(null);
+  /** Where the press under way played a move. Its mousedown or touchstart is still to come and mustn't drag the piece that landed there. */
+  const [landed, setLanded] = useState<string | null>(null);
 
   // Queued premoves are drawn as if they had been played, and the next one is picked from there. That holds right
   // after the opponent moved too, so the piece of a premove being played doesn't jump back first.
@@ -286,6 +299,7 @@ export function Board8({
   /** Letting go of a square without having dragged its piece anywhere. */
   function release(square: string) {
     pressed.current = false;
+    setLanded(null);
     if (pressedAgain.current !== square) return;
     pressedAgain.current = null;
     setSelected(null);
@@ -294,13 +308,23 @@ export function Board8({
   }
 
   function onPointerDownCapture(e: PointerEvent<HTMLDivElement>) {
+    // A second finger on the board mustn't play the piece the first one is holding.
+    if (dragging.current && !e.isPrimary) return;
     drawing.handlers.onPointerDownCapture(e);
     const square = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-square]')?.dataset.square : undefined;
     // Layers over the squares (pocket drops) take their own presses.
     if (e.button !== 0 || !square || !squareEl(square)?.contains(e.target as Element)) return;
     pressed.current = true;
+    const played = press(square);
+    setLanded(played ? square : null);
     // A press that played a move mustn't also pick up the piece it lands on.
-    if (press(square)) e.stopPropagation();
+    if (played) e.stopPropagation();
+  }
+
+  function onMouseDownCapture(e: MouseEvent<HTMLDivElement>) {
+    drawing.handlers.onMouseDownCapture(e);
+    // The press may have opened the promotion picker, and the mousedown after it would take the focus back to the board.
+    if (landed && e.button === 0) e.preventDefault();
   }
 
   function onPieceDrop({ sourceSquare, targetSquare }: PieceDropHandlerArgs): boolean {
@@ -400,6 +424,7 @@ export function Board8({
           style={{ borderRadius: 'var(--bz-inner-radius)', boxShadow: theme.glow }}
           {...drawing.handlers}
           onPointerDownCapture={onPointerDownCapture}
+          onMouseDownCapture={onMouseDownCapture}
         >
           <Chessboard
             options={{
@@ -409,7 +434,7 @@ export function Board8({
               boardOrientation: orientation,
               pieces,
               allowDragging: canMove || premoving,
-              canDragPiece: ({ square }) => canPickUp(square),
+              canDragPiece: ({ square }) => square !== landed && canPickUp(square),
               onPieceDrag: ({ square }) => {
                 dragging.current = true;
                 setSelected(square as Square | null);

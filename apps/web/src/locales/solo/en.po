@@ -29,6 +29,21 @@ msgstr "Ratings have tiers from Wood to Master, and your profile shows the histo
 
 #. js-lingui-explicit-id
 #: packages/shared/src/changelog.ts
+msgid "Queue up to 5 premoves while your opponent thinks. One plays each time it's your turn."
+msgstr "Queue up to 5 premoves while your opponent thinks. One plays each time it's your turn."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "Right-click a square to highlight it, or drag with the right button to draw an arrow. It now works on every board."
+msgstr "Right-click a square to highlight it, or drag with the right button to draw an arrow. It now works on every board."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "Pieces react as soon as you press them. In 4 Player Chess you can drag them too."
+msgstr "Pieces react as soon as you press them. In 4 Player Chess you can drag them too."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
 msgid "Flip the board during a game with the flip button or F. Only your view changes."
 msgstr "Flip the board during a game with the flip button or F. Only your view changes."
 
@@ -685,8 +700,8 @@ msgid "<0>Daily</0>: a day or more for every move"
 msgstr "<0>Daily</0>: a day or more for every move"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "<0>Discord friends, if you share them.</0> Only when you open Friends and say yes, Discord gives this page your friends list (the <1>relationships.read</1> permission). Rok never saves it. To find friends who play Rok, the page sends our server short codes that thousands of accounts share, so we never learn who your other friends are. The ids of friends who do play Rok are sent while the page is open, to show who's online, and are forgotten right after."
-msgstr "<0>Discord friends, if you share them.</0> Only when you open Friends and say yes, Discord gives this page your friends list (the <1>relationships.read</1> permission). Rok never saves it. To find friends who play Rok, the page sends our server short codes that thousands of accounts share, so we never learn who your other friends are. The ids of friends who do play Rok are sent while the page is open, to show who's online, and are forgotten right after."
+msgid "<0>Discord friends, if you share them.</0> Only when you open Friends and say yes, Discord gives this page your friends list (the <1>relationships.read</1> permission). Rok never saves it. To find friends who play Rok, the page sends our server short codes that thousands of accounts share, and the ids of friends who do play Rok, to show who's online. We don't try to work out who your other friends are. The codes and ids are never saved: they stay in memory for about a day, only to limit how many people one account can look up."
+msgstr "<0>Discord friends, if you share them.</0> Only when you open Friends and say yes, Discord gives this page your friends list (the <1>relationships.read</1> permission). Rok never saves it. To find friends who play Rok, the page sends our server short codes that thousands of accounts share, and the ids of friends who do play Rok, to show who's online. We don't try to work out who your other friends are. The codes and ids are never saved: they stay in memory for about a day, only to limit how many people one account can look up."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "<0>Discord</0>: sign-in, the Activity, avatars, your friends list if you share it, the messages Rok sends as replies when someone opens it, and pictures you choose to share. Discord's own privacy policy covers what Discord does."
@@ -729,8 +744,8 @@ msgid "<0>Reactions.</0> Emojis and stickers you send in a game go live to the p
 msgstr "<0>Reactions.</0> Emojis and stickers you send in a game go live to the people in it and aren't saved."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "<0>rok.discordFriends</0>: that you shared your Discord friends before, so the Friends page doesn't ask again. Not the friends themselves."
-msgstr "<0>rok.discordFriends</0>: that you shared your Discord friends before, so the Friends page doesn't ask again. Not the friends themselves."
+msgid "<0>rok.discordFriends</0>: that you chose to share your Discord friends, so Rok asks Discord for them when it starts. Not the friends themselves."
+msgstr "<0>rok.discordFriends</0>: that you chose to share your Discord friends, so Rok asks Discord for them when it starts. Not the friends themselves."
 
 #: apps/web/src/features/replay/ShareActions.tsx
 msgid "<0>Share</0> sends the game to a Discord chat."
@@ -3473,6 +3488,10 @@ msgstr "Stuck? Tap Hint for an arrow."
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Surveys and experiments"
 msgstr "Surveys and experiments"
+
+#: apps/web/src/features/leaderboard/MyPlace.tsx
+msgid "Suspended players have no place on the Everyone board."
+msgstr "Suspended players have no place on the Everyone board."
 
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "Take back"
