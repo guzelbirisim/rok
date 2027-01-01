@@ -37,7 +37,7 @@
     "@types/node": "^26.6.11",
     "@types/ws": "^8.18.2",
     "drizzle-kit": "^0.31.11",
-    "ws": "^8.23.2"
+    "ws": "^8.23.4"
   },
   "exports": {
     "./router": "./src/trpc/router.ts"
