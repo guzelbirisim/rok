@@ -972,6 +972,10 @@ msgstr "Любой ник на chess.com"
 msgid "Anything you put into Rok, like your name, a tournament name or a game you share, must be yours to post. We can remove anything that breaks these rules."
 msgstr "Всё, что ты добавляешь в Rok, например имя, название турнира или партию, которой делишься, ты должен иметь право публиковать. Мы можем удалить всё, что нарушает эти правила."
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Arrows and highlights"
+msgstr "Стрелки и подсветка клеток"
+
 #: apps/web/src/features/legal/TermsPage.tsx
 msgid "As far as the law allows, we're not liable for any loss or damage from using Rok, or from not being able to use it."
 msgstr "В пределах, допустимых законом, мы не несём ответственности за убытки или ущерб от использования Rok или невозможности его использовать."
@@ -1893,10 +1897,6 @@ msgstr "как быстро он загружается и отвечает, о�
 msgid "How likely the bot was to win, move by move. Good moves drain it, and a jump up shows where you slipped."
 msgstr "Вероятность победы бота ход за ходом. Хорошие ходы её снижают, а скачок вверх показывает, где была ошибка."
 
-#: apps/web/src/features/settings/SettingsPage.tsx
-msgid "How strongly a square glows when you right-click it. Hold Shift, Ctrl or Alt for other colors."
-msgstr "Насколько ярко светится клетка, когда ты нажимаешь на неё правой кнопкой. Зажми Shift, Ctrl или Alt для других цветов."
-
 #: apps/web/src/features/computer/bot.ts
 msgid "I'll go first."
 msgstr "Я начну."
@@ -2134,11 +2134,6 @@ msgstr "Настрой под себя"
 #: apps/web/src/features/review/explainText.ts
 msgid "material"
 msgstr "материал"
-
-#: apps/web/src/features/settings/SettingsPage.tsx
-msgctxt "square highlight"
-msgid "Medium"
-msgstr "Средняя"
 
 #: apps/web/src/features/review/MoveTable.tsx
 msgctxt "game phase"
@@ -3161,11 +3156,6 @@ msgstr "Компактные часы прямо над доской и под �
 msgid "Small boards of the room's other games beside yours"
 msgstr "Маленькие доски других партий комнаты рядом с твоей"
 
-#: apps/web/src/features/settings/SettingsPage.tsx
-msgctxt "square highlight"
-msgid "Soft"
-msgstr "Мягкая"
-
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Some things are saved only on your device, in your browser's local storage:"
 msgstr "Кое-что хранится только на твоём устройстве, в локальном хранилище браузера:"
@@ -3201,10 +3191,6 @@ msgstr "Исходный код"
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
 msgid "Speed"
 msgstr "Скорость"
-
-#: apps/web/src/features/settings/SettingsPage.tsx
-msgid "Square highlights"
-msgstr "Подсветка клеток"
 
 #: apps/web/src/features/replay/replay.ts
 msgctxt "ended by"
@@ -3289,11 +3275,6 @@ msgstr "Заморозка серии готова"
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Streak reminder"
 msgstr "Напоминание о серии"
-
-#: apps/web/src/features/settings/SettingsPage.tsx
-msgctxt "square highlight"
-msgid "Strong"
-msgstr "Сильная"
 
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "Stuck? Tap Hint for an arrow."
@@ -4017,8 +3998,8 @@ msgid "which screens you open (like \"a lesson page\", never which game or perso
 msgstr "какие экраны ты открываешь (например, «страница урока», но никогда не указывается, какая партия или какой человек), сколько ты на них проводишь и сколько раз нажимаешь (только числа, плюс тип элемента, если быстро нажимаешь на одно место снова и снова), как долго приложение было открыто или скрыто, на каком этапе была партия, когда ты скрыл или закрыл приложение, и не тормозило ли оно или не терялось ли соединение прямо перед этим, и когда ты переходишь в полноэкранный режим;"
 
 #: apps/web/src/features/settings/SettingsPage.tsx
-msgid "While it's your opponent's turn, pick a piece and a square anyway. The move is played the instant your turn comes, if it's still allowed. Tap the piece again, tap elsewhere or press Escape to cancel it."
-msgstr "Пока ходит соперник, всё равно выбери фигуру и поле. Ход будет сделан сразу, как придёт твоя очередь, если он ещё возможен. Чтобы отменить, нажми на фигуру ещё раз, в другое место или Escape."
+msgid "While it's your opponent's turn, pick a piece and a square anyway. You can queue up to 5 moves, and one is played the instant each turn comes. If one isn't allowed any more, it's cancelled with the ones after it. Right-click to cancel them all, or tap elsewhere on a touchscreen."
+msgstr "Пока ходит соперник, всё равно выбери фигуру и поле. В очередь можно поставить до 5 ходов: один срабатывает сразу, как приходит твоя очередь. Если ход уже невозможен, он отменяется вместе со следующими. Чтобы отменить все, нажми правую кнопку мыши, а на сенсорном экране нажми в другом месте."
 
 #: apps/web/src/features/computer/ComputerSetup.tsx
 msgid "White"
@@ -4125,6 +4106,10 @@ msgstr "Победы, поражения, звёзды и серии"
 #: apps/web/src/features/games/gameView.ts
 msgid "with {mates} vs {opponent}"
 msgstr "с {mates} против {opponent}"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "With a mouse, right-click a square to highlight it, or hold the right button and drag to draw an arrow. Hold Shift, Ctrl or Alt for other colors. A left click clears them."
+msgstr "Мышью: щёлкни по клетке правой кнопкой, чтобы подсветить её, или зажми правую кнопку и потяни, чтобы нарисовать стрелку. Зажми Shift, Ctrl или Alt для других цветов. Щелчок левой кнопкой всё стирает."
 
 #: apps/web/src/features/games/gameView.ts
 #: apps/web/src/features/profile/questGrid.ts

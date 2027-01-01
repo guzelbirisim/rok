@@ -12,17 +12,15 @@ import {
 import { Chess } from 'chess.js';
 import { EqualIcon, FlagIcon, XIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { type ComponentType, type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ComponentType, type CSSProperties, type ReactNode, useState } from 'react';
 import { Board8 } from '@/boards/Board8';
 import { useBoardFlipped } from '@/boards/BoardFlip';
 import { LeadChip } from '@/boards/CaptureRail';
 import { railsFor, useCaptureTrays } from '@/boards/captureTrays';
 import { usePieces } from '@/boards/pieces';
-import { type Premove, type PremoveControl, usePremove } from '@/boards/usePremove';
+import { useBoardPremoves, usePremove } from '@/boards/usePremove';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { cn } from '@/lib/utils';
-import { useQueuedPremove } from '@/stores/premoves';
-import { useSettings } from '@/stores/settings';
 import { Button } from '@/ui/button';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
 import { Illustration } from '@/ui/kit/Illustration';
@@ -87,43 +85,9 @@ function useOptimisticMove(game: HandBrainView, send: Send) {
   return { shown: pending, onMove };
 }
 
-const DROP_FLASH_MS = 450;
-
 /**
- * The hand's premove: one move queued during the other team's turn. It waits while the team's brain
- * picks, plays as soon as the called piece allows it, and is dropped (short red flash) when the call
- * was another piece or the move is no longer legal.
- */
-function useHandPremove(id: string, game: HandBrainView, onMove: (move: MoveInput) => boolean, enabled: boolean): PremoveControl {
-  const premovesOn = useSettings((s) => s.premoves);
-  const color = premovesOn && enabled && game.you ? game.you.color : null;
-  const [current, setCurrent] = useQueuedPremove<Premove>(id, color !== null);
-  const [dropped, setDropped] = useState<Premove | null>(null);
-  const onMoveRef = useRef(onMove);
-  onMoveRef.current = onMove;
-
-  const myTurn = game.turn === color;
-  const legal = game.legalMoves;
-  useEffect(() => {
-    if (!current || !myTurn) return;
-    const decision = decideHandPremove(legal, current);
-    if (decision.kind === 'wait') return;
-    setCurrent(null);
-    if (decision.kind === 'drop' || !onMoveRef.current(decision.move)) setDropped(current);
-  }, [current, myTurn, legal, setCurrent]);
-
-  useEffect(() => {
-    if (!dropped) return;
-    const timer = window.setTimeout(() => setDropped(null), DROP_FLASH_MS);
-    return () => window.clearTimeout(timer);
-  }, [dropped]);
-
-  return { color, current, dropped, set: setCurrent };
-}
-
-/**
- * Our moves and the queued premove: the 2v1 solo player's like in normal chess, a hand's waiting for the
- * brain's call. Both views run it, so a premove queued in the full view stays through PiP and still plays there.
+ * Our moves and the queued premoves: the 2v1 solo player's like in normal chess, a hand's waiting for the
+ * brain's call. Both views run it, so premoves queued in the full view stay through PiP and still play there.
  */
 function useHandBrainPlay(session: Session, game: HandBrainView, send: Send) {
   const { shown, onMove } = useOptimisticMove(game, send);
@@ -136,7 +100,16 @@ function useHandBrainPlay(session: Session, game: HandBrainView, send: Send) {
     onMove,
     enabled: live && !!game.you?.solo,
   });
-  const handPremove = useHandPremove(`${session.id}:hand`, game, onMove, live && game.you?.role === 'hand' && !game.you.solo);
+  // A hand's premove waits while the team's brain picks, plays as soon as the called piece allows it, and is dropped
+  // (with the ones behind it) when the call was another piece or the move is no longer legal.
+  const handPremove = useBoardPremoves({
+    id: `${session.id}:hand`,
+    fen: shown?.fen ?? game.fen,
+    myColor: game.you?.color ?? null,
+    enabled: live && game.you?.role === 'hand' && !game.you.solo,
+    decide: (premove) => (shown || game.turn !== game.you?.color ? { kind: 'wait' } : decideHandPremove(game.legalMoves, premove)),
+    play: onMove,
+  });
   const premove = game.you?.solo ? soloPremove : game.you?.role === 'hand' ? handPremove : undefined;
   return { shown, onMove, playing, live, premove };
 }

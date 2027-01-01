@@ -737,16 +737,16 @@ msgid "Points go to whoever makes the capture or the checkmate. Most points at t
 msgstr "Os pontos vão para quem faz a captura ou o xeque-mate. Quem tiver mais pontos no fim vence."
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
-msgid "Premove set: it plays on your turn. Tap elsewhere to cancel."
-msgstr "Pré-lance definido: ele é jogado na sua vez. Toque em outro lugar para cancelar."
-
-#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Premoves"
 msgstr "Pré-lances"
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Premoves help in a big game: while the others play, tap a piece and a square to queue your next move."
 msgstr "Pré-lances ajudam numa partida grande: enquanto os outros jogam, toque numa peça e numa casa para deixar seu próximo lance na fila."
+
+#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
+msgid "Premoves set: one plays each time it's your turn."
+msgstr "Pré-lances definidos: um é jogado a cada vez sua."
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Promoted queen"
@@ -854,10 +854,6 @@ msgstr "Troquem de papel na revanche para testar os dois."
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Take pieces for points: pawn 1, knight 3, bishop 5, rook 5, queen 9 (a promoted queen is 1). Checkmate a player for 20. Checking two kings with one move is worth 5."
 msgstr "Capture peças para ganhar pontos: peão 1, cavalo 3, bispo 5, torre 5, dama 9 (dama promovida vale 1). Dar xeque-mate num jogador vale 20. Dar xeque em dois reis com um lance vale 5."
-
-#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
-msgid "Tap the piece again, tap anywhere else or right-click to cancel. You can turn premoves off in Settings."
-msgstr "Toque na peça de novo, toque em outro lugar ou clique com o botão direito para cancelar. Você pode desativar os pré-lances nas Configurações."
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "Team chat"
@@ -989,8 +985,8 @@ msgid "While the others play, tap one of your pieces and then a square to queue 
 msgstr "Enquanto os outros jogam, toque em uma das suas peças e depois em uma casa para deixar seu próximo lance na fila. Ele é jogado assim que chegar sua vez, se ainda for permitido."
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
-msgid "While your opponent thinks, you can premove: queue one move or drop. It plays the moment it's your turn, if it's still allowed. Tap anywhere else to cancel it."
-msgstr "Enquanto o adversário pensa, você pode fazer um pré-lance: deixe um lance ou colocação na fila. Ele é jogado assim que for sua vez, se ainda for permitido. Toque em outro lugar para cancelar."
+msgid "While your opponent thinks, you can premove: queue up to 5 moves and drops. One plays each time it's your turn, if it's still allowed. Right-click to cancel them, or tap elsewhere on a touchscreen."
+msgstr "Enquanto o adversário pensa, você pode fazer pré-lances: deixe até 5 lances e colocações na fila. Um é jogado a cada vez sua, se ainda for permitido. Clique com o botão direito para cancelar, ou toque em outro lugar em uma tela sensível ao toque."
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "White · {team}"
@@ -1049,6 +1045,10 @@ msgstr "Você"
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "You and your partner sit at different boards with opposite colors. If you are White on board 1, your partner is Black on board 2."
 msgstr "Você e seu parceiro ficam em tabuleiros diferentes, com cores opostas. Se você joga de brancas no tabuleiro 1, seu parceiro joga de pretas no tabuleiro 2."
+
+#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
+msgid "You can queue up to 5 moves, one for each turn. Right-click to cancel them, or tap elsewhere on a touchscreen. You can turn premoves off in Settings."
+msgstr "Você pode deixar até 5 lances na fila, um para cada vez sua. Clique com o botão direito para cancelar, ou toque em outro lugar em uma tela sensível ao toque. Dá para desativar os pré-lances nas Configurações."
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "You choose which one and where. Only moves with that kind of piece work, and they light up when you tap."

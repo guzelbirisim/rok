@@ -5,12 +5,15 @@ import {
   fileOf,
   KING_START,
   offset,
+  type Piece,
+  parseSquare,
   ROOK_STARTS,
   rankOf,
   relativeRank,
   SQUARES,
   squareName,
 } from './board';
+import { PROMOTION_RANK } from './moves';
 
 export interface PremoveTarget {
   from: string;
@@ -39,6 +42,39 @@ const DIAGONAL = [
   [-1, 1],
   [-1, -1],
 ] as const;
+
+/**
+ * The board as if `army`'s queued premoves had all been played, for showing them and picking the next one. Pawns
+ * become queens and castling brings the rook along. One whose piece is gone is skipped.
+ */
+export function premovedBoard<P extends Piece>(
+  board: readonly (P | null)[],
+  army: Army,
+  queue: readonly PremoveTarget[],
+  variant: keyof typeof PROMOTION_RANK,
+): (P | null)[] {
+  const next = [...board];
+  for (const premove of queue) {
+    const from = parseSquare(premove.from);
+    const to = parseSquare(premove.to);
+    const piece = from === null ? null : next[from];
+    if (from === null || to === null || piece?.army !== army) continue;
+    next[from] = null;
+    next[to] = piece.type === 'p' && relativeRank(army, to) === PROMOTION_RANK[variant] ? { ...piece, type: 'q' } : piece;
+    const df = fileOf(to) - fileOf(from);
+    const dr = rankOf(to) - rankOf(from);
+    if (piece.type !== 'k' || Math.max(Math.abs(df), Math.abs(dr)) !== 2) continue;
+    // Castling: the rook on that side lands on the square the king passed over.
+    const rook = ROOK_STARTS[army].find(
+      (r) => Math.sign(fileOf(r) - fileOf(from)) === df / 2 && Math.sign(rankOf(r) - rankOf(from)) === dr / 2,
+    );
+    const passed = offset(from, df / 2, dr / 2);
+    if (rook === undefined || passed === null) continue;
+    next[passed] = next[rook] ?? null;
+    next[rook] = null;
+  }
+  return next;
+}
 
 /**
  * Where `army`'s pieces could be premoved while others are on turn, lichess-style: by how each piece moves,

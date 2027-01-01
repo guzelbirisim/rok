@@ -162,7 +162,6 @@ export const TELEMETRY_SETTING_KEYS = [
   'language',
   'clockPosition',
   'reactions',
-  'highlightStyle',
 ] as const;
 export const TELEMETRY_VITALS = ['LCP', 'INP', 'CLS', 'FCP', 'TTFB'] as const;
 /**

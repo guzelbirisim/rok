@@ -741,16 +741,16 @@ msgid "Points go to whoever makes the capture or the checkmate. Most points at t
 msgstr "Puan, taşı alana ya da mat edene gider. Sonunda en çok puanı olan kazanır."
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
-msgid "Premove set: it plays on your turn. Tap elsewhere to cancel."
-msgstr "Ön hamle hazır: sıran gelince oynanır. İptal için başka yere dokun."
-
-#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Premoves"
 msgstr "Ön hamleler"
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Premoves help in a big game: while the others play, tap a piece and a square to queue your next move."
 msgstr "Büyük oyunda ön hamle işe yarar: diğerleri oynarken bir taşa ve bir kareye dokunup sıradaki hamleni hazırla."
+
+#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
+msgid "Premoves set: one plays each time it's your turn."
+msgstr "Ön hamleler hazır: sıran her geldiğinde biri oynanır."
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Promoted queen"
@@ -858,10 +858,6 @@ msgstr "İki görevi de denemek için rövanşta rolleri değiştirin."
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Take pieces for points: pawn 1, knight 3, bishop 5, rook 5, queen 9 (a promoted queen is 1). Checkmate a player for 20. Checking two kings with one move is worth 5."
 msgstr "Taş al, puan kazan: piyon 1, at 3, fil 5, kale 5, vezir 9 (terfi etmiş vezir 1). Bir oyuncuyu mat etmek 20. Tek hamleyle iki şaha şah çekmek 5 eder."
-
-#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
-msgid "Tap the piece again, tap anywhere else or right-click to cancel. You can turn premoves off in Settings."
-msgstr "İptal için taşa yeniden dokun, başka bir yere dokun ya da sağ tıkla. Ön hamleleri Ayarlar’dan kapatabilirsin."
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "Team chat"
@@ -993,8 +989,8 @@ msgid "While the others play, tap one of your pieces and then a square to queue 
 msgstr "Diğerleri oynarken taşlarından birine, sonra bir kareye dokunarak sonraki hamleni sıraya koy. Sıran geldiği an, hâlâ kuralına uygunsa oynanır."
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
-msgid "While your opponent thinks, you can premove: queue one move or drop. It plays the moment it's your turn, if it's still allowed. Tap anywhere else to cancel it."
-msgstr "Rakibin düşünürken önceden hamle yapabilirsin: bir hamleyi ya da taş bırakmayı sıraya koy. Sıra sana geldiği anda, hâlâ geçerliyse oynanır. İptal etmek için başka bir yere dokun."
+msgid "While your opponent thinks, you can premove: queue up to 5 moves and drops. One plays each time it's your turn, if it's still allowed. Right-click to cancel them, or tap elsewhere on a touchscreen."
+msgstr "Rakibin düşünürken önceden hamle yapabilirsin: en fazla 5 hamle ve taş bırakmayı sıraya koy. Sıra sana her geldiğinde, hâlâ geçerliyse biri oynanır. Hepsini iptal etmek için sağ tıkla ya da dokunmatik ekranda başka bir yere dokun."
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "White · {team}"
@@ -1053,6 +1049,10 @@ msgstr "Sen"
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "You and your partner sit at different boards with opposite colors. If you are White on board 1, your partner is Black on board 2."
 msgstr "Sen ve arkadaşın farklı tahtalarda, zıt renklerle oturursunuz. Sen 1. tahtada Beyazsan arkadaşın 2. tahtada Siyahtır."
+
+#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
+msgid "You can queue up to 5 moves, one for each turn. Right-click to cancel them, or tap elsewhere on a touchscreen. You can turn premoves off in Settings."
+msgstr "Her sıran için bir tane olmak üzere en fazla 5 hamleyi sıraya koyabilirsin. İptal etmek için sağ tıkla ya da dokunmatik ekranda başka bir yere dokun. Ön hamleleri Ayarlar’dan kapatabilirsin."
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "You choose which one and where. Only moves with that kind of piece work, and they light up when you tap."

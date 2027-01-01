@@ -972,6 +972,10 @@ msgstr "Beliebiger chess.com-Benutzername"
 msgid "Anything you put into Rok, like your name, a tournament name or a game you share, must be yours to post. We can remove anything that breaks these rules."
 msgstr "Alles, was du in Rok einstellst, etwa deinen Namen, einen Turniernamen oder eine geteilte Partie, musst du posten dürfen. Wir können alles entfernen, was gegen diese Regeln verstößt."
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Arrows and highlights"
+msgstr "Pfeile und Markierungen"
+
 #: apps/web/src/features/legal/TermsPage.tsx
 msgid "As far as the law allows, we're not liable for any loss or damage from using Rok, or from not being able to use it."
 msgstr "Soweit gesetzlich zulässig, haften wir nicht für Verluste oder Schäden durch die Nutzung von Rok oder dadurch, dass du Rok nicht nutzen kannst."
@@ -1893,10 +1897,6 @@ msgstr "wie schnell es lädt und reagiert, Verbindungsabbrüche und Fehler (die 
 msgid "How likely the bot was to win, move by move. Good moves drain it, and a jump up shows where you slipped."
 msgstr "Wie wahrscheinlich ein Sieg des Bots war, Zug für Zug. Gute Züge senken sie, und ein Sprung nach oben zeigt, wo dir ein Fehler passiert ist."
 
-#: apps/web/src/features/settings/SettingsPage.tsx
-msgid "How strongly a square glows when you right-click it. Hold Shift, Ctrl or Alt for other colors."
-msgstr "Wie stark ein Feld leuchtet, wenn du es mit rechts anklickst. Halte Umschalt, Strg oder Alt für andere Farben."
-
 #: apps/web/src/features/computer/bot.ts
 msgid "I'll go first."
 msgstr "Ich fange an."
@@ -2134,11 +2134,6 @@ msgstr "Mach es zu deinem"
 #: apps/web/src/features/review/explainText.ts
 msgid "material"
 msgstr "Material"
-
-#: apps/web/src/features/settings/SettingsPage.tsx
-msgctxt "square highlight"
-msgid "Medium"
-msgstr "Mittel"
 
 #: apps/web/src/features/review/MoveTable.tsx
 msgctxt "game phase"
@@ -3161,11 +3156,6 @@ msgstr "Schmale Uhren direkt über und unter dem Brett oder auf breiten Bildschi
 msgid "Small boards of the room's other games beside yours"
 msgstr "Kleine Bretter der anderen Partien im Raum neben deinem"
 
-#: apps/web/src/features/settings/SettingsPage.tsx
-msgctxt "square highlight"
-msgid "Soft"
-msgstr "Sanft"
-
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Some things are saved only on your device, in your browser's local storage:"
 msgstr "Manche Dinge werden nur auf deinem Gerät gespeichert, im lokalen Speicher deines Browsers:"
@@ -3201,10 +3191,6 @@ msgstr "Quellcode"
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
 msgid "Speed"
 msgstr "Tempo"
-
-#: apps/web/src/features/settings/SettingsPage.tsx
-msgid "Square highlights"
-msgstr "Feldmarkierungen"
 
 #: apps/web/src/features/replay/replay.ts
 msgctxt "ended by"
@@ -3289,11 +3275,6 @@ msgstr "Serienschutz bereit"
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Streak reminder"
 msgstr "Serien-Erinnerung"
-
-#: apps/web/src/features/settings/SettingsPage.tsx
-msgctxt "square highlight"
-msgid "Strong"
-msgstr "Stark"
 
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "Stuck? Tap Hint for an arrow."
@@ -4017,8 +3998,8 @@ msgid "which screens you open (like \"a lesson page\", never which game or perso
 msgstr "welche Bildschirme du öffnest (etwa „eine Lektionsseite“, nie welche Partie oder Person), wie lange du dort bleibst und wie oft du dort tippst (nur Zahlen, dazu die Art des Elements, wenn du schnell immer wieder auf dieselbe Stelle tippst), wie lange die App offen oder ausgeblendet war, wie weit eine Partie war, als du die App ausgeblendet oder geschlossen hast, und ob sie kurz davor hing oder die Verbindung verlor, und wann du in den Vollbildmodus wechselst;"
 
 #: apps/web/src/features/settings/SettingsPage.tsx
-msgid "While it's your opponent's turn, pick a piece and a square anyway. The move is played the instant your turn comes, if it's still allowed. Tap the piece again, tap elsewhere or press Escape to cancel it."
-msgstr "Wähle schon eine Figur und ein Feld, während dein Gegner am Zug ist. Der Zug wird sofort gespielt, wenn du dran bist, falls er dann noch erlaubt ist. Tippe die Figur erneut an, tippe woanders hin oder drücke Escape, um ihn abzubrechen."
+msgid "While it's your opponent's turn, pick a piece and a square anyway. You can queue up to 5 moves, and one is played the instant each turn comes. If one isn't allowed any more, it's cancelled with the ones after it. Right-click to cancel them all, or tap elsewhere on a touchscreen."
+msgstr "Wähle schon eine Figur und ein Feld, während dein Gegner am Zug ist. Du kannst bis zu 5 Züge vormerken, und jedes Mal, wenn du dran bist, wird sofort einer gespielt. Ist einer nicht mehr erlaubt, wird er mit allen folgenden abgebrochen. Klicke rechts, um alle abzubrechen, oder tippe auf einem Touchscreen woanders hin."
 
 #: apps/web/src/features/computer/ComputerSetup.tsx
 msgid "White"
@@ -4125,6 +4106,10 @@ msgstr "Siege, Niederlagen, Sterne und Serien"
 #: apps/web/src/features/games/gameView.ts
 msgid "with {mates} vs {opponent}"
 msgstr "mit {mates} gegen {opponent}"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "With a mouse, right-click a square to highlight it, or hold the right button and drag to draw an arrow. Hold Shift, Ctrl or Alt for other colors. A left click clears them."
+msgstr "Klicke mit der Maus rechts auf ein Feld, um es zu markieren, oder halte die rechte Taste gedrückt und ziehe, um einen Pfeil zu zeichnen. Halte Umschalt, Strg oder Alt für andere Farben. Ein Linksklick löscht alles."
 
 #: apps/web/src/features/games/gameView.ts
 #: apps/web/src/features/profile/questGrid.ts

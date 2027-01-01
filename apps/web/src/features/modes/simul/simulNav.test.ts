@@ -62,31 +62,22 @@ describe('hostPremoveStep', () => {
   const AFTER_E4 = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
   const AFTER_E5 = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
   type Board = Parameters<typeof hostPremoveStep>[0];
-  const board = (fen: string, plies: number, legalMoves: string[] = [], outcome: Board['outcome'] = null): Board => ({
+  const board = (fen: string, legalMoves: string[] = [], outcome: Board['outcome'] = null): Board => ({
     fen,
     hostColor: 'white',
-    moves: Array.from({ length: plies }, () => ({ uci: 'a2a3', san: 'a3' }) as Board['moves'][number]),
     outcome,
     legalMoves,
   });
-  const nf3 = { from: 'g1', to: 'f3', after: 1 };
+  const nf3 = { from: 'g1', to: 'f3' };
 
   it('waits for the friend, then plays the premove on that board', () => {
-    expect(hostPremoveStep(board(AFTER_E4, 1), nf3)).toEqual({ kind: 'wait' });
-    expect(hostPremoveStep(board(AFTER_E5, 2, ['g1f3', 'd2d4']), nf3)).toEqual({ kind: 'play', move: { from: 'g1', to: 'f3' } });
-  });
-
-  it("waits while the host's own move is still unconfirmed, even though the server shows their turn", () => {
-    // Queued right after playing 1. e4 (shown at once), before the server had it.
-    const queuedOnPending = { from: 'g1', to: 'f3', after: 1 };
-    expect(hostPremoveStep(board('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', 0, ['g1f3']), queuedOnPending)).toEqual({
-      kind: 'wait',
-    });
+    expect(hostPremoveStep(board(AFTER_E4), nf3)).toEqual({ kind: 'wait' });
+    expect(hostPremoveStep(board(AFTER_E5, ['g1f3', 'd2d4']), nf3)).toEqual({ kind: 'play', move: { from: 'g1', to: 'f3' } });
   });
 
   it('drops a premove that is illegal after the reply, or on a board that ended', () => {
-    expect(hostPremoveStep(board(AFTER_E5, 2, ['d2d4']), { from: 'e4', to: 'e5', after: 1 })).toEqual({ kind: 'drop' });
-    expect(hostPremoveStep(board(AFTER_E5, 2, []), nf3)).toEqual({ kind: 'drop' });
-    expect(hostPremoveStep(board(AFTER_E4, 1, [], { result: '0-1', termination: 'resign' }), nf3)).toEqual({ kind: 'drop' });
+    expect(hostPremoveStep(board(AFTER_E5, ['d2d4']), { from: 'e4', to: 'e5' })).toEqual({ kind: 'drop' });
+    expect(hostPremoveStep(board(AFTER_E5, []), nf3)).toEqual({ kind: 'drop' });
+    expect(hostPremoveStep(board(AFTER_E4, [], { result: '0-1', termination: 'resign' }), nf3)).toEqual({ kind: 'drop' });
   });
 });

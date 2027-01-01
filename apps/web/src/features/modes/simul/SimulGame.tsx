@@ -14,11 +14,12 @@ import { MiniBoard, type MiniPlayer } from '@/boards/MiniBoard';
 import { MoveList } from '@/boards/MoveList';
 import { useMoveKeys } from '@/boards/moveKeys';
 import { positionAt, useMoveViewer } from '@/boards/moveViewer';
+import type { Premove } from '@/boards/premove';
 import { type PremoveControl, usePremove } from '@/boards/usePremove';
 import { localStore } from '@/lib/storage';
 import { useElementSize } from '@/lib/useElementSize';
 import { cn } from '@/lib/utils';
-import { useQueuedPremove } from '@/stores/premoves';
+import { addPremove, clearPremoves, stepPremoves, useDroppedFlash, usePremoveQueues } from '@/stores/premoves';
 import { useSettings } from '@/stores/settings';
 import { Button } from '@/ui/button';
 import { Chip } from '@/ui/kit/Chip';
@@ -41,7 +42,7 @@ import { ACTION_BUTTON, ActionRow, RESIGN_BUTTON } from '../shared/GameActions';
 import { usePendingWrite } from '../shared/pendingWrite';
 import type { CompactViewProps, GameViewProps } from '../types';
 import { useSimulBoards } from './boardStore';
-import { boardBadge, boardOutcomeFor, firstBoard, type HostPremove, hostPremoveStep, nextWaitingBoard } from './simulNav';
+import { boardBadge, boardOutcomeFor, firstBoard, hostPremoveStep, nextWaitingBoard } from './simulNav';
 
 type Send = GameViewProps<'simul'>['send'];
 type Color = SimulBoardView['hostColor'];
@@ -217,7 +218,7 @@ function BoardPlay({
   onMoved?: () => void;
   /** A friend's premoves on their one board. */
   premoves?: boolean;
-  /** The host's premove on this board, kept per board by `useHostPremoves`; takes the moves shown here now. */
+  /** The host's premoves on this board, kept per board by `useHostPremoves`; takes the moves shown here now. */
   hostPremove?: (shownPlies: number) => PremoveControl;
   /** Set to this board's move function, so a host premove played here shows at once like a normal move. */
   playRef?: { current: ((move: MoveInput) => boolean) | null };
@@ -502,12 +503,11 @@ function usePickedBoard(sessionId: string): [string | null, (seat: string | null
   return [picked, useCallback((seat: string | null) => pick(sessionId, seat), [pick, sessionId])];
 }
 
-const DROP_FLASH_MS = 450;
-const NO_HOST_PREMOVES: Record<string, HostPremove> = {};
+const NO_PREMOVES: readonly Premove[] = [];
 
 /**
- * The host's premoves, one per board. A premove waits on its board while the host looks at other
- * boards and plays there as soon as that board's friend replies (dropped if it's no longer legal).
+ * The host's premoves, a queue per board. They wait on their board while the host looks at other boards, and
+ * one plays there as soon as that board's friend replies (dropped with the rest if it's no longer legal).
  * Both views run it, so premoves queued in the full view stay through PiP and still play there.
  */
 function useHostPremoves(
@@ -517,47 +517,40 @@ function useHostPremoves(
   play: (board: SimulBoardView, move: MoveInput) => boolean,
 ) {
   const on = useSettings((s) => s.premoves) && enabled;
-  // Turning premoves off (or the simul ending) forgets everything queued.
-  const [stored, setQueued] = useQueuedPremove<Record<string, HostPremove>>(`${sessionId}:host`, on);
-  const queued = stored ?? NO_HOST_PREMOVES;
-  const [dropped, setDropped] = useState<{ seat: string; premove: HostPremove } | null>(null);
-  const playRef = useRef(play);
-  playRef.current = play;
+  const queues = usePremoveQueues();
+  const idOf = (seat: string) => `${sessionId}:host:${seat}`;
+  const [dropped, setDropped] = useDroppedFlash<{ seat: string; premove: Premove }>();
 
+  // After every render, like `usePremoveQueue`, for every board.
   useEffect(() => {
-    let left = queued;
     for (const board of boards) {
-      const premove = queued[board.seat];
-      if (!premove) continue;
-      const decision = hostPremoveStep(board, premove);
-      if (decision.kind === 'wait') continue;
-      const { [board.seat]: _, ...rest } = left;
-      left = rest;
-      const played = decision.kind === 'play' && playRef.current(board, decision.move);
-      if (!played) setDropped({ seat: board.seat, premove });
+      const id = idOf(board.seat);
+      // Turning premoves off (or the simul ending) forgets everything queued.
+      if (!on) {
+        clearPremoves(id);
+        continue;
+      }
+      const premove = stepPremoves<Premove, MoveInput>(
+        id,
+        board.moves.length,
+        (next) => hostPremoveStep(board, next),
+        (move) => play(board, move),
+      );
+      if (premove) setDropped({ seat: board.seat, premove });
     }
-    if (left !== queued) setQueued(left);
-  }, [boards, queued, setQueued]);
-
-  useEffect(() => {
-    if (!dropped) return;
-    const timer = window.setTimeout(() => setDropped(null), DROP_FLASH_MS);
-    return () => window.clearTimeout(timer);
-  }, [dropped]);
+  });
 
   return {
-    has: (seat: string) => seat in queued,
+    has: (seat: string) => idOf(seat) in queues,
     control:
       (board: SimulBoardView) =>
       (shownPlies: number): PremoveControl => ({
         color: on && board.outcome === null ? board.hostColor : null,
-        current: queued[board.seat] ?? null,
+        queue: ((on && queues[idOf(board.seat)]?.moves) || NO_PREMOVES) as readonly Premove[],
         dropped: dropped?.seat === board.seat ? dropped.premove : null,
-        set: (premove) =>
-          setQueued((all) => {
-            const { [board.seat]: _, ...rest } = all ?? NO_HOST_PREMOVES;
-            return premove ? { ...rest, [board.seat]: { ...premove, after: shownPlies } } : rest;
-          }),
+        // The host's own move may still be on its way; the server's position would look like their turn.
+        add: (premove) => addPremove(idOf(board.seat), premove, board.moves.length, shownPlies),
+        clear: () => clearPremoves(idOf(board.seat)),
       }),
   };
 }

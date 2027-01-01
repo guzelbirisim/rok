@@ -37,7 +37,7 @@ export const MiniFourBoard = memo(function MiniFourBoard({ four }: { four: MiniF
     <svg viewBox="0 0 14 14" className="block aspect-square w-full" role="img" aria-label="4 Player Chess board">
       <path d={LIGHT_PATH} fill={theme.light} />
       <path d={DARK_PATH} fill={theme.dark} />
-      {moved.map((c) => c && <rect key={`${c.row}-${c.col}`} x={c.col} y={c.row} width="1" height="1" fill={theme.lastMove} />)}
+      {moved.map((c) => c && <rect key={`${c.row}-${c.col}`} x={c.col} y={c.row} width="1" height="1" fill={theme.highlight} />)}
       {four.pieces.map((p) => {
         const c = fourCell(p.square);
         if (!c) return null;

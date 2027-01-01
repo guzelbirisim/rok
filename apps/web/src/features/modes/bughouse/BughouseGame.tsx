@@ -9,7 +9,7 @@ import { type ComponentType, type CSSProperties, type ReactNode, useEffect, useR
 import { toast } from 'sonner';
 import { Board8 } from '@/boards/Board8';
 import { useBoardFlipped } from '@/boards/BoardFlip';
-import { DragGhost, DropLayer, PieceArt, Pocket } from '@/boards/Pocket';
+import { DragGhost, DropLayer, Pocket } from '@/boards/Pocket';
 import { playSound } from '@/lib/sound';
 import { useElementSize } from '@/lib/useElementSize';
 import { useMediaQuery } from '@/lib/useMediaQuery';
@@ -37,17 +37,9 @@ const otherBoard = (id: BughouseBoardId): BughouseBoardId => (id === 'a' ? 'b' :
 const teamLabel = (team: string) => i18n._(bughouseTeamLabel(team));
 
 const PROMOTED: CSSProperties = { boxShadow: 'inset 0 0 0 3px rgb(255 225 77 / 0.85)' };
-// Same purple as Board8's premoves, so a queued drop reads like a queued move. backgroundImage, like Board8's marks:
-// squares already set backgroundColor, and React warns when the background shorthand is mixed with it.
-const QUEUED: CSSProperties = { backgroundImage: 'linear-gradient(rgb(155 108 255 / 0.55), rgb(155 108 255 / 0.55))' };
-const REFUSED: CSSProperties = { backgroundImage: 'linear-gradient(rgb(255 59 107 / 0.6), rgb(255 59 107 / 0.6))' };
 
-function squareStyles(board: BughouseBoardView, play: BoardPlay | null): Record<string, CSSProperties> {
-  const styles: Record<string, CSSProperties> = Object.fromEntries(board.promoted.map((sq) => [sq, PROMOTED]));
-  if (play?.queuedDrop) styles[play.queuedDrop.square] = QUEUED;
-  if (play?.droppedDrop) styles[play.droppedDrop.square] = REFUSED;
-  return styles;
-}
+const promotedStyles = (board: BughouseBoardView): Record<string, CSSProperties> =>
+  Object.fromEntries(board.promoted.map((sq) => [sq, PROMOTED]));
 
 const highlight = (move: BughouseBoardView['lastMove']) => (move ? { from: move.from ?? move.to, to: move.to } : null);
 
@@ -64,7 +56,7 @@ function useBoardOrientation(game: BughouseView, id: BughouseBoardId): Side {
   return useBoardFlipped() ? other(normal) : normal;
 }
 
-/** Our play on both boards (a 2v1 solo player has both). Both views run it, so a premove queued in the full view stays through PiP and still plays there. */
+/** Our play on both boards (a 2v1 solo player has both). Both views run it, so premoves queued in the full view stay through PiP and still play there. */
 function useBoardPlays(session: Session, game: BughouseView, send: GameViewProps<'bughouse'>['send']): Record<BughouseBoardId, BoardPlay> {
   const playing = game.you !== null && session.status === 'active';
   return {
@@ -195,23 +187,6 @@ function EndMarks({
   return <BoardEndMarks fen={board.fen} orientation={orientation} outcome={boardEndOutcome(game.outcome, board.id)} badge={badge} />;
 }
 
-/** The queued drop's piece, faded on its square. */
-function QueuedDropMark({ play, orientation }: { play: BoardPlay; orientation: Side }) {
-  const queued = play.queuedDrop;
-  if (!queued || !play.color) return null;
-  const file = queued.square.charCodeAt(0) - 97;
-  const rank = Number(queued.square[1]) - 1;
-  const col = orientation === 'white' ? file : 7 - file;
-  const row = orientation === 'white' ? 7 - rank : rank;
-  return (
-    <div className="pointer-events-none absolute inset-0 z-10 grid grid-cols-8 grid-rows-8">
-      <div style={{ gridColumn: col + 1, gridRow: row + 1 }}>
-        <PieceArt role={queued.role} color={play.color} className="size-full opacity-60" />
-      </div>
-    </div>
-  );
-}
-
 /** One board the viewer may play: moves, drops, premoves of both kinds, and the end marks. */
 function PlayBoard({
   session,
@@ -238,24 +213,15 @@ function PlayBoard({
   const shown = play.shown;
   const selected = play.control.selected;
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: right-click cancels a queued drop, like Board8's premoves; Escape does too.
-    <div
-      className="@container relative size-full"
-      onContextMenu={(e) => {
-        if (!play.queuedDrop) return;
-        e.preventDefault();
-        play.cancelDrop();
-      }}
-    >
+    <div className="@container relative size-full">
       <Board8
         fen={shown?.fen ?? board.fen}
         orientation={orientation}
         movable={play.myTurn && !selected && legal.moves.length > 0 ? play.color : null}
         onMove={play.color ? play.onMove : undefined}
         premove={play.color ? play.premove : undefined}
-        onSquareTap={play.queuedDrop ? play.cancelDrop : undefined}
         lastMove={shown?.lastMove ?? highlight(board.lastMove)}
-        squareStyles={squareStyles(board, play)}
+        squareStyles={promotedStyles(board)}
         sounds={sounds}
         reserve={0}
         className="w-full"
@@ -264,7 +230,6 @@ function PlayBoard({
             {play.color && (
               <DropLayer control={play.control} squares={selected ? play.dropSquares[selected] : []} orientation={orientation} />
             )}
-            <QueuedDropMark play={play} orientation={orientation} />
             {flags && <FlagOverlay />}
             <EndMarks game={game} board={board} orientation={orientation} />
           </>
@@ -304,7 +269,7 @@ function MiniBoard({
           fen={board.fen}
           orientation={orientation}
           lastMove={highlight(board.lastMove)}
-          squareStyles={squareStyles(board, null)}
+          squareStyles={promotedStyles(board)}
           sounds={false}
           reserve={0}
           className="w-full"
@@ -436,8 +401,8 @@ export function BughouseGame({ session, game, send, Seat, wide, clocks, frame }:
         the first or last row.
       </Trans>{' '}
       <Trans>
-        While your opponent thinks, you can premove: queue one move or drop. It plays the moment it's your turn, if it's still allowed. Tap
-        anywhere else to cancel it.
+        While your opponent thinks, you can premove: queue up to 5 moves and drops. One plays each time it's your turn, if it's still
+        allowed. Right-click to cancel them, or tap elsewhere on a touchscreen.
       </Trans>
     </InfoHint>
   );
@@ -668,7 +633,7 @@ function ViewBoard({
         fen={board.fen}
         orientation={orientation}
         lastMove={highlight(board.lastMove)}
-        squareStyles={squareStyles(board, null)}
+        squareStyles={promotedStyles(board)}
         sounds={false}
         reserve={0}
         className="w-full"
@@ -706,10 +671,9 @@ export function BughouseCompact({ session, game, send, Seat }: CompactViewProps<
           orientation={bottom}
           premove={play.color ? play.premove : undefined}
           lastMove={play.shown?.lastMove ?? highlight(board.lastMove)}
-          squareStyles={squareStyles(board, play)}
+          squareStyles={promotedStyles(board)}
           overlay={
             <>
-              <QueuedDropMark play={play} orientation={bottom} />
               <FlagOverlay compact />
               <EndMarks game={game} board={board} orientation={bottom} />
             </>

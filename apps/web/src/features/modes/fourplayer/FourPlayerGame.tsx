@@ -81,7 +81,7 @@ function useFourPlay(session: GameViewProps<'fourplayer'>['session'], game: Four
   const view = crossView(game.you ?? 'red', useBoardFlipped(), (army) => game.players[army].reason !== 'empty');
   const { pieces, lastMove, onMove, pending } = useOptimisticMove(game, send);
   const playing = game.you !== null && session.status === 'active' && game.players[game.you].status === 'active';
-  const premove = useFourPremove(session.id, game, onMove, playing && !pending);
+  const premove = useFourPremove(session.id, game, { pieces, pending, enabled: playing, onMove });
   return { view, pieces, lastMove, onMove, pending, playing, premove };
 }
 
@@ -308,17 +308,21 @@ function PremoveHint() {
         </Trans>
       </p>
       <p className="mt-2">
-        <Trans>Tap the piece again, tap anywhere else or right-click to cancel. You can turn premoves off in Settings.</Trans>
+        <Trans>
+          You can queue up to 5 moves, one for each turn. Right-click to cancel them, or tap elsewhere on a touchscreen. You can turn
+          premoves off in Settings.
+        </Trans>
       </p>
     </InfoHint>
   );
 }
 
-/** Under the board while a premove waits, so it's clear what the purple arrow means. */
+/** Under the board while premoves wait, so it's clear what the red squares mean. */
 function PremoveCaption() {
   return (
-    <p className="min-w-0 flex-1 text-xs leading-tight font-bold text-[rgb(190_160_255)]">
-      <Trans>Premove set: it plays on your turn. Tap elsewhere to cancel.</Trans>
+    // As wide as the ticker it stands in for, so it wraps the same way on a narrow row.
+    <p className="min-w-32 flex-1 text-xs leading-tight font-bold text-muted-foreground">
+      <Trans>Premoves set: one plays each time it's your turn.</Trans>
     </p>
   );
 }
@@ -364,7 +368,7 @@ export function FourPlayerGame({ session, game, send, Seat, wide, clocks, frame 
           <PointsHint />
         </span>
       )}
-      {premove.current ? <PremoveCaption /> : <EventTicker game={game} />}
+      {premove.queue.length > 0 ? <PremoveCaption /> : <EventTicker game={game} />}
     </div>
   );
 

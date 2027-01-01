@@ -3,23 +3,20 @@ import type { ChaosDuelView, ChaosFfaView } from '@rok/shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChaosPremove } from '@/boards/ChaosBoard';
 import { playSound } from '@/lib/sound';
-import { useQueuedPremove } from '@/stores/premoves';
+import { usePremoveQueue } from '@/stores/premoves';
 import { useSettings } from '@/stores/settings';
 import { usePendingWrite } from '../modes/shared/pendingWrite';
 import { applyLocally } from './moveInput';
-import { matchPremove, premoveCandidates } from './premove';
+import { matchPremove, pocketAfter, premoveCandidates, premovedCells } from './premove';
 
 const NO_MOVES: readonly ViewMove[] = [];
-
-/** How long a premove that became illegal flashes red before it goes. */
-const DROP_FLASH_MS = 450;
 
 /** What a Chaos game view needs to draw and play the board. */
 export interface ChaosPlay {
   geometry: Geometry;
   /** The board shown now, with our unconfirmed move applied. */
   cells: readonly BoardCell[];
-  /** Legal moves now (premove candidates while another army moves); empty while our move is on its way. */
+  /** Legal moves now, or premove candidates while another army moves or our own move is on its way. */
   moves: readonly ViewMove[];
   lastMove: { from: number | null; to: number | null } | null;
   checks: readonly number[];
@@ -31,7 +28,7 @@ export interface ChaosPlay {
   dropKind: PieceKind | null;
   setDropKind: (kind: PieceKind | null) => void;
   dropMove: (kind: PieceKind, square: number) => void;
-  /** The queued premove for `<ChaosBoard premove />`. */
+  /** The queued premoves for `<ChaosBoard premove />`. */
   premove: ChaosPremove;
 }
 
@@ -41,9 +38,9 @@ const pieceCount = (cells: readonly BoardCell[]) => cells.reduce((n, cell) => (c
 
 /**
  * The board as this viewer plays it: the engine view decoded, our move shown before the server
- * confirms it, sounds as the game moves on, Crazyhouse drops picked from the pocket, and one premove
- * queued while another army moves (played the moment our turn comes if it's still legal). Both views
- * run it with the session's `id`, so a premove queued in the full view stays through PiP and still plays there.
+ * confirms it, sounds as the game moves on, Crazyhouse drops picked from the pocket, and premoves
+ * queued while another army moves (one played each time our turn comes if it's still legal). Both views
+ * run it with the session's `id`, so premoves queued in the full view stay through PiP and still play there.
  */
 export function useChaosPlay(id: string, game: ChaosDuelView | ChaosFfaView, send: (command: MoveCommand) => Promise<boolean>): ChaosPlay {
   const board = game.board;
@@ -56,18 +53,31 @@ export function useChaosPlay(id: string, game: ChaosDuelView | ChaosFfaView, sen
   const premovesOn = useSettings((s) => s.premoves);
   const stillIn = !!army && !!board && game.phase === 'play' && board.turn !== null && !board.armies.find((a) => a.id === army)?.out;
   const premoveOn = premovesOn && stillIn;
-  const premoving = premoveOn && board?.turn !== army;
+  const premoving = premoveOn && (pending !== null || board?.turn !== army);
   // Turning premoves off, being knocked out or the game ending forgets anything queued.
-  const [queued, setQueued] = useQueuedPremove<ViewMove>(id, premoveOn);
-  const [dropped, setDropped] = useState<ViewMove | null>(null);
-
-  const candidates = useMemo(
-    () => (premoving && board && army ? premoveCandidates(game.config, board, decoded, army) : NO_MOVES),
-    [premoving, board, decoded, army, game.config],
-  );
+  const { queue, dropped, add, clear } = usePremoveQueue<ViewMove, ViewMove>(id, {
+    on: premoveOn,
+    ply: game.ply + (pending ? 1 : 0),
+    decide: (premove) => {
+      if (pending || !board || board.turn !== army) return { kind: 'wait' };
+      const legal = matchPremove(premove, board.moves);
+      return legal ? { kind: 'play', move: legal } : { kind: 'drop' };
+    },
+    play: (move) => {
+      play(move);
+      return true;
+    },
+  });
 
   const cells = useMemo(() => (pending && army ? applyLocally(decoded, pending, army) : decoded), [decoded, pending, army]);
-  const moves = pending || !board ? NO_MOVES : premoving ? candidates : board.moves;
+  const premoved = useMemo(() => (army ? premovedCells(cells, queue, army) : cells), [cells, queue, army]);
+  const candidates = useMemo(() => {
+    if (!premoving || !board || !army) return NO_MOVES;
+    const gone = pending ? [pending, ...queue] : queue;
+    const armies = board.armies.map((a) => (a.id === army && a.pocket ? { ...a, pocket: pocketAfter(a.pocket, gone) } : a));
+    return premoveCandidates(game.config, { armies, ply: board.ply }, premoved, army);
+  }, [premoving, board, premoved, pending, queue, army, game.config]);
+  const moves = premoving ? candidates : pending || !board ? NO_MOVES : board.moves;
 
   const drops = useMemo(() => {
     const map = new Map<PieceKind, number[]>();
@@ -93,26 +103,9 @@ export function useChaosPlay(id: string, game: ChaosDuelView | ChaosFfaView, sen
 
   function onMove(move: ViewMove) {
     setDropKind(null);
-    if (premoving) setQueued(move);
-    else play(move);
+    if (!premoving) play(move);
+    else if (add(move)) playSound('clack');
   }
-
-  // Our turn: play the queued premove at once if it's still legal, else drop it with a flash.
-  const playRef = useRef(play);
-  playRef.current = play;
-  useEffect(() => {
-    if (!queued || !board || board.turn !== army || pending) return;
-    setQueued(null);
-    const legal = matchPremove(queued, board.moves);
-    if (legal) playRef.current(legal);
-    else setDropped(queued);
-  }, [queued, board, army, pending, setQueued]);
-
-  useEffect(() => {
-    if (!dropped) return;
-    const timer = window.setTimeout(() => setDropped(null), DROP_FLASH_MS);
-    return () => window.clearTimeout(timer);
-  }, [dropped]);
 
   return {
     geometry,
@@ -129,6 +122,6 @@ export function useChaosPlay(id: string, game: ChaosDuelView | ChaosFfaView, sen
       const move = moves.find((m) => m.drop === kind && m.to === square);
       if (move) onMove(move);
     },
-    premove: { active: premoving, queued, dropped, cancel: () => setQueued(null) },
+    premove: { queue, dropped, cells: premoved, clear },
   };
 }

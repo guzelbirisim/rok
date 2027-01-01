@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { Army } from './board';
+import { type Army, type Board, parseSquare } from './board';
 import { type FourGame, newGame } from './game';
-import { premoveTargets, premoveToPlay } from './premove';
+import { premovedBoard, premoveTargets, premoveToPlay } from './premove';
 import { gameWith, movesOf, playAll } from './testing';
 
 const from = (game: FourGame, army: Army, square: string) =>
@@ -26,6 +26,25 @@ describe('4 Player Chess premoves', () => {
     const game = gameWith({ e4: 'rB', h1: 'rK', a7: 'bK', g14: 'yK', n8: 'gK' });
     expect(from(game, 'red', 'e4')).not.toContain('c2');
     expect(from(game, 'red', 'e4')).toContain('d3');
+  });
+
+  it('stacks premoves: castling brings the rook, pawns become queens where the variant promotes', () => {
+    const at = (board: Board, square: string) => board[parseSquare(square)!]?.type ?? null;
+    const start = newGame('ffa').board;
+    const castled = premovedBoard(start, 'red', [{ from: 'h1', to: 'j1' }], 'ffa');
+    expect([at(castled, 'h1'), at(castled, 'i1'), at(castled, 'j1'), at(castled, 'k1')]).toEqual([null, 'r', 'k', null]);
+    // Blue's back line runs up the a file, its king on a7.
+    const blue = premovedBoard(start, 'blue', [{ from: 'a7', to: 'a5' }], 'ffa');
+    expect([at(blue, 'a4'), at(blue, 'a5'), at(blue, 'a6'), at(blue, 'a7')]).toEqual([null, 'k', 'r', null]);
+
+    const walk = [
+      { from: 'h2', to: 'h7' },
+      { from: 'h7', to: 'h8' },
+    ];
+    expect(at(premovedBoard(start, 'red', walk, 'ffa'), 'h8')).toBe('q');
+    expect(at(premovedBoard(start, 'red', walk, 'teams'), 'h8')).toBe('p');
+    // Another army's piece never moves, even when it took the premoved one.
+    expect(premovedBoard(start, 'red', [{ from: 'b7', to: 'c7' }], 'ffa')).toEqual(start);
   });
 
   it('plays a premove only when it is legal on your turn, a promotion as a queen', () => {

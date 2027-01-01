@@ -2,13 +2,14 @@ import type { MoveInput, Side } from '@rok/rules';
 import { moveToUci } from '@rok/rules';
 import type { BughouseBoardView, BughouseLegal, DropRole } from '@rok/shared';
 import { Chess } from 'chess.js';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { type DropControl, useDropControl } from '@/boards/Pocket';
 import { fenAfterDrop } from '@/boards/pocketFen';
-import { type PremoveControl, usePremove } from '@/boards/usePremove';
-import { useQueuedPremove } from '@/stores/premoves';
+import { type Premove, premovedFen } from '@/boards/premove';
+import { type PremoveControl, useBoardPremoves } from '@/boards/usePremove';
+import { playSound } from '@/lib/sound';
 import type { GameViewProps } from '../types';
-import { type DropPremove, decideDropPremove, dropPremoveSquares } from './dropPremove';
+import { decideBughousePremove, dropPremoveSquares } from './dropPremove';
 
 type Send = GameViewProps<'bughouse'>['send'];
 
@@ -22,8 +23,6 @@ interface Pending {
 
 const NO_DROPS: Record<DropRole, string[]> = { p: [], n: [], b: [], r: [], q: [] };
 
-const DROP_FLASH_MS = 450;
-
 export interface BoardPlay {
   /** The viewer's color on this board, or null when they don't play it. */
   color: Side | null;
@@ -32,22 +31,19 @@ export interface BoardPlay {
   /** The viewer's own move or drop, shown until the server confirms it. */
   shown: Pending | null;
   onMove: (move: MoveInput) => boolean;
+  /** Queued moves and drops, in the order they were made. */
   premove: PremoveControl;
   /** Pocket picking: real drops on the viewer's turn, queued drops (premoves) during the opponent's. */
   control: DropControl;
   /** Squares each pocket piece can go to now (or be queued for). */
   dropSquares: Record<DropRole, string[]>;
-  queuedDrop: DropPremove | null;
-  /** A queued drop that became illegal, for a short red flash. */
-  droppedDrop: DropPremove | null;
-  cancelDrop: () => void;
 }
 
 /**
- * Everything the viewer does on one Bughouse board: moves and drops shown at once, one premove at a
- * time (a move through Board8, or a drop queued from the pocket), played the moment the turn comes if
- * still legal. A player on both boards (2v1) has one of these per board. Both views run it (`useBoardPlays`),
- * so a premove queued in the full view stays through PiP and still plays there.
+ * Everything the viewer does on one Bughouse board: moves and drops shown at once, and premoves (moves through
+ * Board8, drops from the pocket), one played each time the turn comes if still legal. A player on both boards
+ * (2v1) has one of these per board. Both views run it (`useBoardPlays`), so premoves queued in the full view
+ * stay through PiP and still play there.
  */
 export function useBoardPlay(
   sessionId: string,
@@ -94,51 +90,32 @@ export function useBoardPlay(
     });
   }
 
-  const premove = usePremove({ id: `${sessionId}:${board.id}`, fen: shown?.fen ?? board.fen, myColor: color, onMove, enabled: mine });
-  // Premoves off (setting, game over): a queued drop goes too.
-  const [queuedDrop, setQueuedDrop] = useQueuedPremove<DropPremove>(`${sessionId}:${board.id}:drop`, premove.color !== null);
-  const [droppedDrop, setDroppedDrop] = useState<DropPremove | null>(null);
-  const queueing = premove.color !== null && !myTurn && board.turn !== color && !shown;
+  const fen = shown?.fen ?? board.fen;
+  const premove = useBoardPremoves<Premove>({
+    id: `${sessionId}:${board.id}`,
+    fen,
+    myColor: color,
+    enabled: mine,
+    decide: (next) => (shown || !color ? { kind: 'wait' } : decideBughousePremove(board.turn, color, legal, next)),
+    play: (next) => {
+      if (!next.drop) return onMove(next);
+      onDrop(next.drop, next.to);
+      return true;
+    },
+  });
+  const queueing = premove.color !== null && !myTurn;
 
-  const dropSquares = myTurn ? legal.drops : queueing && color ? dropPremoveSquares(board.fen, board.pockets[color]) : NO_DROPS;
+  /** Where pocket pieces can be queued to, on the board and with the pocket as the premoves so far leave them. */
+  function queuedDropSquares(side: Side) {
+    const pocket = { ...board.pockets[side] };
+    for (const role of [shown?.drop, ...premove.queue.map((m) => m.drop)]) if (role) pocket[role] = Math.max(0, pocket[role] - 1);
+    return dropPremoveSquares(premovedFen(fen, side, premove.queue), pocket);
+  }
+  const dropSquares = myTurn ? legal.drops : queueing && color ? queuedDropSquares(color) : NO_DROPS;
   const control = useDropControl(dropSquares, myTurn || queueing, (role, square) => {
-    if (myTurn) return onDrop(role, square);
-    // One premove at a time: a queued drop replaces a queued move.
-    premove.set(null);
-    setQueuedDrop({ role, square });
+    if (myTurn) onDrop(role, square);
+    else if (premove.add({ from: square, to: square, drop: role })) playSound('clack');
   });
-
-  // A queued move replaces a queued drop.
-  const queuedMove = premove.current;
-  useEffect(() => {
-    if (queuedMove) setQueuedDrop(null);
-  }, [queuedMove, setQueuedDrop]);
-
-  // Play the queued drop when the turn comes, or drop it if it isn't legal then. It reads this
-  // render's position and legal drops, so it runs after every render.
-  useEffect(() => {
-    if (!queuedDrop || !color || shown) return;
-    const decision = decideDropPremove(board.turn, color, legal, queuedDrop);
-    if (decision === 'wait') return;
-    setQueuedDrop(null);
-    if (decision === 'play') onDrop(queuedDrop.role, queuedDrop.square);
-    else setDroppedDrop(queuedDrop);
-  });
-
-  useEffect(() => {
-    if (!droppedDrop) return;
-    const timer = window.setTimeout(() => setDroppedDrop(null), DROP_FLASH_MS);
-    return () => window.clearTimeout(timer);
-  }, [droppedDrop]);
-
-  useEffect(() => {
-    if (!queuedDrop) return;
-    const cancel = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setQueuedDrop(null);
-    };
-    window.addEventListener('keydown', cancel);
-    return () => window.removeEventListener('keydown', cancel);
-  }, [queuedDrop, setQueuedDrop]);
 
   return {
     color: mine ? color : null,
@@ -148,8 +125,5 @@ export function useBoardPlay(
     premove,
     control,
     dropSquares,
-    queuedDrop,
-    droppedDrop,
-    cancelDrop: () => setQueuedDrop(null),
   };
 }

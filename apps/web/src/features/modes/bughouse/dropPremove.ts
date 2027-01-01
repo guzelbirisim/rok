@@ -1,11 +1,7 @@
 import type { Side } from '@rok/rules';
 import type { BughouseLegal, DropRole, Pocket } from '@rok/shared';
-
-/** A pocket piece queued to drop on `square` while it's the opponent's turn. */
-export interface DropPremove {
-  role: DropRole;
-  square: string;
-}
+import { type Premove, premoveAmong } from '@/boards/premove';
+import type { PremoveDecision } from '@/stores/premoves';
 
 const FILES = 'abcdefgh';
 
@@ -31,15 +27,14 @@ export function dropPremoveSquares(fen: string, pocket: Pocket): Record<DropRole
   return { p: squares('p'), n: squares('n'), b: squares('b'), r: squares('r'), q: squares('q') };
 }
 
-export type DropPremoveDecision = 'wait' | 'play' | 'drop';
-
 /**
- * What to do with a queued drop: wait while it isn't the player's turn on that board, play it once the
- * turn comes if the server lists it as legal, otherwise drop it.
+ * What to do with the next queued move or drop: wait while it isn't the player's turn on that board, play it once
+ * the turn comes if the server lists it as legal, otherwise drop it.
  */
-export function decideDropPremove(turn: Side, myColor: Side, legal: BughouseLegal, queued: DropPremove): DropPremoveDecision {
-  if (turn !== myColor) return 'wait';
-  // The turn has come but the view may not list the moves yet (an optimistic snapshot): keep waiting.
-  if (legal.moves.length === 0 && Object.values(legal.drops).every((s) => s.length === 0)) return 'wait';
-  return legal.drops[queued.role].includes(queued.square) ? 'play' : 'drop';
+export function decideBughousePremove(turn: Side, myColor: Side, legal: BughouseLegal, premove: Premove): PremoveDecision<Premove> {
+  if (turn !== myColor) return { kind: 'wait' };
+  // Nothing to play yet: the partner may still send a piece.
+  if (legal.moves.length === 0 && Object.values(legal.drops).every((s) => s.length === 0)) return { kind: 'wait' };
+  const move = premove.drop ? (legal.drops[premove.drop].includes(premove.to) ? premove : null) : premoveAmong(legal.moves, premove);
+  return move ? { kind: 'play', move } : { kind: 'drop' };
 }

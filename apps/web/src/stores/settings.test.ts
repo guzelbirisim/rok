@@ -35,12 +35,6 @@ describe('settings migration', () => {
     expect(sanitizeSettings(migrateSettings({ pieceSet: 'chessnut' }, 1))).toEqual({ boardTheme: 'grape', pieceSet: 'chessnut' });
   });
 
-  it('keeps a known highlight style and drops the rest', () => {
-    expect(sanitizeSettings({ highlightStyle: 'soft' })).toEqual({ highlightStyle: 'soft' });
-    expect(sanitizeSettings({ highlightStyle: 'huge' })).toEqual({});
-    expect(sanitizeSettings({ highlightStyle: 2 })).toEqual({});
-  });
-
   it('keeps a known language and drops the rest', () => {
     expect(sanitizeSettings({ language: 'tr' })).toEqual({ language: 'tr' });
     expect(sanitizeSettings({ language: 'auto' })).toEqual({ language: 'auto' });

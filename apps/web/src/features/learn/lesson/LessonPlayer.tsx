@@ -4,14 +4,17 @@ import { collectMistakes, type LonePiece, pieceMoves } from '@rok/rules';
 import type { Lesson, LessonStep, Marks } from '@rok/shared';
 import { Chess } from 'chess.js';
 import { ArrowRight, Lightbulb, RotateCcw } from 'lucide-react';
-import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { type Arrow, Board8 } from '@/boards/Board8';
 import { useBoardFlipped } from '@/boards/BoardFlip';
+import { moveHint } from '@/boards/boardDrawing';
 import type { BoardMarks } from '@/boards/boardMarks';
 import { squareXY } from '@/boards/boardMarks';
+import { BOARD_THEMES } from '@/boards/themes';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { useIsCompact } from '@/stores/layout';
+import { useSettings } from '@/stores/settings';
 import { Button } from '@/ui/button';
 import { GLOSSARY, type TermId } from '@/ui/kit/glossary';
 import { Term } from '@/ui/kit/InfoHint';
@@ -508,13 +511,8 @@ function CollectStep({ step, frame, onMistake, onDone, reserve }: StepProps<'col
     setLast(null);
   }
 
-  const styles = useMemo(() => {
-    const out: Record<string, CSSProperties> = {};
-    // backgroundImage, not the background shorthand: Board8 sets the square's backgroundColor, and React warns when the two mix.
-    for (const sq of reach)
-      out[sq] = { backgroundImage: 'radial-gradient(circle closest-side, rgb(30 20 60 / 0.45) 28%, transparent 31%)' };
-    return out;
-  }, [reach]);
+  const { moveDot } = BOARD_THEMES[useSettings((s) => s.boardTheme)];
+  const styles = useMemo(() => Object.fromEntries(reach.map((sq) => [sq, moveHint(moveDot)])), [reach, moveDot]);
 
   const left = step.targets.filter((sq) => !got.includes(sq));
   const par = step.par;

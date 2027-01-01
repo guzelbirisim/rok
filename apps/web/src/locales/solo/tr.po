@@ -978,6 +978,10 @@ msgstr "Herhangi bir chess.com kullanıcı adı"
 msgid "Anything you put into Rok, like your name, a tournament name or a game you share, must be yours to post. We can remove anything that breaks these rules."
 msgstr "Rok'a koyduğun her şey, mesela adın, bir turnuva adı ya da paylaştığın bir oyun, paylaşma hakkın olan şeyler olmalı. Bu kuralları çiğneyen her şeyi kaldırabiliriz."
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Arrows and highlights"
+msgstr "Oklar ve kare vurguları"
+
 #: apps/web/src/features/legal/TermsPage.tsx
 msgid "As far as the law allows, we're not liable for any loss or damage from using Rok, or from not being able to use it."
 msgstr "Yasaların izin verdiği ölçüde, Rok'u kullanmaktan ya da kullanamamaktan doğan hiçbir kayıp veya zarardan sorumlu değiliz."
@@ -1899,10 +1903,6 @@ msgstr "ne kadar hızlı yüklendiği ve yanıt verdiği, bağlantı kopmaları 
 msgid "How likely the bot was to win, move by move. Good moves drain it, and a jump up shows where you slipped."
 msgstr "Hamle hamle, botun kazanma ihtimali. İyi hamleler onu düşürür, yukarı sıçrama nerede hata yaptığını gösterir."
 
-#: apps/web/src/features/settings/SettingsPage.tsx
-msgid "How strongly a square glows when you right-click it. Hold Shift, Ctrl or Alt for other colors."
-msgstr "Sağ tıkladığın kare ne kadar parlasın. Başka renkler için Shift, Ctrl veya Alt'a basılı tut."
-
 #: apps/web/src/features/computer/bot.ts
 msgid "I'll go first."
 msgstr "Önce ben oynarım."
@@ -2140,11 +2140,6 @@ msgstr "Kendine göre ayarla"
 #: apps/web/src/features/review/explainText.ts
 msgid "material"
 msgstr "malzeme"
-
-#: apps/web/src/features/settings/SettingsPage.tsx
-msgctxt "square highlight"
-msgid "Medium"
-msgstr "Orta"
 
 #: apps/web/src/features/review/MoveTable.tsx
 msgctxt "game phase"
@@ -3167,11 +3162,6 @@ msgstr "Tahtanın hemen üstünde ve altında ince saatler, ya da geniş ekranla
 msgid "Small boards of the room's other games beside yours"
 msgstr "Odadaki diğer oyunlar, seninkinin yanında küçük tahtalarda"
 
-#: apps/web/src/features/settings/SettingsPage.tsx
-msgctxt "square highlight"
-msgid "Soft"
-msgstr "Hafif"
-
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Some things are saved only on your device, in your browser's local storage:"
 msgstr "Bazı şeyler sadece cihazında, tarayıcının yerel depolamasında saklanır:"
@@ -3207,10 +3197,6 @@ msgstr "Kaynak kodu"
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
 msgid "Speed"
 msgstr "Hız"
-
-#: apps/web/src/features/settings/SettingsPage.tsx
-msgid "Square highlights"
-msgstr "Kare vurguları"
 
 #: apps/web/src/features/replay/replay.ts
 msgctxt "ended by"
@@ -3295,11 +3281,6 @@ msgstr "Seri dondurma hazır"
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Streak reminder"
 msgstr "Seri hatırlatması"
-
-#: apps/web/src/features/settings/SettingsPage.tsx
-msgctxt "square highlight"
-msgid "Strong"
-msgstr "Güçlü"
 
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "Stuck? Tap Hint for an arrow."
@@ -4023,8 +4004,8 @@ msgid "which screens you open (like \"a lesson page\", never which game or perso
 msgstr "açtığın ekranlar (\"bir ders sayfası\" gibi, asla hangi oyun ya da kişi olduğu değil), orada ne kadar kaldığın ve kaç kez dokunduğun (sadece sayılar; bir yere art arda hızlıca dokunursan oranın türü de), uygulamanın ne kadar açık ya da gizli kaldığı, uygulamayı gizlediğinde ya da kapattığında oyunun ne kadar ilerlediği ve hemen öncesinde yavaşlayıp yavaşlamadığı ya da bağlantının kopup kopmadığı, ve tam ekrana ne zaman geçtiğin;"
 
 #: apps/web/src/features/settings/SettingsPage.tsx
-msgid "While it's your opponent's turn, pick a piece and a square anyway. The move is played the instant your turn comes, if it's still allowed. Tap the piece again, tap elsewhere or press Escape to cancel it."
-msgstr "Sıra rakibindeyken de bir taş ve bir kare seç. Sıra sana geldiği an, hâlâ kurallara uyuyorsa hamle oynanır. İptal etmek için taşa tekrar dokun, başka bir yere dokun ya da Escape'e bas."
+msgid "While it's your opponent's turn, pick a piece and a square anyway. You can queue up to 5 moves, and one is played the instant each turn comes. If one isn't allowed any more, it's cancelled with the ones after it. Right-click to cancel them all, or tap elsewhere on a touchscreen."
+msgstr "Sıra rakibindeyken de bir taş ve bir kare seç. En fazla 5 hamleyi sıraya koyabilirsin; sıra sana her geldiğinde biri anında oynanır. Biri artık kurallara uymuyorsa, ondan sonrakilerle birlikte iptal edilir. Hepsini iptal etmek için sağ tıkla ya da dokunmatik ekranda başka bir yere dokun."
 
 #: apps/web/src/features/computer/ComputerSetup.tsx
 msgid "White"
@@ -4131,6 +4112,10 @@ msgstr "Galibiyetler, yenilgiler, yıldızlar ve seriler"
 #: apps/web/src/features/games/gameView.ts
 msgid "with {mates} vs {opponent}"
 msgstr "{mates} ile birlikte, rakip: {opponent}"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "With a mouse, right-click a square to highlight it, or hold the right button and drag to draw an arrow. Hold Shift, Ctrl or Alt for other colors. A left click clears them."
+msgstr "Fareyle bir kareye sağ tıklayarak onu vurgula ya da sağ tuşu basılı tutup sürükleyerek ok çiz. Başka renkler için Shift, Ctrl veya Alt'a basılı tut. Sol tık hepsini temizler."
 
 #: apps/web/src/features/games/gameView.ts
 #: apps/web/src/features/profile/questGrid.ts

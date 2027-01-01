@@ -6,7 +6,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Languages, LogIn, LogOut, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 import { toast } from 'sonner';
-import { HIGHLIGHT_STYLES, type HighlightStyle } from '@/boards/boardMarks';
 import { ChesscomAccount } from '@/features/profile/ChesscomLink';
 import { useClockPosition } from '@/features/session/clockPosition';
 import { isDiscord } from '@/lib/discord';
@@ -53,7 +52,7 @@ export function SettingsPage() {
             <ReactionsSetting />
             <ClockSetting />
             <AnimationSetting />
-            <HighlightSetting />
+            <DrawingHelp />
             <TipsSetting />
             {signedIn && <StreakReminderSetting />}
             <UsageDataSetting />
@@ -264,8 +263,9 @@ function PremoveSetting() {
       info={
         <InfoHint title={t`Premoves`}>
           <Trans>
-            While it's your opponent's turn, pick a piece and a square anyway. The move is played the instant your turn comes, if it's still
-            allowed. Tap the piece again, tap elsewhere or press Escape to cancel it.
+            While it's your opponent's turn, pick a piece and a square anyway. You can queue up to 5 moves, and one is played the instant
+            each turn comes. If one isn't allowed any more, it's cancelled with the ones after it. Right-click to cancel them all, or tap
+            elsewhere on a touchscreen.
           </Trans>
         </InfoHint>
       }
@@ -376,45 +376,19 @@ function ClockSetting() {
   );
 }
 
-const HIGHLIGHT_LABELS: Record<HighlightStyle, MessageDescriptor> = {
-  soft: msg({ message: 'Soft', context: 'square highlight' }),
-  medium: msg({ message: 'Medium', context: 'square highlight' }),
-  strong: msg({ message: 'Strong', context: 'square highlight' }),
-};
-
-/** How strongly a right-clicked square glows on the board. */
-function HighlightSetting() {
-  const style = useSettings((s) => s.highlightStyle);
-  const set = useSettings((s) => s.set);
-  const { t } = useLingui();
+/** Nothing to set: drawing on the board has no button anywhere, so this is where players find out about it. */
+function DrawingHelp() {
   return (
-    <div className="flex flex-col gap-2 border-ink border-b-2 py-3 last:border-b-0">
-      <div className="flex min-w-0 flex-col">
-        <span className="font-extrabold">
-          <Trans>Square highlights</Trans>
-        </span>
-        <span className="text-xs font-semibold text-muted-foreground">
-          <Trans>How strongly a square glows when you right-click it. Hold Shift, Ctrl or Alt for other colors.</Trans>
-        </span>
-      </div>
-      <ToggleGroup
-        type="single"
-        value={style}
-        // Radix sends '' when the active item is clicked again; keep the current choice then.
-        onValueChange={(value) => {
-          if (!(HIGHLIGHT_STYLES as readonly string[]).includes(value)) return;
-          set({ highlightStyle: value as HighlightStyle });
-          track('setting', { key: 'highlightStyle', value });
-        }}
-        className="grid grid-cols-3"
-        aria-label={t`Square highlights`}
-      >
-        {HIGHLIGHT_STYLES.map((option) => (
-          <ToggleGroupItem key={option} value={option} className="px-2">
-            {t(HIGHLIGHT_LABELS[option])}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+    <div className="flex flex-col border-ink border-b-2 py-3 last:border-b-0">
+      <span className="font-extrabold">
+        <Trans>Arrows and highlights</Trans>
+      </span>
+      <span className="text-xs font-semibold text-muted-foreground">
+        <Trans>
+          With a mouse, right-click a square to highlight it, or hold the right button and drag to draw an arrow. Hold Shift, Ctrl or Alt
+          for other colors. A left click clears them.
+        </Trans>
+      </span>
     </div>
   );
 }

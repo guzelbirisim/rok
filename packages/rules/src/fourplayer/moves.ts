@@ -70,7 +70,7 @@ const KNIGHT_JUMPS = [
 ] as const;
 
 /** FFA promotes on the 8th rank (the board's middle) to a queen only; Teams on the 11th with any piece. */
-const PROMOTION_RANK = { ffa: 7, teams: 10 } as const;
+export const PROMOTION_RANK = { ffa: 7, teams: 10 } as const;
 const TEAM_PROMOTIONS: readonly PromotionType[] = ['q', 'r', 'b', 'n'];
 
 /** Live pieces move, attack and score. Eliminated armies are grey obstacles; a zombie keeps only its king. */

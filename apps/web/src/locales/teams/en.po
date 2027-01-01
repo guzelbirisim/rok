@@ -737,16 +737,16 @@ msgid "Points go to whoever makes the capture or the checkmate. Most points at t
 msgstr "Points go to whoever makes the capture or the checkmate. Most points at the end wins."
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
-msgid "Premove set: it plays on your turn. Tap elsewhere to cancel."
-msgstr "Premove set: it plays on your turn. Tap elsewhere to cancel."
-
-#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Premoves"
 msgstr "Premoves"
 
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Premoves help in a big game: while the others play, tap a piece and a square to queue your next move."
 msgstr "Premoves help in a big game: while the others play, tap a piece and a square to queue your next move."
+
+#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
+msgid "Premoves set: one plays each time it's your turn."
+msgstr "Premoves set: one plays each time it's your turn."
 
 #: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
 msgid "Promoted queen"
@@ -854,10 +854,6 @@ msgstr "Swap roles in the rematch to try both jobs."
 #: apps/web/src/features/modes/fourplayer/index.ts
 msgid "Take pieces for points: pawn 1, knight 3, bishop 5, rook 5, queen 9 (a promoted queen is 1). Checkmate a player for 20. Checking two kings with one move is worth 5."
 msgstr "Take pieces for points: pawn 1, knight 3, bishop 5, rook 5, queen 9 (a promoted queen is 1). Checkmate a player for 20. Checking two kings with one move is worth 5."
-
-#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
-msgid "Tap the piece again, tap anywhere else or right-click to cancel. You can turn premoves off in Settings."
-msgstr "Tap the piece again, tap anywhere else or right-click to cancel. You can turn premoves off in Settings."
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "Team chat"
@@ -989,8 +985,8 @@ msgid "While the others play, tap one of your pieces and then a square to queue 
 msgstr "While the others play, tap one of your pieces and then a square to queue your next move. It plays the moment your turn comes, if it's still allowed."
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
-msgid "While your opponent thinks, you can premove: queue one move or drop. It plays the moment it's your turn, if it's still allowed. Tap anywhere else to cancel it."
-msgstr "While your opponent thinks, you can premove: queue one move or drop. It plays the moment it's your turn, if it's still allowed. Tap anywhere else to cancel it."
+msgid "While your opponent thinks, you can premove: queue up to 5 moves and drops. One plays each time it's your turn, if it's still allowed. Right-click to cancel them, or tap elsewhere on a touchscreen."
+msgstr "While your opponent thinks, you can premove: queue up to 5 moves and drops. One plays each time it's your turn, if it's still allowed. Right-click to cancel them, or tap elsewhere on a touchscreen."
 
 #: apps/web/src/features/modes/bughouse/BughouseGame.tsx
 msgid "White · {team}"
@@ -1049,6 +1045,10 @@ msgstr "You"
 #: apps/web/src/features/modes/bughouse/index.ts
 msgid "You and your partner sit at different boards with opposite colors. If you are White on board 1, your partner is Black on board 2."
 msgstr "You and your partner sit at different boards with opposite colors. If you are White on board 1, your partner is Black on board 2."
+
+#: apps/web/src/features/modes/fourplayer/FourPlayerGame.tsx
+msgid "You can queue up to 5 moves, one for each turn. Right-click to cancel them, or tap elsewhere on a touchscreen. You can turn premoves off in Settings."
+msgstr "You can queue up to 5 moves, one for each turn. Right-click to cancel them, or tap elsewhere on a touchscreen. You can turn premoves off in Settings."
 
 #: apps/web/src/features/modes/handbrain/HandBrainGame.tsx
 msgid "You choose which one and where. Only moves with that kind of piece work, and they light up when you tap."
