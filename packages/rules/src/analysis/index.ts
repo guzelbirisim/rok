@@ -8,17 +8,7 @@ export { isSacrifice } from './special';
 
 /** Chess.com's move types. */
 export type Classification =
-  | 'brilliant'
-  | 'great'
-  | 'tricky'
-  | 'best'
-  | 'excellent'
-  | 'good'
-  | 'book'
-  | 'inaccuracy'
-  | 'mistake'
-  | 'miss'
-  | 'blunder';
+  'brilliant' | 'great' | 'tricky' | 'best' | 'excellent' | 'good' | 'book' | 'inaccuracy' | 'mistake' | 'miss' | 'blunder';
 
 /**
  * Minimum win% drop (from the mover's view) for each label below "excellent": the expected points cutoffs
