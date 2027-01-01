@@ -82,8 +82,7 @@ export interface HandBrainReplayStart {
 
 /** A brain's call or a hand's move (`by` is the seat). A solo player's moves carry the piece they moved. */
 export type HandBrainReplayMove =
-  | { kind: 'pick'; piece: HandBrainPiece }
-  | { kind: 'move'; uci: string; san: string; piece: HandBrainPiece };
+  { kind: 'pick'; piece: HandBrainPiece } | { kind: 'move'; uci: string; san: string; piece: HandBrainPiece };
 
 export type HandBrainReplay = GameReplay<HandBrainReplayStart, HandBrainReplayMove>;
 

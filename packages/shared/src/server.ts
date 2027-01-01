@@ -11,6 +11,4 @@ export interface ServerInfo {
  * drain starts, ends or changes, and `server.updating` right before the server restarts.
  */
 export type ServerEvent =
-  | { type: 'server.hello'; server: ServerInfo }
-  | { type: 'server.drain'; draining: ServerInfo['draining'] }
-  | { type: 'server.updating' };
+  { type: 'server.hello'; server: ServerInfo } | { type: 'server.drain'; draining: ServerInfo['draining'] } | { type: 'server.updating' };

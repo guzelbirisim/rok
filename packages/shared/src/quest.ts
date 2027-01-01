@@ -28,17 +28,7 @@ export function moveStars(moves: number): QuestStars {
 
 /** How good one move was: the move classifier's labels (`Classification` in @rok/rules). */
 export type MoveQuality =
-  | 'brilliant'
-  | 'great'
-  | 'tricky'
-  | 'best'
-  | 'excellent'
-  | 'good'
-  | 'book'
-  | 'inaccuracy'
-  | 'mistake'
-  | 'miss'
-  | 'blunder';
+  'brilliant' | 'great' | 'tricky' | 'best' | 'excellent' | 'good' | 'book' | 'inaccuracy' | 'mistake' | 'miss' | 'blunder';
 
 export const MOVE_QUALITIES: readonly MoveQuality[] = [
   'brilliant',

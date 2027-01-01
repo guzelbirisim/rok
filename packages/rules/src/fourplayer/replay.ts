@@ -3,9 +3,7 @@ import { claim, type FourGame, findMove, newGame, play, resign, type Variant } f
 
 /** What a player (or the server for them) did: a move, leaving the game, or claiming the win. */
 export type FourAction =
-  | { type: 'move'; uci: string }
-  | { type: 'resign'; reason: 'resigned' | 'timeout' | 'abandoned' }
-  | { type: 'claim' };
+  { type: 'move'; uci: string } | { type: 'resign'; reason: 'resigned' | 'timeout' | 'abandoned' } | { type: 'claim' };
 
 /**
  * One step of a game's timeline. Walking kings move at random right after a step, so the step keeps the

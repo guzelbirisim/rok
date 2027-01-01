@@ -27,16 +27,7 @@ export type Variant = 'ffa' | 'teams';
 export type OutReason = 'checkmated' | 'stalemated' | 'king-captured' | 'resigned' | 'timeout' | 'abandoned' | 'claimed' | 'empty';
 
 export type EndReason =
-  | 'checkmate'
-  | 'stalemate'
-  | 'king-captured'
-  | 'resign'
-  | 'timeout'
-  | 'abandoned'
-  | 'claim'
-  | 'threefold'
-  | 'fifty-move'
-  | 'insufficient';
+  'checkmate' | 'stalemate' | 'king-captured' | 'resign' | 'timeout' | 'abandoned' | 'claim' | 'threefold' | 'fifty-move' | 'insufficient';
 
 export type ScoreReason = 'capture' | 'checkmate' | 'stalemate' | 'double-check' | 'triple-check' | 'draw' | 'last-standing';
 

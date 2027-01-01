@@ -62,16 +62,7 @@ export type FourEvent =
   | { kind: 'out'; ply: number; army: FourArmy; reason: FourOutReason; by: FourArmy | null };
 
 export type FourEndReason =
-  | 'checkmate'
-  | 'stalemate'
-  | 'king-captured'
-  | 'resign'
-  | 'timeout'
-  | 'abandoned'
-  | 'claim'
-  | 'threefold'
-  | 'fifty-move'
-  | 'insufficient';
+  'checkmate' | 'stalemate' | 'king-captured' | 'resign' | 'timeout' | 'abandoned' | 'claim' | 'threefold' | 'fifty-move' | 'insufficient';
 
 export interface FourPlayerView {
   variant: FourVariant;
@@ -111,9 +102,7 @@ export interface FourReplayStart {
 
 /** What one army did; the server applies a timeout or a player leaving as a resign with that reason. */
 export type FourReplayAction =
-  | { type: 'move'; uci: string }
-  | { type: 'resign'; reason: 'resigned' | 'timeout' | 'abandoned' }
-  | { type: 'claim' };
+  { type: 'move'; uci: string } | { type: 'resign'; reason: 'resigned' | 'timeout' | 'abandoned' } | { type: 'claim' };
 
 /**
  * One step of a stored game. Walking kings move at random after a step; `rolls` are the random numbers it
