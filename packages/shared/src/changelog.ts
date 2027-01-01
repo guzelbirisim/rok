@@ -18,6 +18,14 @@ export interface ChangelogEntry {
 /** What's new, newest first. Add an entry for every release players should hear about. */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: '2027-01-01',
+    notes: [
+      /*i18n*/ "Queue up to 5 premoves while your opponent thinks. One plays each time it's your turn.",
+      /*i18n*/ 'Right-click a square to highlight it, or drag with the right button to draw an arrow. It now works on every board.',
+      /*i18n*/ 'Pieces react as soon as you press them. In 4 Player Chess you can drag them too.',
+    ],
+  },
+  {
     id: '2026-12-17',
     notes: [
       /*i18n*/ 'Flip the board during a game with the flip button or F. Only your view changes.',
