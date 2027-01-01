@@ -12,7 +12,7 @@ import type {
   PublicUser,
   QuestStars,
 } from '@rok/shared';
-import { and, asc, count, desc, eq, gt, gte, inArray, lt, lte, ne, or, type SQL, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, gte, inArray, lt, lte, ne, notInArray, or, type SQL, sql } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import type { RoomService } from '../../platform/rooms';
 import type { UsersService } from '../users/service';
@@ -100,6 +100,16 @@ export class DailyBoards {
     this.boards.clear();
   }
 
+  /** Which of `userIds` have played from this community. */
+  membersAmong(communityId: string, userIds: readonly string[]): Set<string> {
+    const rows = this.db
+      .select({ userId: dailyGuildMembers.userId })
+      .from(dailyGuildMembers)
+      .where(and(eq(dailyGuildMembers.guildId, communityId), inArray(dailyGuildMembers.userId, [...userIds])))
+      .all();
+    return new Set(rows.map((r) => r.userId));
+  }
+
   private inGuild(guildId: string | null): SQL | undefined {
     if (guildId === null) return undefined;
     const members = this.db
@@ -148,7 +158,7 @@ export class DailyBoards {
           .from(a)
           .where(and(finished, eq(a.userId, viewer.id)))
           .get();
-    const me = myTop ?? (mine ? this.entry(mine, viewer, this.rankOf(mine, finished), true) : null);
+    const me = myTop ?? (mine ? this.entry(mine, viewer, this.rankOf(mine, and(finished, this.listed())), true) : null);
     return { number: day, date: dateOf(day), scope, revealed, me, ...shared };
   }
 
@@ -157,7 +167,8 @@ export class DailyBoards {
     const key = `${guildId ?? ''}:${day}:${revealed ? 1 : 0}`;
     const cached = this.boards.get(key);
     if (cached && now - cached.at < BOARD_CACHE_MS) return cached.board;
-    const { entries, finished } = this.dayEntries(day, guildId, revealed, this.size);
+    const finished = this.finishedOn(day, guildId);
+    const entries = this.dayEntries(and(finished, this.listed()), revealed, this.size);
     const [counts] = this.db
       .select({ finished: count(), cleared: sql<number>`coalesce(sum(${WON}), 0)`.mapWith(Number) })
       .from(a)
@@ -180,12 +191,19 @@ export class DailyBoards {
     return board;
   }
 
+  /** Attempts of players who show on leaderboards; `viewerId` always sees their own. */
+  private listed(viewerId?: string): SQL | undefined {
+    return notInArray(
+      a.userId,
+      this.users.hiddenFromBoards().filter((id) => id !== viewerId),
+    );
+  }
+
   private finishedOn(day: number, guildId: string | null): SQL | undefined {
     return and(eq(a.day, day), ne(a.status, 'playing'), this.inGuild(guildId));
   }
 
-  private dayEntries(day: number, guildId: string | null, revealed: boolean, limit: number) {
-    const finished = this.finishedOn(day, guildId);
+  private dayEntries(finished: SQL | undefined, revealed: boolean, limit: number): DailyLeaderboardEntry[] {
     const order = revealed
       ? [desc(WON), desc(STARS), asc(a.playerMoves), asc(a.timeMs), asc(a.endedAt), asc(a.userId)]
       : [asc(a.endedAt), asc(a.userId)];
@@ -197,11 +215,10 @@ export class DailyBoards {
       .limit(limit)
       .all();
     const users = this.users.getMany(rows.map((r) => r.userId));
-    const entries = rows.flatMap((r, i) => {
+    return rows.flatMap((r, i) => {
       const user = users.get(r.userId);
       return user ? [this.entry(r, user, i + 1, revealed)] : [];
     });
-    return { entries, finished };
   }
 
   private entry(row: AttemptRow, user: PublicUser, rank: number, revealed: boolean): DailyLeaderboardEntry {
@@ -225,7 +242,7 @@ export class DailyBoards {
     const rows = this.db
       .select({ userId: a.userId })
       .from(a)
-      .where(and(eq(a.day, day), eq(a.status, 'playing'), this.inGuild(guildId)))
+      .where(and(eq(a.day, day), eq(a.status, 'playing'), this.inGuild(guildId), this.listed()))
       .orderBy(asc(a.startedAt), asc(a.userId))
       .limit(this.size)
       .all();
@@ -301,7 +318,7 @@ export class DailyBoards {
         winMoves: sql<number>`sum(case when ${a.status} = 'won' then ${a.playerMoves} else 0 end)`.mapWith(Number),
       })
       .from(a)
-      .where(and(ne(a.status, 'playing'), gte(a.day, first), lte(a.day, lastCounted), this.inGuild(guildId)))
+      .where(and(ne(a.status, 'playing'), gte(a.day, first), lte(a.day, lastCounted), this.inGuild(guildId), this.listed(viewer.id)))
       .groupBy(a.userId)
       .all();
     rows.sort(
@@ -378,7 +395,7 @@ export class DailyBoards {
    * viewers it is revealed to.
    */
   recapData(number: number, guildId: string | null, scope: RecapData['scope'] = guildId ? 'server' : 'everyone'): RecapData {
-    const { entries } = this.dayEntries(number, guildId, true, RECAP_ROWS);
+    const entries = this.dayEntries(this.finishedOn(number, guildId), true, RECAP_ROWS);
     const finished: RecapData['rows'] = entries.map((e) => ({
       rank: e.rank,
       name: e.user.name,

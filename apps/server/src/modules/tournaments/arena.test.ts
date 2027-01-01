@@ -44,10 +44,12 @@ describe('arena scoring', () => {
   });
 });
 
+const ids = (players: readonly ArenaCandidate[]) => players.map((p) => p.id);
+
 describe('arena pairing', () => {
   it('pairs the closest scores, best ranked first', () => {
     const free = [candidate('a', 10), candidate('b', 9), candidate('c', 4), candidate('d', 3)];
-    expect(pairArena(free, false, () => 0)).toEqual([
+    expect(pairArena(free, ids(free), () => 0)).toEqual([
       { white: 'a', black: 'b' },
       { white: 'c', black: 'd' },
     ]);
@@ -55,9 +57,20 @@ describe('arena pairing', () => {
 
   it("doesn't pair players who just met, and leaves an odd one out waiting", () => {
     const free = [candidate('a', 4, { lastOpponent: 'b' }), candidate('b', 4, { lastOpponent: 'a' }), candidate('c', 0)];
-    expect(pairArena(free, false, () => 0)).toEqual([{ white: 'a', black: 'c' }]);
-    expect(pairArena(free.slice(0, 2), false, () => 0)).toEqual([]);
-    expect(pairArena(free.slice(0, 2), true, () => 0)).toEqual([{ white: 'a', black: 'b' }]);
+    expect(pairArena(free, ids(free), () => 0)).toEqual([{ white: 'a', black: 'c' }]);
+    expect(pairArena(free.slice(0, 2), ids(free), () => 0)).toEqual([]);
+    expect(pairArena(free.slice(0, 2), ids(free.slice(0, 2)), () => 0)).toEqual([{ white: 'a', black: 'b' }]);
+  });
+
+  it('allows a rematch when a block leaves nobody else', () => {
+    // a blocked c; a met b, then b met c.
+    const free = [
+      candidate('a', 2, { lastOpponent: 'b' }),
+      candidate('b', 2, { lastOpponent: 'c' }),
+      candidate('c', 0, { lastOpponent: 'b' }),
+    ];
+    const apart = (x: string, y: string) => [x, y].sort().join() === 'a,c';
+    expect(pairArena(free, ids(free), () => 0, apart)).toEqual([{ white: 'a', black: 'b' }]);
   });
 
   it('gives white to whoever had it less, then to whoever had black last, then by coin', () => {

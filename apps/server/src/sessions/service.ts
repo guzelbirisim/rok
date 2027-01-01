@@ -57,6 +57,8 @@ declare module '../platform/events' {
     'session.finished': SessionFinishedEvent;
     /** A game started with these players: their other open invitations (challenges, table seats) end. */
     'session.started': { sessionId: string; roomId: string | null; userIds: string[] };
+    /** A player is out of a game the others play on (they left, or were away too long). */
+    'session.left': { userId: string };
   }
 }
 
@@ -105,6 +107,13 @@ export interface GameRecorder {
   record(input: SessionGameRecord): { id: string };
 }
 
+/** Who may play whom (SafetyService), for games that start without a new challenge. */
+export interface PlayGuard {
+  mayPlayTogether(userIds: readonly string[], outside: boolean): boolean;
+  /** Throws for a suspended player. */
+  assertMayPlayStrangers(userId: string): void;
+}
+
 export interface SessionServiceDeps {
   db: Db;
   events: EventBus;
@@ -117,6 +126,7 @@ export interface SessionServiceDeps {
   engine: ChessEngine;
   /** Refuses new games while the server drains for a deploy. */
   deploy: DeployState;
+  guard: PlayGuard;
 }
 
 interface SessionData {
@@ -213,6 +223,7 @@ export class SessionService {
   private readonly random: () => number;
   private readonly engine: ChessEngine;
   private readonly deploy: DeployState;
+  private readonly guard: PlayGuard;
   private readonly live = new Map<string, LiveSession>();
   /** sessionId → userId → open watch connections. */
   private readonly watchers = new Map<string, Map<string, number>>();
@@ -233,6 +244,7 @@ export class SessionService {
     this.random = deps.random;
     this.engine = deps.engine;
     this.deploy = deps.deploy;
+    this.guard = deps.guard;
     for (const [id, mode] of Object.entries(this.modes)) {
       if (mode.id !== id) throw new Error(`Mode registered as ${id} calls itself ${mode.id}`);
     }
@@ -472,7 +484,12 @@ export class SessionService {
       throw new UserError('BAD_REQUEST', /*i18n*/ 'In Winner stays the line decides who plays next, so no rematch.');
     }
     if (data.rematch.nextSessionId) return { nextSessionId: data.rematch.nextSessionId };
-    if (data.rematch.left.length > 0) throw new UserError('CONFLICT', /*i18n*/ 'Someone left, so no rematch this time');
+    const outside = data.roomId === null;
+    if (outside) this.guard.assertMayPlayStrangers(user.id);
+    // A block or the other's suspension reads the same as them leaving: the reason isn't ours to tell.
+    if (data.rematch.left.length > 0 || !this.guard.mayPlayTogether(players, outside)) {
+      throw new UserError('CONFLICT', /*i18n*/ 'Someone left, so no rematch this time');
+    }
     const requestedBy = data.rematch.requestedBy.includes(user.id) ? data.rematch.requestedBy : [...data.rematch.requestedBy, user.id];
     const everyone = players.every((p) => requestedBy.includes(p));
     const nextSessionId = everyone ? this.startRematch(data) : null;
@@ -658,6 +675,16 @@ export class SessionService {
     return false;
   }
 
+  /** The game the user is playing right now (the newest one), for finding it again from anywhere and for friends. */
+  playing(userId: string): { sessionId: string; mode: string } | null {
+    let newest: SessionData | null = null;
+    for (const { data } of this.live.values()) {
+      if (data.status !== 'active' || (newest && newest.createdAt >= data.createdAt)) continue;
+      if (data.seats.some((s) => s.user?.id === userId && !data.abandoned.includes(s.seatId))) newest = data;
+    }
+    return newest && { sessionId: newest.id, mode: newest.mode };
+  }
+
   /** Mode and status of every live session, for metrics. */
   liveSessions(): { mode: string; status: SessionStatus }[] {
     return [...this.live.values()].map(({ data }) => ({ mode: data.mode, status: data.status }));
@@ -816,6 +843,8 @@ export class SessionService {
       return;
     }
     this.update(live, next);
+    const gone = abandonedSeat && next.seats.find((s) => s.seatId === abandonedSeat)?.user;
+    if (gone) this.events.emit('session.left', { userId: gone.id });
   }
 
   /**

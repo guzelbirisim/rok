@@ -127,6 +127,20 @@
       "when": 1798452487005,
       "tag": "0017_daily_reminders",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1798800433636,
+      "tag": "0018_play_beyond_rooms",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1798802906823,
+      "tag": "0019_opponent_alerts_warnings",
+      "breakpoints": true
     }
   ]
 }

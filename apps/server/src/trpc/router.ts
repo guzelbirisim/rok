@@ -5,13 +5,16 @@ import { chesscomRouter } from '../modules/chesscom/router';
 import { communityRouter } from '../modules/community/router';
 import { cosmeticsRouter } from '../modules/cosmetics/router';
 import { dailyRouter } from '../modules/daily/router';
+import { friendsRouter } from '../modules/friends/router';
 import { gamesRouter } from '../modules/games/router';
+import { hubRouter } from '../modules/hub/router';
 import { learnRouter } from '../modules/learn/router';
 import { lobbyRouter } from '../modules/lobby/router';
 import { profileRouter } from '../modules/profile/router';
 import { ratingRouter } from '../modules/rating/router';
 import { reactionsRouter } from '../modules/reactions/router';
 import { roomsRouter } from '../modules/rooms/router';
+import { maintainRouter, safetyRouter } from '../modules/safety/router';
 import { serverRouter } from '../modules/server/router';
 import { shareRouter } from '../modules/share/router';
 import { tournamentsRouter } from '../modules/tournaments/router';
@@ -38,6 +41,10 @@ export const appRouter = router({
   cosmetics: cosmeticsRouter,
   server: serverRouter,
   community: communityRouter,
+  hub: hubRouter,
+  friends: friendsRouter,
+  safety: safetyRouter,
+  maintain: maintainRouter,
 });
 
 export type AppRouter = typeof appRouter;

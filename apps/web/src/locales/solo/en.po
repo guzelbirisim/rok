@@ -9,6 +9,26 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/shared/src/changelog.ts
+msgid "Find an opponent: one tap for a rated game against someone your level, from any server or the website."
+msgstr "Find an opponent: one tap for a rated game against someone your level, from any server or the website."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "See which friends are online in other servers and challenge them from the new Friends page."
+msgstr "See which friends are online in other servers and challenge them from the new Friends page."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "The Open Arena runs every day for everyone. Servers can get its results with /arena-results."
+msgstr "The Open Arena runs every day for everyone. Servers can get its results with /arena-results."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
+msgid "Ratings have tiers from Wood to Master, and your profile shows the history game by game."
+msgstr "Ratings have tiers from Wood to Master, and your profile shows the history game by game."
+
+#. js-lingui-explicit-id
+#: packages/shared/src/changelog.ts
 msgid "Flip the board during a game with the flip button or F. Only your view changes."
 msgstr "Flip the board during a game with the flip button or F. Only your view changes."
 
@@ -139,7 +159,7 @@ msgstr "{0, plural, one {# day streak} other {# day streak}}"
 
 #. placeholder {0}: e.games
 #. placeholder {0}: record.games
-#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/leaderboard/RatingRows.tsx
 #: apps/web/src/features/profile/ProfilePage.tsx
 msgid "{0, plural, one {# game} other {# games}}"
 msgstr "{0, plural, one {# game} other {# games}}"
@@ -359,6 +379,14 @@ msgstr "{name} won on time"
 msgid "{needed, plural, one {Play # more game to see your estimate} other {Play # more games to see your estimate}}"
 msgstr "{needed, plural, one {Play # more game to see your estimate} other {Play # more games to see your estimate}}"
 
+#: apps/web/src/features/leaderboard/MyPlace.tsx
+msgid "{needed, plural, one {Play # more person you haven't played for a place ({met} of {BOARD_MIN_OPPONENTS}).} other {Play # more people you haven't played for a place ({met} of {BOARD_MIN_OPPONENTS}).}}"
+msgstr "{needed, plural, one {Play # more person you haven't played for a place ({met} of {BOARD_MIN_OPPONENTS}).} other {Play # more people you haven't played for a place ({met} of {BOARD_MIN_OPPONENTS}).}}"
+
+#: apps/web/src/features/leaderboard/MyPlace.tsx
+msgid "{nextName} at {from}"
+msgstr "{nextName} at {from}"
+
 #: apps/web/src/features/daily/QuestParts.tsx
 msgid "{playing, plural, one {# playing} other {# playing}}"
 msgstr "{playing, plural, one {# playing} other {# playing}}"
@@ -551,6 +579,14 @@ msgstr "{seconds}s"
 msgid "{skipped, plural, one {# recent game with takebacks or hints didn't count.} other {# recent games with takebacks or hints didn't count.}}"
 msgstr "{skipped, plural, one {# recent game with takebacks or hints didn't count.} other {# recent games with takebacks or hints didn't count.}}"
 
+#: apps/web/src/features/rating/HistoryDialog.tsx
+msgid "{speed} rating by game"
+msgstr "{speed} rating by game"
+
+#: apps/web/src/features/rating/HistoryDialog.tsx
+msgid "{speed} rating history"
+msgstr "{speed} rating history"
+
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "{takebacks, plural, one {# takeback} other {# takebacks}}"
 msgstr "{takebacks, plural, one {# takeback} other {# takebacks}}"
@@ -604,6 +640,10 @@ msgstr "<0>Backup storage</0>: an encrypted copy of our database is kept with a 
 msgid "<0>Blitz</0>: 3 to 10 minutes each"
 msgstr "<0>Blitz</0>: 3 to 10 minutes each"
 
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Blocks, reports, warnings and suspensions.</0> Who you blocked, and reports you send or that are about you: who, the reason picked, the game and when. Only the people who run Rok see reports, and the reported player isn't told who sent them. Reports are deleted 180 days after they were dealt with. If you get a warning, we keep its reason and when for a year. If an account is suspended, we keep the reason and until when."
+msgstr "<0>Blocks, reports, warnings and suspensions.</0> Who you blocked, and reports you send or that are about you: who, the reason picked, the game and when. Only the people who run Rok see reports, and the reported player isn't told who sent them. Reports are deleted 180 days after they were dealt with. If you get a warning, we keep its reason and when for a year. If an account is suspended, we keep the reason and until when."
+
 #: apps/web/src/features/profile/ChesscomPlayerCard.tsx
 msgid "<0>Bullet</0>: under 3 minutes each"
 msgstr "<0>Bullet</0>: under 3 minutes each"
@@ -625,8 +665,8 @@ msgid "<0>chessdc.recentReactions</0> and <1>chessdc.reactionAim</1>: the emojis
 msgstr "<0>chessdc.recentReactions</0> and <1>chessdc.reactionAim</1>: the emojis and stickers you used last, and whether you pick a spot before sending one."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "<0>chessdc.settings</0>: board, pieces, sounds, tips and usage data settings. We don't keep settings on our server."
-msgstr "<0>chessdc.settings</0>: board, pieces, sounds, tips and usage data settings. We don't keep settings on our server."
+msgid "<0>chessdc.settings</0>: board, pieces, sounds, tips and usage data settings. These stay on your device."
+msgstr "<0>chessdc.settings</0>: board, pieces, sounds, tips and usage data settings. These stay on your device."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "<0>chessdc.token</0>: your sign-in token. It expires after 30 days, and signing out removes it."
@@ -645,12 +685,20 @@ msgid "<0>Daily</0>: a day or more for every move"
 msgstr "<0>Daily</0>: a day or more for every move"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "<0>Discord</0>: sign-in, the Activity, avatars, the messages Rok sends as replies when someone opens it, and pictures you choose to share. Discord's own privacy policy covers what Discord does."
-msgstr "<0>Discord</0>: sign-in, the Activity, avatars, the messages Rok sends as replies when someone opens it, and pictures you choose to share. Discord's own privacy policy covers what Discord does."
+msgid "<0>Discord friends, if you share them.</0> Only when you open Friends and say yes, Discord gives this page your friends list (the <1>relationships.read</1> permission). Rok never saves it. To find friends who play Rok, the page sends our server short codes that thousands of accounts share, so we never learn who your other friends are. The ids of friends who do play Rok are sent while the page is open, to show who's online, and are forgotten right after."
+msgstr "<0>Discord friends, if you share them.</0> Only when you open Friends and say yes, Discord gives this page your friends list (the <1>relationships.read</1> permission). Rok never saves it. To find friends who play Rok, the page sends our server short codes that thousands of accounts share, so we never learn who your other friends are. The ids of friends who do play Rok are sent while the page is open, to show who's online, and are forgotten right after."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Discord</0>: sign-in, the Activity, avatars, your friends list if you share it, the messages Rok sends as replies when someone opens it, and pictures you choose to share. Discord's own privacy policy covers what Discord does."
+msgstr "<0>Discord</0>: sign-in, the Activity, avatars, your friends list if you share it, the messages Rok sends as replies when someone opens it, and pictures you choose to share. Discord's own privacy policy covers what Discord does."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "<0>Endgame tablebase</0>: this is off right now. If we turn it on, our server will look up board positions for some endgame lessons in a public tablebase (Lichess). Only the position is sent, nothing about you."
 msgstr "<0>Endgame tablebase</0>: this is off right now. If we turn it on, our server will look up board positions for some endgame lessons in a public tablebase (Lichess). Only the position is sent, nothing about you."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Find an opponent.</0> While you search, your name, avatar and ratings are kept in memory and shown to the player we find. Afterwards we keep only how long searches took and how they and their games ended, without who it was, for 90 days. If you turn on opponent alerts, we keep that choice, your language, and when and how many you got that day. Alerts never say who is looking."
+msgstr "<0>Find an opponent.</0> While you search, your name, avatar and ratings are kept in memory and shown to the player we find. Afterwards we keep only how long searches took and how they and their games ended, without who it was, for 90 days. If you turn on opponent alerts, we keep that choice, your language, and when and how many you got that day. Alerts never say who is looking."
 
 #: apps/web/src/features/profile/ChesscomGames.tsx
 msgid "<0>Import</0> copies a game into your games here, so you can replay and share it."
@@ -673,12 +721,16 @@ msgid "<0>Rapid</0>: 10 minutes or more"
 msgstr "<0>Rapid</0>: 10 minutes or more"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "<0>Ratings.</0> Your Bullet, Blitz and Rapid ratings from rated games, overall and in each Discord server you play in, and how each game changed them. They show on your profile, on the leaderboard and next to your name in rated games."
-msgstr "<0>Ratings.</0> Your Bullet, Blitz and Rapid ratings from rated games, overall and in each Discord server you play in, and how each game changed them. They show on your profile, on the leaderboard and next to your name in rated games."
+msgid "<0>Ratings.</0> Your Bullet, Blitz and Rapid ratings from rated games, overall and in each Discord server you play in, and how each game changed them, plus the starting level you picked. They show on your profile, on the leaderboard and next to your name in rated games. Settings can hide you from the leaderboards."
+msgstr "<0>Ratings.</0> Your Bullet, Blitz and Rapid ratings from rated games, overall and in each Discord server you play in, and how each game changed them, plus the starting level you picked. They show on your profile, on the leaderboard and next to your name in rated games. Settings can hide you from the leaderboards."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "<0>Reactions.</0> Emojis and stickers you send in a game go live to the people in it and aren't saved."
 msgstr "<0>Reactions.</0> Emojis and stickers you send in a game go live to the people in it and aren't saved."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>rok.discordFriends</0>: that you shared your Discord friends before, so the Friends page doesn't ask again. Not the friends themselves."
+msgstr "<0>rok.discordFriends</0>: that you shared your Discord friends before, so the Friends page doesn't ask again. Not the friends themselves."
 
 #: apps/web/src/features/replay/ShareActions.tsx
 msgid "<0>Share</0> sends the game to a Discord chat."
@@ -689,8 +741,8 @@ msgid "<0>The Discord server or group where Rok is used.</0> Its id, name, membe
 msgstr "<0>The Discord server or group where Rok is used.</0> Its id, name, member count and language, for running and improving Rok."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "<0>Tournaments</0> you host or join, with pairings and results."
-msgstr "<0>Tournaments</0> you host or join, with pairings and results."
+msgid "<0>Tournaments</0> you host or join, with pairings and results. If you turn on Open Arena reminders, that choice, your language and which arena the last one was for."
+msgstr "<0>Tournaments</0> you host or join, with pairings and results. If you turn on Open Arena reminders, that choice, your language and which arena the last one was for."
 
 #: apps/web/src/features/profile/ChesscomGames.tsx
 msgid "<0>vs </0>{name} <1>({rating})</1>"
@@ -703,6 +755,14 @@ msgstr "<0>Where you open Rok in Discord.</0> The Discord server and channel ids
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "<0>Whether you're in Rok's Discord server.</0> When you're signed in, Rok asks Discord whether you're in its community server, only to stop showing you the invite to it. The answer is kept in memory for a few minutes and never saved."
 msgstr "<0>Whether you're in Rok's Discord server.</0> When you're signed in, Rok asks Discord whether you're in its community server, only to stop showing you the invite to it. The answer is kept in memory for a few minutes and never saved."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Whether you're online.</0> While Rok is open, people on your Friends page, people who have you on theirs and visitors of your profile can see that you're online or in a game. It's kept in memory only, and Settings can turn it off. Everyone sees how many people are online, as a number."
+msgstr "<0>Whether you're online.</0> While Rok is open, people on your Friends page, people who have you on theirs and visitors of your profile can see that you're online or in a game. It's kept in memory only, and Settings can turn it off. Everyone sees how many people are online, as a number."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "<0>Your choices about other players.</0> Whether you show on leaderboards, show when you're online and take challenges from outside your room, so they hold on every device."
+msgstr "<0>Your choices about other players.</0> Whether you show on leaderboards, show when you're online and take challenges from outside your room, so they hold on every device."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "<0>Your Discord account.</0> When you sign in with Discord we get your Discord user id, username, display name and avatar. On the website we ask Discord for the <1>identify</1> permission only. Inside Discord the Activity also asks for <2>rpc.activities.write</2>, which lets Rok show what you're playing in your Discord status. We never see your email or password."
@@ -720,6 +780,10 @@ msgstr "0 turns every sound off"
 msgid "10+0 gives each side 10 minutes for the whole game. 5+3 gives 5 minutes, plus 3 seconds back after every move (the <0>increment</0>). Run out and you lose on time. None means no rush."
 msgstr "10+0 gives each side 10 minutes for the whole game. 5+3 gives 5 minutes, plus 3 seconds back after every move (the <0>increment</0>). Run out and you lose on time. None means no rush."
 
+#: apps/web/src/features/rating/HistoryDialog.tsx
+msgid "30 days"
+msgstr "30 days"
+
 #: apps/web/src/features/games/gameView.ts
 msgid "4 Player Chess"
 msgstr "4 Player Chess"
@@ -727,6 +791,10 @@ msgstr "4 Player Chess"
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "50 moves without a capture"
 msgstr "50 moves without a capture"
+
+#: apps/web/src/features/rating/HistoryDialog.tsx
+msgid "90 days"
+msgstr "90 days"
 
 #: apps/web/src/features/rating/PlayerRatings.tsx
 msgid "A \"?\" means the rating is still settling: it jumps a lot in the first few games, or after a long break."
@@ -748,9 +816,17 @@ msgstr "A chess quest every day"
 msgid "A daring sacrifice that works!"
 msgstr "A daring sacrifice that works!"
 
+#: apps/web/src/features/settings/OthersPanel.tsx
+msgid "A Discord message 15 minutes before each Open Arena. Rok sends one now to check it works."
+msgstr "A Discord message 15 minutes before each Open Arena. Rok sends one now to check it works."
+
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "A Discord message 6 hours before your Daily quest streak ends. Rok sends one now to check it works."
 msgstr "A Discord message 6 hours before your Daily quest streak ends. Rok sends one now to check it works."
+
+#: apps/web/src/features/settings/OthersPanel.tsx
+msgid "A Discord message when someone near your rating wants a game, at most 3 a day. Rok sends one now to check it works."
+msgstr "A Discord message when someone near your rating wants a game, at most 3 a day. Rok sends one now to check it works."
 
 #: apps/web/src/features/replay/replay.ts
 msgctxt "ended by"
@@ -797,9 +873,17 @@ msgstr "A number for how well someone plays. Winning makes it go up, losing make
 msgid "a piece"
 msgstr "a piece"
 
+#: apps/web/src/features/leaderboard/MyPlace.tsx
+msgid "A place takes a settled rating (no \"?\") and, on the Everyone board, games against {BOARD_MIN_OPPONENTS} different people. Many games against the same person in one day count less and less."
+msgstr "A place takes a settled rating (no \"?\") and, on the Everyone board, games against {BOARD_MIN_OPPONENTS} different people. Many games against the same person in one day count less and less."
+
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "A pop on some buttons"
 msgstr "A pop on some buttons"
+
+#: apps/web/src/features/settings/OthersPanel.tsx
+msgid "A pop-up when someone in another server or on the website wants a game"
+msgstr "A pop-up when someone in another server or on the website wants a game"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "a random id for this visit, so notes from one visit can be read together. It lives only in memory, is new every time you open Rok, and is never linked to your account;"
@@ -913,6 +997,11 @@ msgid "Alerts"
 msgstr "Alerts"
 
 #: apps/web/src/features/games/gameView.ts
+msgid "All"
+msgstr "All"
+
+#: apps/web/src/features/rating/HistoryDialog.tsx
+msgctxt "time range"
 msgid "All"
 msgstr "All"
 
@@ -1070,6 +1159,10 @@ msgstr "Black to move."
 msgid "Blitz"
 msgstr "Blitz"
 
+#: apps/web/src/features/settings/OthersPanel.tsx
+msgid "Blocked players"
+msgstr "Blocked players"
+
 #: apps/web/src/features/review/labels.tsx
 msgctxt "move badge"
 msgid "Blunder"
@@ -1135,6 +1228,11 @@ msgctxt "move badge"
 msgid "Brilliant"
 msgstr "Brilliant"
 
+#: apps/web/src/features/rating/ratingText.ts
+msgctxt "rating tier"
+msgid "Bronze"
+msgstr "Bronze"
+
 #: apps/web/src/features/games/gameView.ts
 msgid "Bughouse"
 msgstr "Bughouse"
@@ -1151,6 +1249,10 @@ msgstr "Bullet"
 msgctxt "sound setting"
 msgid "Buttons"
 msgstr "Buttons"
+
+#: apps/web/src/features/profile/ProfilePage.tsx
+msgid "Challenge"
+msgstr "Challenge"
 
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Challenges, offers, game start and low time"
@@ -1419,6 +1521,10 @@ msgstr "Couldn't save: {saveError}"
 msgid "Couldn't share that. Try again?"
 msgstr "Couldn't share that. Try again?"
 
+#: apps/web/src/features/rating/RatingChangeLine.tsx
+msgid "Counted {percent}: you two played several rated games today."
+msgstr "Counted {percent}: you two played several rated games today."
+
 #: apps/web/src/features/legal/TermsPage.tsx
 msgid "Credits"
 msgstr "Credits"
@@ -1456,6 +1562,11 @@ msgstr "Days in a row you played the Daily quest, win or lose. Every 7 days you 
 msgid "depth {depth}"
 msgstr "depth {depth}"
 
+#: apps/web/src/features/rating/ratingText.ts
+msgctxt "rating tier"
+msgid "Diamond"
+msgstr "Diamond"
+
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Discord desktop or mobile inside Discord, or your browser family (like Chrome or Firefox) on the website;"
 msgstr "Discord desktop or mobile inside Discord, or your browser family (like Chrome or Firefox) on the website;"
@@ -1463,6 +1574,10 @@ msgstr "Discord desktop or mobile inside Discord, or your browser family (like C
 #: apps/web/src/features/legal/TermsPage.tsx
 msgid "Don't abuse bugs or try to break Rok. If you find a bug, tell us."
 msgstr "Don't abuse bugs or try to break Rok. If you find a bug, tell us."
+
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+msgid "Don't want to be listed? Settings can hide you from the boards."
+msgstr "Don't want to be listed? Settings can hide you from the boards."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Don't want to share? Turn off <0>Share anonymous usage data</0> in Settings and this device stops sending them. We may still count things from the data we already keep to run Rok, like games per mode or active servers per day. Those leave our database only as totals."
@@ -1632,6 +1747,10 @@ msgstr "Find a better move"
 msgid "Find a better move in each"
 msgstr "Find a better move in each"
 
+#: apps/web/src/features/leaderboard/MyPlace.tsx
+msgid "Find an opponent"
+msgstr "Find an opponent"
+
 #: apps/web/src/features/profile/achievementCatalog.ts
 msgid "Finish a Chaos game without losing"
 msgstr "Finish a Chaos game without losing"
@@ -1688,6 +1807,7 @@ msgid "Flip board (F)"
 msgstr "Flip board (F)"
 
 #: apps/web/src/features/games/gameView.ts
+#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
 msgid "Friends"
 msgstr "Friends"
 
@@ -1696,8 +1816,8 @@ msgid "from move {fromMove}"
 msgstr "from move {fromMove}"
 
 #: apps/web/src/features/rating/PlayerRatings.tsx
-msgid "From rated Classic games, one for each speed. Everyone starts at 800. Beating a stronger player earns more, and losing to one costs less."
-msgstr "From rated Classic games, one for each speed. Everyone starts at 800. Beating a stronger player earns more, and losing to one costs less."
+msgid "From rated Classic games, one for each speed. You start at 800, or where the level you picked puts you. Beating a stronger player earns more, and losing to one costs less."
+msgstr "From rated Classic games, one for each speed. You start at 800, or where the level you picked puts you. Beating a stronger player earns more, and losing to one costs less."
 
 #: apps/web/src/features/computer/bot.ts
 msgid "Full strength. Good luck!"
@@ -1795,6 +1915,11 @@ msgstr "Goals"
 msgid "Gold"
 msgstr "Gold"
 
+#: apps/web/src/features/rating/ratingText.ts
+msgctxt "rating tier"
+msgid "Gold"
+msgstr "Gold"
+
 #: apps/web/src/features/review/labels.tsx
 msgctxt "move badge"
 msgid "Good"
@@ -1858,6 +1983,7 @@ msgid "Hints show an arrow for the move the computer likes best, with a short re
 msgstr "Hints show an arrow for the move the computer likes best, with a short reason. Takebacks undo your last move and the bot's reply, so you can try something else. The game counts how many you used."
 
 #: apps/web/src/features/games/GamesPage.tsx
+#: apps/web/src/features/rating/PlayerRatings.tsx
 msgid "History"
 msgstr "History"
 
@@ -2123,6 +2249,10 @@ msgstr "Lost"
 msgid "Lost on time"
 msgstr "Lost on time"
 
+#: apps/web/src/features/settings/OthersPanel.tsx
+msgid "Maintainer page"
+msgstr "Maintainer page"
+
 #: apps/web/src/features/review/ExploreView.tsx
 msgid "Make a move on the board"
 msgstr "Make a move on the board"
@@ -2130,6 +2260,11 @@ msgstr "Make a move on the board"
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Make it yours"
 msgstr "Make it yours"
+
+#: apps/web/src/features/rating/ratingText.ts
+msgctxt "rating tier"
+msgid "Master"
+msgstr "Master"
 
 #: apps/web/src/features/review/explainText.ts
 msgid "material"
@@ -2160,8 +2295,8 @@ msgid "Mistake"
 msgstr "Mistake"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "modes and game settings you pick (Chaos ones too), challenges, tables, simuls, rematches, gifts of time and watching all games, and how games end: the mode, the reason, your result, and the rough length;"
-msgstr "modes and game settings you pick (Chaos ones too), challenges, tables, simuls, rematches, gifts of time and watching all games, and how games end: the mode, the reason, your result, and the rough length;"
+msgid "modes and game settings you pick (Chaos ones too), searches for an opponent, whether you shared your Discord friends (never who they are), challenges, tables, simuls, rematches, gifts of time and watching all games, and how games end: the mode, the reason, your result, and the rough length;"
+msgstr "modes and game settings you pick (Chaos ones too), searches for an opponent, whether you shared your Discord friends (never who they are), challenges, tables, simuls, rematches, gifts of time and watching all games, and how games end: the mode, the reason, your result, and the rough length;"
 
 #: apps/web/src/features/profile/ChesscomGames.tsx
 msgid "Month"
@@ -2343,6 +2478,14 @@ msgstr "No player called {username}"
 msgid "No quests yet"
 msgstr "No quests yet"
 
+#: apps/web/src/features/leaderboard/MyPlace.tsx
+msgid "No rated game at this speed yet."
+msgstr "No rated game at this speed yet."
+
+#: apps/web/src/features/rating/HistoryDialog.tsx
+msgid "No rated games in this time."
+msgstr "No rated games in this time."
+
 #: apps/web/src/features/profile/ChesscomPlayerCard.tsx
 msgid "No rated games yet."
 msgstr "No rated games yet."
@@ -2449,6 +2592,14 @@ msgstr "On a roll"
 msgid "On big screens, the other games in your room show up small next to your board. Tap one to watch it big. Your game keeps going."
 msgstr "On big screens, the other games in your room show up small next to your board. Tap one to watch it big. Your game keeps going."
 
+#: apps/web/src/features/settings/OthersPanel.tsx
+msgid "On Friends pages and your profile. People in your room always see you."
+msgstr "On Friends pages and your profile. People in your room always see you."
+
+#: apps/web/src/features/leaderboard/MyPlace.tsx
+msgid "On the way to {nextName}"
+msgstr "On the way to {nextName}"
+
 #: apps/web/src/features/profile/achievementCatalog.ts
 msgid "One against many"
 msgstr "One against many"
@@ -2473,10 +2624,15 @@ msgstr "Only you"
 msgid "Open"
 msgstr "Open"
 
+#: apps/web/src/features/settings/OthersPanel.tsx
+msgid "Open Arena reminder"
+msgstr "Open Arena reminder"
+
 #: apps/web/src/features/profile/ChesscomLink.tsx
 msgid "Open chess.com settings"
 msgstr "Open chess.com settings"
 
+#: apps/web/src/features/rating/HistoryDialog.tsx
 #: apps/web/src/features/review/ReviewPage.tsx
 msgid "Open the game"
 msgstr "Open the game"
@@ -2529,6 +2685,10 @@ msgstr "Out of moves ({max})"
 msgid "Out of time, but nobody had enough pieces left to mate."
 msgstr "Out of time, but nobody had enough pieces left to mate."
 
+#: apps/web/src/features/rating/HistoryDialog.tsx
+msgid "Over these games: {total}"
+msgstr "Over these games: {total}"
+
 #: apps/web/src/features/daily/PastQuestsDialog.tsx
 #: apps/web/src/features/profile/ProfilePage.tsx
 msgid "Past quests"
@@ -2579,6 +2739,15 @@ msgstr "Pieces"
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Pieces slide instead of jumping"
 msgstr "Pieces slide instead of jumping"
+
+#: apps/web/src/features/leaderboard/MyPlace.tsx
+msgid "Places and tiers"
+msgstr "Places and tiers"
+
+#: apps/web/src/features/rating/ratingText.ts
+msgctxt "rating tier"
+msgid "Platinum"
+msgstr "Platinum"
 
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
 #: apps/web/src/features/rating/PlayerRatings.tsx
@@ -3037,6 +3206,10 @@ msgstr "Settings"
 msgid "Settings are saved on this device."
 msgstr "Settings are saved on this device."
 
+#: apps/web/src/features/leaderboard/RatingRows.tsx
+msgid "Settling"
+msgstr "Settling"
+
 #: apps/web/src/features/daily/ShareButton.tsx
 #: apps/web/src/features/replay/ShareActions.tsx
 msgid "Share"
@@ -3076,6 +3249,10 @@ msgstr "Show guides the first time you try a mode. The ? buttons always stay."
 msgid "Show me"
 msgstr "Show me"
 
+#: apps/web/src/features/settings/OthersPanel.tsx
+msgid "Show me on leaderboards"
+msgstr "Show me on leaderboards"
+
 #: apps/web/src/features/profile/ChesscomGames.tsx
 msgid "Show more"
 msgstr "Show more"
@@ -3091,6 +3268,10 @@ msgstr "Show other games while I play"
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "Show the best move"
 msgstr "Show the best move"
+
+#: apps/web/src/features/settings/OthersPanel.tsx
+msgid "Show when I'm online"
+msgstr "Show when I'm online"
 
 #: apps/web/src/features/profile/ChesscomLink.tsx
 msgid "Show your rating and recent games on your profile"
@@ -3136,6 +3317,11 @@ msgstr "Signed in through Discord"
 msgid "Signed in with Discord"
 msgstr "Signed in with Discord"
 
+#: apps/web/src/features/rating/ratingText.ts
+msgctxt "rating tier"
+msgid "Silver"
+msgstr "Silver"
+
 #: apps/web/src/features/games/gameView.ts
 msgid "Simul"
 msgstr "Simul"
@@ -3147,6 +3333,10 @@ msgstr "Skip this one"
 #: apps/web/src/features/review/model.ts
 msgid "Skipped"
 msgstr "Skipped"
+
+#: apps/web/src/features/rating/HistoryDialog.tsx
+msgid "Slide over the graph to see each game."
+msgstr "Slide over the graph to see each game."
 
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Slim clocks right above and below the board, or big player cards beside it on wide screens"
@@ -3288,9 +3478,17 @@ msgstr "Surveys and experiments"
 msgid "Take back"
 msgstr "Take back"
 
+#: apps/web/src/features/settings/OthersPanel.tsx
+msgid "Take challenges from outside my room"
+msgstr "Take challenges from outside my room"
+
 #: apps/web/src/features/profile/achievementCatalog.ts
 msgid "Team player"
 msgstr "Team player"
+
+#: apps/web/src/features/settings/OthersPanel.tsx
+msgid "Tell me when someone is looking"
+msgstr "Tell me when someone is looking"
 
 #: apps/web/src/features/legal/LegalPage.tsx
 #: apps/web/src/features/settings/AboutPanel.tsx
@@ -3523,6 +3721,10 @@ msgstr "There was checkmate in {mateIn}."
 msgid "There was something better."
 msgstr "There was something better."
 
+#: apps/web/src/features/settings/OthersPanel.tsx
+msgid "These are kept with your account, so they're the same on every device."
+msgstr "These are kept with your account, so they're the same on every device."
+
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "These notes never contain your Discord id, name or avatar, server, channel or message ids, your chess.com username, your IP address, or anything you type. Numbers like game length are rounded into ranges."
 msgstr "These notes never contain your Discord id, name or avatar, server, channel or message ids, your chess.com username, your IP address, or anything you type. Numbers like game length are rounded into ranges."
@@ -3610,6 +3812,10 @@ msgstr "Three quick steps. You can remove the code after."
 #: apps/web/src/features/daily/DailyGame.tsx
 msgid "Time"
 msgstr "Time"
+
+#: apps/web/src/features/rating/HistoryDialog.tsx
+msgid "Time range"
+msgstr "Time range"
 
 #: apps/web/src/features/settings/SettingsPage.tsx
 msgid "Tips for beginners"
@@ -3775,6 +3981,14 @@ msgstr "Tucking my king away. Your move."
 msgid "Type your chess.com username. Next you'll prove it's yours with a short code."
 msgstr "Type your chess.com username. Next you'll prove it's yours with a short code."
 
+#: apps/web/src/features/settings/OthersPanel.tsx
+msgid "Unblock"
+msgstr "Unblock"
+
+#: apps/web/src/features/settings/OthersPanel.tsx
+msgid "Unblock {name}"
+msgstr "Unblock {name}"
+
 #: apps/web/src/features/computer/ComputerSetup.tsx
 msgid "Undo off"
 msgstr "Undo off"
@@ -3871,6 +4085,10 @@ msgstr "Vote chess"
 msgid "VS"
 msgstr "VS"
 
+#: apps/web/src/features/rating/HistoryDialog.tsx
+msgid "vs {name}"
+msgstr "vs {name}"
+
 #: apps/web/src/features/games/gameView.ts
 #: apps/web/src/features/review/ReportView.tsx
 msgid "vs {opponent}"
@@ -3966,12 +4184,16 @@ msgid "What's new"
 msgstr "What's new"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
+msgid "When someone who manages a server uses <0>/arena-results</0>, Rok posts each Open Arena's results in that channel: the names and points of the top three and of the server's best player. We keep the server, the channel and its language until it's turned off. Players who chose not to show on leaderboards are left out."
+msgstr "When someone who manages a server uses <0>/arena-results</0>, Rok posts each Open Arena's results in that channel: the names and points of the top three and of the server's best player. We keep the server, the channel and its language until it's turned off. Players who chose not to show on leaderboards are left out."
+
+#: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "When the notes are stored, they are kept for up to 90 days. Totals worked out from them (like how many games were played per mode) are just numbers and may be kept longer."
 msgstr "When the notes are stored, they are kept for up to 90 days. Totals worked out from them (like how many games were played per mode) are just numbers and may be kept longer."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "When you start the Daily quest in a Discord chat, Rok may say there that you played, without your result. Once a day, when someone opens Rok there, it may post yesterday's results. These show players' display names and may mention players. When you use <0>/share</0>, Rok posts your Daily quest result in that chat with your display name and a picture of your own result, and counts you among that chat's players on its Daily quest posts. <1>/status</1> only shows you what Rok already has. When you share a recap or a game, you pick the chats in Discord's own share window; Rok uploads the picture to Discord for you and doesn't keep your Discord sign-in. If you turn on streak reminders in Settings, Rok sends you a direct message before your streak ends, until you turn them off."
-msgstr "When you start the Daily quest in a Discord chat, Rok may say there that you played, without your result. Once a day, when someone opens Rok there, it may post yesterday's results. These show players' display names and may mention players. When you use <0>/share</0>, Rok posts your Daily quest result in that chat with your display name and a picture of your own result, and counts you among that chat's players on its Daily quest posts. <1>/status</1> only shows you what Rok already has. When you share a recap or a game, you pick the chats in Discord's own share window; Rok uploads the picture to Discord for you and doesn't keep your Discord sign-in. If you turn on streak reminders in Settings, Rok sends you a direct message before your streak ends, until you turn them off."
+msgid "When you start the Daily quest in a Discord chat, Rok may say there that you played, without your result. Once a day, when someone opens Rok there, it may post yesterday's results. These show players' display names and may mention players. When you use <0>/share</0>, Rok posts your Daily quest result in that chat with your display name and a picture of your own result, and counts you among that chat's players on its Daily quest posts. <1>/status</1> only shows you what Rok already has. When you share a recap or a game, you pick the chats in Discord's own share window; Rok uploads the picture to Discord for you and doesn't keep your Discord sign-in. If you turn on streak reminders in Settings, Rok sends you a direct message before your streak ends, until you turn them off. Open Arena reminders and opponent alerts work the same way."
+msgstr "When you start the Daily quest in a Discord chat, Rok may say there that you played, without your result. Once a day, when someone opens Rok there, it may post yesterday's results. These show players' display names and may mention players. When you use <0>/share</0>, Rok posts your Daily quest result in that chat with your display name and a picture of your own result, and counts you among that chat's players on its Daily quest posts. <1>/status</1> only shows you what Rok already has. When you share a recap or a game, you pick the chats in Discord's own share window; Rok uploads the picture to Discord for you and doesn't keep your Discord sign-in. If you turn on streak reminders in Settings, Rok sends you a direct message before your streak ends, until you turn them off. Open Arena reminders and opponent alerts work the same way."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Where and how long"
@@ -4083,10 +4305,6 @@ msgstr "Win an Arena or Round robin"
 msgid "Win any game, even against the bot"
 msgstr "Win any game, even against the bot"
 
-#: apps/web/src/features/leaderboard/LeaderboardPage.tsx
-msgid "Win rated Classic games to climb."
-msgstr "Win rated Classic games to climb."
-
 #: apps/web/src/features/daily/QuestParts.tsx
 msgid "Win with {three} accuracy"
 msgstr "Win with {three} accuracy"
@@ -4116,6 +4334,11 @@ msgstr "With a mouse, right-click a square to highlight it, or hold the right bu
 msgid "Won"
 msgstr "Won"
 
+#: apps/web/src/features/rating/ratingText.ts
+msgctxt "rating tier"
+msgid "Wood"
+msgstr "Wood"
+
 #: apps/web/src/features/games/gameView.ts
 msgid "Yesterday"
 msgstr "Yesterday"
@@ -4123,6 +4346,7 @@ msgstr "Yesterday"
 #: apps/web/src/features/computer/ComputerGame.tsx
 #: apps/web/src/features/daily/QuestResult.tsx
 #: apps/web/src/features/leaderboard/LeaderboardPage.tsx
+#: apps/web/src/features/leaderboard/RatingRows.tsx
 #: apps/web/src/features/profile/ProfilePage.tsx
 #: apps/web/src/features/review/ReportView.tsx
 #: apps/web/src/features/review/Timeline.tsx
@@ -4137,6 +4361,10 @@ msgstr "You +{0}"
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "You agreed to a draw"
 msgstr "You agreed to a draw"
+
+#: apps/web/src/features/settings/OthersPanel.tsx
+msgid "You and other players"
+msgstr "You and other players"
 
 #: apps/web/src/features/computer/bot.ts
 msgid "You beat it {wins} times. Best: {best, plural, one {# move} other {# moves}}."
@@ -4178,6 +4406,10 @@ msgstr "You must be old enough to use Discord: at least 13, or older where your 
 msgid "You ran out of time."
 msgstr "You ran out of time."
 
+#: apps/web/src/features/rating/RatingChangeLine.tsx
+msgid "You reached a new tier!"
+msgstr "You reached a new tier!"
+
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "You resigned. Next time!"
 msgstr "You resigned. Next time!"
@@ -4197,6 +4429,10 @@ msgstr "You won this game"
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "You won!"
 msgstr "You won!"
+
+#: apps/web/src/features/leaderboard/MyPlace.tsx
+msgid "You're hidden from the board. Settings shows you again."
+msgstr "You're hidden from the board. Settings shows you again."
 
 #: apps/web/src/features/legal/TermsPage.tsx
 msgid "Your account"
@@ -4258,6 +4494,10 @@ msgstr "Your move."
 msgid "Your moves"
 msgstr "Your moves"
 
+#: apps/web/src/features/leaderboard/MyPlace.tsx
+msgid "Your place"
+msgstr "Your place"
+
 #: apps/web/src/features/profile/ChesscomLink.tsx
 msgid "Your profile stops showing its rating and games. Games you imported stay."
 msgstr "Your profile stops showing its rating and games. Games you imported stay."
@@ -4265,6 +4505,14 @@ msgstr "Your profile stops showing its rating and games. Games you imported stay
 #: apps/web/src/features/profile/ProfilePage.tsx
 msgid "Your quests show up here."
 msgstr "Your quests show up here."
+
+#: apps/web/src/features/leaderboard/MyPlace.tsx
+msgid "Your rating is still settling. A few more games give you a place."
+msgstr "Your rating is still settling. A few more games give you a place."
+
+#: apps/web/src/features/settings/OthersPanel.tsx
+msgid "Your rating still shows on your profile and in games"
+msgstr "Your rating still shows on your profile and in games"
 
 #: apps/web/src/features/profile/EstimatedRating.tsx
 msgid "Your real level is likely inside the range. More games make it narrower."

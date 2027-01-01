@@ -35,6 +35,10 @@ export interface MetricSources {
   draining(): boolean;
   /** Discord communities Rok knows, by kind and where their name came from. */
   communities(): readonly { kind: string; nameSource: string; n: number }[];
+  /** People with Rok open anywhere. */
+  online(): number;
+  /** People looking for an opponent. */
+  searching(): number;
 }
 const sources: Partial<MetricSources> = {};
 
@@ -144,6 +148,36 @@ new Gauge({
     this.reset();
     for (const { kind, nameSource, n } of sources.communities?.() ?? []) this.set({ context: kind, name_source: nameSource }, n);
   },
+});
+
+new Gauge({
+  name: 'rok_players_online',
+  help: 'People with Rok open, in Discord or on the website',
+  registers,
+  collect() {
+    this.set(sources.online?.() ?? 0);
+  },
+});
+new Gauge({
+  name: 'rok_matchmaking_searching',
+  help: 'People looking for an opponent right now',
+  registers,
+  collect() {
+    this.set(sources.searching?.() ?? 0);
+  },
+});
+const matchmakingWait = new Histogram({
+  name: 'rok_matchmaking_wait_seconds',
+  help: 'How long searches for an opponent lasted, by how they ended (played: a game started)',
+  labelNames: ['outcome'],
+  buckets: [1, 5, 10, 20, 30, 60, 120, 300, 600],
+  registers,
+});
+const matchmakingGames = new Counter({
+  name: 'rok_matchmaking_games_total',
+  help: 'Games from Find an opponent by ending (finished, abandoned, aborted)',
+  labelNames: ['ending'],
+  registers,
 });
 
 // ---------- engine ----------
@@ -326,6 +360,13 @@ export const metrics = {
   /** Plugs in the numbers read at scrape time (the last registration wins; tests build many services). */
   watch(more: Partial<MetricSources>): void {
     Object.assign(sources, more);
+  },
+
+  matchmakingSearch(outcome: string, waitMs: number): void {
+    matchmakingWait.observe({ outcome }, waitMs / 1000);
+  },
+  matchmakingGame(ending: string): void {
+    matchmakingGames.inc({ ending });
   },
 
   /** One message sent on a WebSocket, labelled by the procedure it answers ('other' for pings and unknown ids). */

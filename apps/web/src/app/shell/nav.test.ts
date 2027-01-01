@@ -23,7 +23,8 @@ describe('isNavActive', () => {
     expect(active('/learn')).toEqual(['Learn']);
     expect(active('/learn/school/forks/knight-fork')).toEqual(['Learn']);
     expect(active('/learn/advanced')).toEqual(['Learn']);
-    expect(active('/leaderboard')).toEqual(['You']);
+    expect(active('/leaderboard')).toEqual(['Play']);
+    expect(active('/friends')).toEqual(['Play']);
     expect(active('/games/abc/review')).toEqual(['You']);
     expect(active('/settings')).toEqual(['You']);
     expect(active('/u/42')).toEqual(['You']);

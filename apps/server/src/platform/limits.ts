@@ -35,6 +35,16 @@ export const QUOTAS = {
   tablebase: { burst: 30, perMinute: 10 },
   /** Rok server membership checks: answers are cached, but each miss is a Discord call on the bot token. */
   communityMembership: { burst: 20, perMinute: 6 },
+  /** Reports about players: a maintainer reads each one. */
+  report: { burst: 10, perMinute: 0.5 },
+  /** Friends lookups: each can ask about a whole friends list. */
+  friendLookup: { burst: 10, perMinute: 4 },
+  /** Challenges to people outside the room. */
+  invite: { burst: 15, perMinute: 6 },
+  /** Discord reminders switched on or off; switching one on sends a message. */
+  reminder: { burst: 8, perMinute: 4 },
+  /** Searches for an opponent started or changed. */
+  search: { burst: 20, perMinute: 15 },
 } as const satisfies Record<string, Quota>;
 
 export type QuotaName = keyof typeof QUOTAS;

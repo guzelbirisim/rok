@@ -6,6 +6,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: @lingui/cli\n"
 "Language: ru\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "{a} vs {b}"
@@ -257,6 +263,10 @@ msgstr "Дуэль Хаоса"
 msgid "Chaos Free-for-all"
 msgstr "Хаос: каждый за себя"
 
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Chaos with friends"
+msgstr "Хаос с друзьями"
+
 #: apps/web/src/features/chaos/copy.ts
 msgid "Check the enemy king three times to win."
 msgstr "Объяви вражескому королю три шаха, чтобы победить."
@@ -264,6 +274,10 @@ msgstr "Объяви вражескому королю три шаха, чтоб
 #: apps/web/src/features/modes/chaos/index.ts
 msgid "Chess with a twist. Each game picks its rules; they show as chips above the board. Tap one to read it."
 msgstr "Шахматы с изюминкой. В каждой игре свои правила: они видны в виде меток над доской. Нажми на метку, чтобы прочитать."
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Chess with the rules turned upside down. Open a room and send the link around to play."
+msgstr "Шахматы, где правила перевёрнуты с ног на голову. Открой комнату и разошли ссылку, чтобы играть."
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Chess960"

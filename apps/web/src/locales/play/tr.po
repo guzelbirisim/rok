@@ -1,5 +1,15 @@
 msgid ""
 msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language: \n"
+"Language-Team: \n"
+"Content-Type: \n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
 
 #: apps/web/src/features/tournaments/howTo.ts
 msgid "\"When I say\" waits for you to press Start. Otherwise it starts by itself after the countdown."
@@ -17,6 +27,14 @@ msgstr "{clock} · Puanlı"
 msgid "{clock}, host x2"
 msgstr "{clock}, kurucu x2"
 
+#: apps/web/src/features/tournaments/OpenArenaCard.tsx
+msgid "{count, plural, one {# is in} other {# are in}}"
+msgstr "{count, plural, one {# kişi katıldı} other {# kişi katıldı}}"
+
+#: apps/web/src/features/hub/PlayTabs.tsx
+msgid "{count, plural, one {# online} other {# online}}"
+msgstr "{count, plural, one {# çevrimiçi} other {# çevrimiçi}}"
+
 #: apps/web/src/features/watch/GamesRail.tsx
 msgid "{count, plural, one {# other game} other {# other games}}"
 msgstr "{count, plural, one {# diğer oyun} other {# diğer oyun}}"
@@ -28,6 +46,10 @@ msgstr "{count, plural, one {# diğer oyunu göster} other {# diğer oyunu göst
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "{countdown} left"
 msgstr "{countdown} kaldı"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "{days} d"
+msgstr "{days} g"
 
 #: apps/web/src/features/session/flagPending.ts
 msgid "{deciders} can let you keep playing."
@@ -61,10 +83,6 @@ msgstr "Önde: {leader}"
 msgid "{left, plural, one {# on} other {# on}}"
 msgstr "{left, plural, one {# sürüyor} other {# sürüyor}}"
 
-#: apps/web/src/features/play/AloneInDm.tsx
-msgid "{live, plural, one {# game on now} other {# games on now}}"
-msgstr "{live, plural, one {Şu an # oyun var} other {Şu an # oyun var}}"
-
 #: apps/web/src/features/watch/WatchPage.tsx
 msgid "{live, plural, one {# live} other {# live}}"
 msgstr "{live, plural, one {# canlı} other {# canlı}}"
@@ -97,6 +115,10 @@ msgstr "{myName} Round Robin'i"
 msgid "{name} (locked)"
 msgstr "{name} (kilitli)"
 
+#: apps/web/src/features/safety/PlayerMenu.tsx
+msgid "{name} is unblocked."
+msgstr "{name} için engel kaldırıldı."
+
 #: apps/web/src/features/modes/standard/index.ts
 msgid "{name} offers a draw"
 msgstr "{name} berabere teklif ediyor"
@@ -116,6 +138,10 @@ msgstr "{names} rövanş istedi"
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "{names} won"
 msgstr "Kazanan: {names}"
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "{online} online"
+msgstr "{online} çevrimiçi"
 
 #: apps/web/src/features/watch/WatchPage.tsx
 msgid "{pageNo} / {pages}"
@@ -137,6 +163,10 @@ msgstr "{score} puan"
 msgid "{seconds} seconds left"
 msgstr "{seconds} saniye kaldı"
 
+#: apps/web/src/features/hub/MatchDialog.tsx
+msgid "{seconds} seconds left to answer"
+msgstr "Cevaplamak için {seconds} saniye kaldı"
+
 #: apps/web/src/features/session/seatLine.ts
 msgid "{side} · away"
 msgstr "{side} · yok"
@@ -148,6 +178,10 @@ msgstr "{side} · sırada"
 #: apps/web/src/features/session/seatLine.ts
 msgid "{side} · your move"
 msgstr "{side} · sıra sende"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "{times, plural, one {Warned # time before:} other {Warned # times before:}}"
+msgstr "{times, plural, one {Daha önce # kez uyarıldı:} other {Daha önce # kez uyarıldı:}}"
 
 #: apps/web/src/features/play/PeoplePanel.tsx
 msgid "{total} people"
@@ -193,8 +227,7 @@ msgstr "1'e çok"
 msgid "50-move draw"
 msgstr "50 hamle beraberliği"
 
-#: apps/web/src/features/play/AloneInDm.tsx
-#: apps/web/src/features/play/Lobby.tsx
+#: apps/web/src/features/play/SoloTiles.tsx
 msgid "9 levels, from First steps to Grandmaster"
 msgstr "İlk adımlardan Büyükusta'ya 9 seviye"
 
@@ -202,7 +235,11 @@ msgstr "İlk adımlardan Büyükusta'ya 9 seviye"
 msgid "A clock ran out. The other side can take the win, or give 2:00 and keep playing. If they don't answer in 30 seconds, they win."
 msgstr "Bir saat bitti. Karşı taraf galibiyeti alabilir ya da 2:00 verip oyuna devam edebilir. 30 saniye içinde cevap vermezse kazanır."
 
-#: apps/web/src/features/play/AloneInDm.tsx
+#: apps/web/src/features/safety/WarningDialog.tsx
+msgid "A friendly reminder"
+msgstr "Dostça bir hatırlatma"
+
+#: apps/web/src/features/play/SoloTiles.tsx
 msgid "A new position every day"
 msgstr "Her gün yeni bir pozisyon"
 
@@ -210,9 +247,17 @@ msgstr "Her gün yeni bir pozisyon"
 msgid "A race against the clock: play as many games as you can before the Arena ends."
 msgstr "Zamana karşı yarış: Arena bitmeden oynayabildiğin kadar oyun oyna."
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "A rated Classic game against someone your level, from any Discord server or the website. Only your Everyone rating changes."
+msgstr "Herhangi bir Discord sunucusundan ya da web sitesinden, senin seviyende biriyle puanlı bir Klasik oyun. Sadece Herkes puanın değişir."
+
 #: apps/web/src/features/modes/standard/StandardSetup.tsx
 msgid "A rated game moves both players' ratings: up for a win, down for a loss, more when the other player is stronger. Bullet, Blitz and Rapid each have their own rating. There are no takebacks, and a game without a clock is always casual."
 msgstr "Puanlı oyun iki oyuncunun da puanını değiştirir: kazanınca artar, kaybedince düşer, rakip güçlüyse galibiyet daha çok kazandırır. Bullet, Blitz ve Rapid için ayrı puanın olur. Geri alma yoktur ve saatsiz oyun her zaman dostluk oyunudur."
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "A rating is a number for how strong you are. We start yours near the level you pick, and your first games move it to where it belongs. You can change this until your first rated game."
+msgstr "Puan, ne kadar güçlü olduğunu gösteren bir sayıdır. Seninkini seçtiğin seviyeye yakın başlatırız, ilk oyunların da onu olması gereken yere taşır. İlk puanlı oyununa kadar bunu değiştirebilirsin."
 
 #: apps/web/src/features/play/NewGamePanel.tsx
 msgid "A table is a game waiting for players. You sit down first, friends pick the free seats, everyone taps Ready, and then you (the host) press Start."
@@ -263,6 +308,10 @@ msgstr "Eklendi"
 msgid "After you move, the next board that waits for you opens by itself."
 msgstr "Hamleni yapınca seni bekleyen sonraki tahta kendiliğinden açılır."
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Again in {pause}"
+msgstr "{pause} sonra tekrar"
+
 #. Underlined inside "by agreement"; must match that translation
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "agreement"
@@ -309,9 +358,21 @@ msgstr "Az kaldı"
 msgid "An Arena is a fast free-for-all; a Round robin has everyone play everyone. Host one and see who comes out on top."
 msgstr "Arena hızlı ve serbest bir yarış; Round robin'de herkes herkesle oynar. Bir tane düzenle, bakalım kim zirveye çıkacak."
 
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "An Arena or a Round robin with friends needs a room. Open one and send the link around."
+msgstr "Arkadaşlarla Arena ya da Round robin için bir oda gerekir. Bir oda aç ve bağlantıyı paylaş."
+
 #: apps/web/src/features/play/NewGamePanel.tsx
 msgid "An open challenge is a game offer anyone in this room can accept. To play someone specific, tap Challenge next to their name: only they get the invite. It expires after 2 minutes."
 msgstr "Açık meydan okuma, bu odadaki herkesin kabul edebileceği bir oyun teklifidir. Belli biriyle oynamak için adının yanındaki Meydan oku'ya dokun: davet sadece ona gider. Teklif 2 dakika sonra düşer."
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "and {more} more"
+msgstr "ve {more} kişi daha"
+
+#: apps/web/src/features/friends/FriendsOnline.tsx
+msgid "And {more} more on the Friends page."
+msgstr "Arkadaşlar sayfasında {more} kişi daha var."
 
 #: apps/web/src/features/play/ShowMore.tsx
 msgid "and {rest} more"
@@ -337,10 +398,22 @@ msgstr "Herkes"
 msgid "Anyone here can take it, or challenge a friend"
 msgstr "Buradaki herkes kabul edebilir ya da bir arkadaşına meydan oku"
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Anyone will do now"
+msgstr "Artık herkes olur"
+
 #: apps/web/src/features/tournaments/CreateTournament.tsx
 #: apps/web/src/features/tournaments/format.ts
 msgid "Arena"
 msgstr "Arena"
+
+#: apps/web/src/features/hub/ReminderBell.tsx
+msgid "Arena reminders are off."
+msgstr "Arena hatırlatmaları kapalı."
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Ask Discord again"
+msgstr "Discord'a tekrar sor"
 
 #: apps/web/src/features/modes/standard/UndoControls.tsx
 msgid "Ask to take back your last move"
@@ -367,6 +440,7 @@ msgstr "Otomatik geç"
 msgid "Away"
 msgstr "Yok"
 
+#: apps/web/src/features/hub/HubBar.tsx
 #: apps/web/src/features/play/LiveGames.tsx
 msgid "Back in"
 msgstr "Oyuna dön"
@@ -393,6 +467,10 @@ msgstr "Turnuvaya dön"
 msgid "Back to tournament"
 msgstr "Turnuvaya dön"
 
+#: apps/web/src/features/tournaments/OpenArenaCard.tsx
+msgid "Be the first in"
+msgstr "İlk katılan sen ol"
+
 #: apps/web/src/features/tournaments/StandingsBoard.tsx
 msgid "Be the first to join!"
 msgstr "İlk katılan sen ol!"
@@ -416,6 +494,14 @@ msgstr "Siyah"
 #: apps/web/src/features/modes/shared/timeControl.ts
 msgid "Blitz"
 msgstr "Blitz"
+
+#: apps/web/src/features/safety/PlayerMenu.tsx
+msgid "Block"
+msgstr "Engelle"
+
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Block them too, so you never get paired again"
+msgstr "Onu engelle de, bir daha hiç eşleşmeyin"
 
 #: apps/web/src/features/reactions/emotes.ts
 msgid "Blunder"
@@ -448,6 +534,10 @@ msgstr "Harika hamle"
 #: apps/web/src/features/modes/shared/timeControl.ts
 msgid "Bullet"
 msgstr "Bullet"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "by {by}, {when}"
+msgstr "Bildiren: {by}, {when}"
 
 #: apps/web/src/features/session/outcome.ts
 msgid "by abandonment"
@@ -482,9 +572,11 @@ msgid "by the 50-move rule"
 msgstr "50 hamle kuralıyla"
 
 #: apps/web/src/features/reactions/AimLayer.tsx
+#: apps/web/src/features/safety/MaintainPage.tsx
 msgid "Cancel"
 msgstr "Vazgeç"
 
+#: apps/web/src/features/friends/FriendsPage.tsx
 #: apps/web/src/features/play/ChallengeCard.tsx
 msgid "Cancel challenge"
 msgstr "Meydan okumayı geri al"
@@ -505,15 +597,23 @@ msgstr "İsteğini geri al"
 msgid "Castle early: the king steps two squares toward a rook and the rook hops over, so your king hides behind pawns."
 msgstr "Erken rok yap: şah bir kaleye doğru iki kare gider, kale de üstünden atlar. Böylece şahın piyonların arkasına saklanır."
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgctxt "chess level"
+msgid "Casual"
+msgstr "Hobi"
+
 #: apps/web/src/features/modes/standard/StandardSetup.tsx
 msgctxt "not rated"
 msgid "Casual"
 msgstr "Dostluk"
 
+#: apps/web/src/features/friends/FriendRows.tsx
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Challenge"
 msgstr "Meydan oku"
 
+#: apps/web/src/features/friends/ChallengeDialog.tsx
+#: apps/web/src/features/friends/FriendRows.tsx
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Challenge {name}"
 msgstr "{name} adlı oyuncuya meydan oku"
@@ -522,10 +622,16 @@ msgstr "{name} adlı oyuncuya meydan oku"
 msgid "Challenge a friend"
 msgstr "Arkadaşına meydan oku"
 
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Challenge anyone here"
+msgstr "Buradan birine meydan oku"
+
 #: apps/web/src/features/play/NewGamePanel.tsx
 msgid "Challenge is up! Anyone here can take it."
 msgstr "Meydan okuma hazır! Buradaki herkes kabul edebilir."
 
+#: apps/web/src/features/friends/ChallengeDialog.tsx
+#: apps/web/src/features/friends/FriendRows.tsx
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Challenge sent to {name}"
 msgstr "Meydan okuma gönderildi: {name}"
@@ -538,7 +644,12 @@ msgstr "Meydan okuma odaya gönderildi"
 msgid "Challenged you"
 msgstr "Sana meydan okudu"
 
-#: apps/web/src/features/play/PlayWatcher.tsx
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Challenges"
+msgstr "Meydan okumalar"
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+#: apps/web/src/features/play/ChallengeToast.tsx
 msgid "challenges you · {game}"
 msgstr "sana meydan okuyor · {game}"
 
@@ -589,6 +700,14 @@ msgstr "Alkış"
 msgid "Classic"
 msgstr "Klasik"
 
+#: apps/web/src/features/hub/MatchDialog.tsx
+msgid "Classic {time}, rated"
+msgstr "Klasik {time}, puanlı"
+
+#: apps/web/src/features/friends/ChallengeDialog.tsx
+msgid "Classic chess, one against one. It works from any server and the website."
+msgstr "Klasik satranç, bire bir. Her sunucudan ve web sitesinden oynanır."
+
 #: apps/web/src/features/modes/shared/TimeControlPicker.tsx
 #: apps/web/src/features/modes/simul/SimulSetup.tsx
 msgid "Clock"
@@ -597,6 +716,14 @@ msgstr "Saat"
 #: apps/web/src/features/modes/simul/howTo.ts
 msgid "Clocks"
 msgstr "Saatler"
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Clocks you're happy with"
+msgstr "Sana uyan süreler"
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Closed for a little while. Play a friend or a bot meanwhile."
+msgstr "Kısa bir süre kapalı. Bu arada bir arkadaşınla ya da botla oyna."
 
 #: apps/web/src/features/modes/simul/SimulSetup.tsx
 msgid "Colors"
@@ -618,6 +745,10 @@ msgstr "{code} odasının davet bağlantısını kopyala"
 msgid "Couldn't load this game"
 msgstr "Bu oyun yüklenemedi"
 
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Counts are from the last {days} days."
+msgstr "Sayılar son {days} güne ait."
+
 #: apps/web/src/features/tournaments/CreateTournament.tsx
 msgid "Create arena"
 msgstr "Arena oluştur"
@@ -630,14 +761,27 @@ msgstr "Round robin oluştur"
 msgid "Crying"
 msgstr "Ağlıyorum"
 
+#: apps/web/src/features/friends/FriendsPage.tsx
 #: apps/web/src/features/play/ChallengeCard.tsx
-#: apps/web/src/features/play/PlayWatcher.tsx
+#: apps/web/src/features/play/ChallengeToast.tsx
 msgid "Decline"
 msgstr "Reddet"
 
-#: apps/web/src/features/play/PlayWatcher.tsx
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Discord couldn't open the share window."
+msgstr "Discord paylaşım penceresini açamadı."
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Discord didn't share your friends"
+msgstr "Discord arkadaşlarını paylaşmadı"
+
+#: apps/web/src/features/play/ChallengeToast.tsx
 msgid "Dismiss"
 msgstr "Kapat"
+
+#: apps/web/src/features/tournaments/OpenArenaCard.tsx
+msgid "Do you run a Discord server that added Rok? Type <0>/arena-results</0> in a channel to get the results there every day."
+msgstr "Rok'u ekleyen bir Discord sunucusunu mu yönetiyorsun? Sonuçları her gün bir kanalda almak için oraya <0>/arena-results</0> yaz."
 
 #: apps/web/src/features/session/finalPosition.ts
 msgid "Draw"
@@ -689,6 +833,10 @@ msgstr "Her turda her oyuncu bir oyun oynar. Oyuncu sayısı tekse biri o turu d
 #: apps/web/src/features/reactions/ReactionButton.tsx
 msgid "Emojis"
 msgstr "Emojiler"
+
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Engine help"
+msgstr "Motor yardımı"
 
 #: apps/web/src/features/modes/simul/SimulSetup.tsx
 msgid "Every board has its own two clocks. \"5+3\" gives each friend 5 minutes plus 3 seconds per move. The host gets twice the time on each board, and their clock there only runs while it's their move on that board."
@@ -746,11 +894,24 @@ msgstr "{seconds, plural, one {# saniye} other {# saniye}} sonra düşer"
 msgid "Fight for the middle of the board with your pawns and knights."
 msgstr "Piyonların ve atlarınla tahtanın ortası için savaş."
 
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Find a friend"
+msgstr "Arkadaş bul"
+
 #: apps/web/src/features/tournaments/StandingsBoard.tsx
 #: apps/web/src/features/watch/WatchPage.tsx
 msgid "Find a player"
 msgstr "Oyuncu bul"
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Find an opponent"
+msgstr "Rakip bul"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Find an opponent is open"
+msgstr "Rakip bul açık"
+
+#: apps/web/src/features/friends/FriendsPage.tsx
 #: apps/web/src/features/play/PeoplePanel.tsx
 msgid "Find someone"
 msgstr "Birini bul"
@@ -768,6 +929,10 @@ msgstr "Bitti"
 msgid "Flip a coin"
 msgstr "Yazı tura"
 
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "For everyone"
+msgstr "Herkes için"
+
 #: apps/web/src/features/tournaments/CreateTournament.tsx
 msgid "Format"
 msgstr "Format"
@@ -776,17 +941,23 @@ msgstr "Format"
 msgid "Free"
 msgstr "Müsait"
 
-#: apps/web/src/features/play/Lobby.tsx
-msgid "Friend games need someone else in this room. Invite a friend, or play while you wait."
-msgstr "Arkadaş oyunları için bu odada başka biri lazım. Bir arkadaşını davet et ya da beklerken oyna."
-
-#: apps/web/src/features/play/Lobby.tsx
-msgid "Friend games need someone else with Rok open in this channel. Invite a friend, or play while you wait."
-msgstr "Arkadaş oyunları için bu kanalda Rok'u açmış başka biri lazım. Bir arkadaşını davet et ya da beklerken oyna."
-
+#: apps/web/src/features/friends/FriendsPage.tsx
+#: apps/web/src/features/hub/PlayTabs.tsx
 #: apps/web/src/features/modes/simul/index.ts
 msgid "Friends"
 msgstr "Arkadaşlar"
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Friends leaderboard"
+msgstr "Arkadaş sıralaması"
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Friends on Rok"
+msgstr "Rok'taki arkadaşların"
+
+#: apps/web/src/features/friends/FriendsOnline.tsx
+msgid "Friends online"
+msgstr "Çevrimiçi arkadaşlar"
 
 #: apps/web/src/features/modes/simul/howTo.ts
 msgid "Friends play one game"
@@ -847,6 +1018,10 @@ msgstr "Süre dolunca oyunlar kendiliğinden başlar."
 msgid "Games waiting for players. Tap Join to take a free seat; the host starts once everyone is ready."
 msgstr "Oyuncu bekleyen oyunlar. Boş bir yere oturmak için Katıl'a dokun; herkes hazır olunca kurucu başlatır."
 
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Games walked out of"
+msgstr "Yarıda bırakılan oyunlar"
+
 #: apps/web/src/features/tournaments/howTo.ts
 msgid "Get on fire"
 msgstr "Alev al"
@@ -875,6 +1050,11 @@ msgstr "Rakibine 30 saniye daha ver"
 msgid "Go to its room"
 msgstr "Odasına git"
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgctxt "chess level"
+msgid "Good"
+msgstr "İyi"
+
 #: apps/web/src/features/reactions/emotes.ts
 msgid "Good game"
 msgstr "İyi oyundu"
@@ -882,6 +1062,10 @@ msgstr "İyi oyundu"
 #: apps/web/src/features/modes/standard/index.ts
 msgid "Good old chess, one on one"
 msgstr "Bildiğimiz satranç, bire bir"
+
+#: apps/web/src/features/safety/WarningDialog.tsx
+msgid "Got it"
+msgstr "Anladım"
 
 #: apps/web/src/features/reactions/emotes.ts
 msgid "Great move"
@@ -933,6 +1117,10 @@ msgstr "Kurucu beyaz"
 #: apps/web/src/features/tournaments/TournamentsPage.tsx
 msgid "Host one"
 msgstr "Bir tane düzenle"
+
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "Host your own"
+msgstr "Kendin kur"
 
 #: apps/web/src/features/modes/simul/howTo.ts
 msgid "Host: play solid openings you know well, so each move is quick."
@@ -987,6 +1175,30 @@ msgstr "{name} nasıl oynanır"
 msgid "How to read this table"
 msgstr "Bu tablo nasıl okunur"
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "How well do you play?"
+msgstr "Ne kadar iyi oynuyorsun?"
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "I just learned the moves"
+msgstr "Hamleleri yeni öğrendim"
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "I know tactics and openings"
+msgstr "Taktikleri ve açılışları bilirim"
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "I play in a club or online a lot"
+msgstr "Kulüpte ya da internette çok oynarım"
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "I play now and then"
+msgstr "Ara sıra oynarım"
+
+#: apps/web/src/features/hub/MatchDialog.tsx
+msgid "I'm ready"
+msgstr "Hazırım"
+
 #: apps/web/src/features/tournaments/howTo.ts
 msgid "If you leave after it starts, your game now and every game left count as losses."
 msgstr "Başladıktan sonra ayrılırsan şu anki oyunun ve kalan bütün oyunların yenilgi sayılır."
@@ -1003,6 +1215,7 @@ msgstr "{countdown} sonra"
 msgid "In {m} min"
 msgstr "{m} dk sonra"
 
+#: apps/web/src/features/friends/FriendRows.tsx
 #: apps/web/src/features/play/PeoplePanel.tsx
 msgid "In {mode}"
 msgstr "{mode} oynuyor"
@@ -1017,17 +1230,38 @@ msgstr "Bu odada"
 msgid "insufficient material"
 msgstr "yetersiz taş"
 
+#: apps/web/src/features/friends/FriendsPage.tsx
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Invite"
 msgstr "Davet et"
 
 #: apps/web/src/features/play/Lobby.tsx
+msgid "Invite a friend to this room, and you can play every mode together."
+msgstr "Bu odaya bir arkadaşını davet et, tüm modları birlikte oynayın."
+
+#: apps/web/src/features/play/Lobby.tsx
 msgid "Invite friends"
 msgstr "Arkadaşlarını davet et"
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Invite someone to Rok in this channel, and you can play every mode together."
+msgstr "Bu kanaldan birini Rok'a davet et, tüm modları birlikte oynayın."
+
+#: apps/web/src/features/safety/WarningDialog.tsx
+msgid "It looked like a chess engine or someone else helped you in a game. Please play your own moves against other people."
+msgstr "Bir oyunda satranç motorundan ya da başka birinden yardım almışsın gibi göründü. Lütfen başkalarına karşı kendi hamlelerini oyna."
+
+#: apps/web/src/features/safety/WarningDialog.tsx
+msgid "It looked like you lost games on purpose. Please play to win, so ratings stay fair for everyone."
+msgstr "Oyunları bilerek kaybetmişsin gibi göründü. Lütfen kazanmak için oyna ki puanlar herkes için adil kalsın."
 
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "It's a draw"
 msgstr "Berabere"
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "It's quiet right now. Play a bot while we keep looking?"
+msgstr "Şu an ortalık sakin. Biz aramaya devam ederken bir botla oynar mısın?"
 
 #: apps/web/src/features/watch/TournamentWatch.tsx
 msgid "Its games show up here once you're in it."
@@ -1054,6 +1288,7 @@ msgstr "Geç mi kaldın? Sorun değil, süre bitene kadar katılabilirsin."
 msgid "Join room"
 msgstr "Odaya katıl"
 
+#: apps/web/src/features/tournaments/OpenArenaCard.tsx
 #: apps/web/src/features/tournaments/TournamentsPage.tsx
 msgid "Join the arena"
 msgstr "Arenaya katıl"
@@ -1082,7 +1317,6 @@ msgstr "Hamlemden sonra sıradaki tahtaya geç"
 msgid "Just throw"
 msgstr "Sadece fırlat"
 
-#: apps/web/src/features/play/AloneInDm.tsx
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Just you in here"
 msgstr "Burada sadece sen varsın"
@@ -1095,9 +1329,17 @@ msgstr "Devam"
 msgid "Keep playing"
 msgstr "Devam et"
 
+#: apps/web/src/features/tournaments/OpenArenaCard.tsx
+msgid "Keep Rok open then, and your first game starts by itself."
+msgstr "O saatte Rok'u açık tut, ilk oyunun kendiliğinden başlar."
+
 #: apps/web/src/features/tournaments/howTo.ts
 msgid "Keep the tournament open so you never miss your next game."
 msgstr "Sıradaki oyununu kaçırmamak için turnuvayı açık tut."
+
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Keeps leaving games"
+msgstr "Sürekli oyunlardan çıkıyor"
 
 #: apps/web/src/features/modes/standard/index.ts
 msgid "King and queen"
@@ -1136,8 +1378,11 @@ msgstr "Ayakta kalan son kişi"
 msgid "Laugh"
 msgstr "Kahkaha"
 
-#: apps/web/src/features/play/AloneInDm.tsx
-#: apps/web/src/features/play/Lobby.tsx
+#: apps/web/src/features/hub/PlayTabs.tsx
+msgid "Leaderboard"
+msgstr "Sıralama"
+
+#: apps/web/src/features/play/SoloTiles.tsx
 msgid "Learn"
 msgstr "Öğren"
 
@@ -1174,6 +1419,10 @@ msgstr "Ayrılmak"
 msgid "Leaving counts as giving up."
 msgstr "Ayrılmak pes etmek sayılır."
 
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Leaving games"
+msgstr "Oyunlardan çıkma"
+
 #: apps/web/src/features/tournaments/Standings.tsx
 msgctxt "left the tournament"
 msgid "left"
@@ -1183,10 +1432,19 @@ msgstr "ayrıldı"
 msgid "Left the game"
 msgstr "Oyundan ayrıldı"
 
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Let the clock run instead of playing"
+msgstr "Oynamak yerine süreyi boşa akıttı"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Lift"
+msgstr "Kaldır"
+
 #: apps/web/src/features/tournaments/Crosstable.tsx
 msgid "live"
 msgstr "canlı"
 
+#: apps/web/src/features/hub/PlayTabs.tsx
 #: apps/web/src/features/session/SessionScreen.tsx
 #: apps/web/src/features/tournaments/format.ts
 #: apps/web/src/features/tournaments/TournamentPage.tsx
@@ -1214,9 +1472,41 @@ msgstr "Yükleniyor…"
 msgid "Lobby"
 msgstr "Lobi"
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Looking for a {clocks} game"
+msgstr "{clocks} oyunu aranıyor"
+
+#: apps/web/src/features/hub/HubBar.tsx
+msgid "Looking for an opponent <0>{wait}</0>"
+msgstr "Rakip aranıyor <0>{wait}</0>"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Looking now"
+msgstr "Şu an arayanlar"
+
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Losing on purpose"
+msgstr "Bilerek kaybetme"
+
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Lost on purpose"
+msgstr "Bilerek kaybetti"
+
 #: apps/web/src/features/reactions/emotes.ts
 msgid "Love it"
 msgstr "Bayıldım"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Maintainer"
+msgstr "Yönetici"
+
+#: apps/web/src/features/hub/ReminderBell.tsx
+msgid "Message me on Discord when someone is looking"
+msgstr "Biri rakip ararken bana Discord'dan yaz"
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Message me when someone is looking"
+msgstr "Biri rakip ararken bana yaz"
 
 #: apps/web/src/features/modes/standard/index.ts
 msgid "Misclicked? Tap Undo to ask your friend for a takeback. They can say yes or no."
@@ -1226,6 +1516,10 @@ msgstr "Yanlış mı tıkladın? Arkadaşından hamleyi geri almasını istemek 
 #: apps/web/src/features/watch/WatchPage.tsx
 msgid "Mode"
 msgstr "Mod"
+
+#: apps/web/src/features/safety/PlayerMenu.tsx
+msgid "More about {name}"
+msgstr "{name} hakkında daha fazlası"
 
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "More games"
@@ -1249,13 +1543,26 @@ msgstr "Hamleler"
 msgid "Name (optional)"
 msgstr "Ad (isteğe bağlı)"
 
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Name or picture"
+msgstr "Ad ya da resim"
+
 #: apps/web/src/features/session/WaitingRoom.tsx
 msgid "Need {missing} more"
 msgstr "{missing} kişi daha lazım"
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgctxt "chess level"
+msgid "New"
+msgstr "Yeni"
+
 #: apps/web/src/features/play/NewGamePanel.tsx
 msgid "New game"
 msgstr "Yeni oyun"
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "New opponent"
+msgstr "Yeni rakip"
 
 #: apps/web/src/features/play/RoomGate.tsx
 msgid "New room"
@@ -1311,6 +1618,10 @@ msgstr "Şu an oyun yok"
 msgid "No games were played."
 msgstr "Hiç oyun oynanmadı."
 
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "No games with strangers, no Open Arena and no place on the Everyone board. They can still play friends in a room."
+msgstr "Tanımadığı kişilerle oyun yok, Açık Arena yok, Herkes sıralamasında yer yok. Bir odada arkadaşlarıyla oynamaya devam edebilir."
+
 #: apps/web/src/features/tournaments/Standings.tsx
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "No games yet"
@@ -1328,10 +1639,19 @@ msgstr "Henüz önde kimse yok"
 msgid "No pieces left"
 msgstr "Taş kalmadı"
 
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "No problem, everything else works. You can still challenge people you've played with."
+msgstr "Sorun değil, geri kalan her şey çalışıyor. Birlikte oynadığın kişilere yine meydan okuyabilirsin."
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "No ratings yet"
+msgstr "Henüz puan yok"
+
 #: apps/web/src/features/tournaments/TournamentsPage.tsx
 msgid "No tournaments yet"
 msgstr "Henüz turnuva yok"
 
+#: apps/web/src/features/friends/FriendsPage.tsx
 #: apps/web/src/features/play/PeoplePanel.tsx
 #: apps/web/src/features/tournaments/StandingsBoard.tsx
 msgid "Nobody by that name."
@@ -1345,28 +1665,69 @@ msgstr "Henüz kimse yok. Bir arkadaşını davet et!"
 msgid "Nobody playing right now."
 msgstr "Şu an oynayan kimse yok."
 
+#: apps/web/src/features/friends/FriendsOnline.tsx
+msgid "Nobody right now. Friends in other servers show up here too."
+msgstr "Şu an kimse yok. Başka sunuculardaki arkadaşların da burada görünür."
+
 #: apps/web/src/features/session/WaitingRoom.tsx
 #: apps/web/src/features/tournaments/StandingsBoard.tsx
 #: apps/web/src/features/tournaments/TournamentsPage.tsx
 msgid "Nobody yet"
 msgstr "Henüz kimse yok"
 
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Nobody yet. Play someone, and they show up here."
+msgstr "Henüz kimse yok. Biriyle oyna, burada görünsün."
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Nobody yet. Play someone, and they show up here. Your Discord friends show when you open Rok inside Discord."
+msgstr "Henüz kimse yok. Biriyle oyna, burada görünsün. Discord arkadaşların, Rok'u Discord içinde açınca görünür."
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "None of your friends play Rok yet. Tell one about it below!"
+msgstr "Arkadaşlarından henüz Rok oynayan yok. Aşağıdan birine haber ver!"
+
 #: apps/web/src/features/tournaments/CreateTournament.tsx
 msgid "Nonstop games against the clock. Win streaks score double!"
 msgstr "Saate karşı durmadan oyun. Galibiyet serileri çift puan!"
 
+#: apps/web/src/features/hub/MatchDialog.tsx
 #: apps/web/src/features/session/OfferBanner.tsx
 msgid "Not now"
 msgstr "Şimdi değil"
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Not on Rok yet"
+msgstr "Henüz Rok'ta değil"
 
 #: apps/web/src/features/session/WaitingRoom.tsx
 msgid "Not ready"
 msgstr "Hazır değil"
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Not sure? Skip this and we start you at 800."
+msgstr "Emin değil misin? Bunu atla, seni 800'den başlatalım."
+
+#: apps/web/src/features/safety/WarningDialog.tsx
+msgid "Nothing else happens now. If it goes on, you may not be able to play strangers for a while."
+msgstr "Şimdilik başka bir şey olmayacak. Böyle devam ederse bir süre tanımadığın kişilerle oynayamayabilirsin."
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Nothing to look at. Nice."
+msgstr "Bakılacak bir şey yok. Güzel."
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Nothing wrong"
+msgstr "Sorun yok"
+
 #: apps/web/src/features/modes/simul/simulNav.ts
 msgctxt "aborted board"
 msgid "Off"
 msgstr "İptal"
+
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Offensive name or picture"
+msgstr "Saldırgan ad ya da resim"
 
 #: apps/web/src/features/modes/simul/SimulGame.tsx
 msgid "Offer a draw on this board"
@@ -1380,6 +1741,10 @@ msgstr "Beraberlik teklif et: kabul ederse kimse kazanmaz"
 #: apps/web/src/features/modes/standard/StandardGame.tsx
 msgid "Offered"
 msgstr "Teklif edildi"
+
+#: apps/web/src/features/friends/FriendRows.tsx
+msgid "Offline"
+msgstr "Çevrimdışı"
 
 #: apps/web/src/features/reactions/emotes.ts
 #: apps/web/src/features/tournaments/Standings.tsx
@@ -1398,13 +1763,21 @@ msgstr "süre bitince"
 msgid "One host plays 2 to 6 friends at the same time, one board per friend. Each board is a normal game of chess."
 msgstr "Bir kurucu aynı anda 2 ile 6 arkadaşıyla oynar, her arkadaşa bir tahta. Her tahta normal bir satranç oyunudur."
 
+#: apps/web/src/features/tournaments/OpenArenaCard.tsx
+msgid "One hour, every day, for everyone on Rok. You play one rated game after another against whoever is free; wins score points and the most points win. Join any time until it ends."
+msgstr "Her gün bir saat, Rok'taki herkes için. Boşta olan kim varsa onunla art arda puanlı oyunlar oynarsın; galibiyetler puan getirir ve en çok puanı toplayan kazanır. Bitene kadar istediğin zaman katıl."
+
 #: apps/web/src/features/modes/simul/index.ts
 msgid "One player takes on everyone at once"
 msgstr "Bir oyuncu herkese aynı anda karşı"
 
-#: apps/web/src/features/play/Lobby.tsx
-msgid "One position for the whole server"
-msgstr "Bütün sunucu için tek pozisyon"
+#: apps/web/src/features/friends/FriendRows.tsx
+msgid "Online"
+msgstr "Çevrimiçi"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Online now"
+msgstr "Şu an çevrimiçi"
 
 #: apps/web/src/features/reactions/emotes.ts
 msgid "Oops"
@@ -1420,8 +1793,13 @@ msgid "Open"
 msgstr "Boş"
 
 #: apps/web/src/features/play/RoomGate.tsx
-msgid "Open a room and send the link around."
-msgstr "Bir oda aç ve bağlantıyı paylaş."
+msgid "Open a room and send the link around. Every mode is in there: Bughouse, 4 Player Chess and more."
+msgstr "Bir oda aç ve bağlantıyı paylaş. Tüm modlar orada: Bughouse, 4 Kişilik Satranç ve daha fazlası."
+
+#: apps/web/src/features/tournaments/format.ts
+#: apps/web/src/features/tournaments/OpenArenaCard.tsx
+msgid "Open Arena"
+msgstr "Açık Arena"
 
 #: apps/web/src/features/play/NewGamePanel.tsx
 msgid "Open challenge"
@@ -1456,6 +1834,14 @@ msgstr "Açık masalar"
 msgid "Open this table from its Activity to sit down."
 msgstr "Oturmak için bu masayı kendi Etkinliğinden aç."
 
+#: apps/web/src/features/hub/ReminderBell.tsx
+msgid "Opponent alerts are off."
+msgstr "Rakip bildirimleri kapalı."
+
+#: apps/web/src/features/hub/MatchDialog.tsx
+msgid "Opponent found!"
+msgstr "Rakip bulundu!"
+
 #: apps/web/src/features/session/SessionScreen.tsx
 msgid "Opponent stepped away"
 msgstr "Rakip ayrıldı"
@@ -1463,10 +1849,6 @@ msgstr "Rakip ayrıldı"
 #: apps/web/src/features/reactions/ReactionButton.tsx
 msgid "Or drag one onto the board"
 msgstr "Ya da birini tahtaya sürükle"
-
-#: apps/web/src/features/play/RoomGate.tsx
-msgid "or join one"
-msgstr "ya da birine katıl"
 
 #: apps/web/src/features/modes/simul/SimulGame.tsx
 msgid "Other boards"
@@ -1491,6 +1873,10 @@ msgstr "Süre bitti"
 msgctxt "game result"
 msgid "Over"
 msgstr "Bitti"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Page not found"
+msgstr "Sayfa bulunamadı"
 
 #: apps/web/src/features/watch/WatchPage.tsx
 msgid "Pages"
@@ -1538,6 +1924,14 @@ msgstr "Durdu {seconds}sn"
 msgid "Paused: waiting for the answer about the clock"
 msgstr "Durdu: saatle ilgili cevap bekleniyor"
 
+#: apps/web/src/features/hub/PlayTabs.tsx
+msgid "People with Rok open right now, in Discord and on the website"
+msgstr "Şu an Discord'da ve web sitesinde Rok'u açık olan kişiler"
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "People you've played with"
+msgstr "Birlikte oynadıkların"
+
 #: apps/web/src/features/tournaments/CreateTournament.tsx
 msgid "Pick {rrMin} to {rrMax} players. More friends can join the room first."
 msgstr "{rrMin} ile {rrMax} arası oyuncu seç. Önce odaya başka arkadaşlar da katılabilir."
@@ -1554,6 +1948,10 @@ msgstr "Bir taş seç"
 msgid "Pick a spot first"
 msgstr "Önce yer seç"
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Pick as many clocks as you like. More clocks, faster game."
+msgstr "İstediğin kadar süre seç. Ne kadar çok süre, o kadar çabuk oyun."
+
 #: apps/web/src/features/tournaments/CreateTournament.tsx
 msgid "Pick how you want to play."
 msgstr "Nasıl oynamak istediğini seç."
@@ -1562,9 +1960,11 @@ msgstr "Nasıl oynamak istediğini seç."
 msgid "Pieces are worth about: pawn 1, knight 3, bishop 3, rook 5, queen 9."
 msgstr "Taşların yaklaşık değeri: piyon 1, at 3, fil 3, kale 5, vezir 9."
 
+#: apps/web/src/features/friends/FriendsPage.tsx
+#: apps/web/src/features/hub/PlayTabs.tsx
 #: apps/web/src/features/play/ChallengeCard.tsx
+#: apps/web/src/features/play/ChallengeToast.tsx
 #: apps/web/src/features/play/OpenChallenges.tsx
-#: apps/web/src/features/play/PlayWatcher.tsx
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Play"
 msgstr "Oyna"
@@ -1573,9 +1973,14 @@ msgstr "Oyna"
 msgid "Play {name}"
 msgstr "{name} ile oyna"
 
-#: apps/web/src/features/play/Lobby.tsx
+#: apps/web/src/features/hub/FindOpponent.tsx
+#: apps/web/src/features/play/SoloTiles.tsx
 msgid "Play a bot"
 msgstr "Bota karşı oyna"
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Play a rated Classic game at this speed, and you and your friends show up here."
+msgstr "Bu hızda puanlı bir Klasik oyun oyna, sen ve arkadaşların burada görünün."
 
 #: apps/web/src/features/tournaments/howTo.ts
 msgid "Play as many games as you can before the timer ends. Win 2, draw 1. Two wins in a row and your games count double!"
@@ -1585,17 +1990,21 @@ msgstr "Süre bitmeden oynayabildiğin kadar oyun oyna. Galibiyet 2, beraberlik 
 msgid "Play chess on Rok"
 msgstr "Rok'ta satranç oyna"
 
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Play friends in any server. Discord asks you first, and Rok never saves your friends list: it's read when you open this page and forgotten when you close Rok."
+msgstr "Hangi sunucuda olursa olsun arkadaşlarınla oyna. Discord önce sana sorar ve Rok arkadaş listeni asla kaydetmez: liste bu sayfayı açınca okunur, Rok'u kapatınca unutulur."
+
 #: apps/web/src/features/session/FlagOverlay.tsx
 msgid "Play on"
 msgstr "Devam"
 
-#: apps/web/src/features/play/Lobby.tsx
+#: apps/web/src/features/hub/PlayTabs.tsx
+msgid "Play pages"
+msgstr "Oyna sayfaları"
+
+#: apps/web/src/features/play/SoloTiles.tsx
 msgid "Play solo"
 msgstr "Tek başına oyna"
-
-#: apps/web/src/features/play/AloneInDm.tsx
-msgid "Play the computer"
-msgstr "Bilgisayara karşı oyna"
 
 #: apps/web/src/features/play/Lobby.tsx
 #: apps/web/src/features/play/RoomGate.tsx
@@ -1638,6 +2047,10 @@ msgstr "Seni bekleyen sonraki tahtaya geçmek için N'ye bas."
 msgid "Previous page"
 msgstr "Önceki sayfa"
 
+#: apps/web/src/features/safety/PlayerMenu.tsx
+msgid "Profile"
+msgstr "Profil"
+
 #: apps/web/src/features/tournaments/Crosstable.tsx
 msgid "Pts"
 msgstr "Puan"
@@ -1670,6 +2083,14 @@ msgstr "Puanlı mı, dostluk mu?"
 msgid "Rating"
 msgstr "Puan"
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Ratings {low} to {high}"
+msgstr "Puanı {low} ile {high} arası"
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Ratings close to yours"
+msgstr "Seninkine yakın puanlar"
+
 #: apps/web/src/features/reactions/ReactionButton.tsx
 msgid "Reactions"
 msgstr "Tepkiler"
@@ -1682,6 +2103,7 @@ msgstr "Tepkiler kapalı. Görmek ve göndermek için aç."
 msgid "Read across a row: that player's result against each opponent. A blue dot is a game being played now. F means it was decided without playing."
 msgstr "Satırı soldan sağa oku: o oyuncunun her rakibe karşı sonucu. Mavi nokta şu an oynanan bir oyun. F, oynanmadan karara bağlanmış demek."
 
+#: apps/web/src/features/hub/MatchDialog.tsx
 #: apps/web/src/features/session/WaitingRoom.tsx
 msgid "Ready"
 msgstr "Hazır"
@@ -1698,6 +2120,10 @@ msgstr "Son kullanılanlar"
 msgid "Reconnecting…"
 msgstr "Yeniden bağlanıyor…"
 
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Refresh"
+msgstr "Yenile"
+
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "Rematch"
 msgstr "Rövanş"
@@ -1710,6 +2136,10 @@ msgstr "Rövanş?"
 msgid "Rematch? Yes!"
 msgstr "Rövanş mı? Evet!"
 
+#: apps/web/src/features/hub/ReminderBell.tsx
+msgid "Remind me on Discord"
+msgstr "Discord'da hatırlat"
+
 #: apps/web/src/features/tournaments/CreateTournament.tsx
 msgid "Remove {name}"
 msgstr "Kaldır: {name}"
@@ -1721,6 +2151,18 @@ msgstr "Tekrar"
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "Replay"
 msgstr "Tekrar izle"
+
+#: apps/web/src/features/safety/PlayerMenu.tsx
+msgid "Report"
+msgstr "Şikayet et"
+
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Report {name}"
+msgstr "Şikayet et: {name}"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Reports"
+msgstr "Şikayetler"
 
 #: apps/web/src/features/modes/simul/SimulGame.tsx
 #: apps/web/src/features/modes/standard/StandardGame.tsx
@@ -1760,6 +2202,10 @@ msgstr "Sıradaki oyununu istediğinde devam et."
 msgid "Review"
 msgstr "İncele"
 
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Review the game"
+msgstr "Oyunu incele"
+
 #: apps/web/src/features/reactions/emotes.ts
 msgid "Rok crew"
 msgstr "Rok ekibi"
@@ -1767,6 +2213,14 @@ msgstr "Rok ekibi"
 #: apps/web/src/features/reactions/emotes.ts
 msgid "Rok stickers"
 msgstr "Rok çıkartmaları"
+
+#: apps/web/src/features/hub/ReminderBell.tsx
+msgid "Rok will message you on Discord before each Open Arena."
+msgstr "Rok her Açık Arena'dan önce sana Discord'dan yazacak."
+
+#: apps/web/src/features/hub/ReminderBell.tsx
+msgid "Rok will message you on Discord when someone near your rating is looking."
+msgstr "Puanı seninkine yakın biri rakip ararken Rok sana Discord'dan yazacak."
 
 #: apps/web/src/features/modes/standard/index.ts
 msgid "Rook and bishop"
@@ -1822,10 +2276,31 @@ msgstr "Skor"
 msgid "Score points"
 msgstr "Puan topla"
 
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Searches"
+msgstr "Aramalar"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Searches that found a game"
+msgstr "Oyun bulan aramalar"
+
 #: apps/web/src/features/tournaments/TournamentsPage.tsx
 msgid "See results"
 msgstr "Sonuçları gör"
 
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "See your Discord friends here"
+msgstr "Discord arkadaşlarını burada gör"
+
+#: apps/web/src/features/friends/ChallengeDialog.tsx
+msgid "Send challenge"
+msgstr "Meydan oku"
+
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Send report"
+msgstr "Şikayeti gönder"
+
+#: apps/web/src/features/friends/FriendRows.tsx
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Sent"
 msgstr "Gönderildi"
@@ -1838,8 +2313,7 @@ msgstr "Yine de oyun kur"
 msgid "Shocked"
 msgstr "Şok oldum"
 
-#: apps/web/src/features/play/AloneInDm.tsx
-#: apps/web/src/features/play/Lobby.tsx
+#: apps/web/src/features/play/SoloTiles.tsx
 msgid "Short lessons, one idea at a time"
 msgstr "Kısa dersler, her seferinde bir fikir"
 
@@ -1858,6 +2332,10 @@ msgstr "Daha fazla göster ({hidden})"
 #: apps/web/src/features/play/PeoplePanel.tsx
 msgid "Show more ({rest})"
 msgstr "Daha fazla göster ({rest})"
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Show my Discord friends"
+msgstr "Discord arkadaşlarımı göster"
 
 #: apps/web/src/features/reactions/ReactionButton.tsx
 msgid "Show reactions"
@@ -1900,6 +2378,10 @@ msgstr "Tek"
 msgid "Soon"
 msgstr "Yakında"
 
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Speed"
+msgstr "Hız"
+
 #. Underlined inside "by stalemate"; must match that translation
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "stalemate"
@@ -1908,6 +2390,10 @@ msgstr "pat"
 #: apps/web/src/features/session/finalPosition.ts
 msgid "Stalemate"
 msgstr "Pat"
+
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Stalling"
+msgstr "Oyalama"
 
 #: apps/web/src/features/session/WaitingRoom.tsx
 msgid "Stand up"
@@ -1943,9 +2429,11 @@ msgid "Starting soon"
 msgstr "Birazdan başlıyor"
 
 #: apps/web/src/features/tournaments/CreateTournament.tsx
+#: apps/web/src/features/tournaments/OpenArenaCard.tsx
 msgid "Starts"
 msgstr "Başlangıç"
 
+#: apps/web/src/features/tournaments/OpenArenaCard.tsx
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Starts in"
 msgstr "Başlamasına"
@@ -1957,6 +2445,28 @@ msgstr "Durum"
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Stay here, your game opens by itself."
 msgstr "Burada kal, oyunun kendiliğinden açılır."
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+#: apps/web/src/features/hub/HubBar.tsx
+msgid "Stop looking"
+msgstr "Aramayı durdur"
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgctxt "chess level"
+msgid "Strong"
+msgstr "Güçlü"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Suspend"
+msgstr "Askıya al"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Suspend {name}?"
+msgstr "{name} askıya alınsın mı?"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Suspended"
+msgstr "Askıya alındı"
 
 #: apps/web/src/features/play/TableList.tsx
 msgid "Tables"
@@ -2007,6 +2517,10 @@ msgstr "Kendi ayarlarınla bir oyun göndermek için arkadaşının yanındaki M
 msgid "Tap Ready when you are."
 msgstr "Hazır olunca Hazır'a dokun."
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Tap the bell to get a Discord message when someone near your rating is looking for a game, at most 3 a day."
+msgstr "Puanı seninkine yakın biri oyun ararken Discord mesajı almak için zile dokun. Günde en fazla 3 mesaj."
+
 #: apps/web/src/features/reactions/AimLayer.tsx
 msgid "Tap where it goes"
 msgstr "Nereye gideceğine dokun"
@@ -2014,6 +2528,10 @@ msgstr "Nereye gideceğine dokun"
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Thanks for watching!"
 msgstr "İzlediğin için teşekkürler!"
+
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Thanks. A person looks at every report."
+msgstr "Teşekkürler. Her şikayete bir insan bakar."
 
 #: apps/web/src/features/session/SessionScreen.tsx
 msgid "That game isn't around anymore"
@@ -2063,13 +2581,29 @@ msgstr "Devam etmene karşı taraf karar verebilir."
 msgid "The people who have Rok open in this channel, voice or text."
 msgstr "Bu kanalda, sesli ya da yazılı, Rok'u açmış olan kişiler."
 
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "The people who run Rok look at it. {name} isn't told who reported them."
+msgstr "Şikayete Rok'u yönetenler bakar. {name}, kimin şikayet ettiğini öğrenmez."
+
 #: apps/web/src/features/modes/simul/SimulGame.tsx
 msgid "The simul goes on until every board is over."
 msgstr "Simultane bütün tahtalar bitene kadar sürer."
 
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "They can be in another Discord server or on the website: tap Challenge and they get a pop-up. Settings has switches to hide that you're online or to take no challenges."
+msgstr "Başka bir Discord sunucusunda ya da web sitesinde olabilirler: Meydan oku'ya dokun, onlara bir pencere açılır. Ayarlar'da çevrimiçi olduğunu gizleme ve meydan okuma almama seçenekleri var."
+
 #: apps/web/src/features/session/SessionScreen.tsx
 msgid "They closed the game. If they don't come back within 2 minutes, you win (or the game is cancelled if it had barely started)."
 msgstr "Oyunu kapattı. 2 dakika içinde dönmezse sen kazanırsın (oyun daha yeni başladıysa iptal edilir)."
+
+#: apps/web/src/features/hub/HubWatcher.tsx
+msgid "They didn't answer. Still looking!"
+msgstr "Cevap vermedi. Aramaya devam!"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "They get a friendly reminder about this the next time Rok is open: {about}. They keep playing as before."
+msgstr "Rok'u bir sonraki açışında bununla ilgili dostça bir hatırlatma görecek: {about}. Eskisi gibi oynamaya devam eder."
 
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "They left"
@@ -2125,6 +2659,7 @@ msgstr "Süre ayarı"
 msgid "Time is up"
 msgstr "Süre doldu"
 
+#: apps/web/src/features/tournaments/OpenArenaCard.tsx
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 #: apps/web/src/features/tournaments/TournamentsPage.tsx
 msgid "Time left"
@@ -2138,9 +2673,9 @@ msgstr "Süre bitti: {flagged}"
 msgid "To move"
 msgstr "Sırada"
 
-#: apps/web/src/features/play/AloneInDm.tsx
-msgid "To play a friend, start Rok in a DM or a voice channel with them."
-msgstr "Bir arkadaşınla oynamak için Rok'u onunla bir DM'de ya da ses kanalında başlat."
+#: apps/web/src/features/play/Lobby.tsx
+msgid "To play a friend here, start Rok in a DM or a voice channel with them. The Friends page finds them in any server."
+msgstr "Burada bir arkadaşınla oynamak için Rok'u onunla bir DM'de ya da ses kanalında başlat. Arkadaşlar sayfası onu her sunucuda bulur."
 
 #: apps/web/src/features/session/SessionScreen.tsx
 #: apps/web/src/features/watch/WatchPage.tsx
@@ -2151,8 +2686,7 @@ msgstr "Lobiye"
 msgid "To unlock: {how}"
 msgstr "Açmak için: {how}"
 
-#: apps/web/src/features/play/AloneInDm.tsx
-#: apps/web/src/features/play/Lobby.tsx
+#: apps/web/src/features/play/SoloTiles.tsx
 msgid "Today's quest"
 msgstr "Bugünün görevi"
 
@@ -2164,6 +2698,7 @@ msgstr "Turnuva"
 msgid "Tournament not found"
 msgstr "Turnuva bulunamadı"
 
+#: apps/web/src/features/hub/PlayTabs.tsx
 #: apps/web/src/features/tournaments/TournamentsPage.tsx
 msgid "Tournaments"
 msgstr "Turnuvalar"
@@ -2175,6 +2710,10 @@ msgstr "Şimdi dene"
 #: apps/web/src/features/modes/standard/index.ts
 msgid "Two players, 16 pieces each. Trap the other king so it has no way out, and you win."
 msgstr "İki oyuncu, her birinde 16 taş. Rakip şahı kaçacak yeri kalmayacak şekilde sıkıştır ve kazan."
+
+#: apps/web/src/features/safety/PlayerMenu.tsx
+msgid "Unblock"
+msgstr "Engeli kaldır"
 
 #: apps/web/src/features/modes/standard/UndoControls.tsx
 msgid "Undo"
@@ -2188,10 +2727,36 @@ msgstr "Geri al?"
 msgid "Unfinished games end now. Whoever doesn't have their game open loses it; if both are there it's a draw."
 msgstr "Bitmemiş oyunlar şimdi biter. Oyunu açık olmayan kaybeder; ikisi de oradaysa berabere biter."
 
+#. placeholder {0}: i18n.date(new Date(s.until), { dateStyle: 'medium' })
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "until {0}"
+msgstr "{0} tarihine kadar"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "until lifted"
+msgstr "kaldırılana kadar"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Until lifted"
+msgstr "Kaldırılana kadar"
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Up for a game of chess?"
+msgstr "Bir el satranca var mısın?"
+
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Up for a game?"
 msgstr "Bir oyuna var mısın?"
 
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Used a chess engine or got help"
+msgstr "Satranç motoru kullandı ya da yardım aldı"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Usual wait for a game"
+msgstr "Normal oyun bekleme süresi"
+
+#: apps/web/src/features/hub/MatchDialog.tsx
 #: apps/web/src/features/play/LiveGames.tsx
 msgid "vs"
 msgstr "vs"
@@ -2224,6 +2789,10 @@ msgstr "Bekleniyor"
 msgid "Waiting for {deciders}."
 msgstr "Bekleniyor: {deciders}."
 
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "waiting for an answer · {game}"
+msgstr "cevap bekleniyor · {game}"
+
 #: apps/web/src/features/session/SessionScreen.tsx
 msgid "Waiting for players"
 msgstr "Oyuncular bekleniyor"
@@ -2250,14 +2819,27 @@ msgstr "Diğerlerinin bitirmesi bekleniyor."
 msgid "Waiting for their answer"
 msgstr "Cevabı bekleniyor"
 
+#: apps/web/src/features/hub/MatchDialog.tsx
+msgid "Waiting for them…"
+msgstr "Rakibin bekleniyor…"
+
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "Waiting…"
 msgstr "Bekleniyor…"
 
-#: apps/web/src/features/play/PlayWatcher.tsx
+#: apps/web/src/features/play/ChallengeToast.tsx
 msgid "wants a game · {game}"
 msgstr "oyun istiyor · {game}"
 
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Warn"
+msgstr "Uyar"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Warn {name}?"
+msgstr "{name} uyarılsın mı?"
+
+#: apps/web/src/features/friends/FriendRows.tsx
 #: apps/web/src/features/play/LiveGames.tsx
 #: apps/web/src/features/tournaments/Standings.tsx
 #: apps/web/src/features/tournaments/TournamentPage.tsx
@@ -2265,6 +2847,7 @@ msgstr "oyun istiyor · {game}"
 msgid "Watch"
 msgstr "İzle"
 
+#: apps/web/src/features/friends/FriendRows.tsx
 #: apps/web/src/features/tournaments/Standings.tsx
 msgid "Watch {name}"
 msgstr "İzle: {name}"
@@ -2273,7 +2856,6 @@ msgstr "İzle: {name}"
 msgid "Watch {player} against {opponent}"
 msgstr "{player} - {opponent} maçını izle"
 
-#: apps/web/src/features/play/AloneInDm.tsx
 #: apps/web/src/features/play/LiveGames.tsx
 #: apps/web/src/features/watch/TournamentWatch.tsx
 #: apps/web/src/features/watch/WatchPage.tsx
@@ -2288,6 +2870,14 @@ msgstr "Hepsini izle ({total})"
 #: apps/web/src/features/session/SessionScreen.tsx
 msgid "Watching"
 msgstr "İzliyor"
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "We start with ratings close to yours and look further the longer it takes. You both tap Ready before it starts."
+msgstr "Seninkine yakın puanlarla başlarız, süre uzadıkça daha geniş ararız. Oyun başlamadan önce ikiniz de Hazırım'a dokunursunuz."
+
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "What happened?"
+msgstr "Ne oldu?"
 
 #: apps/web/src/features/play/NewGamePanel.tsx
 msgid "What's a table?"
@@ -2304,6 +2894,10 @@ msgstr "Süre bitince yeni oyun başlamaz. Devam eden oyunlar biter ve sayılır
 #: apps/web/src/features/tournaments/howTo.ts
 msgid "When you are free, you get paired with someone free who has a similar score. Your game opens on its own."
 msgstr "Boşta olduğunda, puanı sana yakın boştaki biriyle eşleşirsin. Oyunun kendiliğinden açılır."
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Where your rating starts"
+msgstr "Puanının başladığı yer"
 
 #: apps/web/src/features/modes/standard/StandardSetup.tsx
 #: apps/web/src/features/session/seatLine.ts
@@ -2388,6 +2982,10 @@ msgstr "sen"
 msgid "You"
 msgstr "Sen"
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "You can look around meanwhile. We'll call you when someone is found."
+msgstr "Bu arada etrafa bakabilirsin. Biri bulununca seni çağırırız."
+
 #: apps/web/src/features/play/PeoplePanel.tsx
 msgid "You challenged them"
 msgstr "Ona meydan okudun"
@@ -2403,6 +3001,22 @@ msgstr "Puanların kalır, sonra tekrar katılabilirsin. Süren bir oyun yine de
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "You left"
 msgstr "Ayrıldın"
+
+#: apps/web/src/features/safety/WarningDialog.tsx
+msgid "You left games before they were over. Please finish or resign, so nobody sits there waiting."
+msgstr "Oyunlardan bitmeden çıktın. Lütfen oyunu bitir ya da pes et ki kimse boşuna beklemesin."
+
+#: apps/web/src/features/safety/WarningDialog.tsx
+msgid "You let the clock run instead of playing. If a game is lost, resign and start a new one."
+msgstr "Oynamak yerine süreyi boşa akıttın. Oyun kaybedildiyse pes et ve yenisine başla."
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "You missed a few games in a row, so the search takes a short break."
+msgstr "Art arda birkaç oyunu kaçırdın, bu yüzden aramaya kısa bir ara verildi."
+
+#: apps/web/src/features/hub/HubWatcher.tsx
+msgid "You missed that game, so the search stopped."
+msgstr "O oyunu kaçırdın, bu yüzden arama durdu."
 
 #: apps/web/src/features/modes/standard/StandardSetup.tsx
 msgid "You move first"
@@ -2436,15 +3050,21 @@ msgstr "Tahtanı kazandın!"
 msgid "You won!"
 msgstr "Kazandın!"
 
+#: apps/web/src/features/safety/PlayerMenu.tsx
+msgid "You won't be paired with {name} again. Undo it in Settings."
+msgstr "{name} ile bir daha eşleşmeyeceksin. Bunu Ayarlar'dan geri alabilirsin."
+
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "You'll be taken off the list."
 msgstr "Listeden çıkarılırsın."
 
+#: apps/web/src/features/tournaments/OpenArenaCard.tsx
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 #: apps/web/src/features/tournaments/TournamentsPage.tsx
 msgid "You're in!"
 msgstr "Katıldın!"
 
+#: apps/web/src/features/tournaments/OpenArenaCard.tsx
 #: apps/web/src/features/tournaments/TournamentsPage.tsx
 msgid "You're in. Open"
 msgstr "Katıldın. Aç"
@@ -2456,6 +3076,14 @@ msgstr "Bir odada değilsin"
 #: apps/web/src/features/session/SessionScreen.tsx
 msgid "You're watching"
 msgstr "İzliyorsun"
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Your account is suspended from games with strangers until {when}. You can still play friends in a room."
+msgstr "Hesabın {when} tarihine kadar tanımadığın kişilerle oyunlardan men edildi. Bir odada arkadaşlarınla oynamaya devam edebilirsin."
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Your account is suspended from games with strangers. You can still play friends in a room."
+msgstr "Hesabın tanımadığın kişilerle oyunlardan men edildi. Bir odada arkadaşlarınla oynamaya devam edebilirsin."
 
 #: apps/web/src/features/modes/simul/SimulGame.tsx
 msgid "Your board is a draw."
@@ -2494,6 +3122,10 @@ msgstr "Oyunun"
 msgid "Your game is on!"
 msgstr "Oyunun başladı!"
 
+#: apps/web/src/features/hub/HubBar.tsx
+msgid "Your game is still going."
+msgstr "Oyunun hâlâ sürüyor."
+
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Your game now and every game left count as losses."
 msgstr "Şu anki oyunun ve kalan tüm oyunların yenilgi sayılır."
@@ -2507,6 +3139,10 @@ msgstr "Sıra sende"
 #: apps/web/src/features/reactions/emotes.ts
 msgid "Your move?"
 msgstr "Sıra sende?"
+
+#: apps/web/src/features/safety/WarningDialog.tsx
+msgid "Your name or picture bothers other players. Please change it on Discord."
+msgstr "Adın ya da resmin diğer oyuncuları rahatsız ediyor. Lütfen Discord'da değiştir."
 
 #: apps/web/src/features/session/offers.ts
 msgid "Your opponent"

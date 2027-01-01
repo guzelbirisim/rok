@@ -3,6 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../../app';
 import { dailyAttempts, discordCommunities } from '../../db/schema';
+import { DiscordApiError } from '../../platform/discord';
 import { createTestContext, type TestContext } from '../../testing';
 import { LAUNCH_INTENT_TTL_MS, LaunchIntents, parsePlayCustomId } from './launches';
 import { freshTimestamp, INTERACTION_DEDUPE_MS, SeenInteractions } from './routes';
@@ -159,6 +160,19 @@ describe('slash commands', () => {
     expect((await send(command('quest'))).json()).toEqual({ type: 12 });
     expect(t.services.launches.take('42')).toBe('/daily');
     expect(launched).toHaveBeenCalledWith(expect.objectContaining({ token: 'tok-quest', userId: '42', guildId: 'g1' }));
+  });
+
+  it('/arena-results turns the posts on and off, and says what is missing when Rok cannot write there', async () => {
+    const post = vi.spyOn(t.discord, 'createMessage').mockResolvedValue({ id: 'm1' });
+    const ask = async (extra: object = {}) => (await send(command('arena-results', '42', extra))).json().data;
+    expect(await ask()).toMatchObject({ content: 'Done. Open Arena results will show up here every day.', flags: 64 });
+    expect(post).toHaveBeenCalledWith('c1', expect.objectContaining({ content: expect.stringContaining('posted here every day') }));
+    expect(await ask()).toMatchObject({ content: 'Done. No more Open Arena results in this channel.' });
+    post.mockRejectedValue(new DiscordApiError(403, 'Missing Access'));
+    expect((await ask()).content).toContain("Rok can't write here.");
+    post.mockRejectedValue(new DiscordApiError(500, 'oops'));
+    expect((await ask()).content).toContain('Try again in a moment.');
+    expect((await ask({ guild_id: undefined })).content).toBe('Use this in a server channel.');
   });
 
   it("/status tells someone who hasn't played (or never signed in) so, only to them", async () => {

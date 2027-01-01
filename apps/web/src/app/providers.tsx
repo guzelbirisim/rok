@@ -2,6 +2,7 @@ import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
+import { HubProvider } from '@/features/hub/HubProvider';
 import { RoomProvider } from '@/features/room/RoomProvider';
 import { queryClient, TRPCProvider, trpcClient } from '@/lib/trpc';
 import { Toaster } from '@/ui/sonner';
@@ -13,7 +14,9 @@ export function Providers({ children }: { children: ReactNode }) {
       <QueryClientProvider client={queryClient}>
         <TRPCProvider trpcClient={trpcClient} queryClient={queryClient}>
           <ServerWatcher />
-          <RoomProvider>{children}</RoomProvider>
+          <RoomProvider>
+            <HubProvider>{children}</HubProvider>
+          </RoomProvider>
           <Toaster />
         </TRPCProvider>
       </QueryClientProvider>

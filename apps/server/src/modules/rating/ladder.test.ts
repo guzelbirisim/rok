@@ -1,6 +1,7 @@
-import type { RoomRef, StandardConfig } from '@rok/shared';
+import { BOARD_MIN_OPPONENTS, type RoomRef, type StandardConfig } from '@rok/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createLiveTestContext, type LiveTestContext, type Player, ROOM } from '../../sessions/testing';
+import { EVERYWHERE, playerRatings, ratingChanges } from './schema';
 
 let t: LiveTestContext;
 let alice: Player;
@@ -19,12 +20,18 @@ afterEach(() => t.close());
 const RAPID: StandardConfig = { timeControl: { initialMs: 600_000, incrementMs: 0 }, color: 'white', rated: true };
 
 /** Alice (white) challenges Bob; they play `moves`, then `quitter` resigns. Returns the session id. */
-async function game(config: StandardConfig, quitter: Player | null, moves = ['e2e4', 'e7e5'], room: RoomRef = ROOM): Promise<string> {
-  const challenge = await alice.api.lobby.challenge({ room, to: bob.id, setup: { mode: 'standard', config } });
-  const { sessionId: id } = await bob.api.lobby.accept({ id: challenge.id });
+async function game(
+  config: StandardConfig,
+  quitter: Player | null,
+  moves = ['e2e4', 'e7e5'],
+  room: RoomRef = ROOM,
+  black: Player = bob,
+): Promise<string> {
+  const challenge = await alice.api.lobby.challenge({ room, to: black.id, setup: { mode: 'standard', config } });
+  const { sessionId: id } = await black.api.lobby.accept({ id: challenge.id });
   const send = (who: Player, command: Parameters<Player['api']['sessions']['command']>[0]['command']) =>
     who.api.sessions.command({ id, rev: t.services.sessions.view(id, null).rev, command });
-  for (const [ply, uci] of moves.entries()) await send(ply % 2 === 0 ? alice : bob, { type: 'move', uci, ply });
+  for (const [ply, uci] of moves.entries()) await send(ply % 2 === 0 ? alice : black, { type: 'move', uci, ply });
   if (quitter) await send(quitter, { type: 'resign' });
   return id;
 }
@@ -56,6 +63,38 @@ describe('player ratings', () => {
     await bob.api.sessions.command({ id: blitz, rev: t.services.sessions.view(blitz, null).rev, command: { type: 'resign' } });
     const casual = await game({ ...RAPID, rated: false }, null);
     expect(await bob.api.rating.seats({ sessionId: casual })).toEqual({});
+  });
+
+  it('tells the history game by game, and a tier only the first time it is reached', async () => {
+    // Alice settled at 998, a whisker under Silver.
+    const at = t.time.now() - 1_000;
+    const base = { userId: alice.id, serverId: EVERYWHERE, pool: 'rapid' as const };
+    const counts = { wins: 9, draws: 0, losses: 9, peak: 998, opponents: 9 };
+    t.services.db
+      .insert(playerRatings)
+      .values({ ...base, rating: 998, sd: 60, ...counts, updatedAt: at })
+      .run();
+    t.services.db
+      .insert(ratingChanges)
+      .values({ ...base, gameId: 'old', ratingBefore: 988, sdBefore: 60, ratingAfter: 998, sdAfter: 60, at })
+      .run();
+    const first = gameIdOf(await game(RAPID, bob));
+    const change = await alice.api.rating.game({ id: first });
+    expect(change!.overall.white.after.rating).toBeGreaterThanOrEqual(1000);
+    // Bob is still settling, so he has no tier to reach.
+    expect(change!.newTier).toEqual({ white: true, black: false });
+    t.time.advance(1_000);
+    const second = gameIdOf(await game(RAPID, bob));
+    expect((await alice.api.rating.game({ id: second }))!.newTier.white).toBe(false);
+
+    const history = await t.base.anon.rating.history({ userId: alice.id, scope: 'global', pool: 'rapid' });
+    expect(history.map((h) => [h.gameId, h.opponent?.name ?? null])).toEqual([
+      ['old', null],
+      [first, 'bob'],
+      [second, 'bob'],
+    ]);
+    expect(history[0]).toMatchObject({ rating: 998, change: 10 });
+    expect(history[1]!.change).toBe(history[1]!.rating - 998);
   });
 
   it('counts a game only once, also when its end is reported again', async () => {
@@ -91,27 +130,73 @@ describe('player ratings', () => {
     });
   });
 
-  it('ranks settled players and lists newcomers without a rank', async () => {
-    const sessionIds: string[] = [];
-    for (let i = 0; i < 10; i++) {
-      sessionIds.push(await game(RAPID, i % 5 === 0 ? alice : bob));
-      t.time.advance(1000);
+  it('gives a place for settled ratings against enough different people', async () => {
+    const others: Player[] = [];
+    for (let i = 0; i < BOARD_MIN_OPPONENTS; i++) {
+      const p = t.signIn(`1${i}`, `guest${i}`);
+      await p.join();
+      others.push(p);
+    }
+    for (let round = 0; round < 4; round++) {
+      for (const [i, p] of others.entries()) {
+        // Alone against Alice, nobody else reaches the minimum of opponents.
+        await game(RAPID, round === 0 && i < 2 ? alice : p, undefined, ROOM, p);
+        t.time.advance(1000);
+        if (round === 0 && i < BOARD_MIN_OPPONENTS - 1) {
+          const { me } = await alice.api.rating.board({ scope: 'global', pool: 'rapid' });
+          expect(me).toMatchObject({ rank: null, opponents: i + 1 });
+        }
+      }
     }
     const carol = t.signIn('3', 'carol');
     const board = await carol.api.rating.board({ scope: 'global', pool: 'rapid' });
-    expect(board.entries.map((e) => [e.rank, e.user.name, e.games, e.provisional])).toEqual([
-      [1, 'alice', 10, false],
-      [2, 'bob', 10, false],
-    ]);
+    expect(board.entries[0]).toMatchObject({ rank: 1, user: { name: 'alice' }, games: 20, provisional: false, opponents: 5 });
+    expect(board.entries.slice(1).map((e) => e.rank)).toEqual([null, null, null, null, null]);
     expect(board.me).toBeNull();
-    expect((await bob.api.rating.board({ scope: 'global', pool: 'rapid' })).me).toMatchObject({ rank: 2 });
     expect((await bob.api.rating.board({ scope: 'global', pool: 'bullet' })).entries).toEqual([]);
     await expect(alice.api.rating.board({ scope: 'guild', pool: 'rapid' })).rejects.toMatchObject({ code: 'PRECONDITION_FAILED' });
 
     const [mine] = await alice.api.rating.player({ userId: alice.id });
-    expect(mine).toMatchObject({ provisional: false, wins: 8, losses: 2 });
+    expect(mine).toMatchObject({ provisional: false, wins: 18, losses: 2 });
     expect(mine!.peak).toBeGreaterThanOrEqual(mine!.rating);
-    expect(mine!.history).toHaveLength(10);
+    expect(mine!.history).toHaveLength(20);
+
+    // Hiding takes you off for others; you still see your own row.
+    await alice.api.hub.setPrefs({ hideFromBoard: true });
+    expect((await carol.api.rating.board({ scope: 'global', pool: 'rapid' })).entries.map((e) => e.user.name)).not.toContain('alice');
+    expect((await alice.api.rating.board({ scope: 'global', pool: 'rapid' })).me).toMatchObject({ rank: null, games: 20 });
+    await alice.api.hub.setPrefs({ hideFromBoard: false });
+    await t.signIn('99', 'boss').api.maintain.suspend({ userId: alice.id, days: 1, reason: 'engine' });
+    expect((await carol.api.rating.board({ scope: 'global', pool: 'rapid' })).entries.map((e) => e.user.name)).not.toContain('alice');
+  });
+
+  it('counts the same two people less and less over a day, and fully again the next', async () => {
+    const weightOf = async (id: string) => (await alice.api.rating.game({ id: gameIdOf(id) }))!.weight;
+    const weights: number[] = [];
+    for (let i = 0; i < 5; i++) weights.push(await weightOf(await game(RAPID, i % 2 ? alice : bob)));
+    expect(weights).toEqual([1, 1, 0.5, 0.25, 0.1]);
+    // Another speed doesn't start the count over; another day does.
+    expect(await weightOf(await game({ ...RAPID, timeControl: { initialMs: 180_000, incrementMs: 0 } }, bob))).toBe(0.1);
+    t.time.advance(24 * 60 * 60_000);
+    expect(await weightOf(await game(RAPID, bob))).toBe(1);
+  });
+
+  it('starts a new player at the level they picked, until their first rated game', async () => {
+    expect(await alice.api.hub.prefs()).toMatchObject({ startLevel: null, canPickLevel: true });
+    await alice.api.hub.setPrefs({ startLevel: 'strong' });
+    const id = gameIdOf(await game(RAPID, bob));
+    expect((await alice.api.rating.game({ id }))!.overall).toMatchObject({
+      white: { before: { rating: 1600, provisional: true } },
+      black: { before: { rating: 800 } },
+    });
+    expect((await alice.api.hub.prefs()).canPickLevel).toBe(false);
+    await expect(alice.api.hub.setPrefs({ startLevel: 'new' })).rejects.toMatchObject({ code: 'CONFLICT' });
+  });
+
+  it("doesn't rate games against a suspended player", async () => {
+    await t.signIn('99', 'boss').api.maintain.suspend({ userId: bob.id, days: 1, reason: 'engine' });
+    await game(RAPID, bob);
+    expect(await alice.api.rating.player({ userId: alice.id })).toEqual([]);
   });
 
   it('gives every Discord server its own ratings beside the overall ones', async () => {

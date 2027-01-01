@@ -1,16 +1,24 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import type { PublicUser, RoomRef, RoomSnapshot, SessionView } from '@rok/shared';
+import type { HubView, PublicUser, RoomRef, RoomSnapshot, SessionView } from '@rok/shared';
 import { z } from 'zod';
 import type { ChessEngine } from '../engine/engine';
 import { modes as defaultModes } from '../modes';
 import { ChaosQueueService } from '../modules/chaos/service';
+import { FriendsService } from '../modules/friends/service';
+import { HubService } from '../modules/hub/service';
 import { LobbyService } from '../modules/lobby/service';
+import { OpponentAlerts } from '../modules/matchmaking/alerts';
+import { MatchmakingService } from '../modules/matchmaking/service';
 import { LadderService } from '../modules/rating/ladder';
 import { ReactionService } from '../modules/reactions/service';
 import { RoomBoardsService } from '../modules/rooms/service';
+import { SafetyService } from '../modules/safety/service';
+import { ArenaResultsService } from '../modules/tournaments/arenaResults';
+import { OpenArenaService } from '../modules/tournaments/openArena';
 import { TournamentService } from '../modules/tournaments/service';
 import { DeployState } from '../platform/deploy';
 import { EventBus } from '../platform/events';
+import { PresenceService } from '../platform/presence';
 import { RoomService } from '../platform/rooms';
 import type { Services } from '../services';
 import { createTestContext, feed, type TestApi } from '../testing';
@@ -79,38 +87,44 @@ export async function createLiveTestContext(options: LiveTestOptions = {}) {
   const base = await createTestContext({ engine: options.engine });
   // Replaced below by one on fake time; the base one would beat on real time into the same database.
   base.services.sessions.stop();
+  base.services.openArena.stop();
+  base.services.arenaResults.stop();
+  base.services.opponentAlerts.stop();
   const time = new FakeTime();
 
   const build = (): Services => {
     const events = new EventBus();
     const deploy = new DeployState({ events, time, version: 'test' });
     const rooms = new RoomService(base.discord, events, deploy, 0, () => 0);
-    const sessions = new SessionService({
-      db: base.services.db,
-      events,
-      rooms,
-      games: base.services.games,
-      modes: options.modes ?? defaultModes,
-      time,
-      random: options.random ?? (() => 0),
-      engine: base.services.engine,
-      deploy,
-    });
+    const { db, games, users, engine } = base.services;
+    const random = options.random ?? (() => 0);
+    const safety = new SafetyService({ db, events, users, games, time, maintainers: base.services.env.MAINTAINER_IDS });
+    const modes = options.modes ?? defaultModes;
+    const sessions = new SessionService({ db, events, rooms, games, modes, time, random, engine, deploy, guard: safety });
+    const presence = new PresenceService({ events, time });
+    const ladder = new LadderService({ db, events, games, users, rooms, safety });
+    const tournaments = new TournamentService({ db, events, rooms, sessions, presence, safety, time, random });
+    const matchmaking = new MatchmakingService({ db, events, presence, sessions, ladder, safety, time, random });
+    const friends = new FriendsService({ events, presence, sessions, safety, users, games, time });
+    const { discord } = base;
+    const membersOf = (guildId: string, ids: readonly string[]) => base.services.daily.boards.membersAmong(guildId, ids);
     return {
       ...base.services,
       events,
       deploy,
       rooms,
       sessions,
-      lobby: new LobbyService({ rooms, events, sessions, time }),
-      tournaments: new TournamentService({ db: base.services.db, events, rooms, sessions, time, random: options.random ?? (() => 0) }),
-      ladder: new LadderService({
-        db: base.services.db,
-        events,
-        games: base.services.games,
-        users: base.services.users,
-        rooms,
-      }),
+      presence,
+      safety,
+      ladder,
+      matchmaking,
+      friends,
+      hub: new HubService({ events, presence, sessions, matchmaking, friends, safety, tournaments, time }),
+      lobby: new LobbyService({ rooms, events, sessions, safety, time }),
+      tournaments,
+      openArena: new OpenArenaService({ db, discord, tournaments, time, siteUrl: null }),
+      arenaResults: new ArenaResultsService({ db, events, discord, tournaments, users, safety, time, membersOf, siteUrl: null }),
+      opponentAlerts: new OpponentAlerts({ db, events, discord, sessions, ladder, safety, matchmaking, time, siteUrl: null }),
       roomBoards: new RoomBoardsService({ events, rooms, sessions, time }),
       chaosQueue: new ChaosQueueService({ rooms, events, sessions, time }),
       reactions: new ReactionService({
@@ -135,6 +149,14 @@ export async function createLiveTestContext(options: LiveTestOptions = {}) {
     for (const close of [...open]) await close();
     services.sessions.stop();
     services.deploy.stop();
+    services.openArena.stop();
+    services.arenaResults.stop();
+    services.opponentAlerts.stop();
+    services.matchmaking.stop();
+    services.friends.stop();
+    services.hub.stop();
+    services.presence.stop();
+    services.safety.stop();
     services.lobby.stop();
     services.tournaments.stop();
     services.roomBoards.stop();
@@ -201,6 +223,14 @@ export class Player {
     const snapshots = feed<RoomSnapshot>(iterable);
     await snapshots.next();
     return { snapshots, leave: close };
+  }
+
+  /** Opens Rok's hub (being online anywhere) and returns its feed (first view already pulled). */
+  async online() {
+    const { iterable, close } = await this.subscribe((api) => api.hub.watch());
+    const views = feed<HubView>(iterable);
+    await views.next();
+    return { views, leave: close };
   }
 
   /** Opens the session and returns its view feed (first view already pulled). */

@@ -1,5 +1,15 @@
 msgid ""
 msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language: \n"
+"Language-Team: \n"
+"Content-Type: \n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
 
 #. js-lingui-explicit-id
 #: apps/server/src/trpc/context.ts
@@ -180,7 +190,9 @@ msgid "You're already at a table. Stand up there first."
 msgstr "Zaten bir masadasın. Önce oradan kalk."
 
 #. js-lingui-explicit-id
+#: apps/server/src/modules/friends/service.ts
 #: apps/server/src/modules/lobby/service.ts
+#: apps/server/src/modules/matchmaking/service.ts
 #: apps/server/src/sessions/service.ts
 msgid "Finish your game first."
 msgstr "Önce oyununu bitir."
@@ -224,6 +236,37 @@ msgstr "Bu Etkinlik'te değilsin"
 #: apps/server/src/platform/rooms.ts
 msgid "Open Rok in a Discord server to see its board"
 msgstr "Tablosunu görmek için Rok'u bir Discord sunucusunda aç"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/tournaments/arenaResults.ts
+msgid "{name}, {points, plural, one {# point} other {# points}}"
+msgstr "{name}, {points, plural, one {# puan} other {# puan}}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/tournaments/arenaResults.ts
+msgid "Open Arena results"
+msgstr "Açık Arena sonuçları"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/tournaments/arenaResults.ts
+msgid "{games, plural, one {# game} other {# games}}, {players, plural, one {# player} other {# players}}"
+msgstr "{games, plural, one {# oyun} other {# oyun}}, {players, plural, one {# oyuncu} other {# oyuncu}}"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/tournaments/arenaResults.ts
+msgid "Best from this server: {line} (place {rank})"
+msgstr "Bu sunucunun en iyisi: {line} ({rank}. sıra)"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/tournaments/openArena.ts
+msgid "⚔️ The Open Arena starts in {minutes, plural, one {# minute} other {# minutes}}. Everyone is welcome!"
+msgstr "⚔️ Açık Arena {minutes, plural, one {# dakika} other {# dakika}} sonra başlıyor. Herkes davetli!"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/reminders.ts
+#: apps/server/src/modules/tournaments/openArena.ts
+msgid "You can turn these reminders off in Settings."
+msgstr "Bu hatırlatmaları Ayarlar'dan kapatabilirsin."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/tournaments/service.ts
@@ -321,6 +364,43 @@ msgid "You just shared a game. Try again in a few seconds."
 msgstr "Az önce bir oyun paylaştın. Birkaç saniye sonra tekrar dene."
 
 #. js-lingui-explicit-id
+#: apps/server/src/modules/safety/router.ts
+msgid "Page not found"
+msgstr "Sayfa bulunamadı"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/safety/service.ts
+msgid "You can't block yourself"
+msgstr "Kendini engelleyemezsin"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/friends/service.ts
+#: apps/server/src/modules/profile/router.ts
+#: apps/server/src/modules/safety/service.ts
+msgid "User not found"
+msgstr "Kullanıcı bulunamadı"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/safety/service.ts
+msgid "Your block list is full. Unblock someone first."
+msgstr "Engel listen dolu. Önce birinin engelini kaldır."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/safety/service.ts
+msgid "You can't report yourself"
+msgstr "Kendini şikayet edemezsin"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/safety/service.ts
+msgid "Maintainers can't be suspended"
+msgstr "Yöneticiler askıya alınamaz"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/safety/service.ts
+msgid "Your account is suspended from games with people outside your rooms. You can still play with friends in a room."
+msgstr "Hesabın, odaların dışındaki kişilerle oyunlardan men edildi. Bir odada arkadaşlarınla oynamaya devam edebilirsin."
+
+#. js-lingui-explicit-id
 #: apps/server/src/modules/reactions/service.ts
 msgid "Open the game to send reactions"
 msgstr "Tepki göndermek için oyunu aç"
@@ -342,11 +422,42 @@ msgid "Only the players and people in the room can react here."
 msgstr "Burada yalnızca oyuncular ve odadakiler tepki gönderebilir."
 
 #. js-lingui-explicit-id
-#: apps/server/src/modules/profile/router.ts
-msgid "User not found"
-msgstr "Kullanıcı bulunamadı"
+#: apps/server/src/modules/matchmaking/alerts.ts
+msgid "⚔️ Someone near your rating is looking for a {clocks} game right now. Open Rok and tap Find an opponent!"
+msgstr "⚔️ Puanı seninkine yakın biri şu an {clocks} oyunu arıyor. Rok'u aç ve Rakip bul'a dokun!"
 
 #. js-lingui-explicit-id
+#: apps/server/src/modules/matchmaking/alerts.ts
+msgid "At most {max} of these a day. You can turn them off in Settings."
+msgstr "Bunlardan günde en fazla {max} tane gelir. Ayarlar'dan kapatabilirsin."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/matchmaking/service.ts
+msgid "Find an opponent is closed right now. Try again later."
+msgstr "Rakip bul şu an kapalı. Daha sonra tekrar dene."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/matchmaking/service.ts
+msgid "You missed a few games in a row. Searching opens again in a moment."
+msgstr "Art arda birkaç oyunu kaçırdın. Arama birazdan yeniden açılır."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/matchmaking/service.ts
+msgid "Connection lost. Try again."
+msgstr "Bağlantı koptu. Tekrar dene."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/matchmaking/service.ts
+msgid "We already found someone. Answer that first."
+msgstr "Zaten birini bulduk. Önce ona cevap ver."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/matchmaking/service.ts
+msgid "That game is gone. Still looking for another one."
+msgstr "O oyun artık yok. Başka bir tane aranıyor."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/friends/service.ts
 #: apps/server/src/modules/lobby/service.ts
 msgid "That challenge is no longer open."
 msgstr "Bu meydan okuma artık açık değil."
@@ -357,11 +468,19 @@ msgid "This challenge expired."
 msgstr "Bu meydan okumanın süresi doldu."
 
 #. js-lingui-explicit-id
+#: apps/server/src/modules/friends/service.ts
 #: apps/server/src/modules/lobby/service.ts
 msgid "{name} is in a game right now."
 msgstr "{name} şu an bir oyunda."
 
 #. js-lingui-explicit-id
+#: apps/server/src/modules/friends/service.ts
+#: apps/server/src/modules/lobby/service.ts
+msgid "{name} can't be challenged right now."
+msgstr "{name} şu an meydan okuma alamıyor."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/friends/service.ts
 #: apps/server/src/modules/lobby/service.ts
 msgid "You can't challenge yourself"
 msgstr "Kendine meydan okuyamazsın"
@@ -372,11 +491,13 @@ msgid "They're not in this room anymore"
 msgstr "Artık bu odada değil"
 
 #. js-lingui-explicit-id
+#: apps/server/src/modules/friends/service.ts
 #: apps/server/src/modules/lobby/service.ts
 msgid "Challenges are for 1v1 games. Open a table instead."
 msgstr "Meydan okumalar 1'e 1 oyunlar için. Onun yerine bir masa aç."
 
 #. js-lingui-explicit-id
+#: apps/server/src/modules/friends/service.ts
 #: apps/server/src/modules/lobby/service.ts
 msgid "You can have {max} open challenges at a time. Cancel one first."
 msgstr "Aynı anda en fazla {max} açık meydan okuman olabilir. Önce birini geri al."
@@ -425,6 +546,11 @@ msgstr "Bugünkü Günlük görevde ne durumda olduğunu gör"
 #: apps/server/src/modules/interactions/commands.ts
 msgid "Share your Daily quest result in this chat"
 msgstr "Günlük görev sonucunu bu sohbette paylaş"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/commands.ts
+msgid "Post each Open Arena's results in this channel, or stop"
+msgstr "Her Açık Arena'nın sonuçlarını bu kanalda paylaş ya da durdur"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/commands.ts
@@ -507,6 +633,41 @@ msgid "Play now!"
 msgstr "Şimdi oyna!"
 
 #. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/optIn.ts
+msgid "Discord won't let Rok message you. Allow direct messages, and add Rok to your account or join a server that has it."
+msgstr "Discord, Rok'un sana yazmasına izin vermiyor. Özel mesajlara izin ver ve Rok'u hesabına ekle ya da Rok'un olduğu bir sunucuya katıl."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/routes.ts
+msgid "Use this in a server channel."
+msgstr "Bunu bir sunucu kanalında kullan."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/routes.ts
+msgid "Done. Open Arena results will show up here every day."
+msgstr "Tamam. Açık Arena sonuçları her gün burada görünecek."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/routes.ts
+msgid "Done. No more Open Arena results in this channel."
+msgstr "Tamam. Bu kanalda artık Açık Arena sonuçları yok."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/routes.ts
+msgid "Rok can't write here. Add Rok to this server with its bot, let it see this channel and send messages, then try again."
+msgstr "Rok buraya yazamıyor. Rok'u botuyla birlikte bu sunucuya ekle, bu kanalı görmesine ve mesaj göndermesine izin ver, sonra tekrar dene."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/routes.ts
+msgid "Discord is slow right now. If a message shows up here, it worked."
+msgstr "Discord şu an yavaş. Burada bir mesaj görünürse olmuş demektir."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/routes.ts
+msgid "That did not work. Try again in a moment."
+msgstr "Olmadı. Birazdan tekrar dene."
+
+#. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/routes.ts
 msgid "Press Play now! to open Rok."
 msgstr "Rok'u açmak için Şimdi oyna!'ya bas."
@@ -516,6 +677,11 @@ msgstr "Rok'u açmak için Şimdi oyna!'ya bas."
 #: apps/server/src/modules/interactions/routes.ts
 msgid "Someone"
 msgstr "Biri"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/hub/router.ts
+msgid "You already have a rating, so your games decide it now."
+msgstr "Zaten bir puanın var, artık onu oyunların belirler."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/games/service.ts
@@ -531,6 +697,11 @@ msgstr "Bu PGN yüklenemedi: {reason}"
 #: apps/server/src/modules/games/service.ts
 msgid "Move times must match the number of moves"
 msgstr "Hamle süreleri hamle sayısıyla aynı olmalı"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/friends/service.ts
+msgid "You already challenged {name}."
+msgstr "{name} adlı oyuncuya zaten meydan okudun."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/card-images.ts
@@ -704,23 +875,8 @@ msgstr "Bugünkü görevi Rok'ta oyna"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/reminders.ts
-msgid "Streak reminders are on. I'll message you here when your Daily quest streak is about to end."
-msgstr "Seri hatırlatmaları açık. Günlük görev serin bitmek üzereyken sana buradan yazacağım."
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/daily/reminders.ts
-msgid "Discord won't let Rok message you. Allow direct messages, and add Rok to your account or join a server that has it."
-msgstr "Discord, Rok'un sana yazmasına izin vermiyor. Özel mesajlara izin ver ve Rok'u hesabına ekle ya da Rok'un olduğu bir sunucuya katıl."
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/daily/reminders.ts
 msgid "🔥 Your {days} day streak ends in {hours, plural, one {# hour} other {# hours}}. Play today's Daily quest to keep it, win or lose!"
 msgstr "🔥 {days} günlük serin {hours, plural, one {# saat} other {# saat}} sonra bitiyor. Korumak için bugünün Günlük görevini oyna, kazansan da kaybetsen de olur!"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/daily/reminders.ts
-msgid "You can turn these reminders off in Settings."
-msgstr "Bu hatırlatmaları Ayarlar'dan kapatabilirsin."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/service.ts

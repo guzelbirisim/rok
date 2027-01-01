@@ -43,6 +43,16 @@ export interface PlayerRating extends RatingValue {
   history: number[];
 }
 
+/** One rated game on a player's rating graph. */
+export interface RatingPoint {
+  gameId: string;
+  at: number;
+  /** After the game. */
+  rating: number;
+  change: number;
+  opponent: PublicUser | null;
+}
+
 /** What one rated game did to a player's rating. */
 export interface RatingChange {
   before: RatingValue;
@@ -56,12 +66,21 @@ export interface RatingChange {
 export interface GameRatingsView {
   pool: RatingPool;
   overall: Record<Color, RatingChange>;
+  /** How much the game counted for the overall ratings, 1 for a full one (`repeatWeight`). */
+  weight: number;
+  /** The overall rating reached a tier it had never been in. */
+  newTier: Record<Color, boolean>;
   server: Record<Color, RatingChange> | null;
 }
 
+/** Different opponents at one speed before a player gets a place on the Everyone board. */
+export const BOARD_MIN_OPPONENTS = 5;
+
 export interface RatingBoardEntry extends RatingValue {
-  /** Null while the rating is still settling. */
+  /** Null without a place yet: still settling, too few different opponents, or hidden. */
   rank: number | null;
+  /** Different opponents so far at this speed. */
+  opponents: number;
   user: PublicUser;
   games: number;
 }

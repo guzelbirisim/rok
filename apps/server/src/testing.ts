@@ -21,6 +21,7 @@ export const testEnv: Env = {
   CHESSCOM_CONTACT: 'tests',
   TELEMETRY_STORE: 'none',
   METRICS_HOST: '127.0.0.1',
+  MAINTAINER_IDS: ['99'],
 };
 
 /**
@@ -119,6 +120,10 @@ export async function createTestContext(overrides: Pick<ServiceOverrides, 'engin
     },
     close(): void {
       // Session timers (the heartbeat) and community lookups write to the database: they stop before it closes.
+      services.openArena.stop();
+      services.matchmaking.stop();
+      services.presence.stop();
+      services.safety.stop();
       services.sessions.stop();
       services.communities.stop();
       database.sqlite.close();

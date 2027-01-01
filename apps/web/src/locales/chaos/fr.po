@@ -6,6 +6,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: @lingui/cli\n"
 "Language: fr\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
 
 #: apps/web/src/features/chaos/ChaosPage.tsx
 msgid "{a} vs {b}"
@@ -257,6 +263,10 @@ msgstr "Duel Chaos"
 msgid "Chaos Free-for-all"
 msgstr "Chaos chacun pour soi"
 
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Chaos with friends"
+msgstr "Chaos entre amis"
+
 #: apps/web/src/features/chaos/copy.ts
 msgid "Check the enemy king three times to win."
 msgstr "Mets le roi adverse en échec trois fois pour gagner."
@@ -264,6 +274,10 @@ msgstr "Mets le roi adverse en échec trois fois pour gagner."
 #: apps/web/src/features/modes/chaos/index.ts
 msgid "Chess with a twist. Each game picks its rules; they show as chips above the board. Tap one to read it."
 msgstr "Les échecs, avec une surprise. Chaque partie tire ses règles, affichées en étiquettes au-dessus de l'échiquier. Touches-en une pour la lire."
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Chess with the rules turned upside down. Open a room and send the link around to play."
+msgstr "Les échecs avec les règles à l'envers. Ouvre un salon et partage le lien pour jouer."
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Chess960"

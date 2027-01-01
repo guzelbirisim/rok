@@ -13,7 +13,9 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ChaosRouteImport } from './routes/chaos'
 import { Route as ComputerRouteImport } from './routes/computer'
 import { Route as DailyRouteImport } from './routes/daily'
+import { Route as FriendsRouteImport } from './routes/friends'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
+import { Route as MaintainRouteImport } from './routes/maintain'
 import { Route as PlayRouteImport } from './routes/play'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
@@ -63,9 +65,19 @@ const DailyRoute = DailyRouteImport.update({
   path: '/daily',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FriendsRoute = FriendsRouteImport.update({
+  id: '/friends',
+  path: '/friends',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LeaderboardRoute = LeaderboardRouteImport.update({
   id: '/leaderboard',
   path: '/leaderboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MaintainRoute = MaintainRouteImport.update({
+  id: '/maintain',
+  path: '/maintain',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlayRoute = PlayRouteImport.update({
@@ -214,7 +226,9 @@ export interface FileRoutesByFullPath {
   '/chaos': typeof ChaosRoute
   '/computer': typeof ComputerRoute
   '/daily': typeof DailyRoute
+  '/friends': typeof FriendsRoute
   '/leaderboard': typeof LeaderboardRoute
+  '/maintain': typeof MaintainRoute
   '/play': typeof PlayRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
@@ -249,7 +263,9 @@ export interface FileRoutesByTo {
   '/chaos': typeof ChaosRoute
   '/computer': typeof ComputerRoute
   '/daily': typeof DailyRoute
+  '/friends': typeof FriendsRoute
   '/leaderboard': typeof LeaderboardRoute
+  '/maintain': typeof MaintainRoute
   '/play': typeof PlayRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
@@ -285,7 +301,9 @@ export interface FileRoutesById {
   '/chaos': typeof ChaosRoute
   '/computer': typeof ComputerRoute
   '/daily': typeof DailyRoute
+  '/friends': typeof FriendsRoute
   '/leaderboard': typeof LeaderboardRoute
+  '/maintain': typeof MaintainRoute
   '/play': typeof PlayRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
@@ -322,7 +340,9 @@ export interface FileRouteTypes {
     | '/chaos'
     | '/computer'
     | '/daily'
+    | '/friends'
     | '/leaderboard'
+    | '/maintain'
     | '/play'
     | '/privacy'
     | '/profile'
@@ -357,7 +377,9 @@ export interface FileRouteTypes {
     | '/chaos'
     | '/computer'
     | '/daily'
+    | '/friends'
     | '/leaderboard'
+    | '/maintain'
     | '/play'
     | '/privacy'
     | '/profile'
@@ -392,7 +414,9 @@ export interface FileRouteTypes {
     | '/chaos'
     | '/computer'
     | '/daily'
+    | '/friends'
     | '/leaderboard'
+    | '/maintain'
     | '/play'
     | '/privacy'
     | '/profile'
@@ -428,7 +452,9 @@ export interface RootRouteChildren {
   ChaosRoute: typeof ChaosRoute
   ComputerRoute: typeof ComputerRoute
   DailyRoute: typeof DailyRoute
+  FriendsRoute: typeof FriendsRoute
   LeaderboardRoute: typeof LeaderboardRoute
+  MaintainRoute: typeof MaintainRoute
   PlayRoute: typeof PlayRoute
   PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
@@ -489,11 +515,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DailyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/friends': {
+      id: '/friends'
+      path: '/friends'
+      fullPath: '/friends'
+      preLoaderRoute: typeof FriendsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/leaderboard': {
       id: '/leaderboard'
       path: '/leaderboard'
       fullPath: '/leaderboard'
       preLoaderRoute: typeof LeaderboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/maintain': {
+      id: '/maintain'
+      path: '/maintain'
+      fullPath: '/maintain'
+      preLoaderRoute: typeof MaintainRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/play': {
@@ -700,7 +740,9 @@ const rootRouteChildren: RootRouteChildren = {
   ChaosRoute: ChaosRoute,
   ComputerRoute: ComputerRoute,
   DailyRoute: DailyRoute,
+  FriendsRoute: FriendsRoute,
   LeaderboardRoute: LeaderboardRoute,
+  MaintainRoute: MaintainRoute,
   PlayRoute: PlayRoute,
   PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,

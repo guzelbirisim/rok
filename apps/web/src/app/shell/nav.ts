@@ -17,7 +17,7 @@ export interface NavItem {
 
 /** Main destinations, shared by the top bar and the bottom tab bar. */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { href: '/play', label: msg`Play`, icon: Swords, also: ['/computer', '/tournaments'], home: 'play' },
+  { href: '/play', label: msg`Play`, icon: Swords, also: ['/computer', '/friends', '/tournaments', '/leaderboard'], home: 'play' },
   { href: '/chaos', label: msg`Chaos`, icon: Dices, chip: msg`Beta`, home: 'chaos' },
   { href: '/learn', label: msg`Learn`, icon: GraduationCap },
   { href: '/daily', label: msg`Quest`, icon: Target },
@@ -25,7 +25,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     href: '/profile',
     label: msg({ message: 'You', context: 'nav tab for your profile' }),
     icon: CircleUserRound,
-    also: ['/games', '/settings', '/u', '/leaderboard'],
+    also: ['/games', '/settings', '/u', '/maintain'],
   },
 ];
 

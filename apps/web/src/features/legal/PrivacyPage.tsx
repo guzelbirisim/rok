@@ -54,7 +54,45 @@ export function PrivacyPage() {
           <li>
             <Trans>
               <strong>Ratings.</strong> Your Bullet, Blitz and Rapid ratings from rated games, overall and in each Discord server you play
-              in, and how each game changed them. They show on your profile, on the leaderboard and next to your name in rated games.
+              in, and how each game changed them, plus the starting level you picked. They show on your profile, on the leaderboard and next
+              to your name in rated games. Settings can hide you from the leaderboards.
+            </Trans>
+          </li>
+          <li>
+            <Trans>
+              <strong>Discord friends, if you share them.</strong> Only when you open Friends and say yes, Discord gives this page your
+              friends list (the <code>relationships.read</code> permission). Rok never saves it. To find friends who play Rok, the page
+              sends our server short codes that thousands of accounts share, so we never learn who your other friends are. The ids of
+              friends who do play Rok are sent while the page is open, to show who's online, and are forgotten right after.
+            </Trans>
+          </li>
+          <li>
+            <Trans>
+              <strong>Whether you're online.</strong> While Rok is open, people on your Friends page, people who have you on theirs and
+              visitors of your profile can see that you're online or in a game. It's kept in memory only, and Settings can turn it off.
+              Everyone sees how many people are online, as a number.
+            </Trans>
+          </li>
+          <li>
+            <Trans>
+              <strong>Your choices about other players.</strong> Whether you show on leaderboards, show when you're online and take
+              challenges from outside your room, so they hold on every device.
+            </Trans>
+          </li>
+          <li>
+            <Trans>
+              <strong>Find an opponent.</strong> While you search, your name, avatar and ratings are kept in memory and shown to the player
+              we find. Afterwards we keep only how long searches took and how they and their games ended, without who it was, for 90 days.
+              If you turn on opponent alerts, we keep that choice, your language, and when and how many you got that day. Alerts never say
+              who is looking.
+            </Trans>
+          </li>
+          <li>
+            <Trans>
+              <strong>Blocks, reports, warnings and suspensions.</strong> Who you blocked, and reports you send or that are about you: who,
+              the reason picked, the game and when. Only the people who run Rok see reports, and the reported player isn't told who sent
+              them. Reports are deleted 180 days after they were dealt with. If you get a warning, we keep its reason and when for a year.
+              If an account is suspended, we keep the reason and until when.
             </Trans>
           </li>
           <li>
@@ -76,7 +114,8 @@ export function PrivacyPage() {
           </li>
           <li>
             <Trans>
-              <strong>Tournaments</strong> you host or join, with pairings and results.
+              <strong>Tournaments</strong> you host or join, with pairings and results. If you turn on Open Arena reminders, that choice,
+              your language and which arena the last one was for.
             </Trans>
           </li>
           <li>
@@ -209,7 +248,7 @@ export function PrivacyPage() {
           </li>
           <li>
             <Trans>
-              <code>chessdc.settings</code>: board, pieces, sounds, tips and usage data settings. We don't keep settings on our server.
+              <code>chessdc.settings</code>: board, pieces, sounds, tips and usage data settings. These stay on your device.
             </Trans>
           </li>
           <li>
@@ -223,6 +262,12 @@ export function PrivacyPage() {
               Games against the computer and coach training in progress (<code>chessdc.computer.*</code>, <code>chessdc.learn.*</code>),
               cached game reviews (<code>chessdc.review.*</code>), small choices like <code>chessdc.simul.autoJump</code>, and the last
               What's new note you saw (<code>rok.whatsNewSeen</code>).
+            </Trans>
+          </li>
+          <li>
+            <Trans>
+              <code>rok.discordFriends</code>: that you shared your Discord friends before, so the Friends page doesn't ask again. Not the
+              friends themselves.
             </Trans>
           </li>
           <li>
@@ -256,7 +301,14 @@ export function PrivacyPage() {
             and counts you among that chat's players on its Daily quest posts. <code>/status</code> only shows you what Rok already has.
             When you share a recap or a game, you pick the chats in Discord's own share window; Rok uploads the picture to Discord for you
             and doesn't keep your Discord sign-in. If you turn on streak reminders in Settings, Rok sends you a direct message before your
-            streak ends, until you turn them off.
+            streak ends, until you turn them off. Open Arena reminders and opponent alerts work the same way.
+          </Trans>
+        </p>
+        <p>
+          <Trans>
+            When someone who manages a server uses <code>/arena-results</code>, Rok posts each Open Arena's results in that channel: the
+            names and points of the top three and of the server's best player. We keep the server, the channel and its language until it's
+            turned off. Players who chose not to show on leaderboards are left out.
           </Trans>
         </p>
       </LegalSection>
@@ -282,8 +334,8 @@ export function PrivacyPage() {
         <ul>
           <li>
             <Trans>
-              <strong>Discord</strong>: sign-in, the Activity, avatars, the messages Rok sends as replies when someone opens it, and
-              pictures you choose to share. Discord's own privacy policy covers what Discord does.
+              <strong>Discord</strong>: sign-in, the Activity, avatars, your friends list if you share it, the messages Rok sends as replies
+              when someone opens it, and pictures you choose to share. Discord's own privacy policy covers what Discord does.
             </Trans>
           </li>
           <li>
@@ -361,8 +413,9 @@ function UsageTopics() {
     ),
     games: (
       <Trans>
-        modes and game settings you pick (Chaos ones too), challenges, tables, simuls, rematches, gifts of time and watching all games, and
-        how games end: the mode, the reason, your result, and the rough length;
+        modes and game settings you pick (Chaos ones too), searches for an opponent, whether you shared your Discord friends (never who they
+        are), challenges, tables, simuls, rematches, gifts of time and watching all games, and how games end: the mode, the reason, your
+        result, and the rough length;
       </Trans>
     ),
     reactions: <Trans>reactions you send in a game: which emoji or sticker, and whether you dropped it on a square;</Trans>,

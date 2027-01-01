@@ -12,6 +12,8 @@ export interface ConfirmButtonProps extends Omit<ButtonProps, 'onClick' | 'title
   description?: Text;
   illustration?: IllustrationName;
   confirmLabel: Text;
+  /** The way out; default "Keep going". */
+  cancelLabel?: Text;
   confirmVariant?: ButtonProps['variant'];
   onConfirm: () => void;
   children: ReactNode;
@@ -23,6 +25,7 @@ export function ConfirmButton({
   description,
   illustration = 'dizzyFace',
   confirmLabel,
+  cancelLabel,
   confirmVariant = 'danger',
   onConfirm,
   children,
@@ -43,9 +46,7 @@ export function ConfirmButton({
         </DialogHeader>
         <DialogFooter className="grid grid-cols-2 gap-2">
           <DialogClose asChild>
-            <Button variant="secondary">
-              <Trans>Keep going</Trans>
-            </Button>
+            <Button variant="secondary">{cancelLabel ? renderText(i18n, cancelLabel) : <Trans>Keep going</Trans>}</Button>
           </DialogClose>
           <Button
             variant={confirmVariant}

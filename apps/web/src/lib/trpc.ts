@@ -60,16 +60,23 @@ wsClient.connectionState.subscribe({
   },
 });
 
+const httpOptions = {
+  url: '/api/trpc',
+  // The server refuses bigger batches (MAX_HTTP_BATCH).
+  maxItems: 10,
+  headers: () => ({ 'Accept-Language': activeLocale(), ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}) }),
+};
+
 export const trpcClient = createTRPCClient<AppRouter>({
   links: [
     splitLink({
       condition: (op) => op.type === 'subscription',
       true: [retryLink(transportRetry), wsLink({ client: wsClient })],
-      false: httpBatchLink({
-        url: '/api/trpc',
-        // The server refuses bigger batches (MAX_HTTP_BATCH).
-        maxItems: 10,
-        headers: () => ({ 'Accept-Language': activeLocale(), ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}) }),
+      false: splitLink({
+        // Friends' ids go in the body: a query's input is part of its address, which web servers write down.
+        condition: (op) => op.path === 'friends.board',
+        true: httpBatchLink({ ...httpOptions, methodOverride: 'POST' }),
+        false: httpBatchLink(httpOptions),
       }),
     }),
   ],

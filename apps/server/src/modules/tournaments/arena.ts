@@ -81,12 +81,19 @@ export interface ArenaPair {
 }
 
 /**
- * Pairs free players, best ranked first, each with the closest score still unpaired. Two players
- * who just met aren't paired again unless `allowRematch` (nobody else could ever be free); a
- * player without a partner waits for the next one to come free.
- * `free` is in standings order.
+ * Pairs free players, best ranked first, each with the closest score still unpaired. Nobody meets
+ * the player they just met while someone else in `reachable` (everyone free, or coming free soon)
+ * is left for them; a player without a partner waits for the next one to come free.
+ * `free` is in standings order. `apart` names pairs that must never meet (one blocked the other).
  */
-export function pairArena(free: readonly ArenaCandidate[], allowRematch: boolean, random: () => number): ArenaPair[] {
+export function pairArena(
+  free: readonly ArenaCandidate[],
+  reachable: readonly string[],
+  random: () => number,
+  apart: (a: string, b: string) => boolean = () => false,
+): ArenaPair[] {
+  const waitsForOthers = new Map(free.map((c) => [c.id, reachable.some((id) => id !== c.id && id !== c.lastOpponent && !apart(c.id, id))]));
+  const tooSoon = (a: ArenaCandidate, b: ArenaCandidate) => a.lastOpponent === b.id && waitsForOthers.get(a.id);
   const paired = new Set<string>();
   const pairs: ArenaPair[] = [];
   for (const [i, a] of free.entries()) {
@@ -94,7 +101,8 @@ export function pairArena(free: readonly ArenaCandidate[], allowRematch: boolean
     let best: ArenaCandidate | null = null;
     for (const b of free.slice(i + 1)) {
       if (paired.has(b.id)) continue;
-      if (!allowRematch && (a.lastOpponent === b.id || b.lastOpponent === a.id)) continue;
+      if (tooSoon(a, b) || tooSoon(b, a)) continue;
+      if (apart(a.id, b.id)) continue;
       if (!best || Math.abs(a.points - b.points) < Math.abs(a.points - best.points)) best = b;
     }
     if (!best) continue;

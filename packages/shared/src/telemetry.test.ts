@@ -60,6 +60,8 @@ const examples: { [N in TelemetryEventName]: TelemetryEventProps[N] } = {
   give_time: { mode: 'standard' },
   rematch: { action: 'offered', mode: 'handbrain' },
   watch_all: { action: 'focused' },
+  find_opponent: { action: 'search' },
+  friends: { action: 'connected' },
   simul: { role: 'host', boards: 4 },
   reaction: { emote: 'tomato' },
   chaos: { format: 'duel', variant: 'atomic', guests: true, fog: false, draft: false, rolled: true },

@@ -174,7 +174,7 @@ export class DailyService {
       discord: deps.discord,
       time: { ...time, now: this.now },
       streakOf: (userId) => this.streakInfo(userId),
-      questUrl: deps.buttons ? null : `${deps.siteUrl ?? ''}/daily`,
+      siteUrl: deps.buttons ? null : (deps.siteUrl ?? ''),
     });
     // Restart recovery: attempts that finished before the check ran get it now.
     this.quality.resume();

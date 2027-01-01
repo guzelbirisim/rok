@@ -1,6 +1,6 @@
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { PAIRINGS_WINDOW, type PairingView, type TournamentView } from '@rok/shared';
+import { OPEN_COMMUNITY, PAIRINGS_WINDOW, type PairingView, type TournamentView } from '@rok/shared';
 import { useMutation, useQueries } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import {
@@ -43,7 +43,7 @@ import { describeTimeControl } from '../modes/shared/timeControl';
 import { TournamentWatch } from '../watch/TournamentWatch';
 import { Crosstable } from './Crosstable';
 import { FormatHowTo } from './FormatHowTo';
-import { FORMAT_LABEL, formatCountdown, pointsLabel, STATUS_LABEL, scoreFor } from './format';
+import { FORMAT_LABEL, formatCountdown, pointsLabel, STATUS_LABEL, scoreFor, tournamentName } from './format';
 import { HINTS } from './howTo';
 import { Podium } from './Podium';
 import { StandingsBoard } from './StandingsBoard';
@@ -93,9 +93,12 @@ export function TournamentPage({ id }: { id: string }) {
             <TabsTrigger value="standings">
               <Trans>Standings</Trans>
             </TabsTrigger>
-            <TabsTrigger value="watch">
-              <EyeIcon /> <Trans>Watch</Trans>
-            </TabsTrigger>
+            {/* Mini boards come from the room; the Open Arena has none, and its games are under Recent games. */}
+            {view.communityId !== OPEN_COMMUNITY && (
+              <TabsTrigger value="watch">
+                <EyeIcon /> <Trans>Watch</Trans>
+              </TabsTrigger>
+            )}
           </TabsList>
           <TabsContent value="watch">
             <TournamentWatch tournamentId={view.id} inRoom={room.ready} />
@@ -205,7 +208,7 @@ function Header({ view }: { view: TournamentView }) {
           </span>
           {mine && !mine.withdrawn && view.playerCount > 3 && <span className="tabular-nums text-star">· {t`#${rank} of ${of}`}</span>}
         </span>
-        <h1 className="arcade-title text-2xl break-words sm:text-4xl">{view.name}</h1>
+        <h1 className="arcade-title text-2xl break-words sm:text-4xl">{tournamentName(view, i18n)}</h1>
       </div>
       <span className="mb-1 shrink-0">
         <FormatHowTo format={view.format} size="sm" firstTime />
@@ -507,7 +510,7 @@ function PlayerName({ user, won }: { user: PairingView['white']; won: boolean })
 
 /** Picture-in-picture: your rank, your points and the clock. */
 function TournamentCompact({ view, skew }: { view: TournamentView; skew: number }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const me = useUser();
   const now = useNow(1000) + skew;
   const mine = view.standings.find((s) => s.user.id === me.id);
@@ -524,7 +527,7 @@ function TournamentCompact({ view, skew }: { view: TournamentView; skew: number 
     <div className="flex h-full items-center gap-4 p-4" style={tintStyle('tournament')}>
       <Illustration name={view.status === 'finished' && mine?.rank === 1 ? 'crown' : 'trophy'} className="size-16 shrink-0" float />
       <div className="flex min-w-0 flex-col gap-1">
-        <span className="truncate text-sm font-semibold text-muted-foreground">{view.name}</span>
+        <span className="truncate text-sm font-semibold text-muted-foreground">{tournamentName(view, i18n)}</span>
         {mine ? (
           <span className="flex items-baseline gap-2 font-display font-semibold">
             <span className="text-4xl leading-none">#{mine.rank}</span>

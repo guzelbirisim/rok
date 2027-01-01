@@ -257,6 +257,10 @@ msgstr "Chaos Duel"
 msgid "Chaos Free-for-all"
 msgstr "Chaos Free-for-all"
 
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Chaos with friends"
+msgstr "Chaos with friends"
+
 #: apps/web/src/features/chaos/copy.ts
 msgid "Check the enemy king three times to win."
 msgstr "Check the enemy king three times to win."
@@ -264,6 +268,10 @@ msgstr "Check the enemy king three times to win."
 #: apps/web/src/features/modes/chaos/index.ts
 msgid "Chess with a twist. Each game picks its rules; they show as chips above the board. Tap one to read it."
 msgstr "Chess with a twist. Each game picks its rules; they show as chips above the board. Tap one to read it."
+
+#: apps/web/src/features/chaos/ChaosPage.tsx
+msgid "Chess with the rules turned upside down. Open a room and send the link around to play."
+msgstr "Chess with the rules turned upside down. Open a room and send the link around to play."
 
 #: apps/web/src/features/chaos/labels.ts
 msgid "Chess960"

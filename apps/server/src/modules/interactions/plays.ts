@@ -1,3 +1,4 @@
+import { OPEN_COMMUNITY } from '@rok/shared';
 import { and, asc, eq, lt } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import type { EventBus } from '../../platform/events';
@@ -42,15 +43,17 @@ export class CommunityPlays {
     this.time = deps.time;
     this.unsubscribe = [
       this.events.on('session.finished', (event) => this.finished(event)),
-      this.events.on('tournament.finished', (event) =>
+      this.events.on('tournament.finished', (event) => {
+        // The Open Arena belongs to no community, so no community's report tells about it.
+        if (event.communityId === OPEN_COMMUNITY) return;
         this.record(event.communityId, `t:${event.tournamentId}:finished`, {
           kind: 'tournament',
           event: 'finished',
           format: event.format,
           name: event.name,
           winnerId: event.winnerId,
-        }),
-      ),
+        });
+      }),
     ];
   }
 

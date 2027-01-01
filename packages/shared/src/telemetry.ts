@@ -354,6 +354,10 @@ export const telemetryEventSchema = z.discriminatedUnion('name', [
   event('give_time', { mode: mode.optional() }),
   event('rematch', { action: z.enum(['offered', 'accepted', 'declined']), mode: mode.optional() }),
   event('watch_all', { action: z.enum(['opened', 'focused']) }),
+  /** Find an opponent: looking, giving up, or ready for the one found. */
+  event('find_opponent', { action: z.enum(['search', 'stop', 'ready']) }),
+  /** The Friends page: Discord friends shared or not, a challenge sent, a friend told about Rok. */
+  event('friends', { action: z.enum(['connected', 'refused', 'challenged', 'invited']) }),
   event('simul', { role: z.enum(['host', 'friend']), boards: z.number().int().min(1).max(16) }),
   /** A reaction sent in a game: which emote or sticker and whether it was dropped on a spot, to count what people use. */
   event('reaction', { emote: z.enum(REACTION_EMOTES).optional(), sticker: z.enum(STICKER_IDS).optional(), placed: z.boolean().optional() }),
@@ -474,6 +478,8 @@ export const TELEMETRY_TOPICS: Record<TelemetryEventName, TelemetryTopic> = {
   give_time: 'games',
   rematch: 'games',
   watch_all: 'games',
+  find_opponent: 'games',
+  friends: 'games',
   simul: 'games',
   reaction: 'reactions',
   chaos: 'games',

@@ -2,11 +2,11 @@ import type { MessageDescriptor } from '@lingui/core';
 import { msg, plural } from '@lingui/core/macro';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { RATING_POOLS } from '@rok/rules';
-import type { DailyLeaderboardEntry, DailyServerStreak, DailyStarEntry, RatingBoardEntry, RatingPool } from '@rok/shared';
+import type { DailyLeaderboardEntry, DailyServerStreak, DailyStarEntry, RatingPool } from '@rok/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Flame, Star } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
 import { discordRoom } from '@/lib/discord';
 import { errorMessage, useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
@@ -22,14 +22,18 @@ import type { Tint } from '@/ui/kit/tints';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { Skeleton } from '@/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
+import { useCircleIds } from '../friends/discordFriends';
+import { PlayTabs } from '../hub/PlayTabs';
 import { CATEGORY_LABEL } from '../modes/shared/timeControl';
 import { ENDING_TEXT } from '../profile/questGrid';
-import { ratingText } from '../rating/ratingText';
 import { meBelow, serverStreakText } from './board';
+import { MyPlace } from './MyPlace';
+import { RatingRows, Row } from './RatingRows';
 
-type Board = 'stars' | 'ratings';
+export type Board = 'stars' | 'ratings';
 type Period = 'today' | 'week' | 'all';
-type Scope = 'guild' | 'global';
+/** 'friends' is for ratings only. */
+type Scope = 'guild' | 'friends' | 'global';
 
 const PERIODS: { id: Period; label: MessageDescriptor; caption: MessageDescriptor }[] = [
   { id: 'today', label: msg`Today`, caption: msg`Today's quest. Everyone's moves stay hidden until you finish it.` },
@@ -39,7 +43,6 @@ const PERIODS: { id: Period; label: MessageDescriptor; caption: MessageDescripto
 
 /** Bar colors down the list, like the canvas. */
 const BAR_TINTS: readonly Tint[] = ['green', 'yellow', 'sky', 'pink', 'orange', 'blue'];
-const RANK_COLORS = ['text-primary', 'text-accent', 'text-warning'];
 /** Tabs keep the kit's lime "on" look, a little shorter. */
 const SEGMENT = 'min-h-10 px-3';
 
@@ -47,175 +50,199 @@ const SEGMENT = 'min-h-10 px-3';
  * /leaderboard: Daily quest stars (today, this week or all time, and the server streak) or player ratings by
  * speed, for this server or everyone.
  */
-export function LeaderboardPage() {
+export function LeaderboardPage({ opensOn }: { opensOn: Board }) {
   const { t } = useLingui();
-  const [board, setBoard] = useState<Board>('stars');
-  const [pool, setPool] = useState<RatingPool>('rapid');
+  const [board, setBoard] = useState<Board>(opensOn);
+  const [pool, setPool] = useState<RatingPool>('blitz');
   const [period, setPeriod] = useState<Period>('week');
   // Server boards need a verified Discord room; the website shows everyone.
-  const [scope, setScope] = useState<Scope>(discordRoom ? 'guild' : 'global');
+  const [picked, setScope] = useState<Scope>(discordRoom ? 'guild' : 'global');
+  const scopes: Scope[] = [...(discordRoom ? ['guild' as const] : []), ...(board === 'ratings' ? ['friends' as const] : []), 'global'];
+  const scope = scopes.includes(picked) ? picked : 'global';
+  const friendIds = useCircleIds();
   const trpc = useTRPC();
-  const today = useQuery({ ...trpc.daily.leaderboard.queryOptions({ scope }), enabled: board === 'stars' && period === 'today' });
+  const questScope = scope === 'friends' ? 'global' : scope;
+  const today = useQuery({
+    ...trpc.daily.leaderboard.queryOptions({ scope: questScope }),
+    enabled: board === 'stars' && period === 'today',
+  });
   const stars = useQuery({
-    ...trpc.daily.starBoard.queryOptions({ scope, period: period === 'all' ? 'all' : 'week' }),
+    ...trpc.daily.starBoard.queryOptions({ scope: questScope, period: period === 'all' ? 'all' : 'week' }),
     enabled: board === 'stars' && period !== 'today',
   });
-  const ratings = useQuery({ ...trpc.rating.board.queryOptions({ scope, pool }), enabled: board === 'ratings' });
+  const everyone = useQuery({
+    ...trpc.rating.board.queryOptions({ scope: questScope, pool }),
+    enabled: board === 'ratings' && scope !== 'friends',
+  });
+  const friends = useQuery({
+    ...trpc.friends.board.queryOptions({ ids: friendIds, pool }),
+    enabled: board === 'ratings' && scope === 'friends',
+  });
+  const ratings = scope === 'friends' ? friends : everyone;
   const starsActive = period === 'today' ? today : stars;
   const active = board === 'ratings' ? ratings : starsActive;
   const serverStreak = board === 'stars' ? (starsActive.data?.serverStreak ?? null) : null;
-  const scopeLabel = scope === 'guild' ? t`This server` : t`Everyone`;
+  const scopeNames: Record<Scope, string> = { guild: t`This server`, friends: t`Friends`, global: t`Everyone` };
+  const scopeLabel = scopeNames[scope];
   const shown = PERIODS.find((p) => p.id === period)!;
   const boardLabel = t(board === 'ratings' ? CATEGORY_LABEL[pool] : shown.label);
 
   return (
-    <div className="grid items-start gap-5 pt-1 lg:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)] lg:gap-6">
-      <div className="flex min-w-0 flex-col gap-4">
-        <h1 className="arcade-title flex items-center gap-2 text-3xl sm:text-4xl">
-          <Trans>Leaderboard</Trans>
-          <InfoHint title={t`Leaderboard`}>
-            {board === 'ratings' ? (
-              <>
-                <p>
-                  <Trans>
-                    Ratings from rated Classic games. A "?" means the rating is still settling, so it has no place yet. A few more games fix
-                    that.
-                  </Trans>
-                </p>
-                <p className="mt-2">
-                  <Trans>Each Discord server also has its own ratings, from the games played there.</Trans>
-                </p>
-              </>
-            ) : (
-              <Trans>
-                Stars from the Daily quest: 1 for a win, 2 with 85 accuracy, 3 with 95. The streak is days in a row you played it, win or
-                lose.
-              </Trans>
-            )}
-          </InfoHint>
-        </h1>
-        <ToggleGroup
-          type="single"
-          value={board}
-          onValueChange={(v) => {
-            if (v) setBoard(v as Board);
-          }}
-          className="grid grid-cols-2"
-          aria-label={t`Board`}
-        >
-          <ToggleGroupItem value="stars" className={SEGMENT}>
-            <Trans>Quest stars</Trans>
-          </ToggleGroupItem>
-          <ToggleGroupItem value="ratings" className={SEGMENT}>
-            <Trans>Ratings</Trans>
-          </ToggleGroupItem>
-        </ToggleGroup>
-        {board === 'ratings' ? (
+    <div className="flex flex-col gap-5 pt-1">
+      <PlayTabs />
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)] lg:gap-6">
+        <div className="flex min-w-0 flex-col gap-4">
+          <h1 className="arcade-title flex items-center gap-2 text-3xl sm:text-4xl">
+            <Trans>Leaderboard</Trans>
+            <InfoHint title={t`Leaderboard`}>
+              {board === 'ratings' ? (
+                <>
+                  <p>
+                    <Trans>
+                      Ratings from rated Classic games. A "?" means the rating is still settling, so it has no place yet. A few more games
+                      fix that.
+                    </Trans>
+                  </p>
+                  <p className="mt-2">
+                    <Trans>Each Discord server also has its own ratings, from the games played there.</Trans>
+                  </p>
+                  <p className="mt-2">
+                    <Trans>Don't want to be listed? Settings can hide you from the boards.</Trans>
+                  </p>
+                </>
+              ) : (
+                <Trans>
+                  Stars from the Daily quest: 1 for a win, 2 with 85 accuracy, 3 with 95. The streak is days in a row you played it, win or
+                  lose.
+                </Trans>
+              )}
+            </InfoHint>
+          </h1>
           <ToggleGroup
             type="single"
-            value={pool}
+            value={board}
             onValueChange={(v) => {
-              if (v) setPool(v as RatingPool);
-            }}
-            className="grid grid-cols-[repeat(3,minmax(min-content,1fr))]"
-            aria-label={t`Speed`}
-          >
-            {RATING_POOLS.map((p) => (
-              <ToggleGroupItem key={p} value={p} className={SEGMENT}>
-                {t(CATEGORY_LABEL[p])}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        ) : (
-          <ToggleGroup
-            type="single"
-            value={period}
-            onValueChange={(v) => {
-              if (v) setPeriod(v as Period);
-            }}
-            className="grid grid-cols-[repeat(3,minmax(min-content,1fr))]"
-            aria-label={t`Period`}
-          >
-            {PERIODS.map((p) => (
-              <ToggleGroupItem key={p.id} value={p.id} className={SEGMENT}>
-                {t(p.label)}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        )}
-        {discordRoom && (
-          <ToggleGroup
-            type="single"
-            value={scope}
-            onValueChange={(v) => {
-              if (v) setScope(v as Scope);
+              if (v) setBoard(v as Board);
             }}
             className="grid grid-cols-2"
-            aria-label={t`Who`}
+            aria-label={t`Board`}
           >
-            <ToggleGroupItem value="guild" className={SEGMENT}>
-              <Trans>This server</Trans>
+            <ToggleGroupItem value="ratings" className={SEGMENT}>
+              <Trans>Ratings</Trans>
             </ToggleGroupItem>
-            <ToggleGroupItem value="global" className={SEGMENT}>
-              <Trans>Everyone</Trans>
+            <ToggleGroupItem value="stars" className={SEGMENT}>
+              <Trans>Quest stars</Trans>
             </ToggleGroupItem>
           </ToggleGroup>
-        )}
-        {serverStreak && <ServerStreak streak={serverStreak} />}
-        <p className="text-xs font-bold text-muted-foreground">
-          {board === 'ratings' ? <Trans>Win rated Classic games to climb.</Trans> : t(shown.caption)}
-        </p>
-      </div>
-
-      <Panel className="flex min-w-0 flex-col gap-1 p-3 sm:p-5">
-        <div className="flex items-center justify-between gap-3 px-1 pb-2">
-          {/* Wraps instead of cutting off: "Esta semana · Todos" doesn't fit one line at 360px. */}
-          <h2 className="arcade-label min-w-0 text-sm text-balance text-accent">
-            {boardLabel}&nbsp;· {scopeLabel}
-          </h2>
-          <span className="shrink-0 text-xs font-bold text-muted-foreground">
-            {board === 'ratings' ? <Trans>rating</Trans> : period === 'today' ? <Trans>result</Trans> : <Trans>stars · streak</Trans>}
-          </span>
+          {board === 'ratings' ? (
+            <ToggleGroup
+              type="single"
+              value={pool}
+              onValueChange={(v) => {
+                if (v) setPool(v as RatingPool);
+              }}
+              className="grid grid-cols-[repeat(3,minmax(min-content,1fr))]"
+              aria-label={t`Speed`}
+            >
+              {RATING_POOLS.map((p) => (
+                <ToggleGroupItem key={p} value={p} className={SEGMENT}>
+                  {t(CATEGORY_LABEL[p])}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          ) : (
+            <ToggleGroup
+              type="single"
+              value={period}
+              onValueChange={(v) => {
+                if (v) setPeriod(v as Period);
+              }}
+              className="grid grid-cols-[repeat(3,minmax(min-content,1fr))]"
+              aria-label={t`Period`}
+            >
+              {PERIODS.map((p) => (
+                <ToggleGroupItem key={p.id} value={p.id} className={SEGMENT}>
+                  {t(p.label)}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          )}
+          {scopes.length > 1 && (
+            <ToggleGroup
+              type="single"
+              value={scope}
+              onValueChange={(v) => {
+                if (v) setScope(v as Scope);
+              }}
+              className={scopes.length === 3 ? 'grid grid-cols-[repeat(3,minmax(min-content,1fr))]' : 'grid grid-cols-2'}
+              aria-label={t`Who`}
+            >
+              {scopes.map((s) => (
+                <ToggleGroupItem key={s} value={s} className={cn(SEGMENT, scopes.length === 3 && 'px-2 text-xs')}>
+                  {scopeNames[s]}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          )}
+          {serverStreak && <ServerStreak streak={serverStreak} />}
+          {board === 'ratings' ? (
+            ratings.data && <MyPlace me={ratings.data.me} everyone={scope === 'global'} />
+          ) : (
+            <p className="text-xs font-bold text-muted-foreground">{t(shown.caption)}</p>
+          )}
         </div>
-        {active.isPending ? (
-          <div className="flex flex-col gap-2">
-            {[0, 1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-12 rounded-xl" />
-            ))}
+
+        <Panel className="flex min-w-0 flex-col gap-1 p-3 sm:p-5">
+          <div className="flex items-center justify-between gap-3 px-1 pb-2">
+            {/* Wraps instead of cutting off: "Esta semana · Todos" doesn't fit one line at 360px. */}
+            <h2 className="arcade-label min-w-0 text-sm text-balance text-accent">
+              {boardLabel}&nbsp;· {scopeLabel}
+            </h2>
+            <span className="shrink-0 text-xs font-bold text-muted-foreground">
+              {board === 'ratings' ? <Trans>rating</Trans> : period === 'today' ? <Trans>result</Trans> : <Trans>stars · streak</Trans>}
+            </span>
           </div>
-        ) : active.isError ? (
-          <EmptyState
-            illustration="dizzyFace"
-            title={t`Couldn't load the board`}
-            description={errorMessage(active.error)}
-            action={
-              <div className="flex flex-wrap justify-center gap-x-2 gap-y-3">
-                <Button onClick={() => void active.refetch()}>
-                  <Trans>Try again</Trans>
-                </Button>
-                {scope === 'guild' && (
-                  <Button variant="secondary" onClick={() => setScope('global')}>
-                    <Trans>Show everyone</Trans>
+          {active.isPending ? (
+            <div className="flex flex-col gap-2">
+              {[0, 1, 2, 3].map((i) => (
+                <Skeleton key={i} className="h-12 rounded-xl" />
+              ))}
+            </div>
+          ) : active.isError ? (
+            <EmptyState
+              illustration="dizzyFace"
+              title={t`Couldn't load the board`}
+              description={errorMessage(active.error)}
+              action={
+                <div className="flex flex-wrap justify-center gap-x-2 gap-y-3">
+                  <Button onClick={() => void active.refetch()}>
+                    <Trans>Try again</Trans>
                   </Button>
-                )}
-              </div>
-            }
-          />
-        ) : board === 'ratings' ? (
-          ratings.data && <RatingRows entries={ratings.data.entries} me={ratings.data.me} />
-        ) : period === 'today' && today.data ? (
-          <TodayRows
-            entries={today.data.entries}
-            me={today.data.me}
-            revealed={today.data.revealed}
-            playing={today.data.playing}
-            playingCount={today.data.playingCount}
-            finishedCount={today.data.finishedCount}
-          />
-        ) : stars.data ? (
-          <StarRows entries={stars.data.entries} me={stars.data.me} />
-        ) : null}
-      </Panel>
+                  {scope === 'guild' && (
+                    <Button variant="secondary" onClick={() => setScope('global')}>
+                      <Trans>Show everyone</Trans>
+                    </Button>
+                  )}
+                </div>
+              }
+            />
+          ) : board === 'ratings' ? (
+            ratings.data &&
+            (ratings.data.entries.length === 0 ? <NoRatings /> : <RatingRows entries={ratings.data.entries} me={ratings.data.me} />)
+          ) : period === 'today' && today.data ? (
+            <TodayRows
+              entries={today.data.entries}
+              me={today.data.me}
+              revealed={today.data.revealed}
+              playing={today.data.playing}
+              playingCount={today.data.playingCount}
+              finishedCount={today.data.finishedCount}
+            />
+          ) : stars.data ? (
+            <StarRows entries={stars.data.entries} me={stars.data.me} />
+          ) : null}
+        </Panel>
+      </div>
     </div>
   );
 }
@@ -237,24 +264,6 @@ function ServerStreak({ streak }: { streak: DailyServerStreak }) {
       </span>
       <span className="text-xs font-bold text-muted-foreground">{serverStreakText(i18n, streak)}</span>
     </Panel>
-  );
-}
-
-function Row({ rank, mine, children }: { rank: number | null; mine: boolean; children: ReactNode }) {
-  return (
-    <li
-      className={cn(
-        'flex min-h-14 items-center gap-3 rounded-[14px] border-2 border-transparent px-2 py-1.5 sm:gap-4 sm:px-3',
-        mine && 'border-accent bg-[color-mix(in_oklab,var(--accent)_12%,var(--card))]',
-      )}
-    >
-      <span
-        className={cn('w-6 shrink-0 text-center font-display text-xl', rank && rank <= 3 ? RANK_COLORS[rank - 1] : 'text-muted-foreground')}
-      >
-        {rank ?? '·'}
-      </span>
-      {children}
-    </li>
   );
 }
 
@@ -321,51 +330,21 @@ function StarRows({ entries, me }: { entries: DailyStarEntry[]; me: DailyStarEnt
   );
 }
 
-function RatingRows({ entries, me }: { entries: RatingBoardEntry[]; me: RatingBoardEntry | null }) {
+function NoRatings() {
   const { t } = useLingui();
-  const myId = useUser().id;
-  if (entries.length === 0)
-    return (
-      <EmptyState
-        illustration="sleeping"
-        title={t`No ratings yet`}
-        description={t`Play a rated Classic game at this speed to get on the board.`}
-        action={
-          <Button asChild>
-            <Link to="/play">
-              <Trans>Play</Trans>
-            </Link>
-          </Button>
-        }
-      />
-    );
-  const below = meBelow(entries, me);
-  const row = (e: RatingBoardEntry) => (
-    <Row key={e.user.id} rank={e.rank} mine={e.user.id === myId}>
-      <UserAvatar user={e.user} size="sm" />
-      <Link to="/u/$id" params={{ id: e.user.id }} className="min-w-0 flex-1 truncate font-extrabold hover:underline">
-        {e.user.id === myId ? t`You` : e.user.name}
-      </Link>
-      <span className="hidden shrink-0 text-sm font-bold text-muted-foreground min-[420px]:inline">
-        {t`${plural(e.games, { one: '# game', other: '# games' })}`}
-      </span>
-      <span className={cn('w-20 shrink-0 text-right font-display text-xl tabular-nums', e.provisional && 'text-muted-foreground')}>
-        {ratingText(e)}
-      </span>
-    </Row>
-  );
   return (
-    <ol className="flex flex-col gap-1">
-      {entries.map(row)}
-      {below && (
-        <>
-          <li aria-hidden className="py-1 text-center text-muted-foreground">
-            ⋯
-          </li>
-          {row(below)}
-        </>
-      )}
-    </ol>
+    <EmptyState
+      illustration="sleeping"
+      title={t`No ratings yet`}
+      description={t`Play a rated Classic game at this speed to get on the board.`}
+      action={
+        <Button asChild>
+          <Link to="/play">
+            <Trans>Play</Trans>
+          </Link>
+        </Button>
+      }
+    />
   );
 }
 

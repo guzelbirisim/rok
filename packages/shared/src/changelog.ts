@@ -18,6 +18,15 @@ export interface ChangelogEntry {
 /** What's new, newest first. Add an entry for every release players should hear about. */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: '2027-01-01',
+    notes: [
+      /*i18n*/ 'Find an opponent: one tap for a rated game against someone your level, from any server or the website.',
+      /*i18n*/ 'See which friends are online in other servers and challenge them from the new Friends page.',
+      /*i18n*/ 'The Open Arena runs every day for everyone. Servers can get its results with /arena-results.',
+      /*i18n*/ 'Ratings have tiers from Wood to Master, and your profile shows the history game by game.',
+    ],
+  },
+  {
     id: '2026-12-17',
     notes: [
       /*i18n*/ 'Flip the board during a game with the flip button or F. Only your view changes.',

@@ -516,6 +516,16 @@ describe('leaderboard', () => {
     expect(board.entries[0]?.result?.stars).toBe(3);
     expect(board.playing.map((u) => u.name)).toEqual(['unfinished']);
     expect(board).toMatchObject({ number: 7, date: '2026-12-07', scope: 'global' });
+
+    // Hidden in Settings: off both boards for everyone else, and your own row stays for you.
+    await quick1.api.hub.setPrefs({ hideFromBoard: true });
+    clock += 60_000;
+    const names = (b: { entries: { user: { name: string } }[] }) => b.entries.map((e) => e.user.name);
+    const stars = (who: TestUser) => who.api.daily.starBoard({ scope: 'global', period: 'week' });
+    expect(names(await loser.api.daily.leaderboard({ scope: 'global' }))).toEqual(['fast2', 'slow2', 'loser']);
+    expect(names(await stars(loser))).not.toContain('quick1');
+    expect((await quick1.api.daily.leaderboard({ scope: 'global' })).me).toMatchObject({ rank: 1, user: { name: 'quick1' } });
+    expect((await stars(quick1)).me).toMatchObject({ user: { name: 'quick1' } });
   });
 
   it("returns only the top rows, plus the viewer's own rank below them", async () => {

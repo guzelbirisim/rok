@@ -20,6 +20,8 @@ export const playerRatings = sqliteTable(
     losses: integer('losses').notNull(),
     /** Highest rating since it settled. */
     peak: real('peak'),
+    /** Different people they played at this speed here; the Everyone board wants BOARD_MIN_OPPONENTS. */
+    opponents: integer('opponents').notNull().default(0),
     /** When their last rated game at this speed ended. */
     updatedAt: integer('updated_at').notNull(),
   },
@@ -39,6 +41,8 @@ export const ratingChanges = sqliteTable(
     sdBefore: real('sd_before').notNull(),
     ratingAfter: real('rating_after').notNull(),
     sdAfter: real('sd_after').notNull(),
+    /** How much it counted (`repeatWeight`): below 1 once the same two people played several that day. */
+    weight: real('weight').notNull().default(1),
     at: integer('at').notNull(),
   },
   (t) => [primaryKey({ columns: [t.gameId, t.userId, t.serverId] }), index('rating_changes_user').on(t.userId, t.serverId, t.pool, t.at)],

@@ -98,7 +98,8 @@ export async function buildApp(services: Services): Promise<FastifyInstance> {
   });
   await app.register(fastifyTRPCPlugin<AppRouter>, {
     prefix: '/api/trpc',
-    trpcOptions: { ...trpcOptions, maxBatchSize: MAX_HTTP_BATCH },
+    // Queries whose input must stay out of addresses (and so out of any access log) come as POST.
+    trpcOptions: { ...trpcOptions, maxBatchSize: MAX_HTTP_BATCH, allowMethodOverride: true },
   });
   // The socket route, registered here rather than with `useWSS` so it gets its own batch cap: on a reconnect
   // the client sends all its subscriptions in one batch, which can be more than an HTTP batch holds.

@@ -15,11 +15,15 @@ import { CosmeticsService } from './modules/cosmetics/service';
 import { DailyService } from './modules/daily/service';
 import { EndgamesService } from './modules/endgames/service';
 import { ExercisesService } from './modules/exercises/service';
+import { FriendsService } from './modules/friends/service';
 import { GamesService } from './modules/games/service';
+import { HubService } from './modules/hub/service';
 import { LaunchIntents } from './modules/interactions/launches';
 import { CommunityPlays } from './modules/interactions/plays';
 import { LearnService } from './modules/learn/service';
 import { LobbyService } from './modules/lobby/service';
+import { OpponentAlerts } from './modules/matchmaking/alerts';
+import { MatchmakingService } from './modules/matchmaking/service';
 import { OpeningsService } from './modules/openings/service';
 import { ProfileService } from './modules/profile/service';
 import { PuzzlesService } from './modules/puzzles/service';
@@ -27,10 +31,13 @@ import { LadderService } from './modules/rating/ladder';
 import { RatingService } from './modules/rating/service';
 import { ReactionService } from './modules/reactions/service';
 import { RoomBoardsService } from './modules/rooms/service';
+import { SafetyService } from './modules/safety/service';
 import { SchoolService } from './modules/school/service';
 import { ShareService } from './modules/share/service';
 import { TelemetryService } from './modules/telemetry/service';
 import { openSink } from './modules/telemetry/sink';
+import { ArenaResultsService } from './modules/tournaments/arenaResults';
+import { OpenArenaService } from './modules/tournaments/openArena';
 import { TournamentService } from './modules/tournaments/service';
 import { UsersService } from './modules/users/service';
 import { DeployState } from './platform/deploy';
@@ -38,6 +45,7 @@ import { DiscordApi } from './platform/discord';
 import { EventBus } from './platform/events';
 import { Limits } from './platform/limits';
 import { metrics } from './platform/metrics';
+import { PresenceService } from './platform/presence';
 import { RoomService } from './platform/rooms';
 import { SessionTokens } from './platform/tokens';
 import { SessionService } from './sessions/service';
@@ -72,6 +80,20 @@ export interface Services {
   sessions: SessionService;
   lobby: LobbyService;
   tournaments: TournamentService;
+  /** The daily Open Arena and its Discord reminders. */
+  openArena: OpenArenaService;
+  arenaResults: ArenaResultsService;
+  opponentAlerts: OpponentAlerts;
+  /** Who has Rok open anywhere, in a room or not. */
+  presence: PresenceService;
+  /** Blocks, reports, suspensions and the matchmaking switch. */
+  safety: SafetyService;
+  /** Find an opponent: pairs strangers for rated Classic. */
+  matchmaking: MatchmakingService;
+  /** Who of your friends is online, and challenges that belong to no room. */
+  friends: FriendsService;
+  /** One player's search, game, challenges and the Open Arena, for every page. */
+  hub: HubService;
   /** Mini boards of every live game in a room (Watch all, minis beside your game). */
   roomBoards: RoomBoardsService;
   /** Winner stays: the room's line of Chaos duels. */
@@ -127,9 +149,45 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
   const games = new GamesService(db);
   const chesscom = new ChesscomService(db, games, { contact: env.CHESSCOM_CONTACT, secret: env.SESSION_SECRET });
   const engine = overrides.engine ?? new EnginePool();
-  const sessions = new SessionService({ db, events, rooms, games, modes, time: systemTime, random: Math.random, engine, deploy });
-  const lobby = new LobbyService({ rooms, events, sessions, time: systemTime });
-  const tournaments = new TournamentService({ db, events, rooms, sessions, time: systemTime, random: Math.random });
+  const safety = new SafetyService({ db, events, users, games, time: systemTime, maintainers: env.MAINTAINER_IDS });
+  const sessions = new SessionService({
+    db,
+    events,
+    rooms,
+    games,
+    modes,
+    time: systemTime,
+    random: Math.random,
+    engine,
+    deploy,
+    guard: safety,
+  });
+  const presence = new PresenceService({ events, time: systemTime });
+  const lobby = new LobbyService({ rooms, events, sessions, safety, time: systemTime });
+  const ladder = new LadderService({ db, events, games, users, rooms, safety });
+  const tournaments = new TournamentService({ db, events, rooms, sessions, presence, safety, time: systemTime, random: Math.random });
+  const openArena = new OpenArenaService({
+    db,
+    discord,
+    tournaments,
+    time: systemTime,
+    siteUrl: env.DISCORD_PUBLIC_KEY ? null : env.PUBLIC_URL,
+  });
+  const matchmaking = new MatchmakingService({ db, events, presence, sessions, ladder, safety, time: systemTime, random: Math.random });
+  const siteUrl = env.DISCORD_PUBLIC_KEY ? null : env.PUBLIC_URL;
+  const opponentAlerts = new OpponentAlerts({
+    db,
+    events,
+    discord,
+    sessions,
+    ladder,
+    safety,
+    matchmaking,
+    time: systemTime,
+    siteUrl,
+  });
+  const friends = new FriendsService({ events, presence, sessions, safety, users, games, time: systemTime });
+  const hub = new HubService({ events, presence, sessions, matchmaking, friends, safety, tournaments, time: systemTime });
   const roomBoards = new RoomBoardsService({ events, rooms, sessions, time: systemTime });
   const chaosQueue = new ChaosQueueService({ rooms, events, sessions, time: systemTime });
   const plays = new CommunityPlays({ db, events, rooms, users, time: systemTime });
@@ -148,6 +206,8 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     engine: () => (engine instanceof EnginePool ? engine.stats() : null),
     draining: () => deploy.draining !== null,
     communities: () => communities.counts(),
+    online: () => presence.online,
+    searching: () => matchmaking.searching,
   });
   const telemetry = new TelemetryService({ db, sink: openSink(env.TELEMETRY_STORE, SERVER_ROOT, systemTime), time: systemTime });
   const learn = new LearnService({ db, events, analyzedGames: (userId) => coach.analyzedGames(userId) });
@@ -182,6 +242,17 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     siteUrl: env.PUBLIC_URL,
     secret: env.SESSION_SECRET,
   });
+  const arenaResults = new ArenaResultsService({
+    db,
+    events,
+    discord,
+    tournaments,
+    users,
+    safety,
+    time: systemTime,
+    membersOf: (guildId, userIds) => daily.boards.membersAmong(guildId, userIds),
+    siteUrl,
+  });
   const achievements = new AchievementsService({ db, events, modes, time: systemTime, learn, daily, games, tournaments });
   const cosmetics = new CosmeticsService({ db, time: systemTime, achievements });
   const limits = new Limits(systemTime);
@@ -200,12 +271,20 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     share: new ShareService({ publicUrl: env.PUBLIC_URL, games, discord }),
     profile: new ProfileService({ db, users, chesscom }),
     rating: new RatingService({ db, learn }),
-    ladder: new LadderService({ db, events, games, users, rooms }),
+    ladder,
     engine,
     daily,
     sessions,
     lobby,
     tournaments,
+    openArena,
+    arenaResults,
+    opponentAlerts,
+    presence,
+    safety,
+    matchmaking,
+    friends,
+    hub,
     roomBoards,
     chaosQueue,
     handoffs: new LoginHandoffs(),
@@ -236,8 +315,16 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     achievements,
     cosmetics,
     async close() {
-      // Tournaments first, so nothing starts new games while sessions settle and checkpoint.
+      // Tournaments and matchmaking first, so nothing starts new games while sessions settle and checkpoint.
+      openArena.stop();
+      arenaResults.stop();
+      opponentAlerts.stop();
       tournaments.stop();
+      matchmaking.stop();
+      friends.stop();
+      hub.stop();
+      presence.stop();
+      safety.stop();
       lobby.stop();
       roomBoards.stop();
       chaosQueue.stop();

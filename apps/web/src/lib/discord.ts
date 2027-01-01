@@ -70,23 +70,50 @@ export async function loadDiscordModule(): Promise<DiscordModule> {
   return (await load()).module;
 }
 
-/** Runs the Activity OAuth handshake and returns a Rok session. */
-export async function signInWithDiscordActivity(): Promise<ActivityAuthResult> {
-  const sdk = await loadDiscordSdk();
-  await sdk.ready();
-  performance.mark('rok:sdk-ready');
+const SIGN_IN_SCOPES = ['identify', 'rpc.activities.write'] as const;
+
+/** Asks Discord for `scope` (a dialog only when the player hasn't allowed it yet) and signs the SDK in with it. */
+async function authorize(sdk: DiscordSDK, scope: Parameters<DiscordSDK['commands']['authorize']>[0]['scope']): Promise<ActivityAuthResult> {
   const { code } = await sdk.commands.authorize({
     client_id: import.meta.env.VITE_DISCORD_CLIENT_ID,
     response_type: 'code',
     state: '',
     prompt: 'none',
-    scope: ['identify', 'rpc.activities.write'],
+    scope,
   });
   const result = await trpcClient.auth.activity.mutate({ code });
   await sdk.commands.authenticate({ access_token: result.accessToken });
   accessToken = result.accessToken;
+  return result;
+}
+
+/** Runs the Activity OAuth handshake and returns a Rok session. */
+export async function signInWithDiscordActivity(): Promise<ActivityAuthResult> {
+  const sdk = await loadDiscordSdk();
+  await sdk.ready();
+  performance.mark('rok:sdk-ready');
+  const result = await authorize(sdk, [...SIGN_IN_SCOPES]);
   if (result.launchPath?.startsWith('/')) openLaunchPath?.(result.launchPath);
   return result;
+}
+
+export interface DiscordFriend {
+  id: string;
+  name: string;
+}
+
+/** Discord's relationship type for a friend (others: blocked, pending requests, implicit). */
+const FRIEND = 1;
+
+/**
+ * The player's Discord friends. Asks for `relationships.read` on top of the sign-in scopes, so only call it when
+ * they open Friends. Rejects when they or Discord say no (the app must have accepted Discord's Social SDK terms).
+ */
+export async function readDiscordFriends(): Promise<DiscordFriend[]> {
+  const sdk = await loadDiscordSdk();
+  await authorize(sdk, [...SIGN_IN_SCOPES, 'relationships.read']);
+  const { relationships } = await sdk.commands.getRelationships();
+  return relationships.filter((r) => r.type === FRIEND).map(({ user }) => ({ id: user.id, name: user.global_name ?? user.username }));
 }
 
 let accessToken: string | null = null;

@@ -6,6 +6,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: @lingui/cli\n"
 "Language: fr\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
 
 #: apps/web/src/boards/Pocket.tsx
 msgid "{count, plural, one {# bishop} other {# bishops}}"
@@ -471,6 +477,10 @@ msgstr "Quitter le plein écran"
 msgid "Level {level}"
 msgstr "Niveau {level}"
 
+#: apps/web/src/app/shell/CompactSummary.tsx
+msgid "Looking for an opponent {wait}"
+msgstr "Recherche d'un adversaire {wait}"
+
 #: apps/web/src/app/shell/NavLinks.tsx
 msgid "Main"
 msgstr "Menu principal"
@@ -877,6 +887,10 @@ msgstr "Toi"
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Your clock reached zero. You lose, unless your opponent has too few pieces left to ever checkmate."
 msgstr "Ta pendule est à zéro. Tu perds, sauf si ton adversaire n'a plus assez de pièces pour mater."
+
+#: apps/web/src/app/shell/CompactSummary.tsx
+msgid "Your game is on!"
+msgstr "Ta partie commence !"
 
 #: apps/web/src/app/shell/UserMenu.tsx
 msgid "Your menu"
