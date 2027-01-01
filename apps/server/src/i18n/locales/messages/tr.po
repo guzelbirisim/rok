@@ -150,6 +150,13 @@ msgid "Someone left, so no rematch this time"
 msgstr "Biri ayrıldı, bu sefer rövanş yok"
 
 #. js-lingui-explicit-id
+#: apps/server/src/modules/friends/service.ts
+#: apps/server/src/modules/lobby/service.ts
+#: apps/server/src/sessions/service.ts
+msgid "{name} is in a game right now."
+msgstr "{name} şu an bir oyunda."
+
+#. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "Nobody is out of time right now"
 msgstr "Şu an kimsenin süresi bitmedi"
@@ -226,6 +233,11 @@ msgstr "Discord resmi almadı. Birazdan tekrar dene."
 #: apps/server/src/platform/limits.ts
 msgid "Slow down a little, then try again in a minute."
 msgstr "Biraz yavaşla, bir dakika sonra tekrar dene."
+
+#. js-lingui-explicit-id
+#: apps/server/src/platform/limits.ts
+msgid "That's a lot of people for one day. Try again tomorrow."
+msgstr "Bir gün için çok fazla kişi oldu. Yarın tekrar dene."
 
 #. js-lingui-explicit-id
 #: apps/server/src/platform/rooms.ts
@@ -466,12 +478,6 @@ msgstr "Bu meydan okuma artık açık değil."
 #: apps/server/src/modules/lobby/service.ts
 msgid "This challenge expired."
 msgstr "Bu meydan okumanın süresi doldu."
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/friends/service.ts
-#: apps/server/src/modules/lobby/service.ts
-msgid "{name} is in a game right now."
-msgstr "{name} şu an bir oyunda."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/friends/service.ts

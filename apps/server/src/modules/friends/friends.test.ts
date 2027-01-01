@@ -48,6 +48,21 @@ describe('friends in other servers', () => {
     expect(await alice.api.friends.lookup({ prefixes: [late] })).toContain('77');
   });
 
+  it('lets nobody go through everyone on Rok', async () => {
+    const list = (n: number, from = 0) => Array.from({ length: n }, (_, i) => (from + i).toString(16).padStart(4, '0'));
+    await alice.api.friends.lookup({ prefixes: list(1_000) });
+    // The same friends again are free, and so is a small change to the list.
+    await alice.api.friends.lookup({ prefixes: list(1_000, 50) });
+    await expect(alice.api.friends.lookup({ prefixes: list(1_000, 1_000) })).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' });
+    const board = (ids: string[]) => alice.api.friends.board({ ids, pool: 'blitz' });
+    await board(list(1_000));
+    await board(list(1_000));
+    await expect(board(list(1_000, 1_000))).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' });
+    const watch = await alice.api.friends.watch({ ids: list(1_000, 1_000) });
+    await expect(watch[Symbol.asyncIterator]().next()).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' });
+    await bob.api.friends.lookup({ prefixes: list(1_000, 1_000) });
+  });
+
   it('lists people you played with for null', async () => {
     await alice.online();
     await bob.online();
@@ -112,6 +127,22 @@ describe('challenges without a room', () => {
     await alice.api.safety.block({ userId: '2' });
     await expect(bob.api.sessions.rematch({ id: sessionId })).rejects.toMatchObject({ code: 'CONFLICT' });
     expect(t.services.friends.view('1', circle).rows).toEqual([]);
+  });
+
+  it('never starts a rematch for someone who is in another game by now', async () => {
+    const carol = t.signIn('3', 'carol');
+    for (const p of [alice, bob, carol]) await p.online();
+    const abort = (p: Player, id: string) =>
+      p.api.sessions.command({ id, rev: t.services.sessions.view(id, null).rev, command: { type: 'abort' } });
+    const { sessionId: first } = await bob.api.friends.accept({ id: (await alice.api.friends.invite({ to: '2', setup })).id });
+    await abort(bob, first);
+    await alice.api.sessions.rematch({ id: first });
+    const { sessionId: second } = await carol.api.friends.accept({ id: (await alice.api.friends.invite({ to: '3', setup })).id });
+    await expect(bob.api.sessions.rematch({ id: first })).rejects.toThrow('alice is in a game right now.');
+    await expect(alice.api.sessions.rematch({ id: first })).rejects.toThrow('Finish your game first.');
+    expect(t.services.sessions.playing('1')?.sessionId).toBe(second);
+    await abort(alice, second);
+    expect((await bob.api.sessions.rematch({ id: first })).nextSessionId).not.toBeNull();
   });
 
   it('respects hidden status, no challenges and blocks with the same answer', async () => {

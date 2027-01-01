@@ -73,6 +73,9 @@ export function MyPlace({ me, everyone }: { me: RatingBoardEntry | null; everyon
               <p className="text-xs font-bold text-muted-foreground">
                 {me.provisional ? (
                   <Trans>Your rating is still settling. A few more games give you a place.</Trans>
+                ) : needed === 0 ? (
+                  // Settled, shown and with enough opponents: only a suspension takes the place away.
+                  <Trans>Suspended players have no place on the Everyone board.</Trans>
                 ) : (
                   <Plural
                     value={needed}

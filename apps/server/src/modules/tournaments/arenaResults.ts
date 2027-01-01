@@ -1,6 +1,6 @@
 import type { I18n } from '@lingui/core';
 import { DEFAULT_LOCALE, type Locale, matchLocale, OPEN_COMMUNITY, type StandingRow } from '@rok/shared';
-import { eq } from 'drizzle-orm';
+import { and, eq, isNull, lte, ne, or } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import { i18nFor } from '../../i18n';
 import { type BotMessage, type DiscordApi, DiscordApiError } from '../../platform/discord';
@@ -15,6 +15,8 @@ import { arenaChannels } from './schema';
 import type { TournamentService } from './service';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
+/** Results a restart kept from going out are still posted this long after the arena. */
+const CATCH_UP_MS = 3 * 60 * 60_000;
 
 export interface ArenaResultsDeps {
   db: Db;
@@ -71,13 +73,20 @@ export class ArenaResultsService {
     this.unsubscribe = deps.events.on('tournament.finished', ({ tournamentId, communityId, winnerId }) => {
       // Nobody played: nothing to tell.
       if (communityId !== OPEN_COMMUNITY || winnerId === null) return;
-      this.round = this.round
-        .then(() => this.post(tournamentId))
-        .catch((err: unknown) => {
-          console.warn('Arena results stopped:', err instanceof Error ? err.message : err);
-          captureError(err, { job: 'arena-results' });
-        });
+      this.queue(tournamentId, deps.time.now());
     });
+    // It may have ended while nobody listened yet (on the way up), or the last process stopped halfway through posting.
+    const missed = deps.tournaments.lastOpenArena(deps.time.now() - CATCH_UP_MS);
+    if (missed) this.queue(missed.id, missed.endedAt);
+  }
+
+  private queue(tournamentId: string, endedAt: number): void {
+    this.round = this.round
+      .then(() => this.post(tournamentId, endedAt))
+      .catch((err: unknown) => {
+        console.warn('Arena results stopped:', err instanceof Error ? err.message : err);
+        captureError(err, { job: 'arena-results' });
+      });
   }
 
   stop(): void {
@@ -105,11 +114,14 @@ export class ArenaResultsService {
     return 'on';
   }
 
-  private async post(tournamentId: string): Promise<void> {
+  private async post(tournamentId: string, endedAt: number): Promise<void> {
     const { db, tournaments, users, safety, membersOf } = this.deps;
-    const channels = db.select().from(arenaChannels).all();
+    // A server that asked after the arena starts with the next one.
+    const due = and(lte(arenaChannels.createdAt, endedAt), or(isNull(arenaChannels.postedId), ne(arenaChannels.postedId, tournamentId)));
+    const channels = this.stopped ? [] : db.select().from(arenaChannels).where(due).all();
     if (channels.length === 0) return;
     const played = tournaments.standingsPage(tournamentId, 0, Number.MAX_SAFE_INTEGER, '').rows.filter((r) => r.games > 0);
+    if (played.length === 0) return;
     const off = new Set([...users.hiddenFromBoards(), ...safety.suspendedIds()]);
     const summary: ArenaSummary = {
       players: played.length,
@@ -117,9 +129,8 @@ export class ArenaResultsService {
       rows: played.filter((r) => !off.has(r.user.id)),
     };
     const ids = summary.rows.map((r) => r.user.id);
-    for (const { guildId, channelId, locale: stored, postedId } of channels) {
+    for (const { guildId, channelId, locale: stored } of channels) {
       if (this.stopped) return;
-      if (postedId === tournamentId) continue;
       const row = eq(arenaChannels.guildId, guildId);
       // Marked first: better no post than two.
       db.update(arenaChannels).set({ postedId: tournamentId }).where(row).run();

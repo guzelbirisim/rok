@@ -1,6 +1,6 @@
 import { ratingPool } from '@rok/rules';
 import { DEFAULT_LOCALE, type Locale, MATCH_TIMES, type MatchTime, matchLocale } from '@rok/shared';
-import { and, asc, eq, lt, ne, or } from 'drizzle-orm';
+import { and, asc, eq, lt, ne, or, sql } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import { i18nFor } from '../../i18n';
 import type { DiscordApi } from '../../platform/discord';
@@ -100,16 +100,21 @@ export class OpponentAlerts {
     const people = this.nearby(searcher, times, now);
     if (people.length === 0) return;
     this.searchedAt.set(searcher, now);
-    const today = Math.floor(now / DAY_MS);
-    for (const { userId, locale: stored, day, sent } of people) {
+    for (const { userId, locale: stored } of people) {
       // Found someone, gave up, or got an offer meanwhile: nobody else is needed.
       if (this.stopped || !matchmaking.isWaiting(searcher)) return;
       const row = eq(opponentAlerts.userId, userId);
-      // Counted first: better no message than two.
-      db.update(opponentAlerts)
-        .set({ day: today, sent: day === today ? sent + 1 : 1, lastAt: now })
-        .where(row)
-        .run();
+      const at = time.now();
+      const today = Math.floor(at / DAY_MS);
+      // Counted first (better no message than two) and only if it's still their turn: another search may have told them
+      // while this one was sending.
+      const counted = db
+        .update(opponentAlerts)
+        .set({ day: today, sent: sql`case when ${opponentAlerts.day} = ${today} then ${opponentAlerts.sent} + 1 else 1 end`, lastAt: at })
+        .where(and(row, this.mayHear(at)))
+        .returning({ userId: opponentAlerts.userId })
+        .all();
+      if (counted.length === 0) continue;
       const locale = matchLocale(stored) ?? DEFAULT_LOCALE;
       const i18n = i18nFor(locale);
       const clocks = new Intl.ListFormat(locale, { type: 'disjunction' }).format(times);
@@ -127,19 +132,21 @@ export class OpponentAlerts {
     }
   }
 
+  /** Rows of players who haven't been told too often: ALERT_GAP_MS since the last one, under ALERTS_PER_DAY today. */
+  private mayHear(at: number) {
+    return and(
+      lt(opponentAlerts.lastAt, at - ALERT_GAP_MS),
+      or(ne(opponentAlerts.day, Math.floor(at / DAY_MS)), lt(opponentAlerts.sent, ALERTS_PER_DAY)),
+    );
+  }
+
   /** Who to tell: near the searcher's rating at one of the clocks, free, not apart from them, and not told too often. */
   private nearby(searcher: string, times: readonly MatchTime[], now: number): (typeof opponentAlerts.$inferSelect)[] {
     const { db, ladder, safety, sessions, matchmaking } = this.deps;
     const rows = db
       .select()
       .from(opponentAlerts)
-      .where(
-        and(
-          ne(opponentAlerts.userId, searcher),
-          lt(opponentAlerts.lastAt, now - ALERT_GAP_MS),
-          or(ne(opponentAlerts.day, Math.floor(now / DAY_MS)), lt(opponentAlerts.sent, ALERTS_PER_DAY)),
-        ),
-      )
+      .where(and(ne(opponentAlerts.userId, searcher), this.mayHear(now)))
       .orderBy(asc(opponentAlerts.lastAt))
       .all();
     if (rows.length === 0) return [];

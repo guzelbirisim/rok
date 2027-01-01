@@ -526,6 +526,10 @@ describe('leaderboard', () => {
     expect(names(await stars(loser))).not.toContain('quick1');
     expect((await quick1.api.daily.leaderboard({ scope: 'global' })).me).toMatchObject({ rank: 1, user: { name: 'quick1' } });
     expect((await stars(quick1)).me).toMatchObject({ user: { name: 'quick1' } });
+    // Nor in the picture anyone can share.
+    const recap = t.services.daily.boards.recapData(7, null);
+    expect(recap.rows.map((r) => r.name)).toEqual(['fast2', 'slow2', 'loser', 'unfinished']);
+    expect(recap).toMatchObject({ more: 0, rows: [{ rank: 1 }, { rank: 2 }, { rank: 3 }, { rank: null }] });
   });
 
   it("returns only the top rows, plus the viewer's own rank below them", async () => {

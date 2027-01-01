@@ -111,6 +111,22 @@ describe('finding an opponent', () => {
   });
 });
 
+it('counts closing Rok on an offer as turning it down', async () => {
+  const a = (await arrive('1')).player;
+  const b = t.signIn('2', 'user2');
+  await search(a);
+  for (let i = 0; i < 3; i++) {
+    const { leave } = await b.online();
+    await search(b);
+    expect(searchOf(b)?.offer).not.toBeNull();
+    await leave();
+    t.time.advance(PRESENCE_GRACE_MS);
+    expect(searchOf(a)).toMatchObject({ offer: null });
+  }
+  await b.online();
+  await expect(search(b)).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' });
+});
+
 describe('a search ends', () => {
   it('when you leave, also with an offer up: the other keeps looking', async () => {
     const [a, b] = [(await arrive('1')).player, (await arrive('2')).player];

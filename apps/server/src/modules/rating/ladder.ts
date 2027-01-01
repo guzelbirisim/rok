@@ -249,7 +249,8 @@ export class LadderService {
 
   /** Whether a change took a settled overall rating to a tier it had never reached at that speed. */
   private reachedTier(c: typeof ratingChanges.$inferSelect): boolean {
-    if (isProvisional(c.sdAfter)) return false;
+    // The game that settles a rating can be a loss: nothing to celebrate.
+    if (isProvisional(c.sdAfter) || c.ratingAfter <= c.ratingBefore) return false;
     const best = this.db
       .select({ rating: max(ratingChanges.ratingAfter) })
       .from(ratingChanges)

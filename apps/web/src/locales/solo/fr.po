@@ -706,8 +706,8 @@ msgid "<0>Daily</0>: a day or more for every move"
 msgstr "<0>Daily</0> : un jour ou plus par coup"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "<0>Discord friends, if you share them.</0> Only when you open Friends and say yes, Discord gives this page your friends list (the <1>relationships.read</1> permission). Rok never saves it. To find friends who play Rok, the page sends our server short codes that thousands of accounts share, so we never learn who your other friends are. The ids of friends who do play Rok are sent while the page is open, to show who's online, and are forgotten right after."
-msgstr "<0>Tes amis Discord, si tu les partages.</0> Seulement quand tu ouvres Amis et que tu acceptes, Discord donne ta liste d'amis à cette page (l'autorisation <1>relationships.read</1>). Rok ne l'enregistre jamais. Pour trouver les amis qui jouent à Rok, la page envoie à notre serveur des codes courts que des milliers de comptes partagent, donc on n'apprend jamais qui sont tes autres amis. Les identifiants des amis qui jouent bien à Rok sont envoyés tant que la page est ouverte, pour montrer qui est en ligne, et sont oubliés juste après."
+msgid "<0>Discord friends, if you share them.</0> Only when you open Friends and say yes, Discord gives this page your friends list (the <1>relationships.read</1> permission). Rok never saves it. To find friends who play Rok, the page sends our server short codes that thousands of accounts share, and the ids of friends who do play Rok, to show who's online. We don't try to work out who your other friends are. The codes and ids are never saved: they stay in memory for about a day, only to limit how many people one account can look up."
+msgstr "<0>Tes amis Discord, si tu les partages.</0> Seulement quand tu ouvres Amis et que tu acceptes, Discord donne ta liste d'amis à cette page (l'autorisation <1>relationships.read</1>). Rok ne l'enregistre jamais. Pour trouver les amis qui jouent à Rok et montrer qui est en ligne, la page envoie à notre serveur des codes courts que des milliers de comptes partagent et les identifiants des amis qui jouent à Rok. On n'essaie pas de découvrir qui sont tes autres amis. Les codes et les identifiants ne sont jamais enregistrés : ils restent en mémoire environ un jour, seulement pour limiter le nombre de personnes qu'un compte peut chercher."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "<0>Discord</0>: sign-in, the Activity, avatars, your friends list if you share it, the messages Rok sends as replies when someone opens it, and pictures you choose to share. Discord's own privacy policy covers what Discord does."
@@ -750,8 +750,8 @@ msgid "<0>Reactions.</0> Emojis and stickers you send in a game go live to the p
 msgstr "<0>Réactions.</0> Les emojis et autocollants que tu envoies pendant une partie sont transmis en direct aux personnes qui y participent et ne sont pas enregistrés."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "<0>rok.discordFriends</0>: that you shared your Discord friends before, so the Friends page doesn't ask again. Not the friends themselves."
-msgstr "<0>rok.discordFriends</0> : le fait que tu as déjà partagé tes amis Discord, pour que la page Amis ne te le redemande pas. Pas les amis eux-mêmes."
+msgid "<0>rok.discordFriends</0>: that you chose to share your Discord friends, so Rok asks Discord for them when it starts. Not the friends themselves."
+msgstr "<0>rok.discordFriends</0> : le fait que tu as choisi de partager tes amis Discord, pour que Rok les demande à Discord à l'ouverture. Pas les amis eux-mêmes."
 
 #: apps/web/src/features/replay/ShareActions.tsx
 msgid "<0>Share</0> sends the game to a Discord chat."
@@ -3494,6 +3494,10 @@ msgstr "Bloqué ? Touche Indice pour voir une flèche."
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Surveys and experiments"
 msgstr "Sondages et expériences"
+
+#: apps/web/src/features/leaderboard/MyPlace.tsx
+msgid "Suspended players have no place on the Everyone board."
+msgstr "Les joueurs suspendus n'ont pas de place au classement Tous."
 
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "Take back"

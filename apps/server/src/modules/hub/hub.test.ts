@@ -1,6 +1,21 @@
 import { expect, it } from 'vitest';
-import { hubTopic } from '../../platform/presence';
+import { HUB_TOPIC, hubTopic } from '../../platform/presence';
 import { createLiveTestContext } from '../../sessions/testing';
+
+it('wakes one feed for your own changes and for everyone’s, and lets go of both', async () => {
+  const t = await createLiveTestContext();
+  const { events } = t.services;
+  const feed = events.changes([hubTopic('1'), HUB_TOPIC], undefined);
+  for (const topic of [hubTopic('1'), HUB_TOPIC, HUB_TOPIC, hubTopic('1')]) {
+    const woken = feed.next();
+    events.notify(topic);
+    expect(await woken).toEqual({ value: undefined, done: false });
+  }
+  feed.close();
+  events.notify(HUB_TOPIC);
+  expect(await feed.next()).toEqual({ value: undefined, done: true });
+  await t.close();
+});
 
 it('tells a player who left a game the others play on, so their page stops offering the way back', async () => {
   const t = await createLiveTestContext();

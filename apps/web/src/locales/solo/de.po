@@ -706,8 +706,8 @@ msgid "<0>Daily</0>: a day or more for every move"
 msgstr "<0>Daily</0>: ein Tag oder mehr pro Zug"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "<0>Discord friends, if you share them.</0> Only when you open Friends and say yes, Discord gives this page your friends list (the <1>relationships.read</1> permission). Rok never saves it. To find friends who play Rok, the page sends our server short codes that thousands of accounts share, so we never learn who your other friends are. The ids of friends who do play Rok are sent while the page is open, to show who's online, and are forgotten right after."
-msgstr "<0>Discord-Freunde, wenn du sie teilst.</0> Nur wenn du Freunde öffnest und zustimmst, gibt Discord dieser Seite deine Freundesliste (die Berechtigung <1>relationships.read</1>). Rok speichert sie nie. Um Freunde zu finden, die Rok spielen, sendet die Seite unserem Server kurze Codes, die sich Tausende Konten teilen, sodass wir nie erfahren, wer deine anderen Freunde sind. Die IDs der Freunde, die Rok spielen, werden gesendet, solange die Seite offen ist, um zu zeigen, wer online ist, und direkt danach vergessen."
+msgid "<0>Discord friends, if you share them.</0> Only when you open Friends and say yes, Discord gives this page your friends list (the <1>relationships.read</1> permission). Rok never saves it. To find friends who play Rok, the page sends our server short codes that thousands of accounts share, and the ids of friends who do play Rok, to show who's online. We don't try to work out who your other friends are. The codes and ids are never saved: they stay in memory for about a day, only to limit how many people one account can look up."
+msgstr "<0>Discord-Freunde, wenn du sie teilst.</0> Nur wenn du Freunde öffnest und zustimmst, gibt Discord dieser Seite deine Freundesliste (die Berechtigung <1>relationships.read</1>). Rok speichert sie nie. Um Freunde zu finden, die Rok spielen, und zu zeigen, wer online ist, sendet die Seite unserem Server kurze Codes, die sich Tausende Konten teilen, und die IDs der Freunde, die Rok spielen. Wir versuchen nicht herauszufinden, wer deine anderen Freunde sind. Die Codes und IDs werden nie gespeichert: Sie bleiben etwa einen Tag im Arbeitsspeicher, nur um zu begrenzen, wie viele Leute ein Konto suchen kann."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "<0>Discord</0>: sign-in, the Activity, avatars, your friends list if you share it, the messages Rok sends as replies when someone opens it, and pictures you choose to share. Discord's own privacy policy covers what Discord does."
@@ -750,8 +750,8 @@ msgid "<0>Reactions.</0> Emojis and stickers you send in a game go live to the p
 msgstr "<0>Reaktionen.</0> Emojis und Sticker, die du in einer Partie sendest, gehen live an die Leute in dieser Partie und werden nicht gespeichert."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "<0>rok.discordFriends</0>: that you shared your Discord friends before, so the Friends page doesn't ask again. Not the friends themselves."
-msgstr "<0>rok.discordFriends</0>: dass du deine Discord-Freunde schon einmal geteilt hast, damit die Seite Freunde nicht nochmal fragt. Nicht die Freunde selbst."
+msgid "<0>rok.discordFriends</0>: that you chose to share your Discord friends, so Rok asks Discord for them when it starts. Not the friends themselves."
+msgstr "<0>rok.discordFriends</0>: dass du deine Discord-Freunde teilen möchtest, damit Rok Discord beim Start nach ihnen fragt. Nicht die Freunde selbst."
 
 #: apps/web/src/features/replay/ShareActions.tsx
 msgid "<0>Share</0> sends the game to a Discord chat."
@@ -3494,6 +3494,10 @@ msgstr "Hängst du fest? Tippe auf Tipp für einen Pfeil."
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Surveys and experiments"
 msgstr "Umfragen und Experimente"
+
+#: apps/web/src/features/leaderboard/MyPlace.tsx
+msgid "Suspended players have no place on the Everyone board."
+msgstr "Gesperrte Spieler haben keinen Platz in der Bestenliste „Alle“."
 
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "Take back"

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createLiveTestContext, type LiveTestContext, type Player } from '../../sessions/testing';
 import { ARENA_REMIND_BEFORE_MS, nextOpenArena } from './openArena';
+import { FIRST_MOVE_MS, FIRST_MOVE_PATIENCE_MS } from './service';
 
 const HOUR = 3_600_000;
 let t: LiveTestContext;
@@ -43,6 +44,88 @@ describe('the Open Arena', () => {
     expect(arena(a)).toMatchObject({ status: 'waiting', startsAt: startsAt! + 24 * HOUR });
     await t.restart();
     expect(t.services.tournaments.summaries('everyone').filter((x) => x.startsAt === startsAt! + 24 * HOUR)).toHaveLength(1);
+  });
+
+  describe('first moves', () => {
+    /** Two players in the arena, paired as it starts. */
+    async function begin() {
+      const players = [await arrive('1'), await arrive('2')];
+      const { id, startsAt } = arena(players[0]!);
+      for (const p of players) await p.api.tournaments.join({ id });
+      t.time.advance(startsAt! - t.time.now());
+      const view = () => t.services.tournaments.view(id, null);
+      const game = view().pairings[0]!;
+      const by = (userId: string) => players.find((p) => p.id === userId)!;
+      const [white, black] = [by(game.white.id), by(game.black!.id)];
+      const send = (p: Player, command: { type: 'move'; uci: string; ply: number } | { type: 'abort' }) =>
+        p.api.sessions.command({ id: game.sessionId!, rev: 0, command });
+      const paused = () =>
+        view()
+          .standings.filter((s) => s.paused)
+          .map((s) => s.user.id);
+      return { id, white, black, send, paused, result: () => view().pairings.find((p) => p.id === game.id)!.result };
+    }
+
+    it('calls a game off when White never starts, and pauses only White', async () => {
+      const { id, white, paused, result } = await begin();
+      t.time.advance(FIRST_MOVE_MS - 1);
+      expect(result()).toBeNull();
+      t.time.advance(1);
+      expect(result()).toBe('aborted');
+      expect(paused()).toEqual([white.id]);
+      // No new games until they're back and say so.
+      t.time.advance(60_000);
+      expect(t.services.tournaments.view(id, null).pairings).toHaveLength(1);
+      await white.api.tournaments.pause({ id, paused: false });
+      expect(t.services.tournaments.view(id, null).pairings).toHaveLength(2);
+    });
+
+    it('gives Black their own time, however long White took', async () => {
+      const { white, black, send, paused, result } = await begin();
+      t.time.advance(FIRST_MOVE_MS - 1_000);
+      await send(white, { type: 'move', uci: 'e2e4', ply: 0 });
+      t.time.advance(FIRST_MOVE_MS);
+      expect(result()).toBeNull();
+      t.time.advance(1_000);
+      expect(result()).toBe('aborted');
+      expect(paused()).toEqual([black.id]);
+    });
+
+    it('leaves a game alone once both moved', async () => {
+      const { white, black, send, paused, result } = await begin();
+      await send(white, { type: 'move', uci: 'e2e4', ply: 0 });
+      await send(black, { type: 'move', uci: 'e7e5', ply: 1 });
+      t.time.advance(2 * FIRST_MOVE_MS + 1_000);
+      expect(result()).toBeNull();
+      expect(paused()).toEqual([]);
+    });
+
+    it('pauses White too when Black gives up waiting, but not when Black aborts at once', async () => {
+      const first = await begin();
+      await first.send(first.black, { type: 'abort' });
+      expect(first.paused()).toEqual([]);
+      t.time.advance(6_000);
+      const { pairings } = t.services.tournaments.view(first.id, null);
+      expect(pairings).toHaveLength(2);
+      const again = pairings[0]!;
+      t.time.advance(FIRST_MOVE_PATIENCE_MS);
+      const black = [first.white, first.black].find((p) => p.id === again.black!.id)!;
+      await black.api.sessions.command({ id: again.sessionId!, rev: 0, command: { type: 'abort' } });
+      expect(first.paused()).toEqual([again.white.id]);
+    });
+
+    it('waits for players to come back after a restart', async () => {
+      const { white } = await begin();
+      t.time.advance(1_000);
+      await t.restart();
+      for (const id of ['1', '2']) await t.signIn(id, `user${id}`).online();
+      const view = () => t.services.tournaments.view(t.services.hub.view('1').arena!.id, null);
+      t.time.advance(FIRST_MOVE_MS + 1_000);
+      expect(view().pairings[0]!.result).toBeNull();
+      t.time.advance(60_000);
+      expect(view().pairings.at(-1)!.result).toBe('aborted');
+      expect(view().standings.find((s) => s.user.id === white.id)!.paused).toBe(true);
+    });
   });
 
   it('leaves someone playing elsewhere alone, and never pairs a block', async () => {

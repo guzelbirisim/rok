@@ -83,6 +83,37 @@ it('limits how often a searcher sets alerts off and how many one player gets', a
   expect(SEARCHER_GAP_MS).toBeLessThan(ALERT_GAP_MS);
 });
 
+it('tells each player once when two searches wait at the same time', async () => {
+  await listener('1');
+  await listener('2');
+  for (const [id, clock] of [
+    ['8', '3+2'],
+    ['9', '10+0'],
+  ] as const) {
+    const player = t.signIn(id);
+    await player.online();
+    await player.api.hub.search({ times: [clock] });
+  }
+  t.time.advance(ALERT_AFTER_MS);
+  await t.services.opponentAlerts.idle();
+  expect(sent.map((m) => m.to).sort()).toEqual(['1', '2']);
+});
+
+it('still goes out while others keep starting and stopping their searches', async () => {
+  await listener('1');
+  const [waiting, restless] = [t.signIn('9'), t.signIn('8')];
+  for (const p of [waiting, restless]) await p.online();
+  await waiting.api.hub.search({ times: ['5+0'] });
+  for (let i = 0; i < 5; i++) {
+    await restless.api.hub.search({ times: ['10+0'] });
+    t.time.advance(2_000);
+    await restless.api.hub.stopSearch();
+    t.time.advance(2_000);
+  }
+  await t.services.opponentAlerts.idle();
+  expect(sent.map((m) => m.to)).toEqual(['1']);
+});
+
 it('turns off when Discord refuses a message, and never turns on without the hello', async () => {
   const a = await listener('1');
   refuse = '1';

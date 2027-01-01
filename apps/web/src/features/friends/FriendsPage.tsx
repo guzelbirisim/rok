@@ -27,7 +27,7 @@ import { describeSetup, modeInfo } from '../modes/registry';
 import { CATEGORY_LABEL } from '../modes/shared/timeControl';
 import { ExpiryRing } from '../play/ExpiryRing';
 import { useOpenSession } from '../session/openSession';
-import { friendsConnectedBefore, useCircleIds, useDiscordFriends } from './discordFriends';
+import { useCircleIds, useDiscordFriends } from './discordFriends';
 import { FriendRows, useFriends } from './FriendRows';
 
 /** From this many people a search box helps. */
@@ -41,11 +41,9 @@ export function FriendsPage() {
   const ids = useCircleIds();
   const { view, reload } = useFriends(ids);
   const { hub } = useHub();
-  const connect = useDiscordFriends((s) => s.connect);
+  const open = useDiscordFriends((s) => s.open);
   const status = useDiscordFriends((s) => s.status);
-  useEffect(() => {
-    if (status === 'idle' && friendsConnectedBefore()) void connect();
-  }, [status, connect]);
+  useEffect(open, [open]);
 
   return (
     <div className="flex flex-col gap-5 pt-1">
@@ -83,14 +81,14 @@ function ConnectPanel() {
               <Trans>No problem, everything else works. You can still challenge people you've played with.</Trans>
             ) : (
               <Trans>
-                Play friends in any server. Discord asks you first, and Rok never saves your friends list: it's read when you open this page
-                and forgotten when you close Rok.
+                Play friends in any server. Rok starts over for a moment so Discord can ask you first. Rok never saves your friends list:
+                it's read when you open this page and forgotten when you close Rok.
               </Trans>
             )}
           </p>
         </div>
       </div>
-      <Button variant="discord" disabled={status === 'loading'} onClick={() => void connect()}>
+      <Button variant="discord" disabled={status === 'loading'} onClick={connect}>
         <UsersIcon /> {refused ? <Trans>Ask Discord again</Trans> : <Trans>Show my Discord friends</Trans>}
       </Button>
     </Panel>

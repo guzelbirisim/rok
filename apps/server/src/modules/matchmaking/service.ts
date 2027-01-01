@@ -138,7 +138,7 @@ export class MatchmakingService {
     this.random = deps.random;
     this.unsubscribe = [
       this.events.on('player.presence', ({ userId, online }) => {
-        if (!online) this.end(userId, 'gone');
+        if (!online) this.leave(userId, 'gone');
       }),
       // Any game: a challenge accepted in another tab, a tournament pairing, a table that started.
       this.events.on('session.started', ({ userIds }) => {
@@ -204,12 +204,12 @@ export class MatchmakingService {
     this.pair();
   }
 
-  /** Stops looking; with an opponent waiting for an answer, that's a no. */
-  leave(userId: string): void {
+  /** Stops looking, or closed Rok; with an opponent waiting for an answer, that's a no. */
+  leave(userId: string, outcome: 'left' | 'gone' = 'left'): void {
     const search = this.searches.get(userId);
     if (!search) return;
     if (search.offer) this.miss(userId);
-    this.end(userId, 'left');
+    this.end(userId, outcome);
   }
 
   /** "I'm ready": the game starts once both said so. */
@@ -314,11 +314,14 @@ export class MatchmakingService {
     this.schedule();
   }
 
+  /** Comes back every WIDEN_EVERY_MS while anyone is looking. A timer that runs is left alone: others starting and stopping mustn't put it off. */
   private schedule(): void {
-    if (this.timer !== null) this.time.clearTimeout(this.timer);
-    this.timer = null;
-    if (this.searches.size === 0) return;
-    this.timer = this.time.setTimeout(() => {
+    if (this.searches.size === 0) {
+      if (this.timer !== null) this.time.clearTimeout(this.timer);
+      this.timer = null;
+      return;
+    }
+    this.timer ??= this.time.setTimeout(() => {
       this.timer = null;
       for (const s of this.searches.values()) if (!s.offer) this.events.notify(hubTopic(s.user.id));
       this.pair();

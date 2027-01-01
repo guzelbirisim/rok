@@ -1,6 +1,7 @@
 import { type MaintainView, REPORT_REASONS, reportSchema, SUSPEND_DAYS } from '@rok/shared';
 import { z } from 'zod';
 import { UserError } from '../../i18n';
+import { callerKey, tooManyToday } from '../../platform/limits';
 import { authedProcedure, limited, router } from '../../trpc/init';
 
 const aboutUser = z.object({ userId: z.string().min(1).max(32) });
@@ -27,7 +28,9 @@ export const safetyRouter = router({
     .use(limited('report'))
     .input(reportSchema)
     .mutation(({ ctx, input }) => {
-      ctx.services.safety.report(ctx.user, input);
+      const { limits, safety } = ctx.services;
+      if (!limits.takeDistinct('reported', callerKey(ctx.user.id, ctx.ip), [input.userId])) throw tooManyToday();
+      safety.report(ctx.user, input);
     }),
 });
 

@@ -1502,6 +1502,10 @@ msgstr "J'adore"
 msgid "Maintainer"
 msgstr "Responsable"
 
+#: apps/web/src/features/tournaments/OpenArenaCard.tsx
+msgid "Make your first move within 30 seconds. Otherwise the game is called off and you're paused until you tap Resume in the arena."
+msgstr "Joue ton premier coup dans les 30 secondes. Sinon, la partie est annulée et tu es en pause jusqu'à ce que tu touches Reprendre dans l'arène."
+
 #: apps/web/src/features/hub/ReminderBell.tsx
 msgid "Message me on Discord when someone is looking"
 msgstr "M'écrire sur Discord quand quelqu'un cherche une partie"
@@ -1993,8 +1997,8 @@ msgid "Play chess on Rok"
 msgstr "Joue aux échecs sur Rok"
 
 #: apps/web/src/features/friends/FriendsPage.tsx
-msgid "Play friends in any server. Discord asks you first, and Rok never saves your friends list: it's read when you open this page and forgotten when you close Rok."
-msgstr "Joue avec tes amis sur n'importe quel serveur. Discord te demande d'abord ton accord, et Rok n'enregistre jamais ta liste d'amis : elle est lue quand tu ouvres cette page et oubliée quand tu fermes Rok."
+msgid "Play friends in any server. Rok starts over for a moment so Discord can ask you first. Rok never saves your friends list: it's read when you open this page and forgotten when you close Rok."
+msgstr "Joue avec tes amis sur n'importe quel serveur. Rok redémarre un instant pour que Discord puisse d'abord te demander ton accord. Rok n'enregistre jamais ta liste d'amis : elle est lue quand tu ouvres cette page et oubliée quand tu fermes Rok."
 
 #: apps/web/src/features/session/FlagOverlay.tsx
 msgid "Play on"

@@ -391,11 +391,12 @@ export class DailyBoards {
 
   /**
    * What the channel recap of `number` shows for a community (a server, a DM's channel) or everyone:
-   * finished players best first, then those still playing with a tile per move so far. Only for
-   * viewers it is revealed to.
+   * finished players best first, then those still playing with a tile per move so far, without players who
+   * don't show on leaderboards. Only for viewers it is revealed to.
    */
   recapData(number: number, guildId: string | null, scope: RecapData['scope'] = guildId ? 'server' : 'everyone'): RecapData {
-    const entries = this.dayEntries(this.finishedOn(number, guildId), true, RECAP_ROWS);
+    const listed = this.listed();
+    const entries = this.dayEntries(and(this.finishedOn(number, guildId), listed), true, RECAP_ROWS);
     const finished: RecapData['rows'] = entries.map((e) => ({
       rank: e.rank,
       name: e.user.name,
@@ -407,7 +408,7 @@ export class DailyBoards {
     const playingRows = this.db
       .select({ userId: a.userId, playerMoves: a.playerMoves })
       .from(a)
-      .where(and(eq(a.day, number), eq(a.status, 'playing'), this.inGuild(guildId)))
+      .where(and(eq(a.day, number), eq(a.status, 'playing'), this.inGuild(guildId), listed))
       .orderBy(asc(a.startedAt), asc(a.userId))
       .limit(Math.max(0, RECAP_ROWS - finished.length))
       .all();
@@ -422,7 +423,7 @@ export class DailyBoards {
     const [total] = this.db
       .select({ n: count() })
       .from(a)
-      .where(and(eq(a.day, number), this.inGuild(guildId)))
+      .where(and(eq(a.day, number), this.inGuild(guildId), listed))
       .all();
     return {
       number,

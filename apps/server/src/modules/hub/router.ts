@@ -25,12 +25,10 @@ export const hubRouter = router({
    */
   watch: authedProcedure.subscription(async function* ({ ctx, signal }): AsyncGenerator<HubView> {
     const { hub, events, presence } = ctx.services;
-    // Registered before the first yield, so changes made meanwhile aren't missed.
-    const mine = events.changes(hubTopic(ctx.user.id), signal);
-    const shared = events.changes(HUB_TOPIC, signal);
+    // Registered before the first yield, so changes made meanwhile aren't missed. One feed for both topics: racing
+    // two would pile callbacks up on whichever stays quiet, for as long as the page is open.
+    const changes = events.changes([hubTopic(ctx.user.id), HUB_TOPIC], signal);
     const leave = presence.enter(ctx.user.id);
-    let wakeMine = mine.next();
-    let wakeShared = shared.next();
     let sent: string | null = null;
     try {
       await ctx.connection?.afterHello(signal);
@@ -41,14 +39,11 @@ export const hubRouter = router({
           sent = json;
           yield view;
         }
-        const who = await Promise.race([wakeMine.then(() => 'mine' as const), wakeShared.then(() => 'shared' as const)]);
-        if (who === 'mine') wakeMine = mine.next();
-        else wakeShared = shared.next();
+        if ((await changes.next()).done) return;
         await ctx.connection?.writable(signal);
       }
     } finally {
-      mine.close();
-      shared.close();
+      changes.close();
       leave();
     }
   }),

@@ -97,6 +97,17 @@ describe('player ratings', () => {
     expect(history[1]!.change).toBe(history[1]!.rating - 998);
   });
 
+  it("doesn't cheer a loss that settles a rating", async () => {
+    const counts = { wins: 3, draws: 0, losses: 3, peak: null, opponents: 3 };
+    t.services.db
+      .insert(playerRatings)
+      .values({ userId: alice.id, serverId: EVERYWHERE, pool: 'rapid', rating: 1200, sd: 151, ...counts, updatedAt: t.time.now() })
+      .run();
+    const change = await alice.api.rating.game({ id: gameIdOf(await game(RAPID, alice)) });
+    expect(change!.overall.white.after.provisional).toBe(false);
+    expect(change!.newTier.white).toBe(false);
+  });
+
   it('counts a game only once, also when its end is reported again', async () => {
     let event: unknown;
     t.services.events.on('session.finished', (e) => {

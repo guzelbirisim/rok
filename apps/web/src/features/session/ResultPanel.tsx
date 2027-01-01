@@ -129,7 +129,7 @@ function ResultActions({ session, onLeave, size = 'md' }: { session: SessionView
   const searchNext = outsideOpponent(session) !== undefined && !session.tournamentId && session.mode === 'standard' && session.config.rated;
   return (
     <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-3">
-      {searchNext && <NewOpponentButton size={size} />}
+      {searchNext && <NewOpponentButton sessionId={session.id} size={size} />}
       {rematch && <RematchButton session={session} size={size} />}
       {session.tournamentId && (
         <Button asChild variant="accent" size={size}>
@@ -156,20 +156,23 @@ function outsideOpponent(session: SessionView): PublicUser | undefined {
   return others.length === 1 ? (others[0]?.user ?? undefined) : undefined;
 }
 
-/** Straight into the next search, with the clocks picked last. */
-function NewOpponentButton({ size }: { size: ActionSize }) {
+/** Straight into the next search, with the clocks picked last. That's a no to a rematch: one asked for earlier mustn't start later. */
+function NewOpponentButton({ sessionId, size }: { sessionId: string; size: ActionSize }) {
+  const trpc = useTRPC();
   const { search, pending } = useSearchActions();
   const times = useSearchPick((s) => s.times);
   const navigate = useNavigate();
-  return (
-    <Button
-      size={size}
-      disabled={pending}
-      onClick={() => {
+  const leave = useMutation(
+    trpc.sessions.leave.mutationOptions({
+      // Without an answer the search goes on all the same: the server never starts a rematch for someone in a game.
+      onSettled: () => {
         search(times);
         void navigate({ to: '/play' });
-      }}
-    >
+      },
+    }),
+  );
+  return (
+    <Button size={size} disabled={pending || leave.isPending} onClick={() => leave.mutate({ id: sessionId })}>
       <SwordsIcon /> <Trans>New opponent</Trans>
     </Button>
   );

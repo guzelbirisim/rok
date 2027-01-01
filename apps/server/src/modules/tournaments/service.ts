@@ -61,6 +61,14 @@ const RECENT_MS = 6 * 60 * 60_000;
 const RECENT_LIMIT = 5;
 /** An Open Arena player busy with a game elsewhere is looked at again this soon. */
 const BUSY_RECHECK_MS = 10_000;
+/**
+ * In the Open Arena each side has this long for its first move; then the game is called off and whoever was to move
+ * is paused. Clocks only start after both first moves, and a page left open counts as being there. The Open Arena card
+ * tells players the number.
+ */
+export const FIRST_MOVE_MS = 30_000;
+/** An opponent who calls the game off after waiting this long for a first move says the same. */
+export const FIRST_MOVE_PATIENCE_MS = 10_000;
 /** Hosts the Open Arena; not a player, so it has no profile. */
 const ROK: PublicUser = { id: 'rok', name: 'Rok', avatarUrl: '/favicon.png' };
 /** Tournaments whose shared view parts are kept at once. */
@@ -175,6 +183,8 @@ export class TournamentService {
   private readonly timers = new Map<string, unknown>();
   /** Sessions being ended by the tournament right now; their 'session.finished' is recorded by `settle`. */
   private readonly adjudicating = new Set<string>();
+  /** Open Arena games known to have both first moves, so `awaitsFirstMove` needn't look again. */
+  private readonly begun = new Set<string>();
   /** Per community: the listed summaries, until when they hold, and the timer that ages them out. */
   private readonly summaryCache = new Map<string, Listed>();
   /** What views of each watched tournament share, until it changes. */
@@ -490,6 +500,18 @@ export class TournamentService {
     };
   }
 
+  /** The Open Arena that ended last, if that was after `since`. */
+  lastOpenArena(since: number): { id: string; endedAt: number } | null {
+    const row = this.db
+      .select({ id: tournaments.id, endedAt: tournaments.endedAt })
+      .from(tournaments)
+      .where(and(eq(tournamentCommunity, OPEN_COMMUNITY), eq(tournaments.status, 'finished'), gt(tournaments.endedAt, since)))
+      .orderBy(desc(tournaments.endedAt))
+      .limit(1)
+      .get();
+    return row?.endedAt == null ? null : { id: row.id, endedAt: row.endedAt };
+  }
+
   /** Everything a view needs that doesn't depend on the viewer, worked out once per change of the tournament. */
   private base(id: string): Base {
     const cached = this.bases.get(id);
@@ -711,6 +733,10 @@ export class TournamentService {
       this.changed(t);
       t = { ...t, ...patch };
     }
+    if (isOpenArena(t) && this.endNoShows(loaded, now)) {
+      this.afterResult(id);
+      return;
+    }
     // Right after a restart, wait for players to reconnect: the safety net judges who has their game open.
     const settleAt = Math.max(finishDeadline(t), this.bootedAt + RECONNECT_GRACE_MS);
     if (t.status === 'finishing' && now >= settleAt) {
@@ -725,10 +751,46 @@ export class TournamentService {
       const cooldown = this.pairArena({ ...loaded, t }, now);
       due = Math.min(t.endsAt ?? Number.POSITIVE_INFINITY, cooldown ?? Number.POSITIVE_INFINITY);
     }
+    if (due !== null && isOpenArena(t)) for (const p of loaded.pairings) due = Math.min(due, this.awaitsFirstMove(p)?.until ?? due);
     this.setTimer(id, due);
   }
 
-  /** Starts games for the free players. Returns when the next player in cooldown becomes free. */
+  /** Whose first move an Open Arena game waits for, and until when; null once both made theirs. */
+  private awaitsFirstMove(pairing: PairingRow): { userId: string; until: number } | null {
+    const { sessionId, whiteId, blackId, startedAt } = pairing;
+    if (!isOpen(pairing) || !sessionId || !blackId || this.begun.has(sessionId)) return null;
+    const plies = this.pliesOf(sessionId);
+    if (plies === null) return null;
+    if (plies >= 2) {
+      this.begun.add(sessionId);
+      return null;
+    }
+    // After a restart players get time to come back first.
+    const from = startedAt < this.bootedAt ? this.bootedAt + RECONNECT_GRACE_MS : startedAt;
+    // Black's time doesn't shrink when White takes all of theirs.
+    return { userId: plies === 0 ? whiteId : blackId, until: from + (plies + 1) * FIRST_MOVE_MS };
+  }
+
+  /** Calls off Open Arena games still waiting for a first move and pauses whoever owed it. Returns whether there were any. */
+  private endNoShows({ pairings }: Loaded, now: number): boolean {
+    let any = false;
+    for (const p of pairings) {
+      const late = this.awaitsFirstMove(p);
+      if (!late || !p.sessionId || late.until > now) continue;
+      any = true;
+      this.updatePlayer(p.tournamentId, late.userId, { paused: true });
+      this.resolve(p, pairingResultOf(this.adjudicate(p.sessionId, { kind: 'aborted', winners: [], reason: 'aborted' })), false);
+    }
+    return any;
+  }
+
+  /** Moves played in a game, or null when it isn't there. */
+  private pliesOf(sessionId: string): number | null {
+    const view = this.sessionView(sessionId);
+    return view?.mode === 'standard' && view.game ? view.game.moves.length : null;
+  }
+
+  /** Starts games for the free players. Returns when to look again: the next player free, or a first move overdue. */
   private pairArena({ t, players, pairings }: Loaded, now: number): number | null {
     const busy = new Set(pairings.filter(isOpen).flatMap((p) => [p.whiteId, p.blackId ?? '']));
     const open = isOpenArena(t);
@@ -765,12 +827,14 @@ export class TournamentService {
       .filter((s) => free.has(s.id))
       .map((s) => ({ id: s.id, points: s.score.points, ...history(s.id, byPlayer.get(s.id) ?? []) }));
     const users = new Map(players.map((p) => [p.userId, p.user]));
-    const apartFrom = open ? new Map(candidates.map((c) => [c.id, this.safety.apartFrom(c.id)])) : null;
-    const apart = (a: string, b: string) => apartFrom?.get(a)?.has(b) ?? false;
+    const apartFrom = new Map(candidates.map((c) => [c.id, this.safety.apartFrom(c.id)]));
+    const apart = (a: string, b: string) => apartFrom.get(a)?.has(b) ?? false;
     for (const pair of pairArena(candidates, reachable, this.random, apart)) {
       const white = users.get(pair.white);
       const black = users.get(pair.black);
-      if (white && black) this.startArenaGame(t, white, black);
+      if (!white || !black) continue;
+      this.startArenaGame(t, white, black);
+      if (open) nextFree = Math.min(nextFree ?? Infinity, now + FIRST_MOVE_MS);
     }
     return nextFree;
   }
@@ -932,12 +996,17 @@ export class TournamentService {
         return;
       }
     }
+    if (result === 'aborted' && isOpenArena(t) && this.time.now() - pairing.startedAt >= FIRST_MOVE_PATIENCE_MS) {
+      const late = this.awaitsFirstMove(pairing);
+      if (late) this.updatePlayer(t.id, late.userId, { paused: true });
+    }
     this.resolve(pairing, result, false);
     this.afterResult(t.id);
   }
 
   private resolve(pairing: PairingRow, result: PairingResult, forfeit: boolean): void {
     this.invalidate(pairing.tournamentId);
+    if (pairing.sessionId) this.begun.delete(pairing.sessionId);
     this.db
       .update(tournamentPairings)
       .set({ result, forfeit, endedAt: this.time.now() })
@@ -966,19 +1035,22 @@ export class TournamentService {
       return;
     }
     const wanted = sessionResultOf(decided);
-    // adjudicate emits 'session.finished' synchronously; this pairing is recorded below instead.
-    this.adjudicating.add(sessionId);
-    let stored: SessionResult;
-    try {
-      stored = this.sessions.adjudicate(sessionId, wanted);
-    } finally {
-      this.adjudicating.delete(sessionId);
-    }
+    const stored = this.adjudicate(sessionId, wanted);
     const ours = stored.kind === wanted.kind && stored.reason === wanted.reason && stored.winners.join() === wanted.winners.join();
     const natural = pairingResultOf(stored);
     // A board that ended without a result (aborted) has nothing to contradict, so the decision stands.
     if (ours || natural === 'aborted') this.resolve(pairing, decided, true);
     else this.resolve(pairing, natural, false);
+  }
+
+  /** Ends a board; the caller records the pairing, not the 'session.finished' this emits on the way. */
+  private adjudicate(sessionId: string, result: SessionResult): SessionResult {
+    this.adjudicating.add(sessionId);
+    try {
+      return this.sessions.adjudicate(sessionId, result);
+    } finally {
+      this.adjudicating.delete(sessionId);
+    }
   }
 
   private sessionView(sessionId: string) {

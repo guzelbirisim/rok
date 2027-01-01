@@ -119,8 +119,9 @@ export async function createTestContext(overrides: Pick<ServiceOverrides, 'engin
       return { user, api: createCaller({ user, services }), connect: (signal) => createCaller({ user, services }, { signal }) };
     },
     close(): void {
-      // Session timers (the heartbeat) and community lookups write to the database: they stop before it closes.
+      // Session timers (the heartbeat), the next Open Arena's start and community lookups write to the database: they stop before it closes.
       services.openArena.stop();
+      services.tournaments.stop();
       services.matchmaking.stop();
       services.presence.stop();
       services.safety.stop();

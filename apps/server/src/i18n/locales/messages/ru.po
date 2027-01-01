@@ -152,6 +152,13 @@ msgid "Someone left, so no rematch this time"
 msgstr "Кто-то вышел, так что реванша не будет"
 
 #. js-lingui-explicit-id
+#: apps/server/src/modules/friends/service.ts
+#: apps/server/src/modules/lobby/service.ts
+#: apps/server/src/sessions/service.ts
+msgid "{name} is in a game right now."
+msgstr "{name} сейчас играет."
+
+#. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "Nobody is out of time right now"
 msgstr "Сейчас ни у кого не вышло время"
@@ -228,6 +235,11 @@ msgstr "Discord не принял картинку. Попробуй чуть п
 #: apps/server/src/platform/limits.ts
 msgid "Slow down a little, then try again in a minute."
 msgstr "Чуть помедленнее: попробуй снова через минуту."
+
+#. js-lingui-explicit-id
+#: apps/server/src/platform/limits.ts
+msgid "That's a lot of people for one day. Try again tomorrow."
+msgstr "Слишком много людей за один день. Попробуй снова завтра."
 
 #. js-lingui-explicit-id
 #: apps/server/src/platform/rooms.ts
@@ -468,12 +480,6 @@ msgstr "Этот вызов уже неактуален."
 #: apps/server/src/modules/lobby/service.ts
 msgid "This challenge expired."
 msgstr "Срок вызова истёк."
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/friends/service.ts
-#: apps/server/src/modules/lobby/service.ts
-msgid "{name} is in a game right now."
-msgstr "{name} сейчас играет."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/friends/service.ts

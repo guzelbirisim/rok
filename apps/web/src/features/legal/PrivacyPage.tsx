@@ -62,8 +62,9 @@ export function PrivacyPage() {
             <Trans>
               <strong>Discord friends, if you share them.</strong> Only when you open Friends and say yes, Discord gives this page your
               friends list (the <code>relationships.read</code> permission). Rok never saves it. To find friends who play Rok, the page
-              sends our server short codes that thousands of accounts share, so we never learn who your other friends are. The ids of
-              friends who do play Rok are sent while the page is open, to show who's online, and are forgotten right after.
+              sends our server short codes that thousands of accounts share, and the ids of friends who do play Rok, to show who's online.
+              We don't try to work out who your other friends are. The codes and ids are never saved: they stay in memory for about a day,
+              only to limit how many people one account can look up.
             </Trans>
           </li>
           <li>
@@ -266,8 +267,8 @@ export function PrivacyPage() {
           </li>
           <li>
             <Trans>
-              <code>rok.discordFriends</code>: that you shared your Discord friends before, so the Friends page doesn't ask again. Not the
-              friends themselves.
+              <code>rok.discordFriends</code>: that you chose to share your Discord friends, so Rok asks Discord for them when it starts.
+              Not the friends themselves.
             </Trans>
           </li>
           <li>

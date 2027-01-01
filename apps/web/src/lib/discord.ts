@@ -1,6 +1,9 @@
 import type * as DiscordSdkModule from '@discord/embedded-app-sdk';
 import type { DiscordSDK } from '@discord/embedded-app-sdk';
 import type { ActivityAuthResult, RoomRef } from '@rok/shared';
+import { askWithFriends, type FriendsAccess } from './friendsAccess';
+import { reloadHere } from './staleChunks';
+import { localStore } from './storage';
 import { trpcClient } from './trpc';
 
 type DiscordModule = typeof DiscordSdkModule;
@@ -72,29 +75,47 @@ export async function loadDiscordModule(): Promise<DiscordModule> {
 
 const SIGN_IN_SCOPES = ['identify', 'rpc.activities.write'] as const;
 
-/** Asks Discord for `scope` (a dialog only when the player hasn't allowed it yet) and signs the SDK in with it. */
-async function authorize(sdk: DiscordSDK, scope: Parameters<DiscordSDK['commands']['authorize']>[0]['scope']): Promise<ActivityAuthResult> {
-  const { code } = await sdk.commands.authorize({
-    client_id: import.meta.env.VITE_DISCORD_CLIENT_ID,
-    response_type: 'code',
-    state: '',
-    prompt: 'none',
-    scope,
-  });
-  const result = await trpcClient.auth.activity.mutate({ code });
-  await sdk.commands.authenticate({ access_token: result.accessToken });
-  accessToken = result.accessToken;
-  return result;
-}
+/** On this device the player chose to share their Discord friends: sign-in asks for them too. */
+const SHARE_FRIENDS_KEY = 'rok.discordFriends';
+let friends: FriendsAccess = 'unasked';
 
-/** Runs the Activity OAuth handshake and returns a Rok session. */
+/** Runs the Activity OAuth handshake and returns a Rok session. Discord shows a dialog only for what the player hasn't allowed yet. */
 export async function signInWithDiscordActivity(): Promise<ActivityAuthResult> {
   const sdk = await loadDiscordSdk();
   await sdk.ready();
   performance.mark('rok:sdk-ready');
-  const result = await authorize(sdk, [...SIGN_IN_SCOPES]);
+  const asked = await askWithFriends(
+    (withFriends) =>
+      sdk.commands.authorize({
+        client_id: import.meta.env.VITE_DISCORD_CLIENT_ID,
+        response_type: 'code',
+        state: '',
+        prompt: 'none',
+        scope: withFriends ? [...SIGN_IN_SCOPES, 'relationships.read'] : [...SIGN_IN_SCOPES],
+      }),
+    localStore.get(SHARE_FRIENDS_KEY) === '1',
+  );
+  // A no stays a no: the next launch doesn't ask by itself.
+  if (asked.friends === 'refused') localStore.remove(SHARE_FRIENDS_KEY);
+  if (asked.friends !== 'unasked') friends = asked.friends;
+  const result = await trpcClient.auth.activity.mutate({ code: asked.answer.code });
+  await sdk.commands.authenticate({ access_token: result.accessToken });
+  accessToken = result.accessToken;
   if (result.launchPath?.startsWith('/')) openLaunchPath?.(result.launchPath);
   return result;
+}
+
+/** What Discord said about the friends list in this launch. */
+export const friendsAccess = (): FriendsAccess => friends;
+
+/**
+ * Remembers the yes and starts Rok over on this screen, where sign-in asks Discord: once signed in, Discord turns a
+ * second `authorize` down ("Already authenticated"). False when this browser can't remember it.
+ */
+export function askForFriends(): boolean {
+  if (!localStore.set(SHARE_FRIENDS_KEY, '1')) return false;
+  reloadHere();
+  return true;
 }
 
 export interface DiscordFriend {
@@ -105,13 +126,9 @@ export interface DiscordFriend {
 /** Discord's relationship type for a friend (others: blocked, pending requests, implicit). */
 const FRIEND = 1;
 
-/**
- * The player's Discord friends. Asks for `relationships.read` on top of the sign-in scopes, so only call it when
- * they open Friends. Rejects when they or Discord say no (the app must have accepted Discord's Social SDK terms).
- */
+/** The player's Discord friends. Only for the Friends page, and only once `friendsAccess` is 'allowed'. */
 export async function readDiscordFriends(): Promise<DiscordFriend[]> {
   const sdk = await loadDiscordSdk();
-  await authorize(sdk, [...SIGN_IN_SCOPES, 'relationships.read']);
   const { relationships } = await sdk.commands.getRelationships();
   return relationships.filter((r) => r.type === FRIEND).map(({ user }) => ({ id: user.id, name: user.global_name ?? user.username }));
 }

@@ -490,8 +490,12 @@ export class SessionService {
     if (data.rematch.left.length > 0 || !this.guard.mayPlayTogether(players, outside)) {
       throw new UserError('CONFLICT', /*i18n*/ 'Someone left, so no rematch this time');
     }
+    // Asked for a while ago, someone may have moved on to another game since.
+    this.assertNotPlaying(user.id);
     const requestedBy = data.rematch.requestedBy.includes(user.id) ? data.rematch.requestedBy : [...data.rematch.requestedBy, user.id];
     const everyone = players.every((p) => requestedBy.includes(p));
+    const busy = everyone && data.seats.find((s) => s.user && this.playingNow(s.user.id))?.user;
+    if (busy) throw new UserError('CONFLICT', /*i18n*/ '{name} is in a game right now.', { name: busy.name });
     const nextSessionId = everyone ? this.startRematch(data) : null;
     this.updateEnded(data, { requestedBy, left: data.rematch.left, nextSessionId });
     return { nextSessionId };

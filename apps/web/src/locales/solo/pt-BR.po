@@ -706,8 +706,8 @@ msgid "<0>Daily</0>: a day or more for every move"
 msgstr "<0>Daily</0>: um dia ou mais por lance"
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "<0>Discord friends, if you share them.</0> Only when you open Friends and say yes, Discord gives this page your friends list (the <1>relationships.read</1> permission). Rok never saves it. To find friends who play Rok, the page sends our server short codes that thousands of accounts share, so we never learn who your other friends are. The ids of friends who do play Rok are sent while the page is open, to show who's online, and are forgotten right after."
-msgstr "<0>Amigos do Discord, se você os compartilhar.</0> Só quando você abre Amigos e diz que sim, o Discord entrega a esta página sua lista de amigos (a permissão <1>relationships.read</1>). O Rok nunca a salva. Para encontrar amigos que jogam Rok, a página envia ao nosso servidor códigos curtos que milhares de contas têm em comum, então nunca ficamos sabendo quem são seus outros amigos. Os IDs dos amigos que jogam Rok são enviados enquanto a página está aberta, para mostrar quem está online, e são esquecidos logo depois."
+msgid "<0>Discord friends, if you share them.</0> Only when you open Friends and say yes, Discord gives this page your friends list (the <1>relationships.read</1> permission). Rok never saves it. To find friends who play Rok, the page sends our server short codes that thousands of accounts share, and the ids of friends who do play Rok, to show who's online. We don't try to work out who your other friends are. The codes and ids are never saved: they stay in memory for about a day, only to limit how many people one account can look up."
+msgstr "<0>Amigos do Discord, se você os compartilhar.</0> Só quando você abre Amigos e diz que sim, o Discord entrega a esta página sua lista de amigos (a permissão <1>relationships.read</1>). O Rok nunca a salva. Para encontrar amigos que jogam Rok e mostrar quem está online, a página envia ao nosso servidor códigos curtos que milhares de contas têm em comum e os IDs dos amigos que jogam Rok. Não tentamos descobrir quem são seus outros amigos. Os códigos e os IDs nunca são salvos: ficam na memória por cerca de um dia, só para limitar quantas pessoas uma conta pode procurar."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "<0>Discord</0>: sign-in, the Activity, avatars, your friends list if you share it, the messages Rok sends as replies when someone opens it, and pictures you choose to share. Discord's own privacy policy covers what Discord does."
@@ -750,8 +750,8 @@ msgid "<0>Reactions.</0> Emojis and stickers you send in a game go live to the p
 msgstr "<0>Reações.</0> Emojis e figurinhas que você envia numa partida chegam ao vivo às pessoas nela e não são guardados."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "<0>rok.discordFriends</0>: that you shared your Discord friends before, so the Friends page doesn't ask again. Not the friends themselves."
-msgstr "<0>rok.discordFriends</0>: que você já compartilhou seus amigos do Discord antes, para a página Amigos não perguntar de novo. Não guarda os amigos em si."
+msgid "<0>rok.discordFriends</0>: that you chose to share your Discord friends, so Rok asks Discord for them when it starts. Not the friends themselves."
+msgstr "<0>rok.discordFriends</0>: que você escolheu compartilhar seus amigos do Discord, para o Rok pedi-los ao Discord quando abre. Não guarda os amigos em si."
 
 #: apps/web/src/features/replay/ShareActions.tsx
 msgid "<0>Share</0> sends the game to a Discord chat."
@@ -3494,6 +3494,10 @@ msgstr "Travou? Toque em Dica para ver uma seta."
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Surveys and experiments"
 msgstr "Pesquisas e experimentos"
+
+#: apps/web/src/features/leaderboard/MyPlace.tsx
+msgid "Suspended players have no place on the Everyone board."
+msgstr "Jogadores suspensos não têm lugar no ranking Todos."
 
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "Take back"

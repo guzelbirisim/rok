@@ -5,7 +5,7 @@ import type { TelemetryEvent } from '@rok/shared';
 import type Sqlite from 'better-sqlite3';
 import type { FastifyInstance } from 'fastify';
 import { Counter, collectDefaultMetrics, Gauge, Histogram, Registry } from 'prom-client';
-import type { QuotaName } from './limits';
+import type { DailyCapName, QuotaName } from './limits';
 
 /**
  * Prometheus metrics, served on their own port (METRICS_PORT) and never by the public app.
@@ -431,7 +431,7 @@ export const metrics = {
     if (status === 429) discordRateLimited.inc({ route });
   },
   /** One call refused by Rok's own limits (platform/limits.ts); `limit` is a fixed name, never a key. */
-  rateLimited(limit: QuotaName | 'socketsPerUser' | 'socketsPerAddress' | 'feedsPerSocket'): void {
+  rateLimited(limit: QuotaName | DailyCapName | 'socketsPerUser' | 'socketsPerAddress' | 'feedsPerSocket'): void {
     rateLimited.inc({ limit });
   },
   interaction(type: number | 'invalid'): void {

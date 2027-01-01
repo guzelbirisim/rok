@@ -45,10 +45,28 @@ export const QUOTAS = {
   reminder: { burst: 8, perMinute: 4 },
   /** Searches for an opponent started or changed. */
   search: { burst: 20, perMinute: 15 },
+  /** Joining, leaving and pausing a tournament: in the Open Arena each one reaches every open page. */
+  tournamentSeat: { burst: 10, perMinute: 6 },
 } as const satisfies Record<string, Quota>;
 
 export type QuotaName = keyof typeof QUOTAS;
 
+/** How many different things one caller may ask about in a day (UTC), counted by `takeDistinct`; repeats are free. */
+export const DAILY_CAPS = {
+  /**
+   * Hash prefixes in friends lookups: a full friends list (MAX_FRIENDS) and some changes to it. Going through all
+   * 65,536 to list everyone on Rok would take two months.
+   */
+  friendPrefixes: 1_100,
+  /** People whose status someone follows as Discord friends. */
+  friendIds: 1_100,
+  /** Players one person reports, so nobody can fill the maintainers' list alone. */
+  reported: 10,
+} as const;
+
+export type DailyCapName = keyof typeof DAILY_CAPS;
+
+const DAY_MS = 24 * 60 * 60_000;
 /** Rooms a user was in within this long don't count as new again. */
 const SEEN_MS = 10 * 60_000;
 /** Buckets and seen entries kept before the least recently used are forgotten (a forgotten bucket is full). */
@@ -81,6 +99,9 @@ export class Limits {
   private readonly buckets = new Map<string, { tokens: number; at: number }>();
   /** `name key item` → when it was last let through by `takeNew`. */
   private readonly seen = new Map<string, number>();
+  /** `name key` → what `takeDistinct` let through on `today`. */
+  private readonly distinct = new Map<string, Set<string>>();
+  private today = 0;
   private readonly sockets = new Map<string, number>();
 
   constructor(time: TimeSource, maxEntries = MAX_ENTRIES) {
@@ -115,6 +136,27 @@ export class Limits {
     if ((last === undefined || now - last >= SEEN_MS) && !this.take(name, key)) return false;
     this.seen.set(id, now);
     trim(this.seen, this.maxEntries);
+    return true;
+  }
+
+  /** Counts the `items` that are new to `key` today; false (and nothing counted) when they don't all fit its daily cap. */
+  takeDistinct(name: DailyCapName, key: string, items: readonly string[]): boolean {
+    const today = Math.floor(this.time.now() / DAY_MS);
+    if (today !== this.today) {
+      this.today = today;
+      this.distinct.clear();
+    }
+    const id = `${name} ${key}`;
+    const counted = this.distinct.get(id) ?? new Set<string>();
+    const fresh = new Set(items.filter((item) => !counted.has(item)));
+    if (counted.size + fresh.size > DAILY_CAPS[name]) {
+      metrics.rateLimited(name);
+      return false;
+    }
+    for (const item of fresh) counted.add(item);
+    this.distinct.delete(id);
+    this.distinct.set(id, counted);
+    trim(this.distinct, this.maxEntries);
     return true;
   }
 
@@ -167,6 +209,11 @@ export function callerKey(userId: string | null | undefined, ip: string | undefi
 /** The 429 a player reads when they hit a limit. */
 export function tooManyRequests(): UserError {
   return new UserError('TOO_MANY_REQUESTS', /*i18n*/ 'Slow down a little, then try again in a minute.');
+}
+
+/** The 429 for a daily cap. */
+export function tooManyToday(): UserError {
+  return new UserError('TOO_MANY_REQUESTS', /*i18n*/ "That's a lot of people for one day. Try again tomorrow.");
 }
 
 /**

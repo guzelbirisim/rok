@@ -4,6 +4,7 @@ import { i18nFor } from '../../i18n';
 import { DiscordApiError } from '../../platform/discord';
 import { createLiveTestContext, type LiveTestContext, type Player } from '../../sessions/testing';
 import { resultsContent } from './arenaResults';
+import { arenaChannels } from './schema';
 
 let t: LiveTestContext;
 let posts: { channel: string; content: string }[];
@@ -61,6 +62,20 @@ it('posts the results once in each channel that asked, and forgets a channel it 
   // c3 was forgotten, so this turns it on again; c1 goes off.
   expect(await toggle('g2', 'c3')).toBe('on');
   expect(await toggle('g1', 'c1')).toBe('off');
+});
+
+it('posts after a restart what the stop kept from going out, once, and not where it was asked for later', async () => {
+  await toggle('g1', 'c1');
+  await playArena();
+  // As if the server stopped before it got to this channel.
+  t.services.db.update(arenaChannels).set({ postedId: null }).run();
+  await toggle('g2', 'c2');
+  posts = [];
+  for (let i = 0; i < 2; i++) {
+    await t.restart();
+    await t.services.arenaResults.idle();
+  }
+  expect(posts.map((p) => p.channel)).toEqual(['c1']);
 });
 
 it('says so when Rok cannot write in the channel', async () => {

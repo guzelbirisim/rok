@@ -10,7 +10,7 @@ export const MAX_FRIENDS = 1_000;
 
 /**
  * How many hex characters of SHA-256(user id) the friends lookup sends. Short on purpose: thousands of Discord
- * accounts share each one, so Rok's server never learns about a friend who doesn't play Rok. It answers with every
+ * accounts share each one, so the id of a friend who doesn't play Rok never leaves the page. The server answers with every
  * Rok player behind the prefix, and the page keeps the ones that really are friends.
  */
 export const FRIEND_PREFIX_CHARS = 4;
