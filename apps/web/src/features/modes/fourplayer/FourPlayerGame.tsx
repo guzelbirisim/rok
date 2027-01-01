@@ -320,7 +320,8 @@ function PremoveHint() {
 /** Under the board while premoves wait, so it's clear what the red squares mean. */
 function PremoveCaption() {
   return (
-    <p className="min-w-0 flex-1 text-xs leading-tight font-bold text-muted-foreground">
+    // As wide as the ticker it stands in for, so it wraps the same way on a narrow row.
+    <p className="min-w-32 flex-1 text-xs leading-tight font-bold text-muted-foreground">
       <Trans>Premoves set: one plays each time it's your turn.</Trans>
     </p>
   );
