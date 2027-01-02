@@ -781,10 +781,6 @@ msgstr "O Discord não compartilhou seus amigos"
 msgid "Dismiss"
 msgstr "Dispensar"
 
-#: apps/web/src/features/tournaments/OpenArenaCard.tsx
-msgid "Do you run a Discord server that added Rok? Type <0>/arena-results</0> in a channel to get the results there every day."
-msgstr "Você cuida de um servidor do Discord que adicionou o Rok? Digite <0>/arena-results</0> em um canal para receber os resultados lá todo dia."
-
 #: apps/web/src/features/session/finalPosition.ts
 msgid "Draw"
 msgstr "Empate"

@@ -13,7 +13,6 @@ import { LadderService } from '../modules/rating/ladder';
 import { ReactionService } from '../modules/reactions/service';
 import { RoomBoardsService } from '../modules/rooms/service';
 import { SafetyService } from '../modules/safety/service';
-import { ArenaResultsService } from '../modules/tournaments/arenaResults';
 import { OpenArenaService } from '../modules/tournaments/openArena';
 import { TournamentService } from '../modules/tournaments/service';
 import { DeployState } from '../platform/deploy';
@@ -89,7 +88,6 @@ export async function createLiveTestContext(options: LiveTestOptions = {}) {
   base.services.sessions.stop();
   base.services.openArena.stop();
   base.services.tournaments.stop();
-  base.services.arenaResults.stop();
   base.services.opponentAlerts.stop();
   const time = new FakeTime();
 
@@ -108,7 +106,6 @@ export async function createLiveTestContext(options: LiveTestOptions = {}) {
     const matchmaking = new MatchmakingService({ db, events, presence, sessions, ladder, safety, time, random });
     const friends = new FriendsService({ events, presence, sessions, safety, users, games, time });
     const { discord } = base;
-    const membersOf = (guildId: string, ids: readonly string[]) => base.services.daily.boards.membersAmong(guildId, ids);
     return {
       ...base.services,
       events,
@@ -124,7 +121,6 @@ export async function createLiveTestContext(options: LiveTestOptions = {}) {
       lobby: new LobbyService({ rooms, events, sessions, safety, time }),
       tournaments,
       openArena: new OpenArenaService({ db, discord, tournaments, time, siteUrl: null }),
-      arenaResults: new ArenaResultsService({ db, events, discord, tournaments, users, safety, time, membersOf, siteUrl: null }),
       opponentAlerts: new OpponentAlerts({ db, events, discord, sessions, ladder, safety, matchmaking, time, siteUrl: null }),
       roomBoards: new RoomBoardsService({ events, rooms, sessions, time }),
       chaosQueue: new ChaosQueueService({ rooms, events, sessions, time }),
@@ -151,7 +147,6 @@ export async function createLiveTestContext(options: LiveTestOptions = {}) {
     services.sessions.stop();
     services.deploy.stop();
     services.openArena.stop();
-    services.arenaResults.stop();
     services.opponentAlerts.stop();
     services.matchmaking.stop();
     services.friends.stop();

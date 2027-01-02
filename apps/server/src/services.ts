@@ -36,7 +36,6 @@ import { SchoolService } from './modules/school/service';
 import { ShareService } from './modules/share/service';
 import { TelemetryService } from './modules/telemetry/service';
 import { openSink } from './modules/telemetry/sink';
-import { ArenaResultsService } from './modules/tournaments/arenaResults';
 import { OpenArenaService } from './modules/tournaments/openArena';
 import { TournamentService } from './modules/tournaments/service';
 import { UsersService } from './modules/users/service';
@@ -82,7 +81,6 @@ export interface Services {
   tournaments: TournamentService;
   /** The daily Open Arena and its Discord reminders. */
   openArena: OpenArenaService;
-  arenaResults: ArenaResultsService;
   opponentAlerts: OpponentAlerts;
   /** Who has Rok open anywhere, in a room or not. */
   presence: PresenceService;
@@ -242,17 +240,6 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     siteUrl: env.PUBLIC_URL,
     secret: env.SESSION_SECRET,
   });
-  const arenaResults = new ArenaResultsService({
-    db,
-    events,
-    discord,
-    tournaments,
-    users,
-    safety,
-    time: systemTime,
-    membersOf: (guildId, userIds) => daily.boards.membersAmong(guildId, userIds),
-    siteUrl,
-  });
   const achievements = new AchievementsService({ db, events, modes, time: systemTime, learn, daily, games, tournaments });
   const cosmetics = new CosmeticsService({ db, time: systemTime, achievements });
   const limits = new Limits(systemTime);
@@ -278,7 +265,6 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     lobby,
     tournaments,
     openArena,
-    arenaResults,
     opponentAlerts,
     presence,
     safety,
@@ -317,7 +303,6 @@ export function createServices(env: Env, database: Database, overrides: ServiceO
     async close() {
       // Tournaments and matchmaking first, so nothing starts new games while sessions settle and checkpoint.
       openArena.stop();
-      arenaResults.stop();
       opponentAlerts.stop();
       tournaments.stop();
       matchmaking.stop();

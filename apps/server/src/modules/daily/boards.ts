@@ -100,16 +100,6 @@ export class DailyBoards {
     this.boards.clear();
   }
 
-  /** Which of `userIds` have played from this community. */
-  membersAmong(communityId: string, userIds: readonly string[]): Set<string> {
-    const rows = this.db
-      .select({ userId: dailyGuildMembers.userId })
-      .from(dailyGuildMembers)
-      .where(and(eq(dailyGuildMembers.guildId, communityId), inArray(dailyGuildMembers.userId, [...userIds])))
-      .all();
-    return new Set(rows.map((r) => r.userId));
-  }
-
   private inGuild(guildId: string | null): SQL | undefined {
     if (guildId === null) return undefined;
     const members = this.db

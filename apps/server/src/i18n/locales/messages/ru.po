@@ -252,26 +252,6 @@ msgid "Open Rok in a Discord server to see its board"
 msgstr "Открой Rok на сервере Discord, чтобы увидеть его таблицу"
 
 #. js-lingui-explicit-id
-#: apps/server/src/modules/tournaments/arenaResults.ts
-msgid "{name}, {points, plural, one {# point} other {# points}}"
-msgstr "{name}, {points, plural, one {# очко} few {# очка} many {# очков} other {# очка}}"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/tournaments/arenaResults.ts
-msgid "Open Arena results"
-msgstr "Результаты Открытой Арены"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/tournaments/arenaResults.ts
-msgid "{games, plural, one {# game} other {# games}}, {players, plural, one {# player} other {# players}}"
-msgstr "{games, plural, one {# партия} few {# партии} many {# партий} other {# партии}}, {players, plural, one {# игрок} few {# игрока} many {# игроков} other {# игрока}}"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/tournaments/arenaResults.ts
-msgid "Best from this server: {line} (place {rank})"
-msgstr "Лучший результат этого сервера: {line} (место: {rank})"
-
-#. js-lingui-explicit-id
 #: apps/server/src/modules/tournaments/openArena.ts
 msgid "⚔️ The Open Arena starts in {minutes, plural, one {# minute} other {# minutes}}. Everyone is welcome!"
 msgstr "⚔️ Открытая Арена начнётся через {minutes, plural, one {# минуту} few {# минуты} many {# минут} other {# минуты}}. Ждём всех!"
@@ -557,11 +537,6 @@ msgstr "Поделись результатом Ежедневного зада�
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/commands.ts
-msgid "Post each Open Arena's results in this channel, or stop"
-msgstr "Публиковать в этом канале результаты каждой Открытой Арены или перестать"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/commands.ts
 msgid "{days} day streak 🔥"
 msgstr "Серия: {days} дн. 🔥"
 
@@ -644,36 +619,6 @@ msgstr "Играть!"
 #: apps/server/src/modules/interactions/optIn.ts
 msgid "Discord won't let Rok message you. Allow direct messages, and add Rok to your account or join a server that has it."
 msgstr "Discord не даёт Rok написать тебе. Разреши личные сообщения и добавь Rok в свой аккаунт или зайди на сервер, где он есть."
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/routes.ts
-msgid "Use this in a server channel."
-msgstr "Используй это в канале сервера."
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/routes.ts
-msgid "Done. Open Arena results will show up here every day."
-msgstr "Готово. Результаты Открытой Арены будут появляться здесь каждый день."
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/routes.ts
-msgid "Done. No more Open Arena results in this channel."
-msgstr "Готово. Результатов Открытой Арены в этом канале больше не будет."
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/routes.ts
-msgid "Rok can't write here. Add Rok to this server with its bot, let it see this channel and send messages, then try again."
-msgstr "Rok не может писать сюда. Добавь Rok на этот сервер вместе с ботом, разреши ему видеть этот канал и отправлять сообщения, а потом попробуй ещё раз."
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/routes.ts
-msgid "Discord is slow right now. If a message shows up here, it worked."
-msgstr "Discord сейчас тормозит. Если здесь появится сообщение, всё получилось."
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/routes.ts
-msgid "That did not work. Try again in a moment."
-msgstr "Не получилось. Попробуй чуть позже."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/routes.ts

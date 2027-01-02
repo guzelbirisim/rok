@@ -1,5 +1,4 @@
 import { createPublicKey, type KeyObject, verify } from 'node:crypto';
-import { setTimeout as sleep } from 'node:timers/promises';
 import type { Locale } from '@rok/shared';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
@@ -148,14 +147,10 @@ function launchOf(interaction: Interaction): Launch | null {
  * Discord interactions (Developer Portal > Interactions Endpoint URL): Rok's commands (`commands.ts`,
  * synced to Discord by scripts/discord-commands.ts) and Play now! buttons on Rok's messages. The entry
  * point /rok, /quest and Play now! open the Activity; each launch lets Rok post the daily report and say
- * who plays the Daily quest (`DailyCards`). /status and /share answer with the Daily quest, and
- * /arena-results picks the channel for Open Arena results.
+ * who plays the Daily quest (`DailyCards`). /status and /share answer with the Daily quest.
  * Only mounted when DISCORD_PUBLIC_KEY is set, since requests can't be verified without it.
  */
-export function registerInteractionRoutes(
-  app: FastifyInstance,
-  { env, launches, daily, communities, discord, arenaResults }: Services,
-): void {
+export function registerInteractionRoutes(app: FastifyInstance, { env, launches, daily, communities, discord }: Services): void {
   if (!env.DISCORD_PUBLIC_KEY) return;
   const key = interactionKey(env.DISCORD_PUBLIC_KEY);
   /** Work for after this request's answer: Discord refuses follow-ups and edits until it has the answer. */
@@ -170,36 +165,6 @@ export function registerInteractionRoutes(
     } catch (err) {
       console.warn('Share picture skipped:', err instanceof Error ? err.message : err);
       captureError(err, { job: 'discord-share' });
-    }
-  };
-
-  /** /arena-results: turns the posts in this channel on or off, and says which, only to whoever used it. */
-  const arenaResultsReply = async (interaction: Interaction) => {
-    const i18n = i18nFor(userLocale(interaction));
-    const reply = (content: string) => ({ type: RESPONSE.MESSAGE, data: { content, flags: EPHEMERAL } });
-    const channelId = interaction.channel_id ?? interaction.channel?.id;
-    if (!interaction.guild_id || !channelId) return reply(i18n._('Use this in a server channel.'));
-    // Discord gives up after 3 seconds: whoever used it is told to look at the channel rather than nothing.
-    const change = await Promise.race([
-      arenaResults.toggle(interaction.guild_id, channelId, channelLocale(interaction)).catch((err: unknown) => {
-        captureError(err, { job: 'arena-results' });
-        return 'failed' as const;
-      }),
-      sleep(2_500, 'slow' as const),
-    ]);
-    switch (change) {
-      case 'on':
-        return reply(i18n._('Done. Open Arena results will show up here every day.'));
-      case 'off':
-        return reply(i18n._('Done. No more Open Arena results in this channel.'));
-      case 'forbidden':
-        return reply(
-          i18n._("Rok can't write here. Add Rok to this server with its bot, let it see this channel and send messages, then try again."),
-        );
-      case 'slow':
-        return reply(i18n._('Discord is slow right now. If a message shows up here, it worked.'));
-      case 'failed':
-        return reply(i18n._('That did not work. Try again in a moment.'));
     }
   };
 
@@ -260,7 +225,6 @@ export function registerInteractionRoutes(
       if (interaction.data?.type === COMMAND_TYPE.PRIMARY_ENTRY_POINT) return launch();
       const name = interaction.data?.type === COMMAND_TYPE.CHAT_INPUT ? interaction.data.name : undefined;
       if (name === 'quest') return launch(DAILY_PATH);
-      if (name === 'arena-results') return arenaResultsReply(interaction);
       if (!userId || (name !== 'status' && name !== 'share')) return fallback();
 
       const community = communityOf(interaction);

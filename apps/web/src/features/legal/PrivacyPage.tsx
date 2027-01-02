@@ -305,13 +305,6 @@ export function PrivacyPage() {
             streak ends, until you turn them off. Open Arena reminders and opponent alerts work the same way.
           </Trans>
         </p>
-        <p>
-          <Trans>
-            When someone who manages a server uses <code>/arena-results</code>, Rok posts each Open Arena's results in that channel: the
-            names and points of the top three and of the server's best player. We keep the server, the channel and its language until it's
-            turned off. Players who chose not to show on leaderboards are left out.
-          </Trans>
-        </p>
       </LegalSection>
 
       <LegalSection title={t`What we don't do`}>

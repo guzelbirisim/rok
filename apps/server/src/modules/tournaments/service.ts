@@ -500,18 +500,6 @@ export class TournamentService {
     };
   }
 
-  /** The Open Arena that ended last, if that was after `since`. */
-  lastOpenArena(since: number): { id: string; endedAt: number } | null {
-    const row = this.db
-      .select({ id: tournaments.id, endedAt: tournaments.endedAt })
-      .from(tournaments)
-      .where(and(eq(tournamentCommunity, OPEN_COMMUNITY), eq(tournaments.status, 'finished'), gt(tournaments.endedAt, since)))
-      .orderBy(desc(tournaments.endedAt))
-      .limit(1)
-      .get();
-    return row?.endedAt == null ? null : { id: row.id, endedAt: row.endedAt };
-  }
-
   /** Everything a view needs that doesn't depend on the viewer, worked out once per change of the tournament. */
   private base(id: string): Base {
     const cached = this.bases.get(id);

@@ -25,8 +25,8 @@ msgstr "Sieh auf der neuen Seite Freunde, welche Freunde auf anderen Servern onl
 
 #. js-lingui-explicit-id
 #: packages/shared/src/changelog.ts
-msgid "The Open Arena runs every day for everyone. Servers can get its results with /arena-results."
-msgstr "Die Tagesarena läuft jeden Tag für alle. Server können ihre Ergebnisse mit /arena-results bekommen."
+msgid "The Open Arena runs every day for everyone: an hour of rated games, and you can join any time."
+msgstr "Die Tagesarena läuft jeden Tag für alle: eine Stunde gewertete Partien, und du kannst jederzeit einsteigen."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/changelog.ts
@@ -4207,10 +4207,6 @@ msgstr "Was ist eine Wertung?"
 #: apps/web/src/features/settings/WhatsNewNote.tsx
 msgid "What's new"
 msgstr "Neuigkeiten"
-
-#: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "When someone who manages a server uses <0>/arena-results</0>, Rok posts each Open Arena's results in that channel: the names and points of the top three and of the server's best player. We keep the server, the channel and its language until it's turned off. Players who chose not to show on leaderboards are left out."
-msgstr "Wenn jemand, der einen Server verwaltet, <0>/arena-results</0> nutzt, postet Rok die Ergebnisse jeder Tagesarena in diesem Kanal: die Namen und Punkte der ersten drei und des besten Spielers des Servers. Wir speichern den Server, den Kanal und dessen Sprache, bis es ausgeschaltet wird. Spieler, die sich aus den Bestenlisten ausgeblendet haben, werden weggelassen."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "When the notes are stored, they are kept for up to 90 days. Totals worked out from them (like how many games were played per mode) are just numbers and may be kept longer."

@@ -33,7 +33,6 @@ const remoteCommand = z.object({
   handler: z.number().optional(),
   integration_types: z.array(z.number()).nullish(),
   contexts: z.array(z.number()).nullish(),
-  default_member_permissions: z.string().nullish(),
 });
 type RemoteCommand = z.infer<typeof remoteCommand>;
 
@@ -65,7 +64,6 @@ function differences(want: CommandPayload, have: RemoteCommand): string[] {
   localized('description_localizations', have.description_localizations, want.description_localizations);
   field('integration_types', sorted(have.integration_types), sorted(want.integration_types));
   field('contexts', sorted(have.contexts), sorted(want.contexts));
-  field('default_member_permissions', have.default_member_permissions, want.default_member_permissions);
   if (want.handler !== undefined) field('handler', have.handler, want.handler);
   return lines;
 }

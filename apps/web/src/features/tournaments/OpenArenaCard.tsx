@@ -62,11 +62,6 @@ function Card({ arena, suspended }: { arena: TournamentSummary; suspended: boole
               Make your first move within 30 seconds. Otherwise the game is called off and you're paused until you tap Resume in the arena.
             </Trans>
           </p>
-          <p className="mt-2">
-            <Trans>
-              Do you run a Discord server that added Rok? Type <code>/arena-results</code> in a channel to get the results there every day.
-            </Trans>
-          </p>
         </InfoHint>
         <span className="ml-auto">
           <ReminderBell kind="arena" />

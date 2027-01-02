@@ -250,26 +250,6 @@ msgid "Open Rok in a Discord server to see its board"
 msgstr "Tablosunu görmek için Rok'u bir Discord sunucusunda aç"
 
 #. js-lingui-explicit-id
-#: apps/server/src/modules/tournaments/arenaResults.ts
-msgid "{name}, {points, plural, one {# point} other {# points}}"
-msgstr "{name}, {points, plural, one {# puan} other {# puan}}"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/tournaments/arenaResults.ts
-msgid "Open Arena results"
-msgstr "Açık Arena sonuçları"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/tournaments/arenaResults.ts
-msgid "{games, plural, one {# game} other {# games}}, {players, plural, one {# player} other {# players}}"
-msgstr "{games, plural, one {# oyun} other {# oyun}}, {players, plural, one {# oyuncu} other {# oyuncu}}"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/tournaments/arenaResults.ts
-msgid "Best from this server: {line} (place {rank})"
-msgstr "Bu sunucunun en iyisi: {line} ({rank}. sıra)"
-
-#. js-lingui-explicit-id
 #: apps/server/src/modules/tournaments/openArena.ts
 msgid "⚔️ The Open Arena starts in {minutes, plural, one {# minute} other {# minutes}}. Everyone is welcome!"
 msgstr "⚔️ Açık Arena {minutes, plural, one {# dakika} other {# dakika}} sonra başlıyor. Herkes davetli!"
@@ -555,11 +535,6 @@ msgstr "Günlük görev sonucunu bu sohbette paylaş"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/commands.ts
-msgid "Post each Open Arena's results in this channel, or stop"
-msgstr "Her Açık Arena'nın sonuçlarını bu kanalda paylaş ya da durdur"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/commands.ts
 msgid "{days} day streak 🔥"
 msgstr "{days} günlük seri 🔥"
 
@@ -642,36 +617,6 @@ msgstr "Şimdi oyna!"
 #: apps/server/src/modules/interactions/optIn.ts
 msgid "Discord won't let Rok message you. Allow direct messages, and add Rok to your account or join a server that has it."
 msgstr "Discord, Rok'un sana yazmasına izin vermiyor. Özel mesajlara izin ver ve Rok'u hesabına ekle ya da Rok'un olduğu bir sunucuya katıl."
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/routes.ts
-msgid "Use this in a server channel."
-msgstr "Bunu bir sunucu kanalında kullan."
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/routes.ts
-msgid "Done. Open Arena results will show up here every day."
-msgstr "Tamam. Açık Arena sonuçları her gün burada görünecek."
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/routes.ts
-msgid "Done. No more Open Arena results in this channel."
-msgstr "Tamam. Bu kanalda artık Açık Arena sonuçları yok."
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/routes.ts
-msgid "Rok can't write here. Add Rok to this server with its bot, let it see this channel and send messages, then try again."
-msgstr "Rok buraya yazamıyor. Rok'u botuyla birlikte bu sunucuya ekle, bu kanalı görmesine ve mesaj göndermesine izin ver, sonra tekrar dene."
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/routes.ts
-msgid "Discord is slow right now. If a message shows up here, it worked."
-msgstr "Discord şu an yavaş. Burada bir mesaj görünürse olmuş demektir."
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/interactions/routes.ts
-msgid "That did not work. Try again in a moment."
-msgstr "Olmadı. Birazdan tekrar dene."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/routes.ts

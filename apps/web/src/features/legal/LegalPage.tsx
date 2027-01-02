@@ -5,7 +5,7 @@ import { useIsCompact } from '@/stores/layout';
 import { Panel } from '@/ui/kit/Panel';
 
 /** When the Terms or the Privacy Policy last changed (UTC). */
-const LAST_UPDATED = Date.UTC(2027, 0, 1);
+const LAST_UPDATED = Date.UTC(2027, 0, 2);
 export const CONTACT_EMAIL = 'info@hlltzcnkb.com';
 
 /** Shared frame for the Terms and Privacy pages: title, date, then plain sections in one readable column. */

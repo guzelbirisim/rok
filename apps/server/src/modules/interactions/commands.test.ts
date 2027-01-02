@@ -19,14 +19,12 @@ describe('commandPayloads', () => {
     expect(new Set(payloads.map((c) => c.name)).size).toBe(payloads.length);
   });
 
-  it('has one entry point, answered by Rok; commands work in servers, DMs and group DMs, /arena-results for server managers', () => {
+  it('has one entry point, answered by Rok, and every command works in servers, DMs and group DMs', () => {
     const entries = payloads.filter((c) => c.type === COMMAND_TYPE.PRIMARY_ENTRY_POINT);
     expect(entries).toMatchObject([{ name: 'rok', handler: APP_HANDLER }]);
     for (const command of payloads) {
-      const managers = command.name === 'arena-results';
-      expect(command.integration_types).toEqual(managers ? [0] : [0, 1]);
-      expect(command.contexts).toEqual(managers ? [0] : [0, 1, 2]);
-      expect(command.default_member_permissions).toBe(managers ? '32' : null);
+      expect(command.integration_types).toEqual([0, 1]);
+      expect(command.contexts).toEqual([0, 1, 2]);
     }
   });
 });

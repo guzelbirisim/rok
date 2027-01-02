@@ -28,16 +28,7 @@ export const COMMANDS = [
   { name: 'quest', type: COMMAND_TYPE.CHAT_INPUT, description: /*i18n*/ "Play today's Daily quest" },
   { name: 'status', type: COMMAND_TYPE.CHAT_INPUT, description: /*i18n*/ "See your progress in today's Daily quest" },
   { name: 'share', type: COMMAND_TYPE.CHAT_INPUT, description: /*i18n*/ 'Share your Daily quest result in this chat' },
-  {
-    name: 'arena-results',
-    type: COMMAND_TYPE.CHAT_INPUT,
-    description: /*i18n*/ "Post each Open Arena's results in this channel, or stop",
-    // Rok's bot writes these posts, so only servers that added Rok have it, and only their managers.
-    serverManagers: true,
-  },
 ] as const;
-/** Discord's "Manage Server" permission. */
-const MANAGE_GUILD = '32';
 
 /** Where /quest and Play now! buttons open the Activity. */
 export const DAILY_PATH = '/daily';
@@ -52,17 +43,13 @@ export interface CommandPayload {
   description_localizations: Record<string, string>;
   integration_types: number[];
   contexts: number[];
-  /** Who sees it, as a permission bit field; null: everyone. Server admins can change it. */
-  default_member_permissions: string | null;
   /** Entry point only. */
   handler?: number;
 }
 
 /** Every command for Discord, descriptions in each Discord language Rok has a translation for. */
 export function commandPayloads(): CommandPayload[] {
-  return COMMANDS.map((command) => {
-    const { name, type, description } = command;
-    const managers = 'serverManagers' in command;
+  return COMMANDS.map(({ name, type, description }) => {
     const description_localizations: Record<string, string> = {};
     for (const discordLocale of DISCORD_LOCALES) {
       const i18n = i18nFor(matchLocale(discordLocale) ?? DEFAULT_LOCALE);
@@ -76,9 +63,8 @@ export function commandPayloads(): CommandPayload[] {
       type,
       description,
       description_localizations,
-      integration_types: managers ? [0] : INTEGRATION_TYPES,
-      contexts: managers ? [0] : CONTEXTS,
-      default_member_permissions: managers ? MANAGE_GUILD : null,
+      integration_types: INTEGRATION_TYPES,
+      contexts: CONTEXTS,
     };
     if (type === COMMAND_TYPE.PRIMARY_ENTRY_POINT) payload.handler = APP_HANDLER;
     return payload;

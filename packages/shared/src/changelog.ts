@@ -22,7 +22,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     notes: [
       /*i18n*/ 'Find an opponent: one tap for a rated game against someone your level, from any server or the website.',
       /*i18n*/ 'See which friends are online in other servers and challenge them from the new Friends page.',
-      /*i18n*/ 'The Open Arena runs every day for everyone. Servers can get its results with /arena-results.',
+      /*i18n*/ 'The Open Arena runs every day for everyone: an hour of rated games, and you can join any time.',
       /*i18n*/ 'Ratings have tiers from Wood to Master, and your profile shows the history game by game.',
     ],
   },

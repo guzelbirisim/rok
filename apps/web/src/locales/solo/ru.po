@@ -25,8 +25,8 @@ msgstr "Смотри, кто из друзей в сети на других с�
 
 #. js-lingui-explicit-id
 #: packages/shared/src/changelog.ts
-msgid "The Open Arena runs every day for everyone. Servers can get its results with /arena-results."
-msgstr "Открытая Арена проходит каждый день и для всех. Серверы могут получать её результаты с помощью /arena-results."
+msgid "The Open Arena runs every day for everyone: an hour of rated games, and you can join any time."
+msgstr "Открытая Арена проходит каждый день и для всех: час рейтинговых партий, присоединиться можно в любой момент."
 
 #. js-lingui-explicit-id
 #: packages/shared/src/changelog.ts
@@ -4207,10 +4207,6 @@ msgstr "Что такое рейтинг?"
 #: apps/web/src/features/settings/WhatsNewNote.tsx
 msgid "What's new"
 msgstr "Что нового"
-
-#: apps/web/src/features/legal/PrivacyPage.tsx
-msgid "When someone who manages a server uses <0>/arena-results</0>, Rok posts each Open Arena's results in that channel: the names and points of the top three and of the server's best player. We keep the server, the channel and its language until it's turned off. Players who chose not to show on leaderboards are left out."
-msgstr "Когда тот, кто управляет сервером, использует <0>/arena-results</0>, Rok публикует в этом канале результаты каждой Открытой Арены: имена и очки первой тройки и лучшего игрока сервера. Мы храним сервер, канал и его язык, пока это не отключат. Игроки, которые решили не показываться в таблицах лидеров, не упоминаются."
 
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "When the notes are stored, they are kept for up to 90 days. Totals worked out from them (like how many games were played per mode) are just numbers and may be kept longer."
