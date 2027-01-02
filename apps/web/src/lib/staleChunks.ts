@@ -59,12 +59,17 @@ export function reloadForNewBuild(): boolean {
   void untilServerAnswers().then(() => {
     // The guard counts from the reload itself, however long the server took.
     session.set(RELOADED_AT_KEY, String(Date.now()));
-    const path = currentPath();
-    if (path) session.set(RELOAD_PATH_KEY, path);
-    // A reload keeps the whole URL, including the launch parameters Discord's iframe needs.
-    location.reload();
+    reloadHere();
   });
   return true;
+}
+
+/** Starts Rok over and comes back to this screen. */
+export function reloadHere(): void {
+  const path = currentPath();
+  if (path) session.set(RELOAD_PATH_KEY, path);
+  // A reload keeps the whole URL, including the launch parameters Discord's iframe needs.
+  location.reload();
 }
 
 async function untilServerAnswers(): Promise<void> {

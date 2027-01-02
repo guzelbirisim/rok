@@ -1,6 +1,6 @@
 import type { I18n, MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
-import type { PairingResult, PairingView, TournamentFormat, TournamentStatus } from '@rok/shared';
+import { OPEN_COMMUNITY, type PairingResult, type PairingView, type TournamentFormat, type TournamentStatus } from '@rok/shared';
 import type { IllustrationName } from '@/assets/illustrations';
 import { parseRoomCode } from '../play/search';
 
@@ -13,6 +13,11 @@ export const STATUS_LABEL: Record<TournamentStatus, MessageDescriptor> = {
   finishing: msg`Last games`,
   finished: msg`Finished`,
 };
+
+/** A tournament's name; the Open Arena has one in every language instead of a host's. */
+export function tournamentName(t: { name: string; communityId: string }, i18n: I18n): string {
+  return t.communityId === OPEN_COMMUNITY ? i18n._(msg`Open Arena`) : t.name;
+}
 
 /** "1 pt", "2½ pts". */
 export function pointsLabel(points: number): MessageDescriptor {
@@ -32,6 +37,8 @@ export function roomStanding(
   snapshotCommunityId: string | null,
   inDiscord: boolean,
 ): { ready: boolean; elsewhere: boolean; switchCode: string | null } {
+  // Everyone may join the Open Arena, from any room or none.
+  if (communityId === OPEN_COMMUNITY) return { ready: true, elsewhere: false, switchCode: null };
   // A website room is its own community.
   const code = communityId.startsWith('w:') ? communityId.slice(2) : null;
   return {

@@ -33,18 +33,27 @@ export const tournamentsRouter = router({
     }),
 
   /** Arena: join, or come back after withdrawing. */
-  join: authedProcedure.input(byId).mutation(({ ctx, input }) => {
-    ctx.services.tournaments.join(ctx.user, input.id);
-  }),
+  join: authedProcedure
+    .use(limited('tournamentSeat'))
+    .input(byId)
+    .mutation(({ ctx, input }) => {
+      ctx.services.tournaments.join(ctx.user, input.id);
+    }),
 
-  withdraw: authedProcedure.input(byId).mutation(({ ctx, input }) => {
-    ctx.services.tournaments.withdraw(ctx.user, input.id);
-  }),
+  withdraw: authedProcedure
+    .use(limited('tournamentSeat'))
+    .input(byId)
+    .mutation(({ ctx, input }) => {
+      ctx.services.tournaments.withdraw(ctx.user, input.id);
+    }),
 
   /** Arena: stop (or resume) getting new games. */
-  pause: authedProcedure.input(byId.extend({ paused: z.boolean() })).mutation(({ ctx, input }) => {
-    ctx.services.tournaments.pause(ctx.user, input.id, input.paused);
-  }),
+  pause: authedProcedure
+    .use(limited('tournamentSeat'))
+    .input(byId.extend({ paused: z.boolean() }))
+    .mutation(({ ctx, input }) => {
+      ctx.services.tournaments.pause(ctx.user, input.id, input.paused);
+    }),
 
   /** Host only. */
   start: authedProcedure.input(byId).mutation(({ ctx, input }) => {

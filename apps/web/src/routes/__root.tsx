@@ -10,7 +10,8 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   notFoundComponent: NotFound,
 });
 
-// Lazy: achievement toasts and the look sync load after the first screen.
+// Lazy: found opponents, achievement toasts and the look sync load after the first screen.
+const HubWatcher = lazy(() => import('@/features/hub/HubWatcher'));
 const AchievementWatcher = lazy(() => import('@/features/profile/AchievementWatcher'));
 
 function RootLayout() {
@@ -22,6 +23,7 @@ function RootLayout() {
       <PlayWatcher />
       <Suspense fallback={null}>
         <AchievementWatcher />
+        <HubWatcher />
       </Suspense>
     </>
   );

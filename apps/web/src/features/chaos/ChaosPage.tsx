@@ -86,7 +86,15 @@ export function ChaosPage({ roomCode }: { roomCode?: string }) {
   useEffect(() => {
     if (webCode) void navigate({ search: (s) => ({ ...s, room: webCode }), replace: true });
   }, [webCode, navigate]);
-  if (!ref) return <RoomGate />;
+  if (!ref)
+    return (
+      <div className="pt-1">
+        <RoomGate
+          title={<Trans>Chaos with friends</Trans>}
+          text={<Trans>Chess with the rules turned upside down. Open a room and send the link around to play.</Trans>}
+        />
+      </div>
+    );
   if (!snapshot) return status === 'error' ? <RoomError className="mt-10" /> : <Skeleton className="mt-4 h-96" />;
   return <ChaosLobby room={ref} lobby={snapshot.sections.lobby ?? EMPTY_LOBBY} queue={snapshot.sections.chaosQueue ?? null} />;
 }

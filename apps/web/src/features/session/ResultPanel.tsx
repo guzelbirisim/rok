@@ -1,9 +1,10 @@
 import type { I18n, MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import type { Color, ModeId, SessionView } from '@rok/shared';
+import type { Color, ModeId, PublicUser, SessionView } from '@rok/shared';
 import { useMutation } from '@tanstack/react-query';
-import { DoorOpenIcon, FilmIcon, RotateCcwIcon, SearchIcon, TrophyIcon } from 'lucide-react';
+import { useNavigate } from '@tanstack/react-router';
+import { DoorOpenIcon, FilmIcon, RotateCcwIcon, SearchIcon, SwordsIcon, TrophyIcon } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useContext, useEffect } from 'react';
 import { toast } from 'sonner';
@@ -24,8 +25,10 @@ import { Panel } from '@/ui/kit/Panel';
 import { type PieceColor, SideMark } from '@/ui/kit/PlayerChip';
 import { FirstWinInvite } from '../community/CommunityInvite';
 import { SurveySlot } from '../experiments/SurveySlot';
+import { useSearchActions, useSearchPick } from '../hub/useSearch';
 import { modeInfo, withModeUi } from '../modes/registry';
 import { RatingChangeLine } from '../rating/RatingChangeLine';
+import { PlayerMenu } from '../safety/PlayerMenu';
 import { FinalPauseContext } from './finalPause';
 import { type ModeReasons, outcomeFor, reasonText, type ViewerOutcome } from './outcome';
 import { useSeatContext } from './Seat';
@@ -123,8 +126,10 @@ function ResultActions({ session, onLeave, size = 'md' }: { session: SessionView
   const storedId = useGameId(session);
   const gameId = ui.replays === false ? undefined : storedId;
   const rematch = withModeUi(session, (mode, s) => mode.canRematch?.(s) ?? true);
+  const searchNext = outsideOpponent(session) !== undefined && !session.tournamentId && session.mode === 'standard' && session.config.rated;
   return (
     <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-3">
+      {searchNext && <NewOpponentButton sessionId={session.id} size={size} />}
       {rematch && <RematchButton session={session} size={size} />}
       {session.tournamentId && (
         <Button asChild variant="accent" size={size}>
@@ -141,6 +146,35 @@ function ResultActions({ session, onLeave, size = 'md' }: { session: SessionView
         </span>
       </Button>
     </div>
+  );
+}
+
+/** The other player of a game that belongs to no room: someone from elsewhere, to report or never meet again. */
+function outsideOpponent(session: SessionView): PublicUser | undefined {
+  if (session.roomId !== null || session.yourSeats.length === 0) return undefined;
+  const others = session.seats.filter((s) => s.user && !session.yourSeats.includes(s.id));
+  return others.length === 1 ? (others[0]?.user ?? undefined) : undefined;
+}
+
+/** Straight into the next search, with the clocks picked last. That's a no to a rematch: one asked for earlier mustn't start later. */
+function NewOpponentButton({ sessionId, size }: { sessionId: string; size: ActionSize }) {
+  const trpc = useTRPC();
+  const { search, pending } = useSearchActions();
+  const times = useSearchPick((s) => s.times);
+  const navigate = useNavigate();
+  const leave = useMutation(
+    trpc.sessions.leave.mutationOptions({
+      // Without an answer the search goes on all the same: the server never starts a rematch for someone in a game.
+      onSettled: () => {
+        search(times);
+        void navigate({ to: '/play' });
+      },
+    }),
+  );
+  return (
+    <Button size={size} disabled={pending || leave.isPending} onClick={() => leave.mutate({ id: sessionId })}>
+      <SwordsIcon /> <Trans>New opponent</Trans>
+    </Button>
   );
 }
 
@@ -197,6 +231,7 @@ export function ResultPanel({ session, justEnded, onLeave, firstWin }: ResultPan
   }, [justEnded, outcome]);
   if (!outcome || !session.result) return null;
   const ratedGame = session.mode === 'standard' && session.config.rated ? session.gameIds[0] : undefined;
+  const opponent = outsideOpponent(session);
   const winColor = (outcome === 'win' || outcome === 'watched') && seatColor && winnerColor(session, seatColor);
 
   return (
@@ -233,8 +268,13 @@ export function ResultPanel({ session, justEnded, onLeave, firstWin }: ResultPan
               />
             </span>
           </span>
+          {opponent && (
+            <span className="ml-auto self-start">
+              <PlayerMenu user={opponent} gameId={session.gameIds[0] ?? null} />
+            </span>
+          )}
         </span>
-        {ratedGame && <RatingChangeLine gameId={ratedGame} side={viewerColor(session)} />}
+        {ratedGame && <RatingChangeLine gameId={ratedGame} side={viewerColor(session)} justEnded={justEnded} />}
         <ResultActions session={session} onLeave={onLeave} size="sm" />
         {justEnded && <FirstWinInvite occasion={session.id} first={firstWin} />}
         {justEnded && outcome !== 'aborted' && outcome !== 'watched' && <SurveySlot after="game" occasion={session.id} />}

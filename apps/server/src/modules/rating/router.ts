@@ -17,6 +17,11 @@ export const ratingRouter = router({
     .input(z.object({ userId: idSchema, scope: scopeSchema.default('global') }))
     .query(({ ctx, input }) => ctx.services.ladder.player(ctx.user, input.userId, input.scope)),
 
+  /** One speed's rating game by game, for the big graph. */
+  history: publicProcedure
+    .input(z.object({ userId: idSchema, scope: scopeSchema, pool: poolSchema }))
+    .query(({ ctx, input }) => ctx.services.ladder.history(ctx.user, input.userId, input.scope, input.pool)),
+
   /**
    * The players' ratings at a rated game's speed, by user id: the ones of the Discord server it is played in, else
    * the overall ones. Empty for a casual game.

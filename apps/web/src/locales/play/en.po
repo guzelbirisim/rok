@@ -23,6 +23,14 @@ msgstr "{clock} · Rated"
 msgid "{clock}, host x2"
 msgstr "{clock}, host x2"
 
+#: apps/web/src/features/tournaments/OpenArenaCard.tsx
+msgid "{count, plural, one {# is in} other {# are in}}"
+msgstr "{count, plural, one {# is in} other {# are in}}"
+
+#: apps/web/src/features/hub/PlayTabs.tsx
+msgid "{count, plural, one {# online} other {# online}}"
+msgstr "{count, plural, one {# online} other {# online}}"
+
 #: apps/web/src/features/watch/GamesRail.tsx
 msgid "{count, plural, one {# other game} other {# other games}}"
 msgstr "{count, plural, one {# other game} other {# other games}}"
@@ -34,6 +42,10 @@ msgstr "{count, plural, one {Show # other game} other {Show # other games}}"
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "{countdown} left"
 msgstr "{countdown} left"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "{days} d"
+msgstr "{days} d"
 
 #: apps/web/src/features/session/flagPending.ts
 msgid "{deciders} can let you keep playing."
@@ -67,10 +79,6 @@ msgstr "{leader} leads"
 msgid "{left, plural, one {# on} other {# on}}"
 msgstr "{left, plural, one {# on} other {# on}}"
 
-#: apps/web/src/features/play/AloneInDm.tsx
-msgid "{live, plural, one {# game on now} other {# games on now}}"
-msgstr "{live, plural, one {# game on now} other {# games on now}}"
-
 #: apps/web/src/features/watch/WatchPage.tsx
 msgid "{live, plural, one {# live} other {# live}}"
 msgstr "{live, plural, one {# live} other {# live}}"
@@ -103,6 +111,10 @@ msgstr "{myName}'s Round Robin"
 msgid "{name} (locked)"
 msgstr "{name} (locked)"
 
+#: apps/web/src/features/safety/PlayerMenu.tsx
+msgid "{name} is unblocked."
+msgstr "{name} is unblocked."
+
 #: apps/web/src/features/modes/standard/index.ts
 msgid "{name} offers a draw"
 msgstr "{name} offers a draw"
@@ -122,6 +134,10 @@ msgstr "{names} asked for a rematch"
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "{names} won"
 msgstr "{names} won"
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "{online} online"
+msgstr "{online} online"
 
 #: apps/web/src/features/watch/WatchPage.tsx
 msgid "{pageNo} / {pages}"
@@ -143,6 +159,10 @@ msgstr "{score} pts"
 msgid "{seconds} seconds left"
 msgstr "{seconds} seconds left"
 
+#: apps/web/src/features/hub/MatchDialog.tsx
+msgid "{seconds} seconds left to answer"
+msgstr "{seconds} seconds left to answer"
+
 #: apps/web/src/features/session/seatLine.ts
 msgid "{side} · away"
 msgstr "{side} · away"
@@ -154,6 +174,10 @@ msgstr "{side} · to move"
 #: apps/web/src/features/session/seatLine.ts
 msgid "{side} · your move"
 msgstr "{side} · your move"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "{times, plural, one {Warned # time before:} other {Warned # times before:}}"
+msgstr "{times, plural, one {Warned # time before:} other {Warned # times before:}}"
 
 #: apps/web/src/features/play/PeoplePanel.tsx
 msgid "{total} people"
@@ -199,8 +223,7 @@ msgstr "1 v many"
 msgid "50-move draw"
 msgstr "50-move draw"
 
-#: apps/web/src/features/play/AloneInDm.tsx
-#: apps/web/src/features/play/Lobby.tsx
+#: apps/web/src/features/play/SoloTiles.tsx
 msgid "9 levels, from First steps to Grandmaster"
 msgstr "9 levels, from First steps to Grandmaster"
 
@@ -208,7 +231,11 @@ msgstr "9 levels, from First steps to Grandmaster"
 msgid "A clock ran out. The other side can take the win, or give 2:00 and keep playing. If they don't answer in 30 seconds, they win."
 msgstr "A clock ran out. The other side can take the win, or give 2:00 and keep playing. If they don't answer in 30 seconds, they win."
 
-#: apps/web/src/features/play/AloneInDm.tsx
+#: apps/web/src/features/safety/WarningDialog.tsx
+msgid "A friendly reminder"
+msgstr "A friendly reminder"
+
+#: apps/web/src/features/play/SoloTiles.tsx
 msgid "A new position every day"
 msgstr "A new position every day"
 
@@ -216,9 +243,17 @@ msgstr "A new position every day"
 msgid "A race against the clock: play as many games as you can before the Arena ends."
 msgstr "A race against the clock: play as many games as you can before the Arena ends."
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "A rated Classic game against someone your level, from any Discord server or the website. Only your Everyone rating changes."
+msgstr "A rated Classic game against someone your level, from any Discord server or the website. Only your Everyone rating changes."
+
 #: apps/web/src/features/modes/standard/StandardSetup.tsx
 msgid "A rated game moves both players' ratings: up for a win, down for a loss, more when the other player is stronger. Bullet, Blitz and Rapid each have their own rating. There are no takebacks, and a game without a clock is always casual."
 msgstr "A rated game moves both players' ratings: up for a win, down for a loss, more when the other player is stronger. Bullet, Blitz and Rapid each have their own rating. There are no takebacks, and a game without a clock is always casual."
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "A rating is a number for how strong you are. We start yours near the level you pick, and your first games move it to where it belongs. You can change this until your first rated game."
+msgstr "A rating is a number for how strong you are. We start yours near the level you pick, and your first games move it to where it belongs. You can change this until your first rated game."
 
 #: apps/web/src/features/play/NewGamePanel.tsx
 msgid "A table is a game waiting for players. You sit down first, friends pick the free seats, everyone taps Ready, and then you (the host) press Start."
@@ -269,6 +304,10 @@ msgstr "Added"
 msgid "After you move, the next board that waits for you opens by itself."
 msgstr "After you move, the next board that waits for you opens by itself."
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Again in {pause}"
+msgstr "Again in {pause}"
+
 #. Underlined inside "by agreement"; must match that translation
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "agreement"
@@ -315,9 +354,21 @@ msgstr "Almost there"
 msgid "An Arena is a fast free-for-all; a Round robin has everyone play everyone. Host one and see who comes out on top."
 msgstr "An Arena is a fast free-for-all; a Round robin has everyone play everyone. Host one and see who comes out on top."
 
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "An Arena or a Round robin with friends needs a room. Open one and send the link around."
+msgstr "An Arena or a Round robin with friends needs a room. Open one and send the link around."
+
 #: apps/web/src/features/play/NewGamePanel.tsx
 msgid "An open challenge is a game offer anyone in this room can accept. To play someone specific, tap Challenge next to their name: only they get the invite. It expires after 2 minutes."
 msgstr "An open challenge is a game offer anyone in this room can accept. To play someone specific, tap Challenge next to their name: only they get the invite. It expires after 2 minutes."
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "and {more} more"
+msgstr "and {more} more"
+
+#: apps/web/src/features/friends/FriendsOnline.tsx
+msgid "And {more} more on the Friends page."
+msgstr "And {more} more on the Friends page."
 
 #: apps/web/src/features/play/ShowMore.tsx
 msgid "and {rest} more"
@@ -343,10 +394,22 @@ msgstr "Anyone"
 msgid "Anyone here can take it, or challenge a friend"
 msgstr "Anyone here can take it, or challenge a friend"
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Anyone will do now"
+msgstr "Anyone will do now"
+
 #: apps/web/src/features/tournaments/CreateTournament.tsx
 #: apps/web/src/features/tournaments/format.ts
 msgid "Arena"
 msgstr "Arena"
+
+#: apps/web/src/features/hub/ReminderBell.tsx
+msgid "Arena reminders are off."
+msgstr "Arena reminders are off."
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Ask Discord again"
+msgstr "Ask Discord again"
 
 #: apps/web/src/features/modes/standard/UndoControls.tsx
 msgid "Ask to take back your last move"
@@ -373,6 +436,7 @@ msgstr "Auto next"
 msgid "Away"
 msgstr "Away"
 
+#: apps/web/src/features/hub/HubBar.tsx
 #: apps/web/src/features/play/LiveGames.tsx
 msgid "Back in"
 msgstr "Back in"
@@ -399,6 +463,10 @@ msgstr "Back to the tournament"
 msgid "Back to tournament"
 msgstr "Back to tournament"
 
+#: apps/web/src/features/tournaments/OpenArenaCard.tsx
+msgid "Be the first in"
+msgstr "Be the first in"
+
 #: apps/web/src/features/tournaments/StandingsBoard.tsx
 msgid "Be the first to join!"
 msgstr "Be the first to join!"
@@ -422,6 +490,14 @@ msgstr "Black"
 #: apps/web/src/features/modes/shared/timeControl.ts
 msgid "Blitz"
 msgstr "Blitz"
+
+#: apps/web/src/features/safety/PlayerMenu.tsx
+msgid "Block"
+msgstr "Block"
+
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Block them too, so you never get paired again"
+msgstr "Block them too, so you never get paired again"
 
 #: apps/web/src/features/reactions/emotes.ts
 msgid "Blunder"
@@ -454,6 +530,10 @@ msgstr "Brilliant move"
 #: apps/web/src/features/modes/shared/timeControl.ts
 msgid "Bullet"
 msgstr "Bullet"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "by {by}, {when}"
+msgstr "by {by}, {when}"
 
 #: apps/web/src/features/session/outcome.ts
 msgid "by abandonment"
@@ -488,9 +568,11 @@ msgid "by the 50-move rule"
 msgstr "by the 50-move rule"
 
 #: apps/web/src/features/reactions/AimLayer.tsx
+#: apps/web/src/features/safety/MaintainPage.tsx
 msgid "Cancel"
 msgstr "Cancel"
 
+#: apps/web/src/features/friends/FriendsPage.tsx
 #: apps/web/src/features/play/ChallengeCard.tsx
 msgid "Cancel challenge"
 msgstr "Cancel challenge"
@@ -511,15 +593,23 @@ msgstr "Cancel your request"
 msgid "Castle early: the king steps two squares toward a rook and the rook hops over, so your king hides behind pawns."
 msgstr "Castle early: the king steps two squares toward a rook and the rook hops over, so your king hides behind pawns."
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgctxt "chess level"
+msgid "Casual"
+msgstr "Casual"
+
 #: apps/web/src/features/modes/standard/StandardSetup.tsx
 msgctxt "not rated"
 msgid "Casual"
 msgstr "Casual"
 
+#: apps/web/src/features/friends/FriendRows.tsx
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Challenge"
 msgstr "Challenge"
 
+#: apps/web/src/features/friends/ChallengeDialog.tsx
+#: apps/web/src/features/friends/FriendRows.tsx
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Challenge {name}"
 msgstr "Challenge {name}"
@@ -528,10 +618,16 @@ msgstr "Challenge {name}"
 msgid "Challenge a friend"
 msgstr "Challenge a friend"
 
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Challenge anyone here"
+msgstr "Challenge anyone here"
+
 #: apps/web/src/features/play/NewGamePanel.tsx
 msgid "Challenge is up! Anyone here can take it."
 msgstr "Challenge is up! Anyone here can take it."
 
+#: apps/web/src/features/friends/ChallengeDialog.tsx
+#: apps/web/src/features/friends/FriendRows.tsx
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Challenge sent to {name}"
 msgstr "Challenge sent to {name}"
@@ -544,7 +640,12 @@ msgstr "Challenge sent to the room"
 msgid "Challenged you"
 msgstr "Challenged you"
 
-#: apps/web/src/features/play/PlayWatcher.tsx
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Challenges"
+msgstr "Challenges"
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+#: apps/web/src/features/play/ChallengeToast.tsx
 msgid "challenges you · {game}"
 msgstr "challenges you · {game}"
 
@@ -595,6 +696,14 @@ msgstr "Clap"
 msgid "Classic"
 msgstr "Classic"
 
+#: apps/web/src/features/hub/MatchDialog.tsx
+msgid "Classic {time}, rated"
+msgstr "Classic {time}, rated"
+
+#: apps/web/src/features/friends/ChallengeDialog.tsx
+msgid "Classic chess, one against one. It works from any server and the website."
+msgstr "Classic chess, one against one. It works from any server and the website."
+
 #: apps/web/src/features/modes/shared/TimeControlPicker.tsx
 #: apps/web/src/features/modes/simul/SimulSetup.tsx
 msgid "Clock"
@@ -603,6 +712,14 @@ msgstr "Clock"
 #: apps/web/src/features/modes/simul/howTo.ts
 msgid "Clocks"
 msgstr "Clocks"
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Clocks you're happy with"
+msgstr "Clocks you're happy with"
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Closed for a little while. Play a friend or a bot meanwhile."
+msgstr "Closed for a little while. Play a friend or a bot meanwhile."
 
 #: apps/web/src/features/modes/simul/SimulSetup.tsx
 msgid "Colors"
@@ -624,6 +741,10 @@ msgstr "Copy invite link for room {code}"
 msgid "Couldn't load this game"
 msgstr "Couldn't load this game"
 
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Counts are from the last {days} days."
+msgstr "Counts are from the last {days} days."
+
 #: apps/web/src/features/tournaments/CreateTournament.tsx
 msgid "Create arena"
 msgstr "Create arena"
@@ -636,12 +757,21 @@ msgstr "Create round robin"
 msgid "Crying"
 msgstr "Crying"
 
+#: apps/web/src/features/friends/FriendsPage.tsx
 #: apps/web/src/features/play/ChallengeCard.tsx
-#: apps/web/src/features/play/PlayWatcher.tsx
+#: apps/web/src/features/play/ChallengeToast.tsx
 msgid "Decline"
 msgstr "Decline"
 
-#: apps/web/src/features/play/PlayWatcher.tsx
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Discord couldn't open the share window."
+msgstr "Discord couldn't open the share window."
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Discord didn't share your friends"
+msgstr "Discord didn't share your friends"
+
+#: apps/web/src/features/play/ChallengeToast.tsx
 msgid "Dismiss"
 msgstr "Dismiss"
 
@@ -695,6 +825,10 @@ msgstr "Each round, every player gets one game. With an odd number of players, o
 #: apps/web/src/features/reactions/ReactionButton.tsx
 msgid "Emojis"
 msgstr "Emojis"
+
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Engine help"
+msgstr "Engine help"
 
 #: apps/web/src/features/modes/simul/SimulSetup.tsx
 msgid "Every board has its own two clocks. \"5+3\" gives each friend 5 minutes plus 3 seconds per move. The host gets twice the time on each board, and their clock there only runs while it's their move on that board."
@@ -752,11 +886,24 @@ msgstr "Expires in {seconds, plural, one {# second} other {# seconds}}"
 msgid "Fight for the middle of the board with your pawns and knights."
 msgstr "Fight for the middle of the board with your pawns and knights."
 
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Find a friend"
+msgstr "Find a friend"
+
 #: apps/web/src/features/tournaments/StandingsBoard.tsx
 #: apps/web/src/features/watch/WatchPage.tsx
 msgid "Find a player"
 msgstr "Find a player"
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Find an opponent"
+msgstr "Find an opponent"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Find an opponent is open"
+msgstr "Find an opponent is open"
+
+#: apps/web/src/features/friends/FriendsPage.tsx
 #: apps/web/src/features/play/PeoplePanel.tsx
 msgid "Find someone"
 msgstr "Find someone"
@@ -774,6 +921,10 @@ msgstr "Finished"
 msgid "Flip a coin"
 msgstr "Flip a coin"
 
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "For everyone"
+msgstr "For everyone"
+
 #: apps/web/src/features/tournaments/CreateTournament.tsx
 msgid "Format"
 msgstr "Format"
@@ -782,17 +933,23 @@ msgstr "Format"
 msgid "Free"
 msgstr "Free"
 
-#: apps/web/src/features/play/Lobby.tsx
-msgid "Friend games need someone else in this room. Invite a friend, or play while you wait."
-msgstr "Friend games need someone else in this room. Invite a friend, or play while you wait."
-
-#: apps/web/src/features/play/Lobby.tsx
-msgid "Friend games need someone else with Rok open in this channel. Invite a friend, or play while you wait."
-msgstr "Friend games need someone else with Rok open in this channel. Invite a friend, or play while you wait."
-
+#: apps/web/src/features/friends/FriendsPage.tsx
+#: apps/web/src/features/hub/PlayTabs.tsx
 #: apps/web/src/features/modes/simul/index.ts
 msgid "Friends"
 msgstr "Friends"
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Friends leaderboard"
+msgstr "Friends leaderboard"
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Friends on Rok"
+msgstr "Friends on Rok"
+
+#: apps/web/src/features/friends/FriendsOnline.tsx
+msgid "Friends online"
+msgstr "Friends online"
 
 #: apps/web/src/features/modes/simul/howTo.ts
 msgid "Friends play one game"
@@ -853,6 +1010,10 @@ msgstr "Games start by themselves when the timer runs out."
 msgid "Games waiting for players. Tap Join to take a free seat; the host starts once everyone is ready."
 msgstr "Games waiting for players. Tap Join to take a free seat; the host starts once everyone is ready."
 
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Games walked out of"
+msgstr "Games walked out of"
+
 #: apps/web/src/features/tournaments/howTo.ts
 msgid "Get on fire"
 msgstr "Get on fire"
@@ -881,6 +1042,11 @@ msgstr "Give your opponent 30 more seconds"
 msgid "Go to its room"
 msgstr "Go to its room"
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgctxt "chess level"
+msgid "Good"
+msgstr "Good"
+
 #: apps/web/src/features/reactions/emotes.ts
 msgid "Good game"
 msgstr "Good game"
@@ -888,6 +1054,10 @@ msgstr "Good game"
 #: apps/web/src/features/modes/standard/index.ts
 msgid "Good old chess, one on one"
 msgstr "Good old chess, one on one"
+
+#: apps/web/src/features/safety/WarningDialog.tsx
+msgid "Got it"
+msgstr "Got it"
 
 #: apps/web/src/features/reactions/emotes.ts
 msgid "Great move"
@@ -939,6 +1109,10 @@ msgstr "Host is White"
 #: apps/web/src/features/tournaments/TournamentsPage.tsx
 msgid "Host one"
 msgstr "Host one"
+
+#: apps/web/src/features/tournaments/TournamentsPage.tsx
+msgid "Host your own"
+msgstr "Host your own"
 
 #: apps/web/src/features/modes/simul/howTo.ts
 msgid "Host: play solid openings you know well, so each move is quick."
@@ -993,6 +1167,30 @@ msgstr "How to play {name}"
 msgid "How to read this table"
 msgstr "How to read this table"
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "How well do you play?"
+msgstr "How well do you play?"
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "I just learned the moves"
+msgstr "I just learned the moves"
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "I know tactics and openings"
+msgstr "I know tactics and openings"
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "I play in a club or online a lot"
+msgstr "I play in a club or online a lot"
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "I play now and then"
+msgstr "I play now and then"
+
+#: apps/web/src/features/hub/MatchDialog.tsx
+msgid "I'm ready"
+msgstr "I'm ready"
+
 #: apps/web/src/features/tournaments/howTo.ts
 msgid "If you leave after it starts, your game now and every game left count as losses."
 msgstr "If you leave after it starts, your game now and every game left count as losses."
@@ -1009,6 +1207,7 @@ msgstr "In {countdown}"
 msgid "In {m} min"
 msgstr "In {m} min"
 
+#: apps/web/src/features/friends/FriendRows.tsx
 #: apps/web/src/features/play/PeoplePanel.tsx
 msgid "In {mode}"
 msgstr "In {mode}"
@@ -1023,17 +1222,38 @@ msgstr "In this room"
 msgid "insufficient material"
 msgstr "insufficient material"
 
+#: apps/web/src/features/friends/FriendsPage.tsx
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Invite"
 msgstr "Invite"
 
 #: apps/web/src/features/play/Lobby.tsx
+msgid "Invite a friend to this room, and you can play every mode together."
+msgstr "Invite a friend to this room, and you can play every mode together."
+
+#: apps/web/src/features/play/Lobby.tsx
 msgid "Invite friends"
 msgstr "Invite friends"
+
+#: apps/web/src/features/play/Lobby.tsx
+msgid "Invite someone to Rok in this channel, and you can play every mode together."
+msgstr "Invite someone to Rok in this channel, and you can play every mode together."
+
+#: apps/web/src/features/safety/WarningDialog.tsx
+msgid "It looked like a chess engine or someone else helped you in a game. Please play your own moves against other people."
+msgstr "It looked like a chess engine or someone else helped you in a game. Please play your own moves against other people."
+
+#: apps/web/src/features/safety/WarningDialog.tsx
+msgid "It looked like you lost games on purpose. Please play to win, so ratings stay fair for everyone."
+msgstr "It looked like you lost games on purpose. Please play to win, so ratings stay fair for everyone."
 
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "It's a draw"
 msgstr "It's a draw"
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "It's quiet right now. Play a bot while we keep looking?"
+msgstr "It's quiet right now. Play a bot while we keep looking?"
 
 #: apps/web/src/features/watch/TournamentWatch.tsx
 msgid "Its games show up here once you're in it."
@@ -1060,6 +1280,7 @@ msgstr "Join late? No problem, you can jump in until the timer ends."
 msgid "Join room"
 msgstr "Join room"
 
+#: apps/web/src/features/tournaments/OpenArenaCard.tsx
 #: apps/web/src/features/tournaments/TournamentsPage.tsx
 msgid "Join the arena"
 msgstr "Join the arena"
@@ -1088,7 +1309,6 @@ msgstr "Jump to the next board after I move"
 msgid "Just throw"
 msgstr "Just throw"
 
-#: apps/web/src/features/play/AloneInDm.tsx
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Just you in here"
 msgstr "Just you in here"
@@ -1101,9 +1321,17 @@ msgstr "Keep"
 msgid "Keep playing"
 msgstr "Keep playing"
 
+#: apps/web/src/features/tournaments/OpenArenaCard.tsx
+msgid "Keep Rok open then, and your first game starts by itself."
+msgstr "Keep Rok open then, and your first game starts by itself."
+
 #: apps/web/src/features/tournaments/howTo.ts
 msgid "Keep the tournament open so you never miss your next game."
 msgstr "Keep the tournament open so you never miss your next game."
+
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Keeps leaving games"
+msgstr "Keeps leaving games"
 
 #: apps/web/src/features/modes/standard/index.ts
 msgid "King and queen"
@@ -1142,8 +1370,11 @@ msgstr "Last one standing"
 msgid "Laugh"
 msgstr "Laugh"
 
-#: apps/web/src/features/play/AloneInDm.tsx
-#: apps/web/src/features/play/Lobby.tsx
+#: apps/web/src/features/hub/PlayTabs.tsx
+msgid "Leaderboard"
+msgstr "Leaderboard"
+
+#: apps/web/src/features/play/SoloTiles.tsx
 msgid "Learn"
 msgstr "Learn"
 
@@ -1180,6 +1411,10 @@ msgstr "Leaving"
 msgid "Leaving counts as giving up."
 msgstr "Leaving counts as giving up."
 
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Leaving games"
+msgstr "Leaving games"
+
 #: apps/web/src/features/tournaments/Standings.tsx
 msgctxt "left the tournament"
 msgid "left"
@@ -1189,10 +1424,19 @@ msgstr "left"
 msgid "Left the game"
 msgstr "Left the game"
 
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Let the clock run instead of playing"
+msgstr "Let the clock run instead of playing"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Lift"
+msgstr "Lift"
+
 #: apps/web/src/features/tournaments/Crosstable.tsx
 msgid "live"
 msgstr "live"
 
+#: apps/web/src/features/hub/PlayTabs.tsx
 #: apps/web/src/features/session/SessionScreen.tsx
 #: apps/web/src/features/tournaments/format.ts
 #: apps/web/src/features/tournaments/TournamentPage.tsx
@@ -1220,9 +1464,45 @@ msgstr "Loading…"
 msgid "Lobby"
 msgstr "Lobby"
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Looking for a {clocks} game"
+msgstr "Looking for a {clocks} game"
+
+#: apps/web/src/features/hub/HubBar.tsx
+msgid "Looking for an opponent <0>{wait}</0>"
+msgstr "Looking for an opponent <0>{wait}</0>"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Looking now"
+msgstr "Looking now"
+
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Losing on purpose"
+msgstr "Losing on purpose"
+
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Lost on purpose"
+msgstr "Lost on purpose"
+
 #: apps/web/src/features/reactions/emotes.ts
 msgid "Love it"
 msgstr "Love it"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Maintainer"
+msgstr "Maintainer"
+
+#: apps/web/src/features/tournaments/OpenArenaCard.tsx
+msgid "Make your first move within 30 seconds. Otherwise the game is called off and you're paused until you tap Resume in the arena."
+msgstr "Make your first move within 30 seconds. Otherwise the game is called off and you're paused until you tap Resume in the arena."
+
+#: apps/web/src/features/hub/ReminderBell.tsx
+msgid "Message me on Discord when someone is looking"
+msgstr "Message me on Discord when someone is looking"
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Message me when someone is looking"
+msgstr "Message me when someone is looking"
 
 #: apps/web/src/features/modes/standard/index.ts
 msgid "Misclicked? Tap Undo to ask your friend for a takeback. They can say yes or no."
@@ -1232,6 +1512,10 @@ msgstr "Misclicked? Tap Undo to ask your friend for a takeback. They can say yes
 #: apps/web/src/features/watch/WatchPage.tsx
 msgid "Mode"
 msgstr "Mode"
+
+#: apps/web/src/features/safety/PlayerMenu.tsx
+msgid "More about {name}"
+msgstr "More about {name}"
 
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "More games"
@@ -1255,13 +1539,26 @@ msgstr "Moves"
 msgid "Name (optional)"
 msgstr "Name (optional)"
 
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Name or picture"
+msgstr "Name or picture"
+
 #: apps/web/src/features/session/WaitingRoom.tsx
 msgid "Need {missing} more"
 msgstr "Need {missing} more"
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgctxt "chess level"
+msgid "New"
+msgstr "New"
+
 #: apps/web/src/features/play/NewGamePanel.tsx
 msgid "New game"
 msgstr "New game"
+
+#: apps/web/src/features/session/ResultPanel.tsx
+msgid "New opponent"
+msgstr "New opponent"
 
 #: apps/web/src/features/play/RoomGate.tsx
 msgid "New room"
@@ -1317,6 +1614,10 @@ msgstr "No games right now"
 msgid "No games were played."
 msgstr "No games were played."
 
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "No games with strangers, no Open Arena and no place on the Everyone board. They can still play friends in a room."
+msgstr "No games with strangers, no Open Arena and no place on the Everyone board. They can still play friends in a room."
+
 #: apps/web/src/features/tournaments/Standings.tsx
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "No games yet"
@@ -1334,10 +1635,19 @@ msgstr "No one leads yet"
 msgid "No pieces left"
 msgstr "No pieces left"
 
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "No problem, everything else works. You can still challenge people you've played with."
+msgstr "No problem, everything else works. You can still challenge people you've played with."
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "No ratings yet"
+msgstr "No ratings yet"
+
 #: apps/web/src/features/tournaments/TournamentsPage.tsx
 msgid "No tournaments yet"
 msgstr "No tournaments yet"
 
+#: apps/web/src/features/friends/FriendsPage.tsx
 #: apps/web/src/features/play/PeoplePanel.tsx
 #: apps/web/src/features/tournaments/StandingsBoard.tsx
 msgid "Nobody by that name."
@@ -1351,28 +1661,69 @@ msgstr "Nobody else yet. Invite a friend!"
 msgid "Nobody playing right now."
 msgstr "Nobody playing right now."
 
+#: apps/web/src/features/friends/FriendsOnline.tsx
+msgid "Nobody right now. Friends in other servers show up here too."
+msgstr "Nobody right now. Friends in other servers show up here too."
+
 #: apps/web/src/features/session/WaitingRoom.tsx
 #: apps/web/src/features/tournaments/StandingsBoard.tsx
 #: apps/web/src/features/tournaments/TournamentsPage.tsx
 msgid "Nobody yet"
 msgstr "Nobody yet"
 
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Nobody yet. Play someone, and they show up here."
+msgstr "Nobody yet. Play someone, and they show up here."
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Nobody yet. Play someone, and they show up here. Your Discord friends show when you open Rok inside Discord."
+msgstr "Nobody yet. Play someone, and they show up here. Your Discord friends show when you open Rok inside Discord."
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "None of your friends play Rok yet. Tell one about it below!"
+msgstr "None of your friends play Rok yet. Tell one about it below!"
+
 #: apps/web/src/features/tournaments/CreateTournament.tsx
 msgid "Nonstop games against the clock. Win streaks score double!"
 msgstr "Nonstop games against the clock. Win streaks score double!"
 
+#: apps/web/src/features/hub/MatchDialog.tsx
 #: apps/web/src/features/session/OfferBanner.tsx
 msgid "Not now"
 msgstr "Not now"
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Not on Rok yet"
+msgstr "Not on Rok yet"
 
 #: apps/web/src/features/session/WaitingRoom.tsx
 msgid "Not ready"
 msgstr "Not ready"
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Not sure? Skip this and we start you at 800."
+msgstr "Not sure? Skip this and we start you at 800."
+
+#: apps/web/src/features/safety/WarningDialog.tsx
+msgid "Nothing else happens now. If it goes on, you may not be able to play strangers for a while."
+msgstr "Nothing else happens now. If it goes on, you may not be able to play strangers for a while."
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Nothing to look at. Nice."
+msgstr "Nothing to look at. Nice."
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Nothing wrong"
+msgstr "Nothing wrong"
+
 #: apps/web/src/features/modes/simul/simulNav.ts
 msgctxt "aborted board"
 msgid "Off"
 msgstr "Off"
+
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Offensive name or picture"
+msgstr "Offensive name or picture"
 
 #: apps/web/src/features/modes/simul/SimulGame.tsx
 msgid "Offer a draw on this board"
@@ -1386,6 +1737,10 @@ msgstr "Offer a draw: if they agree, nobody wins"
 #: apps/web/src/features/modes/standard/StandardGame.tsx
 msgid "Offered"
 msgstr "Offered"
+
+#: apps/web/src/features/friends/FriendRows.tsx
+msgid "Offline"
+msgstr "Offline"
 
 #: apps/web/src/features/reactions/emotes.ts
 #: apps/web/src/features/tournaments/Standings.tsx
@@ -1404,13 +1759,21 @@ msgstr "on time"
 msgid "One host plays 2 to 6 friends at the same time, one board per friend. Each board is a normal game of chess."
 msgstr "One host plays 2 to 6 friends at the same time, one board per friend. Each board is a normal game of chess."
 
+#: apps/web/src/features/tournaments/OpenArenaCard.tsx
+msgid "One hour, every day, for everyone on Rok. You play one rated game after another against whoever is free; wins score points and the most points win. Join any time until it ends."
+msgstr "One hour, every day, for everyone on Rok. You play one rated game after another against whoever is free; wins score points and the most points win. Join any time until it ends."
+
 #: apps/web/src/features/modes/simul/index.ts
 msgid "One player takes on everyone at once"
 msgstr "One player takes on everyone at once"
 
-#: apps/web/src/features/play/Lobby.tsx
-msgid "One position for the whole server"
-msgstr "One position for the whole server"
+#: apps/web/src/features/friends/FriendRows.tsx
+msgid "Online"
+msgstr "Online"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Online now"
+msgstr "Online now"
 
 #: apps/web/src/features/reactions/emotes.ts
 msgid "Oops"
@@ -1426,8 +1789,13 @@ msgid "Open"
 msgstr "Open"
 
 #: apps/web/src/features/play/RoomGate.tsx
-msgid "Open a room and send the link around."
-msgstr "Open a room and send the link around."
+msgid "Open a room and send the link around. Every mode is in there: Bughouse, 4 Player Chess and more."
+msgstr "Open a room and send the link around. Every mode is in there: Bughouse, 4 Player Chess and more."
+
+#: apps/web/src/features/tournaments/format.ts
+#: apps/web/src/features/tournaments/OpenArenaCard.tsx
+msgid "Open Arena"
+msgstr "Open Arena"
 
 #: apps/web/src/features/play/NewGamePanel.tsx
 msgid "Open challenge"
@@ -1462,6 +1830,14 @@ msgstr "Open tables"
 msgid "Open this table from its Activity to sit down."
 msgstr "Open this table from its Activity to sit down."
 
+#: apps/web/src/features/hub/ReminderBell.tsx
+msgid "Opponent alerts are off."
+msgstr "Opponent alerts are off."
+
+#: apps/web/src/features/hub/MatchDialog.tsx
+msgid "Opponent found!"
+msgstr "Opponent found!"
+
 #: apps/web/src/features/session/SessionScreen.tsx
 msgid "Opponent stepped away"
 msgstr "Opponent stepped away"
@@ -1469,10 +1845,6 @@ msgstr "Opponent stepped away"
 #: apps/web/src/features/reactions/ReactionButton.tsx
 msgid "Or drag one onto the board"
 msgstr "Or drag one onto the board"
-
-#: apps/web/src/features/play/RoomGate.tsx
-msgid "or join one"
-msgstr "or join one"
 
 #: apps/web/src/features/modes/simul/SimulGame.tsx
 msgid "Other boards"
@@ -1497,6 +1869,10 @@ msgstr "Out of time"
 msgctxt "game result"
 msgid "Over"
 msgstr "Over"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Page not found"
+msgstr "Page not found"
 
 #: apps/web/src/features/watch/WatchPage.tsx
 msgid "Pages"
@@ -1544,6 +1920,14 @@ msgstr "Paused {seconds}s"
 msgid "Paused: waiting for the answer about the clock"
 msgstr "Paused: waiting for the answer about the clock"
 
+#: apps/web/src/features/hub/PlayTabs.tsx
+msgid "People with Rok open right now, in Discord and on the website"
+msgstr "People with Rok open right now, in Discord and on the website"
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "People you've played with"
+msgstr "People you've played with"
+
 #: apps/web/src/features/tournaments/CreateTournament.tsx
 msgid "Pick {rrMin} to {rrMax} players. More friends can join the room first."
 msgstr "Pick {rrMin} to {rrMax} players. More friends can join the room first."
@@ -1560,6 +1944,10 @@ msgstr "Pick a piece"
 msgid "Pick a spot first"
 msgstr "Pick a spot first"
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Pick as many clocks as you like. More clocks, faster game."
+msgstr "Pick as many clocks as you like. More clocks, faster game."
+
 #: apps/web/src/features/tournaments/CreateTournament.tsx
 msgid "Pick how you want to play."
 msgstr "Pick how you want to play."
@@ -1568,9 +1956,11 @@ msgstr "Pick how you want to play."
 msgid "Pieces are worth about: pawn 1, knight 3, bishop 3, rook 5, queen 9."
 msgstr "Pieces are worth about: pawn 1, knight 3, bishop 3, rook 5, queen 9."
 
+#: apps/web/src/features/friends/FriendsPage.tsx
+#: apps/web/src/features/hub/PlayTabs.tsx
 #: apps/web/src/features/play/ChallengeCard.tsx
+#: apps/web/src/features/play/ChallengeToast.tsx
 #: apps/web/src/features/play/OpenChallenges.tsx
-#: apps/web/src/features/play/PlayWatcher.tsx
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Play"
 msgstr "Play"
@@ -1579,9 +1969,14 @@ msgstr "Play"
 msgid "Play {name}"
 msgstr "Play {name}"
 
-#: apps/web/src/features/play/Lobby.tsx
+#: apps/web/src/features/hub/FindOpponent.tsx
+#: apps/web/src/features/play/SoloTiles.tsx
 msgid "Play a bot"
 msgstr "Play a bot"
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Play a rated Classic game at this speed, and you and your friends show up here."
+msgstr "Play a rated Classic game at this speed, and you and your friends show up here."
 
 #: apps/web/src/features/tournaments/howTo.ts
 msgid "Play as many games as you can before the timer ends. Win 2, draw 1. Two wins in a row and your games count double!"
@@ -1591,17 +1986,21 @@ msgstr "Play as many games as you can before the timer ends. Win 2, draw 1. Two 
 msgid "Play chess on Rok"
 msgstr "Play chess on Rok"
 
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Play friends in any server. Rok starts over for a moment so Discord can ask you first. Rok never saves your friends list: it's read when you open this page and forgotten when you close Rok."
+msgstr "Play friends in any server. Rok starts over for a moment so Discord can ask you first. Rok never saves your friends list: it's read when you open this page and forgotten when you close Rok."
+
 #: apps/web/src/features/session/FlagOverlay.tsx
 msgid "Play on"
 msgstr "Play on"
 
-#: apps/web/src/features/play/Lobby.tsx
+#: apps/web/src/features/hub/PlayTabs.tsx
+msgid "Play pages"
+msgstr "Play pages"
+
+#: apps/web/src/features/play/SoloTiles.tsx
 msgid "Play solo"
 msgstr "Play solo"
-
-#: apps/web/src/features/play/AloneInDm.tsx
-msgid "Play the computer"
-msgstr "Play the computer"
 
 #: apps/web/src/features/play/Lobby.tsx
 #: apps/web/src/features/play/RoomGate.tsx
@@ -1644,6 +2043,10 @@ msgstr "Press N to jump to the next board that waits for you."
 msgid "Previous page"
 msgstr "Previous page"
 
+#: apps/web/src/features/safety/PlayerMenu.tsx
+msgid "Profile"
+msgstr "Profile"
+
 #: apps/web/src/features/tournaments/Crosstable.tsx
 msgid "Pts"
 msgstr "Pts"
@@ -1676,6 +2079,14 @@ msgstr "Rated or casual?"
 msgid "Rating"
 msgstr "Rating"
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Ratings {low} to {high}"
+msgstr "Ratings {low} to {high}"
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Ratings close to yours"
+msgstr "Ratings close to yours"
+
 #: apps/web/src/features/reactions/ReactionButton.tsx
 msgid "Reactions"
 msgstr "Reactions"
@@ -1688,6 +2099,7 @@ msgstr "Reactions are off. Turn them on to see and send them."
 msgid "Read across a row: that player's result against each opponent. A blue dot is a game being played now. F means it was decided without playing."
 msgstr "Read across a row: that player's result against each opponent. A blue dot is a game being played now. F means it was decided without playing."
 
+#: apps/web/src/features/hub/MatchDialog.tsx
 #: apps/web/src/features/session/WaitingRoom.tsx
 msgid "Ready"
 msgstr "Ready"
@@ -1704,6 +2116,10 @@ msgstr "Recently used"
 msgid "Reconnecting…"
 msgstr "Reconnecting…"
 
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Refresh"
+msgstr "Refresh"
+
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "Rematch"
 msgstr "Rematch"
@@ -1716,6 +2132,10 @@ msgstr "Rematch?"
 msgid "Rematch? Yes!"
 msgstr "Rematch? Yes!"
 
+#: apps/web/src/features/hub/ReminderBell.tsx
+msgid "Remind me on Discord"
+msgstr "Remind me on Discord"
+
 #: apps/web/src/features/tournaments/CreateTournament.tsx
 msgid "Remove {name}"
 msgstr "Remove {name}"
@@ -1727,6 +2147,18 @@ msgstr "Repetition"
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "Replay"
 msgstr "Replay"
+
+#: apps/web/src/features/safety/PlayerMenu.tsx
+msgid "Report"
+msgstr "Report"
+
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Report {name}"
+msgstr "Report {name}"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Reports"
+msgstr "Reports"
 
 #: apps/web/src/features/modes/simul/SimulGame.tsx
 #: apps/web/src/features/modes/standard/StandardGame.tsx
@@ -1766,6 +2198,10 @@ msgstr "Resume when you want your next game."
 msgid "Review"
 msgstr "Review"
 
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Review the game"
+msgstr "Review the game"
+
 #: apps/web/src/features/reactions/emotes.ts
 msgid "Rok crew"
 msgstr "Rok crew"
@@ -1773,6 +2209,14 @@ msgstr "Rok crew"
 #: apps/web/src/features/reactions/emotes.ts
 msgid "Rok stickers"
 msgstr "Rok stickers"
+
+#: apps/web/src/features/hub/ReminderBell.tsx
+msgid "Rok will message you on Discord before each Open Arena."
+msgstr "Rok will message you on Discord before each Open Arena."
+
+#: apps/web/src/features/hub/ReminderBell.tsx
+msgid "Rok will message you on Discord when someone near your rating is looking."
+msgstr "Rok will message you on Discord when someone near your rating is looking."
 
 #: apps/web/src/features/modes/standard/index.ts
 msgid "Rook and bishop"
@@ -1828,10 +2272,31 @@ msgstr "Score"
 msgid "Score points"
 msgstr "Score points"
 
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Searches"
+msgstr "Searches"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Searches that found a game"
+msgstr "Searches that found a game"
+
 #: apps/web/src/features/tournaments/TournamentsPage.tsx
 msgid "See results"
 msgstr "See results"
 
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "See your Discord friends here"
+msgstr "See your Discord friends here"
+
+#: apps/web/src/features/friends/ChallengeDialog.tsx
+msgid "Send challenge"
+msgstr "Send challenge"
+
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Send report"
+msgstr "Send report"
+
+#: apps/web/src/features/friends/FriendRows.tsx
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Sent"
 msgstr "Sent"
@@ -1844,8 +2309,7 @@ msgstr "Set up a game anyway"
 msgid "Shocked"
 msgstr "Shocked"
 
-#: apps/web/src/features/play/AloneInDm.tsx
-#: apps/web/src/features/play/Lobby.tsx
+#: apps/web/src/features/play/SoloTiles.tsx
 msgid "Short lessons, one idea at a time"
 msgstr "Short lessons, one idea at a time"
 
@@ -1864,6 +2328,10 @@ msgstr "Show more ({hidden})"
 #: apps/web/src/features/play/PeoplePanel.tsx
 msgid "Show more ({rest})"
 msgstr "Show more ({rest})"
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Show my Discord friends"
+msgstr "Show my Discord friends"
 
 #: apps/web/src/features/reactions/ReactionButton.tsx
 msgid "Show reactions"
@@ -1906,6 +2374,10 @@ msgstr "Solo"
 msgid "Soon"
 msgstr "Soon"
 
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Speed"
+msgstr "Speed"
+
 #. Underlined inside "by stalemate"; must match that translation
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "stalemate"
@@ -1914,6 +2386,10 @@ msgstr "stalemate"
 #: apps/web/src/features/session/finalPosition.ts
 msgid "Stalemate"
 msgstr "Stalemate"
+
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Stalling"
+msgstr "Stalling"
 
 #: apps/web/src/features/session/WaitingRoom.tsx
 msgid "Stand up"
@@ -1949,9 +2425,11 @@ msgid "Starting soon"
 msgstr "Starting soon"
 
 #: apps/web/src/features/tournaments/CreateTournament.tsx
+#: apps/web/src/features/tournaments/OpenArenaCard.tsx
 msgid "Starts"
 msgstr "Starts"
 
+#: apps/web/src/features/tournaments/OpenArenaCard.tsx
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Starts in"
 msgstr "Starts in"
@@ -1963,6 +2441,28 @@ msgstr "Status"
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Stay here, your game opens by itself."
 msgstr "Stay here, your game opens by itself."
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+#: apps/web/src/features/hub/HubBar.tsx
+msgid "Stop looking"
+msgstr "Stop looking"
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgctxt "chess level"
+msgid "Strong"
+msgstr "Strong"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Suspend"
+msgstr "Suspend"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Suspend {name}?"
+msgstr "Suspend {name}?"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Suspended"
+msgstr "Suspended"
 
 #: apps/web/src/features/play/TableList.tsx
 msgid "Tables"
@@ -2013,6 +2513,10 @@ msgstr "Tap Challenge next to a friend to send them a game with your settings. T
 msgid "Tap Ready when you are."
 msgstr "Tap Ready when you are."
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Tap the bell to get a Discord message when someone near your rating is looking for a game, at most 3 a day."
+msgstr "Tap the bell to get a Discord message when someone near your rating is looking for a game, at most 3 a day."
+
 #: apps/web/src/features/reactions/AimLayer.tsx
 msgid "Tap where it goes"
 msgstr "Tap where it goes"
@@ -2020,6 +2524,10 @@ msgstr "Tap where it goes"
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Thanks for watching!"
 msgstr "Thanks for watching!"
+
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Thanks. A person looks at every report."
+msgstr "Thanks. A person looks at every report."
 
 #: apps/web/src/features/session/SessionScreen.tsx
 msgid "That game isn't around anymore"
@@ -2069,13 +2577,29 @@ msgstr "The other side can let you keep playing."
 msgid "The people who have Rok open in this channel, voice or text."
 msgstr "The people who have Rok open in this channel, voice or text."
 
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "The people who run Rok look at it. {name} isn't told who reported them."
+msgstr "The people who run Rok look at it. {name} isn't told who reported them."
+
 #: apps/web/src/features/modes/simul/SimulGame.tsx
 msgid "The simul goes on until every board is over."
 msgstr "The simul goes on until every board is over."
 
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "They can be in another Discord server or on the website: tap Challenge and they get a pop-up. Settings has switches to hide that you're online or to take no challenges."
+msgstr "They can be in another Discord server or on the website: tap Challenge and they get a pop-up. Settings has switches to hide that you're online or to take no challenges."
+
 #: apps/web/src/features/session/SessionScreen.tsx
 msgid "They closed the game. If they don't come back within 2 minutes, you win (or the game is cancelled if it had barely started)."
 msgstr "They closed the game. If they don't come back within 2 minutes, you win (or the game is cancelled if it had barely started)."
+
+#: apps/web/src/features/hub/HubWatcher.tsx
+msgid "They didn't answer. Still looking!"
+msgstr "They didn't answer. Still looking!"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "They get a friendly reminder about this the next time Rok is open: {about}. They keep playing as before."
+msgstr "They get a friendly reminder about this the next time Rok is open: {about}. They keep playing as before."
 
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "They left"
@@ -2131,6 +2655,7 @@ msgstr "Time control"
 msgid "Time is up"
 msgstr "Time is up"
 
+#: apps/web/src/features/tournaments/OpenArenaCard.tsx
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 #: apps/web/src/features/tournaments/TournamentsPage.tsx
 msgid "Time left"
@@ -2144,9 +2669,9 @@ msgstr "Time's up for {flagged}"
 msgid "To move"
 msgstr "To move"
 
-#: apps/web/src/features/play/AloneInDm.tsx
-msgid "To play a friend, start Rok in a DM or a voice channel with them."
-msgstr "To play a friend, start Rok in a DM or a voice channel with them."
+#: apps/web/src/features/play/Lobby.tsx
+msgid "To play a friend here, start Rok in a DM or a voice channel with them. The Friends page finds them in any server."
+msgstr "To play a friend here, start Rok in a DM or a voice channel with them. The Friends page finds them in any server."
 
 #: apps/web/src/features/session/SessionScreen.tsx
 #: apps/web/src/features/watch/WatchPage.tsx
@@ -2157,8 +2682,7 @@ msgstr "To the lobby"
 msgid "To unlock: {how}"
 msgstr "To unlock: {how}"
 
-#: apps/web/src/features/play/AloneInDm.tsx
-#: apps/web/src/features/play/Lobby.tsx
+#: apps/web/src/features/play/SoloTiles.tsx
 msgid "Today's quest"
 msgstr "Today's quest"
 
@@ -2170,6 +2694,7 @@ msgstr "Tournament"
 msgid "Tournament not found"
 msgstr "Tournament not found"
 
+#: apps/web/src/features/hub/PlayTabs.tsx
 #: apps/web/src/features/tournaments/TournamentsPage.tsx
 msgid "Tournaments"
 msgstr "Tournaments"
@@ -2181,6 +2706,10 @@ msgstr "Try now"
 #: apps/web/src/features/modes/standard/index.ts
 msgid "Two players, 16 pieces each. Trap the other king so it has no way out, and you win."
 msgstr "Two players, 16 pieces each. Trap the other king so it has no way out, and you win."
+
+#: apps/web/src/features/safety/PlayerMenu.tsx
+msgid "Unblock"
+msgstr "Unblock"
 
 #: apps/web/src/features/modes/standard/UndoControls.tsx
 msgid "Undo"
@@ -2194,10 +2723,36 @@ msgstr "Undo?"
 msgid "Unfinished games end now. Whoever doesn't have their game open loses it; if both are there it's a draw."
 msgstr "Unfinished games end now. Whoever doesn't have their game open loses it; if both are there it's a draw."
 
+#. placeholder {0}: i18n.date(new Date(s.until), { dateStyle: 'medium' })
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "until {0}"
+msgstr "until {0}"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "until lifted"
+msgstr "until lifted"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Until lifted"
+msgstr "Until lifted"
+
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "Up for a game of chess?"
+msgstr "Up for a game of chess?"
+
 #: apps/web/src/features/play/Lobby.tsx
 msgid "Up for a game?"
 msgstr "Up for a game?"
 
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "Used a chess engine or got help"
+msgstr "Used a chess engine or got help"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Usual wait for a game"
+msgstr "Usual wait for a game"
+
+#: apps/web/src/features/hub/MatchDialog.tsx
 #: apps/web/src/features/play/LiveGames.tsx
 msgid "vs"
 msgstr "vs"
@@ -2230,6 +2785,10 @@ msgstr "Waiting"
 msgid "Waiting for {deciders}."
 msgstr "Waiting for {deciders}."
 
+#: apps/web/src/features/friends/FriendsPage.tsx
+msgid "waiting for an answer · {game}"
+msgstr "waiting for an answer · {game}"
+
 #: apps/web/src/features/session/SessionScreen.tsx
 msgid "Waiting for players"
 msgstr "Waiting for players"
@@ -2256,14 +2815,27 @@ msgstr "Waiting for the others to finish."
 msgid "Waiting for their answer"
 msgstr "Waiting for their answer"
 
+#: apps/web/src/features/hub/MatchDialog.tsx
+msgid "Waiting for them…"
+msgstr "Waiting for them…"
+
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "Waiting…"
 msgstr "Waiting…"
 
-#: apps/web/src/features/play/PlayWatcher.tsx
+#: apps/web/src/features/play/ChallengeToast.tsx
 msgid "wants a game · {game}"
 msgstr "wants a game · {game}"
 
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Warn"
+msgstr "Warn"
+
+#: apps/web/src/features/safety/MaintainPage.tsx
+msgid "Warn {name}?"
+msgstr "Warn {name}?"
+
+#: apps/web/src/features/friends/FriendRows.tsx
 #: apps/web/src/features/play/LiveGames.tsx
 #: apps/web/src/features/tournaments/Standings.tsx
 #: apps/web/src/features/tournaments/TournamentPage.tsx
@@ -2271,6 +2843,7 @@ msgstr "wants a game · {game}"
 msgid "Watch"
 msgstr "Watch"
 
+#: apps/web/src/features/friends/FriendRows.tsx
 #: apps/web/src/features/tournaments/Standings.tsx
 msgid "Watch {name}"
 msgstr "Watch {name}"
@@ -2279,7 +2852,6 @@ msgstr "Watch {name}"
 msgid "Watch {player} against {opponent}"
 msgstr "Watch {player} against {opponent}"
 
-#: apps/web/src/features/play/AloneInDm.tsx
 #: apps/web/src/features/play/LiveGames.tsx
 #: apps/web/src/features/watch/TournamentWatch.tsx
 #: apps/web/src/features/watch/WatchPage.tsx
@@ -2294,6 +2866,14 @@ msgstr "Watch all ({total})"
 #: apps/web/src/features/session/SessionScreen.tsx
 msgid "Watching"
 msgstr "Watching"
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "We start with ratings close to yours and look further the longer it takes. You both tap Ready before it starts."
+msgstr "We start with ratings close to yours and look further the longer it takes. You both tap Ready before it starts."
+
+#: apps/web/src/features/safety/ReportDialog.tsx
+msgid "What happened?"
+msgstr "What happened?"
 
 #: apps/web/src/features/play/NewGamePanel.tsx
 msgid "What's a table?"
@@ -2310,6 +2890,10 @@ msgstr "When the timer runs out no new games start. Games still going finish and
 #: apps/web/src/features/tournaments/howTo.ts
 msgid "When you are free, you get paired with someone free who has a similar score. Your game opens on its own."
 msgstr "When you are free, you get paired with someone free who has a similar score. Your game opens on its own."
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Where your rating starts"
+msgstr "Where your rating starts"
 
 #: apps/web/src/features/modes/standard/StandardSetup.tsx
 #: apps/web/src/features/session/seatLine.ts
@@ -2394,6 +2978,10 @@ msgstr "you"
 msgid "You"
 msgstr "You"
 
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "You can look around meanwhile. We'll call you when someone is found."
+msgstr "You can look around meanwhile. We'll call you when someone is found."
+
 #: apps/web/src/features/play/PeoplePanel.tsx
 msgid "You challenged them"
 msgstr "You challenged them"
@@ -2409,6 +2997,22 @@ msgstr "You keep your points and can join again later. A game in progress still 
 #: apps/web/src/features/session/ResultPanel.tsx
 msgid "You left"
 msgstr "You left"
+
+#: apps/web/src/features/safety/WarningDialog.tsx
+msgid "You left games before they were over. Please finish or resign, so nobody sits there waiting."
+msgstr "You left games before they were over. Please finish or resign, so nobody sits there waiting."
+
+#: apps/web/src/features/safety/WarningDialog.tsx
+msgid "You let the clock run instead of playing. If a game is lost, resign and start a new one."
+msgstr "You let the clock run instead of playing. If a game is lost, resign and start a new one."
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "You missed a few games in a row, so the search takes a short break."
+msgstr "You missed a few games in a row, so the search takes a short break."
+
+#: apps/web/src/features/hub/HubWatcher.tsx
+msgid "You missed that game, so the search stopped."
+msgstr "You missed that game, so the search stopped."
 
 #: apps/web/src/features/modes/standard/StandardSetup.tsx
 msgid "You move first"
@@ -2442,15 +3046,21 @@ msgstr "You won your board!"
 msgid "You won!"
 msgstr "You won!"
 
+#: apps/web/src/features/safety/PlayerMenu.tsx
+msgid "You won't be paired with {name} again. Undo it in Settings."
+msgstr "You won't be paired with {name} again. Undo it in Settings."
+
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "You'll be taken off the list."
 msgstr "You'll be taken off the list."
 
+#: apps/web/src/features/tournaments/OpenArenaCard.tsx
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 #: apps/web/src/features/tournaments/TournamentsPage.tsx
 msgid "You're in!"
 msgstr "You're in!"
 
+#: apps/web/src/features/tournaments/OpenArenaCard.tsx
 #: apps/web/src/features/tournaments/TournamentsPage.tsx
 msgid "You're in. Open"
 msgstr "You're in. Open"
@@ -2462,6 +3072,14 @@ msgstr "You're not in a room"
 #: apps/web/src/features/session/SessionScreen.tsx
 msgid "You're watching"
 msgstr "You're watching"
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Your account is suspended from games with strangers until {when}. You can still play friends in a room."
+msgstr "Your account is suspended from games with strangers until {when}. You can still play friends in a room."
+
+#: apps/web/src/features/hub/FindOpponent.tsx
+msgid "Your account is suspended from games with strangers. You can still play friends in a room."
+msgstr "Your account is suspended from games with strangers. You can still play friends in a room."
 
 #: apps/web/src/features/modes/simul/SimulGame.tsx
 msgid "Your board is a draw."
@@ -2500,6 +3118,10 @@ msgstr "Your game"
 msgid "Your game is on!"
 msgstr "Your game is on!"
 
+#: apps/web/src/features/hub/HubBar.tsx
+msgid "Your game is still going."
+msgstr "Your game is still going."
+
 #: apps/web/src/features/tournaments/TournamentPage.tsx
 msgid "Your game now and every game left count as losses."
 msgstr "Your game now and every game left count as losses."
@@ -2513,6 +3135,10 @@ msgstr "Your move"
 #: apps/web/src/features/reactions/emotes.ts
 msgid "Your move?"
 msgstr "Your move?"
+
+#: apps/web/src/features/safety/WarningDialog.tsx
+msgid "Your name or picture bothers other players. Please change it on Discord."
+msgstr "Your name or picture bothers other players. Please change it on Discord."
 
 #: apps/web/src/features/session/offers.ts
 msgid "Your opponent"

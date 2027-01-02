@@ -55,6 +55,12 @@ Before you call a change done: `npm run check` and `npm test` pass, and UI chang
 - WebSockets work. No WebRTC, and no SharedArrayBuffer, so Stockfish runs single-threaded.
 - Open external links with the SDK helpers (`@/lib/external`, `ExternalLink`).
 
+**No bot in servers**: servers and people add Rok with the `applications.commands` scope only, and every feature must work that way.
+- Don't add anything that needs the `bot` scope, server permissions, a gateway connection or the bot being a member of a server: no scheduled posts in channels, no reading channels, members or roles.
+- What works without it: answers to commands and buttons, follow-ups with that interaction's token (Discord allows them for 15 minutes, which is how the Daily quest cards are posted), pictures people share themselves, and direct messages to people who turned them on and added Rok to their account (`OptInMessages`).
+- The bot token is for app-level calls and those direct messages. Release notes in Rok's own community server (`modules/announcements`) are the only channel posts made as the bot.
+- If an idea can't work without a bot in the server, ask the code owner before building it.
+
 **Licenses**
 - Nothing GPL goes in the web bundle, except the Stockfish worker, which is loaded as a separate file and credited.
 - `chessops` (GPL) is allowed only in `apps/server/src/modes/bughouse/` and, as a perft oracle in tests, in `apps/server/src/chaos/`. Never in `packages/*` or the web bundle.

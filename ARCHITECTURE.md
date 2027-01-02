@@ -69,6 +69,17 @@ Every realtime game, from 1v1 to bughouse, is a **session** run by `sessions/`. 
 
 Adding a mode = one folder in `server/src/modes/`, its view types in `shared`, and one board/view component in `web/src/features/modes/<mode>`.
 
+## Beyond the room
+
+Rooms hold what a channel or an invite link shares. What follows a player everywhere comes through one subscription, `hub.watch` (`modules/hub`), which every signed-in page keeps open: it makes them online (`platform/presence.ts`; `RoomService` only knows who is in a room) and carries their search, current game, challenges from outside the room, and the Open Arena.
+
+- **Find an opponent** (`modules/matchmaking`): in-memory searches for rated Classic, paired by Everyone rating in a range that widens with the wait. Both confirm before the game starts. Its games have no room and no server (`roomId` and `guildId` null), so only Everyone ratings move.
+- **Friends** (`modules/friends`): statuses and room-less challenges. Discord friends are read by the page and never stored. The server sees 4-character hash prefixes, answers with the Rok players behind them, and the page keeps the real friends. `DAILY_CAPS` (`platform/limits.ts`) keeps anyone from going through every prefix. Discord only takes one `authorize` per launch, so the page remembers the player's yes, reloads, and sign-in asks for the friends list too (`lib/friendsAccess.ts`).
+- **Open Arena** (`modules/tournaments/openArena.ts`): an ordinary arena in the community `everyone` (`OPEN_COMMUNITY`), created a day ahead. Whoever doesn't make their first move within `FIRST_MOVE_MS` is paused and the game called off.
+- **Discord messages players ask for** go through `OptInMessages` (`modules/interactions/optIn.ts`): a hello that proves they arrive before the choice is saved, and the choice is dropped once Discord refuses one. Besides reminders there are opponent alerts (`modules/matchmaking/alerts.ts`), for a search nobody was found for in `ALERT_AFTER_MS`, with limits per player and per searcher.
+- **Safety** (`modules/safety`): blocks keep two people apart everywhere. Reports have fixed reasons and are judged by people: the Discord ids in `MAINTAINER_IDS` get `/maintain`, with each game's review, warnings (shown once in the app, kept a year), suspensions, and the switch that closes Find an opponent at once (kept in the database, so it survives a restart). Nothing suspends anyone automatically, engine use included: an accuracy check alone is wrong too often.
+- **Ratings** (`modules/rating/ladder.ts`): the same two people count less with every game in a day, and the Everyone board wants `BOARD_MIN_OPPONENTS` different opponents. Server ratings have neither rule.
+
 ## Web conventions
 
 - Data: tRPC hooks via TanStack Query (`trpc.x.y.queryOptions()` with `useQuery`, `useMutation`, `useSubscription`). No hand-written fetch.

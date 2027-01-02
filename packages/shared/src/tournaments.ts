@@ -17,6 +17,11 @@ export const ARENA_MINUTES = { min: 10, max: 120 } as const;
 export const ARENA_MAX_START_DELAY_MINUTES = 60;
 export const ROUND_ROBIN_PLAYERS = { min: 3, max: 10 } as const;
 
+/** The community of the Open Arena: no server or room, everyone may join. */
+export const OPEN_COMMUNITY = 'everyone';
+/** The daily Open Arena. */
+export const OPEN_ARENA = { hourUtc: 18, durationMinutes: 60, timeControl: { initialMs: 180_000, incrementMs: 2_000 } } as const;
+
 /** Arena points (lichess): a win is 2, a draw 1; on fire (two wins in a row) both count double. */
 export const ARENA_POINTS = { win: 2, draw: 1, loss: 0 } as const;
 

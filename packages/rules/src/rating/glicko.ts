@@ -21,8 +21,24 @@ const LOWEST = 100;
 /** Above this a rating is still settling: shown with a "?" and left out of the ranking. */
 export const PROVISIONAL_SD = 150;
 
-/** Where everyone starts: most Rok players are beginners (see RATING_PRIOR). */
+/** Where everyone starts who didn't pick a level: most Rok players are beginners (see RATING_PRIOR). */
 export const NEW_PLAYER: Rated = { rating: 800, sd: MAX_SD };
+
+/** Names for a settled rating, lowest first; each starts at `from`. */
+export const RATING_TIERS = [
+  { id: 'wood', from: 0 },
+  { id: 'bronze', from: 700 },
+  { id: 'silver', from: 1000 },
+  { id: 'gold', from: 1300 },
+  { id: 'platinum', from: 1600 },
+  { id: 'diamond', from: 1900 },
+  { id: 'master', from: 2200 },
+] as const;
+export type RatingTier = (typeof RATING_TIERS)[number]['id'];
+
+export function ratingTier(rating: number): RatingTier {
+  return RATING_TIERS.findLast((t) => rating >= t.from)?.id ?? 'wood';
+}
 
 export function isProvisional(sd: number): boolean {
   return sd > PROVISIONAL_SD;
@@ -33,14 +49,25 @@ export function afterBreak({ rating, sd }: Rated, days: number): Rated {
   return { rating, sd: Math.min(MAX_SD, Math.sqrt(sd * sd + DRIFT_PER_DAY * Math.max(0, days))) };
 }
 
-/** `player`'s rating after one game; `score` is 1 for a win, 0.5 for a draw, 0 for a loss. */
-export function rateGame(player: Rated, opponent: Rated, score: number): Rated {
+/**
+ * How much a game counts when two people already played `earlier` rated games against each other that day: two
+ * full ones, then less and less, so a pair can't lift a rating by playing each other all day.
+ */
+export function repeatWeight(earlier: number): number {
+  return [1, 1, 0.5, 0.25][earlier] ?? 0.1;
+}
+
+/**
+ * `player`'s rating after one game; `score` is 1 for a win, 0.5 for a draw, 0 for a loss. `gameWeight` below 1
+ * counts as that fraction of a game, for the number and for how sure it is.
+ */
+export function rateGame(player: Rated, opponent: Rated, score: number, gameWeight = 1): Rated {
   const weight = glickoWeight(opponent.sd);
   const expected = 1 / (1 + 10 ** ((-weight * (player.rating - opponent.rating)) / 400));
   const information = GLICKO_Q * GLICKO_Q * weight * weight * expected * (1 - expected);
-  const variance = 1 / (1 / (player.sd * player.sd) + information);
+  const variance = 1 / (1 / (player.sd * player.sd) + gameWeight * information);
   return {
-    rating: Math.max(LOWEST, player.rating + GLICKO_Q * variance * weight * (score - expected)),
+    rating: Math.max(LOWEST, player.rating + gameWeight * GLICKO_Q * variance * weight * (score - expected)),
     sd: Math.max(MIN_SD, Math.sqrt(variance)),
   };
 }

@@ -6,6 +6,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: @lingui/cli\n"
 "Language: pt-BR\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
 
 #. js-lingui-explicit-id
 #: apps/server/src/trpc/context.ts
@@ -146,6 +152,13 @@ msgid "Someone left, so no rematch this time"
 msgstr "Alguém saiu, então não tem revanche desta vez"
 
 #. js-lingui-explicit-id
+#: apps/server/src/modules/friends/service.ts
+#: apps/server/src/modules/lobby/service.ts
+#: apps/server/src/sessions/service.ts
+msgid "{name} is in a game right now."
+msgstr "{name} está em uma partida agora."
+
+#. js-lingui-explicit-id
 #: apps/server/src/sessions/service.ts
 msgid "Nobody is out of time right now"
 msgstr "Ninguém está sem tempo agora"
@@ -186,7 +199,9 @@ msgid "You're already at a table. Stand up there first."
 msgstr "Você já está em uma mesa. Saia dela primeiro."
 
 #. js-lingui-explicit-id
+#: apps/server/src/modules/friends/service.ts
 #: apps/server/src/modules/lobby/service.ts
+#: apps/server/src/modules/matchmaking/service.ts
 #: apps/server/src/sessions/service.ts
 msgid "Finish your game first."
 msgstr "Termine sua partida primeiro."
@@ -222,6 +237,11 @@ msgid "Slow down a little, then try again in a minute."
 msgstr "Vá com calma e tente de novo em um minuto."
 
 #. js-lingui-explicit-id
+#: apps/server/src/platform/limits.ts
+msgid "That's a lot of people for one day. Try again tomorrow."
+msgstr "É gente demais para um dia só. Tente de novo amanhã."
+
+#. js-lingui-explicit-id
 #: apps/server/src/platform/rooms.ts
 msgid "You're not in this Activity"
 msgstr "Você não está nesta Atividade"
@@ -230,6 +250,17 @@ msgstr "Você não está nesta Atividade"
 #: apps/server/src/platform/rooms.ts
 msgid "Open Rok in a Discord server to see its board"
 msgstr "Abra o Rok em um servidor do Discord para ver o ranking dele"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/tournaments/openArena.ts
+msgid "⚔️ The Open Arena starts in {minutes, plural, one {# minute} other {# minutes}}. Everyone is welcome!"
+msgstr "⚔️ A Arena Aberta começa em {minutes, plural, one {# minuto} other {# minutos}}. Todo mundo é bem-vindo!"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/daily/reminders.ts
+#: apps/server/src/modules/tournaments/openArena.ts
+msgid "You can turn these reminders off in Settings."
+msgstr "Você pode desativar estes lembretes nas Configurações."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/tournaments/service.ts
@@ -327,6 +358,43 @@ msgid "You just shared a game. Try again in a few seconds."
 msgstr "Você acabou de compartilhar uma partida. Tente de novo em alguns segundos."
 
 #. js-lingui-explicit-id
+#: apps/server/src/modules/safety/router.ts
+msgid "Page not found"
+msgstr "Página não encontrada"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/safety/service.ts
+msgid "You can't block yourself"
+msgstr "Você não pode bloquear a si mesmo"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/friends/service.ts
+#: apps/server/src/modules/profile/router.ts
+#: apps/server/src/modules/safety/service.ts
+msgid "User not found"
+msgstr "Usuário não encontrado"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/safety/service.ts
+msgid "Your block list is full. Unblock someone first."
+msgstr "Sua lista de bloqueio está cheia. Desbloqueie alguém primeiro."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/safety/service.ts
+msgid "You can't report yourself"
+msgstr "Você não pode denunciar a si mesmo"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/safety/service.ts
+msgid "Maintainers can't be suspended"
+msgstr "Mantenedores não podem ser suspensos"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/safety/service.ts
+msgid "Your account is suspended from games with people outside your rooms. You can still play with friends in a room."
+msgstr "Sua conta está suspensa de partidas com pessoas de fora das suas salas. Você ainda pode jogar com amigos em uma sala."
+
+#. js-lingui-explicit-id
 #: apps/server/src/modules/reactions/service.ts
 msgid "Open the game to send reactions"
 msgstr "Abra a partida para enviar reações"
@@ -348,11 +416,42 @@ msgid "Only the players and people in the room can react here."
 msgstr "Só os jogadores e quem está na sala podem reagir aqui."
 
 #. js-lingui-explicit-id
-#: apps/server/src/modules/profile/router.ts
-msgid "User not found"
-msgstr "Usuário não encontrado"
+#: apps/server/src/modules/matchmaking/alerts.ts
+msgid "⚔️ Someone near your rating is looking for a {clocks} game right now. Open Rok and tap Find an opponent!"
+msgstr "⚔️ Alguém com rating próximo do seu está procurando uma partida de {clocks} agora. Abra o Rok e toque em Encontrar adversário!"
 
 #. js-lingui-explicit-id
+#: apps/server/src/modules/matchmaking/alerts.ts
+msgid "At most {max} of these a day. You can turn them off in Settings."
+msgstr "No máximo {max} destas por dia. Você pode desativar nas Configurações."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/matchmaking/service.ts
+msgid "Find an opponent is closed right now. Try again later."
+msgstr "Encontrar adversário está fechado agora. Tente de novo mais tarde."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/matchmaking/service.ts
+msgid "You missed a few games in a row. Searching opens again in a moment."
+msgstr "Você perdeu a chamada de algumas partidas seguidas. A busca abre de novo daqui a pouco."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/matchmaking/service.ts
+msgid "Connection lost. Try again."
+msgstr "Conexão perdida. Tente de novo."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/matchmaking/service.ts
+msgid "We already found someone. Answer that first."
+msgstr "Já encontramos alguém. Responda a essa chamada primeiro."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/matchmaking/service.ts
+msgid "That game is gone. Still looking for another one."
+msgstr "Essa partida não está mais disponível. Ainda estamos procurando outra."
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/friends/service.ts
 #: apps/server/src/modules/lobby/service.ts
 msgid "That challenge is no longer open."
 msgstr "Esse desafio não está mais aberto."
@@ -363,11 +462,13 @@ msgid "This challenge expired."
 msgstr "Este desafio expirou."
 
 #. js-lingui-explicit-id
+#: apps/server/src/modules/friends/service.ts
 #: apps/server/src/modules/lobby/service.ts
-msgid "{name} is in a game right now."
-msgstr "{name} está em uma partida agora."
+msgid "{name} can't be challenged right now."
+msgstr "Não dá para desafiar {name} agora."
 
 #. js-lingui-explicit-id
+#: apps/server/src/modules/friends/service.ts
 #: apps/server/src/modules/lobby/service.ts
 msgid "You can't challenge yourself"
 msgstr "Você não pode desafiar a si mesmo"
@@ -378,11 +479,13 @@ msgid "They're not in this room anymore"
 msgstr "Essa pessoa não está mais nesta sala"
 
 #. js-lingui-explicit-id
+#: apps/server/src/modules/friends/service.ts
 #: apps/server/src/modules/lobby/service.ts
 msgid "Challenges are for 1v1 games. Open a table instead."
 msgstr "Desafios são para partidas 1x1. Abra uma mesa."
 
 #. js-lingui-explicit-id
+#: apps/server/src/modules/friends/service.ts
 #: apps/server/src/modules/lobby/service.ts
 msgid "You can have {max} open challenges at a time. Cancel one first."
 msgstr "Você pode ter {max} desafios abertos ao mesmo tempo. Cancele um primeiro."
@@ -513,6 +616,11 @@ msgid "Play now!"
 msgstr "Jogue agora!"
 
 #. js-lingui-explicit-id
+#: apps/server/src/modules/interactions/optIn.ts
+msgid "Discord won't let Rok message you. Allow direct messages, and add Rok to your account or join a server that has it."
+msgstr "O Discord não deixa o Rok te escrever. Permita mensagens diretas e adicione o Rok à sua conta ou entre em um servidor que o tenha."
+
+#. js-lingui-explicit-id
 #: apps/server/src/modules/interactions/routes.ts
 msgid "Press Play now! to open Rok."
 msgstr "Toque em Jogue agora! para abrir o Rok."
@@ -522,6 +630,11 @@ msgstr "Toque em Jogue agora! para abrir o Rok."
 #: apps/server/src/modules/interactions/routes.ts
 msgid "Someone"
 msgstr "Alguém"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/hub/router.ts
+msgid "You already have a rating, so your games decide it now."
+msgstr "Você já tem um rating, então agora são suas partidas que decidem."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/games/service.ts
@@ -537,6 +650,11 @@ msgstr "Esse PGN não carregou: {reason}"
 #: apps/server/src/modules/games/service.ts
 msgid "Move times must match the number of moves"
 msgstr "Os tempos dos lances devem bater com o número de lances"
+
+#. js-lingui-explicit-id
+#: apps/server/src/modules/friends/service.ts
+msgid "You already challenged {name}."
+msgstr "Você já desafiou {name}."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/card-images.ts
@@ -710,23 +828,8 @@ msgstr "Jogue a missão de hoje no Rok"
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/reminders.ts
-msgid "Streak reminders are on. I'll message you here when your Daily quest streak is about to end."
-msgstr "Os lembretes de sequência estão ativados. Vou te escrever aqui quando sua sequência da Missão diária estiver prestes a acabar."
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/daily/reminders.ts
-msgid "Discord won't let Rok message you. Allow direct messages, and add Rok to your account or join a server that has it."
-msgstr "O Discord não deixa o Rok te escrever. Permita mensagens diretas e adicione o Rok à sua conta ou entre em um servidor que o tenha."
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/daily/reminders.ts
 msgid "🔥 Your {days} day streak ends in {hours, plural, one {# hour} other {# hours}}. Play today's Daily quest to keep it, win or lose!"
 msgstr "🔥 Sua sequência de {days} dias acaba em {hours, plural, one {# hora} other {# horas}}. Jogue a Missão diária de hoje para mantê-la, vencendo ou perdendo!"
-
-#. js-lingui-explicit-id
-#: apps/server/src/modules/daily/reminders.ts
-msgid "You can turn these reminders off in Settings."
-msgstr "Você pode desativar estes lembretes nas Configurações."
 
 #. js-lingui-explicit-id
 #: apps/server/src/modules/daily/service.ts

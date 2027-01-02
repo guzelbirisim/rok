@@ -6,6 +6,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: @lingui/cli\n"
 "Language: ru\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
 
 #: apps/web/src/boards/Pocket.tsx
 msgid "{count, plural, one {# bishop} other {# bishops}}"
@@ -471,6 +477,10 @@ msgstr "Выйти из полноэкранного режима"
 msgid "Level {level}"
 msgstr "Уровень {level}"
 
+#: apps/web/src/app/shell/CompactSummary.tsx
+msgid "Looking for an opponent {wait}"
+msgstr "Ищем соперника {wait}"
+
 #: apps/web/src/app/shell/NavLinks.tsx
 msgid "Main"
 msgstr "Главное"
@@ -877,6 +887,10 @@ msgstr "Ты"
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Your clock reached zero. You lose, unless your opponent has too few pieces left to ever checkmate."
 msgstr "Твоё время вышло. Ты проигрываешь, если только у соперника не слишком мало фигур для мата."
+
+#: apps/web/src/app/shell/CompactSummary.tsx
+msgid "Your game is on!"
+msgstr "Твоя партия началась!"
 
 #: apps/web/src/app/shell/UserMenu.tsx
 msgid "Your menu"

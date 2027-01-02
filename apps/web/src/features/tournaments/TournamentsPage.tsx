@@ -15,6 +15,7 @@ import { Panel } from '@/ui/kit/Panel';
 import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { Skeleton } from '@/ui/skeleton';
 import { useNow } from '../daily/useNow';
+import { PlayTabs } from '../hub/PlayTabs';
 import { describeTimeControl } from '../modes/shared/timeControl';
 import { RoomGate } from '../play/RoomGate';
 import { RoomError } from '../room/RoomError';
@@ -24,20 +25,48 @@ import { CreateTournament } from './CreateTournament';
 import { FormatHowTo } from './FormatHowTo';
 import { FORMAT_LABEL, formatCountdown, startTimeLabel } from './format';
 import { FORMAT_HELP } from './howTo';
+import { OpenArenaCard } from './OpenArenaCard';
 
 /** Live first, then upcoming, then finished. */
 const STATUS_ORDER = { running: 0, finishing: 0, waiting: 1, finished: 2 } as const;
 
-/** /tournaments: what's on in this room, and a big button to host one. `room`: a website room code from the URL. */
+/** /tournaments: the Open Arena for everyone, and what's on in this room with a big button to host one. `room`: a website room code from the URL. */
 export function TournamentsPage({ room }: { room?: string }) {
-  const { ref, snapshot, status } = useRoom();
   useRoomSearch(room, '/tournaments');
-  if (!ref) return <RoomGate />;
+  return (
+    <div className="flex flex-col gap-5 pt-1">
+      <PlayTabs />
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="arcade-title text-3xl sm:text-4xl">
+          <Trans>Tournaments</Trans>
+        </h1>
+        <FormatHowTo format="arena" size="sm" />
+      </header>
+      <section className="flex flex-col gap-3">
+        <h2 className="arcade-label text-sm text-accent">
+          <Trans>For everyone</Trans>
+        </h2>
+        <OpenArenaCard />
+      </section>
+      <RoomTournaments />
+    </div>
+  );
+}
+
+function RoomTournaments() {
+  const { ref, snapshot, status } = useRoom();
+  if (!ref)
+    return (
+      <RoomGate
+        title={<Trans>Host your own</Trans>}
+        text={<Trans>An Arena or a Round robin with friends needs a room. Open one and send the link around.</Trans>}
+      />
+    );
   if (!snapshot) {
     if (status === 'error') return <RoomError className="mt-10" />;
     return (
-      <div className="flex flex-col gap-5 pt-1">
-        <Skeleton className="h-16" />
+      <div className="flex flex-col gap-5">
+        <Skeleton className="h-10" />
         <div className="grid gap-4 md:grid-cols-3">
           <Skeleton className="h-64 rounded-[18px]" />
           <Skeleton className="h-64 rounded-[18px]" />
@@ -60,21 +89,13 @@ export function TournamentsPage({ room }: { room?: string }) {
   );
 
   return (
-    <div className="flex flex-col gap-4 pt-1">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-col">
-          <span className="arcade-label text-sm text-accent">
-            <Trans>With this room</Trans>
-          </span>
-          <h1 className="arcade-title text-3xl sm:text-4xl">
-            <Trans>Tournaments</Trans>
-          </h1>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <FormatHowTo format="arena" size="sm" />
-          {list.length > 0 && create}
-        </div>
-      </header>
+    <section className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="arcade-label text-sm text-accent">
+          <Trans>With this room</Trans>
+        </h2>
+        {list.length > 0 && create}
+      </div>
       {list.length === 0 ? (
         <EmptyState
           illustration="trophy"
@@ -89,7 +110,7 @@ export function TournamentsPage({ room }: { room?: string }) {
           ))}
         </div>
       )}
-    </div>
+    </section>
   );
 }
 

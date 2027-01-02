@@ -49,6 +49,15 @@ export const tournamentPlayers = sqliteTable(
   (t) => [primaryKey({ columns: [t.tournamentId, t.userId] }), index('tournament_players_user').on(t.userId, t.tournamentId)],
 );
 
+/** Who wants a Discord message before each Open Arena. */
+export const arenaReminders = sqliteTable('arena_reminders', {
+  userId: text('user_id').primaryKey(),
+  /** Language of the message, from when it was turned on. */
+  locale: text('locale').notNull(),
+  /** The last arena they were told about. */
+  remindedId: text('reminded_id'),
+});
+
 /** One game of a tournament (or a round robin bye). Results are written once; later session events for it are ignored. */
 export const tournamentPairings = sqliteTable(
   'tournament_pairings',

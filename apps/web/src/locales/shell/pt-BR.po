@@ -6,6 +6,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: @lingui/cli\n"
 "Language: pt-BR\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
 
 #: apps/web/src/boards/Pocket.tsx
 msgid "{count, plural, one {# bishop} other {# bishops}}"
@@ -471,6 +477,10 @@ msgstr "Sair da tela cheia"
 msgid "Level {level}"
 msgstr "Nível {level}"
 
+#: apps/web/src/app/shell/CompactSummary.tsx
+msgid "Looking for an opponent {wait}"
+msgstr "Procurando adversário {wait}"
+
 #: apps/web/src/app/shell/NavLinks.tsx
 msgid "Main"
 msgstr "Principal"
@@ -877,6 +887,10 @@ msgstr "Você"
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Your clock reached zero. You lose, unless your opponent has too few pieces left to ever checkmate."
 msgstr "Seu relógio zerou. Você perde, a menos que seu adversário tenha peças de menos para dar mate."
+
+#: apps/web/src/app/shell/CompactSummary.tsx
+msgid "Your game is on!"
+msgstr "Sua partida começou!"
 
 #: apps/web/src/app/shell/UserMenu.tsx
 msgid "Your menu"

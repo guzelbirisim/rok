@@ -1,12 +1,12 @@
 import { DEFAULT_LOCALE, type Locale, matchLocale } from '@rok/shared';
 import { and, eq, lt } from 'drizzle-orm';
 import type { Db } from '../../db/client';
-import { i18nFor, UserError } from '../../i18n';
-import { type BotMessage, type DiscordApi, DiscordApiError } from '../../platform/discord';
+import { i18nFor } from '../../i18n';
+import type { DiscordApi } from '../../platform/discord';
 import { captureError } from '../../platform/errors';
 import type { TimeSource } from '../../sessions/time';
 import { DAILY_PATH } from '../interactions/commands';
-import { playNowRow } from '../interactions/launches';
+import { OptInMessages } from '../interactions/optIn';
 import { DAY_MS, dayNumberAt, dayStartMs } from './schedule';
 import { dailyReminders } from './schema';
 import type { StreakInfo } from './scoring';
@@ -14,42 +14,35 @@ import type { StreakInfo } from './scoring';
 const HOUR_MS = 3_600_000;
 /** How long before the next quest (midnight UTC) reminders go out: evening in Europe, daytime in the Americas. */
 export const REMIND_BEFORE_MS = 6 * HOUR_MS;
-/** Turning reminders on again within this long sends no second hello. */
-const HELLO_EVERY_MS = 60_000;
 
 export interface DailyRemindersDeps {
   db: Db;
   discord: DiscordApi;
   time: TimeSource;
   streakOf: (userId: string) => StreakInfo;
-  /** A link to the quest for messages without a button; null when Play now! buttons work. */
-  questUrl: string | null;
+  /** Origin for a plain link in messages without a button; null when Play now! buttons work. */
+  siteUrl: string | null;
 }
 
 /**
  * Discord messages to players who asked for one before their streak ends. Once a day,
  * REMIND_BEFORE_MS before the next quest, everyone who would lose their streak tonight gets one: they
- * haven't finished today's quest and have no freeze. The bot can only write to people who share a
- * server with it or added Rok to their account, and who allow messages; turning reminders on says
- * hello, so the player finds out right away.
+ * haven't finished today's quest and have no freeze.
  */
 export class DailyReminders {
   private readonly db: Db;
-  private readonly discord: DiscordApi;
   private readonly time: TimeSource;
   private readonly streakOf: (userId: string) => StreakInfo;
-  private readonly questUrl: string | null;
-  private readonly helloAt = new Map<string, number>();
+  private readonly messages: OptInMessages;
   private timer: unknown = null;
   private round: Promise<void> | null = null;
   private stopped = false;
 
   constructor(deps: DailyRemindersDeps) {
     this.db = deps.db;
-    this.discord = deps.discord;
     this.time = deps.time;
     this.streakOf = deps.streakOf;
-    this.questUrl = deps.questUrl;
+    this.messages = new OptInMessages(deps);
     this.schedule();
   }
 
@@ -64,18 +57,8 @@ export class DailyReminders {
       return false;
     }
     const now = this.time.now();
-    for (const [id, at] of this.helloAt) if (now - at >= HELLO_EVERY_MS) this.helloAt.delete(id);
-    if (!this.helloAt.has(userId)) {
-      const i18n = i18nFor(locale);
-      const hello = i18n._("Streak reminders are on. I'll message you here when your Daily quest streak is about to end.");
-      if (!(await this.send(userId, hello, locale))) {
-        throw new UserError(
-          'PRECONDITION_FAILED',
-          /*i18n*/ "Discord won't let Rok message you. Allow direct messages, and add Rok to your account or join a server that has it.",
-        );
-      }
-      this.helloAt.set(userId, now);
-    }
+    const content = i18nFor(locale)._("Streak reminders are on. I'll message you here when your Daily quest streak is about to end.");
+    await this.messages.hello(userId, { content, locale, path: DAILY_PATH });
     this.db
       .insert(dailyReminders)
       .values({ userId, locale, createdAt: now })
@@ -136,25 +119,12 @@ export class DailyReminders {
       const content = `${text}\n-# ${i18n._('You can turn these reminders off in Settings.')}`;
       try {
         // They blocked Rok or left every server it is in: stop trying, and Settings shows it's off.
-        if (!(await this.send(userId, content, locale))) this.db.delete(dailyReminders).where(eq(dailyReminders.userId, userId)).run();
+        if (!(await this.messages.send(userId, { content, locale, path: DAILY_PATH })))
+          this.db.delete(dailyReminders).where(eq(dailyReminders.userId, userId)).run();
       } catch (err) {
         console.warn('Streak reminder skipped:', err instanceof Error ? err.message : err);
         captureError(err, { job: 'daily-reminders' });
       }
-    }
-  }
-
-  /** False when Discord says this person can't be messaged. */
-  private async send(userId: string, content: string, locale: Locale): Promise<boolean> {
-    const message: BotMessage = this.questUrl
-      ? { content: `${content}\n${this.questUrl}` }
-      : { content, components: [playNowRow(locale, DAILY_PATH)] };
-    try {
-      return (await this.discord.sendDirectMessage(userId, message)) !== null;
-    } catch (err) {
-      // 400: no such user (a dev account); 403: messages closed, or nothing in common with the bot.
-      if (err instanceof DiscordApiError && (err.status === 400 || err.status === 403)) return false;
-      throw err;
     }
   }
 }

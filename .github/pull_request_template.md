@@ -9,6 +9,7 @@
 - [ ] UI checked at 360x640, 390x780, 1030x583 and picture-in-picture 400x225
 - [ ] Multiplayer changes played with two or more dev users
 - [ ] New concepts explained for beginners (InfoHint, Term or howTo)
+- [ ] Works in servers that added Rok without a bot (see "No bot in servers" in AGENTS.md)
 - [ ] Nothing new is collected, stored in the browser or posted in Discord, or the Privacy page says so (see "Privacy page" in AGENTS.md)
 
 ## Screenshots

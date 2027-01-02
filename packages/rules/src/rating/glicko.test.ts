@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { afterBreak, isProvisional, NEW_PLAYER, rateGame, ratingPool } from './glicko';
+import { afterBreak, isProvisional, NEW_PLAYER, rateGame, ratingPool, ratingTier, repeatWeight } from './glicko';
 
 describe('rateGame', () => {
   it("matches Glickman's worked example, one game at a time", () => {
@@ -41,6 +41,27 @@ describe('rateGame', () => {
     }
     expect(games).toBeGreaterThanOrEqual(4);
     expect(games).toBeLessThanOrEqual(10);
+  });
+});
+
+describe('repeat games', () => {
+  it('counts a pair less and less over a day, never for nothing', () => {
+    expect([0, 1, 2, 3, 4, 50].map(repeatWeight)).toEqual([1, 1, 0.5, 0.25, 0.1, 0.1]);
+  });
+
+  it('moves the rating and the certainty by less when a game counts less', () => {
+    const me = { rating: 1000, sd: 200 };
+    const full = rateGame(me, me, 1);
+    const tenth = rateGame(me, me, 1, 0.1);
+    expect(tenth.rating - 1000).toBeGreaterThan(0);
+    expect(tenth.rating - 1000).toBeLessThan((full.rating - 1000) / 4);
+    expect(tenth.sd).toBeGreaterThan(full.sd);
+  });
+});
+
+describe('ratingTier', () => {
+  it('names a rating from the tier it reaches', () => {
+    expect([100, 699, 700, 1299, 1300, 2500].map(ratingTier)).toEqual(['wood', 'wood', 'bronze', 'silver', 'gold', 'master']);
   });
 });
 

@@ -32,6 +32,38 @@ test('the migrations apply cleanly to an empty database', () => {
   database.sqlite.close();
 });
 
+test('ratings from before opponents were counted get their number of different opponents', () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'rok-migrations-'));
+  const database = openDatabase(':memory:');
+  try {
+    // The release before: every migration up to 0017.
+    fs.cpSync(MIGRATIONS, folder, { recursive: true });
+    const journalFile = path.join(folder, 'meta/_journal.json');
+    const journal: { entries: { idx: number }[] } = JSON.parse(fs.readFileSync(journalFile, 'utf8'));
+    fs.writeFileSync(journalFile, JSON.stringify({ ...journal, entries: journal.entries.filter((e) => e.idx <= 17) }));
+    migrate(database.db, { migrationsFolder: folder });
+    const change = database.sqlite.prepare(
+      `insert into rating_changes (game_id, user_id, server_id, pool, rating_before, sd_before, rating_after, sd_after, at)
+        values (?, ?, '', ?, 800, 350, 800, 350, 0)`,
+    );
+    for (const [game, other, pool] of [
+      ['g1', 'b', 'blitz'],
+      ['g2', 'b', 'blitz'],
+      ['g3', 'c', 'blitz'],
+      ['g4', 'd', 'rapid'],
+    ] as const)
+      for (const user of ['a', other]) change.run(game, user, pool);
+    database.sqlite.exec(
+      `insert into player_ratings (user_id, server_id, pool, rating, sd, wins, draws, losses, updated_at) values ('a', '', 'blitz', 800, 100, 3, 0, 0, 0)`,
+    );
+    migrateDatabase(database.db);
+    expect(database.sqlite.prepare('select opponents from player_ratings').pluck().all()).toEqual([2]);
+  } finally {
+    database.sqlite.close();
+    fs.rmSync(folder, { recursive: true, force: true });
+  }
+});
+
 test('quests finished before accuracy counted keep their stars', () => {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'rok-migrations-'));
   const database = openDatabase(':memory:');

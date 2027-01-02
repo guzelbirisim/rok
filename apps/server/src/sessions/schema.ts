@@ -13,6 +13,8 @@ export type SessionOrigin =
 
 /** `external` source of duels started by a Chaos Winner stays queue: the queue decides who plays next, so no rematch. */
 export const WINNER_STAYS_SOURCE = 'winner-stays';
+/** `external` source of games started by Find an opponent. */
+export const MATCHMAKING_SOURCE = 'matchmaking';
 
 export interface RematchState {
   requestedBy: string[];

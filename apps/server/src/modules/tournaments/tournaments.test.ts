@@ -273,6 +273,18 @@ describe('arena', () => {
     ]);
   });
 
+  it('never pairs two players when one blocked the other, in a server too', async () => {
+    const [a, b, c] = await inRoom('a', 'b', 'c');
+    await b!.api.safety.block({ userId: 'a' });
+    const id = await arena(a!);
+    await b!.api.tournaments.join({ id });
+    await a!.api.tournaments.start({ id });
+    expect(open(id)).toEqual([]);
+    await c!.api.tournaments.join({ id });
+    expect(pairNames(id)).toHaveLength(1);
+    expect(pairNames(id)[0]).toContain('c');
+  });
+
   it("doesn't count aborted games", async () => {
     const [a, b] = await inRoom('a', 'b');
     const id = await arena(a!);

@@ -471,6 +471,10 @@ msgstr "Leave full screen"
 msgid "Level {level}"
 msgstr "Level {level}"
 
+#: apps/web/src/app/shell/CompactSummary.tsx
+msgid "Looking for an opponent {wait}"
+msgstr "Looking for an opponent {wait}"
+
 #: apps/web/src/app/shell/NavLinks.tsx
 msgid "Main"
 msgstr "Main"
@@ -877,6 +881,10 @@ msgstr "You"
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Your clock reached zero. You lose, unless your opponent has too few pieces left to ever checkmate."
 msgstr "Your clock reached zero. You lose, unless your opponent has too few pieces left to ever checkmate."
+
+#: apps/web/src/app/shell/CompactSummary.tsx
+msgid "Your game is on!"
+msgstr "Your game is on!"
 
 #: apps/web/src/app/shell/UserMenu.tsx
 msgid "Your menu"

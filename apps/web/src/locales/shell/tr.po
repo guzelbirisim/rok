@@ -477,6 +477,10 @@ msgstr "Tam ekrandan çık"
 msgid "Level {level}"
 msgstr "Seviye {level}"
 
+#: apps/web/src/app/shell/CompactSummary.tsx
+msgid "Looking for an opponent {wait}"
+msgstr "Rakip aranıyor {wait}"
+
 #: apps/web/src/app/shell/NavLinks.tsx
 msgid "Main"
 msgstr "Ana menü"
@@ -883,6 +887,10 @@ msgstr "Sen"
 #: apps/web/src/ui/kit/glossary.ts
 msgid "Your clock reached zero. You lose, unless your opponent has too few pieces left to ever checkmate."
 msgstr "Saatin sıfıra indi ve kaybedersin. Rakibinin şah mat edecek kadar taşı kalmadıysa kaybetmezsin."
+
+#: apps/web/src/app/shell/CompactSummary.tsx
+msgid "Your game is on!"
+msgstr "Oyunun başladı!"
 
 #: apps/web/src/app/shell/UserMenu.tsx
 msgid "Your menu"

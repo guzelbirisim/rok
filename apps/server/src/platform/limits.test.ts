@@ -14,7 +14,7 @@ import { createTestContext, feed, type TestContext, testEnv } from '../testing';
 import { createContextFactory } from '../trpc/context';
 import type { AppRouter } from '../trpc/router';
 import { DiscordApi, DiscordApiError } from './discord';
-import { clientIp, Limits, MAX_HTTP_BATCH, MAX_SOCKETS_PER_USER, MAX_SUBSCRIPTIONS_PER_SOCKET, QUOTAS } from './limits';
+import { clientIp, DAILY_CAPS, Limits, MAX_HTTP_BATCH, MAX_SOCKETS_PER_USER, MAX_SUBSCRIPTIONS_PER_SOCKET, QUOTAS } from './limits';
 
 const request = (remoteAddress: string, forwardedFor?: string) =>
   ({ headers: forwardedFor ? { 'x-forwarded-for': forwardedFor } : {}, socket: { remoteAddress } }) as unknown as IncomingMessage;
@@ -39,6 +39,18 @@ describe('Limits', () => {
     expect(limits.takeNew('newRoom', 'user:1', 'w:another')).toBe(false);
     // Coming back (a reconnect) is free.
     expect(limits.takeNew('newRoom', 'user:1', 'w:room0')).toBe(true);
+  });
+
+  it('caps how many different things someone asks about in a day; repeats are free', () => {
+    const time = new FakeTime();
+    const limits = new Limits(time);
+    const people = Array.from({ length: DAILY_CAPS.reported }, (_, i) => `p${i}`);
+    expect(limits.takeDistinct('reported', 'user:1', people)).toBe(true);
+    expect(limits.takeDistinct('reported', 'user:1', people)).toBe(true);
+    expect(limits.takeDistinct('reported', 'user:1', ['p0', 'another'])).toBe(false);
+    expect(limits.takeDistinct('reported', 'user:2', ['another'])).toBe(true);
+    time.advance(24 * 60 * 60_000);
+    expect(limits.takeDistinct('reported', 'user:1', ['another'])).toBe(true);
   });
 
   it('forgets the least recently used buckets past its size, so memory stays bounded', () => {

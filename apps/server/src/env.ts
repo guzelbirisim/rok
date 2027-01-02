@@ -41,6 +41,14 @@ const schema = z.object({
   METRICS_HOST: z.string().default('0.0.0.0'),
   /** Set: POST /drain and /shutdown on the metrics port need `Authorization: Bearer <token>`. */
   DRAIN_TOKEN: z.string().optional(),
+  /**
+   * Discord user ids, separated by commas, of the people who run this Rok: they get the maintainer page (reports,
+   * suspensions, closing Find an opponent). Empty: nobody.
+   */
+  MAINTAINER_IDS: z
+    .string()
+    .default('')
+    .transform((s) => s.split(',').flatMap((id) => id.trim() || [])),
   /** `1` turns on /api/dev/login, only with NODE_ENV=development and a localhost PUBLIC_URL. */
   DEV_LOGIN: z.string().optional(),
   /**

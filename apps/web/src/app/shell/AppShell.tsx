@@ -3,6 +3,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { useMatches } from '@tanstack/react-router';
 import { RotateCcw } from 'lucide-react';
 import { lazy, type ReactNode, Suspense } from 'react';
+import { HubBar } from '@/features/hub/HubBar';
 import { errorMessage } from '@/lib/trpc';
 import { useIsCompact } from '@/stores/layout';
 import { useSession } from '@/stores/session';
@@ -44,7 +45,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       page={allowed ? children : <SignInCard title={msg`Sign in to play`} className="mt-4" />}
       summary={compact && !(allowed && ownsCompact) ? <CompactSummary /> : null}
       topBar={<TopBar />}
-      banner={<DrainBanner inGame={inGame} />}
+      banner={
+        <>
+          <DrainBanner inGame={inGame} />
+          <HubBar />
+        </>
+      }
       bottomTabs={<BottomTabs />}
       // After an update, once; never over a game, so it waits for the next screen that isn't one.
       note={

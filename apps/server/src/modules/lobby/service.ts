@@ -20,6 +20,7 @@ import { metrics } from '../../platform/metrics';
 import type { BuiltSection, Room, RoomService } from '../../platform/rooms';
 import type { SessionService } from '../../sessions/service';
 import type { TimeSource } from '../../sessions/time';
+import type { SafetyService } from '../safety/service';
 
 interface Challenge {
   view: ChallengeView;
@@ -33,6 +34,7 @@ export interface LobbyServiceDeps {
   rooms: RoomService;
   events: EventBus;
   sessions: SessionService;
+  safety: SafetyService;
   time: TimeSource;
 }
 
@@ -51,6 +53,8 @@ interface PeopleBase {
 const gone = () => new UserError('NOT_FOUND', /*i18n*/ 'That challenge is no longer open.');
 const expired = () => new UserError('NOT_FOUND', /*i18n*/ 'This challenge expired.');
 const busy = (user: PublicUser) => new UserError('CONFLICT', /*i18n*/ '{name} is in a game right now.', { name: user.name });
+/** One blocked the other; who it was stays theirs to know. */
+const apart = (user: PublicUser) => new UserError('CONFLICT', /*i18n*/ "{name} can't be challenged right now.", { name: user.name });
 const finishFirst = () => new UserError('CONFLICT', /*i18n*/ 'Finish your game first.');
 
 const FREE: PersonStatus = { kind: 'free' };
@@ -71,6 +75,7 @@ function push<K, V>(map: Map<K, V[]>, key: K, value: V): void {
 export class LobbyService {
   private readonly rooms: RoomService;
   private readonly sessions: SessionService;
+  private readonly safety: SafetyService;
   private readonly time: TimeSource;
   private readonly challenges = new Map<string, Challenge>();
   /** Ids that expired recently, so a late accept hears "expired" rather than "no longer open". */
@@ -81,6 +86,7 @@ export class LobbyService {
   constructor(deps: LobbyServiceDeps) {
     this.rooms = deps.rooms;
     this.sessions = deps.sessions;
+    this.safety = deps.safety;
     this.time = deps.time;
     this.rooms.provideSection('lobby', (room) => this.section(room.id));
     const involving = (userIds: string[]) => (c: Challenge) =>
@@ -111,6 +117,7 @@ export class LobbyService {
       if (to === user.id) throw new UserError('BAD_REQUEST', /*i18n*/ "You can't challenge yourself");
       target = this.rooms.members(room.id).find((m) => m.id === to) ?? null;
       if (!target) throw new UserError('NOT_FOUND', /*i18n*/ "They're not in this room anymore");
+      if (this.safety.apartFrom(user.id).has(to)) throw apart(target);
     }
     const { mode, config } = this.sessions.parseSetup(input.mode, input.config);
     if (mode.seats(config).length !== 2) {
@@ -142,6 +149,7 @@ export class LobbyService {
     if (from.id === user.id) throw new UserError('BAD_REQUEST', /*i18n*/ "You can't accept your own challenge");
     if (to && to.id !== user.id) throw new UserError('FORBIDDEN', /*i18n*/ 'This challenge is for someone else');
     if (!this.rooms.isMember(c.roomId, user.id)) throw new UserError('FORBIDDEN', /*i18n*/ 'Join the room first');
+    if (this.safety.apartFrom(user.id).has(from.id)) throw apart(from);
     // A busy event loop can run this before the expiry timer.
     if (this.time.now() >= c.view.expiresAt) {
       this.expire(id);

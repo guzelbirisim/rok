@@ -3,8 +3,8 @@ import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import type { DailyHistory, DailyHistoryDay, ProfileSummary, WinLossRecord } from '@rok/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { Flame, Handshake, History, Link2, Search, Settings, Snowflake, Trophy, X } from 'lucide-react';
-import { type FormEvent, useState } from 'react';
+import { Flame, Handshake, History, Link2, Search, Settings, Snowflake, Swords, Trophy, X } from 'lucide-react';
+import { type FormEvent, useMemo, useState } from 'react';
 import type { IllustrationName } from '@/assets/illustrations';
 import { CommunityInvite } from '@/features/community/CommunityInvite';
 import { formatGameDate } from '@/features/games/gameView';
@@ -23,7 +23,10 @@ import { UserAvatar } from '@/ui/kit/UserAvatar';
 import { Skeleton } from '@/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
 import { PlayPastQuest } from '../daily/PastQuestsDialog';
+import { ChallengeDialog } from '../friends/ChallengeDialog';
+import { useFriends } from '../friends/FriendRows';
 import { PlayerRatings } from '../rating/PlayerRatings';
+import { PlayerMenu } from '../safety/PlayerMenu';
 import { Achievements } from './Achievements';
 import { ChesscomGames } from './ChesscomGames';
 import { ChesscomLinkButton } from './ChesscomLink';
@@ -124,6 +127,7 @@ export function ProfilePage({ userId }: { userId: string }) {
 function Header({ summary, isMe, history }: { summary: ProfileSummary; isMe: boolean; history: DailyHistory | null }) {
   const { t, i18n } = useLingui();
   const { user, activity } = summary;
+  const signedIn = useSession((s) => s.status === 'signedIn');
   let subtitle: string;
   if (isMe && history) {
     const quests = t`${plural(history.stats.quests, { one: '# quest', other: '# quests' })}`;
@@ -144,6 +148,7 @@ function Header({ summary, isMe, history }: { summary: ProfileSummary; isMe: boo
           {subtitle}
         </span>
       </div>
+      {!isMe && signedIn && <OtherPlayerActions user={user} />}
       {isMe && (
         <nav aria-label={t`More about you`} className="flex flex-wrap gap-x-2 gap-y-3">
           <Button asChild variant="secondary" size="sm">
@@ -164,6 +169,24 @@ function Header({ summary, isMe, history }: { summary: ProfileSummary; isMe: boo
         </nav>
       )}
     </header>
+  );
+}
+
+/** Someone else's profile: challenge them while they're online, or block and report. */
+function OtherPlayerActions({ user }: { user: ProfileSummary['user'] }) {
+  const ids = useMemo(() => [user.id], [user.id]);
+  const { view, reload } = useFriends(ids);
+  const [challenging, setChallenging] = useState(false);
+  return (
+    <div className="flex items-center gap-2">
+      {view?.rows[0]?.canChallenge && (
+        <Button size="sm" onClick={() => setChallenging(true)}>
+          <Swords /> <Trans>Challenge</Trans>
+        </Button>
+      )}
+      <PlayerMenu user={user} profile={false} onBlocked={reload} variant="secondary" />
+      {challenging && <ChallengeDialog user={user} onClose={() => setChallenging(false)} />}
+    </div>
   );
 }
 
@@ -305,7 +328,7 @@ function PastQuests({ days }: { days: DailyHistoryDay[] }) {
         <h2 className="arcade-label text-sm text-accent">
           <Trans>Past quests</Trans>
         </h2>
-        <Link to="/leaderboard" className="arcade-label text-xs text-accent hover:underline">
+        <Link to="/leaderboard" search={{ board: 'stars' }} className="arcade-label text-xs text-accent hover:underline">
           <Trans>More stats</Trans>
         </Link>
       </div>

@@ -1,15 +1,23 @@
 import { useEffect } from 'react';
 import { isDiscord } from '@/lib/discord';
+import { FriendsOnline } from '../friends/FriendsOnline';
+import { FindOpponent } from '../hub/FindOpponent';
+import { PlayTabs } from '../hub/PlayTabs';
 import { isModeId } from '../modes/registry';
 import { useRoom } from '../room/RoomProvider';
 import { useWebRoom } from '../room/store';
+import { OpenArenaCard } from '../tournaments/OpenArenaCard';
 import { Lobby } from './Lobby';
 import { RoomGate } from './RoomGate';
+import { SoloTiles } from './SoloTiles';
 import { type PlaySearch, parseRoomCode, pickMode } from './search';
 
-/** /play: the room lobby, or a way into a room on the website. */
+/**
+ * /play: every way into a game. With friends in the room their lobby comes first; otherwise finding an opponent
+ * and the Open Arena do, and the room is where to invite someone.
+ */
 export function PlayPage({ search }: { search: PlaySearch }) {
-  const { ref } = useRoom();
+  const { ref, snapshot } = useRoom();
   const open = useWebRoom((s) => s.open);
 
   // Invite links carry the room. The picked mode lives in ?mode= (home tiles link to it), so room
@@ -19,6 +27,24 @@ export function PlayPage({ search }: { search: PlaySearch }) {
     if (code && !isDiscord) open(code);
   }, [search.room, open]);
   const mode = pickMode(search.mode, isModeId, 'standard');
+  const company = (snapshot?.memberCount ?? 0) > 1;
 
-  return ref ? <Lobby room={ref} mode={mode} /> : <RoomGate />;
+  const anyone = (
+    <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
+      <FindOpponent />
+      <div className="flex min-w-0 flex-col gap-4">
+        <OpenArenaCard />
+        <FriendsOnline />
+      </div>
+    </div>
+  );
+  return (
+    <div className="flex flex-col gap-5 pt-1">
+      <PlayTabs />
+      {!company && anyone}
+      {ref ? <Lobby room={ref} mode={mode} /> : <RoomGate />}
+      {company && anyone}
+      <SoloTiles />
+    </div>
+  );
 }

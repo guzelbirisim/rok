@@ -2,6 +2,8 @@ import {
   type CreateTournamentInput,
   DEFAULT_LOCALE,
   type Locale,
+  OPEN_ARENA,
+  OPEN_COMMUNITY,
   PAIRINGS_WINDOW,
   type PairingResult,
   type PairingView,
@@ -24,9 +26,11 @@ import { captureError } from '../../platform/errors';
 import type { EventBus } from '../../platform/events';
 import { newId } from '../../platform/ids';
 import { metrics } from '../../platform/metrics';
+import { HUB_TOPIC, type PresenceService } from '../../platform/presence';
 import { type BuiltSection, communityOf, type Room, type RoomService } from '../../platform/rooms';
 import { IDLE_REASON, RECONNECT_GRACE_MS, type SessionService } from '../../sessions/service';
 import type { TimeSource } from '../../sessions/time';
+import type { SafetyService } from '../safety/service';
 import { type ArenaCandidate, arenaStandings, gamesByPlayer, history, pairArena } from './arena';
 import { roundCount, roundRobinSchedule, roundRobinStandings, type ScheduledGame } from './roundRobin';
 import { tournamentPairings, tournamentPlayers, tournaments } from './schema';
@@ -55,6 +59,18 @@ export const PAIR_COOLDOWN_MS = 5_000;
 /** Finished tournaments stay listed in their community this long. */
 const RECENT_MS = 6 * 60 * 60_000;
 const RECENT_LIMIT = 5;
+/** An Open Arena player busy with a game elsewhere is looked at again this soon. */
+const BUSY_RECHECK_MS = 10_000;
+/**
+ * In the Open Arena each side has this long for its first move; then the game is called off and whoever was to move
+ * is paused. Clocks only start after both first moves, and a page left open counts as being there. The Open Arena card
+ * tells players the number.
+ */
+export const FIRST_MOVE_MS = 30_000;
+/** An opponent who calls the game off after waiting this long for a first move says the same. */
+export const FIRST_MOVE_PATIENCE_MS = 10_000;
+/** Hosts the Open Arena; not a player, so it has no profile. */
+const ROK: PublicUser = { id: 'rok', name: 'Rok', avatarUrl: '/favicon.png' };
 /** Tournaments whose shared view parts are kept at once. */
 const MAX_BASES = 50;
 
@@ -101,9 +117,14 @@ export interface TournamentServiceDeps {
   events: EventBus;
   rooms: RoomService;
   sessions: SessionService;
+  /** Who has Rok open at all: the Open Arena's players may be in no room. */
+  presence: PresenceService;
+  safety: SafetyService;
   time: TimeSource;
   random: () => number;
 }
+
+const isOpenArena = (t: Pick<TournamentRow, 'communityId'>) => t.communityId === OPEN_COMMUNITY;
 
 const notFound = () => new UserError('NOT_FOUND', /*i18n*/ 'Tournament not found');
 const notIn = () => new UserError('BAD_REQUEST', /*i18n*/ "You're not in this tournament");
@@ -155,11 +176,15 @@ export class TournamentService {
   private readonly events: EventBus;
   private readonly rooms: RoomService;
   private readonly sessions: SessionService;
+  private readonly presence: PresenceService;
+  private readonly safety: SafetyService;
   private readonly time: TimeSource;
   private readonly random: () => number;
   private readonly timers = new Map<string, unknown>();
   /** Sessions being ended by the tournament right now; their 'session.finished' is recorded by `settle`. */
   private readonly adjudicating = new Set<string>();
+  /** Open Arena games known to have both first moves, so `awaitsFirstMove` needn't look again. */
+  private readonly begun = new Set<string>();
   /** Per community: the listed summaries, until when they hold, and the timer that ages them out. */
   private readonly summaryCache = new Map<string, Listed>();
   /** What views of each watched tournament share, until it changes. */
@@ -173,6 +198,8 @@ export class TournamentService {
     this.events = deps.events;
     this.rooms = deps.rooms;
     this.sessions = deps.sessions;
+    this.presence = deps.presence;
+    this.safety = deps.safety;
     this.time = deps.time;
     this.random = deps.random;
     this.bootedAt = deps.time.now();
@@ -188,6 +215,16 @@ export class TournamentService {
       }),
       this.events.on('user.presence', ({ userId, online }) => {
         if (online) for (const id of this.runningArenasOf(userId)) this.advance(id);
+      }),
+      this.events.on('player.presence', ({ userId, online }) => {
+        if (online) for (const id of this.runningArenasOf(userId)) this.advance(id);
+      }),
+      this.events.on('player.suspended', ({ userId }) => {
+        for (const t of this.summaries(OPEN_COMMUNITY, userId)) {
+          if (!t.joined || t.status === 'finished') continue;
+          this.updatePlayer(t.id, userId, { withdrawn: true, paused: false });
+          this.changed(this.loadOrThrow(t.id).t);
+        }
       }),
       // Arenas whose start time came during a drain start once it ends.
       this.events.on('server.drain', ({ draining }) => {
@@ -263,16 +300,45 @@ export class TournamentService {
     return id;
   }
 
+  /** An Open Arena that starts by itself at `startsAt`; nobody hosts it and anyone may join. */
+  createOpen(startsAt: number): string {
+    const id = newId();
+    const row: TournamentRow = {
+      id,
+      format: 'arena',
+      // Pages show it in the reader's language (`OPEN_COMMUNITY`).
+      name: 'Open Arena',
+      roomId: OPEN_COMMUNITY,
+      guildId: null,
+      communityId: OPEN_COMMUNITY,
+      host: ROK,
+      timeControl: OPEN_ARENA.timeControl,
+      durationMinutes: OPEN_ARENA.durationMinutes,
+      status: 'waiting',
+      startsAt,
+      startedAt: null,
+      endsAt: null,
+      endedAt: null,
+      round: 0,
+      createdAt: this.time.now(),
+    };
+    this.db.insert(tournaments).values(row).run();
+    this.changed(row);
+    this.advance(id);
+    return id;
+  }
+
   /**
    * Arena only: anyone in a room of its community (any channel of the server, in any launch of Rok),
-   * until the time is up. Joining again after withdrawing keeps your points.
+   * until the time is up; the Open Arena takes anyone. Joining again after withdrawing keeps your points.
    */
   join(user: PublicUser, id: string): void {
     const { t, players } = this.loadOrThrow(id);
     if (t.format !== 'arena') throw new UserError('BAD_REQUEST', /*i18n*/ 'The host picks who plays in a round robin');
     if (t.status === 'finishing' || t.status === 'finished') throw new UserError('CONFLICT', /*i18n*/ 'This arena is over');
     const community = communityOfTournament(t);
-    if (!this.rooms.roomsOfUser(user.id).some((room) => communityOf(room) === community))
+    if (isOpenArena(t)) this.safety.assertMayPlayStrangers(user.id);
+    else if (!this.rooms.roomsOfUser(user.id).some((room) => communityOf(room) === community))
       throw new UserError('FORBIDDEN', /*i18n*/ 'Join the room first');
     const existing = players.find((p) => p.userId === user.id);
     if (existing) {
@@ -512,6 +578,12 @@ export class TournamentService {
     return viewerId === undefined ? list : list.map((s) => (joined.get(s.id)?.has(viewerId) ? { ...s, joined: true } : s));
   }
 
+  /** The Open Arena being played, else the next one, as `viewerId` sees it. */
+  openArena(viewerId: string): TournamentSummary | null {
+    const list = this.summaries(OPEN_COMMUNITY, viewerId).filter((t) => t.status !== 'finished');
+    return list.find((t) => t.status !== 'waiting') ?? list.toSorted((a, b) => (a.startsAt ?? 0) - (b.startsAt ?? 0))[0] ?? null;
+  }
+
   /** The community's tournaments as its room snapshots list them, with who plays in each (for `joined`). */
   private section(communityId: string): BuiltSection<'tournaments'> {
     const { list, joined } = this.listed(communityId);
@@ -649,6 +721,10 @@ export class TournamentService {
       this.changed(t);
       t = { ...t, ...patch };
     }
+    if (isOpenArena(t) && this.endNoShows(loaded, now)) {
+      this.afterResult(id);
+      return;
+    }
     // Right after a restart, wait for players to reconnect: the safety net judges who has their game open.
     const settleAt = Math.max(finishDeadline(t), this.bootedAt + RECONNECT_GRACE_MS);
     if (t.status === 'finishing' && now >= settleAt) {
@@ -663,13 +739,51 @@ export class TournamentService {
       const cooldown = this.pairArena({ ...loaded, t }, now);
       due = Math.min(t.endsAt ?? Number.POSITIVE_INFINITY, cooldown ?? Number.POSITIVE_INFINITY);
     }
+    if (due !== null && isOpenArena(t)) for (const p of loaded.pairings) due = Math.min(due, this.awaitsFirstMove(p)?.until ?? due);
     this.setTimer(id, due);
   }
 
-  /** Starts games for the free players. Returns when the next player in cooldown becomes free. */
+  /** Whose first move an Open Arena game waits for, and until when; null once both made theirs. */
+  private awaitsFirstMove(pairing: PairingRow): { userId: string; until: number } | null {
+    const { sessionId, whiteId, blackId, startedAt } = pairing;
+    if (!isOpen(pairing) || !sessionId || !blackId || this.begun.has(sessionId)) return null;
+    const plies = this.pliesOf(sessionId);
+    if (plies === null) return null;
+    if (plies >= 2) {
+      this.begun.add(sessionId);
+      return null;
+    }
+    // After a restart players get time to come back first.
+    const from = startedAt < this.bootedAt ? this.bootedAt + RECONNECT_GRACE_MS : startedAt;
+    // Black's time doesn't shrink when White takes all of theirs.
+    return { userId: plies === 0 ? whiteId : blackId, until: from + (plies + 1) * FIRST_MOVE_MS };
+  }
+
+  /** Calls off Open Arena games still waiting for a first move and pauses whoever owed it. Returns whether there were any. */
+  private endNoShows({ pairings }: Loaded, now: number): boolean {
+    let any = false;
+    for (const p of pairings) {
+      const late = this.awaitsFirstMove(p);
+      if (!late || !p.sessionId || late.until > now) continue;
+      any = true;
+      this.updatePlayer(p.tournamentId, late.userId, { paused: true });
+      this.resolve(p, pairingResultOf(this.adjudicate(p.sessionId, { kind: 'aborted', winners: [], reason: 'aborted' })), false);
+    }
+    return any;
+  }
+
+  /** Moves played in a game, or null when it isn't there. */
+  private pliesOf(sessionId: string): number | null {
+    const view = this.sessionView(sessionId);
+    return view?.mode === 'standard' && view.game ? view.game.moves.length : null;
+  }
+
+  /** Starts games for the free players. Returns when to look again: the next player free, or a first move overdue. */
   private pairArena({ t, players, pairings }: Loaded, now: number): number | null {
     const busy = new Set(pairings.filter(isOpen).flatMap((p) => [p.whiteId, p.blackId ?? '']));
-    const available = players.filter((p) => !p.withdrawn && !p.paused && this.rooms.isOnline(p.userId));
+    const open = isOpenArena(t);
+    const online = (userId: string) => this.rooms.isOnline(userId) || (open && this.presence.isOnline(userId));
+    const available = players.filter((p) => !p.withdrawn && !p.paused && online(p.userId));
     const lastEnded = new Map<string, number>();
     for (const p of pairings) {
       if (p.endedAt === null) continue;
@@ -677,9 +791,20 @@ export class TournamentService {
     }
     let nextFree: number | null = null;
     const free = new Set<string>();
+    /** Everyone who is free or will be soon: not whoever plays elsewhere, for who knows how long. */
+    const reachable: string[] = [];
     for (const p of available) {
-      if (busy.has(p.userId)) continue;
+      if (busy.has(p.userId)) {
+        reachable.push(p.userId);
+        continue;
+      }
       const readyAt = (lastEnded.get(p.userId) ?? 0) + PAIR_COOLDOWN_MS;
+      // Joining the Open Arena doesn't tie anyone to a table: whoever is in another game is left to finish it.
+      if (open && readyAt <= now && this.sessions.playingNow(p.userId)) {
+        nextFree = Math.min(nextFree ?? Infinity, now + BUSY_RECHECK_MS);
+        continue;
+      }
+      reachable.push(p.userId);
       if (readyAt <= now) free.add(p.userId);
       else nextFree = Math.min(nextFree ?? readyAt, readyAt);
     }
@@ -689,13 +814,15 @@ export class TournamentService {
     const candidates: ArenaCandidate[] = standings
       .filter((s) => free.has(s.id))
       .map((s) => ({ id: s.id, points: s.score.points, ...history(s.id, byPlayer.get(s.id) ?? []) }));
-    // Two players who just met may meet again only if nobody else could ever come free.
-    const allowRematch = available.length <= 2;
     const users = new Map(players.map((p) => [p.userId, p.user]));
-    for (const pair of pairArena(candidates, allowRematch, this.random)) {
+    const apartFrom = new Map(candidates.map((c) => [c.id, this.safety.apartFrom(c.id)]));
+    const apart = (a: string, b: string) => apartFrom.get(a)?.has(b) ?? false;
+    for (const pair of pairArena(candidates, reachable, this.random, apart)) {
       const white = users.get(pair.white);
       const black = users.get(pair.black);
-      if (white && black) this.startArenaGame(t, white, black);
+      if (!white || !black) continue;
+      this.startArenaGame(t, white, black);
+      if (open) nextFree = Math.min(nextFree ?? Infinity, now + FIRST_MOVE_MS);
     }
     return nextFree;
   }
@@ -857,12 +984,17 @@ export class TournamentService {
         return;
       }
     }
+    if (result === 'aborted' && isOpenArena(t) && this.time.now() - pairing.startedAt >= FIRST_MOVE_PATIENCE_MS) {
+      const late = this.awaitsFirstMove(pairing);
+      if (late) this.updatePlayer(t.id, late.userId, { paused: true });
+    }
     this.resolve(pairing, result, false);
     this.afterResult(t.id);
   }
 
   private resolve(pairing: PairingRow, result: PairingResult, forfeit: boolean): void {
     this.invalidate(pairing.tournamentId);
+    if (pairing.sessionId) this.begun.delete(pairing.sessionId);
     this.db
       .update(tournamentPairings)
       .set({ result, forfeit, endedAt: this.time.now() })
@@ -891,19 +1023,22 @@ export class TournamentService {
       return;
     }
     const wanted = sessionResultOf(decided);
-    // adjudicate emits 'session.finished' synchronously; this pairing is recorded below instead.
-    this.adjudicating.add(sessionId);
-    let stored: SessionResult;
-    try {
-      stored = this.sessions.adjudicate(sessionId, wanted);
-    } finally {
-      this.adjudicating.delete(sessionId);
-    }
+    const stored = this.adjudicate(sessionId, wanted);
     const ours = stored.kind === wanted.kind && stored.reason === wanted.reason && stored.winners.join() === wanted.winners.join();
     const natural = pairingResultOf(stored);
     // A board that ended without a result (aborted) has nothing to contradict, so the decision stands.
     if (ours || natural === 'aborted') this.resolve(pairing, decided, true);
     else this.resolve(pairing, natural, false);
+  }
+
+  /** Ends a board; the caller records the pairing, not the 'session.finished' this emits on the way. */
+  private adjudicate(sessionId: string, result: SessionResult): SessionResult {
+    this.adjudicating.add(sessionId);
+    try {
+      return this.sessions.adjudicate(sessionId, result);
+    } finally {
+      this.adjudicating.delete(sessionId);
+    }
   }
 
   private sessionView(sessionId: string) {
@@ -1006,6 +1141,11 @@ export class TournamentService {
     const community = communityOfTournament(t);
     const before = this.summaryCache.get(community)?.key;
     this.evictSummaries(community);
+    // The Open Arena is in every page's hub instead of a room.
+    if (isOpenArena(t)) {
+      if (before === undefined || this.listed(community).key !== before) this.events.notify(HUB_TOPIC);
+      return;
+    }
     // Nobody there is looking: the list is worked out when a room opens.
     if (this.rooms.roomsIn(community).length === 0) return;
     if (before === undefined || this.listed(community).key !== before) this.roomsChanged(community);
@@ -1019,7 +1159,8 @@ export class TournamentService {
    * The room a new game is listed in: a room of the community its white (else black) player is in
    * right now, so it shows with them even after the room the tournament started in has closed.
    */
-  private gameRoomId(t: TournamentRow, white: PublicUser, black: PublicUser): string {
+  private gameRoomId(t: TournamentRow, white: PublicUser, black: PublicUser): string | null {
+    if (isOpenArena(t)) return null;
     const rooms = this.rooms.roomsIn(communityOfTournament(t));
     for (const user of [white, black]) {
       const room = rooms.find((r) => this.rooms.isMember(r.id, user.id));

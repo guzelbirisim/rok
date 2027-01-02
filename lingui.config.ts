@@ -17,6 +17,9 @@ const SERVER = 'apps/server/src';
 const WEB_AREAS: Record<string, string[]> = {
   play: [
     'features/play',
+    'features/hub',
+    'features/friends',
+    'features/safety',
     'features/session',
     'features/watch',
     'features/tournaments',

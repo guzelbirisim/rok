@@ -129,20 +129,23 @@ export class EventBus {
   }
 
   /**
-   * Wakes once per batch of `notify(topic)` calls. Registered immediately, so changes made while the
+   * Wakes once per batch of `notify` calls for any of `topics`. Registered immediately, so changes made while the
    * caller yields its first snapshot are not missed. Close it in `finally` (it also closes on abort).
    */
-  changes(topic: string, signal: AbortSignal | undefined): ChangeFeed {
+  changes(topics: string | readonly string[], signal: AbortSignal | undefined): ChangeFeed {
+    const all = typeof topics === 'string' ? [topics] : topics;
     return new ChangeFeed((feed) => {
-      let set = this.feeds.get(topic);
-      if (!set) {
-        set = new Set();
-        this.feeds.set(topic, set);
+      for (const topic of all) {
+        const set = this.feeds.get(topic);
+        if (set) set.add(feed);
+        else this.feeds.set(topic, new Set([feed]));
       }
-      set.add(feed);
       return () => {
-        set.delete(feed);
-        if (set.size === 0 && this.feeds.get(topic) === set) this.feeds.delete(topic);
+        for (const topic of all) {
+          const set = this.feeds.get(topic);
+          set?.delete(feed);
+          if (set?.size === 0) this.feeds.delete(topic);
+        }
       };
     }, signal);
   }
